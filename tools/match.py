@@ -42,6 +42,15 @@ def _link(name, out, rsp, extra):
     return pe.Image(os.path.join(out, name + ".pe")), open(os.path.join(out, name + ".map"), encoding="latin1").read()
 
 
+def _link_plain(name, objs):
+    out = os.path.join(ROOT, "build", "link")
+    os.makedirs(out, exist_ok=True)
+    rsp = os.path.join(out, name + ".rsp")
+    with open(rsp, "w") as f:
+        f.write("\n".join('"%s"' % os.path.abspath(o) for o in objs))
+    return _link(name, out, rsp, [])
+
+
 def link(name, objs):
     """Link twice: the second link exports every function of the first, so LTCG cannot specialise a
     function for the few callers a partial link has (retail sees the whole program's callers)."""
@@ -88,13 +97,43 @@ def retail():
     return _retail
 
 
+_index = {}
+
+
+def _build_index(hay):
+    """Map every aligned 8-byte window of hay to its offsets (first 8 hits)."""
+    idx = {}
+    for i in range(0, len(hay) - 7, 4):
+        k = hay[i:i + 8]
+        l = idx.get(k)
+        if l is None:
+            idx[k] = [i]
+        elif len(l) < 64:
+            l.append(i)
+    return idx
+
+
 def find_all(hay, needle, limit=8):
-    hits, i = [], hay.find(needle)
-    while i >= 0 and len(hits) < limit:
-        if i % 4 == 0:
-            hits.append(i)
-        i = hay.find(needle, i + 4 - (i % 4) if i % 4 else i + 4)
-    return hits
+    """Aligned offsets where needle occurs in hay (at most limit)."""
+    if len(needle) < 8:
+        hits, i = [], hay.find(needle)
+        while i >= 0 and len(hits) < limit:
+            if i % 4 == 0:
+                hits.append(i)
+            i = hay.find(needle, i + 4 - (i % 4) if i % 4 else i + 4)
+        return hits
+    idx = _index.get(id(hay))
+    if idx is None:
+        idx = _index[id(hay)] = _build_index(hay)
+    cand = idx.get(needle[:8], ())
+    if len(cand) >= 64:  # very common prologue: fall back to a scan
+        hits, i = [], hay.find(needle)
+        while i >= 0 and len(hits) < limit:
+            if i % 4 == 0:
+                hits.append(i)
+            i = hay.find(needle, i + 4 - (i % 4) if i % 4 else i + 4)
+        return hits
+    return [i for i in cand if hay[i:i + len(needle)] == needle][:limit]
 
 
 def match(img, mp):
@@ -130,12 +169,19 @@ def main():
     (export-all closer)."""
     name, paths = sys.argv[1], sys.argv[2:]
     objs = collect(paths)
-    os.environ["NOEXPORT"] = "1"
+    # Both links run at once (link.exe is single-threaded).
+    import threading
+    res = {}
+    def plain():
+        res["plain"] = _link_plain(name + "_plain", objs)
+    t = threading.Thread(target=plain)
+    t.start()
+    res["export"] = link(name, objs)
+    t.join()
     best = {}
-    for row in match(*link(name + "_plain", objs)):
+    for row in match(*res["plain"]):
         best[row[3]] = row
-    del os.environ["NOEXPORT"]
-    for row in match(*link(name, objs)):
+    for row in match(*res["export"]):
         old = best.get(row[3])
         if old is None or RANK[row[0]] < RANK[old[0]]:
             best[row[3]] = row
