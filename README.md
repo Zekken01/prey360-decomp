@@ -1,11 +1,88 @@
 # Prey (Xbox 360) Decompilation
 
-A planned byte-matching decompilation of the Xbox 360 version of **Prey** (Human Head Studios, ported by Venom Games, 2006).
+A byte-matching decompilation of the Xbox 360 version of **Prey** (Human Head Studios, ported by Venom Games, 2006), in progress.
 
-**Status:** planning. No source yet. See [PLAN.md](PLAN.md).
+The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2.0.2732. Its compiler is MSVC 14.00.2712 for PowerPC. The engine and the game are linked into one executable.
 
-Target build: `default.xex`, linked 2006-06-08 with Xbox 360 XDK 2.0.2732 (MSVC 14.00.2712 for PowerPC).
+## Status
 
-The Xbox 360 binary links the engine and the game into one executable. This project starts from the source of the Mac decompilation, [prey-decomp](https://github.com/Zekken01/prey-decomp), which is based on the Doom 3 GPL source and the Prey SDK.
+Early. The toolchain is confirmed and the shared code compiles for Xenon.
+
+| Part | Compiles for Xenon | Found in retail |
+|---|---|---|
+| idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
+| Game (Prey SDK project) | 231 of 231 files | matching in progress |
+| Engine (Doom 3 based) | not started | |
+| Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
+
+Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data.
+
+What is known about the build, and what has been fixed so far, is logged in [PLAN.md](PLAN.md) under "Findings so far". Highlights:
+
+- **Compiler flags:** the Prey SDK's VS2005 Release settings plus `/GL`. Some functions are byte-identical with no source changes.
+- **Link-time code generation:** Prey's own objects were compiled with `/GL`. Code is generated at link time, so matching is checked on a linked image, not on single objects.
+- **HH build switches:** the source already has `XENON`, `VENOM` and `GAMEPAD_SUPPORT` switches. The 360 build turns them on.
+
+## Requirements
+
+- Windows 10 or 11.
+- **Prey for Xbox 360**, your own copy: `default.xex`, decrypted and decompressed to a PE image.
+  [openpr06-x360menu](https://github.com/Zekken01/openpr06-x360menu) has `tools/xex_unpack.ps1`.
+- **Xbox 360 XDK 2.0.2732** (`XDKSetupXenon2732.exe`, April 2006). Only its compiler, headers and libraries are used.
+- Python 3, Git for Windows (Git Bash), 7-Zip.
+- [capstone](https://pypi.org/project/capstone/) for the disassembly tools.
+
+## Setup
+
+1. **XDK.** Unpack the installer with 7-Zip and extract `XDK\bin\win32`, `XDK\include` and `XDK\lib\xbox` from `2.cab`:
+
+   ```
+   7z x -t# XDKSetupXenon2732.exe -oraw
+   7z x raw\2.cab "XDK\bin\win32\*" "XDK\include\*" "XDK\lib\xbox\*" -oxdk
+   ```
+
+   The tools look for `..\xdk2732\xdk\XDK` next to the repository. Set `PREY360_XDK` to use another folder.
+   `tools/xdk.py` writes the VC80 runtime manifests that the installer would normally register. Without them, `link.exe` and `dumpbin.exe` open an R6034 dialog and hang.
+
+2. **Original image.** Put the decrypted PE at `orig/default.pe`, or set `PREY360_ORIG`.
+
+3. **capstone.** `pip install --target ..\pylib capstone`, or set `PYLIB` to where it is installed.
+
+In Git Bash, set `MSYS2_ARG_CONV_EXCL='*'` first. Otherwise MSYS turns `/O2`-style options into paths.
+
+## Building and matching
+
+```
+python tools/cc.py $(cat config/files_idlib.txt)                       # idLib
+CCFLAGS="/D_D3SDK /DGAME_DLL" python tools/cc.py $(cat config/files_game.txt)   # game
+python tools/match.py idlib build/obj/idLib                              # link + search retail
+python tools/fuzzy.py idlib                                              # place near misses
+python tools/cmp.py idlib <symbol> [retail VA]                           # side-by-side diff
+```
+
+| Tool | What it does |
+|---|---|
+| `tools/cc.py` | Compiles sources with the retail flags into `build/obj/`. |
+| `tools/match.py` | Links objects with `/LTCG`, once plainly and once with every function exported, and finds each function in the retail `.text`. Writes `config/match_<name>.txt`. |
+| `tools/fuzzy.py` | Finds the most similar unclaimed retail function near a file's placed functions. Writes `config/fuzzy_<name>.txt`. |
+| `tools/cmp.py` | Shows our function and a retail address side by side. `!` marks real differences, `~` address-only differences. |
+| `tools/rdis.py` | Disassembles retail code and shows the strings a function references. |
+| `tools/rtti.py` | Recovers class names and vtables from MSVC RTTI. Writes `config/vtables.txt`. |
+| `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/` | Source, imported from [prey-decomp](https://github.com/Zekken01/prey-decomp) (Mac 1.2) and being adapted to the 360 build. Xenon changes are marked `XENON`. |
+| `tools/` | Build and comparison tools. |
+| `config/` | File lists, match results, recovered vtables. |
+| `PLAN.md` | Plan, target facts and the findings log. |
+
+`build/`, `orig/` and `scratch/` are not committed.
+
+## Sources
+
+The source starts from the Mac decompilation, which is built on the Doom 3 GPL source and the Prey SDK.
 
 This repository contains source code and tools only. It contains no game data, no original binaries and no Microsoft XDK files. To build and verify it you need your own copy of Prey for Xbox 360 and the matching XDK.
