@@ -12,7 +12,11 @@
 ===============================================================================
 */
 
+#ifdef _XENON
+const int USERCMD_HZ			= 30;			// XENON: the 360 runs the game at 30 Hz (retail gameLocal.msec is 33)
+#else
 const int USERCMD_HZ			= 60;			// 60 frames per second
+#endif
 const int USERCMD_MSEC			= 1000 / USERCMD_HZ;
 const float	USERCMD_ONE_OVER_HZ	= (1.0f / USERCMD_HZ); // HUMANHEAD JRM
 

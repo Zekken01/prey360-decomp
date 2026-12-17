@@ -30,6 +30,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   is absent, so the branch predates 5/30/06. 103 files carry dated markers (most 4/26-5/26); each needs
   checking against retail (`grep -rnE '(PCF|PATCH)' src`).
 - **idStr** has no string block allocator (`FreeData` calls `delete[]`).
+- **30 Hz:** `USERCMD_HZ` is 30 (retail gameLocal.msec is 33, HH's PCF notes mention 30 Hz fixes).
 - **Switches off on Xenon:** `NEW_MESH_TRANSFORM` (idSIMD_Generic has 84 slots), Logitech LCD support
   (idGameLocal has 54 slots; no `LogitechLCDUpdate` string).
 - **SIMD:** retail has `idSIMD_Generic` and Venom's `idSIMD_Xenon` ("Altivec (Xenon)"); the latter is new code.
