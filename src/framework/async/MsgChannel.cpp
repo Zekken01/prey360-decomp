@@ -48,7 +48,11 @@ All fragments will have the same sequence numbers.
 */
 
 
+#ifdef _XENON	// XENON: retail FRAGMENT_SIZE is 1200
+#define	MAX_PACKETLEN			1300		// max size of a network packet
+#else
 #define	MAX_PACKETLEN			1400		// max size of a network packet
+#endif
 #define	FRAGMENT_SIZE			(MAX_PACKETLEN - 100)
 #define	FRAGMENT_BIT			(1<<31)
 

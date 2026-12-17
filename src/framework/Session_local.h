@@ -188,12 +188,22 @@ public:
 	static idCVar		com_showTics;
 	static idCVar		com_minTics;
 	static idCVar		com_fixedTic;
+#ifndef _XENON
 	static idCVar		com_showDemo;
+#endif
 	static idCVar		com_skipGameDraw;
+#ifndef _XENON
 	static idCVar		com_aviDemoWidth;
+#endif
+#ifndef _XENON
 	static idCVar		com_aviDemoHeight;
+#endif
+#ifndef _XENON
 	static idCVar		com_aviDemoSamples;
+#endif
+#ifndef _XENON
 	static idCVar		com_aviDemoTics;
+#endif
 	static idCVar		com_wipeSeconds;
 	static idCVar		com_guid;
 	static idCVar		g_subtitles;		// HUMANHEAD
@@ -246,7 +256,9 @@ public:
 	idFile *			savegameFile;		// this is the savegame file to load from
 	int					savegameVersion;
 
+#ifndef _XENON	// XENON: no command demos or AVI capture (retail latchedTicNumber is 0x2C earlier)
 	idFile *			cmdDemoFile;		// if non-zero, we are reading commands from a file
+#endif
 	idUserInterface *	guiHelp;			// HUMANHEAD: UNVERIFIED name; used by SetHelp / ToggleHelp
 
 	int					latchedTicNumber;	// set to com_ticNumber each frame
@@ -255,10 +267,12 @@ public:
 	bool				syncNextGameFrame;
 
 
+#ifndef _XENON	// XENON: no command demos or AVI capture (retail latchedTicNumber is 0x2C earlier)
 	bool				aviCaptureMode;		// if true, screenshots will be taken and sound captured
 	idStr				aviDemoShortName;	// 
 	float				aviDemoFrameCount;
 	int					aviTicStart;
+#endif
 
 	timeDemo_t			timeDemo;
 	int					timeDemoStartTime;
@@ -314,22 +328,42 @@ public:
 	void				DrawCmdGraph();
 	void				Draw();
 
+#ifndef _XENON
 	void				WriteCmdDemo( const char *name, bool save = false);
+#endif
+#ifndef _XENON
 	void				StartPlayingCmdDemo( const char *demoName);
+#endif
+#ifndef _XENON
 	void				TimeCmdDemo( const char *demoName);
+#endif
+#ifndef _XENON
 	void				SaveCmdDemoToFile(idFile *file);
+#endif
+#ifndef _XENON
 	void				LoadCmdDemoFromFile(idFile *file);
+#endif
 	void				StartRecordingRenderDemo( const char *name );
 	void				StopRecordingRenderDemo();
 	void				StartPlayingRenderDemo( idStr name );
 	void				StopPlayingRenderDemo();
 	void				CompressDemoFile( const char *scheme, const char *name );
 	void				TimeRenderDemo( const char *name, bool twice = false );
+#ifndef _XENON
 	void				AVIRenderDemo( const char *name );
+#endif
+#ifndef _XENON
 	void				AVICmdDemo( const char *name );
+#endif
+#ifndef _XENON
 	void				AVIGame( const char *name );
+#endif
+#ifndef _XENON
 	void				BeginAVICapture( const char *name );
+#endif
+#ifndef _XENON
 	void				EndAVICapture();
+#endif
 
 	void				AdvanceRenderDemo( bool singleFrameOnly );
 	void				RunGameTic();

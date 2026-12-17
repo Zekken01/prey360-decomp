@@ -235,6 +235,9 @@ protected:
 	idStr					name;
 	idVec3					totaldelta;
 	mutable int				ref_count;
+#ifdef _XENON
+	int						xenonUnknown0;	// XENON: retail hhMD5Anim::start is at 0x8C. UNKNOWN.
+#endif
 
 public:
 							idMD5Anim();

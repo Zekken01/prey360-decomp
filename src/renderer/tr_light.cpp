@@ -1120,7 +1120,11 @@ bool R_IssueEntityDefCallback( idRenderEntityLocal *def ) {
 		oldBounds = def->referenceBounds;
 	}
 
+#ifdef _XENON	// XENON: Doom 3's line (the 360 branch predates HH's callbackChanged)
+	def->archived = false;		// will need to be written to the demo file again
+#else
 	def->callbackChanged = true;	// HUMANHEAD: will need to be written to the demo file again
+#endif
 	tr.pc.c_entityDefCallbacks++;
 	if ( tr.viewDef ) {
 		update = def->parms.callback( &def->parms, &tr.viewDef->renderView );

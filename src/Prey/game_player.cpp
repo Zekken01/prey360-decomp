@@ -7312,7 +7312,11 @@ void hhPlayer::LockWeapon( int weaponNum ) {
 	}
 
 	int flag = ( 1 << ( weaponNum - 1 ) ); 
+#ifdef _XENON	// XENON: signed test in retail
+	if ( weaponFlags & flag ) { // Only lock if not already locked
+#else
 	if ( (unsigned int)weaponFlags & flag ) { // Only lock if not already locked	// HUMANHEAD: unsigned test in the Mac binary
+#endif
 		weaponFlags &= ~flag;
 		if ( idealWeapon == weaponNum ) {
 			if (weapon.IsValid()) {
@@ -7338,7 +7342,11 @@ void hhPlayer::UnlockWeapon( int weaponNum ) {
 	}
 
 	int flag = ( 1 << ( weaponNum - 1 ) ); 
+#ifdef _XENON	// XENON: signed test in retail
+	if ( flag & weaponFlags ) {
+#else
 	if ( flag & (unsigned int)weaponFlags ) {
+#endif
 		// Already unlocked
 		return;
 	}

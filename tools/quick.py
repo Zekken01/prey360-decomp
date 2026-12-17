@@ -6,7 +6,7 @@ differ from the LTCG link; the function's own shape (stack frame, field offsets,
 is usually the same. Relocated fields are ignored.
 
 Usage: python tools/quick.py <source.cpp> <symbol substring> <retail VA> [extra cl flags...]
-       python tools/quick.py - <exact symbol> <retail VA>   (finds the source from build/obj)
+       python tools/quick.py - <exact symbol> <retail VA>   (finds the source from build/link/all.map)
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,22 +18,22 @@ from cmp import dis
 
 
 def find_source(sym):
-    """The source file whose object in build/obj defines sym (objects mirror src/)."""
-    key = sym.encode("latin1")
-    base = os.path.join(xdk.ROOT, "build", "obj")
-    for d, _, files in os.walk(base):
-        for f in files:
-            if f.endswith(".obj") and key in open(os.path.join(d, f), "rb").read():
-                rel = os.path.relpath(os.path.join(d, f[:-4]), base)
-                for ext in (".cpp", ".c"):
-                    src = os.path.join(xdk.ROOT, "src", rel + ext)
-                    if os.path.exists(src):
-                        return src
-                top = os.path.join(xdk.ROOT, "src", rel.split(os.sep)[0])
-                for d2, _, f2 in os.walk(top):
-                    if f[:-4] + ".cpp" in f2:
-                        return os.path.join(d2, f[:-4] + ".cpp")
-    raise SystemExit("no object defines " + sym)
+    """The source file of sym, from the object named for it in build/link/all.map."""
+    mp = os.path.join(xdk.ROOT, "build", "link", "all.map")
+    obj = None
+    for line in open(mp, encoding="latin1"):
+        p = line.split()
+        if len(p) >= 5 and p[1] == sym:
+            obj = p[-1].split(":")[-1]
+            break
+    if not obj or not obj.endswith(".obj"):
+        raise SystemExit("%s is not in all.map" % sym)
+    base = obj[:-4]
+    for d, _, files in os.walk(os.path.join(xdk.ROOT, "src")):
+        for ext in (".cpp", ".c"):
+            if base + ext in files:
+                return os.path.join(d, base + ext)
+    raise SystemExit("no source for " + obj)
 
 
 def main():

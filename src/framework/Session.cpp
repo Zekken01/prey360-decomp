@@ -38,12 +38,22 @@ idCVar	idSessionLocal::com_showAngles( "com_showAngles", "0", CVAR_SYSTEM | CVAR
 idCVar	idSessionLocal::com_minTics( "com_minTics", "1", CVAR_SYSTEM, "" );
 idCVar	idSessionLocal::com_showTics( "com_showTics", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
 idCVar	idSessionLocal::com_fixedTic( "com_fixedTic", "0", CVAR_SYSTEM | CVAR_INTEGER, "", 0, 10 );
+#ifndef _XENON	// XENON: not in retail
 idCVar	idSessionLocal::com_showDemo( "com_showDemo", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
+#endif
 idCVar	idSessionLocal::com_skipGameDraw( "com_skipGameDraw", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
+#ifndef _XENON	// XENON: not in retail
 idCVar	idSessionLocal::com_aviDemoSamples( "com_aviDemoSamples", "16", CVAR_SYSTEM, "" );
+#endif
+#ifndef _XENON	// XENON: not in retail
 idCVar	idSessionLocal::com_aviDemoWidth( "com_aviDemoWidth", "256", CVAR_SYSTEM, "" );
+#endif
+#ifndef _XENON	// XENON: not in retail
 idCVar	idSessionLocal::com_aviDemoHeight( "com_aviDemoHeight", "256", CVAR_SYSTEM, "" );
+#endif
+#ifndef _XENON	// XENON: not in retail
 idCVar	idSessionLocal::com_aviDemoTics( "com_aviDemoTics", "2", CVAR_SYSTEM | CVAR_INTEGER, "", 1, 60 );
+#endif
 idCVar	idSessionLocal::com_wipeSeconds( "com_wipeSeconds", "1", CVAR_SYSTEM, "" );
 idCVar	idSessionLocal::com_guid( "com_guid", "", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_ROM, "" );
 // HUMANHEAD: from the Mac binary's static initialiser
@@ -417,7 +427,9 @@ void idSessionLocal::Clear() {
 	savegameVersion = 0;
 
 	currentMapName.Clear();
+#ifndef _XENON	// XENON: no command demos or AVI capture
 	aviDemoShortName.Clear();
+#endif
 	msgFireBack[ 0 ].Clear();
 	msgFireBack[ 1 ].Clear();
 
@@ -431,13 +443,17 @@ void idSessionLocal::Clear() {
 #ifndef _XENON
 	renderdemoVersion = 0;
 #endif
+#ifndef _XENON	// XENON: no command demos or AVI capture
 	cmdDemoFile = NULL;
+#endif
 	loadingMusicPlaying = false;	// HUMANHEAD
 
 	syncNextGameFrame = false;
 	mapSpawned = false;
 	guiActive = NULL;
+#ifndef _XENON	// XENON: no command demos or AVI capture
 	aviCaptureMode = false;
+#endif
 	timeDemo = TD_NO;
 	waitingOnBind = false;
 	lastPacifierTime = 0;
@@ -542,9 +558,11 @@ idSessionLocal::Shutdown
 void idSessionLocal::Shutdown() {
 	int i;
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 	if ( aviCaptureMode ) {
 		EndAVICapture();
 	}
+#endif
 
 	Stop();
 
@@ -664,6 +682,7 @@ static void Session_TestGUI_f( const idCmdArgs &args ) {
 }
 
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_ExitCmdDemo_f
@@ -678,6 +697,7 @@ static void Session_ExitCmdDemo_f( const idCmdArgs &args ) {
 	common->Printf( "Command demo exited at logIndex %i\n", sessLocal.logIndex );
 	sessLocal.cmdDemoFile = NULL;
 }
+#endif
 
 
 /*
@@ -707,6 +727,7 @@ void idSessionLocal::StopRecordingRenderDemo() {
 SaveCmdDemoFromFile
 ==============
 */
+#ifndef _XENON	// XENON: no command demos or AVI capture
 void idSessionLocal::SaveCmdDemoToFile( idFile *file ) {
 
 	mapSpawnData.serverInfo.WriteToFileHandle( file );
@@ -723,8 +744,10 @@ void idSessionLocal::SaveCmdDemoToFile( idFile *file ) {
 	}
 	file->Write( loggedUsercmds, numClients * logIndex * sizeof( loggedUsercmds[0] ) );
 }
+#endif
 
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ==============
 idSessionLocal::LoadCmdDemoFromFile
@@ -740,6 +763,7 @@ void idSessionLocal::LoadCmdDemoFromFile( idFile *file ) {
 	}
 	file->Read( &mapSpawnData.mapSpawnUsercmd, sizeof( mapSpawnData.mapSpawnUsercmd ) );
 }
+#endif
 
 
 /*
@@ -906,6 +930,7 @@ static idStr FindUnusedFileName( const char *format ) {
 	return filename;
 }
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_DemoShot_f
@@ -919,7 +944,9 @@ static void Session_DemoShot_f( const idCmdArgs &args ) {
 		sessLocal.DemoShot( va( "demos/shot_%s.demo", args.Argv(1) ) );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_RecordDemo_f
@@ -933,7 +960,9 @@ static void Session_RecordDemo_f( const idCmdArgs &args ) {
 		sessLocal.StartRecordingRenderDemo( va( "demos/%s.demo", args.Argv(1) ) );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_CompressDemo_f
@@ -948,7 +977,9 @@ static void Session_CompressDemo_f( const idCmdArgs &args ) {
 		common->Printf("use: CompressDemo <file> [scheme]\nscheme is the same as com_compressDemo, defaults to 2" );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_StopRecordingDemo_f
@@ -957,7 +988,9 @@ Session_StopRecordingDemo_f
 static void Session_StopRecordingDemo_f( const idCmdArgs &args ) {
 	sessLocal.StopRecordingRenderDemo();
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_PlayDemo_f
@@ -968,7 +1001,9 @@ static void Session_PlayDemo_f( const idCmdArgs &args ) {
 		sessLocal.StartPlayingRenderDemoWithSound( va( "demos/%s", args.Argv(1) ) );	// HUMANHEAD
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_TimeDemo_f
@@ -979,7 +1014,9 @@ static void Session_TimeDemo_f( const idCmdArgs &args ) {
 		sessLocal.TimeRenderDemo( va( "demos/%s", args.Argv(1) ), ( args.Argc() > 2 ) );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_TimeDemoQuit_f
@@ -992,6 +1029,7 @@ static void Session_TimeDemoQuit_f( const idCmdArgs &args ) {
 		sessLocal.timeDemo = TD_YES_THEN_QUIT;
 	}
 }
+#endif
 
 /*
 ================
@@ -1010,6 +1048,7 @@ void idSessionLocal::StartPlayingRenderDemoWithSound( idStr demoName ) {
 }
 
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_AVIDemo_f
@@ -1018,6 +1057,7 @@ Session_AVIDemo_f
 static void Session_AVIDemo_f( const idCmdArgs &args ) {
 	sessLocal.AVIRenderDemo( va( "demos/%s", args.Argv(1) ) );
 }
+#endif
 
 /*
 ================
@@ -1056,6 +1096,7 @@ static void ToggleHelp_f( const idCmdArgs &args ) {
 	sessLocal.ToggleHelp();
 }
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_AVIGame_f
@@ -1064,7 +1105,9 @@ Session_AVIGame_f
 static void Session_AVIGame_f( const idCmdArgs &args ) {
 	sessLocal.AVIGame( args.Argv(1) );
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_AVICmdDemo_f
@@ -1073,7 +1116,9 @@ Session_AVICmdDemo_f
 static void Session_AVICmdDemo_f( const idCmdArgs &args ) {
 	sessLocal.AVICmdDemo( args.Argv(1) );
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_WriteCmdDemo_f
@@ -1089,7 +1134,9 @@ static void Session_WriteCmdDemo_f( const idCmdArgs &args ) {
 		common->Printf( "usage: writeCmdDemo [demoName]\n" );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_PlayCmdDemo_f
@@ -1098,7 +1145,9 @@ Session_PlayCmdDemo_f
 static void Session_PlayCmdDemo_f( const idCmdArgs &args ) {
 	sessLocal.StartPlayingCmdDemo( args.Argv(1) );
 }
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_TimeCmdDemo_f
@@ -1107,6 +1156,7 @@ Session_TimeCmdDemo_f
 static void Session_TimeCmdDemo_f( const idCmdArgs &args ) {
 	sessLocal.TimeCmdDemo( args.Argv(1) );
 }
+#endif
 
 /*
 ================
@@ -1122,6 +1172,7 @@ static void Session_Disconnect_f( const idCmdArgs &args ) {
 }
 
 #ifdef ID_DEMO_BUILD
+#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_EndOfDemo_f
@@ -1137,6 +1188,7 @@ static void Session_EndOfDemo_f( const idCmdArgs &args ) {
 		sessLocal.guiActive->HandleNamedEvent( "endOfDemo" );
 	}
 }
+#endif
 #endif
 
 /*
@@ -1195,7 +1247,9 @@ void idSessionLocal::StopPlayingRenderDemo() {
 	// Record the stop time before doing anything that could be time consuming 
 	int timeDemoStopTime = Sys_Milliseconds();
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 	EndAVICapture();
+#endif
 
 	readDemo->Close();
 
@@ -1353,6 +1407,7 @@ void idSessionLocal::TimeRenderDemo( const char *demoName, bool twice ) {
 }
 
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::BeginAVICapture
@@ -1366,7 +1421,9 @@ void idSessionLocal::BeginAVICapture( const char *demoName ) {
 	aviTicStart = 0;
 	sw->AVIOpen( va( "demos/%s/", aviDemoShortName.c_str() ), aviDemoShortName.c_str() );
 }
+#endif
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::EndAVICapture
@@ -1393,8 +1450,10 @@ void idSessionLocal::EndAVICapture() {
 
 	aviCaptureMode = false;
 }
+#endif
 
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::AVIRenderDemo
@@ -1414,7 +1473,9 @@ void idSessionLocal::AVIRenderDemo( const char *_demoName ) {
 	// strange with the nvidia swapbuffers?
 	UpdateScreen();
 }
+#endif
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::AVICmdDemo
@@ -1425,7 +1486,9 @@ void idSessionLocal::AVICmdDemo( const char *demoName ) {
 
 	BeginAVICapture( demoName ) ;
 }
+#endif
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::AVIGame
@@ -1453,6 +1516,7 @@ void idSessionLocal::AVIGame( const char *demoName ) {
 
 	BeginAVICapture( demoName ) ;
 }
+#endif
 
 /*
 ================
@@ -1585,6 +1649,7 @@ void idSessionLocal::MoveToNewMap( const char *mapName ) {
 	SetGUI( NULL, NULL );
 }
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ==============
 idSessionLocal::WriteCmdDemo
@@ -1632,7 +1697,9 @@ void idSessionLocal::WriteCmdDemo( const char *demoName, bool save ) {
 
 	fileSystem->CloseFile( cmdDemoFile );
 }
+#endif
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ===============
 idSessionLocal::StartPlayingCmdDemo
@@ -1668,7 +1735,9 @@ void idSessionLocal::StartPlayingCmdDemo(const char *demoName) {
 	// run one frame to get the view angles correct
 	RunGameTic();
 }
+#endif
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ===============
 idSessionLocal::TimeCmdDemo
@@ -1704,6 +1773,7 @@ void idSessionLocal::TimeCmdDemo( const char *demoName ) {
 	sec = ( endTime - startTime ) / 1000.0;
 	common->Printf( "%i seconds of game, replayed in %5.1f seconds\n", count / 60, sec );
 }
+#endif
 
 /*
 ===============
@@ -1726,10 +1796,12 @@ void idSessionLocal::UnloadMap() {
 		game->MapShutdown();
 	}
 
+#ifndef _XENON
 	if ( cmdDemoFile ) {
 		fileSystem->CloseFile( cmdDemoFile );
 		cmdDemoFile = NULL;
 	}
+#endif
 
 	if ( writeDemo ) {
 		StopRecordingRenderDemo();
@@ -2792,7 +2864,11 @@ void idSessionLocal::AdvanceRenderDemo( bool singleFrameOnly ) {
 
 	int skipFrames = 0;
 
+#ifdef _XENON
+	if ( !timeDemo && !singleFrameOnly ) {
+#else
 	if ( !aviCaptureMode && !timeDemo && !singleFrameOnly ) {
+#endif
 		skipFrames = ( (latchedTicNumber - lastDemoTic) / USERCMD_PER_DEMO_FRAME ) - 1;
 		// never skip too many frames, just let it go into slightly slow motion
 		if ( skipFrames > 4 ) {
@@ -2880,9 +2956,11 @@ void idSessionLocal::AdvanceRenderDemo( bool singleFrameOnly ) {
 		common->Error( "Bad render demo token" );
 	}
 
+#ifndef _XENON
 	if ( com_showDemo.GetBool() ) {
 		common->Printf( "frame:%i DemoTic:%i latched:%i skip:%i\n", numDemoFrames, lastDemoTic, latchedTicNumber, skipFrames );
 	}
+#endif
 
 }
 
@@ -3210,6 +3288,7 @@ void idSessionLocal::Frame() {
 		Sys_GrabMouseCursor( true );
 	}
 
+#ifndef _XENON	// XENON: no command demos or AVI capture
 	// save the screenshot and audio from the last draw if needed
 	if ( aviCaptureMode ) {
 		idStr	name;
@@ -3234,6 +3313,7 @@ void idSessionLocal::Frame() {
 		// this will call Draw, possibly multiple times if com_aviDemoSamples is > 1
 		renderSystem->TakeScreenshot( com_aviDemoWidth.GetInteger(), com_aviDemoHeight.GetInteger(), name, com_aviDemoSamples.GetInteger(), NULL );
 	}
+#endif
 
 	// at startup, we may be backwards
 	if ( latchedTicNumber > com_ticNumber ) {
@@ -3384,8 +3464,10 @@ void idSessionLocal::Frame() {
 		// this may cause commands run in a previous frame to
 		// be run again if we are going at above the real time rate
 		lastGameTic = latchedTicNumber - com_fixedTic.GetInteger();
+#ifndef _XENON
 	} else if (	aviCaptureMode ) {
 		lastGameTic = latchedTicNumber - com_aviDemoTics.GetInteger();
+#endif
 	}
 
 	// force only one game frame update this frame.  the game code requests this after skipping cinematics
@@ -3426,6 +3508,15 @@ void idSessionLocal::RunGameTic() {
 	static logCmd_t	logCmd;	// HUMANHEAD: static in the Mac binary
 	usercmd_t	cmd;
 
+#ifdef _XENON	// XENON: no command demos
+	// get a locally created command
+	if ( com_asyncInput.GetBool() ) {
+		cmd = usercmdGen->TicCmd( lastGameTic );
+	} else {
+		cmd = usercmdGen->GetDirectUsercmd();
+	}
+	lastGameTic++;
+#else
 	// if we are doing a command demo, read or write from the file
 	if ( cmdDemoFile ) {
 		if ( cmdDemoFile->Read( &logCmd, sizeof( logCmd ) ) ) {
@@ -3459,6 +3550,8 @@ void idSessionLocal::RunGameTic() {
 		lastGameTic++;
 	}
 
+#endif
+
 	// run the game logic every player move
 	int	start = Sys_Milliseconds();
 	gameReturn_t	ret = game->RunFrame( &cmd );
@@ -3466,6 +3559,7 @@ void idSessionLocal::RunGameTic() {
 	int end = Sys_Milliseconds();
 	time_gameFrame += end - start;	// note time used for com_speeds
 
+#ifndef _XENON
 	// check for constency failure from a recorded command
 	if ( cmdDemoFile ) {
 		if ( ret.consistencyHash != logCmd.consistencyHash ) {
@@ -3474,6 +3568,7 @@ void idSessionLocal::RunGameTic() {
 			return;
 		}
 	}
+#endif
 
 	// save the cmd for cmdDemo archiving
 	if ( logIndex < MAX_LOGGED_USERCMDS ) {
@@ -3542,26 +3637,54 @@ void idSessionLocal::Init() {
 	cmdSystem->AddCommand( "devmap", Session_DevMap_f, CMD_FL_SYSTEM, "loads a map in developer mode", idCmdSystem::ArgCompletion_MapName );
 	cmdSystem->AddCommand( "testmap", Session_TestMap_f, CMD_FL_SYSTEM, "tests a map", idCmdSystem::ArgCompletion_MapName );
 
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "writeCmdDemo", Session_WriteCmdDemo_f, CMD_FL_SYSTEM, "writes a command demo" );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "playCmdDemo", Session_PlayCmdDemo_f, CMD_FL_SYSTEM, "plays back a command demo", idCmdSystem::ArgCompletion_CmdDemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "timeCmdDemo", Session_TimeCmdDemo_f, CMD_FL_SYSTEM, "times a command demo", idCmdSystem::ArgCompletion_CmdDemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "exitCmdDemo", Session_ExitCmdDemo_f, CMD_FL_SYSTEM, "exits a command demo" );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "aviCmdDemo", Session_AVICmdDemo_f, CMD_FL_SYSTEM, "writes AVIs for a command demo", idCmdSystem::ArgCompletion_CmdDemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "aviGame", Session_AVIGame_f, CMD_FL_SYSTEM, "writes AVIs for the current game" );
+#endif
 
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "recordDemo", Session_RecordDemo_f, CMD_FL_SYSTEM, "records a demo" );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "stopRecording", Session_StopRecordingDemo_f, CMD_FL_SYSTEM, "stops demo recording" );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "playDemo", Session_PlayDemo_f, CMD_FL_SYSTEM, "plays back a demo", idCmdSystem::ArgCompletion_DemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "timeDemo", Session_TimeDemo_f, CMD_FL_SYSTEM, "times a demo", idCmdSystem::ArgCompletion_DemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "timeDemoQuit", Session_TimeDemoQuit_f, CMD_FL_SYSTEM, "times a demo and quits", idCmdSystem::ArgCompletion_DemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "aviDemo", Session_AVIDemo_f, CMD_FL_SYSTEM, "writes AVIs for a demo", idCmdSystem::ArgCompletion_DemoName );
+#endif
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "compressDemo", Session_CompressDemo_f, CMD_FL_SYSTEM, "compresses a demo file", idCmdSystem::ArgCompletion_DemoName );
+#endif
 #endif
 
 	cmdSystem->AddCommand( "disconnect", Session_Disconnect_f, CMD_FL_SYSTEM, "disconnects from a game" );
 
 #ifdef ID_DEMO_BUILD
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "endOfDemo", Session_EndOfDemo_f, CMD_FL_SYSTEM, "ends the demo version of the game" );
+#endif
 #endif
 
 	// HUMANHEAD
@@ -3570,7 +3693,9 @@ void idSessionLocal::Init() {
 	cmdSystem->AddCommand( "togglehelp", ToggleHelp_f, CMD_FL_SYSTEM, "display in-game help" );
 	// HUMANHEAD END
 
+#ifndef _XENON	// XENON: no demo commands
 	cmdSystem->AddCommand( "demoShot", Session_DemoShot_f, CMD_FL_SYSTEM, "writes a screenshot for a demo" );
+#endif
 	cmdSystem->AddCommand( "testGUI", Session_TestGUI_f, CMD_FL_SYSTEM, "tests a gui" );
 
 #ifndef	ID_DEDICATED

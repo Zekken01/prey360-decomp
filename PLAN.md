@@ -73,6 +73,13 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   returns early while it counts down.
 - **Retail used `/OPT:ICF`:** identical functions share one address (e.g. idList<T*>::DeleteContents).
   `tools/xprop.py` places functions through calls and vtables, which resolves most MULTI rows.
+- **No demos on the 360:** 15 demo commands (`recordDemo`, `playDemo`, `timeDemo`, `aviGame`, `writeCmdDemo`, ...)
+  and the cvars `com_showDemo`, `com_aviDemo*` are absent. idSessionLocal has no `cmdDemoFile` and no AVI capture
+  fields (`latchedTicNumber` etc. sit 0x2C earlier); RunGameTic reads commands only from usercmdGen.
+- **idMD5Anim** has 4 more bytes after `ref_count` (hhMD5Anim::start at 0x8C). UNKNOWN field.
+- **idRenderEntityLocal** has no HH `callbackChanged`; R_IssueEntityDefCallback clears `archived` as in Doom 3.
+- **Network:** `MAX_PACKETLEN` is 1300 (fragment size 1200).
+- **hhPlayer::LockWeapon/UnlockWeapon** test `weaponFlags` signed (the Mac build has an unsigned test).
 
 ## Target
 

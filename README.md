@@ -11,7 +11,7 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 10,728 functions placed (2,443 byte-identical, 8,285 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 10,834 functions placed (2,453 byte-identical, 8,381 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
 | Engine (Doom 3 based) | cm, framework, ui: 69 of 69 files. Renderer: 31 of 59 (the OpenGL back end is left out: the 360 draws with D3D9). Sound: not yet (XAudio on the 360, no OpenAL) | counted with the game above |
 | XDK libraries | not decompiled (linked as shipped) | 4,067 functions, 2.36 MB found by `tools/libmatch.py` |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
@@ -21,13 +21,14 @@ Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data
 
 | Retail code | Functions | Bytes | Share |
 |---|---|---|---|
-| Ours, placed (EXACT or MASKED) | 8,529 | 1,909,720 | 22.6% |
+| Ours, placed (EXACT or MASKED) | 8,636 | 1,931,428 | 22.8% |
 | XDK libraries | 3,914 | 2,338,164 | 27.6% |
-| Paired with one of ours, not matching yet | 3,256 | 2,485,104 | 29.3% |
-| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,598 | 1,735,512 | 20.5% |
+| Paired with one of ours, not matching yet | 3,154 | 2,464,648 | 29.1% |
+| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,593 | 1,734,260 | 20.5% |
 
 Some of our functions are not in retail at all: retail was linked with `/OPT:REF`, so unreferenced
-code (like `idMatX::Test`) was dropped, and Venom removed features (render demos, master servers).
+code (like `idMatX::Test`) was dropped, and Venom removed features (render and command demos, AVI
+capture, master servers). Removed features are kept in the source behind `#ifndef _XENON`.
 
 What is known about the build, and what has been fixed so far, is logged in [PLAN.md](PLAN.md) under "Findings so far". Highlights:
 
@@ -92,7 +93,8 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/xprop.py` | Places functions through the calls, vtables, data references (globals, strings) and static initializer table of matched code (run by `match.py`). Writes `config/xprop_<name>.txt`; resolved ones become EXACT/MASKED in the match file. |
 | `tools/coverage.py` | Splits the retail `.text` into ours (placed), XDK library, paired with one of ours (near miss) and unknown. Writes `config/coverage_<name>.txt`. |
 | `tools/worklist.py` | Ranks near misses (call-graph, fuzzy and string pairs) by how many instructions still differ. Writes `config/worklist_<name>.txt`. |
-| `tools/quick.py` | Compiles one file without `/GL` and diffs one function against a retail address in about a second. `-` as the file finds it from `build/obj`. |
+| `tools/quick.py` | Compiles one file without `/GL` and diffs one function against a retail address in about a second. `-` as the file finds its source from `build/link/all.map`. |
+| `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
 | `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
 
 ## Repository layout

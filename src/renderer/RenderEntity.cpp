@@ -39,7 +39,9 @@ idRenderEntityLocal::idRenderEntityLocal() {
 	index					= 0;
 	lastModifiedFrameNum	= 0;
 	archived				= false;
+#ifndef _XENON
 	callbackChanged			= false;	// HUMANHEAD
+#endif
 	dynamicModel			= NULL;
 	dynamicModelFrameCount	= 0;
 	cachedDynamicModel		= NULL;
