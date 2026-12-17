@@ -4,8 +4,11 @@ Large functions rarely match (inlining differs), and fuzzy.py only looks near pl
 Strings survive both: a function referencing a set of strings no other function references
 identifies itself.
 
+Functions Venom changed are paired by the best string overlap instead (Jaccard >= 0.4, mutual best).
+
 Usage: python tools/strpair.py <link name>
 Writes config/strpair_<name>.txt: <retail VA> <our size> <retail size> <similarity> <symbol>
+  (similarity: code similarity for identical string sets, string overlap for the others)
 """
 import os, sys, collections, difflib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,6 +71,52 @@ def main():
             wb = [b[i:i + 4] for i in range(0, len(b), 4)]
             r = difflib.SequenceMatcher(None, wa, wb, autojunk=False).ratio() if len(wa) * len(wb) < 4e7 else 0.0
             rows.append((ra, n, rsize[ra], r, sym))
+    # Venom changed many large functions (new strings, some removed): pair the rest by the best
+    # string overlap (Jaccard), when each side is the other's best choice.
+    done_r = {r[0] for r in rows}
+    done_o = {r[4] for r in rows}
+    inv = collections.defaultdict(set)
+    for a, s in os_.items():
+        if osym[a][1] not in done_o:
+            for t in s:
+                inv[t].add(a)
+    def best_ours(ra):
+        s = rs[ra]
+        cand = collections.Counter()
+        for t in s:
+            for a in inv.get(t, ()):
+                cand[a] += 1
+        best, bj = None, 0.0
+        for a, k in cand.items():
+            j = k / float(len(s | os_[a]))
+            if j > bj:
+                best, bj = a, j
+        return best, bj
+    rinv = collections.defaultdict(set)
+    for a, s in rs.items():
+        if a not in done_r:
+            for t in s:
+                rinv[t].add(a)
+    def best_retail(oa):
+        s = os_[oa]
+        cand = collections.Counter()
+        for t in s:
+            for a in rinv.get(t, ()):
+                cand[a] += 1
+        best, bj = None, 0.0
+        for a, k in cand.items():
+            j = k / float(len(s | rs[a]))
+            if j > bj:
+                best, bj = a, j
+        return best, bj
+    for ra in rs:
+        if ra in done_r or len(rs[ra]) < 2:
+            continue
+        oa, j = best_ours(ra)
+        if oa is None or j < 0.4 or best_retail(oa)[0] != ra:
+            continue
+        n, sym = osym[oa]
+        rows.append((ra, n, rsize[ra], j, sym))
     rows.sort()
     with open(os.path.join(ROOT, "config", "strpair_%s.txt" % name), "w", newline="\n") as f:
         for ra, n, rn, r, sym in rows:
