@@ -326,6 +326,18 @@ public:
 	void			ListModels( void );
 	// write a collision model file for the map entity
 	bool			WriteCollisionModelForMapEntity( const idMapEntity *mapEnt, const char *filename, const bool testTraceModel = true );
+#ifdef _XENON
+	// XENON: eight Venom slots end the retail vtable (24-31, mostly small inline functions).
+	// Names and signatures unknown.
+	virtual void	VenomCollision24( void ) {}
+	virtual void	VenomCollision25( void ) {}
+	virtual void	VenomCollision26( void ) {}
+	virtual void	VenomCollision27( void ) {}
+	virtual void	VenomCollision28( void ) {}
+	virtual void	VenomCollision29( void ) {}
+	virtual void	VenomCollision30( void ) {}
+	virtual void	VenomCollision31( void ) {}
+#endif
 
 	//HUMANHEAD rww
 #if _HH_INLINED_PROC_CLIPMODELS

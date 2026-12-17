@@ -52,6 +52,9 @@ public:
 	virtual int				AnimationLength();
 	virtual void			Close();
 	virtual void			ResetTime(int time);
+#ifdef _XENON
+	virtual int				VenomCinematic6( void ) { return 0; }	// XENON: placeholder, see Cinematic.h
+#endif
 
 private:
 	unsigned int			mcomp[256];

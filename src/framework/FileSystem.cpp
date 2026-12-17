@@ -367,9 +367,30 @@ public:
 	virtual	void			ClearPureChecksums( void );
 	virtual int				GetOSMask( void );
 	virtual int				ReadFile( const char *relativePath, void **buffer, ID_TIME_T *timestamp );
+#ifdef _XENON	// XENON: placeholders, see FileSystem.h
+	virtual void			VenomFileSystem24( void ) {}
+	virtual void			VenomFileSystem25( void ) {}
+	virtual void			VenomFileSystem26( void ) {}
+#endif
 	virtual void			FreeFile( void *buffer );
 	virtual int				WriteFile( const char *relativePath, const void *buffer, int size, const char *basePath = "fs_savepath" );
 	virtual void			RemoveFile( const char *relativePath );	
+#ifdef _XENON
+	// XENON: twelve Venom slots (57-68) come before OpenFileReadFlags, the last slot (69), in the
+	// retail vtable. Names and signatures unknown.
+	virtual void			VenomFileSystem57( void ) {}
+	virtual void			VenomFileSystem58( void ) {}
+	virtual void			VenomFileSystem59( void ) {}
+	virtual void			VenomFileSystem60( void ) {}
+	virtual void			VenomFileSystem61( void ) {}
+	virtual void			VenomFileSystem62( void ) {}
+	virtual void			VenomFileSystem63( void ) {}
+	virtual void			VenomFileSystem64( void ) {}
+	virtual void			VenomFileSystem65( void ) {}
+	virtual void			VenomFileSystem66( void ) {}
+	virtual void			VenomFileSystem67( void ) {}
+	virtual void			VenomFileSystem68( void ) {}
+#endif
 	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
 	virtual idFile *		OpenFileRead( const char *relativePath, bool allowCopyFiles = true, const char* gamedir = NULL );
 	virtual idFile *		OpenFileWrite( const char *relativePath, const char *basePath = "fs_savepath" );

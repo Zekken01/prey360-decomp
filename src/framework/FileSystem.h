@@ -193,6 +193,13 @@ public:
 							// A 0 byte will always be appended at the end, so string ops are safe.
 							// The buffer should be considered read-only, because it may be cached for other uses.
 	virtual int				ReadFile( const char *relativePath, void **buffer, unsigned *timestamp = NULL ) = 0;
+#ifdef _XENON
+	// XENON: three Venom slots follow ReadFile in the retail vtable (24: 480 bytes; 25 and 26 are
+	// small inline functions). Names and signatures unknown.
+	virtual void			VenomFileSystem24( void ) = 0;
+	virtual void			VenomFileSystem25( void ) = 0;
+	virtual void			VenomFileSystem26( void ) = 0;
+#endif
 							// Frees the memory allocated by ReadFile.
 	virtual void			FreeFile( void *buffer ) = 0;
 							// Writes a complete file, will create any needed subdirectories.

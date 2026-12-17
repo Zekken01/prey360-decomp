@@ -62,6 +62,11 @@ public:
 
 	// closes the file and frees all allocated memory
 	virtual void		ResetTime(int time);
+#ifdef _XENON
+	// XENON: one more Venom slot ends the retail vtable (base 0x822AED10 and idCinematicLocal 0x82126E78,
+	// both 8 bytes). Name and signature unknown.
+	virtual int			VenomCinematic6( void ) { return 0; }
+#endif
 };
 
 /*
