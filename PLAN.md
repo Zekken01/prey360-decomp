@@ -20,6 +20,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **idFile** has no Mac `ReadVec5`/`WriteVec5` (base vtable 43 slots; WriteBool at 0x90).
 - **idProgram** limits predate HH's "PCF 5/30/06: Added 20%": MAX_GLOBALS 442368, MAX_FUNCS 3072,
   MAX_STATEMENTS 94208 (retail idGameLocal is 602,904 bytes smaller; `tools/bigoff.py` found it).
+- **hhInventory** has no `lastShot[]` ("PATCH 7-27-06"). Retail idPlayer::Save is at 0x82669440,
+  Restore at 0x8266EA38; idPlayer field offsets otherwise equal ours.
+- **Branch point:** HH's dated `PCF`/`PATCH` markers newer than Venom's branch are absent. "PCF BG 5/30/06"
+  is absent, so the branch predates 5/30/06. 103 files carry dated markers (most 4/26-5/26); each needs
+  checking against retail (`grep -rnE '(PCF|PATCH)' src`).
 - **idStr** has no string block allocator (`FreeData` calls `delete[]`).
 - **SIMD:** retail has `idSIMD_Generic` and Venom's `idSIMD_Xenon` ("Altivec (Xenon)"); the latter is new code.
 - **Not a source issue:** constant loads sometimes use `lis/addi` + offset vs `lis` + `lfs lo(r)`

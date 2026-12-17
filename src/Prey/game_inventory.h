@@ -45,7 +45,9 @@ public:
 	idStr				energyType;
 	bool				altMode[ MAX_WEAPONS ];
 	bool				weaponRaised[ MAX_WEAPONS ];
+#ifndef _XENON	// XENON: the 360 build predates the 7-27-06 patch (retail hhInventory::zoomFov at 0x114)
 	int					lastShot[ MAX_WEAPONS ];		//HUMANHEAD bjk PATCH 7-27-06
+#endif
 	int					zoomFov;
 };
 

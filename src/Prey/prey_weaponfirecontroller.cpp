@@ -178,10 +178,12 @@ bool hhWeaponFireController::LaunchProjectiles( const idVec3& pushVelocity ) {
 		owner->AddProjectilesFired( numProjectiles );
 	}
 
+#ifndef _XENON	// XENON: before the 7-27-06 patch
 	//HUMANHEAD bjk PATCH 7-27-06
 	if( gameLocal.isMultiplayer ) {
 		owner->inventory.lastShot[owner->GetWeaponNum( self->spawnArgs.GetString( "classname" ) )] = gameLocal.time + 1000;
 	}
+#endif
 
 	return true;
 }

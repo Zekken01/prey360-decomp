@@ -41,5 +41,5 @@ for line in open(os.path.join(ROOT, "config", "fuzzy_%s.txt" % name)):
                 pairs[(dp, dq)] += 1
                 ex.setdefault((dp, dq), sym)
 for (dp, dq), c in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0])):
-    if c >= 2:
+    if c >= int(os.environ.get("MINC", "2")):
         print("%5d  0x%04x -> 0x%04x (%+d)  %s" % (c, dp & 0xFFFF, dq & 0xFFFF, dq - dp, ex[(dp, dq)][:70]))

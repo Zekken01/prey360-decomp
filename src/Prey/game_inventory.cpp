@@ -12,7 +12,9 @@ void hhInventory::Clear() {
 	energyType = "energy_plasma";
 	memset( altMode, 0, sizeof( altMode ) );
 	memset( weaponRaised, 0, sizeof( weaponRaised ) );
+#ifndef _XENON
 	memset( lastShot, 0, sizeof( lastShot ) );		//HUMANHEAD bjk PATCH 7-27-06
+#endif
 	zoomFov = 0;
 
 	idInventory::Clear();
@@ -41,7 +43,9 @@ void hhInventory::Restore( idRestoreGame *savefile ) {
 	savefile->ReadString( energyType );
 	savefile->Read(&altMode, sizeof(altMode));
 	savefile->Read(&weaponRaised, sizeof(weaponRaised));
+#ifndef _XENON
 	memset( lastShot, 0, sizeof( lastShot ) );		//HUMANHEAD bjk PATCH 7-27-06
+#endif
 	savefile->ReadInt( zoomFov );
 }
 

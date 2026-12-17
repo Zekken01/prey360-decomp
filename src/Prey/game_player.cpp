@@ -1599,7 +1599,11 @@ void hhPlayer::Weapon_Combat( void ) {
 		AI_RELOAD = false;
 	}
 
+#ifdef _XENON	// XENON: before the 7-27-06 patch
+	if ( idealWeapon != currentWeapon ) {
+#else
 	if ( idealWeapon != currentWeapon && (!gameLocal.isMultiplayer || inventory.lastShot[idealWeapon] < gameLocal.time) ) {	//HUMANHEAD bjk PATCH 7-27-06
+#endif
 		if ( weaponCatchup ) {
 			assert( gameLocal.isClient );
 #ifndef HUMANHEAD //HUMANHEAD rww FIXME!!!! this also produces horrible memory leaks because of the dirty fire controller stuff
