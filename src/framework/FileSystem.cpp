@@ -428,6 +428,9 @@ public:
 private:
 	friend dword 			BackgroundDownloadThread( void *parms );
 
+#ifdef _XENON
+	int						xenonUnknown[5023];	// XENON: retail searchPaths is at 0x4E80. Venom pak data. UNKNOWN.
+#endif
 	searchpath_t *			searchPaths;
 	int						readCount;			// total bytes read
 	int						loadCount;			// total files read

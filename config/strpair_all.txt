@@ -399,7 +399,6 @@
 827e30d0    572    588 0.566 ?ProcessMessage@idAsyncServer@@AAA_NUnetadr_t@@AAVidBitMsg@@@Z
 827e3c48    392    416 0.733 ?Spawn@idAsyncServer@@QAAXXZ
 827e5058    388    376 0.723 ?Kick_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
-827e51d0     72     64 0.941 ?Heartbeat_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e5a88    764    680 0.576 ?Init@idAsyncNetwork@@SAXXZ
 827e62e8    688    712 0.663 ?ProcessChallengeResponseMessage@idAsyncClient@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
 827e6620    196    200 0.869 ?InitPort@idAsyncClient@@QAA_NXZ
@@ -452,9 +451,7 @@
 828271f8    424    424 0.623 ?AddZipFile@idFileSystemLocal@@UAAHPBD@Z
 82827470    556    536 0.381 ?TouchFileList_f@idFileSystemLocal@@SAXABVidCmdArgs@@@Z
 8282a148   1700   1684 0.255 ?FS_WriteFloatString@@YAHPADPBD0@Z
-8282bbc0     24     12 0.667 ?DefaultDefinition@idDeclTable@@UBAPBDXZ
 8282c7c0   1964   1944 0.424 ?Parse@idDeclSkin@@UAA_NPBDH@Z
-8282cfe0     24     12 0.667 ?DefaultDefinition@hhDeclBeam@@UBAPBDXZ
 82830b88    856    856 0.514 ?Parse@idDeclAudio@@UAA_NPBDH@Z
 82830ee0   1052   1052 0.479 ?Parse@idDeclVideo@@UAA_NPBDH@Z
 82831300   1468   1484 0.539 ?Parse@idDeclEmail@@UAA_NPBDH@Z

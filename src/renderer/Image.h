@@ -224,6 +224,9 @@ public:
 	bool				backgroundLoadInProgress;	// true if another thread is reading the complete d3t file
 	backgroundDownload_t	bgl;
 	idImage *			bglNext;				// linked from tr.backgroundImageLoads
+#ifdef _XENON
+	int					xenonUnknown[22];	// XENON: retail imgName is at 0x4C0 (0x58 later). Venom D3D texture data. UNKNOWN.
+#endif
 
 	// parameters that define this image
 	idStr				imgName;				// game path, including extension (except for cube maps), may be an image program

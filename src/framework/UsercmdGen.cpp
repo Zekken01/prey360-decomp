@@ -386,6 +386,9 @@ private:
 	int				mouseDx, mouseDy;	// added to by mouse events
 	int				joystickAxis[MAX_JOYSTICK_AXIS];	// set by joystick events
 
+#ifdef _XENON
+	int				xenonUnknown[6];	// XENON: retail gameSensitivityFactor is at 0xB08 (Init). UNKNOWN.
+#endif
 	float			gameSensitivityFactor;	// HUMANHEAD: set by the game (SetGameSensitivityFactor)
 
 	static idCVar	in_yawSpeed;
@@ -680,10 +683,22 @@ void idUsercmdGenLocal::JoystickMove( void ) {
 idUsercmdGenLocal::CmdButtons
 ==============
 */
+#ifdef _XENON
+// XENON: tics to ignore buttons after the main menu closes (set to 30 by the menu "close"
+// command, so the button that closed it does not also fire). Name UNKNOWN.
+int xenonMenuButtonDelay = 0;
+#endif
+
 void idUsercmdGenLocal::CmdButtons( void ) {
 	int		i;
 
 	cmd.buttons = 0;
+#ifdef _XENON
+	if ( xenonMenuButtonDelay > 0 ) {
+		xenonMenuButtonDelay--;
+		return;
+	}
+#endif
 
 	// figure button bits
 	for (i = 0 ; i <= 7 ; i++) {

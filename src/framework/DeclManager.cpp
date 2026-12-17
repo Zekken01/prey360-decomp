@@ -230,6 +230,9 @@ public:
 	const idDeclFile *			GetImplicitDeclFile( void ) const { return &implicitDecls; }
 
 private:
+#ifdef _XENON
+	int							xenonUnknown[3];	// XENON: retail declTypes is at 0x10. UNKNOWN.
+#endif
 	idList<idDeclType *>		declTypes;
 	idList<idDeclFolder *>		declFolders;
 

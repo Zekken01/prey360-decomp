@@ -31,6 +31,10 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "Session_local.h"
 
+#ifdef _XENON
+extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
+#endif
+
 // HUMANHEAD: punkbuster client and server switches (punkbuster/pbcl.cpp, pbsv.cpp)
 extern "C" {
 int		isPbClEnabled( void );
@@ -983,6 +987,9 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 			if ( mapSpawned ) {
 				ExitMenu();
 			}
+#ifdef _XENON
+			xenonMenuButtonDelay = 30;
+#endif
 			continue;
 		}
 

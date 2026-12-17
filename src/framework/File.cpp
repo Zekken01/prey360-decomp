@@ -365,6 +365,13 @@ int idFile::ReadUnsignedChar( unsigned char &value ) {
 	return Read( &value, sizeof( value ) );
 }
 
+#ifdef _XENON
+// XENON: idFile's typed float readers and writers do not swap (retail ReadFloat is a tail call to
+// Read, WriteMat3 copies and writes). idSaveGame still swaps.
+#define LittleFloat( x )				( x )
+#define LittleRevBytes( p, s, n )
+#endif
+
 /*
  =================
  idFile::ReadFloat
@@ -479,7 +486,12 @@ int idFile::ReadMat3( idMat3 &mat ) {
  =================
  */
 int idFile::WriteInt( const int value ) {
+#ifdef _XENON	// XENON: retail stores value before swapping it
+	int v = value;
+	v = LittleLong(v);
+#else
 	int v = LittleLong(value);
+#endif
 	return Write( &v, sizeof( v ) );
 }
 
@@ -489,7 +501,12 @@ int idFile::WriteInt( const int value ) {
  =================
  */
 int idFile::WriteUnsignedInt( const unsigned int value ) {
+#ifdef _XENON	// XENON: retail stores value before swapping it
+	unsigned int v = value;
+	v = LittleLong(v);
+#else
 	unsigned int v = LittleLong(value);
+#endif
 	return Write( &v, sizeof( v ) );
 }
 
@@ -499,7 +516,12 @@ int idFile::WriteUnsignedInt( const unsigned int value ) {
  =================
  */
 int idFile::WriteShort( const short value ) {
+#ifdef _XENON	// XENON: retail stores value before swapping it
+	short v = value;
+	v = LittleShort(v);
+#else
 	short v = LittleShort(value);
+#endif
 	return Write( &v, sizeof( v ) );
 }
 
@@ -509,7 +531,12 @@ int idFile::WriteShort( const short value ) {
  =================
  */
 int idFile::WriteUnsignedShort( const unsigned short value ) {
+#ifdef _XENON	// XENON: retail stores value before swapping it
+	unsigned short v = value;
+	v = LittleShort(v);
+#else
 	unsigned short v = LittleShort(value);
+#endif
 	return Write( &v, sizeof( v ) );
 }
 
@@ -631,6 +658,11 @@ int idFile::WriteMat3( const idMat3 &mat ) {
 	LittleRevBytes(&v, sizeof(float), sizeof(v)/sizeof(float) );
 	return Write( &v, sizeof( v ) );
 }
+
+#ifdef _XENON
+#undef LittleFloat
+#undef LittleRevBytes
+#endif
 
 /*
 =================================================================================

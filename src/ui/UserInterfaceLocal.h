@@ -178,6 +178,9 @@ public:
 private:
 	bool						debuggerInteractive;	// HUMANHEAD: byte at 0x4 in the Mac binary
 	idRectangle					screenRect;
+#ifdef _XENON
+	int							xenonUnknown[2];	// XENON: retail dc is at 0x20 (SetSize). UNKNOWN.
+#endif
 	idDeviceContext				dc;
 
 	idList<idUserInterfaceLocal*> guis;

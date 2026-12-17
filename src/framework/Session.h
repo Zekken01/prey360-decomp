@@ -168,7 +168,9 @@ public:
 	// Demos can be recorded and played at the same time when splicing.
 	idDemoFile *	readDemo;
 	idDemoFile *	writeDemo;
+#ifndef _XENON	// XENON: no render demos; retail deathwalkMap is at 0xC8
 	int				renderdemoVersion;
+#endif
 
 	// HUMANHEAD: subtitle slots (offset 0x18 in the Mac binary; idSession's
 	// destructor frees their strings). Struct and field names are UNVERIFIED.

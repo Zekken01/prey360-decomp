@@ -64,9 +64,11 @@ cpuid_t idSysLocal::GetProcessorId( void ) {
 	return Sys_GetProcessorId();
 }
 
+#ifndef _XENON	// XENON: not in retail idSysLocal
 const char *idSysLocal::GetProcessorString( void ) {
 	return Sys_GetProcessorString();
 }
+#endif
 
 const char *idSysLocal::FPU_GetState( void ) {
 	return Sys_FPU_GetState();

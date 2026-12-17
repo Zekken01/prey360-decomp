@@ -11,7 +11,7 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 7,337 functions placed uniquely (1,798 byte-identical, 5,539 after masking) |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 8,566 functions placed (2,296 byte-identical, 6,270 after masking; includes 1,100 placed through calls and vtables) |
 | Engine (Doom 3 based) | cm, framework, ui: 69 of 69 files. Renderer: 31 of 59 (the OpenGL back end is left out: the 360 draws with D3D9). Sound: not yet (XAudio on the 360, no OpenAL) | counted with the game above |
 | XDK libraries | not decompiled (linked as shipped) | 4,067 functions, 2.36 MB found by `tools/libmatch.py` |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
@@ -61,6 +61,8 @@ python tools/match.py all build/obj                                    # link ev
 python tools/match.py idlib build/obj/idLib                              # or one part
 python tools/fuzzy.py idlib                                              # place near misses
 python tools/cmp.py idlib <symbol> [retail VA]                           # side-by-side diff
+python tools/worklist.py all                                             # near misses, fewest differences first
+python tools/quick.py - <symbol> <retail VA>                             # one function, no link
 ```
 
 | Tool | What it does |
@@ -76,6 +78,9 @@ python tools/cmp.py idlib <symbol> [retail VA]                           # side-
 | `tools/rtti.py` | Recovers class names and vtables from MSVC RTTI. Writes `config/vtables.txt`; `--compare <link>` lists classes whose slot count differs. |
 | `tools/libmatch.py` | Finds XDK library functions in retail from the `.lib` objects and their relocations. Writes `config/libmatch.txt`. |
 | `tools/strpair.py` | Pairs unplaced functions with retail functions that reference the same strings. |
+| `tools/xprop.py` | Places functions through calls and vtables of matched code (run by `match.py`). Writes `config/xprop_<name>.txt`; resolved ones become EXACT/MASKED in the match file. |
+| `tools/worklist.py` | Ranks near misses (call-graph, fuzzy and string pairs) by how many instructions still differ. Writes `config/worklist_<name>.txt`. |
+| `tools/quick.py` | Compiles one file without `/GL` and diffs one function against a retail address in about a second. `-` as the file finds it from `build/obj`. |
 | `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
 
 ## Repository layout

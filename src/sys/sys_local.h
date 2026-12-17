@@ -45,7 +45,9 @@ public:
 	virtual double			GetClockTicks( void );
 	virtual double			ClockTicksPerSecond( void );
 	virtual cpuid_t			GetProcessorId( void );
+#ifndef _XENON	// XENON: not in retail idSysLocal
 	virtual const char *	GetProcessorString( void );
+#endif
 	virtual const char *	FPU_GetState( void );
 	virtual bool			FPU_StackIsEmpty( void );
 	virtual void			FPU_SetFTZ( bool enable );

@@ -222,6 +222,9 @@ public:
 	idPlane					frustum[6];				// in global space, positive side facing out, last two are front/back
 	idWinding *				frustumWindings[6];		// used for culling
 	srfTriangles_t *		frustumTris;			// triangulated frustumWindings[]
+#ifdef _XENON
+	int						xenonUnknown[24];		// XENON: retail numShadowFrustums is at 0x264 (R_MakeShadowFrustums). UNKNOWN.
+#endif
 
 	int						numShadowFrustums;		// one for projected lights, usually six for point lights
 	shadowFrustum_t			shadowFrustums[6];

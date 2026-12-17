@@ -428,7 +428,9 @@ void idSessionLocal::Clear() {
 	menuSoundWorld = NULL;
 	readDemo = NULL;
 	writeDemo = NULL;
+#ifndef _XENON
 	renderdemoVersion = 0;
+#endif
 	cmdDemoFile = NULL;
 	loadingMusicPlaying = false;	// HUMANHEAD
 
@@ -1302,7 +1304,9 @@ void idSessionLocal::StartPlayingRenderDemo( idStr demoName ) {
 
 	// setup default render demo settings
 	// that's default for <= Doom3 v1.1
+#ifndef _XENON
 	renderdemoVersion = 1;
+#endif
 	savegameVersion = 16;
 
 	AdvanceRenderDemo( true );
@@ -2863,8 +2867,12 @@ void idSessionLocal::AdvanceRenderDemo( bool singleFrameOnly ) {
 		}
 		// appears in v1.2, with savegame format 17
 		if ( ds == DS_VERSION ) {
+#ifndef _XENON
 			readDemo->ReadInt( renderdemoVersion );
+#endif
+#ifndef _XENON
 			common->Printf( "reading a v%d render demo\n", renderdemoVersion );
+#endif
 			// set the savegameVersion to current for render demo paths that share the savegame paths
 			savegameVersion = SAVEGAME_VERSION;
 			continue;

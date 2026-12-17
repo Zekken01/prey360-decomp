@@ -9,6 +9,8 @@ Usage: python tools/match.py <name> <obj or dir>...
           MASKED identical after address masking (tools/ppcmask.py), unique
           MULTI  several retail addresses (identical small functions)
           NONE   not found
+  Then tools/xprop.py places functions through calls and vtables (MULTI or NONE that the matched
+  code pins to one address and whose code matches there become EXACT or MASKED).
 """
 import os, sys, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -207,6 +209,13 @@ def main():
     with open(os.path.join(ROOT, "config", "match_%s.txt" % name), "w", newline="\n") as f:
         for st, va, n, sym in rows:
             f.write("%-6s %s %6d %s\n" % (st, "%08x" % va if va else "-       ", n, sym))
+    # place what calls and vtables pin down (MULTI with one caller-given address, and so on)
+    import xprop
+    xprop.apply(name)
+    rows = []
+    for line in open(os.path.join(ROOT, "config", "match_%s.txt" % name)):
+        p = line.split(None, 3)
+        rows.append((p[0], p[1], int(p[2]), p[3]))
     tot = {}
     for st, va, n, sym in rows:
         c, b = tot.get(st, (0, 0))

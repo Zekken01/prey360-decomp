@@ -62,6 +62,17 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **Not a source issue:** constant loads sometimes use `lis/addi` + offset vs `lis` + `lfs lo(r)`
   depending on final addresses (LTCG/linker layout); expect these to resolve only in a full link.
 - **Build string:** `win-x86`, version `Prey 0.2`, `Jun  8 2006 10:39:11`.
+- **Byte order:** idFile's typed float readers/writers (ReadFloat, ReadVec*, ReadMat3, Write*) do not
+  swap; idSaveGame still does. Int/short writers store the value before calling LittleLong/LittleShort.
+- **More Venom fields (placeholders):** idUserInterfaceManagerLocal +8 before `dc`; idDeclManagerLocal +12
+  before `declTypes`; idAsyncServer +4 before `localClientNum`; idImage +0x58 before `imgName`;
+  idFileSystemLocal +0x4E7C before `searchPaths` (pak data); idRenderLightLocal +96 after `frustumTris`;
+  idUsercmdGenLocal +24 before `gameSensitivityFactor`. idSession has no `renderdemoVersion`.
+- **idSys** has no `GetProcessorString` (slot 5 is FPU_GetState); FPU stack checks are gone (no "FPU" strings).
+- **Menu button lockout:** the menu "close" command sets a global to 30; `idUsercmdGenLocal::CmdButtons`
+  returns early while it counts down.
+- **Retail used `/OPT:ICF`:** identical functions share one address (e.g. idList<T*>::DeleteContents).
+  `tools/xprop.py` places functions through calls and vtables, which resolves most MULTI rows.
 
 ## Target
 
@@ -152,5 +163,5 @@ Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect the
 ## Open questions
 
 - Repo: public, `Zekken01/prey360-decomp` (decided 2026-12-17). Must not contain XDK files.
-- Same goal style as the Mac decomp (keep going until told to stop), or planning only for now?
+- Goal: keep going (user, 2026-12-17), aiming at a full decompilation.
 - Is there any other 360 build (demo, debug, beta) with symbols or a `.map`? A PDB would change everything.

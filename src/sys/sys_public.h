@@ -584,7 +584,9 @@ public:
 	virtual double			GetClockTicks( void ) = 0;
 	virtual double			ClockTicksPerSecond( void ) = 0;
 	virtual cpuid_t			GetProcessorId( void ) = 0;
+#ifndef _XENON	// XENON: not in retail idSysLocal (slot 5 is FPU_GetState)
 	virtual const char *	GetProcessorString( void ) = 0;
+#endif
 	virtual const char *	FPU_GetState( void ) = 0;
 	virtual bool			FPU_StackIsEmpty( void ) = 0;
 	virtual void			FPU_SetFTZ( bool enable ) = 0;
