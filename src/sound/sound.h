@@ -262,6 +262,10 @@ public:
 
 	// for save games.  Index will always be > 0
 	virtual	int				Index( void ) const = 0;
+#ifdef _XENON
+	// XENON: one more slot ends the retail vtable (vxSoundEmitter slot 14, 72 bytes). Unknown.
+	virtual void			VenomSoundEmitter14( void ) = 0;
+#endif
 };
 
 // HUMANHEAD: also used by idRenderWorldLocal::SoundPortalFlow_r
@@ -322,11 +326,13 @@ public:
 	//HUMANHEAD END
 
 	// dumps the current state and begins archiving commands
+#ifndef _XENON	// XENON: no sound demos (retail vxSoundWorld has Pause at slot 16)
 	virtual void			StartWritingDemo( idDemoFile *demo ) = 0;
 	virtual void			StopWritingDemo() = 0;
 
 	// read a sound command from a demo file
 	virtual void			ProcessDemoCommand( idDemoFile *demo ) = 0;
+#endif
 
 	// pause and unpause the sound world
 	virtual void			Pause( void ) = 0;
@@ -354,6 +360,13 @@ public:
 	virtual void			SetEnviroSuit( bool active ) = 0;
 	virtual void			SetSpiritWalkEffect( bool active ) = 0;	// HUMANHEAD pdm
 	virtual void			SetVoiceDucker( bool active ) = 0;		// HUMANHEAD pdm
+#ifdef _XENON
+	// XENON: four more slots end the retail vtable (Venom vxSoundWorld, 28-31). Names and signatures unknown.
+	virtual void			VenomSoundWorld28( void ) = 0;
+	virtual void			VenomSoundWorld29( void ) = 0;
+	virtual void			VenomSoundWorld30( void ) = 0;
+	virtual void			VenomSoundWorld31( void ) = 0;
+#endif
 };
 
 

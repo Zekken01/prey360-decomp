@@ -688,8 +688,8 @@ void idSessionLocal::StopRecordingRenderDemo() {
 		common->Printf( "idSessionLocal::StopRecordingRenderDemo: not recording\n" );
 		return;
 	}
+#ifndef _XENON	// XENON: no render or sound demos (retail has none of the session demo strings)
 	sw->StopWritingDemo();
-#ifndef _XENON	// XENON: no render demos (retail has none of the session demo strings)
 	rw->StopWritingDemo();
 #endif
 
@@ -1170,8 +1170,8 @@ void idSessionLocal::StartRecordingRenderDemo( const char *demoName ) {
 	writeDemo->WriteInt( RENDERDEMO_VERSION );
 
 	// if we are in a map already, dump the current state
-	sw->StartWritingDemo( writeDemo );
 #ifndef _XENON
+	sw->StartWritingDemo( writeDemo );
 	rw->StartWritingDemo( writeDemo );
 	uiManager->StartWritingDemo( writeDemo );	// HUMANHEAD
 #endif
@@ -2856,7 +2856,9 @@ void idSessionLocal::AdvanceRenderDemo( bool singleFrameOnly ) {
 			continue;
 		}
 		if ( ds == DS_SOUND ) {
+#ifndef _XENON
 			sw->ProcessDemoCommand( readDemo );
+#endif
 			continue;
 		}
 		// appears in v1.2, with savegame format 17

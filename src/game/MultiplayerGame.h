@@ -252,11 +252,18 @@ private:
 	static const int	ThrottleDelay[];
 
 	// state vars
+#ifndef _XENON
 	gameState_t		gameState;				// what state the current game is in
 	gameState_t		nextState;				// state to switch to when nextStateSwitch is hit
 	int				pingUpdateTime;			// time to update ping
+#endif
 
 	mpPlayerState_t	playerState[ MAX_CLIENTS ];
+#ifdef _XENON	// XENON: retail has playerState at 0 and gameState at 0x300
+	gameState_t		gameState;				// what state the current game is in
+	gameState_t		nextState;				// state to switch to when nextStateSwitch is hit
+	int				pingUpdateTime;			// time to update ping
+#endif
 
 											// keep track of clients which are willingly in spectator mode
 

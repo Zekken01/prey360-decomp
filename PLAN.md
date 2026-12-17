@@ -20,6 +20,9 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **Venom interface slots** (placeholders `Venom*` until named): idFileSystem 3 after ReadFile, and
   idFileSystemLocal 12 before OpenFileReadFlags (70 slots); idCollisionModelManagerLocal 8 at the end (32);
   idConsole and idCinematic one each at the end; idListGUI two at the end.
+- **Sound:** retail's sound world and emitter are Venom's `vxSoundWorld` (32 slots: no demo slots, four
+  new at the end) and `vxSoundEmitter` (15: one new at the end).
+- **idMultiplayerGame** has playerState first and gameState/nextState/pingUpdateTime after it.
   idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.
 - **LTCG confirmed:** Rich id 114 is "C++ compiled with /GL" (tested). A partial link lets LTCG specialise
   functions for the callers it sees, so `tools/match.py` links twice (plain, and with every function
