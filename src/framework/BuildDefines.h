@@ -52,7 +52,11 @@
 #endif
 
 #ifndef ID_ENABLE_CURL
+	#ifdef _XENON	// XENON: no curl in the retail binary
+	#define ID_ENABLE_CURL 0
+	#else
 	#define ID_ENABLE_CURL 1
+	#endif
 #endif
 
 // fake a pure client. useful to connect an all-debug client to a server

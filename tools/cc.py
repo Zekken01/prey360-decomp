@@ -8,8 +8,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xdk
 
 # Prey SDK 2005 Release|Win32 settings (match retail idStr exactly), plus Xenon defines.
+# WIN32 is defined by both PC project files (engine and game); Venom kept it.
 FLAGS = ["/nologo", "/c", "/GL", "/O2", "/Ob2", "/Oi", "/Ot", "/GF", "/GS-", "/Gy", "/GR", "/EHsc",
-         "/W3", "/D_XBOX", "/D_XENON", "/DNDEBUG", "/D__DOOM__", "/DHUMANHEAD", "/D_DOTNET_2005"]
+         "/W3", "/DWIN32", "/D_XBOX", "/D_XENON", "/DNDEBUG", "/D__DOOM__", "/DHUMANHEAD", "/D_DOTNET_2005"]
 
 
 def obj_path(src):

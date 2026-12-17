@@ -50,6 +50,9 @@ float SawTooth( float t ) {
 Hermite
 ===============
 */
+#ifdef _XENON	// XENON: game_playerview.cpp has a global Hermite too, and the 360 links both into one image
+static
+#endif
 float Hermite( float t, float p0, float p1, float m0, float m1 ) {
 	float t2 = t * t;
 	float t3 = t * t2;

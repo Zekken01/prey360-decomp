@@ -5,6 +5,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 ## Findings so far
 
 - **Flags:** Prey SDK 2005 Release settings match exactly: `/O2 /Ob2 /Oi /Ot /GF /GS- /Gy /GR` plus `/GL`.
+- **One image, no GAME_DLL:** game and engine are linked together. Retail has `TestGameAPI` (only built
+  without GAME_DLL), and the engine globals (`common`, `cvarSystem`...) are scattered engine variables, not
+  the game DLL's block. Everything is compiled with the same defines (`WIN32 _XBOX _XENON NDEBUG __DOOM__
+  HUMANHEAD _DOTNET_2005`). Two clashes the PC never had: `g_printlocations` (defined only for GAME_DLL)
+  and two global `Hermite` functions (ui's is made static).
+- **No render demos in the session either**, no iTunes, no curl, no editor window messages.
   idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.
 - **LTCG confirmed:** Rich id 114 is "C++ compiled with /GL" (tested). A partial link lets LTCG specialise
   functions for the callers it sees, so `tools/match.py` links twice (plain, and with every function

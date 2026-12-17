@@ -38,6 +38,10 @@ idCVar g_printlocations( "g_printlocations", "0", CVAR_BOOL, "print area/locatio
 
 #endif
 
+#ifndef GAME_DLL	// XENON: the 360 links game and engine into one image (no GAME_DLL) and still has this cvar
+idCVar g_printlocations( "g_printlocations", "0", CVAR_BOOL, "print area/location mappings");
+#endif
+
 idRenderWorld *				gameRenderWorld = NULL;		// all drawing is done to this world
 idSoundWorld *				gameSoundWorld = NULL;		// all audio goes to this world
 

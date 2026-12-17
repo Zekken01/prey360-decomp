@@ -11,8 +11,8 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game linked together: 5,497 functions placed uniquely (1,344 byte-identical, 4,153 after masking) |
-| Engine (Doom 3 based) | not started | |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 6,776 functions placed uniquely (1,632 byte-identical, 5,144 after masking) |
+| Engine (Doom 3 based) | cm, framework, ui: 69 of 69 files. Renderer: 31 of 59 (the OpenGL back end is left out: the 360 draws with D3D9). Sound: not yet (XAudio on the 360, no OpenAL) | counted with the game above |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
 
 Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data.
@@ -54,8 +54,10 @@ In Git Bash, set `MSYS2_ARG_CONV_EXCL='*'` first. Otherwise MSYS turns `/O2`-sty
 
 ```
 python tools/cc.py $(cat config/files_idlib.txt)                       # idLib
-CCFLAGS="/D_D3SDK /DGAME_DLL" python tools/cc.py $(cat config/files_game.txt)   # game
-python tools/match.py idlib build/obj/idLib                              # link + search retail
+python tools/cc.py $(cat config/files_game.txt)                        # game
+python tools/cc.py $(cat config/files_engine.txt)                      # engine
+python tools/match.py all build/obj                                    # link everything + search retail
+python tools/match.py idlib build/obj/idLib                              # or one part
 python tools/fuzzy.py idlib                                              # place near misses
 python tools/cmp.py idlib <symbol> [retail VA]                           # side-by-side diff
 ```

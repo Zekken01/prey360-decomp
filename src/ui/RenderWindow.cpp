@@ -161,6 +161,9 @@ void idRenderWindow::Draw(int time, float x, float y) {
 	refdef.width = drawRect.w;
 	refdef.height = drawRect.h;
 	refdef.fov_x = 90;
+#ifdef _XENON	// XENON: the Mac-port zero check below uses M_PI, which the XDK math.h only has with _USE_MATH_DEFINES
+	refdef.fov_y = 2 * atan((float)drawRect.h / drawRect.w) * idMath::M_RAD2DEG;
+#else
 // HUMANHEAD: no division by zero for an empty rect
 	if ( drawRect.w == 0.0f ) {
 		refdef.fov_y = ( M_PI / 2.0 ) * idMath::M_RAD2DEG;
@@ -168,6 +171,7 @@ void idRenderWindow::Draw(int time, float x, float y) {
 		refdef.fov_y = 2 * atan((float)drawRect.h / drawRect.w) * idMath::M_RAD2DEG;
 	}
 // HUMANHEAD END
+#endif
 
 	refdef.time = time;
 	world->RenderScene(&refdef);

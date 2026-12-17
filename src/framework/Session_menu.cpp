@@ -74,7 +74,9 @@ void idSessionLocal::StartMenu( bool playIntro ) {
 		sw->Pause();
 	}
 
+#ifndef _XENON	// XENON: no iTunes
 	common->PauseiTunesTrack();	// HUMANHEAD
+#endif
 
 	// start playing the menu sounds
 	menuSoundWorld->StopAllSounds();	// HUMANHEAD
@@ -160,7 +162,9 @@ void idSessionLocal::ExitMenu( void ) {
 	// go back to the game sounds
 	soundSystem->SetPlayingSoundWorld( sw );
 
+#ifndef _XENON	// XENON: no iTunes
 	common->UnPauseiTunesTrack();	// HUMANHEAD
+#endif
 
 	// unpause the game sound world
 	if ( sw != NULL && sw->IsPaused() ) {
@@ -823,7 +827,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 				int modelNum = cvarSystem->GetCVarInteger( "ui_modelNum" );
 				guiMainMenu->SetStateString( "mp_currentmodelportrait", guiMainMenu->GetStateString( va( "mp_modelportrait%d", modelNum ), "" ) );
 				guiMainMenu->SetStateString( "mp_currentmodelname", guiMainMenu->GetStateString( va( "mp_modelname%d", modelNum ), "" ) );
-				decl->Invalidate();
+				const_cast<idDecl *>( decl )->Invalidate();	// XENON: MSVC rejects the call through a const pointer
 			}
 			continue;
 		}

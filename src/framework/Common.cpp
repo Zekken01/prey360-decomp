@@ -101,7 +101,7 @@ volatile int	com_ticNumber;			// 60 hz tics
 int				com_editors;			// currently opened editor(s)
 bool			com_editorActive;		//  true if an editor has focus
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no editor window messages on the 360
 HWND			com_hwndMsg = NULL;
 bool			com_outputMsg = false;
 unsigned int	com_msgID = -1;
@@ -164,6 +164,11 @@ public:
 	virtual void				MaterialKeyForBinding( const char *binding, char *keyMaterial, char *key, bool &isBound );
 	virtual void				SetGameSensitivityFactor( float factor );
 	virtual bool				CanUseOpenAL( void ) { return com_canUseOpenAL; }
+#if GAMEPAD_SUPPORT	// VENOM BEGIN
+	// XENON: retail (0x8284F588) forwards the effect to a member of a global object (0xA8 into the
+	// object at 0x82E3C8D0) with a tail call to 0x82744D70. Not yet identified.
+	virtual void				SetGamePadRumble( int effect ) {}
+#endif // VENOM END
 
 	void						InitGame( void );
 	void						ShutdownGame( bool reloading );
@@ -284,7 +289,7 @@ void idCommonLocal::EndRedirect( void ) {
 	rd_flush = NULL;
 }
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no editor window messages on the 360
 
 /*
 ==================
@@ -410,7 +415,11 @@ void idCommonLocal::VPrintf( const char *fmt, va_list args ) {
 
 		if ( !logFile && !recursing ) {
 			struct tm *newtime;
+#ifdef _XENON	// XENON: the XDK time() takes a 64-bit time_t
+			time_t aclock;
+#else
 			ID_TIME_T aclock;
+#endif
 			const char *fileName = com_logFileName.GetString()[0] ? com_logFileName.GetString() : "qconsole.log";
 
 			// fileSystem->OpenFileWrite can cause recursive prints into here
@@ -451,7 +460,7 @@ void idCommonLocal::VPrintf( const char *fmt, va_list args ) {
 		session->PacifierUpdate();
 	}
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no editor window messages on the 360
 
 	if ( com_outputMsg ) {
 		if ( com_msgID == -1 ) {
@@ -666,7 +675,7 @@ void idCommonLocal::DumpWarnings( void ) {
 
 		fileSystem->CloseFile( warningFile );
 
-#if defined(_WIN32) && !defined(_DEBUG)
+#if defined(_WIN32) && !defined(_DEBUG) && !defined( _XENON )
 		idStr	osPath;
 		osPath = fileSystem->RelativePathToOSPath( "warnings.txt", "fs_savepath" );
 		WinExec( va( "Notepad.exe %s", osPath.c_str() ), SW_SHOW );
@@ -1297,7 +1306,11 @@ void Com_WriteBindings_f( const idCmdArgs &args ) {
 	commonLocal.Printf( "Writing %s.\n", filename.c_str() );
 	idFile *f = fileSystem->OpenFileWrite( filename, "fs_savepath" );
 	if ( !f ) {
+#ifdef _XENON
+		__debugbreak();	// XENON: UNVERIFIED, mirrors the Mac trap
+#else
 		__builtin_trap();	// UNVERIFIED: the binary has int $5 here, which is what this GCC emits for a trap
+#endif
 	}
 	idKeyInput::WriteBindings( f );
 	fileSystem->CloseFile( f );

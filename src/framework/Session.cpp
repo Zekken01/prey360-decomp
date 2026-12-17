@@ -689,7 +689,9 @@ void idSessionLocal::StopRecordingRenderDemo() {
 		return;
 	}
 	sw->StopWritingDemo();
+#ifndef _XENON	// XENON: no render demos (retail has none of the session demo strings)
 	rw->StopWritingDemo();
+#endif
 
 	common->Printf( "stopped recording %s.\n", writeDemo->GetName() );
 	writeDemo->Close();	// HUMANHEAD: after the print
@@ -1169,7 +1171,9 @@ void idSessionLocal::StartRecordingRenderDemo( const char *demoName ) {
 
 	// if we are in a map already, dump the current state
 	sw->StartWritingDemo( writeDemo );
+#ifndef _XENON
 	rw->StartWritingDemo( writeDemo );
+#endif
 	uiManager->StartWritingDemo( writeDemo );	// HUMANHEAD
 }
 
@@ -1707,7 +1711,9 @@ Exits with mapSpawned = false
 ===============
 */
 void idSessionLocal::UnloadMap() {
+#ifndef _XENON	// XENON: no iTunes
 	common->StopiTunesTrack();	// HUMANHEAD
+#endif
 
 	StopPlayingRenderDemo();
 
@@ -2829,7 +2835,11 @@ void idSessionLocal::AdvanceRenderDemo( bool singleFrameOnly ) {
 			break;
 		}
 		if ( ds == DS_RENDER ) {
+#ifdef _XENON
+			if ( false ) {
+#else
 			if ( rw->ProcessDemoCommand( readDemo, &currentDemoRenderView, &demoTimeOffset ) ) {
+#endif
 				// HUMANHEAD
 				RenderDemoSmokeFreeSmokes();
 				RenderDemoSmokeCallback();
