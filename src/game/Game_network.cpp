@@ -1806,7 +1806,7 @@ gameReturn_t idGameLocal::ClientPrediction( int clientNum, const usercmd_t *clie
 	}
 
 	//HUMANHEAD rww
-#ifdef _WIN32	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
 	if (logitechLCDEnabled) {
 		PROFILE_START("LogitechLCDUpdate", PROFMASK_NORMAL);
 		LogitechLCDUpdate();

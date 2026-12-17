@@ -43,6 +43,15 @@ class Image:
                 return s.raw + (rva - s.rva)
         raise ValueError("va %08x not in any section" % va)
 
+    def va(self, off):
+        """File offset to VA."""
+        if self.memory_layout:
+            return self.image_base + off
+        for s in self.sections:
+            if s.raw <= off < s.raw + s.rsize:
+                return self.image_base + s.rva + (off - s.raw)
+        return None
+
     def read(self, va, n):
         o = self.off(va)
         return self.data[o:o + n]

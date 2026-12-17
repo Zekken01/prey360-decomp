@@ -38,7 +38,7 @@ void hhGameLocal::Init( void ) {
 	P_InitConsoleCommands();
 
 	//HUMANHEAD rww - check lglcd validity and reset values
-#ifdef _WIN32	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
 	logitechLCDEnabled = sys->LGLCD_Valid();
 	logitechLCDDisplayAlt = false;
 	logitechLCDButtonsLast = 0;
@@ -111,7 +111,7 @@ void hhGameLocal::MapShutdown( void ) {
 void hhGameLocal::InitFromNewMap( const char *mapName, idRenderWorld *renderWorld, idSoundWorld *soundWorld, bool isServer, bool isClient, int randseed ) {
 	
 	//HUMANHEAD rww - throw up the prey logo if using the logitech lcd screen
-#ifdef _WIN32	// MACPORT
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT
 	if (logitechLCDEnabled) {
 		sys->LGLCD_UploadImage(NULL, -1, -1, false, true);
 	}
@@ -578,8 +578,9 @@ void hhGameLocal::RadiusPush( const idVec3 &origin, const float radius, const fl
 }
 
 //HUMANHEAD rww
+#ifndef _XENON
 void hhGameLocal::LogitechLCDUpdate(void) {
-#ifdef _WIN32	// MACPORT: empty on Mac; the binary's function is a single ret
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: empty on Mac; the binary's function is a single ret
 	hhPlayer *pl = (hhPlayer *)GetLocalPlayer();
 	if (!pl) {
 		return;
@@ -665,6 +666,7 @@ void hhGameLocal::LogitechLCDUpdate(void) {
 	sys->LGLCD_DrawFinish(false);
 #endif
 }
+#endif
 //HUMANHEAD END
 
 //
@@ -926,7 +928,7 @@ gameReturn_t hhGameLocal::RunFrame( const usercmd_t *clientCmds ) {
 	D_DrawDebugLines();
 
 	//HUMANHEAD rww
-#ifdef _WIN32	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
 	if (logitechLCDEnabled) {
 		PROFILE_START("LogitechLCDUpdate", PROFMASK_NORMAL);
 		LogitechLCDUpdate();

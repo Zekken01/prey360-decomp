@@ -250,7 +250,7 @@ void idGameLocal::Clear( void ) {
 	lastGUI = 0;
 
 	//HUMANHEAD rww
-#ifdef _WIN32	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
 	logitechLCDEnabled = false;
 	logitechLCDDisplayAlt = false;
 	logitechLCDButtonsLast = 0;
@@ -999,7 +999,7 @@ void idGameLocal::LoadMap( const char *mapName, int randseed ) {
 	nextSteamTime	= 0; // HUMANHEAD mdl
 
 	//HUMANHEAD rww - check lglcd validity and reset values
-#ifdef _WIN32	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
 	logitechLCDEnabled = sys->LGLCD_Valid();
 	logitechLCDDisplayAlt = false;
 	logitechLCDButtonsLast = 0;

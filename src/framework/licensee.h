@@ -133,7 +133,11 @@
 #define _HH_RENDERDEMO_HACKS			1		//rww - if 1 enables hacks to make renderdemos work through whatever nefarious means necessary
 #endif
 #define _HH_CLIP_FASTSECTORS			1		//rww - much faster method for clip sector checking
+#ifdef _XENON	// XENON: retail idSIMD_Generic has 84 slots, without the four new-transform ones
+#define NEW_MESH_TRANSFORM				0
+#else
 #define NEW_MESH_TRANSFORM				1		//bjk - SSE new vert transform
+#endif
 #define SIMD_SHADOW						0		//bjk - simd shadow calculations
 #define MULTICORE						0		// Multicore optimizations
 #define DEBUG_SOUND_LOG					0		// Write out a debug log, remove from final build

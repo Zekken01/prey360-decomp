@@ -25,7 +25,9 @@ public:
 	virtual void			RadiusDamage( const idVec3 &origin, idEntity *inflictor, idEntity *attacker, idEntity *ignoreDamage, idEntity *ignorePush, const char *damageDefName, float dmgPower = 1.0f );// jrm
 	virtual void			RadiusPush( const idVec3 &origin, const float radius, const float push, const idEntity *inflictor, const idEntity *ignore, float inflictorScale, const bool quake );
 	//HUMANHEAD rww
+#ifndef _XENON
 	virtual void			LogitechLCDUpdate(void);
+#endif
 	//HUMANHEAD END
 	virtual gameReturn_t	RunFrame( const usercmd_t *clientCmds );
 	virtual void			CacheDictionaryMedia( const idDict *dict );

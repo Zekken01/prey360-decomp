@@ -14,7 +14,7 @@ import pe
 from match import ROOT, ORIG
 
 
-def scan(img):
+def scan(img, allow_null=False):
     d = img.data
     base = img.image_base
     secs = [(img.image_base + s.rva, s.vsize, s.name) for s in img.sections]
@@ -27,15 +27,15 @@ def scan(img):
     # Type descriptors from their names.
     tds = {}
     for m in re.finditer(rb"\.\?A[VU][A-Za-z0-9_@?$]+@@\0", d):
-        name_va = base + m.start()  # memory-layout image: file offset == RVA
-        tds[name_va - 8] = m.group()[4:-3].decode()
+        name_va = img.va(m.start())
+        if name_va is not None:
+            tds[name_va - 8] = m.group()[4:-3].decode()
     # Index every aligned big-endian word in .rdata/.data that points to a TD (COL candidates).
     cols = {}
     for lo, n, nm in secs:
         if nm not in (".rdata", ".data"):
             continue
-        off = lo - base
-        blob = d[off:off + n]
+        blob = img.read(lo, n)
         for i in range(0, len(blob) - 20, 4):
             sig, o, cd, td = struct.unpack_from(">IIII", blob, i)
             if sig == 0 and td in tds and o < 0x10000 and cd < 0x10000:
@@ -45,8 +45,7 @@ def scan(img):
     for lo, n, nm in secs:
         if nm not in (".rdata", ".data"):
             continue
-        off = lo - base
-        blob = d[off:off + n]
+        blob = img.read(lo, n)
         for i in range(0, len(blob) - 8, 4):
             w, = struct.unpack_from(">I", blob, i)
             if w in cols:
@@ -54,7 +53,7 @@ def scan(img):
                 j = i + 4
                 while j + 4 <= len(blob):
                     f, = struct.unpack_from(">I", blob, j)
-                    if not (tlo <= f < thi):
+                    if not (tlo <= f < thi or (allow_null and f == 0)):
                         break
                     slots.append(f)
                     j += 4
@@ -65,6 +64,9 @@ def scan(img):
 
 
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--compare":
+        compare(sys.argv[2])
+        return
     img = pe.Image(ORIG)
     vts = scan(img)
     if len(sys.argv) > 1:
@@ -79,6 +81,21 @@ def main():
         for cls, o, va, slots in sorted(vts):
             f.write("%s %d %08x %s\n" % (cls, o, va, " ".join("%08x" % s for s in slots)))
     print("%d vtables, %d classes" % (len(vts), len(set(v[0] for v in vts))))
+
+
+def compare(name):
+    """Slot counts per class: retail vs our link build/link/<name>.pe."""
+    ours = {}
+    for cls, o, va, slots in scan(pe.Image(os.path.join(ROOT, "build", "link", name + ".pe")), allow_null=True):
+        if o == 0:
+            ours[cls] = len(slots)
+    rows = []
+    for cls, o, va, slots in scan(pe.Image(ORIG)):
+        if o == 0 and cls in ours and ours[cls] != len(slots):
+            rows.append((len(slots) - ours[cls], cls, len(slots), ours[cls]))
+    for d, cls, r, u in sorted(rows, key=lambda x: x[1]):
+        print("%-40s retail %3d ours %3d (%+d)" % (cls, r, u, d))
+    print("%d classes differ" % len(rows))
 
 
 if __name__ == "__main__":

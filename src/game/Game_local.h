@@ -406,7 +406,9 @@ public:
 	virtual gameReturn_t	ClientPrediction( int clientNum, const usercmd_t *clientCmds );
 
 	//HUMANHEAD rww
+#ifndef _XENON	// XENON: retail idGameLocal has 54 slots
 	virtual void			LogitechLCDUpdate(void) {}
+#endif
 
 	virtual void			ServerAddUnreliableSnapMessage(int clientNum, const idBitMsg &msg);
 	virtual void			ClientReadUnreliableSnapMessages(int clientNum, const idBitMsg &msg);
@@ -624,7 +626,7 @@ public:
 	//HUMANHEAD END
 
 	//HUMANHEAD rww
-#ifdef _WIN32	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360;	// MACPORT: the Logitech LCD members do not exist on Mac (mapFileName follows uniqueObjRefs in the binary)
 	bool					logitechLCDEnabled;
 	bool					logitechLCDDisplayAlt;
 	DWORD					logitechLCDButtonsLast;

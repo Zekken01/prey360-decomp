@@ -596,7 +596,7 @@ public:
 	virtual bool			UnlockMemory( void *ptr, int bytes ) = 0;
 
 	//HUMANHEAD rww
-#ifdef _WIN32 // MACPORT: idSysLocal in the Mac binary has no LGLCD_* methods
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: no Logitech LCD on the 360; // MACPORT: idSysLocal in the Mac binary has no LGLCD_* methods
 	//logitech lcd keyboard interface functions
 	virtual bool			LGLCD_Init(void) = 0;
 	virtual void			LGLCD_Shutdown(void) = 0;
