@@ -10,7 +10,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   the game DLL's block. Everything is compiled with the same defines (`WIN32 _XBOX _XENON NDEBUG __DOOM__
   HUMANHEAD _DOTNET_2005`). Two clashes the PC never had: `g_printlocations` (defined only for GAME_DLL)
   and two global `Hermite` functions (ui's is made static).
-- **No render demos in the session either**, no iTunes, no curl, no editor window messages.
+- **No render demos in the session either**, no iTunes, no curl, no editor window messages. idWindow (38
+  slots) and idUserInterface (33) have no demo virtuals; idUserInterfaceManager has ten Venom slots
+  (14-23) where the demo ones were, one of them a shuttle GUI pool.
+- **idFileSystemLocal** (70 slots) is restructured by Venom: OpenFileRead is the last slot, and several
+  small inline slots sit around ReadFile/FreeFile. Not matched yet.
   idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.
 - **LTCG confirmed:** Rich id 114 is "C++ compiled with /GL" (tested). A partial link lets LTCG specialise
   functions for the callers it sees, so `tools/match.py` links twice (plain, and with every function

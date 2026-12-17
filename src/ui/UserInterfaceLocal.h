@@ -58,8 +58,13 @@ public:
 	virtual void				StateChanged( int time, bool redraw );
 	virtual const char *		Activate( bool activate, int time );
 	virtual void				Trigger( int time );
+#ifdef _XENON	// XENON: not virtual, no render demos
+	void						ReadFromDemoFile( class idDemoFile *f );
+	void						WriteToDemoFile( class idDemoFile *f );
+#else
 	virtual void				ReadFromDemoFile( class idDemoFile *f );
 	virtual void				WriteToDemoFile( class idDemoFile *f );
+#endif
 	virtual bool				WriteToSaveGame( idFile *savefile ) const;
 	virtual bool				ReadFromSaveGame( idFile *savefile );
 	virtual void				SetKeyBindingNames( void );
@@ -149,8 +154,23 @@ public:
 	virtual void				GetMouseState( int *x, int *y, int *button, bool *down );
 	virtual void				SetDebuggerInteractive( bool interactive );
 	virtual bool				DebuggerInteractive();
+#ifdef _XENON	// XENON: placeholders for the Venom slots (see UserInterface.h)
+	virtual void				VenomUIManager14( void ) {}
+	virtual void				VenomUIManager15( void ) {}
+	virtual void				VenomUIManager16( void ) {}
+	virtual void				VenomUIManager17( void ) {}
+	virtual void				VenomUIManager18( void ) {}
+	virtual void				VenomUIManager19( void ) {}
+	virtual void				VenomUIManager20( void ) {}
+	virtual void				VenomUIManager21( void ) {}
+	virtual void				VenomUIManager22( void ) {}
+	virtual void				VenomUIManager23( void ) {}
+	void						StartWritingDemo( idDemoFile *demo );
+	void						StartReadingDemo( idDemoFile *demo );
+#else
 	virtual void				StartWritingDemo( idDemoFile *demo );
 	virtual void				StartReadingDemo( idDemoFile *demo );
+#endif
 
 private:
 	bool						debuggerInteractive;	// HUMANHEAD: byte at 0x4 in the Mac binary

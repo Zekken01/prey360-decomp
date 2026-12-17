@@ -145,6 +145,7 @@ public:
 	virtual void				FatalError( const char *fmt, ... ) id_attribute((format(printf,2,3)));
 	virtual const idLangDict *	GetLanguageDict( void );
 
+#ifndef _XENON	// XENON: no iTunes
 	// HUMANHEAD: iTunes jukebox (Mac build)
 	virtual bool				SetiTunesTrack( int track, idList<idVec3> &speakers );
 	virtual void				StopiTunesControlThread( void );
@@ -154,6 +155,7 @@ public:
 	virtual float				GetCurrentiTunesAmplitude( void );
 	virtual int					GetNumiTunesTracks( void );
 	virtual void				SetiTunesJukeboxVolume( float volume );
+#endif
 
 	// MACOS_X: Prey's idCommonLocal has no KeysFromBinding / BindingFromKey wrappers
 
@@ -833,7 +835,9 @@ idCommonLocal::Quit
 ==================
 */
 void idCommonLocal::Quit( void ) {
+#ifndef _XENON	// XENON: no iTunes
 	StopiTunesTrack();	// HUMANHEAD
+#endif
 
 #ifdef ID_ALLOW_TOOLS
 	if ( com_editors & EDITOR_RADIANT ) {
@@ -1524,6 +1528,7 @@ void Com_SetMachineSpec_f( const idCmdArgs &args ) {
 	commonLocal.SetMachineSpec();
 }
 
+#ifndef _XENON	// XENON: no iTunes
 // HUMANHEAD: iTunes jukebox wrappers; the OSX_ functions live in the Mac sys code
 bool	OSX_PlayiTunesTrack( int track, idList<idVec3> &speakers );
 void	OSX_StopiTunesControlThread( void );
@@ -1565,6 +1570,7 @@ int idCommonLocal::GetNumiTunesTracks( void ) {
 void idCommonLocal::SetiTunesJukeboxVolume( float volume ) {
 	OSX_SetiTunesJukeboxVolume( volume );
 }
+#endif
 
 /*
 =================

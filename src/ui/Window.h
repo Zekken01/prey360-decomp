@@ -294,8 +294,13 @@ public:
 	virtual void SetBuddy(idWindow *buddy) {};
 	virtual void HandleBuddyUpdate(idWindow *buddy) {};
 	virtual void StateChanged( bool redraw );
+#ifdef _XENON	// XENON: no render demos, not virtual (retail idWindow has 38 slots)
+	void ReadFromDemoFile( class idDemoFile *f, bool rebuild = true );
+	void WriteToDemoFile( class idDemoFile *f );
+#else
 	virtual void ReadFromDemoFile( class idDemoFile *f, bool rebuild = true );
 	virtual void WriteToDemoFile( class idDemoFile *f );
+#endif
 
 	// SaveGame support
 	void			WriteSaveGameString( const char *string, idFile *savefile );

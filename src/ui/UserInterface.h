@@ -82,8 +82,10 @@ public:
 	virtual void				CallStartup() = 0;
 	// HUMANHEAD END
 
+#ifndef _XENON	// XENON: no render demos (retail idUserInterfaceLocal has 33 slots)
 	virtual	void				ReadFromDemoFile( class idDemoFile *f ) = 0;
 	virtual	void				WriteToDemoFile( class idDemoFile *f ) = 0;
+#endif
 
 	virtual bool				WriteToSaveGame( idFile *savefile ) const = 0;
 	virtual bool				ReadFromSaveGame( idFile *savefile ) = 0;
@@ -125,8 +127,24 @@ public:
 	virtual void				GetMouseState( int *x, int *y, int *button, bool *down ) = 0;
 	virtual void				SetDebuggerInteractive(bool interactive) = 0;
 	virtual bool				DebuggerInteractive() = 0;
+#ifdef _XENON
+	// XENON: ten Venom slots replace the demo ones in the retail vtable (slots 14-23). Names and
+	// signatures unknown: 14 precaches a list of GUIs (guis/hud.gui, guis/venom_map/wrestart.gui...),
+	// 23 hands out shuttle GUIs ("Ran out of shuttle guis!").
+	virtual void				VenomUIManager14( void ) = 0;
+	virtual void				VenomUIManager15( void ) = 0;
+	virtual void				VenomUIManager16( void ) = 0;
+	virtual void				VenomUIManager17( void ) = 0;
+	virtual void				VenomUIManager18( void ) = 0;
+	virtual void				VenomUIManager19( void ) = 0;
+	virtual void				VenomUIManager20( void ) = 0;
+	virtual void				VenomUIManager21( void ) = 0;
+	virtual void				VenomUIManager22( void ) = 0;
+	virtual void				VenomUIManager23( void ) = 0;
+#else
 	virtual void				StartWritingDemo( idDemoFile *demo ) = 0;
 	virtual void				StartReadingDemo( idDemoFile *demo ) = 0;
+#endif
 	// HUMANHEAD END
 								// Allocates a new gui.
 	virtual idUserInterface *	Alloc( void ) const = 0;

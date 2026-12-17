@@ -1173,8 +1173,8 @@ void idSessionLocal::StartRecordingRenderDemo( const char *demoName ) {
 	sw->StartWritingDemo( writeDemo );
 #ifndef _XENON
 	rw->StartWritingDemo( writeDemo );
-#endif
 	uiManager->StartWritingDemo( writeDemo );	// HUMANHEAD
+#endif
 }
 
 /*
