@@ -87,6 +87,13 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **Venom vtable slots identified:** idListGUI 13/14 (selection index, id count), idConsole 10 (charSetShader),
   idCinematic 6 (file name). idFileSystem 60-67 forward to Venom's BPak manager at `+0x28`.
 - **hhGun** has a constructor that clears `enemy` again.
+- **MD5 models use Doom 3's mesh code:** idMD5Mesh has `scaledWeights`/`weightIndex` (0x14/0x18) and
+  InstantiateDynamicModel is Doom 3's (no fast skinning). Model_md5.cpp has the Doom 3 functions behind
+  `#if !NEW_MESH_TRANSFORM` (`tools/funcsplice.py` brings Doom 3 functions back behind a switch).
+- **No HH decal recording:** RenderWorld's ProjectDecal* do not write render demos.
+- **Back end is Venom's D3D rewrite** with id's names kept (RB_STD_*, R_ARB2_Init, `venprogs/*.vfp`), using
+  inline D3D device state. idRenderModel slots 1-3 build and free vertex buffers through Venom's
+  idVertexCache, which is also rewritten. MegaTexture is gone.
 
 ## Target
 

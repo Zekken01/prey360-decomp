@@ -18,6 +18,15 @@ public:
 								idRenderModelStatic();
 	virtual						~idRenderModelStatic();
 
+#ifdef _XENON
+	// XENON: Venom slots 1-3 (see Model.h). Retail 1 (0x82791EF0) frees the surfaces' vertex buffers
+	// through Venom's vertex cache, 2 (0x827920A0) rebuilds them; 3 differs in idRenderModelMD5 and
+	// idRenderModelLiquid. PLACEHOLDERS until Venom's idVertexCache is written.
+	virtual void				VenomRenderModel1( void ) {}
+	virtual void				VenomRenderModel2( void ) {}
+	virtual void				VenomRenderModel3( void ) {}
+#endif
+
 	virtual void				InitFromFile( const char *fileName );
 	virtual void				PartialInitFromFile( const char *fileName );
 	virtual void				PurgeModel();
@@ -150,8 +159,12 @@ public:
 								~idMD5Mesh();
 
  	void						ParseMesh( idLexer &parser, int numJoints, const idJointMat *joints );
+#if NEW_MESH_TRANSFORM
 	// HUMANHEAD pdm: Added view parm for deformations
 	void						UpdateSurface( const struct viewDef_s *view, const struct renderEntity_s *ent, const idJointMat *joints, modelSurface_t *surf, bool calculateTangents );
+#else
+	void						UpdateSurface( const struct renderEntity_s *ent, const idJointMat *joints, modelSurface_t *surf );
+#endif
 	idBounds					CalcBounds( const idJointMat *joints );
 	int							NearestJoint( int a, int b, int c ) const;
 	int							NumVerts( void ) const;

@@ -559,6 +559,7 @@ void idRenderWorldLocal::ProjectDecalOntoWorld( const idFixedWinding &winding, c
 	idRenderEntityLocal *def;
 	decalProjectionInfo_t info, localInfo;
 
+#ifndef _XENON	// XENON: the 360 branch has no decal recording
 	// HUMANHEAD: record the decal in the render demo, entity handle -1 for the world
 	if ( session->writeDemo ) {
 		int timeOffset = startTime - tr.primaryRenderView.time;
@@ -582,6 +583,7 @@ void idRenderWorldLocal::ProjectDecalOntoWorld( const idFixedWinding &winding, c
 		}
 	}
 	// HUMANHEAD END
+#endif
 
 	if ( !idRenderModelDecal::CreateProjectionInfo( info, winding, projectionOrigin, parallel, fadeDepth, material, startTime ) ) {
 		return;
@@ -647,6 +649,7 @@ void idRenderWorldLocal::ProjectDecal( qhandle_t entityHandle, const idFixedWind
 		return;
 	}
 
+#ifndef _XENON	// XENON: the 360 branch has no decal recording
 	// HUMANHEAD: record the decal in the render demo. Written from the Mac binary.
 	if ( session->writeDemo ) {
 		int timeOffset = startTime - tr.primaryRenderView.time;
@@ -670,6 +673,7 @@ void idRenderWorldLocal::ProjectDecal( qhandle_t entityHandle, const idFixedWind
 		}
 	}
 	// HUMANHEAD END
+#endif
 
 	const idRenderModel *model = def->parms.hModel;
 

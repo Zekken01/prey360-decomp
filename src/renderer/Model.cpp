@@ -62,7 +62,9 @@ idRenderModelStatic::idRenderModelStatic() {
 	reloadable = true;
 	levelLoadReferenced = false;
 	timeStamp = 0;
+#if _HH_RENDERDEMO_HACKS
 	bIsGUM = false;	// HUMANHEAD
+#endif
 }
 
 /*

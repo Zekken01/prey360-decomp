@@ -1248,6 +1248,7 @@ void idRenderWorldLocal::ShowPortals() {
 				continue;
 			}
 
+#ifndef _XENON	// XENON: retail draws these through Venom's D3D layer. TODO
 			if ( portalAreas[ p->intoArea ].viewCount != tr.viewCount ) {
 				// red = can't see
 				qglColor3f( 1, 0, 0 );
@@ -1261,6 +1262,7 @@ void idRenderWorldLocal::ShowPortals() {
 				qglVertex3fv( (*w)[j].ToFloatPtr() );
 			}
 			qglEnd();
+#endif
 		}
 	}
 }
