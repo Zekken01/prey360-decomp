@@ -1,6 +1,24 @@
 # Prey (Xbox 360) decompilation: plan
 
-Status: planning (2026-12-17). Nothing built yet.
+Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being matched.
+
+## Findings so far
+
+- **Flags:** Prey SDK 2005 Release settings match exactly: `/O2 /Ob2 /Oi /Ot /GF /GS- /Gy /GR` plus `/GL`.
+  idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.
+- **LTCG confirmed:** Rich id 114 is "C++ compiled with /GL" (tested). A partial link lets LTCG specialise
+  functions for the callers it sees, so `tools/match.py` links twice (plain, and with every function
+  exported) and keeps the better result per function.
+- **Retail dump:** memory image (sections at their RVA). No usable base relocations, so addresses are
+  masked by instruction pattern (`tools/ppcmask.py`).
+- **HH switches:** `licensee.h` already has `XENON`, `VENOM`, `GAMEPAD_SUPPORT` ("Turn on at venom").
+  On: idCommon gains `SetGamePadRumble`; retail idCommonLocal vtable has 33 slots (no Mac iTunes).
+- **Data layout:** `idDrawVert` is 64 bytes (padding float after `color`, the Mac `DRAWVERT_PADDED` idea).
+- **idStr** has no string block allocator (`FreeData` calls `delete[]`).
+- **SIMD:** retail has `idSIMD_Generic` and Venom's `idSIMD_Xenon` ("Altivec (Xenon)"); the latter is new code.
+- **Not a source issue:** constant loads sometimes use `lis/addi` + offset vs `lis` + `lfs lo(r)`
+  depending on final addresses (LTCG/linker layout); expect these to resolve only in a full link.
+- **Build string:** `win-x86`, version `Prey 0.2`, `Jun  8 2006 10:39:11`.
 
 ## Target
 

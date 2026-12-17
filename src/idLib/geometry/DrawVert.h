@@ -19,7 +19,7 @@ public:
 	idVec3			normal;
 	idVec3			tangents[2];
 	byte			color[4];
-#if 0 // was MACOS_X see comments concerning DRAWVERT_PADDED in Simd_Altivec.h 
+#if defined( _XENON ) // was MACOS_X see comments concerning DRAWVERT_PADDED in Simd_Altivec.h; XENON: retail idDrawVert is 64 bytes
 	float			padding;
 #endif
 	float			operator[]( const int index ) const;

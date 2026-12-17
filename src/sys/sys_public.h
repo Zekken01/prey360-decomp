@@ -34,6 +34,8 @@
 
 #define assertmem( x, y )				assert( _CrtIsValidPointer( x, y, true ) )
 
+#define MP_TEMP( x )					( x )	// MACPORT helper: MSVC binds temporaries to non-const references itself
+
 #endif
 
 // Mac OSX
