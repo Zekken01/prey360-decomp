@@ -150,6 +150,10 @@ private:
 	float				splineOffset;		// HUMANHEAD: set by hhSplineWindow::Draw; name UNVERIFIED
 	int					splinePoints;		// HUMANHEAD: set by hhSplineWindow::Draw; name UNVERIFIED
 // HUMANHEAD END
+#ifdef _XENON
+	// XENON: retail has 0x28 more bytes before cursorImages (whiteImage at 0x70, activeFont at 0x74). UNKNOWN.
+	int					xenonUnknown[10];
+#endif
 	const idMaterial	*cursorImages[CURSOR_COUNT];
 	const idMaterial	*scrollBarImages[SCROLLBAR_COUNT];
 	const idMaterial	*whiteImage;

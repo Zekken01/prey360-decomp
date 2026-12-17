@@ -86,6 +86,9 @@ const idRegEntry idWindow::RegisterVars[] = {
 	{ "text", idRegister::STRING },
 	{ "noninteractive", idRegister::BOOL },	// HUMANHEAD
 	{ "shear", idRegister::VEC2 },			// HUMANHEAD
+#ifdef _XENON
+	{ "delayLoad", idRegister::BOOL },		// XENON: UNVERIFIED position (retail string order puts it between noevents and runscript)
+#endif
 	{ "background", idRegister::STRING },
 	{ "runscript", idRegister::STRING },
 	{ "varbackground", idRegister::STRING },
@@ -115,6 +118,27 @@ const char *idWindow::ScriptNames[] = {
 	"onActionRelease",
 	"onEnter",
 	"onEnterRelease"
+#ifdef _XENON	// XENON: the retail table names every script
+	,
+	"onTabActivate",
+	"onMaxChars",
+	"onStartup",
+	"onSliderChange",
+	"onPadEnter",
+	"onPadExit",
+	"onPadSelect",
+	"onPadCancel",
+	"onPadUp",
+	"onPadDown",
+	"onPadLeft",
+	"onPadRight",
+	"onPadOpt1",
+	"onPadOpt2",
+	"onPadShoulderL",
+	"onPadShoulderR",
+	"onPadTriggerL",
+	"onPadTriggerR"
+#endif
 };
 
 /*
@@ -1910,6 +1934,11 @@ idWinVar *idWindow::GetWinVarByName(const char *_name, bool fixup, drawWin_t** o
 		retVar = &noninteractive;
 	}
 // HUMANHEAD END
+#ifdef _XENON
+	if (idStr::Icmp(_name, "delayLoad") == 0) {
+		retVar = &delayLoad;
+	}
+#endif
 
 	idStr key = _name;
 	bool guiVar = (key.Find(VAR_GUIPREFIX) >= 0);

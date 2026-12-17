@@ -13,6 +13,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **No render demos in the session either**, no iTunes, no curl, no editor window messages. idWindow (38
   slots) and idUserInterface (33) have no demo virtuals; idUserInterfaceManager has ten Venom slots
   (14-23) where the demo ones were, one of them a shuttle GUI pool.
+- **GUI gamepad support:** idWindow has 14 Venom scripts after HH's four (`onPadEnter`, `onPadExit`,
+  `onPadSelect`, `onPadCancel`, `onPadUp/Down/Left/Right`, `onPadOpt1/2`, `onPadShoulderL/R`,
+  `onPadTriggerL/R`) and a `delayLoad` window variable. idDeviceContext has 0x28 unknown bytes before
+  cursorImages, idUserInterfaceLocal 4 before translation.
 - **idFileSystemLocal** (70 slots) is restructured by Venom: OpenFileRead is the last slot, and several
   small inline slots sit around ReadFile/FreeFile. Not matched yet.
   idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.

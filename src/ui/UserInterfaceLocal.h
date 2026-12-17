@@ -105,6 +105,9 @@ public:
 	float						GetTranslation() const { return translation; }	// HUMANHEAD
 
 private:
+#ifdef _XENON
+	int							xenonUnknown0;	// XENON: retail has translation at 0x8, active at 0xC. UNKNOWN.
+#endif
 	float						translation;	// HUMANHEAD: alien-text translation amount at 0x4 (read by idWindow::Draw); name UNVERIFIED
 	bool						active;
 	bool						loading;

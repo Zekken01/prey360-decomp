@@ -189,6 +189,22 @@ public:
 		ON_STARTUP,
 		ON_SLIDERCHANGE,
 // HUMANHEAD END
+#if GAMEPAD_SUPPORT	// VENOM BEGIN: gamepad scripts (names from the retail ScriptNames strings; enum names UNVERIFIED)
+		ON_PAD_ENTER,
+		ON_PAD_EXIT,
+		ON_PAD_SELECT,
+		ON_PAD_CANCEL,
+		ON_PAD_UP,
+		ON_PAD_DOWN,
+		ON_PAD_LEFT,
+		ON_PAD_RIGHT,
+		ON_PAD_OPT1,
+		ON_PAD_OPT2,
+		ON_PAD_SHOULDERL,
+		ON_PAD_SHOULDERR,
+		ON_PAD_TRIGGERL,
+		ON_PAD_TRIGGERR,
+#endif // VENOM END
 		SCRIPT_COUNT
 	};
 
@@ -440,6 +456,9 @@ protected:
 	idWinBackground	backGroundName;			// 
 // HUMANHEAD: "noninteractive" gui variable (0x280) and demo state (0x290); names UNVERIFIED
 	idWinBool	noninteractive;
+#ifdef _XENON
+	idWinBool	delayLoad;		// XENON: Venom gui variable (retail GetWinVarByName); position from field offsets
+#endif
 	class hhDemoState *demoState;
 // HUMANHEAD END
 
