@@ -33,6 +33,9 @@ def mask_words(code):
         elif op == 15 and ra == 0:  # lis
             m = w & 0xFFFF0000
             addr.add(rd)
+        elif op == 24 and rd in addr:  # ori rA,rS,lo: low half of a lis/ori address (rS is bits 21-25)
+            m = w & 0xFFFF0000
+            addr.add(ra)
         elif op in D_BASE and ra in addr:
             m = w & 0xFFFF0000
             if op == 14:
@@ -51,7 +54,7 @@ def mask_words(code):
             elif op == 31:
                 addr.discard(rd)
                 addr.discard(ra)
-            elif op in (24, 25, 26, 27, 28, 29, 21, 20, 23, 30):
+            elif op in (25, 26, 27, 28, 29, 21, 20, 23, 30):
                 addr.discard(ra)
         if op == 19 and (w & 0x7FE) == 0x20 and (w >> 21) == 0x294:  # blr ends a function
             addr.clear()

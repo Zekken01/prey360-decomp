@@ -157,7 +157,9 @@ typedef struct renderEntity_s {
 
 	//HUMANHEAD rww - moved other bools up here
 #if _HH_RENDERDEMO_HACKS //HUMANHEAD rww
+#ifndef _XENON	// XENON: retail renderEntity_s has no notInRenderDemos (weaponDepthHack at 212, size 228)
 	bool					notInRenderDemos;		//if this is true, we will not record this renderentity
+#endif
 #endif //HUMANHEAD END
 	bool					weaponDepthHack;		// squash depth range so view weapons don't poke into walls
 													// this automatically implies noShadow

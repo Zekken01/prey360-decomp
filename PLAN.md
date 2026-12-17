@@ -14,6 +14,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **HH switches:** `licensee.h` already has `XENON`, `VENOM`, `GAMEPAD_SUPPORT` ("Turn on at venom").
   On: idCommon gains `SetGamePadRumble`; retail idCommonLocal vtable has 33 slots (no Mac iTunes).
 - **Data layout:** `idDrawVert` is 64 bytes (padding float after `color`, the Mac `DRAWVERT_PADDED` idea).
+- **renderEntity_s** has no `notInRenderDemos` (weaponDepthHack at 212, size 228).
+- **refSound_t** is 8 bytes longer (idEntity::physics at 0x2A8). Placeholder ints at the end of
+  soundShaderParms_t until the real fields are known.
+- **idFile** has no Mac `ReadVec5`/`WriteVec5` (base vtable 43 slots; WriteBool at 0x90).
 - **idStr** has no string block allocator (`FreeData` calls `delete[]`).
 - **SIMD:** retail has `idSIMD_Generic` and Venom's `idSIMD_Xenon` ("Altivec (Xenon)"); the latter is new code.
 - **Not a source issue:** constant loads sometimes use `lis/addi` + offset vs `lis` + `lfs lo(r)`

@@ -63,6 +63,12 @@ typedef struct {
 	int						profanityIndex;			// HUMANHEAD pdm
 	float					profanityDelay;			// HUMANHEAD pdm
 	float					profanityDuration;		// HUMANHEAD pdm
+#ifdef _XENON
+	// XENON: retail refSound_t is 8 bytes longer (idEntity::physics at 0x2a8). Placement and
+	// names unknown; see PLAN.md.
+	int						xenonUnknown0;
+	int						xenonUnknown1;
+#endif
 } soundShaderParms_t;
 
 //HUMANHEAD: aob

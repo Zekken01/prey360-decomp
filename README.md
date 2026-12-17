@@ -11,7 +11,7 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game linked together: 2,540 functions placed uniquely (829 byte-identical, 1,711 after masking) |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game linked together: 4,732 functions placed uniquely (1,180 byte-identical, 3,552 after masking) |
 | Engine (Doom 3 based) | not started | |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
 
