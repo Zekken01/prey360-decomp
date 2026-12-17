@@ -115,6 +115,9 @@ public:
 	idEntityPtr<hhHand>			hand;
    	idEntityPtr<hhHand>			handNext;					// Next hand to pop up
 	hhPlayerVehicleInterface	vehicleInterfaceLocal;
+#ifdef _XENON
+	int							xenonUnknown0;	// XENON: retail has 4 more bytes between handNext (0x2710) and deathLookAtEntity (0x2768). UNKNOWN.
+#endif
 
 	// Death Variables
 	idEntityPtr<idEntity>		deathLookAtEntity;			// nla - Entity to look at when dead
@@ -146,8 +149,10 @@ public:
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
 //SAVETODO: save these
 	int							lastAutoLevelTime;
+#ifndef _XENON	// XENON: absent (retail lastAutoLevelTime at 0x298C, lastAppliedBobCycle at 0x2994)
 	int							lastAccelTime;
 	float						lastAccelFactor;
+#endif
 #endif // VENOM END
 
 	float						bob;

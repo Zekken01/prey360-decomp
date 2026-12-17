@@ -1,6 +1,6 @@
 """Find retail code that references a string (lis/addi pairs), and the function containing it.
 
-Usage: python tools/xref.py <exact string> [...]
+Usage: python tools/xref.py <exact string or 0xADDRESS> [...]
 """
 import os, sys, struct, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,11 @@ starts = [a for a, n in funcs]
 d = img.data
 for s in sys.argv[1:]:
     targets = []
-    i = d.find(s.encode() + b"\0")
+    if s.startswith("0x"):
+        targets.append(int(s, 16))
+        i = -1
+    else:
+        i = d.find(s.encode() + b"\0")
     while i >= 0:
         if i == 0 or d[i - 1] == 0:
             targets.append(img.image_base + i)

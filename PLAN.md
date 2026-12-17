@@ -19,7 +19,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   cursorImages, idUserInterfaceLocal 4 before translation.
 - **Venom interface slots** (placeholders `Venom*` until named): idFileSystem 3 after ReadFile, and
   idFileSystemLocal 12 before OpenFileReadFlags (70 slots); idCollisionModelManagerLocal 8 at the end (32);
-  idConsole and idCinematic one each at the end.
+  idConsole and idCinematic one each at the end; idListGUI two at the end.
   idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.
 - **LTCG confirmed:** Rich id 114 is "C++ compiled with /GL" (tested). A partial link lets LTCG specialise
   functions for the callers it sees, so `tools/match.py` links twice (plain, and with every function
@@ -45,6 +45,8 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   is absent, so the branch predates 5/30/06. 103 files carry dated markers (most 4/26-5/26); each needs
   checking against retail (`grep -rnE '(PCF|PATCH)' src`).
 - **idStr** has no string block allocator (`FreeData` calls `delete[]`).
+- **hhPlayer** has no `lastAccelTime`/`lastAccelFactor` (retail lastAutoLevelTime at 0x298C) and 4 unknown
+  bytes between handNext and deathLookAtEntity.
 - **idPlayer** has no Venom `iCurrentRumble` (retail Save: cursor 0x2170, oldMouseX 0x2174, tipUp 0x217C).
 - **30 Hz:** `USERCMD_HZ` is 30 (retail gameLocal.msec is 33, HH's PCF notes mention 30 Hz fixes).
 - **Switches off on Xenon:** `NEW_MESH_TRANSFORM` (idSIMD_Generic has 84 slots), Logitech LCD support

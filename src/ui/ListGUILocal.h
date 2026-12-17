@@ -56,6 +56,10 @@ public:
 	bool				IsConfigured( void ) const;
 	void				SetStateChanges( bool enable );
 	void				Shutdown( void );
+#ifdef _XENON	// XENON: placeholders, see ListGUI.h
+	void				VenomListGUI13( void ) {}
+	int					VenomListGUI14( void ) { return 0; }
+#endif
 
 private:
 	idUserInterface *	m_pGUI;

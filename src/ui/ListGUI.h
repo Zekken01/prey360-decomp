@@ -31,6 +31,12 @@ public:
 						// by default, any modification to the list will trigger a full GUI refresh immediately
 	virtual void		SetStateChanges( bool enable ) = 0;
 	virtual void		Shutdown( void ) = 0;
+#ifdef _XENON
+	// XENON: two Venom slots end the retail vtable (13: 160 bytes, builds "%s_sel_%i" names;
+	// 14: 8 bytes). Names and signatures unknown.
+	virtual void		VenomListGUI13( void ) = 0;
+	virtual int			VenomListGUI14( void ) = 0;
+#endif
 };
 
 #endif /* !__LISTGUI_H__ */

@@ -134,8 +134,10 @@ hhPlayer::hhPlayer( void ) :
 	lastAppliedBobCycle = 0;
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
 	lastAutoLevelTime	= 0;
+#ifndef _XENON
 	lastAccelTime		= 0;
 	lastAccelFactor		= 1.0f;
+#endif
 #endif // VENOM END
 	cinematicFOV.Init( gameLocal.time, 0.f, 0.f, 0.f, 90.f, 90.f ); //rdr
 	mpHitFeedbackTime	= 0; //rww
