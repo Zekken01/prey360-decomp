@@ -197,9 +197,15 @@
 #endif
 
 // Venom
+#ifdef _XENON	// XENON: the Xbox 360 build turns these on
+#define XENON							1		// Turn on at venom: anything exclusive to the xenon port
+#define VENOM							1		// Turn on at venom
+#define GAMEPAD_SUPPORT					1		// windows gamepad controller support (doesn't work on win2000)
+#else
 #define XENON							0		// Turn on at venom: anything exclusive to the xenon port
 #define VENOM							0		// Turn on at venom
 #define GAMEPAD_SUPPORT					0		// windows gamepad controller support (doesn't work on win2000)
+#endif
 
 #if !GOLD //rww - if not gold enable network entity stat tracking and float protection
 //HUMANHEAD PCF rww 04/26/06 - i'm done with these internally for now as well.

@@ -1,0 +1,157 @@
+"""Link Xenon objects with /LTCG and find each of our functions in the retail .text.
+
+Usage: python tools/match.py <name> <obj or dir>...
+  Links build/obj/... objects into build/link/<name>.pe (+ .map) and writes
+  config/match_<name>.txt: one line per function of ours:
+      <status> <retail VA or -> <size> <symbol>
+  status: EXACT  identical bytes at one retail address
+          MASKED identical after address masking (tools/ppcmask.py), unique
+          MULTI  several retail addresses (identical small functions)
+          NONE   not found
+"""
+import os, sys, struct
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pe, xdk, ppcmask
+from findcode import map_functions
+
+ROOT = xdk.ROOT
+ORIG = os.environ.get("PREY360_ORIG") or os.path.join(ROOT, "orig", "default.pe")
+
+
+def collect(paths):
+    objs = []
+    for p in paths:
+        if os.path.isdir(p):
+            for dp, dn, fn in os.walk(p):
+                objs += [os.path.join(dp, f) for f in sorted(fn) if f.endswith(".obj")]
+        else:
+            objs.append(p)
+    return objs
+
+
+def _link(name, out, rsp, extra):
+    for ext in (".pe", ".exe", ".map"):
+        if os.path.exists(os.path.join(out, name + ext)):
+            os.remove(os.path.join(out, name + ext))
+    rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/NOENTRY", "/DLL",
+                               "/OPT:NOREF", "/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra +
+                      ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
+    if not os.path.exists(os.path.join(out, name + ".pe")):
+        sys.stderr.write(txt)
+        raise SystemExit("link failed")
+    return pe.Image(os.path.join(out, name + ".pe")), open(os.path.join(out, name + ".map"), encoding="latin1").read()
+
+
+def link(name, objs):
+    """Link twice: the second link exports every function of the first, so LTCG cannot specialise a
+    function for the few callers a partial link has (retail sees the whole program's callers)."""
+    out = os.path.join(ROOT, "build", "link")
+    os.makedirs(out, exist_ok=True)
+    rsp = os.path.join(out, name + ".rsp")
+    with open(rsp, "w") as f:
+        f.write("\n".join('"%s"' % os.path.abspath(o) for o in objs))
+    img, mp = _link(name, out, rsp, [])
+    if os.environ.get("NOEXPORT"):
+        return img, mp
+    names = set()
+    for line in mp.splitlines():  # defined functions only: unresolved (/FORCE) symbols have no object
+        p = line.split()
+        if len(p) >= 5 and p[3] == "f" and p[-1].lower().endswith(".obj") and not p[1].startswith("__"):
+            names.add(p[1])
+    names = sorted(names)
+    deff = os.path.join(out, name + ".def")
+    with open(deff, "w") as f:
+        f.write("EXPORTS\n" + "".join("    %s\n" % n for n in names))
+    return _link(name, out, rsp, ["/DEF:" + deff])
+
+
+_retail = None
+
+
+def retail():
+    """(raw text bytes, masked text bytes, base VA) for the retail image, masked per function."""
+    global _retail
+    if _retail:
+        return _retail
+    img = pe.Image(ORIG)
+    text = img.section(".text")[0]
+    base = img.image_base + text.rva
+    raw = img.read(base, text.vsize)
+    starts = sorted(set(a for a, n in img.functions() if base <= a < base + text.vsize))
+    # Cut at .pdata starts, then mask each piece (masking state resets at blr inside a piece).
+    cuts = [0] + [a - base for a in starts] + [len(raw) - len(raw) % 4]
+    parts = []
+    for i in range(len(cuts) - 1):
+        if cuts[i + 1] > cuts[i]:
+            parts.append(ppcmask.mask_words(raw[cuts[i]:cuts[i + 1]]))
+    _retail = (raw, b"".join(parts), base)
+    return _retail
+
+
+def find_all(hay, needle, limit=8):
+    hits, i = [], hay.find(needle)
+    while i >= 0 and len(hits) < limit:
+        if i % 4 == 0:
+            hits.append(i)
+        i = hay.find(needle, i + 4 - (i % 4) if i % 4 else i + 4)
+    return hits
+
+
+def match(img, mp):
+    raw, masked, base = retail()
+    rows = []
+    for va, n, name in map_functions(mp, img):
+        code = img.read(va, n)
+        while code.endswith(b"\0\0\0\0"):
+            code = code[:-4]
+        if not code:
+            continue
+        hits = find_all(raw, code)
+        if len(hits) == 1:
+            rows.append(("EXACT", base + hits[0], len(code), name))
+            continue
+        mhits = find_all(masked, ppcmask.mask_words(code))
+        if len(hits) > 1 or len(mhits) > 1:
+            h = hits if len(hits) > 1 else mhits
+            rows.append(("MULTI", base + h[0], len(code), name))
+        elif len(mhits) == 1:
+            rows.append(("MASKED", base + mhits[0], len(code), name))
+        else:
+            rows.append(("NONE", None, len(code), name))
+    return rows
+
+
+RANK = {"EXACT": 0, "MASKED": 1, "MULTI": 2, "NONE": 3}
+
+
+def main():
+    """Match a plain LTCG link and an export-all link; keep the better result per function.
+    Retail specialises some functions for their callers (plain link closer) and keeps others generic
+    (export-all closer)."""
+    name, paths = sys.argv[1], sys.argv[2:]
+    objs = collect(paths)
+    os.environ["NOEXPORT"] = "1"
+    best = {}
+    for row in match(*link(name + "_plain", objs)):
+        best[row[3]] = row
+    del os.environ["NOEXPORT"]
+    for row in match(*link(name, objs)):
+        old = best.get(row[3])
+        if old is None or RANK[row[0]] < RANK[old[0]]:
+            best[row[3]] = row
+    rows = sorted(best.values(), key=lambda r: (RANK[r[0]], r[1] or 0, r[3]))
+    os.makedirs(os.path.join(ROOT, "config"), exist_ok=True)
+    with open(os.path.join(ROOT, "config", "match_%s.txt" % name), "w", newline="\n") as f:
+        for st, va, n, sym in rows:
+            f.write("%-6s %s %6d %s\n" % (st, "%08x" % va if va else "-       ", n, sym))
+    tot = {}
+    for st, va, n, sym in rows:
+        c, b = tot.get(st, (0, 0))
+        tot[st] = (c + 1, b + n)
+    for st in ("EXACT", "MASKED", "MULTI", "NONE"):
+        c, b = tot.get(st, (0, 0))
+        print("%-6s %5d functions %8d bytes" % (st, c, b))
+
+
+if __name__ == "__main__":
+    main()

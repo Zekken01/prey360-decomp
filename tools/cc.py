@@ -1,0 +1,39 @@
+"""Compile Prey source files for Xenon with the retail flags.
+
+Usage: python tools/cc.py <src/...cpp> [...]   -> build/obj/<path>.obj
+Exit status 1 if any file fails. Extra cl flags: $CCFLAGS.
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xdk
+
+# Prey SDK 2005 Release|Win32 settings (match retail idStr exactly), plus Xenon defines.
+FLAGS = ["/nologo", "/c", "/GL", "/O2", "/Ob2", "/Oi", "/Ot", "/GF", "/GS-", "/Gy", "/GR", "/EHsc",
+         "/W3", "/D_XBOX", "/D_XENON", "/DNDEBUG", "/D__DOOM__", "/DHUMANHEAD", "/D_DOTNET_2005"]
+
+
+def obj_path(src):
+    rel = os.path.relpath(os.path.abspath(src), os.path.join(xdk.ROOT, "src"))
+    return os.path.join(xdk.ROOT, "build", "obj", os.path.splitext(rel)[0] + ".obj")
+
+
+def compile(src, extra=()):
+    obj = obj_path(src)
+    os.makedirs(os.path.dirname(obj), exist_ok=True)
+    defs = ["/D__IDLIB__"] if os.sep + "idLib" + os.sep in os.path.abspath(src) else []
+    args = FLAGS + defs + list(extra) + os.environ.get("CCFLAGS", "").split() + ["/Fo" + obj, os.path.abspath(src)]
+    rc, out = xdk.run("cl", args, cwd=xdk.ROOT, timeout=300)
+    return rc == 0, out
+
+
+if __name__ == "__main__":
+    bad = 0
+    for f in sys.argv[1:]:
+        ok, out = compile(f)
+        lines = [l for l in out.splitlines() if l.strip() and l.strip() != os.path.basename(f)]
+        errs = [l for l in lines if " error " in l or "fatal error" in l]
+        print("%s %s" % ("OK  " if ok else "FAIL", f))
+        for l in (errs or ([] if ok else lines))[:int(os.environ.get("CCERRS", "8"))]:
+            print("     " + l)
+        bad += not ok
+    sys.exit(1 if bad else 0)

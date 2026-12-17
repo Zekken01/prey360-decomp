@@ -38,7 +38,7 @@ def ensure_manifests():
 
 def env():
     e = dict(os.environ)
-    e["INCLUDE"] = os.path.join(XDK, "include", "xbox")
+    e["INCLUDE"] = os.pathsep.join([os.path.join(XDK, "include", "xbox"), os.path.join(XDK, "include", "win32")])
     e["LIB"] = os.path.join(XDK, "lib", "xbox")
     e["PATH"] = BIN + os.pathsep + e.get("PATH", "")
     return e

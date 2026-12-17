@@ -7,7 +7,11 @@
 #ifndef __QGL_H__
 #define __QGL_H__
 
-#if defined( _WIN32 )
+#if defined( _XENON )
+
+#include "qgl_xenon.h"	// XENON
+
+#elif defined( _WIN32 )
 
 #include <gl/gl.h>
 
@@ -486,7 +490,7 @@ extern  void ( APIENTRY * qglVertex4sv )(const GLshort *v);
 extern  void ( APIENTRY * qglVertexPointer )(GLint size, GLenum type, GLsizei stride, const GLvoid *pointer);
 extern  void ( APIENTRY * qglViewport )(GLint x, GLint y, GLsizei width, GLsizei height);
 
-#if defined( _WIN32 )
+#if defined( _WIN32 ) && !defined( _XENON )
 
 extern  int   ( WINAPI * qwglChoosePixelFormat )(HDC, CONST PIXELFORMATDESCRIPTOR *);
 extern  int   ( WINAPI * qwglDescribePixelFormat) (HDC, int, UINT, LPPIXELFORMATDESCRIPTOR);

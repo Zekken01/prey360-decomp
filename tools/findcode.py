@@ -33,10 +33,14 @@ def map_functions(mp, img):
             sec, off = p[0].split(":")
             syms.append((int(sec, 16), int(off, 16), int(p[2], 16), p[1]))
     syms.sort()
+    exact = dict(img.functions()) if img is not None else {}  # .pdata lengths are exact
     out = []
     for i, (sec, off, va, name) in enumerate(syms):
         end = syms[i + 1][1] if i + 1 < len(syms) and syms[i + 1][0] == sec else secs.get(sec, off)
-        out.append((va, end - off, name))
+        size = end - off
+        if va in exact and exact[va] <= size:
+            size = exact[va]
+        out.append((va, size, name))
     return out
 
 

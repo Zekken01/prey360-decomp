@@ -1,0 +1,59 @@
+"""Mask address-dependent bits of Xenon PowerPC code so code linked at different
+addresses compares equal.
+
+The retail dump carries no usable base relocations, so masking is by pattern:
+  - b / bl (opcode 18): the 24-bit target field.
+  - lis rX,hi (addis rX,0,hi): the immediate, and rX is then an address register.
+  - D-form loads/stores/addi whose base register is an address register: the
+    16-bit displacement. addi rY,rX,lo keeps rY an address register.
+Any other write to an address register ends its tracking. Integer constants
+built with lis are masked too: this loses a little precision, never matches.
+"""
+import struct
+
+# D-form opcodes whose rA is a base register: addi, lwz, lwzu, lbz, lbzu, stw, stwu, stb, stbu,
+# lhz, lhzu, lha, lhau, sth, sthu, lmw, stmw, lfs, lfsu, lfd, lfdu, stfs, stfsu, stfd, stfdu
+D_BASE = {14, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55}
+LOADS_GPR = {32, 33, 34, 35, 40, 41, 42, 43, 46}  # write rD (a GPR)
+DS_BASE = {58, 62}  # ld/std family (DS-form): low 2 bits are sub-opcode
+
+
+def mask_words(code):
+    n = len(code) // 4
+    words = list(struct.unpack(">%dI" % n, code[:n * 4]))
+    out = []
+    addr = set()
+    for w in words:
+        op = w >> 26
+        rd = (w >> 21) & 31
+        ra = (w >> 16) & 31
+        m = w
+        if op == 18:
+            m = w & 0xFC000003
+        elif op == 15 and ra == 0:  # lis
+            m = w & 0xFFFF0000
+            addr.add(rd)
+        elif op in D_BASE and ra in addr:
+            m = w & 0xFFFF0000
+            if op == 14:
+                addr.add(rd)
+            elif op in LOADS_GPR or op in (33, 35, 41, 43, 47):
+                addr.discard(rd) if rd != ra else None
+        elif op in DS_BASE and ra in addr:
+            m = w & 0xFFFF0003
+            if op == 58:
+                addr.discard(rd)
+        else:
+            # Anything else that writes rd/ra ends tracking for it (approximate: X-form ALU ops write rA
+            # for logical ops, rD for arithmetic). Drop both to stay conservative.
+            if op in (14, 15, 7, 8, 12, 13) or op in LOADS_GPR:
+                addr.discard(rd)
+            elif op == 31:
+                addr.discard(rd)
+                addr.discard(ra)
+            elif op in (24, 25, 26, 27, 28, 29, 21, 20, 23, 30):
+                addr.discard(ra)
+        if op == 19 and (w & 0x7FE) == 0x20 and (w >> 21) == 0x294:  # blr ends a function
+            addr.clear()
+        out.append(m)
+    return struct.pack(">%dI" % len(out), *out)

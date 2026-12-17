@@ -534,7 +534,9 @@ bool Swap_IsBigEndian( void ) {
 
 void AssertFailed( const char *file, int line, const char *expression ) {
 	idLib::sys->DebugPrintf( "\n\nASSERTION FAILED!\n%s(%d): '%s'\n", file, line, expression );
-#ifdef _WIN32
+#if defined( _XENON )
+	__debugbreak();	// XENON
+#elif defined( _WIN32 )
 	__asm int 0x03
 #elif defined( __linux__ )
 	__asm__ __volatile__ ("int $0x03");

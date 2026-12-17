@@ -4,7 +4,8 @@
 #include "precompiled.h"
 #pragma hdrstop
 
-#if !defined( ID_REDIRECT_NEWDELETE ) && !defined( MACOS_X )	// MACPORT: as in Doom 3 GPL; Mac idStr uses plain new/delete
+#if !defined( ID_REDIRECT_NEWDELETE ) && !defined( MACOS_X ) && !defined( _XENON )	// MACPORT: as in Doom 3 GPL; Mac idStr uses plain new/delete
+// XENON: retail idStr::FreeData calls operator delete[] directly: no string allocator
 	#define USE_STRING_DATA_ALLOCATOR
 #endif
 

@@ -16,7 +16,20 @@
 
 //-----------------------------------------------------
 
-#ifdef _WIN32
+#if defined( _XENON )
+
+// XENON: Xbox 360 build (Venom). _WIN32 is predefined by the Xenon compiler, so the
+// WIN32 code paths are used (BUILD_STRING "win-x86" in the retail binary); xtl.h
+// replaces windows.h and there is no MFC, winsock, DirectInput or DirectSound.
+#pragma warning(disable : 4100)				// unreferenced formal parameter
+#pragma warning(disable : 4244)				// conversion to smaller type, possible loss of data
+#pragma warning(disable : 4714)				// function marked as __forceinline not inlined
+#include "../framework/dotnetwarnings.h"
+#include <malloc.h>
+#include <xtl.h>
+#undef FindText
+
+#elif defined( _WIN32 )
 
 #define _ATL_CSTRING_EXPLICIT_CONSTRUCTORS	// prevent auto literal to string conversion
 

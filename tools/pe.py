@@ -29,8 +29,10 @@ class Image:
             name = s[:8].rstrip(b"\0").decode("latin1")
             vsize, rva, rsize, raw = struct.unpack_from("<IIII", s, 8)
             self.sections.append(Section(name, rva, vsize, raw, rsize))
-        # The decrypted retail dump keeps every section at raw offset == RVA.
-        self.memory_layout = all(s.raw == s.rva for s in self.sections if s.rsize)
+        # The decrypted retail dump is a memory image: every section sits at its RVA, while
+        # the section headers keep their file offsets. A linker-written file ends exactly
+        # at its last section's raw data.
+        self.memory_layout = len(d) != max(s.raw + s.rsize for s in self.sections)
 
     def off(self, va):
         rva = va - self.image_base
@@ -55,6 +57,8 @@ class Image:
         """(start VA, length in bytes) for every .pdata entry, sorted by address."""
         rva, size = self.dirs[3]  # exception directory = .pdata
         out = []
+        if not rva:
+            return out
         base = self.off(self.image_base + rva)
         for i in range(size // 8):
             start, info = struct.unpack_from(">II", self.data, base + 8 * i)

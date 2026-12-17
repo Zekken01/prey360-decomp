@@ -203,6 +203,7 @@ public:
 								// Returns a pointer to the dictionary with language specific strings.
 	virtual const idLangDict *	GetLanguageDict( void ) = 0;
 
+#ifndef _XENON	// XENON: retail idCommonLocal has 33 slots, ending at GetLanguageDict
 	// HUMANHEAD: iTunes jukebox (Mac build). vtable slots 0x84-0xa0 from the Mac binary.
 	virtual bool				SetiTunesTrack( int track, idList<idVec3> &speakers ) = 0;
 	virtual void				StopiTunesControlThread( void ) = 0;
@@ -212,6 +213,7 @@ public:
 	virtual float				GetCurrentiTunesAmplitude( void ) = 0;
 	virtual int					GetNumiTunesTracks( void ) = 0;
 	virtual void				SetiTunesJukeboxVolume( float volume ) = 0;
+#endif
 
 //HUMANHEAD rww - actively check for reads after initial loading sequence
 #if !GOLD
