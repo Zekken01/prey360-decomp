@@ -438,6 +438,7 @@ int idFile::ReadVec4( idVec4 &vec ) {
 	return result;
 }
 
+#ifndef _XENON
 /*
  =================
  idFile::ReadVec5 (MACPORT: in the Mac binary)
@@ -448,6 +449,7 @@ int idFile::ReadVec5( idVec5 &vec ) {
 	LittleRevBytes( &vec, sizeof(float), sizeof(vec)/sizeof(float) );
 	return result;
 }
+#endif
 
 /*
  =================
@@ -595,6 +597,7 @@ int idFile::WriteVec4( const idVec4 &vec ) {
 	return Write( &v, sizeof( v ) );
 }
 
+#ifndef _XENON
 /*
  =================
  idFile::WriteVec5 (MACPORT: in the Mac binary)
@@ -605,6 +608,7 @@ int idFile::WriteVec5( const idVec5 &vec ) {
 	LittleRevBytes( &v, sizeof(float), sizeof(v)/sizeof(float) );
 	return Write( &v, sizeof( v ) );
 }
+#endif
 
 /*
  =================

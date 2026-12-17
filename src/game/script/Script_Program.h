@@ -18,13 +18,24 @@ class idRestoreGame;
 // HUMANHEAD PCF BG 5/30/06: Added 20% to script max values.
 
 // HUMANHEAD pdm: Ran out of space on some maps.  TODO figure out why this is happening.
+#ifdef _XENON
+// XENON: the 360 build (2006-06-08) has the limits from before the PCF 20% increase:
+// retail idProgram puts functions at 884796, statements at 1130560, types at 3014724.
+#define MAX_GLOBALS			442368			// in bytes
+#else
 #define MAX_GLOBALS			530840			// in bytes
+#endif
 //#define MAX_GLOBALS		196608			// in bytes
 // HUMANHEAD END
 
 #define MAX_STRINGS			1024
+#ifdef _XENON
+#define MAX_FUNCS			3072
+#define MAX_STATEMENTS		94208			// statement_t - 18 bytes last I checked
+#else
 #define MAX_FUNCS			3686
 #define MAX_STATEMENTS		113050			// statement_t - 18 bytes last I checked
+#endif
 
 // HUMANHEAD END PCF
 
