@@ -27,9 +27,13 @@ def compile(src, extra=()):
 
 
 if __name__ == "__main__":
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = int(os.environ.get("JOBS", str(max(1, (os.cpu_count() or 2) - 1))))
+    files = sys.argv[1:]
+    with ThreadPoolExecutor(jobs) as pool:
+        results = list(pool.map(compile, files))
     bad = 0
-    for f in sys.argv[1:]:
-        ok, out = compile(f)
+    for f, (ok, out) in zip(files, results):
         lines = [l for l in out.splitlines() if l.strip() and l.strip() != os.path.basename(f)]
         errs = [l for l in lines if " error " in l or "fatal error" in l]
         print("%s %s" % ("OK  " if ok else "FAIL", f))

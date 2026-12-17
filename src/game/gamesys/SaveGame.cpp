@@ -1359,9 +1359,7 @@ void idRestoreGame::ReadRenderEntity( renderEntity_t &renderEntity ) {
 	ReadFloat( renderEntity.eyeDistance );
 
 #if _HH_RENDERDEMO_HACKS
-#ifndef _XENON
 	renderEntity.notInRenderDemos = 0;
-#endif
 #endif
 	renderEntity.timeGroup = 0;
 //	renderEntity.xrayIndex = 0;

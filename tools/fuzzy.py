@@ -57,52 +57,73 @@ def words(b):
     return list(struct.unpack(">%dI" % (len(b) // 4), b[:len(b) // 4 * 4]))
 
 
-def main():
-    name = sys.argv[1]
-    minr = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
+_G = {}
+
+
+def _init(name):
     link = os.path.join(ROOT, "build", "link")
     img = pe.Image(os.path.join(link, name + ".pe"))
     mp = open(os.path.join(link, name + ".map"), encoding="latin1").read()
-    ours = {n: (va, sz) for va, sz, n in map_functions(mp, img)}
-    objs = map_objects(mp)
+    _G["img"] = img
+    _G["ours"] = {n: (va, sz) for va, sz, n in map_functions(mp, img)}
+    _G["objs"] = map_objects(mp)
     rows = [l.split() for l in open(os.path.join(ROOT, "config", "match_%s.txt" % name))]
     placed = {r[3]: int(r[1], 16) for r in rows if r[0] in ("EXACT", "MASKED")}
-    todo = [r[3] for r in rows if r[0] == "NONE" and r[3] in ours]
-
     orig = pe.Image(ORIG)
-    rfuncs = retail_functions(orig)
-    claimed = set(placed.values())
+    _G["orig"] = orig
+    _G["rfuncs"] = retail_functions(orig)
+    _G["starts"] = [a for a, n in _G["rfuncs"]]
+    _G["claimed"] = set(placed.values())
     anchors = {}
     for sym, va in placed.items():
-        anchors.setdefault(objs.get(sym), []).append(va)
+        anchors.setdefault(_G["objs"].get(sym), []).append(va)
+    _G["anchors"] = anchors
+    _G["todo"] = [r[3] for r in rows if r[0] == "NONE" and r[3] in _G["ours"]]
+    _G["cache"] = {}
 
+
+def _best(sym):
     import bisect
-    starts = [a for a, n in rfuncs]
-    out = []
-    for sym in todo:
-        va, sz = ours[sym]
-        code = img.read(va, sz)
-        while code.endswith(b"\0\0\0\0"):
-            code = code[:-4]
-        if len(code) < 16:
-            continue
-        mine = words(ppcmask.mask_words(code))
-        best = (0.0, None, 0)
-        for anc in anchors.get(objs.get(sym), []):
-            lo = bisect.bisect_left(starts, anc - WINDOW)
-            hi = bisect.bisect_right(starts, anc + WINDOW)
-            for a, n in rfuncs[lo:hi]:
-                if a in claimed or not (0.5 * len(code) <= n <= 2 * len(code)):
-                    continue
-                theirs = words(ppcmask.mask_words(orig.read(a, n)))
-                sm = difflib.SequenceMatcher(None, mine, theirs, autojunk=False)
-                if sm.real_quick_ratio() <= best[0] or sm.quick_ratio() <= best[0]:
-                    continue
-                r = sm.ratio()
-                if r > best[0]:
-                    best = (r, a, n)
-        if best[1] and best[0] >= minr:
-            out.append((best[0], best[1], len(code), best[2], sym))
+    img, orig, rfuncs, starts = _G["img"], _G["orig"], _G["rfuncs"], _G["starts"]
+    va, sz = _G["ours"][sym]
+    code = img.read(va, sz)
+    while code.endswith(b"\0\0\0\0"):
+        code = code[:-4]
+    if len(code) < 16:
+        return None
+    mine = words(ppcmask.mask_words(code))
+    best = (0.0, None, 0)
+    seen = set()
+    for anc in _G["anchors"].get(_G["objs"].get(sym), []):
+        lo = bisect.bisect_left(starts, anc - WINDOW)
+        hi = bisect.bisect_right(starts, anc + WINDOW)
+        for a, n in rfuncs[lo:hi]:
+            if a in seen or a in _G["claimed"] or not (0.5 * len(code) <= n <= 2 * len(code)):
+                continue
+            seen.add(a)
+            theirs = _G["cache"].get(a)
+            if theirs is None:
+                theirs = _G["cache"][a] = words(ppcmask.mask_words(orig.read(a, n)))
+            sm = difflib.SequenceMatcher(None, mine, theirs, autojunk=False)
+            if sm.real_quick_ratio() <= best[0] or sm.quick_ratio() <= best[0]:
+                continue
+            r = sm.ratio()
+            if r > best[0]:
+                best = (r, a, n)
+    if best[1]:
+        return (best[0], best[1], len(code), best[2], sym)
+    return None
+
+
+def main():
+    import multiprocessing as mpr
+    name = sys.argv[1]
+    minr = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
+    _init(name)
+    todo = _G["todo"]
+    jobs = int(os.environ.get("JOBS", str(max(1, (os.cpu_count() or 2) - 1))))
+    with mpr.Pool(jobs, _init, (name,)) as pool:
+        out = [r for r in pool.imap_unordered(_best, todo, chunksize=16) if r and r[0] >= minr]
     # One retail function per symbol: keep the best claimant.
     out.sort(reverse=True)
     seen, final = set(), []

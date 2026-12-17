@@ -157,9 +157,7 @@ typedef struct renderEntity_s {
 
 	//HUMANHEAD rww - moved other bools up here
 #if _HH_RENDERDEMO_HACKS //HUMANHEAD rww
-#ifndef _XENON	// XENON: retail renderEntity_s has no notInRenderDemos (weaponDepthHack at 212, size 228)
 	bool					notInRenderDemos;		//if this is true, we will not record this renderentity
-#endif
 #endif //HUMANHEAD END
 	bool					weaponDepthHack;		// squash depth range so view weapons don't poke into walls
 													// this automatically implies noShadow
@@ -305,6 +303,8 @@ typedef enum {
 } portalConnection_t;
 
 
+class idDemoFile;	// XENON: the demo virtuals below used to declare it
+
 class idRenderWorld {
 public:
 	virtual					~idRenderWorld() {};
@@ -445,6 +445,7 @@ public:
 
 	//-------------- Demo Control  -----------------
 
+#ifndef _XENON	// XENON: no demo virtuals in the retail idRenderWorldLocal vtable (DebugLine at 0xC8)
 	// Writes a loadmap command to the demo, and clears archive counters.
 	virtual void			StartWritingDemo( idDemoFile *demo ) = 0;
 	virtual void			StopWritingDemo() = 0;
@@ -457,6 +458,7 @@ public:
 	// demoTimeOffset will be set if a new map load command was processed before
 	// the next renderScene
 	virtual bool			ProcessDemoCommand( idDemoFile *readDemo, renderView_t *demoRenderView, int *demoTimeOffset ) = 0;
+#endif
 
 	// this is used to regenerate all interactions ( which is currently only done during influences ), there may be a less 
 	// expensive way to do it
@@ -489,6 +491,14 @@ public:
 	virtual void			DemoSmokeEvent(const idDeclParticle *smoke, const int systemTimeOffset, const float diversity, const idVec3 &origin, const idMat3 &axis) = 0;
 #endif
 	//HUMANHEAD END
+
+#ifdef _XENON
+	// XENON: three Venom slots after DrawText in the retail vtable (63: 1268 bytes; 64 and 65 return
+	// a member at +0x44 offset by n-1 / n+1). Names and signatures unknown.
+	virtual void			VenomRenderWorld63( void ) = 0;
+	virtual int				VenomRenderWorld64( int n ) = 0;
+	virtual int				VenomRenderWorld65( int n ) = 0;
+#endif
 };
 
 #endif /* !__RENDERWORLD_H__ */

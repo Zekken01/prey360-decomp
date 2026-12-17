@@ -167,6 +167,14 @@ class idRenderModel {
 public:
 	virtual						~idRenderModel() {};
 
+#ifdef _XENON
+	// XENON: three Venom slots before InitFromFile in the retail vtable (InitFromFile is slot 4,
+	// Name slot 18). Names and signatures unknown.
+	virtual void				VenomRenderModel1( void ) = 0;
+	virtual void				VenomRenderModel2( void ) = 0;
+	virtual void				VenomRenderModel3( void ) = 0;
+#endif
+
 	// Loads static models only, dynamic models must be loaded by the modelManager
 	virtual void				InitFromFile( const char *fileName ) = 0;
 
@@ -316,9 +324,11 @@ public:
 	// Returns number of the joint nearest to the given triangle.
 	virtual int					NearestJoint( int surfaceNum, int a, int c, int b ) const = 0;
 
+#ifndef _XENON	// XENON: no demo slots (retail vtable ends at NearestJoint, 43 slots)
 	// Writing to and reading from a demo file.
 	virtual void				ReadFromDemoFile( class idDemoFile *f ) = 0;
 	virtual void				WriteToDemoFile( class idDemoFile *f ) = 0;
+#endif
 };
 
 #endif /* !__MODEL_H__ */

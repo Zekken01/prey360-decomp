@@ -59,9 +59,7 @@ void idSmokeParticles::Init( void ) {
 	#if _HH_OLD_RENDERDEMO_PARTICLES
 		renderEntity.hModel->SetGameUpdatedModel(true);
 	#else
-#ifndef _XENON
 		renderEntity.notInRenderDemos = true;
-#endif
 	#endif
 #endif //HUMANHEAD END
 

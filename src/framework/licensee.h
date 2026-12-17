@@ -127,7 +127,11 @@
 #define TRITON_LOCATOR					"http://www.playtriton.com/prey"
 #define NVIDIA_DRIVER_LOCATOR			"www.nvidia.com"
 #define ATI_DRIVER_LOCATOR				"www.ati.com"
+#ifdef _XENON	// XENON: no render demos on the 360 (retail renderEntity_s, idRenderModel and idRenderWorld lack them)
+#define _HH_RENDERDEMO_HACKS			0
+#else
 #define _HH_RENDERDEMO_HACKS			1		//rww - if 1 enables hacks to make renderdemos work through whatever nefarious means necessary
+#endif
 #define _HH_CLIP_FASTSECTORS			1		//rww - much faster method for clip sector checking
 #define NEW_MESH_TRANSFORM				1		//bjk - SSE new vert transform
 #define SIMD_SHADOW						0		//bjk - simd shadow calculations
