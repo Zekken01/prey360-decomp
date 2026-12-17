@@ -14,6 +14,7 @@ Usage: python tools/xprop.py [name]     (default name: all; reads build/link/<na
 Writes config/xprop_<name>.txt: <retail VA> <votes> <old status> <new status> <symbol>
   new status RESOLVED: the code matches at the voted address (EXACT or after masking)
              CALLED:   the voted address is where the retail code calls; the code does not match
+             PAIRED:   only a fuzzy.py/strpair.py pair (no call or vtable vote); the code does not match
 match.py calls apply() so that config/match_<name>.txt carries resolved functions as EXACT/MASKED.
 """
 import os, sys, struct
@@ -180,6 +181,15 @@ def propagate(name, status, at):
             for a, b in pairs:
                 if a and b and a in byva:
                     base_votes[byva[a][1]][b] += 1
+    # weak votes: near-miss pairs from fuzzy.py and strpair.py (the code check decides)
+    for fn, col in (("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4))):
+        p = os.path.join(ROOT, "config", fn % name)
+        if os.path.exists(p):
+            for l in open(p):
+                f = l.split(None, 4)
+                sym = f[col[1]].strip()
+                if sym not in known and sym not in base_votes:
+                    base_votes[sym][int(f[col[0]], 16)] += 0
     done = set()  # (link index, symbol) already walked
     ddone = set()
     dmap = [defaultdict(Counter) for _ in links]
@@ -259,7 +269,7 @@ def propagate(name, status, at):
                     if code == theirs:
                         resolved[sym] = (target, nv, "EXACT")
                         break
-                    if ppcmask.mask_words(code) == ppcmask.mask_words(theirs):
+                    if ppcmask.equal_relaxed(code, theirs):
                         resolved[sym] = (target, nv, "MASKED")
                         break
                 else:
@@ -314,7 +324,7 @@ def propagate(name, status, at):
             rows.append((target, nv, status.get(sym, "?"), "RESOLVED", sym, how))
         else:
             target, nv = cnt.most_common(1)[0]
-            rows.append((target, nv, status.get(sym, "?"), "CALLED", sym, None))
+            rows.append((target, nv, status.get(sym, "?"), "CALLED" if nv else "PAIRED", sym, None))
     return sorted(rows)
 
 

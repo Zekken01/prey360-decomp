@@ -49,6 +49,9 @@ idUserInterfaceManager *	uiManager = &uiManagerLocal;
 */
 
 void idUserInterfaceManagerLocal::Init() {
+#ifdef _XENON
+	xenonInLevelLoad = false;
+#endif
 	screenRect = idRectangle(0, 0, 640, 480);
 	dc.Init();
 }
@@ -75,6 +78,9 @@ void idUserInterfaceManagerLocal::SetSize( float width, float height ) {
 }
 
 void idUserInterfaceManagerLocal::BeginLevelLoad() {
+#ifdef _XENON
+	xenonInLevelLoad = true;
+#endif
 	int c = guis.Num();
 	for ( int i = 0; i < c; i++ ) {
 		if ( (guis[ i ]->GetDesktop()->GetFlags() & WIN_MENUGUI) == 0 ) {
@@ -110,7 +116,99 @@ void idUserInterfaceManagerLocal::EndLevelLoad() {
 			}
 		}
 	}
+#ifdef _XENON
+	xenonInLevelLoad = false;
+#endif
 }
+
+#ifdef _XENON
+/*
+==============
+idUserInterfaceManagerLocal::VenomPurgeGuis
+
+XENON: deletes every GUI except the menus, the loading and restart screens, the HUD, the
+subtitles and the debugger. Name UNKNOWN.
+==============
+*/
+void idUserInterfaceManagerLocal::VenomPurgeGuis( void ) {
+	for ( int i = guis.Num() - 1; i >= 0; i-- ) {
+		idUserInterfaceLocal *gui = guis[ i ];
+		if ( gui &&
+			idStr::Icmp( gui->Name(), "guis/mainmenu.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/widemenu.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/wloading.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/loading.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/restart.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/wrestart.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/hud.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/subtitles.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/debugger.gui" ) ) {
+			guis.Remove( gui );
+			delete gui;
+		}
+	}
+}
+
+/*
+==============
+idUserInterfaceManagerLocal::VenomMarkGuis
+
+XENON: name UNKNOWN. The idStr copy of each name is unused in retail too.
+==============
+*/
+void idUserInterfaceManagerLocal::VenomMarkGuis( void ) {
+	for ( int i = 0; i < guis.Num(); i++ ) {
+		idUserInterfaceLocal *gui = guis[ i ];
+		idStr name = gui->Name();
+		gui->xenonMarked = true;
+	}
+}
+
+/*
+==============
+idUserInterfaceManagerLocal::VenomFindShuttleGui
+
+XENON: the shuttle GUIs are loaded twice; hand out the two copies of each in turn. During a
+level load, find (and load) the GUI as usual.
+==============
+*/
+idUserInterface *idUserInterfaceManagerLocal::VenomFindShuttleGui( const char *qpath ) {
+	if ( xenonInLevelLoad ) {
+		xenonShuttleGui[0] = 0;
+		xenonShuttleGui[1] = 0;
+		return FindGui( qpath, true, true, false );
+	}
+	int which = idStr::Icmp( qpath, "guis/vehicles/shuttle1.gui" ) != 0;
+	int c = guis.Num();
+	int found = 0;
+	for ( int i = 0; i < c; i++ ) {
+		idUserInterfaceLocal *gui = guis[ i ];
+		if ( !idStr::Icmp( gui->GetSourceFile(), qpath ) ) {
+			if ( found == xenonShuttleGui[ which ] ) {
+				xenonShuttleGui[ which ] = 1 - xenonShuttleGui[ which ];
+				return gui;
+			}
+			found++;
+		}
+	}
+	common->Warning( "Ran out of shuttle guis!\n" );
+	return NULL;
+}
+
+/*
+==============
+idUserInterfaceManagerLocal::VenomAddName
+
+XENON: appends a name to the newline-separated list unless it is already there. Name UNKNOWN.
+==============
+*/
+void idUserInterfaceManagerLocal::VenomAddName( const idStr &name ) {
+	if ( xenonNames.Find( name ) == -1 ) {
+		xenonNames += name.c_str();
+		xenonNames += "\n";
+	}
+}
+#endif
 
 void idUserInterfaceManagerLocal::Reload( bool all ) {
 	ID_TIME_T ts;

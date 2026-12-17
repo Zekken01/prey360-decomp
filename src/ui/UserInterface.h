@@ -131,16 +131,17 @@ public:
 	// XENON: ten Venom slots replace the demo ones in the retail vtable (slots 14-23). Names and
 	// signatures unknown: 14 precaches a list of GUIs (guis/hud.gui, guis/venom_map/wrestart.gui...),
 	// 23 hands out shuttle GUIs ("Ran out of shuttle guis!").
-	virtual void				VenomUIManager14( void ) = 0;
-	virtual void				VenomUIManager15( void ) = 0;
-	virtual void				VenomUIManager16( void ) = 0;
-	virtual void				VenomUIManager17( void ) = 0;
-	virtual void				VenomUIManager18( void ) = 0;
-	virtual void				VenomUIManager19( void ) = 0;
-	virtual void				VenomUIManager20( void ) = 0;
-	virtual void				VenomUIManager21( void ) = 0;
-	virtual void				VenomUIManager22( void ) = 0;
-	virtual void				VenomUIManager23( void ) = 0;
+	// All names are UNKNOWN. Overloads are declared in reverse slot order (MSVC places them so).
+	virtual void				VenomPurgeGuis( void ) = 0;				// 14: delete all but the menu, HUD and loading GUIs
+	virtual void				VenomMarkGuis( void ) = 0;				// 15
+	virtual int					VenomNumGuis( void ) = 0;				// 16
+	virtual idUserInterface *	VenomFindGui( const char *qpath ) = 0;	// 18
+	virtual idUserInterface *	VenomFindGui( const idStr &qpath ) = 0;	// 17
+	virtual void				VenomClearNames( void ) = 0;			// 19
+	virtual void				VenomAddName( const idStr &name ) = 0;	// 21
+	virtual void				VenomAddName( const char *name ) = 0;	// 20
+	virtual idStr *				VenomGetNames( void ) = 0;				// 22
+	virtual idUserInterface *	VenomFindShuttleGui( const char *qpath ) = 0;	// 23
 #else
 	virtual void				StartWritingDemo( idDemoFile *demo ) = 0;
 	virtual void				StartReadingDemo( idDemoFile *demo ) = 0;

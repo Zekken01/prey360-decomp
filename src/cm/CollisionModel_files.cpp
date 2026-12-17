@@ -127,6 +127,23 @@ int idCollisionModelManagerLocal::CountBrushMemory( cm_node_t *node ) const {
 	return memory;
 }
 
+#ifdef _XENON
+/*
+================
+idCollisionModelManagerLocal::VenomAddName
+
+XENON: appends a name to Venom's newline-separated list unless it is already there.
+Name UNKNOWN.
+================
+*/
+void idCollisionModelManagerLocal::VenomAddName( const idStr &name ) {
+	if ( xenonNames.Find( name ) == -1 ) {
+		xenonNames += name.c_str();
+		xenonNames += "\n";
+	}
+}
+#endif
+
 /*
 ================
 idCollisionModelManagerLocal::WriteBrushes

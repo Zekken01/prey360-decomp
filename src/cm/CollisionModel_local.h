@@ -327,16 +327,16 @@ public:
 	// write a collision model file for the map entity
 	bool			WriteCollisionModelForMapEntity( const idMapEntity *mapEnt, const char *filename, const bool testTraceModel = true );
 #ifdef _XENON
-	// XENON: eight Venom slots end the retail vtable (24-31, mostly small inline functions).
-	// Names and signatures unknown.
-	virtual void	VenomCollision24( void ) {}
-	virtual void	VenomCollision25( void ) {}
-	virtual void	VenomCollision26( void ) {}
-	virtual void	VenomCollision27( void ) {}
-	virtual void	VenomCollision28( void ) {}
-	virtual void	VenomCollision29( void ) {}
-	virtual void	VenomCollision30( void ) {}
-	virtual void	VenomCollision31( void ) {}
+	// XENON: eight Venom slots end the retail vtable (24-31). Venom keeps a newline-separated list
+	// of names and a flag. All names are UNKNOWN.
+	virtual int				VenomGetNumModels( void ) { return numModels; }
+	virtual const char *	VenomGetModelName( int index ) { return models[index]->name.c_str(); }
+	virtual void			VenomSetFlag( bool flag ) { xenonFlag = flag; }
+	virtual void			VenomClearNames( void ) { xenonNames.Empty(); }
+	virtual void			VenomAddName( const idStr &name );	// overloads: MSVC puts this one second
+	virtual void			VenomAddName( const char *name ) { VenomAddName( idStr( name ) ); }
+	virtual idStr *			VenomGetNames( void ) { return &xenonNames; }
+	virtual void			VenomFreeMap( void ) { FreeMap(); }
 #endif
 
 	//HUMANHEAD rww
@@ -526,6 +526,10 @@ private:			// collision map data
 	contactInfo_t *	contacts;
 	int				maxContacts;
 	int				numContacts;
+#ifdef _XENON
+	idStr			xenonNames;		// XENON: Venom name list (0x9C). UNKNOWN name.
+	bool			xenonFlag;		// XENON: 0xBC. UNKNOWN.
+#endif
 	//HUMANHEAD rww
 #if _HH_INLINED_PROC_CLIPMODELS
 	idList<const char *>	inlinedProcClipModelMats;

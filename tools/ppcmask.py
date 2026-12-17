@@ -79,3 +79,37 @@ def mask_words(code):
             addr.clear()
         out.append(m)
     return struct.pack(">%dI" % len(out), *out)
+
+
+def lis_regs(code):
+    """Registers that some lis in code sets (flow-insensitive)."""
+    regs = set()
+    for i in range(0, len(code) - 3, 4):
+        w, = struct.unpack_from(">I", code, i)
+        if w >> 26 == 15 and (w >> 16) & 31 == 0:
+            regs.add((w >> 21) & 31)
+    return regs
+
+
+def equal_relaxed(a, b):
+    """True when a and b mask the same, except D-form words (addi, loads, stores) that differ only
+    in their 16-bit offset and use a register that a lis sets somewhere in the function. Linear
+    masking loses track of a lis across branches (a block reached by a jump), so such words are
+    address differences too."""
+    if len(a) != len(b):
+        return False
+    ma, mb = mask_words(a), mask_words(b)
+    if ma == mb:
+        return True
+    ra, rb = lis_regs(a), lis_regs(b)
+    for i in range(0, len(a) - 3, 4):
+        if ma[i:i + 4] == mb[i:i + 4]:
+            continue
+        x, = struct.unpack_from(">I", a, i)
+        y, = struct.unpack_from(">I", b, i)
+        if (x ^ y) & 0xFFFF0000 or x >> 26 not in D_BASE:
+            return False
+        base = (x >> 16) & 31
+        if base not in ra or base not in rb:
+            return False
+    return True

@@ -106,7 +106,7 @@ public:
 
 private:
 #ifdef _XENON
-	int							xenonUnknown0;	// XENON: retail has translation at 0x8, active at 0xC. UNKNOWN.
+	bool						xenonMarked;	// XENON: set for every GUI by the manager's VenomMarkGuis. UNKNOWN name.
 #endif
 	float						translation;	// HUMANHEAD: alien-text translation amount at 0x4 (read by idWindow::Draw); name UNVERIFIED
 	bool						active;
@@ -158,16 +158,16 @@ public:
 	virtual void				SetDebuggerInteractive( bool interactive );
 	virtual bool				DebuggerInteractive();
 #ifdef _XENON	// XENON: placeholders for the Venom slots (see UserInterface.h)
-	virtual void				VenomUIManager14( void ) {}
-	virtual void				VenomUIManager15( void ) {}
-	virtual void				VenomUIManager16( void ) {}
-	virtual void				VenomUIManager17( void ) {}
-	virtual void				VenomUIManager18( void ) {}
-	virtual void				VenomUIManager19( void ) {}
-	virtual void				VenomUIManager20( void ) {}
-	virtual void				VenomUIManager21( void ) {}
-	virtual void				VenomUIManager22( void ) {}
-	virtual void				VenomUIManager23( void ) {}
+	virtual void				VenomPurgeGuis( void );
+	virtual void				VenomMarkGuis( void );
+	virtual int					VenomNumGuis( void ) { return guis.Num() + demoGuis.Num(); }
+	virtual idUserInterface *	VenomFindGui( const char *qpath ) { return FindGui( qpath, true, false, false ); }
+	virtual idUserInterface *	VenomFindGui( const idStr &qpath ) { return FindGui( qpath.c_str(), true, false, false ); }
+	virtual void				VenomClearNames( void ) { xenonNames.Empty(); }
+	virtual void				VenomAddName( const idStr &name );
+	virtual void				VenomAddName( const char *name ) { VenomAddName( idStr( name ) ); }
+	virtual idStr *				VenomGetNames( void ) { return &xenonNames; }
+	virtual idUserInterface *	VenomFindShuttleGui( const char *qpath );
 	void						StartWritingDemo( idDemoFile *demo );
 	void						StartReadingDemo( idDemoFile *demo );
 #else
@@ -176,14 +176,20 @@ public:
 #endif
 
 private:
-	bool						debuggerInteractive;	// HUMANHEAD: byte at 0x4 in the Mac binary
-	idRectangle					screenRect;
 #ifdef _XENON
-	int							xenonUnknown[2];	// XENON: retail dc is at 0x20 (SetSize). UNKNOWN.
+	int							xenonShuttleGui[2];	// XENON: which copy of each shuttle GUI is next (VenomFindShuttleGui)
 #endif
+	bool						debuggerInteractive;	// HUMANHEAD: byte at 0x4 in the Mac binary
+#ifdef _XENON
+	bool						xenonInLevelLoad;	// XENON: between BeginLevelLoad and EndLevelLoad. UNKNOWN name.
+#endif
+	idRectangle					screenRect;
 	idDeviceContext				dc;
 
 	idList<idUserInterfaceLocal*> guis;
 	idList<idUserInterfaceLocal*> demoGuis;
+#ifdef _XENON
+	idStr						xenonNames;		// XENON: newline-separated name list (0x158). UNKNOWN name.
+#endif
 
 };
