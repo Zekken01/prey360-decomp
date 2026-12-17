@@ -1,6 +1,9 @@
 """Place functions through calls and vtables: where a matched function of ours calls X and the
 retail function at the matched address calls R at the same instruction, X is at R in retail.
-Likewise slot k of a class's vtable (same slot count on both sides). Repeats until nothing new
+MULTI functions (the same code at several addresses) are also settled by data: the addresses our
+placed code forms (lis + addi/load/store) map to the addresses retail forms at the same instruction.
+Likewise slot k of a class's vtable (where slot counts differ, the slots before the first and after
+the last difference, up to a placed function that disagrees). Repeats until nothing new
 is placed.
 
 This resolves MULTI functions (identical code at several retail addresses) and gives retail
@@ -18,6 +21,7 @@ from collections import defaultdict, Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pe, ppcmask, rtti
 from findcode import map_functions
+from match import _last_terminator, retail, find_all
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIG = os.environ.get("PREY360_ORIG") or os.path.join(ROOT, "orig", "default.pe")
@@ -31,6 +35,108 @@ def branch_target(word, va):
     if li & 0x02000000:
         li -= 0x04000000
     return (va + li) & 0xFFFFFFFF
+
+
+def addresses(code):
+    """{word index: absolute address} for lis + D-form pairs (addi, loads, stores) in code."""
+    hi, out = {}, {}
+    for i in range(len(code) // 4):
+        w, = struct.unpack_from(">I", code, 4 * i)
+        op, rd, ra = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+        if op == 15 and ra == 0:
+            hi[rd] = (w & 0xFFFF) << 16
+            continue
+        if op in ppcmask.D_BASE and ra in hi:
+            d = w & 0xFFFF
+            out[i] = (hi[ra] + (d - 0x10000 if d & 0x8000 else d)) & 0xFFFFFFFF
+        if op in (14, 15) or op in ppcmask.LOADS_GPR or op in (7, 8, 12, 13, 24, 25):
+            hi.pop(rd if op not in (24, 25) else ra, None)
+        elif op == 31:
+            hi.pop(rd, None)
+            hi.pop(ra, None)
+        if w in (0x4E800020, 0x4E800420):  # blr, bctr
+            hi.clear()
+    return out
+
+
+def strings(img):
+    """{string bytes: address} for NUL-terminated strings in the data sections (unique ones only)."""
+    seen = {}
+    for sec in img.sections:
+        if sec.name not in (".rdata", ".data"):
+            continue
+        lo = img.image_base + sec.rva
+        d = img.read(lo, sec.vsize)
+        start = 0
+        for part in d.split(b"\0"):
+            if len(part) >= 2 and all(32 <= c < 127 or c in (9, 10, 13) for c in part):
+                seen[part] = None if part in seen else lo + start
+            start += len(part) + 1
+    return {k: v for k, v in seen.items() if v is not None}
+
+
+def string_at(img, a):
+    try:
+        d = img.read(a, 256)
+    except Exception:
+        return None
+    k = d.find(b"\0")
+    if k < 2 or not all(32 <= c < 127 or c in (9, 10, 13) for c in d[:k]):
+        return None
+    return d[:k]
+
+
+def pointer_runs(img, ok, minlen=32):
+    """[(VA, words)] runs of consecutive data words that all satisfy ok (function pointer tables)."""
+    out = []
+    for sec in img.sections:
+        if sec.name not in (".rdata", ".data"):
+            continue
+        lo = img.image_base + sec.rva
+        b = img.read(lo, min(sec.vsize, 0x400000))
+        ws = struct.unpack(">%dI" % (len(b) // 4), b[:len(b) - len(b) % 4])
+        i = 0
+        while i < len(ws):
+            j = i
+            while j < len(ws) and ok(ws[j]):
+                j += 1
+            if j - i >= minlen:
+                out.append((lo + 4 * i, ws[i:j]))
+            i = j + 1
+    return out
+
+
+def align(ours, theirs, anchor):
+    """Pairs (i, j) between two sequences: anchors (i, j) that increase in both, and the positions
+    between two anchors whose gaps have the same length."""
+    pos = {}
+    for j, w in enumerate(theirs):
+        pos.setdefault(w, []).append(j)
+    cand = []
+    for i, w in enumerate(ours):
+        a = anchor(w)
+        if a is not None and len(pos.get(a, ())) == 1:
+            cand.append((i, pos[a][0]))
+    # longest chain increasing in j (patience sort)
+    import bisect
+    tails, prev, idx = [], [None] * len(cand), []
+    for k, (i, j) in enumerate(cand):
+        t = bisect.bisect_left([cand[x][1] for x in idx], j)
+        if t == len(idx):
+            idx.append(k)
+        else:
+            idx[t] = k
+        prev[k] = idx[t - 1] if t else None
+    chain, k = [], idx[-1] if idx else None
+    while k is not None:
+        chain.append(cand[k])
+        k = prev[k]
+    chain.reverse()
+    pairs = list(chain)
+    for (i1, j1), (i2, j2) in zip(chain, chain[1:]):
+        if i2 - i1 == j2 - j1:
+            pairs += [(i1 + d, j1 + d) for d in range(1, i2 - i1)]
+    return pairs
 
 
 def _code(img, va, n):
@@ -51,18 +157,44 @@ def propagate(name, status, at):
             funcs = map_functions(open(base + ".map", encoding="latin1").read(), img)
             links.append((img, funcs, {va: (n, s) for va, n, s in funcs}))
     known = {s: a for s, a in at.items() if status[s] in ("EXACT", "MASKED")}
-    # vtable votes do not depend on what is known
+    # vtable votes (computed once, from what the byte match placed)
     base_votes = defaultdict(Counter)
     theirs_vt = {(c, o): sl for c, o, _, sl in rtti.scan(orig)}
     for img, funcs, byva in links:
         for c, o, _, sl in rtti.scan(img, allow_null=True):
             rs = theirs_vt.get((c, o))
-            if rs is None or len(rs) != len(sl):
+            if rs is None:
                 continue
-            for a, b in zip(sl, rs):
+            if len(rs) == len(sl):
+                pairs = list(zip(sl, rs))
+            else:
+                # Venom added or removed slots somewhere: the slots before the first change and
+                # after the last one still line up. Stop where a placed function disagrees.
+                pairs = []
+                for seq in (list(zip(sl, rs)), list(zip(sl[::-1], rs[::-1]))):
+                    for a, b in seq:
+                        sym = byva.get(a, (0, None))[1]
+                        if sym in known and known[sym] != b:
+                            break
+                        pairs.append((a, b))
+            for a, b in pairs:
                 if a and b and a in byva:
                     base_votes[byva[a][1]][b] += 1
     done = set()  # (link index, symbol) already walked
+    ddone = set()
+    dmap = [defaultdict(Counter) for _ in links]
+    raw, masked, tbase = retail()
+    # initializer tables: runs of function pointers holding many static initializers
+    tables = []
+    for img, funcs, byva in links:
+        runs = pointer_runs(img, lambda w: w in byva)
+        tables.append([r for r in runs if sum(byva[w][1].startswith("??__E") for w in r[1]) > len(r[1]) // 2])
+    text = orig.section(".text")[0]
+    tlo = orig.image_base + text.rva
+    rruns = pointer_runs(orig, lambda w: tlo <= w < tlo + text.vsize)
+    tdone = set()
+    rstr = strings(orig)
+    scache = [{} for _ in links]
     votes = defaultdict(Counter, {k: Counter(v) for k, v in base_votes.items()})
     resolved = {}
     while True:
@@ -84,22 +216,93 @@ def propagate(name, status, at):
                         continue
                     if t1 in byva:
                         votes[byva[t1][1]][t2] += 1
+        # data addresses: what our matched code addresses (globals, constants, vtables) is where the
+        # retail code at the same instruction addresses
+        for li, (img, funcs, byva) in enumerate(links):
+            for va, n, sym in funcs:
+                ra = known.get(sym)
+                if ra is None or (li, sym) in ddone:
+                    continue
+                ddone.add((li, sym))
+                ours, theirs = img.read(va, n), orig.read(ra, n)
+                if ppcmask.mask_words(ours) != ppcmask.mask_words(theirs):
+                    continue
+                ta = addresses(theirs)
+                for i, a in addresses(ours).items():
+                    if i in ta:
+                        dmap[li][a][ta[i]] += 1
+                        if a in byva:  # a function's address (atexit thunks, callbacks)
+                            votes[byva[a][1]][ta[i]] += 1
+        # the static initializer tables (.CRT$XCU) list initializers in link order on both sides
+        placed = set(known.values())
+        rtables = [r for r in rruns if sum(w in placed for w in r[1]) > 100]
+        for li, (img, funcs, byva) in enumerate(links):
+            for _, ours in tables[li]:
+                for _, theirs in rtables:
+                    for i, j in align(ours, theirs, lambda w: known.get(byva[w][1]) if w in byva else None):
+                        key = (li, ours[i], theirs[j])
+                        if ours[i] in byva and key not in tdone:
+                            tdone.add(key)
+                            votes[byva[ours[i]][1]][theirs[j]] += 1
         new = 0
         for img, funcs, byva in links:
             for va, n, sym in funcs:
                 if sym in known or sym not in votes:
                     continue
                 target, nv = votes[sym].most_common(1)[0]
-                code = _code(img, va, n)
-                theirs = orig.read(target, len(code))
-                if code == theirs:
-                    resolved[sym] = (target, nv, "EXACT")
-                elif ppcmask.mask_words(code) == ppcmask.mask_words(theirs):
-                    resolved[sym] = (target, nv, "MASKED")
+                full = _code(img, va, n)
+                cut = _last_terminator(full)  # leaf functions: the map size can include what follows
+                for code in (full, full[:cut] if 8 <= cut < len(full) else None):
+                    if not code:
+                        continue
+                    theirs = orig.read(target, len(code))
+                    if code == theirs:
+                        resolved[sym] = (target, nv, "EXACT")
+                        break
+                    if ppcmask.mask_words(code) == ppcmask.mask_words(theirs):
+                        resolved[sym] = (target, nv, "MASKED")
+                        break
                 else:
                     continue
                 known[sym] = target
                 new += 1
+        # identical code at several retail addresses: pick the one whose data addresses agree
+        for li, (img, funcs, byva) in enumerate(links):
+            dm = {a: c.most_common(1)[0][0] for a, c in dmap[li].items()}
+            strcache = scache[li]
+            for va, n, sym in funcs:
+                if sym in known or status.get(sym) != "MULTI":
+                    continue
+                full = _code(img, va, n)
+                cut = _last_terminator(full)
+                for code in (full, full[:cut] if 8 <= cut < len(full) else None):
+                    if not code:
+                        continue
+                    ours = {}
+                    for i, a in addresses(code).items():
+                        if a in dm:
+                            ours[i] = dm[a]
+                        else:
+                            if a not in strcache:  # a string of ours: the same text in retail
+                                t = string_at(img, a)
+                                strcache[a] = rstr.get(t) if t else None
+                            if strcache[a]:
+                                ours[i] = strcache[a]
+                    if not ours:
+                        break
+                    good = []
+                    for off in find_all(masked, ppcmask.mask_words(code), 256):
+                        ta = addresses(raw[off:off + len(code)])
+                        if all(ta.get(i) == a for i, a in ours.items()):
+                            good.append(off)
+                    if len(good) == 1:
+                        target = tbase + good[0]
+                        how = "EXACT" if raw[good[0]:good[0] + len(code)] == code else "MASKED"
+                        resolved[sym] = (target, len(ours), how)
+                        votes[sym][target] += 0
+                        known[sym] = target
+                        new += 1
+                        break
         if not new:
             break
     rows = []
