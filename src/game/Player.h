@@ -281,7 +281,7 @@ public:
 	virtual					~idPlayer();
 
 
-#if GAMEPAD_SUPPORT	// VENOM BEGIN
+#if GAMEPAD_SUPPORT && !defined( _XENON )	// VENOM BEGIN; XENON: no iCurrentRumble (retail tipUp at 0x217C)
 	int						GetCurrentRumble(void) {return iCurrentRumble;}
 #endif // VENOM END
 
@@ -571,7 +571,7 @@ protected:				// HUMANHEAD nla - need to be protected for access by hhPlayer
 	int						oldMouseX;
 	int						oldMouseY;
 
-#if GAMEPAD_SUPPORT	// VENOM BEGIN
+#if GAMEPAD_SUPPORT && !defined( _XENON )	// VENOM BEGIN; XENON: not in the 360 idPlayer
 	int						iCurrentRumble;
 #endif // VENOM END
 

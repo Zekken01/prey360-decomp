@@ -872,7 +872,7 @@ idPlayer::idPlayer() {
 	oldMouseX				= 0;
 	oldMouseY				= 0;
 
-#if GAMEPAD_SUPPORT	// VENOM BEGIN
+#if GAMEPAD_SUPPORT && !defined( _XENON )	// VENOM BEGIN
 	iCurrentRumble			= 0;
 #endif // VENOM END
 
