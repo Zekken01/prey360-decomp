@@ -11,8 +11,9 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 7,182 functions placed uniquely (1,695 byte-identical, 5,487 after masking) |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 7,337 functions placed uniquely (1,798 byte-identical, 5,539 after masking) |
 | Engine (Doom 3 based) | cm, framework, ui: 69 of 69 files. Renderer: 31 of 59 (the OpenGL back end is left out: the 360 draws with D3D9). Sound: not yet (XAudio on the 360, no OpenAL) | counted with the game above |
+| XDK libraries | not decompiled (linked as shipped) | 4,067 functions, 2.36 MB found by `tools/libmatch.py` |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
 
 Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data.
@@ -73,6 +74,8 @@ python tools/cmp.py idlib <symbol> [retail VA]                           # side-
 | `tools/layout.py` | Prints MSVC's layout and vtable for a class (`/d1reportSingleClassLayout`). |
 | `tools/xref.py` | Finds retail functions that reference a string or an address (vtables, globals). |
 | `tools/rtti.py` | Recovers class names and vtables from MSVC RTTI. Writes `config/vtables.txt`; `--compare <link>` lists classes whose slot count differs. |
+| `tools/libmatch.py` | Finds XDK library functions in retail from the `.lib` objects and their relocations. Writes `config/libmatch.txt`. |
+| `tools/strpair.py` | Pairs unplaced functions with retail functions that reference the same strings. |
 | `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
 
 ## Repository layout

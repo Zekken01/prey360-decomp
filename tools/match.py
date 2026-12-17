@@ -1,6 +1,7 @@
 """Link Xenon objects with /LTCG and find each of our functions in the retail .text.
 
 Usage: python tools/match.py <name> <obj or dir>...
+  REUSE=1 matches the existing build/link/<name>.pe and _plain.pe again without linking.
   Links build/obj/... objects into build/link/<name>.pe (+ .map) and writes
   config/match_<name>.txt: one line per function of ours:
       <status> <retail VA or -> <size> <symbol>
@@ -30,6 +31,8 @@ def collect(paths):
 
 
 def _link(name, out, rsp, extra):
+    if os.environ.get("REUSE") and os.path.exists(os.path.join(out, name + ".pe")):  # re-match only
+        return pe.Image(os.path.join(out, name + ".pe")), open(os.path.join(out, name + ".map"), encoding="latin1").read()
     for ext in (".pe", ".exe", ".map"):
         if os.path.exists(os.path.join(out, name + ext)):
             os.remove(os.path.join(out, name + ext))
@@ -136,6 +139,15 @@ def find_all(hay, needle, limit=8):
     return [i for i in cand if hay[i:i + len(needle)] == needle][:limit]
 
 
+def _last_terminator(code):
+    """Offset just past the last blr, bctr or unconditional b in code (0 if none)."""
+    for i in range(len(code) - 4, -1, -4):
+        w, = struct.unpack_from(">I", code, i)
+        if w in (0x4E800020, 0x4E800420) or (w >> 26 == 18 and not (w & 1)):
+            return i + 4
+    return 0
+
+
 def match(img, mp):
     raw, masked, base = retail()
     rows = []
@@ -146,6 +158,11 @@ def match(img, mp):
         if not code:
             continue
         hits = find_all(raw, code)
+        if not hits and not find_all(masked, ppcmask.mask_words(code), 1):
+            cut = _last_terminator(code)  # leaf functions: the map size can include what follows them
+            if 8 <= cut < len(code):
+                code = code[:cut]
+                hits = find_all(raw, code)
         if len(hits) == 1:
             rows.append(("EXACT", base + hits[0], len(code), name))
             continue

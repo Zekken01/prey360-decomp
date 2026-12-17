@@ -16,6 +16,14 @@ import struct
 D_BASE = {14, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55}
 LOADS_GPR = {32, 33, 34, 35, 40, 41, 42, 43, 46}  # write rD (a GPR)
 DS_BASE = {58, 62}  # ld/std family (DS-form): low 2 bits are sub-opcode
+# Opcode 31 extended opcodes. Compares, traps, cache ops, sync, mtspr/mtcrf and plain indexed stores write
+# no GPR (bits 21-25 hold a CR field or the stored register); store-with-update writes rA; logical ops
+# write rA from rS.
+X31_NOWRITE = {0, 32, 4, 68, 54, 86, 278, 246, 1014, 598, 854, 467, 144, 146, 178, 210, 242, 151, 215, 407,
+               663, 727, 149, 918, 662, 231, 487, 135, 167, 199, 983, 181 - 32, 150, 214, 470, 982, 758}
+X31_UPDATE_RA = {183, 247, 439, 695, 759, 181}
+X31_RA_DEST = {28, 60, 124, 284, 316, 412, 444, 476, 24, 536, 792, 824, 922, 954, 26, 27, 539, 794, 413,
+               58, 986}
 
 
 def mask_words(code):
@@ -52,8 +60,19 @@ def mask_words(code):
             if op in (14, 15, 7, 8, 12, 13) or op in LOADS_GPR:
                 addr.discard(rd)
             elif op == 31:
-                addr.discard(rd)
-                addr.discard(ra)
+                xo = (w >> 1) & 0x3FF
+                rb = (w >> 11) & 31
+                if xo in X31_NOWRITE:
+                    pass
+                elif xo in X31_UPDATE_RA:  # store with update: rA = rA + rB
+                    addr.discard(ra)
+                elif xo in X31_RA_DEST:  # logical ops: rA is written, rS (bits 21-25) is a source
+                    if xo == 444 and rd == rb and rd in addr:  # mr rA,rS keeps an address
+                        addr.add(ra)
+                    else:
+                        addr.discard(ra)
+                else:
+                    addr.discard(rd)
             elif op in (25, 26, 27, 28, 29, 21, 20, 23, 30):
                 addr.discard(ra)
         if op == 19 and (w & 0x7FE) == 0x20 and (w >> 21) == 0x294:  # blr ends a function
