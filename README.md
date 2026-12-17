@@ -11,7 +11,7 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 10,834 functions placed (2,453 byte-identical, 8,381 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 10,874 functions placed (2,462 byte-identical, 8,412 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
 | Engine (Doom 3 based) | cm, framework, ui: 69 of 69 files. Renderer: 31 of 59 (the OpenGL back end is left out: the 360 draws with D3D9). Sound: not yet (XAudio on the 360, no OpenAL) | counted with the game above |
 | XDK libraries | not decompiled (linked as shipped) | 4,067 functions, 2.36 MB found by `tools/libmatch.py` |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
@@ -21,10 +21,10 @@ Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data
 
 | Retail code | Functions | Bytes | Share |
 |---|---|---|---|
-| Ours, placed (EXACT or MASKED) | 8,636 | 1,931,428 | 22.8% |
+| Ours, placed (EXACT or MASKED) | 8,674 | 1,935,296 | 22.9% |
 | XDK libraries | 3,914 | 2,338,164 | 27.6% |
-| Paired with one of ours, not matching yet | 3,154 | 2,464,648 | 29.1% |
-| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,593 | 1,734,260 | 20.5% |
+| Paired with one of ours, not matching yet | 3,139 | 2,462,368 | 29.1% |
+| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,570 | 1,732,672 | 20.5% |
 
 Some of our functions are not in retail at all: retail was linked with `/OPT:REF`, so unreferenced
 code (like `idMatX::Test`) was dropped, and Venom removed features (render and command demos, AVI

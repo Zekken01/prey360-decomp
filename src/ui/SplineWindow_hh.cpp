@@ -113,7 +113,11 @@ void hhSplineWindow::StopSpline( void ) {
 }
 
 void hhSplineWindow::StartSplineIn( void ) {
+#ifdef _XENON	// XENON: retail tests idWinBool::operator== (compares with 1)
+	if ( splineIn == true ) {
+#else
 	if ( splineIn ) {
+#endif
 		active = true;
 		done = false;
 		startTime = gui->GetTime();
@@ -199,19 +203,35 @@ bool hhSplineWindow::ParseInternalVar( const char *_name, idParser *src ) {
 }
 
 void hhSplineWindow::UpdateCalls( void ) {
+#ifdef _XENON	// XENON: retail tests idWinBool::operator== (compares with 1)
+	if ( onCallReset == true ) {
+#else
 	if ( onCallReset ) {
+#endif
 		onCallReset = false;
 		gui->GetDesktop()->RunNamedEvent( "Reset" );
 	}
+#ifdef _XENON	// XENON: retail tests idWinBool::operator== (compares with 1)
+	if ( onCallEnable == true ) {
+#else
 	if ( onCallEnable ) {
+#endif
 		onCallEnable = false;
 		gui->GetDesktop()->RunNamedEvent( "Enable" );
 	}
+#ifdef _XENON	// XENON: retail tests idWinBool::operator== (compares with 1)
+	if ( onCallDisable == true ) {
+#else
 	if ( onCallDisable ) {
+#endif
 		onCallDisable = false;
 		gui->GetDesktop()->RunNamedEvent( "Disable" );
 	}
+#ifdef _XENON	// XENON: retail tests idWinBool::operator== (compares with 1)
+	if ( onStart == true ) {
+#else
 	if ( onStart ) {
+#endif
 		onStart = false;
 		StartSplineIn();
 	}

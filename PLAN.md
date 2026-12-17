@@ -80,6 +80,13 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **idRenderEntityLocal** has no HH `callbackChanged`; R_IssueEntityDefCallback clears `archived` as in Doom 3.
 - **Network:** `MAX_PACKETLEN` is 1300 (fragment size 1200).
 - **hhPlayer::LockWeapon/UnlockWeapon** test `weaponFlags` signed (the Mac build has an unsigned test).
+- **idSessionLocal** has 11 more idListGUI pointers after `guiMainMenu_MapList` (statsList1a-1d, 2a-2d,
+  lobbyList, scoreList, feedbackList, configured in Init).
+- **HH spline/credit windows** test idWinBool members with `== true` (compares with 1); id's own window code
+  uses the bool conversion.
+- **Venom vtable slots identified:** idListGUI 13/14 (selection index, id count), idConsole 10 (charSetShader),
+  idCinematic 6 (file name). idFileSystem 60-67 forward to Venom's BPak manager at `+0x28`.
+- **hhGun** has a constructor that clears `enemy` again.
 
 ## Target
 

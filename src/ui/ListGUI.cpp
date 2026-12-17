@@ -86,6 +86,21 @@ int idListGUILocal::GetSelection( char *s, int size, int _sel ) const {
 	return m_ids[ sel ];
 }
 
+#ifdef _XENON
+/*
+====================
+idListGUILocal::VenomGetSelectionIndex
+====================
+*/
+int idListGUILocal::VenomGetSelectionIndex( void ) const {
+	int sel = m_pGUI->State().GetInt( va( "%s_sel_%i", m_name.c_str(), 0 ), "-1" );
+	if ( sel == -1 || sel >= m_ids.Num() ) {
+		return -1;
+	}
+	return sel;
+}
+#endif
+
 /*
 ====================
 idListGUILocal::SetSelection

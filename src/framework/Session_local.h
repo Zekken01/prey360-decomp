@@ -289,6 +289,19 @@ public:
 	idUserInterface *	guiInGame;
 	idUserInterface *	guiMainMenu;
 	idListGUI *			guiMainMenu_MapList;		// easy map list handling
+#ifdef _XENON	// XENON: Venom's list GUIs, configured in Init on the main menu's lists of these names
+	idListGUI *			guiMainMenu_StatsList1a;
+	idListGUI *			guiMainMenu_StatsList1b;
+	idListGUI *			guiMainMenu_StatsList1c;
+	idListGUI *			guiMainMenu_StatsList1d;
+	idListGUI *			guiMainMenu_StatsList2a;
+	idListGUI *			guiMainMenu_StatsList2b;
+	idListGUI *			guiMainMenu_StatsList2c;
+	idListGUI *			guiMainMenu_StatsList2d;
+	idListGUI *			guiMainMenu_LobbyList;
+	idListGUI *			guiMainMenu_ScoreList;
+	idListGUI *			guiMainMenu_FeedbackList;
+#endif
 	idUserInterface *	guiRestartMenu;
 	idUserInterface *	guiLoading;
 	idUserInterface *	guiIntro;

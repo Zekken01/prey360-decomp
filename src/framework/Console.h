@@ -66,8 +66,9 @@ public:
 	virtual void	Draw( bool forceFullScreen ) = 0;
 	virtual void	Print( const char *text ) = 0;
 #ifdef _XENON
-	// XENON: one more Venom slot ends the retail vtable (idConsoleLocal 0x821229D8, 8 bytes). Unknown.
-	virtual int		VenomConsole10( void ) = 0;
+	// XENON: one more Venom slot ends the retail vtable (idConsoleLocal 0x821229D8 returns the
+	// field at 4, charSetShader). Name is ours.
+	virtual const idMaterial *VenomGetCharSetShader( void ) = 0;
 #endif
 };
 

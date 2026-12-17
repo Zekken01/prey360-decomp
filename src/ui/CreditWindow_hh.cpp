@@ -48,7 +48,11 @@ void hhCreditWindow::ResetSpline( void ) {
 
 void hhCreditWindow::Redraw( float x, float y ) {
 	hhSplineWindow::Redraw( x, y );
+#ifdef _XENON	// XENON: retail tests idWinBool::operator== (compares with 1)
+	if ( enabled && noTime == true && actualY < 350.0f ) {
+#else
 	if ( enabled && noTime && actualY < 350.0f ) {
+#endif
 		ResetTime( 0 );
 	}
 }

@@ -57,8 +57,8 @@ public:
 	void				SetStateChanges( bool enable );
 	void				Shutdown( void );
 #ifdef _XENON	// XENON: placeholders, see ListGUI.h
-	void				VenomListGUI13( void ) {}
-	int					VenomListGUI14( void ) { return 0; }
+	int					VenomGetSelectionIndex( void ) const;
+	int					VenomNumIds( void ) const { return m_ids.Num(); }
 #endif
 
 private:

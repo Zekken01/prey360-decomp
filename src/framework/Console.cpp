@@ -49,7 +49,7 @@ void SCR_DrawTextRightAlign( float &y, const char *text, ... ) id_attribute((for
 class idConsoleLocal : public idConsole {
 public:
 #ifdef _XENON
-	virtual int			VenomConsole10( void ) { return 0; }	// XENON: placeholder, see Console.h
+	virtual const idMaterial *VenomGetCharSetShader( void ) { return charSetShader; }	// XENON: see Console.h
 #endif
 	virtual	void		Init( void );
 	virtual void		Shutdown( void );

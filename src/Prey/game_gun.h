@@ -6,6 +6,10 @@ class hhGun : public idEntity {
 public:
 	CLASS_PROTOTYPE( hhGun );
 
+#ifdef _XENON	// XENON: retail has a constructor that clears enemy again
+					hhGun() { enemy.Clear(); }
+#endif
+
 	void			Spawn( void );
 	void			Save( idSaveGame *savefile ) const;
 	void			Restore( idRestoreGame *savefile );

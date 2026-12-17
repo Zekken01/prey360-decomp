@@ -32,10 +32,10 @@ public:
 	virtual void		SetStateChanges( bool enable ) = 0;
 	virtual void		Shutdown( void ) = 0;
 #ifdef _XENON
-	// XENON: two Venom slots end the retail vtable (13: 160 bytes, builds "%s_sel_%i" names;
-	// 14: 8 bytes). Names and signatures unknown.
-	virtual void		VenomListGUI13( void ) = 0;
-	virtual int			VenomListGUI14( void ) = 0;
+	// XENON: two Venom slots end the retail vtable. Names are ours.
+						// list index of the first selection, or -1
+	virtual int			VenomGetSelectionIndex( void ) const = 0;
+	virtual int			VenomNumIds( void ) const = 0;
 #endif
 };
 
