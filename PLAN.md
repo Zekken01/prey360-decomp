@@ -22,6 +22,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   idConsole and idCinematic one each at the end; idListGUI two at the end.
 - **Sound:** retail's sound world and emitter are Venom's `vxSoundWorld` (32 slots: no demo slots, four
   new at the end) and `vxSoundEmitter` (15: one new at the end).
+- **Unknown Venom data:** srfTriangles_t has 0x40 bytes before numIndexes; idCmdSystemLocal 0x10004 bytes
+  before textLength (a second command buffer?).
+- **Classes with no source yet:** vxSoundSystem, vxSoundWorld, vxSoundEmitter, idAudioHardwareXenon,
+  idAudioBufferXenon, idSIMD_Xenon, CVenomPakEntry, CVenomPakTextureEntry, CPeakMeterEffect.
 - **idMultiplayerGame** has playerState first and gameState/nextState/pingUpdateTime after it.
   idStr::Cmp/Cmpn/Icmp/Icmpn are byte-identical.
 - **LTCG confirmed:** Rich id 114 is "C++ compiled with /GL" (tested). A partial link lets LTCG specialise

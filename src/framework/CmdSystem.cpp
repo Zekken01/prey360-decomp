@@ -88,6 +88,12 @@ private:
 	commandDef_t *			commands;
 
 	int						wait;
+#ifdef _XENON
+	// XENON: retail has 0x10004 more bytes here (textLength at 0x10010, textBuf at 0x10014), likely a
+	// second command buffer. UNKNOWN.
+	int						xenonUnknownLength;
+	byte					xenonUnknownBuf[MAX_CMD_BUFFER];
+#endif
 	int						textLength;
 	byte					textBuf[MAX_CMD_BUFFER];
 

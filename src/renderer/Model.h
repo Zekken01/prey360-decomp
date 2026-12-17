@@ -71,6 +71,10 @@ typedef struct srfTriangles_s {
 
 	int							numVerts;				// number of vertices
 	idDrawVert *				verts;					// vertices, allocated with special allocator
+#ifdef _XENON
+	// XENON: retail has 0x40 more bytes before numIndexes (numIndexes at 0x6C). Venom D3D data. UNKNOWN.
+	int							xenonUnknown[16];
+#endif
 
 	int							numIndexes;				// for shadows, this has both front and rear end caps and silhouette planes
 	glIndex_t *					indexes;				// indexes, allocated with special allocator
