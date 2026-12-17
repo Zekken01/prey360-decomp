@@ -1,0 +1,95 @@
+# Prey (Xbox 360) decompilation: plan
+
+Status: planning (2026-12-17). Nothing built yet.
+
+## Target
+
+| Item | Value | Source |
+|---|---|---|
+| Binary | `default.xex` (10.5 MB), Venom Games port | retail disc dump |
+| Decrypted PE | `default.pe` (35 MB) | `tools/xex_unpack.ps1` in [openpr06-x360menu](https://github.com/Zekken01/openpr06-x360menu) |
+| Original PE name | `PreyFinal XENON Release.pe` | XEX header 0x183FF |
+| PDB path | `d:\Prey\Sourcecode\Final XENON Release\XENON Prey.pdb` | RSDS (PDB itself not available) |
+| Link time | 2006-06-08 09:45:06 UTC (`__DATE__` string "Jun  8 2006") | PE header |
+| XDK | 2.0.2732.64 (April 2006, `d:\xenon\apr06`) for all 11 static libs | XEX header 0x200FF |
+| Compiler | MSVC 14.00.2712 for PowerPC, linker 8.0 | Rich header, build 2712 throughout |
+| Image base / entry | 0x82000000 / 0x8230F280 | XEX header |
+| Functions | 16,362 (`.pdata`), 8.1 MB of code | `.text` 0x82120000, 0x81EB24 bytes |
+| RTTI | 596 `.?AV` type names (vtables and class names recoverable) | strings |
+
+One executable: engine and game are linked together (no game DLL as on PC/Mac).
+
+## Toolchain: confirmed
+
+`XDKSetupXenon2732.exe` holds the exact compiler. Its `cl.exe` reports
+`Version 14.00.2712 for PowerPC`, the same build as every Rich-header entry.
+
+- Unpacked with 7-Zip (`7z x -t# XDKSetupXenon2732.exe`, then `2.cab`): `XDK\bin\win32`, `XDK\include`, `XDK\lib\xbox`. Not in this repo.
+- Runs natively on Windows (no WSL needed, unlike the Mac decomp).
+- The installer normally registers the VC80 CRT side by side. Without it, `link.exe`/`dumpbin.exe` show
+  an R6034 dialog and hang. Fix applied: copied CRT-only `.exe.manifest` files next to
+  `link`, `dumpbin`, `lib`, `editbin`, `imagexex`, then touched the exes (Windows caches manifest lookups).
+- Smoke test passed: `cl /c /O2 /TP` compiled a float function to `lfs`/`fmuls`/`fmadds`; `dumpbin /disasm` reads it.
+- Always run these tools with a timeout and kill on hang: a CRT dialog blocks forever.
+
+## Rich header: what was compiled how
+
+| Rich id | Tool (VS2005 numbering) | Objects |
+|---|---|---|
+| 109 | C compiler | 456 |
+| 110 | C++ compiler | 402 |
+| 114 | C++ compiler, **LTCG (/GL)** | 443 |
+| 120 | Linker | 1 |
+| 123 / 125 | import lib / export | 5 / 22 |
+
+To verify: 443 LTCG C++ objects is about the size of Prey's own source (Doom 3 engine + Prey game).
+If Prey was built with `/GL`, code generation happens at link time:
+
+- Per-object byte matching is not possible for those files. Cross-file inlining is allowed.
+- Verification has to link the whole program (or large groups) with `/LTCG` and compare the final image.
+- Function order comes from the linker, not object order.
+
+This is the biggest open risk. First task: confirm with a small `/GL` test (compile + `link /LTCG`, read its Rich ids).
+
+## Source bases
+
+Reuse [prey-decomp](https://github.com/Zekken01/prey-decomp) (Mac 1.2, game 100% matching, engine 98%) as the starting point.
+Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect these differences:
+
+1. **Version.** 360 build is 2006-06-08, before PC 1.0 retail (July 2006) and well before Mac 1.2 (Dec 2006).
+   Some Mac fixes will be absent; some pre-release code will be present.
+2. **Platform layer (new code, no reference source):**
+   - Renderer back end: D3D9/Xenos instead of OpenGL (`tr_*`, `draw_*`, image upload, shaders).
+   - Sound: XAudio/XMA instead of OpenAL.
+   - File system: Venom BPak loading (`VENOMBINPAK1.0`, "Use Venom Binary Pak File Loading").
+   - Session/menu: `venom_*` commands, pad focus, delay load (already mapped for the menu port: `SPEC_venom_gui.md`, `mainmenu_cmds.c`).
+   - Xbox Live / System Link (XONLINE, XNET, XHV voice), achievements, storage devices (`xstorage`).
+   - Input: XInput pads, `g_VenomInput*`.
+3. **XDK libraries** (D3D9, XAPILIB, LIBCPMT, ...): link from the XDK, do not decompile.
+   Identify their functions by signature matching against `xdk\XDK\lib\xbox\*.lib` first and exclude them.
+
+## Phases
+
+1. **Repo and layout.** Same layout as the Mac decomp
+   (`src/`, `config/`, `tools/`, `orig/` ignored). No XDK files, no game data, no original binary in git.
+2. **Binary map.**
+   - Function list from `.pdata` (16,362), plus jump tables and `.data` vtables from RTTI.
+   - Match XDK library functions by masked byte signatures from the `.lib` files; mark them "lib".
+   - Name Prey functions from strings (`hhX::Y` error messages, cvar/command tables, event defs) and from
+     Mac symbols: map by call graph + string refs + vtable slot order (Mac vtables have names).
+   - IDA 9.3 with the PPC decompiler on the decrypted PE.
+3. **Compiler flag recovery.** Take a few small leaf functions from idLib (idVec3, idStr, idMath) where the
+   source is certain. Search flags (`/O2` vs `/Ox`, `/Ob2`, `/Oi`, `/fp:fast`, `/GR`, `/EHsc`, `/GL`, `/QV*`/Xenon options)
+   until they match. Then settle the `/GL` question.
+4. **Comparison tool.** PPC compare with relocation masking (branch targets, `lis`/`addi` pairs, TOC-less
+   absolute addresses). Per-function status file like `config/PREY/status.txt`. If LTCG: full-link compare by
+   function, using the `.pdata` bounds of our image vs the original.
+5. **Matching, in order:** idLib, then game code (Prey SDK, closest reference), then engine (Doom 3 GPL),
+   then Venom platform code (written from the decompiler output).
+6. **Relink.** Full image byte-identical except signing/XEX wrapping; optionally rebuild a runnable XEX.
+
+## Open questions
+
+- Repo: public, `Zekken01/prey360-decomp` (decided 2026-12-17). Must not contain XDK files.
+- Same goal style as the Mac decomp (keep going until told to stop), or planning only for now?
+- Is there any other 360 build (demo, debug, beta) with symbols or a `.map`? A PDB would change everything.

@@ -1,0 +1,28 @@
+# Original binaries and game data (never commit)
+orig/
+*.xex
+*.pe
+*.BPak*
+*.Bpak*
+
+# Microsoft Xbox 360 XDK (never commit)
+xdk/
+XDK/
+*.lib
+
+# Build output
+build/
+*.obj
+*.pdb
+*.map
+
+# IDA databases
+*.i64
+*.idb
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+
+__pycache__/
