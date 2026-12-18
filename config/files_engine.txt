@@ -90,6 +90,7 @@ src/renderer/tr_trace.cpp
 src/renderer/tr_trisurf.cpp
 src/renderer/tr_turboshadow.cpp
 src/sound/snd_shader.cpp
+src/sound/snd_wavefile.cpp
 src/sys/sys_local.cpp
 src/tools/compilers/aas/AASFile.cpp
 src/tools/compilers/aas/AASFileManager.cpp

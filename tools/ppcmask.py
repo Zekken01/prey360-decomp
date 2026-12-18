@@ -31,7 +31,14 @@ def mask_words(code):
     words = list(struct.unpack(">%dI" % n, code[:n * 4]))
     out = []
     addr = set()
+    table = False
     for w in words:
+        # Switch jump tables sit in the code right after their bctr: absolute code addresses
+        # (retail .text 0x821xxxxx-0x829xxxxx, our links 0x881xxxxx-0x88Axxxxx).
+        if table and (0x82100000 <= w < 0x82A00000 or 0x88100000 <= w < 0x88A00000):
+            out.append(0)
+            continue
+        table = w == 0x4E800420  # bctr
         op = w >> 26
         rd = (w >> 21) & 31
         ra = (w >> 16) & 31
