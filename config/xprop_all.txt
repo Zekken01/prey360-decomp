@@ -210,6 +210,7 @@
 8213d108   1 NONE   CALLED   ?ResizeInternal@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@AAAPAV?$idDynamicBlock@VidDrawVert@@@@PAV2@H@Z
 8213d108   1 NONE   CALLED   ?ResizeInternal@?$idDynamicBlockAlloc@VidPlane@@$0CAAAA@$0EAA@@@AAAPAV?$idDynamicBlock@VidPlane@@@@PAV2@H@Z
 8213d108   2 NONE   CALLED   ?ResizeInternal@?$idDynamicBlockAlloc@H$0BAAAA@$0EAA@@@AAAPAV?$idDynamicBlock@H@@PAV2@H@Z
+8213f1b0   2 MULTI  RESOLVED ??_GidPort@@UAAPAXI@Z
 8213f390   0 NONE   PAIRED   ??_GsignalList_t@@QAAPAXI@Z
 8213f4a8   2 NONE   CALLED   ??1idWinStr@@UAA@XZ
 8213f6a0   2 MULTI  RESOLVED ?c_str@idWinStr@@UBAPBDXZ
@@ -968,6 +969,7 @@
 8231bdd0   1 NONE   CALLED   ??1idGuiScriptList@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1idMapFile@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1idModList@@QAA@XZ
+8231bdd0   1 NONE   CALLED   ??1idUDPLag@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1maModel_s@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1shard_s@@QAA@XZ
 8231bec8   0 NONE   PAIRED   sinf
@@ -3628,7 +3630,7 @@
 826dd078   2 NONE   CALLED   ?GetViewParms@idCameraView@@UAAXPAUrenderView_s@@@Z
 826dda88   4 NONE   CALLED   ?LoadAnim@idCameraAnim@@AAAXXZ
 826de8a8   2 NONE   CALLED   ?CreateInstance@idCameraView@@SAPAVidClass@@XZ
-826de90c   0 ?      PAIRED   __catch$2533844
+826de90c   0 NONE   PAIRED   __catch$2533844
 826de920   0 NONE   PAIRED   ?Event_Activate@idCameraAnim@@AAAXPAVidEntity@@@Z
 826deac0   2 NONE   CALLED   ?CreateInstance@idCameraAnim@@SAPAVidClass@@XZ
 826deb38   2 MULTI  RESOLVED ?ClientPredictionThink@idBrittleFracture@@UAAXXZ
@@ -3938,6 +3940,11 @@
 82740b68   0 NONE   PAIRED   ?Size@idTimeLineEvent@@QAAIXZ
 82740c40   0 NONE   PAIRED   ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
 82740da0   0 NONE   PAIRED   ??1idTimeLineEvent@@QAA@XZ
+82740e38   4 NONE   CALLED   ?Sys_CompareNetAdrBase@@YA_NUnetadr_t@@0@Z
+82741658   6 NONE   CALLED   ?Close@idPort@@QAAXXZ
+827416e0   1 MULTI  RESOLVED ??1idPort@@UAA@XZ
+82741b20   9 NONE   CALLED   ?SendPacket@idPort@@QAAXUnetadr_t@@PBXH@Z
+82741d98   5 NONE   CALLED   ?GetPacket@idPort@@QAA_NAAUnetadr_t@@PAXAAHH@Z
 82742e78   2 MULTI  RESOLVED ?StartProcess@idSysLocal@@UAAXPBD_N@Z
 82743f50   2 NONE   CALLED   ?FPU_EnableExceptions@idSysLocal@@UAAXH@Z
 82743fa0   2 MULTI  RESOLVED ?DLL_GetFileName@idSysLocal@@UAAXPBDPADH@Z
@@ -3956,6 +3963,7 @@
 82744008   2 MULTI  RESOLVED ?FPU_GetState@idSysLocal@@UAAPBDXZ
 82744010   2 MULTI  CALLED   ?GetProcessorId@idSysLocal@@UAA?AW4cpuid_t@@XZ
 82744020   2 MULTI  RESOLVED ?ClockTicksPerSecond@idSysLocal@@UAANXZ
+82744028   2 MULTI  RESOLVED ?GetClockTicks@idSysLocal@@UAANXZ
 82746cd0   0 NONE   PAIRED   ?Clear@?$idList@VidRectangle@@@@QAAXXZ
 8274c358   0 ?      PAIRED   __unwind$2580091
 82752ba0  12 NONE   CALLED   ?Free@idVertexCache@@QAAXPAUvertCache_s@@@Z
@@ -4295,17 +4303,15 @@
 827db220   0 NONE   PAIRED   ?InfoResponse@idServerScan@@QAAHAAUnetworkServer_t@@@Z
 827dbc00   0 NONE   PAIRED   ?SetSorting@idServerScan@@QAAXW4serverSort_t@@@Z
 827dbc88   0 NONE   PAIRED   ?RunFrame@idServerScan@@QAAXXZ
-827dbfb0   0 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
-827dc650   0 NONE   PAIRED   ?ReadMessageData@idMsgChannel@@AAA_NAAVidBitMsg@@ABV2@@Z
+827dbfb0  10 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
+827dc650   2 NONE   CALLED   ?ReadMessageData@idMsgChannel@@AAA_NAAVidBitMsg@@ABV2@@Z
 827dc860   4 NONE   CALLED   ?WriteMessageData@idMsgChannel@@AAAXAAVidBitMsg@@ABV2@@Z
-827dca80   2 NONE   CALLED   ?Process@idMsgChannel@@QAA_NUnetadr_t@@HAAVidBitMsg@@AAH@Z
 827dd620   1 MULTI  RESOLVED ?GetClientTimeSinceLastInput@idAsyncServer@@QBAHH@Z
 827dd670   1 MULTI  RESOLVED ?GetClientTimeSinceLastPacket@idAsyncServer@@QBAHH@Z
 827dd778   1 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
 827ddfc0   1 NONE   CALLED   ?InitPort@idAsyncServer@@QAA_NXZ
 827de718   0 NONE   RESOLVED ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z
 827de8c0   0 NONE   PAIRED   ?PrintLocalServerInfo@idAsyncServer@@QAAXXZ
-827dea40   0 NONE   PAIRED   ?ValidateChallenge@idAsyncServer@@AAAHUnetadr_t@@HH@Z
 827dec10   0 NONE   PAIRED   ?ProcessChallengeMessage@idAsyncServer@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
 827df0e0   3 NONE   CALLED   ?DropClient@idAsyncServer@@QAAXHPBD@Z
 827df5a0   2 NONE   CALLED   ??0idAsyncServer@@QAA@XZ
@@ -4641,7 +4647,6 @@
 8284f480   2 NONE   CALLED   ?InitTool@idCommonLocal@@UAAXW4toolFlag_t@@PBVidDict@@@Z
 8284f488   1 MULTI  RESOLVED ?ClearCommandLine@idCommonLocal@@AAAXXZ
 8284f588   2 NONE   CALLED   ?SetGamePadRumble@idCommonLocal@@UAAXH@Z
-8284f6a0   0 NONE   PAIRED   ?Com_Freeze_f@@YAXABVidCmdArgs@@@Z
 8284fb58   2 NONE   CALLED   ?Quit@idCommonLocal@@UAAXXZ
 8284fba8   4 NONE   CALLED   ?FatalError@idCommonLocal@@UAAXPBDZZ
 8284ffc0   4 NONE   CALLED   ?SingleAsyncTic@idCommonLocal@@AAAXXZ
@@ -5129,6 +5134,7 @@
 82909700   5 MULTI  RESOLVED ??__E?serverDrawClient@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82909a10   4 MULTI  RESOLVED ??__E?LANServer@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82909c90   4 MULTI  RESOLVED ??__Enet_channelShowPackets@@YAXXZ
+82909d00   4 MULTI  RESOLVED ??__Enet_channelShowDrop@@YAXXZ
 8290a580   5 MULTI  RESOLVED ??__E?image_anisotropy@idImageManager@@2VidCVar@@A@@YAXXZ
 8290a5f0   5 MULTI  RESOLVED ??__E?image_lodbias@idImageManager@@2VidCVar@@A@@YAXXZ
 8290ab30   4 MULTI  RESOLVED ??__E?image_useCompression@idImageManager@@2VidCVar@@A@@YAXXZ
@@ -6032,7 +6038,7 @@
 82923960   2 MULTI  RESOLVED ??__EEV_Deal@@YAXXZ
 82923980   1 MULTI  RESOLVED ??__EEV_Hit@@YAXXZ
 829239a0   1 MULTI  RESOLVED ??__EEV_Stay@@YAXXZ
-829239c0   1 MULTI  RESOLVED ??__EEV_Double@@YAXXZ
+829239c0   2 MULTI  RESOLVED ??__EEV_Double@@YAXXZ
 829239e0   2 MULTI  RESOLVED ??__E?Type@hhBlackJack@@2VidTypeInfo@@A@@YAXXZ
 82923aa0   2 MULTI  RESOLVED ??__E?Type@hhDeck@@2VidTypeInfo@@A@@YAXXZ
 82923b60   1 MULTI  RESOLVED ??__EEV_StickOut@@YAXXZ
@@ -6635,6 +6641,7 @@
 82933948   1 MULTI  RESOLVED ??__F?serverDrawClient@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 829339f0   1 MULTI  RESOLVED ??__F?LANServer@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82933a68   1 MULTI  RESOLVED ??__Fnet_channelShowPackets@@YAXXZ
+82933a80   1 MULTI  RESOLVED ??__Fnet_channelShowDrop@@YAXXZ
 82933a98   1 MULTI  RESOLVED ??__FnetworkSystemLocal@@YAXXZ
 82933ca8   1 MULTI  RESOLVED ??__FAASFileManagerLocal@@YAXXZ
 82933cc0   1 MULTI  RESOLVED ??__F?image_anisotropy@idImageManager@@2VidCVar@@A@@YAXXZ

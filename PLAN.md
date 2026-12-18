@@ -101,6 +101,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   handle helpers; no demo virtuals.
 - **sys/xenon:** idSysLocal's FPU, memory-lock, call-stack and DLL functions are empty or return 0;
   clock functions are Doom 3's QueryPerformanceCounter versions; OpenURL only prints and queues quit.
+- **Venom ported Doom 3's win32 system files:** win_net.cpp (WSA error strings, idPort, no SOCKS, no DNS,
+  no adapter list), win_shared.cpp (Sys_Milliseconds with GetTickCount), and a win_main.cpp-like file at
+  0x82742980-0x82744100 (threads, async thread, Sys_QueEvent, Sys_ListFiles, GLimp init/shutdown, clocks).
+  `win32` is Venom's own struct (0x82E3C8D0): cpuid at 4, the active pad at 0xA8. netadr_t is
+  type, port, 2 bytes, ip.
 - **Sound** is Venom's `vxSoundSystem`/`vxSoundWorld`/`vxSoundEmitter` (RTTI names), built from id's
   snd_world/snd_emitter logic with XAudio voices (channel struct 0x1C8 bytes, 8 per emitter).
 

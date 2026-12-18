@@ -445,8 +445,14 @@ typedef enum {
 
 typedef struct {
 	netadrtype_t	type;
+#ifdef _XENON	// XENON: port before ip (retail Sys_NetAdrToString reads port at 4, ip at 8)
+	unsigned short	port;
+	unsigned short	xenonUnknown;	// UNKNOWN
+	unsigned char	ip[4];
+#else
 	unsigned char	ip[4];
 	unsigned short	port;
+#endif
 } netadr_t;
 
 #define	PORT_ANY			-1
