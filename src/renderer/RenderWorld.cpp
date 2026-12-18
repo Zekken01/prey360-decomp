@@ -2093,6 +2093,7 @@ void idRenderWorldLocal::DebugFrustum( const idVec4 &color, const idFrustum &fru
 	}
 }
 
+#if _HH_RENDERDEMO_HACKS
 void idRenderWorldLocal::DemoSmokeEvent( const idDeclParticle *smoke, const int systemTimeOffset, const float diversity, const idVec3 &origin, const idMat3 &axis ) {
 	// HUMANHEAD: written from the Mac binary
 	if ( !session->writeDemo ) {
@@ -2116,6 +2117,7 @@ void idRenderWorldLocal::DemoSmokeEvent( const idDeclParticle *smoke, const int 
 	session->writeDemo->WriteFloat( axis[2][1] );
 	session->writeDemo->WriteFloat( axis[2][2] );
 }
+#endif
 
 /*
 ============

@@ -105,6 +105,13 @@ public:
 #endif //HUMANHEAD END
 
 public:
+#ifdef _XENON
+	// XENON: Venom's vertex buffer data, 0x54 bytes before surfaces (retail surfaces at 0x58). From
+	// the Venom slots: a vertex cache entry at 0x04 (fields at +0, +4, +8, +0xC, +0x10), another
+	// buffer at 0x1C, a bool at 0x48, a state int at 0x4C (1, then 2 once built), an int at 0x50.
+	// UNKNOWN beyond that.
+	byte						xenonVertexData[0x54];
+#endif
 	idList<modelSurface_t>		surfaces;
 	idBounds					bounds;
 	int							overlaysAdded;

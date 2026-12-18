@@ -123,7 +123,9 @@ void idSysLocal::DLL_Unload( int dllHandle ) {
 }
 
 void idSysLocal::DLL_GetFileName( const char *baseName, char *dllName, int maxLength ) {
-#ifdef _WIN32
+#if defined( _XENON )
+	// XENON: no game DLL; empty in retail
+#elif defined( _WIN32 )
 	idStr::snPrintf( dllName, maxLength, "%s" CPUSTRING ".dll", baseName );
 #elif defined( __linux__ )
 	idStr::snPrintf( dllName, maxLength, "%s" CPUSTRING ".so", baseName );

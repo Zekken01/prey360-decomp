@@ -142,12 +142,6 @@ public:
 	virtual void			DebugPolygon( const idVec4 &color, const idWinding &winding, const int lifeTime = 0, const bool depthTest = false );
 
 	virtual void			DrawText( const char *text, const idVec3 &origin, float scale, const idVec4 &color, const idMat3 &viewAxis, const int align = 1, const int lifetime = 0, bool depthTest = false );
-#ifdef _XENON
-	// XENON: Venom slots, see RenderWorld.h. 64 and 65 are from retail; 63 (0x8276C988) is a PLACEHOLDER.
-	virtual void			VenomRenderWorld63( void ) {}
-	virtual int				VenomRenderWorld64( int n ) { return n - numInterAreaPortals - 1; }
-	virtual int				VenomRenderWorld65( int n ) { return numInterAreaPortals + n + 1; }
-#endif
 
 	// HUMANHEAD: declared in the SDK's RenderWorld.h; bodies written from the Mac binary
 	virtual qhandle_t		FindGamePortal( const char *name );
@@ -167,7 +161,9 @@ public:
 	virtual float			MaxSoundAreaExtents( const int area ) { return soundAreaBounds[area].GetMaxExtent(); }
 	virtual void			DrawValidSoundAreas( const idVec3 &source, const idMat3 &viewAxis );
 	void					SoundPortalFlow_r( int depth, const soundPortalTrace_t *prevStack, int areaNum, float dist, int occlusions, const idVec3 &origin );	// HUMANHEAD
+#if _HH_RENDERDEMO_HACKS	// XENON: no render demos, so not in the retail vtable
 	virtual void			DemoSmokeEvent( const idDeclParticle *smoke, const int systemTimeOffset, const float diversity, const idVec3 &origin, const idMat3 &axis );
+#endif
 
 	// HUMANHEAD: virtuals only the local class has; the Mac binary's vtable puts them after DebugScreenRect
 	virtual int				GamePortalIndexFromHandle( qhandle_t handle ) { return handle - numInterAreaPortals - 1; }
@@ -270,7 +266,11 @@ public:
 	//--------------------------
 	// RenderWorld_demo.cpp
 
+#if _HH_RENDERDEMO_HACKS
 	virtual void			StartWritingDemo( idDemoFile *demo );	// HUMANHEAD: virtual in the SDK's RenderWorld.h
+#else
+	void					StartWritingDemo( idDemoFile *demo );	// XENON: not in the retail vtable
+#endif
 	void					StopWritingDemo();
 	bool					ProcessDemoCommand( idDemoFile *readDemo, renderView_t *demoRenderView, int *demoTimeOffset );
 

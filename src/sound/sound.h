@@ -199,6 +199,11 @@ private:
 	idSoundSample *	leadins[SOUND_MAX_LIST_WAVS];
 	int						numLeadins;
 	idSoundSample *	entries[SOUND_MAX_LIST_WAVS];
+#ifdef _XENON
+	// XENON: 0x400 more bytes before numEntries (retail 0x570). Probably per-language sample lists
+	// (retail ParseShader reads sys_lang). UNKNOWN.
+	idSoundSample *			xenonEntries[8][SOUND_MAX_LIST_WAVS];
+#endif
 	int						numEntries;
 
 private:

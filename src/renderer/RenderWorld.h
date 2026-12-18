@@ -492,13 +492,6 @@ public:
 #endif
 	//HUMANHEAD END
 
-#ifdef _XENON
-	// XENON: three Venom slots after DrawText in the retail vtable (63: 1268 bytes; 64 and 65 return
-	// a member at +0x44 offset by n-1 / n+1). Names and signatures unknown.
-	virtual void			VenomRenderWorld63( void ) = 0;
-	virtual int				VenomRenderWorld64( int n ) = 0;
-	virtual int				VenomRenderWorld65( int n ) = 0;
-#endif
 };
 
 #endif /* !__RENDERWORLD_H__ */

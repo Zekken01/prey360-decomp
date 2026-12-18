@@ -94,6 +94,15 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **Back end is Venom's D3D rewrite** with id's names kept (RB_STD_*, R_ARB2_Init, `venprogs/*.vfp`), using
   inline D3D device state. idRenderModel slots 1-3 build and free vertex buffers through Venom's
   idVertexCache, which is also rewritten. MegaTexture is gone.
+- **idRenderModelStatic** has 0x54 bytes of Venom vertex buffer data before `surfaces`.
+- **idSoundShader** has 0x400 more bytes after `entries` (per-language lists?); idSoundSample differs too.
+- **Small chars are 4x8** on the 360 (SMALLCHAR_WIDTH 4, SMALLCHAR_HEIGHT 8).
+- **idRenderWorldLocal vtable** (66 slots) is the base's 63 plus DebugScreenRect and the game portal
+  handle helpers; no demo virtuals.
+- **sys/xenon:** idSysLocal's FPU, memory-lock, call-stack and DLL functions are empty or return 0;
+  clock functions are Doom 3's QueryPerformanceCounter versions; OpenURL only prints and queues quit.
+- **Sound** is Venom's `vxSoundSystem`/`vxSoundWorld`/`vxSoundEmitter` (RTTI names), built from id's
+  snd_world/snd_emitter logic with XAudio voices (channel struct 0x1C8 bytes, 8 per emitter).
 
 ## Target
 

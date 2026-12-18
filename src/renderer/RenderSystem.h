@@ -118,8 +118,13 @@ typedef struct {
 	char				name[64];
 } fontInfoEx_t;
 
+#ifdef _XENON	// XENON: retail DrawSmallChar draws 4x8 (and DrawSmallStringExt steps x by 4)
+const int SMALLCHAR_WIDTH		= 4;
+const int SMALLCHAR_HEIGHT		= 8;
+#else
 const int SMALLCHAR_WIDTH		= 8;
 const int SMALLCHAR_HEIGHT		= 16;
+#endif
 const int BIGCHAR_WIDTH			= 16;
 const int BIGCHAR_HEIGHT		= 16;
 

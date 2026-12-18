@@ -92,6 +92,7 @@ src/renderer/tr_turboshadow.cpp
 src/sound/snd_shader.cpp
 src/sound/snd_wavefile.cpp
 src/sys/sys_local.cpp
+src/sys/xenon/xenon_main.cpp
 src/tools/compilers/aas/AASFile.cpp
 src/tools/compilers/aas/AASFileManager.cpp
 src/tools/compilers/aas/AASFile_optimize.cpp

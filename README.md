@@ -11,8 +11,8 @@ Early. The toolchain is confirmed and the shared code compiles for Xenon.
 | Part | Compiles for Xenon | Found in retail |
 |---|---|---|
 | idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 11,384 functions placed (2,539 byte-identical, 8,845 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
-| Engine (Doom 3 based) | cm, framework, ui, AAS files, sys_local: 75 files. Renderer: 53 of 59, including id's back end, which compiles against OpenGL enum values but only matches where Venom kept id's logic (Venom rewrote the drawing for D3D9). Sound: snd_shader.cpp. | counted with the game above |
+| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 11,469 functions placed (2,579 byte-identical, 8,890 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
+| Engine (Doom 3 based) | cm, framework, ui, AAS files, sys_local: 75 files. Renderer: 53 of 59, including id's back end, which compiles against OpenGL enum values but only matches where Venom kept id's logic (Venom rewrote the drawing for D3D9). Sound: snd_shader.cpp, snd_wavefile.cpp. System: Venom's `sys/xenon` started (`xenon_main.cpp`). | counted with the game above |
 | XDK libraries | not decompiled (linked as shipped) | 4,067 functions, 2.36 MB found by `tools/libmatch.py` |
 | Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
 
@@ -21,10 +21,10 @@ Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data
 
 | Retail code | Functions | Bytes | Share |
 |---|---|---|---|
-| Ours, placed (EXACT or MASKED) | 9,102 | 2,093,848 | 24.7% |
+| Ours, placed (EXACT or MASKED) | 9,186 | 2,106,444 | 24.9% |
 | XDK libraries | 3,913 | 2,338,108 | 27.6% |
-| Paired with one of ours, not matching yet | 3,244 | 2,476,108 | 29.2% |
-| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,038 | 1,560,436 | 18.4% |
+| Paired with one of ours, not matching yet | 3,181 | 2,467,060 | 29.1% |
+| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,017 | 1,556,888 | 18.4% |
 
 Some of our functions are not in retail at all: retail was linked with `/OPT:REF`, so unreferenced
 code (like `idMatX::Test`) was dropped, and Venom removed features (render and command demos, AVI
