@@ -142,6 +142,12 @@ public:
 	virtual void			DebugPolygon( const idVec4 &color, const idWinding &winding, const int lifeTime = 0, const bool depthTest = false );
 
 	virtual void			DrawText( const char *text, const idVec3 &origin, float scale, const idVec4 &color, const idMat3 &viewAxis, const int align = 1, const int lifetime = 0, bool depthTest = false );
+#ifdef _XENON
+	// XENON: Venom slots, see RenderWorld.h. 64 and 65 are from retail; 63 (0x8276C988) is a PLACEHOLDER.
+	virtual void			VenomRenderWorld63( void ) {}
+	virtual int				VenomRenderWorld64( int n ) { return n - numInterAreaPortals - 1; }
+	virtual int				VenomRenderWorld65( int n ) { return numInterAreaPortals + n + 1; }
+#endif
 
 	// HUMANHEAD: declared in the SDK's RenderWorld.h; bodies written from the Mac binary
 	virtual qhandle_t		FindGamePortal( const char *name );

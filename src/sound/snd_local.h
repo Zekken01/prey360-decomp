@@ -30,7 +30,16 @@ If you have questions concerning this license or the applicable additional terms
 #define __SND_LOCAL_H__
 
 // you need the OpenAL headers for build, even if AL is not enabled - http://www.openal.org/
-#ifdef _WIN32
+#if defined( _XENON )
+// XENON: the 360 plays sound through XAudio; there is no OpenAL. These are the AL types the shared
+// sound headers still name.
+typedef unsigned int	ALuint;
+typedef unsigned char	ALubyte;
+typedef int				ALint;
+typedef int				ALenum;
+typedef float			ALfloat;
+#define ID_ALCHAR
+#elif defined( _WIN32 )
 #include "../openal/include/al.h"
 #include "../openal/include/alc.h"
 #include "../openal/idal.h"
@@ -45,7 +54,9 @@ If you have questions concerning this license or the applicable additional terms
 #include <AL/alc.h>
 #define ID_ALCHAR
 #endif
+#ifndef _XENON	// XENON: no EFX
 #include "../openal/include/efxlib.h"
+#endif
 
 // demo sound commands
 typedef enum {
@@ -794,6 +805,7 @@ public:
 	idList<SoundFX*>		fxList;
 	byte					unknownHH[128];			// HUMANHEAD: 0x80 bytes in the Mac binary between fxList and openalDevice, never addressed directly; UNVERIFIED
 
+#ifndef _XENON	// XENON: Venom's XAudio system has none of these. TODO: retail idSoundSystemLocal layout
 	ALCdevice				*openalDevice;
 	ALCcontext				*openalContext;
 	ALuint					openalSourceCount;		// HUMANHEAD: unsigned in the Mac binary
@@ -804,6 +816,7 @@ public:
 	EAXGetBufferMode		alEAXGetBufferMode;
 	idEFXFile				EFXDatabase;
 	bool					efxloaded;
+#endif
 	// HUMANHEAD: members recovered from the Mac binary's offsets (0x1ac01-0x1ac84).  Sizes and
 	// offsets are from the binary; names are UNVERIFIED guesses from how MixLoop and
 	// GetSubtitleIndex use them.

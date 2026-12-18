@@ -32,7 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "tr_local.h"
 
 // Vista OpenGL wrapper check
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )
 #include "../sys/win32/win_local.h"
 #endif
 
@@ -711,7 +711,7 @@ void R_InitOpenGL( void ) {
 	// Reset our gamma
 	R_SetColorMappings();
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )
 	static bool glCheck = false;
 	if ( !glCheck && win32.osversion.dwMajorVersion == 6 ) {
 		glCheck = true;
@@ -2432,6 +2432,7 @@ void idRenderSystemLocal::GetCardCaps( bool &oldCard, bool &nv10or20 ) {
 // HUMANHEAD: written from the Mac binary
 bool g_scratchRendering = false;
 
+#if _HH_RENDERDEMO_HACKS
 /*
 ========================
 idRenderSystemLocal::LogViewRender
@@ -2445,6 +2446,7 @@ void idRenderSystemLocal::LogViewRender( const struct renderView_s *view ) {
 		session->writeDemo->WriteBool( g_scratchRendering );
 	}
 }
+#endif
 
 /*
 ========================
