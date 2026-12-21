@@ -5,6 +5,9 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 
 enum {
 	BJRESULT_BUST=0,
@@ -336,6 +339,11 @@ void hhBlackJack::AssessScores()
 	else if (creditsWon < 0) {
 		StartSound( "snd_lose", SND_CHANNEL_ANY, 0, true, NULL );
 	}
+#ifdef _XENON
+	if (PlayerCredits >= 250) {
+		xenonStats.AwardBlackJackAchievement();
+	}
+#endif
 }
 
 void hhBlackJack::UpdateBetMechanics() {

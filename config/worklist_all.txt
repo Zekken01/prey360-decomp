@@ -53,6 +53,7 @@
    2    488    488 828668d8 ?ConvertPatch@idCollisionModelManagerLocal@@AAAXPAUcm_model_s@@PBVidMapPatch@@H@Z
    2    640    644 824d0e10 ?CanBecomeVehicle@hhVehicle@@UAA_NPAVidActor@@@Z
    2   1308   1308 825cb830 ?EvaluateConstraints@idPhysics_AF@@AAAXM@Z
+   2   1508   1508 82571ae0 ?CheckForCollisions@hhArcadeGame@@QAAXAAVMovingGamePiece@@@Z
    2   1776   1776 82502870 ?Ticker@hhProxDoor@@UAAXXZ
    2   3836   3840 8252ad40 ?ReadFromSnapshot@hhPlayer@@UAAXABVidBitMsgDelta@@@Z
    2   4836   4836 828c9020 ?UpdateChoicesAndVals@idChoiceWindow@@AAAXXZ
@@ -116,6 +117,7 @@
    4    400    400 8264fd60 ?CheckFacing@idTrigger_Multi@@AAA_NPAVidEntity@@@Z
    4    416    424 827a9f38 ?makeNormalizeVectorCubeMap@@YAXPAVidImage@@@Z
    4    456    452 824de4c0 ?TriggerAction@hhTrigger@@UAAXPAVidEntity@@@Z
+   4    456    452 827d5c90 ?SessionFailed@vxLive@@QAAXXZ
    4    576    580 82568cb0 ?Restore@hhConsole@@QAAXPAVidRestoreGame@@@Z
    4    600    608 8271cae8 ?ParseInternalVar@hhSplineWindow@@UAA_NPBDPAVidParser@@@Z
    4    668    672 82507118 ?Event_PortalSpark@hhPortal@@IAAXXZ
@@ -197,7 +199,6 @@
    7    304    300 82675250 ?DrawChat@idMultiplayerGame@@AAAXXZ
    7    360    360 824f9430 ?UpdateRotation@hhSecurityEye@@IAAXXZ
    7    392    392 82495130 ?Event_Collision_Explode@hhProjectileHiderCanister@@IAAXPBUtrace_s@@ABVidVec3@@@Z
-   7    540    568 8256ca40 ?AssessScores@hhBlackJack@@QAAXXZ
    7    716    712 826d5390 ?UpdateDamageEffects@idAnimatedEntity@@QAAXXZ
    7    752    752 827b86c8 ?PointReachableAreaNum@idAASFileLocal@@UBAHABVidVec3@@ABVidBounds@@HH@Z
    7    892    884 824281f8 ?PrintDebug@hhMonsterAI@@UAAXXZ
@@ -224,7 +225,6 @@
    8    932    948 82793580 ?MakeDefaultModel@idRenderModelStatic@@QAAXXZ
    8    984    980 82635580 ?UpdateParticles@idAI@@IAAXXZ
    8   1032   1036 827c5dd8 ?LoadPak1@vxPak@@QAA_NPBD_N@Z
-   8   1040   1068 8250b5a0 ?EvaluateHand@hhPoker@@QAAX_N@Z
    8   1044   1048 827ca4d0 ?LoadPak2@vxPak@@QAA_NPBD_N@Z
    8   1112   1120 827225c8 ?Draw@idMarkerWindow@@UAAXHMM@Z
    8   1416   1412 8269b230 ?Think@idPhantomObjects@@UAAXXZ
@@ -315,7 +315,6 @@
   12   1904   1900 8250fe78 ?DamageImpulse@hhPlayerView@@UAAXVidVec3@@PBVidDict@@@Z
   12   2548   2540 82672df0 ?ClientReceiveEvent@idPlayer@@UAA_NHHABVidBitMsg@@@Z
   13    104    108 82155930 ??1?$idCurve_Spline@VidVec3@@@@UAA@XZ
-  13    112    100 827d4000 ?GameTypeIndex@vxLive@@QAAHPBD@Z
   13    144    164 828a9e28 ?RevBitFieldSwap@@YAXPAXH@Z
   13    180    192 82157860 ?Alloc@?$idBlockAlloc@UclipLink_s@@$0EAA@@@QAAPAUclipLink_s@@XZ
   13    180    196 82797fe8 ?InstantiateDynamicModel@idRenderModelStatic@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
@@ -509,6 +508,7 @@
   26   1608   1600 82585b70 ?CallEvent@idInterpreter@@AAAXPBVfunction_t@@H@Z
   27    228    128 8277ca20 ?Bounds@idRenderModelSprite@@UBA?AVidBounds@@PBUrenderEntity_s@@@Z
   27    260    296 82867250 ?LoadModel@idCollisionModelManagerLocal@@UAAHPBD_N@Z
+  27    452    460 824a7670 ?InitFromNewMap@hhGameLocal@@UAAXPBDPAVidRenderWorld@@PAVidSoundWorld@@_N3H@Z
   27    456    452 82651718 ?Event_Touch@idTrigger_EntityName@@AAAXPAVidEntity@@PAUtrace_s@@@Z
   27    520    520 828f7cd0 ?R_SkyboxPortalViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@PAUrenderEntity_s@@@Z
   27    532    516 825ddc98 ?DetermineRotationVector@idPhysics_Actor@@IAA?AVidVec3@@ABV2@00@Z

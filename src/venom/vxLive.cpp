@@ -219,16 +219,12 @@ vxLive::GameTypeIndex
 ===========
 */
 int vxLive::GameTypeIndex( const char *gameType ) {
-	int i;
-	for ( i = 0; i < 4; i++ ) {
-		if ( idStr::Icmp( gameType, vxGameTypes[i].name ) == 0 ) {
-			break;
+	for ( unsigned int i = 0; i < sizeof( vxGameTypes ) / sizeof( vxGameTypes[0] ); i++ ) {
+		if ( !idStr::Icmp( gameType, vxGameTypes[i].name ) ) {
+			return vxGameTypes[i].value;
 		}
 	}
-	if ( i == 4 ) {
-		return -1;
-	}
-	return vxGameTypes[i].value;
+	return -1;
 }
 
 /*
@@ -237,7 +233,7 @@ vxLive::MapName
 ===========
 */
 const char *vxLive::MapName( int map ) {
-	for ( int i = 0; i < 8; i++ ) {
+	for ( unsigned int i = 0; i < sizeof( vxMaps ) / sizeof( vxMaps[0] ); i++ ) {
 		if ( vxMaps[i].value == map ) {
 			return vxMaps[i].name;
 		}
@@ -248,6 +244,27 @@ const char *vxLive::MapName( int map ) {
 		}
 	}
 	return "Unknown";
+}
+
+/*
+===========
+vxLive::MapIndex
+===========
+*/
+int vxLive::MapIndex( const char *map ) {
+	idStr name = map;
+	name.StripPath();
+	for ( unsigned int i = 0; i < sizeof( vxMaps ) / sizeof( vxMaps[0] ); i++ ) {
+		if ( !idStr::Icmp( name, vxMaps[i].name ) ) {
+			return vxMaps[i].value;
+		}
+	}
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( !idStr::Icmp( name, mapEntries[i]->name ) ) {
+			return mapEntries[i]->id;
+		}
+	}
+	return -1;
 }
 
 /*

@@ -10,6 +10,9 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 
 const idEventDef EV_Autosave( "<autosave>" );
 const idEventDef EV_FinishedSave( "<finishedSave>" );
@@ -592,6 +595,12 @@ END_CLASS
 void hhTarget_EndLevel::Event_Activate(idEntity *activator) {
 	idUserInterface *guiLoading = NULL;
 	idStr nextMap;
+#ifdef _XENON
+	idStr map = gameLocal.GetMapName();
+	map.StripFileExtension();
+	map.StripPath();
+	xenonStats.LevelCompleted( map, g_wicked.GetBool() );
+#endif
 	if ( spawnArgs.GetString( "nextMap", "", nextMap ) ) {
 
 		// Session code hasn't yet loaded the gui for next level here, so we preload it based on the same

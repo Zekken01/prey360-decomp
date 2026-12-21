@@ -365,6 +365,22 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - vxSin matches with the __frnd intrinsic. vxCos is one instruction off: retail stores the
   quotient through a materialized address, which costs it r7. Callers that keep a value across
   sine/cosine calls therefore use r6 in retail and r7 in ours; about ten near misses wait on it.
+- **vxStats is written in full** (names UNVERIFIED) and all but Reset match. The game calls it from
+  hhPoker::EvaluateHand and hhBlackJack::AssessScores (250 credits), hhArcadeGame (15,000 points),
+  hhTarget_EndLevel (LevelCompleted), InitFromNewMap and InitFromSaveGame (LevelStarted), and
+  idMultiplayerGame::PrintDeathMessageEvent (kills, deaths, suicides, team kills, weapon kills).
+  Reset only differs in the order of three stores.
+- **Source shapes that change the compiled code** (each confirmed on a matching function):
+  - A loop over a constant table with an unsigned counter (`i < sizeof( t ) / sizeof( t[0] )`)
+    compares the counter; a signed counter makes the compiler compare the end pointer instead.
+  - Separate early-return `if`s that call the same function share one block in the middle;
+    `a || b || c` puts the shared block at the end of the function.
+  - Nested `if ( n >= 50 ) { if ( n >= 125 ) {` differs from an else-if chain.
+  - `HRESULT r = f(); if ( r != S_OK )` compares signed (`cmpwi`), not unsigned.
+  - `if ( c ) f( x, 0 ); else f( x, 1 );` merges the calls after a branch; a ternary argument gives
+    `cntlzw` instead.
+- **vxGamepad::SetRumble is never inlined in retail** (all eight callers use `bl 0x82744D70`), but our
+  link inlines it into the player functions.
 - config/files_*.txt must have LF endings; cc.py now strips stray carriage returns and stops
   on a missing source.
 - Functions that differ only in the operand order of indexed loads, stores and adds

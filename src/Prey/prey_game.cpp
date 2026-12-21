@@ -2,6 +2,9 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 //#include "../prey/win32/fxdlg.h"
 
 extern idCVar com_forceGenericSIMD;
@@ -133,6 +136,13 @@ void hhGameLocal::InitFromNewMap( const char *mapName, idRenderWorld *renderWorl
 	if ( FindEntity( "LOTA_ThisMapIsLOTA" ) ) {
 		bIsLOTA = true;
 	}
+
+#ifdef _XENON
+	idStr map = mapName;
+	map.StripFileExtension();
+	map.StripPath();
+	xenonStats.LevelStarted( map, gameLocal.isMultiplayer );
+#endif
 }
 
 //=============================================================================

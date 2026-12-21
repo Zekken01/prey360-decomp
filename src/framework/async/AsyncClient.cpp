@@ -2293,7 +2293,7 @@ idAsyncClient::CheckTimeout
 bool idAsyncClient::CheckTimeout( void ) {
 	if ( lastPacketTime > 0 && ( lastPacketTime + idAsyncNetwork::clientServerTimeout.GetInteger()*1000 < clientTime ) ) {
 #ifdef _XENON
-		if ( xenonStats.savedStats[21] >= 10 ) {
+		if ( xenonStats.savedStats.matchesWon >= 10 ) {
 			xenonStats.AwardAchievement( 21 );
 		}
 		vxLive::GetInstance()->EndSession( true, false );

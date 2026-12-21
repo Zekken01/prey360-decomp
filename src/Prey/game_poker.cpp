@@ -5,6 +5,9 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 
 // Static declaration of our hands array
 const hand_t localhands[NUM_POKER_HANDS] = {
@@ -478,6 +481,11 @@ void hhPoker::EvaluateHand(bool score) {
 		else {
 			StartSound( "snd_lose", SND_CHANNEL_ANY );
 		}
+#ifdef _XENON
+		if (PlayerCredits >= 250) {
+			xenonStats.AwardPokerAchievement();
+		}
+#endif
 	}
 }
 

@@ -213,11 +213,11 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 	data++;
 	*data = cvarSystem->GetCVarInteger( "g_subtitles" );
 	data++;
-	*data = (byte)xenonStats.unknownC1C;
+	*data = (byte)xenonStats.chaptersUnlocked;
 	data++;
-	*data = xenonStats.unknownC18;
+	*data = xenonStats.difficultyUnlocked;
 	data++;
-	memcpy( data, xenonStats.savedStats, sizeof( xenonStats.savedStats ) );
+	memcpy( data, &xenonStats.savedStats, sizeof( xenonStats.savedStats ) );
 	return 0xAC;
 }
 

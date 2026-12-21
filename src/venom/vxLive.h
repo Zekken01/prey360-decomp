@@ -20,7 +20,7 @@
 struct vxMapEntry_t {
 	idStr				name;
 	byte				unknown20[0x28 - 0x20];
-	int					id;
+	DWORD				id;
 };
 
 struct vxPeer_t {									// a player in the session. Name and members UNVERIFIED
@@ -49,8 +49,9 @@ public:
 	void				OnMuteListChanged( void );				// the switch matches retail with these four; the fifth is UNKNOWN
 	void				OnVoiceChatAway( void );
 	void				OnXMPStateChanged( void );
-	int					GameTypeIndex( const char *gameType );
-	const char *		MapName( int map );				// 0x827D4068	// 0x827D4000: SinglePlayer 0 .. Team DM 3, -1 if unknown
+	int					GameTypeIndex( const char *gameType );	// 0x827D4000: SinglePlayer 0 .. Team DM 3, -1 if unknown
+	const char *		MapName( int map );				// 0x827D4068
+	int					MapIndex( const char *map );	// 0x827D4828: the reverse; -1 if unknown. UNVERIFIED name
 	void				EndSession( bool notifyPeers, bool keepHandles );	// 0x827CD528: sends QUIT/SQUIT, closes the ports and sessions. UNVERIFIED names
 	void				LeaveSession( void );			// 0x827D5BC8: clears three lists, stops the async network, then EndSession( false, false ). UNVERIFIED
 	ULONGLONG			NewNonce( void );				// 0x827D3850

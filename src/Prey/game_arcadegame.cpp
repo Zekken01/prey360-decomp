@@ -2,6 +2,9 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 
 #define DEFAULT_HIGH_SCORE			76535
 #define DEFAULT_HIGH_SCORE_NAME		"Teacher"
@@ -515,6 +518,11 @@ void hhArcadeGame::CheckForCollisions(MovingGamePiece &piece) {
 			}
 			StartSound("snd_leveldone", SND_CHANNEL_ANY, 0, true, NULL);
 			PostEventMS(&EV_NextMap, 2000);
+#ifdef _XENON
+			if (score >= 15000) {
+				xenonStats.AwardArcadeAchievement();
+			}
+#endif
 		}
 	}
 }

@@ -5,6 +5,9 @@
 #pragma hdrstop
 
 #include "Game_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 //HUMANHEAD: aob
 #include "../prey/prey_local.h"
 #include "../framework/BuildVersion.h" // HUMANHEAD mdl
@@ -1650,6 +1653,12 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 
 	Printf( "--------------------------------------\n" );
 
+#ifdef _XENON
+	idStr map = mapName;
+	map.StripFileExtension();
+	map.StripPath();
+	xenonStats.LevelStarted( map, false );
+#endif
 	return true;
 }
 

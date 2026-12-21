@@ -234,6 +234,11 @@ def match(img, mp):
     return rows
 
 
+def _match_link(link_name):
+    p = os.path.join(ROOT, "build", "link", link_name)
+    return match(pe.Image(p + ".pe"), open(p + ".map", encoding="latin1").read())
+
+
 RANK = {"EXACT": 0, "MASKED": 1, "MULTI": 2, "NONE": 3}
 
 
@@ -258,8 +263,12 @@ def main():
     if has_main:
         t.join()
     best = {}
-    for k in ("ref", "plain", "export"):
-        for row in match(*res[k]) if k in res else ():
+    from multiprocessing import Pool
+    names = [n for k, n in (("ref", name + "_ref"), ("plain", name + "_plain"), ("export", name)) if k in res]
+    with Pool(len(names)) as pool:  # searching .text for each link's functions is CPU bound
+        found = pool.map(_match_link, names)
+    for rows in found:
+        for row in rows:
             old = best.get(row[3])
             if old is None or RANK[row[0]] < RANK[old[0]]:
                 best[row[3]] = row

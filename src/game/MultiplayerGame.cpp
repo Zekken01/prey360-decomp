@@ -5,6 +5,9 @@
 #pragma hdrstop
 
 #include "Game_local.h"
+#ifdef _XENON
+#include "../venom/vxStats.h"
+#endif
 
 #if INGAME_DEBUGGER_ENABLED //HUMANHEAD rww - make debugger work in mp too
 	#include "../prey/sys_debugger.h"
@@ -3028,8 +3031,37 @@ const char *idMultiplayerGame::DeathStringForProjectile(int projectileDefNum) {
 
 void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1, int parm2, int inflictorDef ) {
 #ifdef _XENON
-	if ( parm1 == gameLocal.localClientNum ) {
-		Sys_SetGamePadRumble( 0, 99 );	// XENON: stop any rumble
+	if ( gameState == GAMEON ) {
+		const idDecl *inflictor = declManager->DeclByIndex( DECL_ENTITYDEF, inflictorDef, false );
+		idStr victim = gameLocal.userInfo[ parm1 ].GetString( "ui_name" );
+		idStr killer;
+		if ( parm1 == gameLocal.localClientNum ) {
+			Sys_SetGamePadRumble( 0, 99 );	// stop any rumble
+		}
+		if ( evt != MSG_SUICIDE && evt != MSG_DIED ) {
+			killer = gameLocal.userInfo[ parm2 ].GetString( "ui_name" );
+		}
+		if ( gameLocal.gameType != GAME_TDM ) {
+			if ( evt == MSG_SUICIDE ) {
+				xenonStats.RemoveKill( victim );
+			} else {
+				xenonStats.AddKill( killer );
+			}
+		} else {
+			if ( evt == MSG_SUICIDE ) {
+				xenonStats.RemoveTeamKill( victim );
+			} else {
+				xenonStats.AddTeamKill( killer );
+			}
+		}
+		xenonStats.AddDeath( victim );
+		xenonStats.LearnProjectile( inflictor->GetName(), inflictorDef );
+		if ( evt != MSG_SUICIDE ) {
+			xenonStats.AddWeaponKill( inflictorDef, killer );
+			xenonStats.CheckKillAchievements();
+		} else {
+			xenonStats.AddSuicide( victim );
+		}
 	}
 #endif
 	switch ( evt ) {
