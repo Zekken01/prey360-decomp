@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../venom/vxPak.h"
+#endif
+
 #include "Unzip.h"
 
 #ifdef WIN32
@@ -374,8 +378,8 @@ public:
 	virtual int				ReadFile( const char *relativePath, void **buffer, ID_TIME_T *timestamp );
 #ifdef _XENON	// XENON: placeholders, see FileSystem.h
 	virtual void			VenomFileSystem24( void ) {}
-	virtual float			VenomFileSystem25( void ) { return xenonUnknownE0; }
-	virtual void			VenomFileSystem26( void ) { xenonUnknownE0 = 0.0f; }
+	virtual float			VenomFileSystem25( void ) { return pak.progress; }
+	virtual void			VenomFileSystem26( void ) { pak.progress = 0.0f; }
 #endif
 	virtual void			FreeFile( void *buffer );
 	virtual int				WriteFile( const char *relativePath, const void *buffer, int size, const char *basePath = "fs_savepath" );
@@ -383,17 +387,17 @@ public:
 #ifdef _XENON
 	// XENON: twelve Venom slots (57-68) come before OpenFileReadFlags, the last slot (69), in the
 	// retail vtable. Names and signatures unknown.
-	virtual void			VenomFileSystem57( void ) {}
+	virtual void			VenomFileSystem57( const idStr &path ) { xenonPath04 = path; xenonPathE4 = xenonPath04; }
 	virtual void			VenomFileSystem58( void ) {}
 	virtual int				VenomFileSystem59( void ) { return 0; }
-	virtual void			VenomFileSystem60( void ) {}
-	virtual void			VenomFileSystem61( void ) {}
-	virtual void			VenomFileSystem62( void ) {}
-	virtual void			VenomFileSystem63( void ) {}
-	virtual void			VenomFileSystem64( void ) {}
-	virtual void			VenomFileSystem65( void ) {}
-	virtual int				VenomFileSystem66( void ) { return xenonUnknown8C; }
-	virtual int				VenomFileSystem67( int index ) { return xenonUnknown98[index]; }
+	virtual int				VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
+	virtual int				VenomFileSystem61( bool arg ) { pak.Unknown5B0( arg ); return 1; }
+	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
+	virtual void			VenomFileSystem63( void ) { pak.Unknown7628(); }
+	virtual void			VenomFileSystem64( void ) { pak.Unknown8A00(); }
+	virtual void			VenomFileSystem65( void ) { pak.UnknownDFD0(); }
+	virtual int				VenomFileSystem66( void ) { return pak.count; }
+	virtual int				VenomFileSystem67( int index ) { return pak.table[index]; }
 	virtual void			VenomFileSystem68( void ) {}
 #endif
 	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
@@ -438,13 +442,12 @@ private:
 	friend dword 			BackgroundDownloadThread( void *parms );
 
 #ifdef _XENON
-	int						xenonUnknown04[( 0x8C - 0x04 ) / 4];	// XENON: retail searchPaths is at 0x4E80. Venom pak data. UNKNOWN.
-	int						xenonUnknown8C;		// 0x8C: returned by VenomFileSystem66 (a count for the table at 0x98?)
-	int						xenonUnknown90[2];	// UNKNOWN
-	int *					xenonUnknown98;		// 0x98: indexed by VenomFileSystem67
-	int						xenonUnknown9C[( 0xE0 - 0x9C ) / 4];	// UNKNOWN
-	float					xenonUnknownE0;		// 0xE0: read by VenomFileSystem25, zeroed by VenomFileSystem26
-	int						xenonUnknownE4[( 0x4E80 - 0xE4 ) / 4];	// UNKNOWN
+	// XENON: Venom's data ahead of searchPaths (retail 0x4E80)
+	idStr					xenonPath04;		// 0x04: set by VenomFileSystem57. UNVERIFIED role
+	int						xenonUnknown24;		// UNKNOWN
+	vxPak					pak;				// 0x28
+	idStr					xenonPathE4;		// 0xE4: copy of xenonPath04
+	int						xenonUnknown104[( 0x4E80 - 0x104 ) / 4];	// UNKNOWN
 #endif
 	searchpath_t *			searchPaths;
 	int						readCount;			// total bytes read

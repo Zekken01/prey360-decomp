@@ -308,6 +308,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   commands (TriggerAllAchievements, ListMPStats). Reset differs in scheduling only.
 - **version:** retail inlines version_s's sprintf into its initializer ("Prey 0.2", build 95,
   "win-x86", Jun  8 2006 10:39:11); ours calls the constructor.
+- **Pak loader:** idFileSystemLocal holds Venom's pak object (vxPak, 0xBC bytes) at 0x28 between two
+  path strings (0x04, 0xE4); virtual slots 60-65 forward to it (Open 0x827CA8E8, the "game/Loading"
+  pak 0x827CB070 and four more). The thunks match; vxPak's methods are the next big Venom target
+  (0x827BD000-0x827CC000).
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
   every return and clears the GUI's returnCmd on the first call into a main menu GUI.
 - **Small Venom edits:** idPush::DiscardEntities tests contents signed (the Mac build is unsigned);
