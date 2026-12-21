@@ -23,6 +23,8 @@ public:
 	void				FreeBuffer( void );				// 0x827CB0F0
 	bool				CopyData( const byte *data, int length );	// 0x827CB150: copies length bytes from data + offset
 	void				SetPath( const char *file );	// 0x827CB2B8: <base path>base\<file>, lower case, backslashes
+	void				SetName( const idStr &file, bool unused );	// 0x827CB498: lower case, backslashes
+	idStr				GetFileName( void );			// 0x827CB5A0: name without its path
 
 	bool				unknown04;
 	idStr				name;							// 0x08: path passed to CreateFile
@@ -38,6 +40,18 @@ class vxPakEntry {			// 0x64 list element. UNKNOWN
 public:
 						~vxPakEntry( void );			// 0x828DB070
 };
+
+// Image parameters PrecacheImage reads right after a texture's vxPakFile (0x40).
+// The loaders only allocate plain vxPakFiles, so these bytes are past the end of
+// the object; retail only reads them for category 1 entries.
+typedef struct vxPakImageParms_s {
+	byte				filter;							// textureFilter_t
+	bool				allowDownSize;
+	byte				repeat;							// textureRepeat_t
+	byte				depth;							// textureDepth_t
+	bool				highRes;
+	byte				cubeMap;						// cubeFiles_t
+} vxPakImageParms_t;
 
 // The paks one map needs: up to ten files in each of six categories. Category N
 // holds <map>.BPakN; multiplayer maps add Multiplayer\MPCommon.BPakN as well.
@@ -80,7 +94,7 @@ public:
 	bool				ContentDevicesConnected( void );	// 0x827BDFD0
 	bool				BuildMapList( void );			// 0x827C0F98
 	void				MarkAllFiles( void );			// 0x827BE0C0: sets a flag on every open pak file. UNVERIFIED
-	int					ReadInt( byte **data );			// 0x827BDFA8, no callers
+	int					ReadInt( char **text );			// 0x827BDFA8: inlined everywhere
 	int					OpenFileSize( vxPakFile *file );	// 0x827BE1B8: the file's size, or -1
 	static void			GetLine( char **line, char **text );	// 0x827BE038
 	idStr				WideToStr( const WCHAR *wide );	// 0x827BE438
@@ -89,6 +103,16 @@ public:
 	int					ReadLineInt( char **text );		// 0x827BFFB0
 	vxPakMap *			FindMap( const idStr &name );	// 0x827C0F08: first map whose name starts with name
 	bool				IsNewFile( vxPakFile *file );	// 0x827BEE68: false if its set already has the file
+	bool				CloseFile( vxPakFile *file );	// 0x827BF120: closes the open file with the same name
+	int					GetFileCategory( const char *file );	// 0x827BF620: BPak index from the extension
+	bool				AddFile( vxPakFile *file, bool loaded );	// 0x827C0090: adds an open file to its set
+	idStr				GetRelativePath( vxPakFile *file );	// 0x827C0A18: path under Base\; textures lose dds\ and become .tga
+	idStr				GetFullPath( const char *file );	// 0x827C0C80
+	bool				LoadPak0( const char *path );	// 0x827C61E8: reads a .BPak0 file. UNVERIFIED names
+	bool				LoadPak1( const char *path );	// 0x827C5DD8
+	bool				LoadPak2( const char *path );	// 0x827CA4D0
+	bool				LoadPak3( const char *path );	// 0x827C59C8
+	bool				PrecacheImage( vxPakFile *file );	// 0x827C8758: loads a texture entry through the image manager
 
 	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3
 	idList<vxPakFile *>	unknown50;						// 0x50: element type UNKNOWN
@@ -100,7 +124,7 @@ public:
 	int					openCount;						// 0x88
 	int					totalBytes;						// 0x8C
 	int					unknown90;
-	idStr				unknown94;
+	idStr				missingFiles;					// 0x94: files AddFile could not open, one per line
 	int					unknownB4;						// cleared by Open
 	float				progress;						// 0xB8: set by Open; read and zeroed through the file system (slots 25, 26)
 	idStr				basePath;						// 0xBC: set through the file system (slot 57)

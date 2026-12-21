@@ -316,7 +316,14 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   switches the loader on. Matching: the pak file object (vxPakFile: buffer, copy, constructor and
   destructor), closing files, the duplicate check, map entries, the content-device check, the
   text helpers (line, quoted string, integer line), the loading-screen pak. Retail calls Mem_Free
-  through delete[], which LTCG leaves out of line; a direct Mem_Free call gets inlined. Close: BuildMapList (operand order in the inlined idList::Append), the
+  through delete[], which LTCG leaves out of line; a direct Mem_Free call gets inlined.
+  File categories come from the extension (GetFileCategory): 1 textures, 2 models, skins,
+  particles and collision, 3 sound, 0 the rest. A .BPakN file starts with the line
+  "VENOMBINPAK1.0", then three ints (data offset, file count, unused), then per file a name
+  line and three integer lines (size, offset, a count). LoadPak0..3 read them; LoadPak2 also
+  hands textures to the image manager (PrecacheImage, which reads image parameters past the
+  end of the 0x40-byte vxPakFile). The loaders are 4 bytes off retail: retail keeps the
+  header pointer steps as separate adds. Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
