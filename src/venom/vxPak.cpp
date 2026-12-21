@@ -1172,6 +1172,44 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 
 /*
 ===========
+vxPak::ListFiles
+
+Names of the open pak entries under a directory with an extension, for
+idFileSystemLocal::ListOSFiles.
+===========
+*/
+int vxPak::ListFiles( const char *directory, const char *extension, idStrList &list ) {
+	int i;
+
+	for ( i = 0; i < sets[0].files.Num(); i++ ) {
+		vxPakFile *file = sets[0].files[i];
+		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+			list.Append( file->GetFileName() );
+		}
+	}
+	for ( i = 0; i < sets[1].files.Num(); i++ ) {
+		vxPakFile *file = sets[1].files[i];
+		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+			list.Append( file->GetFileName() );
+		}
+	}
+	for ( i = 0; i < sets[2].files.Num(); i++ ) {
+		vxPakFile *file = sets[2].files[i];
+		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+			list.Append( file->GetFileName() );
+		}
+	}
+	for ( i = 0; i < sets[3].files.Num(); i++ ) {
+		vxPakFile *file = sets[3].files[i];
+		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+			list.Append( file->GetFileName() );
+		}
+	}
+	return list.Num();
+}
+
+/*
+===========
 vxPak::PrecacheImage
 ===========
 */

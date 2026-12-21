@@ -196,7 +196,7 @@ public:
 #ifdef _XENON
 	// XENON: three Venom slots follow ReadFile in the retail vtable (24: 480 bytes; 25 and 26 are
 	// small inline functions). Names and signatures unknown.
-	virtual void			VenomFileSystem24( void ) = 0;
+	virtual bool			VenomFileSystem24( const char *name ) = 0;	// Xenon: is there a pak map list entry for this map
 	virtual float			VenomFileSystem25( void ) = 0;	// returns a float the file system keeps (0xE0)
 	virtual void			VenomFileSystem26( void ) = 0;	// zeroes that float
 #endif

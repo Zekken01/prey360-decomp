@@ -377,7 +377,7 @@ public:
 	virtual int				GetOSMask( void );
 	virtual int				ReadFile( const char *relativePath, void **buffer, ID_TIME_T *timestamp );
 #ifdef _XENON	// XENON: placeholders, see FileSystem.h
-	virtual void			VenomFileSystem24( void ) {}
+	virtual bool			VenomFileSystem24( const char *name );
 	virtual float			VenomFileSystem25( void ) { return pak.progress; }
 	virtual void			VenomFileSystem26( void ) { pak.progress = 0.0f; }
 #endif
@@ -1076,6 +1076,40 @@ int idFileSystemLocal::ReadFile( const char *relativePath, void **buffer, ID_TIM
 	byte *		buf;
 	int			len;
 	bool		isConfig;
+
+#ifdef _XENON
+	if ( ven_UseBinPaks.GetBool() ) {
+		vxPakFile *file;
+		switch ( pak.FindFile( &file, relativePath, false ) ) {
+		case FIND_NO:
+		case FIND_YES:
+			if ( file != NULL ) {
+				int size = file->size;
+				if ( buffer ) {
+					*buffer = Mem_ClearedAlloc( size + 1 );
+					memcpy( *buffer, file->buffer, file->size );
+					if ( !file->keep ) {
+						file->unknown38--;
+					}
+				}
+				if ( timestamp ) {
+					*timestamp = 0;
+				}
+				if ( !file->keep && (int)file->unknown38 < 1 ) {
+					pak.CloseFile( file );
+				}
+				return size;
+			}
+			if ( buffer ) {
+				*buffer = NULL;
+			}
+			if ( timestamp ) {
+				*timestamp = FILE_NOT_FOUND_TIMESTAMP;
+			}
+			return -1;
+		}
+	}
+#endif
 
 	if ( !searchPaths ) {
 		common->FatalError( "Filesystem call made without initialization\n" );
@@ -1911,6 +1945,12 @@ int	idFileSystemLocal::ListOSFiles( const char *directory, const char *extension
 	if ( !extension ) {
 		extension = "";
 	}
+
+#ifdef _XENON
+	if ( ven_UseBinPaks.GetBool() ) {
+		return pak.ListFiles( directory, extension, list );
+	}
+#endif
 
 	if ( !fs_caseSensitiveOS.GetBool() ) {
 		return Sys_ListFiles( directory, extension, list );
@@ -3659,6 +3699,23 @@ idFile *idFileSystemLocal::OpenExplicitFileAppend( const char *OSPath, bool sync
 
 	return f;
 }
+
+#ifdef _XENON
+/*
+===========
+idFileSystemLocal::VenomFileSystem24
+===========
+*/
+bool idFileSystemLocal::VenomFileSystem24( const char *name ) {
+	idStr mapName = name;
+	mapName.StripPath();
+	mapName.StripFileExtension();
+	if ( pak.FindMap( mapName.c_str() ) ) {
+		return true;
+	}
+	return false;
+}
+#endif
 
 /*
 ===========

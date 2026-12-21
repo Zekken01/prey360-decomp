@@ -119,6 +119,7 @@ public:
 	bool				LoadPak3( const char *path, bool unused );	// 0x827C59C8
 	findFile_t			FindFile( vxPakFile **out, const char *file, bool unused );	// 0x827C7020: an open pak entry, or a single read from a front end pak
 	findFile_t			ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused );	// 0x827C6628
+	int					ListFiles( const char *directory, const char *extension, idStrList &list );	// 0x827C7818
 	bool				PrecacheImage( vxPakFile *file );	// 0x827C8758: loads a texture entry through the image manager
 
 	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3

@@ -333,7 +333,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   idFileSystemLocal::FindFile and OpenFileRead go through the pak when ven_UseBinPaks is set;
   OpenFileRead hands back an idFile_Memory copy of the pak entry and drops the entry once its
   reference count (vxPakFile 0x38, unsigned) reaches zero. With ven_CreateBinPaks set and
-  paks off, each opened file is recorded so the pak builder can list it. Close: BuildMapList (operand order in the inlined idList::Append), the
+  paks off, each opened file is recorded so the pak builder can list it. ReadFile and
+  ListOSFiles (through vxPak::ListFiles) use the paks the same way.
+- cmp.py on a function the export-all link keeps separate can show a wrong size. Compare
+  against the plain link instead: `python tools/cmp.py all_plain <symbol> <VA>`.
+- Functions that differ only in the operand order of indexed loads, stores and adds
+  (tools/commuted.py): 8 functions, 33 KB. No source change found that controls it. Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
