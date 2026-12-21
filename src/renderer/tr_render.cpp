@@ -216,7 +216,7 @@ RB_EnterWeaponDepthHack
 */
 void RB_EnterWeaponDepthHack() {
 #ifdef _XENON
-	renderDevice.SetDepthRange( 0, 0.5 );
+	renderDevice.DepthRangeWeapon();
 #else
 	qglDepthRange( 0, 0.5 );
 #endif
@@ -243,7 +243,7 @@ RB_EnterModelDepthHack
 */
 void RB_EnterModelDepthHack( float depth ) {
 #ifdef _XENON
-	renderDevice.SetDepthRange( 0.0f, 1.0f );
+	renderDevice.DepthRangeModel();
 #else
 	qglDepthRange( 0.0f, 1.0f );
 #endif
@@ -270,7 +270,7 @@ RB_LeaveDepthHack
 */
 void RB_LeaveDepthHack() {
 #ifdef _XENON
-	renderDevice.SetDepthRange( 0, 1 );
+	renderDevice.DepthRangeNormal();
 	renderDevice.SetProjectionMatrix( backEnd.viewDef->projectionMatrix );
 #else
 	qglDepthRange( 0, 1 );
@@ -669,7 +669,9 @@ void RB_BeginDrawingView (void) {
 	renderDevice.SetProjectionMatrix( backEnd.viewDef->projectionMatrix );
 
 	// set the window clipping
-	renderDevice.SetViewportSize( backEnd.viewDef->viewport.x2 + 1 - backEnd.viewDef->viewport.x1,
+	renderDevice.SetViewport( tr.viewportOffset[0] + backEnd.viewDef->viewport.x1,
+		tr.viewportOffset[1] + backEnd.viewDef->viewport.y1,
+		backEnd.viewDef->viewport.x2 + 1 - backEnd.viewDef->viewport.x1,
 		backEnd.viewDef->viewport.y2 + 1 - backEnd.viewDef->viewport.y1 );
 
 	// the scissor may be smaller than the viewport for subviews

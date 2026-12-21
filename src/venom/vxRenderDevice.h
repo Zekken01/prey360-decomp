@@ -31,10 +31,21 @@ public:
 	int					useIndexBatches;					// 0x60: FlushIndexBatches drops the batches while 0. Name UNVERIFIED
 	byte				unknown64[0x88 - 0x64];				// UNKNOWN
 	int					numViewLights;						// 0x88: tr.pc.c_viewLights of the last frame. Name UNVERIFIED
-	byte				unknown8C[0x13C - 0x8C];			// UNKNOWN
+	byte				unknown8C[0xA4 - 0x8C];				// UNKNOWN
+	idStr				unknownStrA4;						// 0xA4: UNKNOWN
+	idStr				unknownStrC4;						// 0xC4: UNKNOWN
+	idStr				unknownStrE4;						// 0xE4: UNKNOWN
+	idStr				unknownStr104;						// 0x104: UNKNOWN
+	byte				unknown124[0x13C - 0x124];			// UNKNOWN
 	int					overrideClearColor;					// 0x13C
 	D3DCOLOR			clearColor;							// 0x140
-	byte				unknown144[0x1F0 - 0x144];			// UNKNOWN
+	idStr				unknownStr144;						// 0x144: UNKNOWN
+	idStr				unknownStr164;						// 0x164: UNKNOWN
+	idStr				mapName;							// 0x184: UNVERIFIED, tested for "game/feedingtowerb"
+	idStr				unknownStr1A4;						// 0x1A4: UNKNOWN
+	byte				unknown1C4[0x1CC - 0x1C4];			// UNKNOWN
+	idStr				unknownStr1CC;						// 0x1CC: UNKNOWN
+	int					unknown1EC;							// UNKNOWN
 	int					frameCountdown;						// 0x1F0: counted down to 0 by BeginFrame. Name UNVERIFIED
 	int					unknown1F4;							// UNKNOWN
 };
@@ -86,21 +97,61 @@ typedef struct {
 	D3DVertexBuffer *	buffer;
 	int					unknown04;							// UNKNOWN
 	int					used;								// 0x08: vertices written this frame
-	int					unknown0C[3];						// UNKNOWN
+	int					bytes;								// 0x0C: size of the buffer
+	int					unknown10;							// UNKNOWN
+	int					stride;								// 0x14: bytes per vertex
 } vxDynamicBuffer_t;
+
+// XENON: the vertex ring itself is 8-byte aligned (retail clears it with 8-byte stores); the shadow
+// ring is not
+typedef __declspec( align( 8 ) ) vxDynamicBuffer_t vxAlignedDynamicBuffer_t;
 
 // XENON: one buffer of a dynamic index ring (36 bytes)
 typedef struct {
 	D3DIndexBuffer *	buffer;
 	int					unknown04[3];						// UNKNOWN
 	int					used;								// 0x10: indexes written this frame
-	int					unknown14[4];						// UNKNOWN
+	int					unknown14;							// UNKNOWN
+	int					indexSize;							// 0x18: bytes per index
+	int					bytes;								// 0x1C
+	bool				loaded;								// 0x20: UNVERIFIED
 } vxDynamicIndexBuffer_t;
 
 
 class vxRenderDevice {
 public:
 	bool				IsPresentBlocked( void ) const { return ( presentDisabled || loadingThreadActive ) ? true : false; }
+
+						// XENON: frees a model's vertex stream (inlined everywhere). Name UNVERIFIED
+	void				ReleaseVertexStream( vxVertexStream_t *stream ) {
+							if ( stream ) {
+								if ( stream->buffer ) {
+									stream->buffer->Release();
+									stream->buffer = NULL;
+									numVertexStreams--;
+									vertexStreamMemory -= stream->bytes;
+								}
+								stream->firstVertex = -1;
+								stream->numVertexes = -1;
+								stream->loaded = false;
+							}
+						}
+	bool				CreateVertexStream( vxVertexStream_t *stream );
+	bool				CreateShadowVertexStream( vxVertexStream_t *stream );
+	void				CreateBatchIndexBuffers( int numIndexes, int count );
+	void				RemoveBatch( vxIndexBatch_t *batch );
+	void				AddBatch( vxIndexBatch_t *batch );
+	void				AllocShadowVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
+	void				AllocIndexes( int numIndexes, vxIndexStream_t *stream, void **mapped );
+	void				AllocVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
+	void				CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numBuffers, int numShadowVerts );
+	void				DrawGeometry( srfTriangles_t *tri );
+	void				FreeDynamicBuffers( void );
+	void				ResolveTo( int target );
+	bool				InFeedingTowerB( void );
+	bool				CreateIndexStream( vxIndexStream_t *stream );
+	bool				ReleaseIndexStream( vxIndexStream_t *stream );
+	bool				CopyToDynamicBuffers( srfTriangles_t *tri );
 
 						// sets a render state unless the cached value already matches
 	void				SetRenderState( D3DRENDERSTATETYPE state, DWORD value ) {
@@ -116,11 +167,14 @@ public:
 								device->SetVertexShaderConstantB( index, &boolConstants[index], 1 );
 							}
 						}
-	void				SetViewportSize( int w, int h ) { viewportWidth = w; viewportHeight = h; }
+	void				SetViewport( int x, int y, int w, int h );	// only the size is kept
 						// resolves the frame into resolveTexture
 	void				ResolveFrame( void ) { device->Resolve( 0, NULL, resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL ); }
 						// qglDepthRange
-	void				SetDepthRange( float minZ, float maxZ ) { viewport.MinZ = minZ; viewport.MaxZ = maxZ; device->SetViewport( &viewport ); }
+						// depth ranges for the depth hacks. Names UNVERIFIED
+	void				DepthRangeNormal( void );		// 0 to 1, RB_LeaveDepthHack
+	void				DepthRangeModel( void );		// 0 to 1, RB_EnterModelDepthHack
+	void				DepthRangeWeapon( void );		// 0 to 0.5, RB_EnterWeaponDepthHack
 						// vertex colors come from the color array (bool constant 0)
 	void				EnableVertexColor( bool enable ) { vertexColorEnabled = enable; SetBoolConstant( 0, enable ); }
 
@@ -200,27 +254,35 @@ public:
 	int					numTextures;						// 0x74
 	int					textureMemory;						// 0x78
 	int					textureMemory49;					// 0x7C
-	byte				unknown80[0xB4 - 0x80];				// UNKNOWN
+	byte				unknown80[0xA4 - 0x80];				// UNKNOWN
+	int					vertexStreamMemory;					// 0xA4: bytes held by model vertex streams. UNVERIFIED
+	int					numVertexStreams;					// 0xA8
+	int					indexStreamMemory;					// 0xAC
+	int					numIndexStreams;					// 0xB0
 	int					frameNumber;						// 0xB4: tr.frameCount + 1, set by BeginFrame
-	int					unknownB8[2];						// UNKNOWN
+	int					unknownB8;							// UNKNOWN
+	unsigned int		maxBatches;							// 0xBC: allocated size of batches
 	unsigned int		numBatches;							// 0xC0: index batches queued this frame, cleared by BeginFrame
 	vxIndexBatch_t **	batches;							// 0xC4
-	vxDynamicBuffer_t	vertexBuffers[3];					// 0xC8: dynamic vertex ring (64-byte vertices)
+	vxAlignedDynamicBuffer_t vertexBuffers[3];					// 0xC8: dynamic vertex ring (64-byte vertices)
 	vxDynamicIndexBuffer_t indexBuffers[3];					// 0x110: dynamic index ring
 	vxDynamicIndexBuffer_t batchIndexBuffers[3];			// 0x17C: index ring the batches are copied into
 	int					unknown1E8;							// UNKNOWN
 	vxDynamicBuffer_t	shadowBuffers[3];					// 0x1EC: dynamic shadow vertex ring (16-byte vertices)
-	int					unknown234;							// UNKNOWN
+	int					vertexRingSize;						// 0x234: vertexes per ring buffer, as created
 	bool				vertexPeakReached;					// 0x238: set when a frame used more than any before
-	byte				pad239[7];
+	byte				pad239[3];
+	int					indexRingSize;						// 0x23C
 	bool				indexPeakReached;					// 0x240
-	byte				pad241[7];
+	byte				pad241[3];
+	int					shadowRingSize;						// 0x244
 	bool				shadowPeakReached;					// 0x248
-	byte				pad249[7];
+	byte				pad249[3];
+	int					batchIndexCapacity;					// 0x24C: indexes per batch index buffer
 	bool				batchIndexPeakReached;				// 0x250
 	byte				pad251[3];
 	int					vertexBufferSize;					// 0x254: bytes per vertex ring buffer
-	int					unknown258;							// UNKNOWN
+	int					vertexCapacity;						// 0x258: vertices per ring buffer
 	void *				vertexMapped;						// 0x25C: locked pointer into the current vertex buffer
 	int					vertexPeak;							// 0x260: most vertices used in a frame
 	int					vertexUsedTotal;					// 0x264
@@ -229,7 +291,7 @@ public:
 	int					vertexCurrent;						// 0x270: ring index
 	int					vertexCount;						// 0x274: buffers in the ring
 	int					indexBufferSize;					// 0x278
-	int					unknown27C;							// UNKNOWN
+	int					indexCapacity;						// 0x27C: indexes per ring buffer
 	void *				indexMapped;						// 0x280
 	int					indexPeak;							// 0x284
 	int					indexUsedTotal;						// 0x288
@@ -238,7 +300,7 @@ public:
 	int					indexCurrent;						// 0x294
 	int					indexCount;							// 0x298
 	int					shadowBufferSize;					// 0x29C
-	int					unknown2A0;							// UNKNOWN
+	int					shadowCapacity;						// 0x2A0: shadow vertexes per ring buffer
 	void *				shadowMapped;						// 0x2A4
 	int					shadowPeak;							// 0x2A8
 	int					shadowUsedTotal;					// 0x2AC
@@ -261,7 +323,7 @@ public:
 	bool				unknown5D0;							// 0x5D0: UNKNOWN, set before each frame PacifierUpdate runs
 	byte				unknown5D1[0x5D4 - 0x5D1];			// UNKNOWN
 	D3DTexture *		unknownTexture5D4;					// 0x5D4: UNKNOWN
-	int					unknown5D8;							// UNKNOWN
+	D3DTexture *		unknownTexture5D8;					// 0x5D8: UNKNOWN, a resolve target
 	D3DTexture *		unknownTexture5DC;					// 0x5DC: UNKNOWN
 	int					unknown5E0;							// UNKNOWN
 	D3DTexture *		resolveTexture;						// 0x5E4: RB_CopyRender resolves the frame into it

@@ -57,6 +57,38 @@ typedef struct shadowCache_s {
 const int SHADOW_CAP_INFINITE	= 64;
 
 // our only drawing geometry type
+#ifdef _XENON
+// XENON: Venom's D3D geometry for a surface or a whole model. Created by vxRenderDevice::
+// CreateVertexStream and CreateIndexStream, released by ReleaseVertexStream and ReleaseIndexStream,
+// or pointed into the dynamic rings by CopyToDynamicBuffers. An index batch carries the same block at 0x2C.
+// Struct and member names UNVERIFIED.
+typedef struct {
+	struct D3DVertexBuffer *	buffer;					// 0x00
+	int							firstVertex;			// 0x04: -1 when released
+	int							numVertexes;			// 0x08: -1 when released
+	int							bytes;					// 0x0C: memory counted against the device
+	bool						loaded;					// 0x10
+	int							stride;					// 0x14: bytes per vertex (sizeof( idDrawVert ))
+} vxVertexStream_t;
+
+typedef struct {
+	struct D3DIndexBuffer *		buffer;					// 0x00
+	int							baseVertexIndex;		// 0x04
+	int							unknown08;				// 0x08: UNKNOWN, -1 when released
+	int							startIndex;				// 0x0C
+	int							numIndexes;				// 0x10
+	int							primitiveCount;			// 0x14
+	int							indexSize;				// 0x18: bytes per index, 2 or 4
+	int							bytes;					// 0x1C: memory counted against the device
+	bool						loaded;					// 0x20
+} vxIndexStream_t;
+
+typedef struct {
+	vxVertexStream_t			vertexes;				// 0x00
+	vxIndexStream_t				indexes;				// 0x18
+} vxGeometry_t;
+#endif
+
 typedef struct srfTriangles_s {
 	idBounds					bounds;					// for culling
 
@@ -73,7 +105,7 @@ typedef struct srfTriangles_s {
 	idDrawVert *				verts;					// vertices, allocated with special allocator
 #ifdef _XENON
 	// XENON: retail has 0x40 more bytes before numIndexes (numIndexes at 0x6C). Venom D3D data. UNKNOWN.
-	int							xenonUnknown[15];
+	vxGeometry_t				xenonGeometry;			// 0x2C
 	int							xenonUnknown68;			// UNKNOWN: R_AllocStaticTriSurf sets it to 1
 #endif
 

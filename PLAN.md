@@ -248,6 +248,18 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   constructors set the int at 0x50 (0x40 and 0x1000). AddModel calls model slot 0 and, outside a
   level load, adds the name to the precache list; RemoveModel calls model slot 1; ReloadModels
   calls slots 1 and 0 during a level load.
+- **D3D geometry:** each surface (srfTriangles_t at 0x2C) and each static model (at 0x04) carries
+  Venom's geometry block: a vertex stream (buffer, first vertex, count, bytes, loaded, stride) and an
+  index stream (buffer, base vertex, start, count, primitive count, index size, bytes, loaded). The
+  dynamic ring entries use the same two layouts. Model slot 0 builds one vertex and one index buffer
+  for the whole model (16-bit indexes unless there are more than 65536), slot 1 frees them, slot 2
+  copies the surfaces into the dynamic rings instead. The vertex ring is 8-byte aligned (retail
+  clears it with 8-byte stores); the shadow ring is not.
+- **Render settings:** the object at 0x83C23E88 has nine idStr members (0xA4 to 0x1CC; 0x184 holds
+  the map name tested for game/feedingtowerb). Its constructor and destructor are out of line, with
+  `this` folded to the global by LTCG, and it is defined next to renderDevice in the device file.
+- **Out-of-line copies:** retail keeps device methods that LTCG inlined into every caller (the
+  viewport and depth-range setters have no callers left), so they are written as real methods.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

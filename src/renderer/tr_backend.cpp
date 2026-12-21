@@ -684,7 +684,7 @@ This is not used by the normal game paths, just by some tools
 void RB_SetGL2D( void ) {
 #ifdef _XENON
 	// XENON: Venom's back end sets its 640x480 projection itself
-	renderDevice.SetViewportSize( renderDevice.width, renderDevice.height );
+	renderDevice.SetViewport( 0, 0, renderDevice.width, renderDevice.height );
 	if ( r_useScissor.GetBool() ) {
 		renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
 	}

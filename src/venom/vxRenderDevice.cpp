@@ -21,6 +21,9 @@ static ID_INLINE int FloatBits( float f ) {
 	return *(int *)&f;
 }
 
+vxRenderSettings	renderSettings;		// 0x83C23E88
+vxRenderDevice		renderDevice;		// 0x83C24080
+
 /*
 ================
 vxRenderDevice::SetScissor
@@ -568,11 +571,11 @@ void vxRenderDevice::CreateTexture( int width, int height, int levels, idImage *
 		image->d3dHeight = height;
 		image->d3dMemory = 0;
 		image->d3dLevels = image->texture->GetLevelCount();
-		renderDevice.textureMemory = image->d3dMemory + renderDevice.textureMemory;
+		renderDevice.textureMemory += image->d3dMemory;
 		renderDevice.numTextures++;
 		if ( image->unknown49 ) {
 			renderDevice.numTextures49++;
-			renderDevice.textureMemory49 = image->d3dMemory + renderDevice.textureMemory49;
+			renderDevice.textureMemory49 += image->d3dMemory;
 		} else if ( flag ) {
 			renderDevice.numTexturesNot4A++;
 		} else {
@@ -811,4 +814,504 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 	if ( ++dev->batchIndexCurrent >= dev->batchIndexCount ) {
 		dev->batchIndexCurrent = 0;
 	}
+}
+
+/*
+================
+vxRenderDevice::CreateShadowVertexStream
+
+XENON: creates a vertex buffer of 16-byte shadow vertexes. Name UNVERIFIED (0x82747738).
+================
+*/
+bool vxRenderDevice::CreateShadowVertexStream( vxVertexStream_t *stream ) {
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->device && stream ) {
+		int bytes = stream->numVertexes * sizeof( shadowCache_t );
+		stream->stride = sizeof( shadowCache_t );
+		dev->device->CreateVertexBuffer( bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &stream->buffer, NULL );
+		if ( stream->buffer ) {
+			dev->numVertexStreams++;
+			dev->vertexStreamMemory += bytes;
+			stream->bytes = bytes;
+			stream->loaded = true;
+			return true;
+		}
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::CreateVertexStream
+
+XENON: creates the vertex buffer for a model's geometry. Name UNVERIFIED (0x827477D0).
+================
+*/
+bool vxRenderDevice::CreateVertexStream( vxVertexStream_t *stream ) {
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->device && stream ) {
+		int bytes = stream->numVertexes * sizeof( idDrawVert );
+		stream->stride = sizeof( idDrawVert );
+		dev->device->CreateVertexBuffer( bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &stream->buffer, NULL );
+		if ( stream->buffer ) {
+			dev->numVertexStreams++;
+			dev->vertexStreamMemory += bytes;
+			stream->bytes = bytes;
+			stream->loaded = true;
+			return true;
+		}
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::CreateIndexStream
+
+XENON: creates the index buffer for a model's geometry, 16-bit unless there are more than 65536
+indexes. Name UNVERIFIED (0x82747618).
+================
+*/
+bool vxRenderDevice::CreateIndexStream( vxIndexStream_t *stream ) {
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->device && stream ) {
+		stream->indexSize = ( stream->numIndexes > 0x10000 ) ? 4 : 2;
+		D3DFORMAT format = ( stream->indexSize == 2 ) ? D3DFMT_INDEX16 : D3DFMT_INDEX32;
+		int bytes = stream->numIndexes * stream->indexSize;
+		dev->device->CreateIndexBuffer( bytes, D3DUSAGE_WRITEONLY, format, D3DPOOL_DEFAULT, &stream->buffer, NULL );
+		if ( stream->buffer ) {
+			dev->numIndexStreams++;
+			dev->indexStreamMemory += bytes;
+			stream->bytes = bytes;
+			stream->loaded = true;
+			return true;
+		}
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::ReleaseIndexStream
+
+XENON: frees a model's index stream. Name UNVERIFIED (0x82747590).
+================
+*/
+bool vxRenderDevice::ReleaseIndexStream( vxIndexStream_t *stream ) {
+	if ( stream ) {
+		if ( stream->buffer ) {
+			stream->buffer->Release();
+			stream->buffer = NULL;
+			numIndexStreams--;
+			indexStreamMemory -= stream->bytes;
+		}
+		stream->loaded = false;
+		stream->indexSize = -1;
+		stream->unknown08 = -1;
+		stream->numIndexes = -1;
+		stream->primitiveCount = -1;
+		stream->startIndex = -1;
+		return true;
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::CopyToDynamicBuffers
+
+XENON: copies a surface's vertexes and indexes into the current dynamic rings and points its
+geometry at them. Returns false when either ring is full. Name UNVERIFIED (0x82748020).
+================
+*/
+bool vxRenderDevice::CopyToDynamicBuffers( srfTriangles_t *tri ) {
+	bool ok = true;
+	vxRenderDevice *dev = &renderDevice;
+
+	if ( dev->vertexLocked ) {
+		if ( dev->vertexBuffers[dev->vertexCurrent].used + tri->numVerts < dev->vertexCapacity ) {
+			tri->xenonGeometry.vertexes.firstVertex = dev->vertexBuffers[dev->vertexCurrent].used;
+			tri->xenonGeometry.vertexes.buffer = dev->vertexBuffers[dev->vertexCurrent].buffer;
+			tri->xenonGeometry.vertexes.numVertexes = tri->numVerts;
+			tri->xenonGeometry.vertexes.stride = dev->vertexBuffers[dev->vertexCurrent].stride;
+			memcpy( dev->vertexMapped, tri->verts, tri->numVerts * sizeof( idDrawVert ) );
+			dev->vertexMapped = (byte *)dev->vertexMapped + tri->numVerts * sizeof( idDrawVert );
+			dev->vertexBuffers[dev->vertexCurrent].used += tri->numVerts;
+		} else {
+			ok = false;
+			tri->xenonGeometry.vertexes.buffer = NULL;
+		}
+	}
+
+	if ( dev->indexLocked ) {
+		if ( dev->indexBuffers[dev->indexCurrent].used + tri->numIndexes < dev->indexCapacity ) {
+			tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
+			tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
+			tri->xenonGeometry.indexes.buffer = dev->indexBuffers[dev->indexCurrent].buffer;
+			tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
+			tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
+			tri->xenonGeometry.indexes.startIndex = dev->indexBuffers[dev->indexCurrent].used;
+			memcpy( dev->indexMapped, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
+			dev->indexBuffers[dev->indexCurrent].used += tri->numIndexes;
+			dev->indexMapped = (byte *)dev->indexMapped + tri->numIndexes * sizeof( glIndex_t );
+		} else {
+			tri->xenonGeometry.indexes.buffer = NULL;
+			return false;
+		}
+	}
+
+	return ok;
+}
+
+/*
+================
+vxRenderDevice::CreateBatchIndexBuffers
+
+XENON: creates the ring of 32-bit index buffers the light batches are copied into. Name UNVERIFIED
+(0x82747868).
+================
+*/
+void vxRenderDevice::CreateBatchIndexBuffers( int numIndexes, int count ) {
+	vxRenderDevice *dev = &renderDevice;
+	dev->batchIndexCapacity = numIndexes;
+	if ( !dev->device ) {
+		return;
+	}
+	int bytes = numIndexes * sizeof( glIndex_t );
+	dev->batchIndexCount = 0;
+	if ( bytes <= 0 || count <= 0 ) {
+		return;
+	}
+	for ( int i = 0 ; i < count ; i++ ) {
+		if ( SUCCEEDED( dev->device->CreateIndexBuffer( bytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &dev->batchIndexBuffers[i].buffer, NULL ) ) ) {
+			dev->numIndexStreams++;
+			dev->indexStreamMemory += bytes;
+			dev->batchIndexBuffers[i].indexSize = sizeof( glIndex_t );
+			dev->batchIndexBuffers[i].used = 0;
+			dev->batchIndexBufferSize = bytes;
+			dev->batchIndexBuffers[i].bytes = bytes;
+			dev->batchIndexCount++;
+		} else {
+			common->FatalError( "Unable to Create LightTri Buffers!\n" );
+		}
+	}
+}
+
+/*
+================
+vxRenderDevice::RemoveBatch
+
+XENON: takes a batch off the queue, moving the last one into its place. Name UNVERIFIED (0x82747950).
+================
+*/
+void vxRenderDevice::RemoveBatch( vxIndexBatch_t *batch ) {
+	vxRenderDevice *dev = &renderDevice;
+	unsigned int i;
+	for ( i = 0 ; i < dev->numBatches ; i++ ) {
+		if ( batch == dev->batches[i] ) {
+			break;
+		}
+	}
+	if ( i < dev->numBatches ) {
+		dev->numBatches--;
+		dev->batches[i] = dev->batches[dev->numBatches];
+	}
+}
+
+/*
+================
+vxRenderDevice::AddBatch
+
+XENON: queues a batch, growing the queue by doubling (32 to start). Name UNVERIFIED (0x827479B8).
+================
+*/
+void vxRenderDevice::AddBatch( vxIndexBatch_t *batch ) {
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->numBatches >= dev->maxBatches ) {
+		dev->maxBatches = dev->maxBatches ? dev->maxBatches * 2 : 32;
+		dev->batches = (vxIndexBatch_t **)realloc( dev->batches, dev->maxBatches * sizeof( vxIndexBatch_t * ) );
+	}
+	dev->batches[dev->numBatches] = batch;
+	dev->numBatches++;
+}
+
+/*
+================
+vxRenderDevice::AllocShadowVertexes / AllocIndexes / AllocVertexes
+
+XENON: hand out room in the current dynamic ring buffer: the stream is pointed at it and *mapped
+gets the locked pointer to write to. When the ring is not locked or is full, both come back NULL
+(a full ring adds the request to the used total). Names UNVERIFIED (0x82747A48, 0x82747B50,
+0x82747C78).
+================
+*/
+void vxRenderDevice::AllocShadowVertexes( int numVerts, vxVertexStream_t *stream, void **mapped ) {
+	vxRenderDevice *dev = &renderDevice;
+	int used = dev->shadowBuffers[dev->shadowCurrent].used;
+	int full = ( used + numVerts ) * dev->shadowBuffers[dev->shadowCurrent].stride >= dev->shadowBuffers[dev->shadowCurrent].bytes;
+	if ( dev->shadowLocked ) {
+		if ( !full ) {
+			stream->firstVertex = used;
+			*mapped = dev->shadowMapped;
+			stream->numVertexes = numVerts;
+			stream->buffer = dev->shadowBuffers[dev->shadowCurrent].buffer;
+			stream->stride = dev->shadowBuffers[dev->shadowCurrent].stride;
+			dev->shadowMapped = (byte *)dev->shadowMapped + numVerts * sizeof( shadowCache_t );
+			dev->shadowBuffers[dev->shadowCurrent].used += numVerts;
+			return;
+		}
+	}
+	if ( full ) {
+		dev->shadowUsedTotal += numVerts;
+	}
+	*mapped = NULL;
+	stream->buffer = NULL;
+}
+
+void vxRenderDevice::AllocIndexes( int numIndexes, vxIndexStream_t *stream, void **mapped ) {
+	vxRenderDevice *dev = &renderDevice;
+	int used = dev->indexBuffers[dev->indexCurrent].used;
+	int full = ( used + numIndexes ) * (int)sizeof( glIndex_t ) >= dev->indexBuffers[dev->indexCurrent].bytes;
+	if ( dev->indexLocked ) {
+		if ( !full ) {
+			*mapped = dev->indexMapped;
+			stream->indexSize = sizeof( glIndex_t );
+			stream->numIndexes = numIndexes;
+			stream->buffer = dev->indexBuffers[dev->indexCurrent].buffer;
+			stream->primitiveCount = numIndexes / 3;
+			stream->startIndex = dev->indexBuffers[dev->indexCurrent].used;
+			dev->indexBuffers[dev->indexCurrent].used += numIndexes;
+			dev->indexMapped = (byte *)dev->indexMapped + numIndexes * sizeof( glIndex_t );
+			return;
+		}
+	}
+	if ( full ) {
+		dev->indexUsedTotal += numIndexes;
+	}
+	*mapped = NULL;
+	stream->buffer = NULL;
+}
+
+void vxRenderDevice::AllocVertexes( int numVerts, vxVertexStream_t *stream, void **mapped ) {
+	vxRenderDevice *dev = &renderDevice;
+	int used = dev->vertexBuffers[dev->vertexCurrent].used;
+	int full = ( used + numVerts ) * dev->vertexBuffers[dev->vertexCurrent].stride >= dev->vertexBuffers[dev->vertexCurrent].bytes;
+	if ( dev->vertexLocked ) {
+		if ( !full ) {
+			stream->firstVertex = used;
+			*mapped = dev->vertexMapped;
+			stream->numVertexes = numVerts;
+			stream->buffer = dev->vertexBuffers[dev->vertexCurrent].buffer;
+			stream->stride = dev->vertexBuffers[dev->vertexCurrent].stride;
+			dev->vertexMapped = (byte *)dev->vertexMapped + numVerts * sizeof( idDrawVert );
+			dev->vertexBuffers[dev->vertexCurrent].used += numVerts;
+			return;
+		}
+	}
+	if ( full ) {
+		dev->vertexUsedTotal += numVerts;
+	}
+	*mapped = NULL;
+	stream->buffer = NULL;
+}
+
+/*
+================
+vxRenderDevice::CreateDynamicBuffers
+
+XENON: creates the dynamic vertex, index and shadow vertex rings. The index and shadow rings get
+the same number of buffers. Name UNVERIFIED (0x82747D70).
+================
+*/
+void vxRenderDevice::CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numBuffers, int numShadowVerts ) {
+	vxRenderDevice *dev = &renderDevice;
+	int vertexBytes = numVerts * sizeof( idDrawVert );
+	int indexBytes = numIndexes * sizeof( glIndex_t );
+	int shadowBytes = numShadowVerts * sizeof( shadowCache_t );
+	int i;
+
+	dev->vertexRingSize = numVerts;
+	dev->indexRingSize = numIndexes;
+	dev->shadowRingSize = numShadowVerts;
+	dev->vertexCount = dev->indexCount = dev->shadowCount = 0;
+	dev->vertexCurrent = dev->indexCurrent = dev->shadowCurrent = dev->batchIndexCurrent = 0;
+	memset( dev->vertexBuffers, 0, sizeof( dev->vertexBuffers ) );
+	memset( dev->indexBuffers, 0, sizeof( dev->indexBuffers ) );
+	memset( dev->shadowBuffers, 0, sizeof( dev->shadowBuffers ) );
+	memset( dev->batchIndexBuffers, 0, sizeof( dev->batchIndexBuffers ) );
+
+	for ( i = 0 ; i < numVertexBuffers ; i++ ) {
+		if ( SUCCEEDED( dev->device->CreateVertexBuffer( vertexBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &dev->vertexBuffers[i].buffer, NULL ) ) ) {
+			dev->numVertexStreams++;
+			dev->vertexStreamMemory += vertexBytes;
+			dev->vertexMapped = NULL;
+			dev->vertexBuffers[i].unknown04 = 0;
+			dev->vertexBuffers[i].used = 0;
+			dev->vertexBufferSize = vertexBytes;
+			dev->vertexCapacity = numVerts;
+			dev->vertexBuffers[i].bytes = vertexBytes;
+			dev->vertexBuffers[i].stride = sizeof( idDrawVert );
+			dev->vertexCount++;
+		} else {
+			common->FatalError( "Unable to Create Dynamic Vertex Buffers, Check Memory Status\n" );
+		}
+	}
+
+	for ( i = 0 ; i < numBuffers ; i++ ) {
+		if ( SUCCEEDED( dev->device->CreateIndexBuffer( indexBytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &dev->indexBuffers[i].buffer, NULL ) ) ) {
+			dev->numIndexStreams++;
+			dev->indexStreamMemory += indexBytes;
+			dev->indexBuffers[i].indexSize = sizeof( glIndex_t );
+			dev->indexBuffers[i].used = 0;
+			dev->indexBufferSize = indexBytes;
+			dev->indexCapacity = numIndexes;
+			dev->indexBuffers[i].bytes = indexBytes;
+			dev->indexCount++;
+		} else {
+			common->FatalError( "Unable to Create Dynamic Index Buffers, Check Memory Status\n" );
+		}
+	}
+
+	for ( i = 0 ; i < numBuffers ; i++ ) {
+		if ( SUCCEEDED( dev->device->CreateVertexBuffer( shadowBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &dev->shadowBuffers[i].buffer, NULL ) ) ) {
+			dev->numVertexStreams++;
+			dev->vertexStreamMemory += shadowBytes;
+			dev->shadowMapped = NULL;
+			dev->shadowBuffers[i].unknown04 = 0;
+			dev->shadowBuffers[i].used = 0;
+			dev->shadowBufferSize = shadowBytes;
+			dev->shadowCapacity = numShadowVerts;
+			dev->shadowBuffers[i].bytes = shadowBytes;
+			dev->shadowBuffers[i].stride = sizeof( shadowCache_t );
+			dev->shadowCount++;
+		} else {
+			common->FatalError( "Unable to Create Dynamic Shadow Buffers, Check Memory Status\n" );
+		}
+	}
+}
+
+/*
+================
+vxRenderDevice::SetViewport
+
+XENON: keeps the viewport size; the origin is not used. (0x827482C8)
+================
+*/
+void vxRenderDevice::SetViewport( int x, int y, int w, int h ) {
+	renderDevice.viewportWidth = w;
+	renderDevice.viewportHeight = h;
+}
+
+/*
+================
+vxRenderDevice::DepthRangeNormal / DepthRangeModel / DepthRangeWeapon
+
+XENON: the depth ranges qglDepthRange set for the depth hacks. (0x827482E0, 0x82748310, 0x82748340)
+================
+*/
+void vxRenderDevice::DepthRangeNormal( void ) {
+	renderDevice.viewport.MinZ = 0.0f;
+	renderDevice.viewport.MaxZ = 1.0f;
+	renderDevice.device->SetViewport( &renderDevice.viewport );
+}
+
+void vxRenderDevice::DepthRangeModel( void ) {
+	renderDevice.viewport.MinZ = 0.0f;
+	renderDevice.viewport.MaxZ = 1.0f;
+	renderDevice.device->SetViewport( &renderDevice.viewport );
+}
+
+void vxRenderDevice::DepthRangeWeapon( void ) {
+	renderDevice.viewport.MinZ = 0.0f;
+	renderDevice.viewport.MaxZ = 0.5f;
+	renderDevice.device->SetViewport( &renderDevice.viewport );
+}
+
+/*
+================
+vxRenderDevice::DrawGeometry
+
+XENON: draws a surface's prebuilt geometry as a triangle list. Name UNVERIFIED (0x82748470).
+================
+*/
+void vxRenderDevice::DrawGeometry( srfTriangles_t *tri ) {
+	if ( !tri->xenonGeometry.vertexes.buffer || !tri->xenonGeometry.indexes.buffer ) {
+		return;
+	}
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->currentVertexBuffer != tri->xenonGeometry.vertexes.buffer ) {
+		dev->device->SetStreamSource( 0, tri->xenonGeometry.vertexes.buffer, 0, tri->xenonGeometry.vertexes.stride );
+		dev->currentVertexBuffer = tri->xenonGeometry.vertexes.buffer;
+	}
+	if ( dev->currentIndexBuffer != tri->xenonGeometry.indexes.buffer ) {
+		dev->device->SetIndices( tri->xenonGeometry.indexes.buffer );
+		dev->currentIndexBuffer = tri->xenonGeometry.indexes.buffer;
+	}
+	dev->device->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, tri->xenonGeometry.indexes.baseVertexIndex, 0, 0,
+										tri->xenonGeometry.indexes.startIndex, tri->xenonGeometry.indexes.primitiveCount );
+}
+
+/*
+================
+vxRenderDevice::ResolveTo
+
+XENON: resolves the render target into one of the device's textures. Name UNVERIFIED (0x82748528).
+================
+*/
+void vxRenderDevice::ResolveTo( int target ) {
+	D3DTexture *texture;
+	if ( target == 0 ) {
+		texture = unknownTexture5D4;
+	} else if ( target == 1 ) {
+		texture = unknownTexture5D8;
+	} else {
+		texture = resolveTexture;
+	}
+	device->Resolve( 0, NULL, texture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+}
+
+/*
+================
+vxRenderDevice::FreeDynamicBuffers
+
+XENON: releases every dynamic ring buffer. The ring entries have the stream layouts, so the stream
+release helpers free them. Name UNVERIFIED (0x827485A0).
+================
+*/
+void vxRenderDevice::FreeDynamicBuffers( void ) {
+	int i;
+
+	ResetStreams();
+
+	for ( i = 0 ; i < vertexCount ; i++ ) {
+		if ( vertexBuffers[i].buffer ) {
+			ReleaseVertexStream( (vxVertexStream_t *)&vertexBuffers[i] );
+		}
+	}
+	for ( i = 0 ; i < indexCount ; i++ ) {
+		if ( indexBuffers[i].buffer ) {
+			ReleaseIndexStream( (vxIndexStream_t *)&indexBuffers[i] );
+		}
+	}
+	for ( i = 0 ; i < shadowCount ; i++ ) {
+		if ( shadowBuffers[i].buffer ) {
+			ReleaseVertexStream( (vxVertexStream_t *)&shadowBuffers[i] );
+		}
+	}
+	for ( i = 0 ; i < batchIndexCount ; i++ ) {
+		if ( batchIndexBuffers[i].buffer ) {
+			ReleaseIndexStream( (vxIndexStream_t *)&batchIndexBuffers[i] );
+		}
+	}
+}
+
+/*
+================
+vxRenderDevice::InFeedingTowerB
+
+XENON: true while the map being loaded is game/feedingtowerb. Name UNVERIFIED (0x82748A08).
+================
+*/
+bool vxRenderDevice::InFeedingTowerB( void ) {
+	return ( renderSettings.mapName.Find( "game/feedingtowerb", false ) != -1 ) ? true : false;
 }

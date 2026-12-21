@@ -34,6 +34,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "Model_ase.h"
 #include "Model_lwo.h"
 #include "Model_ma.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 idCVar idRenderModelStatic::r_mergeModelSurfaces( "r_mergeModelSurfaces", "1", CVAR_BOOL|CVAR_RENDERER, "combine model surfaces with the same material" );
 idCVar idRenderModelStatic::r_slopVertex( "r_slopVertex", "0.01", CVAR_RENDERER, "merge xyz coordinates this far apart" );
@@ -2388,3 +2391,165 @@ HUMANHEAD: written from the Mac binary
 void idRenderModelStatic::PurgePrecompressed() {
 	DeletePPM( name );
 }
+
+#ifdef _XENON
+/*
+================
+idRenderModelStatic::VenomRenderModel1
+
+XENON: builds one D3D vertex buffer and one index buffer for the whole model and points every
+surface's geometry into them. Name UNVERIFIED (0x827915F8).
+================
+*/
+void idRenderModelStatic::VenomRenderModel1( void ) {
+	if ( !glConfig.isInitialized ) {
+		return;
+	}
+	if ( NumSurfaces() <= 0 ) {
+		return;
+	}
+	if ( xenonUnknown48 ) {
+		VenomRenderModel2();
+	}
+
+	int numVerts = 0;
+	int numIndexes = 0;
+	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
+		if ( surfaces[i].geometry->verts ) {
+			numVerts += surfaces[i].geometry->numVerts;
+			numIndexes += surfaces[i].geometry->numIndexes;
+		}
+	}
+	if ( !numVerts || !numIndexes ) {
+		return;
+	}
+
+	xenonGeometry.vertexes.firstVertex = 0;
+	xenonGeometry.vertexes.numVertexes = numVerts;
+	xenonGeometry.indexes.unknown08 = 0;
+	xenonGeometry.indexes.startIndex = 0;
+	xenonGeometry.indexes.numIndexes = numIndexes;
+	xenonGeometry.indexes.primitiveCount = numIndexes / 3;
+	renderDevice.CreateVertexStream( &xenonGeometry.vertexes );
+	renderDevice.CreateIndexStream( &xenonGeometry.indexes );
+
+	int indexSize = xenonGeometry.indexes.indexSize;
+	byte *vertexData;
+	byte *indexData;
+	xenonGeometry.vertexes.buffer->Lock( 0, 0, (void **)&vertexData, 0 );
+	xenonGeometry.indexes.buffer->Lock( 0, 0, (void **)&indexData, 0 );
+	xenonIndexOffset = 0;
+	xenonVertexOffset = 0;
+
+	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
+		modelSurface_t *surf = &surfaces[i];
+		if ( surf->geometry->numIndexes && surf->geometry->numVerts && surf->geometry->verts ) {
+			memcpy( vertexData, surf->geometry->verts, surf->geometry->numVerts * sizeof( idDrawVert ) );
+			if ( indexSize == 2 ) {
+				unsigned short *shortIndexes = new unsigned short[surf->geometry->numIndexes];
+				for ( int j = 0 ; j < surf->geometry->numIndexes ; j++ ) {
+					shortIndexes[j] = surf->geometry->indexes[j];
+				}
+				memcpy( indexData, shortIndexes, surf->geometry->numIndexes * sizeof( unsigned short ) );
+				delete[] shortIndexes;
+			} else {
+				memcpy( indexData, surf->geometry->indexes, surf->geometry->numIndexes * sizeof( glIndex_t ) );
+			}
+			surf->geometry->xenonGeometry.vertexes.buffer = xenonGeometry.vertexes.buffer;
+			surf->geometry->xenonGeometry.vertexes.firstVertex = xenonVertexOffset;
+			surf->geometry->xenonGeometry.vertexes.numVertexes = surf->geometry->numVerts;
+			surf->geometry->xenonGeometry.vertexes.stride = xenonGeometry.vertexes.stride;
+			surf->geometry->xenonGeometry.indexes.buffer = xenonGeometry.indexes.buffer;
+			surf->geometry->xenonGeometry.indexes.loaded = false;
+			surf->geometry->xenonGeometry.indexes.baseVertexIndex = xenonVertexOffset;
+			surf->geometry->xenonGeometry.indexes.unknown08 = 0;
+			surf->geometry->xenonGeometry.indexes.startIndex = xenonIndexOffset;
+			surf->geometry->xenonGeometry.indexes.numIndexes = surf->geometry->numIndexes;
+			surf->geometry->xenonGeometry.indexes.primitiveCount = surf->geometry->numIndexes / 3;
+			surf->geometry->xenonGeometry.indexes.indexSize = xenonGeometry.indexes.indexSize;
+			surf->geometry->xenonUnknown68 = xenonUnknown50;
+			xenonVertexOffset += surf->geometry->numVerts;
+			xenonIndexOffset += surf->geometry->numIndexes;
+			vertexData += surf->geometry->numVerts * sizeof( idDrawVert );
+			indexData += surf->geometry->numIndexes * indexSize;
+		} else {
+			surf->geometry->xenonGeometry.vertexes.buffer = NULL;
+			memset( &surf->geometry->xenonGeometry.indexes, 0, sizeof( surf->geometry->xenonGeometry.indexes ) );
+			surf->geometry->xenonGeometry.indexes.buffer = NULL;
+		}
+	}
+
+	xenonGeometry.vertexes.buffer->Unlock();
+	xenonGeometry.indexes.buffer->Unlock();
+	xenonUnknown48 = true;
+	xenonState = 1;
+}
+
+/*
+================
+idRenderModelStatic::VenomRenderModel2
+
+XENON: frees the D3D geometry of every surface and of the model itself. Name UNVERIFIED (0x82791EF0).
+================
+*/
+void idRenderModelStatic::VenomRenderModel2( void ) {
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+
+	for ( int i = 0 ; i < surfaces.Num() ; i++ ) {
+		srfTriangles_t *tri = surfaces[i].geometry;
+		if ( tri->xenonGeometry.vertexes.loaded ) {
+			renderDevice.ReleaseVertexStream( &tri->xenonGeometry.vertexes );
+		}
+		if ( tri->xenonGeometry.indexes.loaded ) {
+			renderDevice.ReleaseIndexStream( &tri->xenonGeometry.indexes );
+		}
+	}
+
+	if ( xenonGeometry.vertexes.buffer ) {
+		renderDevice.ReleaseVertexStream( &xenonGeometry.vertexes );
+	}
+	if ( xenonGeometry.indexes.buffer ) {
+		renderDevice.ReleaseIndexStream( &xenonGeometry.indexes );
+	}
+	xenonUnknown48 = false;
+
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+
+/*
+================
+idRenderModelStatic::VenomRenderModel3
+
+XENON: copies every surface into the dynamic rings, freeing the old geometry first if it was built.
+Name UNVERIFIED (0x827920A0).
+================
+*/
+void idRenderModelStatic::VenomRenderModel3( void ) {
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+
+	if ( xenonState == 1 && xenonGeometry.vertexes.buffer ) {
+		VenomRenderModel2();
+	}
+
+	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
+		srfTriangles_t *tri = surfaces[i].geometry;
+		if ( tri ) {
+			renderDevice.CopyToDynamicBuffers( tri );
+			tri->xenonUnknown68 = xenonUnknown50;
+		}
+	}
+
+	xenonState = 2;
+	xenonUnknown48 = true;
+
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+#endif

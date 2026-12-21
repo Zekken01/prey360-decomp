@@ -22,9 +22,9 @@ public:
 	// XENON: Venom slots 1-3 (see Model.h). Retail 1 (0x82791EF0) frees the surfaces' vertex buffers
 	// through Venom's vertex cache, 2 (0x827920A0) rebuilds them; 3 differs in idRenderModelMD5 and
 	// idRenderModelLiquid. PLACEHOLDERS until Venom's idVertexCache is written.
-	virtual void				VenomRenderModel1( void ) {}
-	virtual void				VenomRenderModel2( void ) {}
-	virtual void				VenomRenderModel3( void ) {}
+	virtual void				VenomRenderModel1( void );	// XENON: builds the D3D geometry
+	virtual void				VenomRenderModel2( void );	// XENON: frees the D3D geometry
+	virtual void				VenomRenderModel3( void );	// XENON: copies the surfaces into the dynamic rings
 #endif
 
 	virtual void				InitFromFile( const char *fileName );
@@ -110,11 +110,13 @@ public:
 
 public:
 #ifdef _XENON
-	// XENON: Venom's vertex buffer data, 0x54 bytes before surfaces (retail surfaces at 0x58). From
-	// the Venom slots: a vertex cache entry at 0x04 (fields at +0, +4, +8, +0xC, +0x10), another
-	// buffer at 0x1C, a bool at 0x48, a state int at 0x4C (1, then 2 once built), an int at 0x50.
-	// UNKNOWN beyond that.
-	byte						xenonVertexData[0x4C];
+	// XENON: Venom's model data, 0x54 bytes before surfaces (retail surfaces at 0x58).
+	vxGeometry_t				xenonGeometry;			// 0x04: geometry for the whole model
+	int							xenonIndexOffset;		// 0x40: indexes placed so far while building
+	int							xenonVertexOffset;		// 0x44: vertexes placed so far while building
+	bool						xenonUnknown48;			// 0x48: set once the geometry is built, cleared on release
+	byte						xenonPad49[3];
+	int							xenonState;				// 0x4C: 1, then 2 once copied into the dynamic buffers
 	int							xenonUnknown50;		// 0x50: 0x40 for beams, 0x1000 for sprites (set by their constructors)
 	bool						xenonUnknown54;		// 0x54: set on every model by the model manager (slot 27)
 	byte						xenonPad55[3];
