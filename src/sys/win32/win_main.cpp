@@ -485,7 +485,11 @@ Sys_Sleep
 ==============
 */
 void Sys_Sleep( int msec ) {
+#ifdef _XENON
+	Sleep( 0 );		// XENON: retail ignores msec and only yields
+#else
 	Sleep( msec );
+#endif
 }
 
 /*

@@ -139,6 +139,17 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   in the device. tmu_t is 24 bytes. GL_TexEnv stores 4. RB_SetBuffer passes a clear color that is only
   set for the debug clears. RB_CopyRender resolves the frame into a device texture before copying.
   Vertex colors and texgen are vertex shader bool constants (0 and unit + 1).
+- **Venom's device object** (0x83C24080): the D3D device at 8, back buffer size at 0x54, a D3DVIEWPORT9
+  at 0x5EC (depth range), the render-state cache at 0x634, the last projection at 0x2BE0 (z row flipped;
+  the transpose goes to c36-c39), vertex shader bool constants at 0x3E80 (b0 vertex colors, b1+ texture
+  coordinate arrays, (unit+1)*4+coord texgen), qglTexCoord2f values at 0x3F80 (c53+unit), the current
+  color in c52. A second object at 0x83C23E88 holds settings (fill mode, scissor switch, clear color
+  override, the map name). Retail addresses the global instead of `this` in most methods; where values
+  are reloaded after stores (EnableTexGen, SetTexCoord) it looks like `this` folded to the global by
+  the linker, which a test link without exports did not reproduce. Clear ignores its depth argument
+  (always 1), SetStencilFunc its mask (always 255), SetPolygonOffset its factor.
+- **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
+  (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,
   a shared-texture entry at 0x4C with counts at 0x50/0x54); `type` is at 0x5C, `partialImage` at 0x68.
   PurgeImage and Bind are Venom rewrites. Not written yet.

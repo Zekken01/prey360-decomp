@@ -57,7 +57,7 @@ void RB_SetDefaultGLState( void ) {
 	renderDevice.SetColor( 1.0f, 1.0f, 1.0f, 1.0f );
 
 	renderDevice.EnableVertexColor( false );
-	renderDevice.EnableTexGen( backEnd.glState.currenttmu, false );
+	renderDevice.EnableTexCoordArray( false );
 
 	//
 	// make sure our GL state vector is set correctly
@@ -681,8 +681,7 @@ This is not used by the normal game paths, just by some tools
 void RB_SetGL2D( void ) {
 #ifdef _XENON
 	// XENON: Venom's back end sets its 640x480 projection itself
-	renderDevice.viewportWidth = renderDevice.width;
-	renderDevice.viewportHeight = renderDevice.height;
+	renderDevice.SetViewportSize( renderDevice.width, renderDevice.height );
 	if ( r_useScissor.GetBool() ) {
 		renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
 	}

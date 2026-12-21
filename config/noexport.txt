@@ -1,0 +1,2 @@
+# Functions left out of the export list of the second link (see tools/match.py), so LTCG may
+# specialise them as retail does. One regular expression per line, matched against the symbol.

@@ -29,6 +29,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 /*
 =====================
@@ -659,6 +662,29 @@ void RB_STD_FillDepthBuffer( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 
 	RB_LogComment( "---------- RB_STD_FillDepthBuffer ----------\n" );
 
+#ifdef _XENON
+	// enable the second texture for mirror plane clipping if needed
+	if ( backEnd.viewDef->numClipPlanes ) {
+		GL_SelectTexture( 1 );
+		globalImages->alphaNotchImage->Bind();
+		renderDevice.EnableTexCoordArray( false );
+		renderDevice.EnableTexGen( 0 );
+		renderDevice.SetTexCoord( 1, 0.5 );
+	}
+
+	// the first texture will be used for alpha tested surfaces
+	GL_SelectTexture( 0 );
+	renderDevice.EnableTexCoordArray( true );
+
+	// decal surfaces may enable polygon offset
+	renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() );
+
+	GL_State( GLS_DEPTHFUNC_LESS );
+
+	// Enable stencil test if we are going to be using it for shadows.
+	renderDevice.stencilTestEnable = 1;
+	renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 1, 255 );
+#else
 	// enable the second texture for mirror plane clipping if needed
 	if ( backEnd.viewDef->numClipPlanes ) {
 		GL_SelectTexture( 1 );
@@ -682,6 +708,7 @@ void RB_STD_FillDepthBuffer( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	// from the ambient pass and the light passes.
 	qglEnable( GL_STENCIL_TEST );
 	qglStencilFunc( GL_ALWAYS, 1, 255 );
+#endif
 
 	RB_RenderDrawSurfListWithFunction( drawSurfs, numDrawSurfs, RB_T_FillDepthBuffer );
 
@@ -694,7 +721,11 @@ void RB_STD_FillDepthBuffer( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	if ( backEnd.viewDef->numClipPlanes ) {
 		GL_SelectTexture( 1 );
 		globalImages->BindNull();
+#ifdef _XENON
+		renderDevice.DisableTexGen( 0 );
+#else
 		qglDisable( GL_TEXTURE_GEN_S );
+#endif
 		GL_SelectTexture( 0 );
 	}
 
@@ -2110,7 +2141,11 @@ void	RB_STD_DrawView( void ) {
 	}
 
 	// disable stencil shadow test
+#ifdef _XENON
+	renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 128, 255 );
+#else
 	qglStencilFunc( GL_ALWAYS, 128, 255 );
+#endif
 
 	// uplight the entire screen to crutch up not having better blending range
 	RB_STD_LightScale();
@@ -2126,7 +2161,9 @@ void	RB_STD_DrawView( void ) {
 		RB_STD_DrawShaderPasses( drawSurfs+processed, numDrawSurfs-processed );
 	}
 
+#ifndef _XENON	// XENON: no debug tools in the back end
 	RB_RenderDebugTools( drawSurfs, numDrawSurfs );
+#endif
 
 	RB_DrawGlowOverlay();	// HUMANHEAD
 }
@@ -2156,7 +2193,11 @@ void	RB_STD_DrawGlowView( void ) {
 	RB_STD_FillDepthBuffer( drawSurfs, numDrawSurfs );
 
 	// disable stencil shadow test
+#ifdef _XENON
+	renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 128, 255 );
+#else
 	qglStencilFunc( GL_ALWAYS, 128, 255 );
+#endif
 
 	RB_STD_DrawShaderPasses( drawSurfs, numDrawSurfs );
 }

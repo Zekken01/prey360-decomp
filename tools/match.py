@@ -72,6 +72,13 @@ def link(name, objs):
         p = line.split()
         if len(p) >= 5 and p[3] == "f" and p[-1].lower().endswith(".obj") and not p[1].startswith("__"):
             names.add(p[1])
+    # Functions retail lets LTCG specialise (single global instance, e.g. `this` folded to the
+    # global's address) are left unexported: config/noexport.txt, one regular expression per line.
+    nx = os.path.join(ROOT, "config", "noexport.txt")
+    if os.path.exists(nx):
+        import re
+        pats = [re.compile(l.strip()) for l in open(nx) if l.strip() and not l.startswith("#")]
+        names = [n for n in names if not any(p.search(n) for p in pats)]
     names = sorted(names)
     deff = os.path.join(out, name + ".def")
     with open(deff, "w") as f:

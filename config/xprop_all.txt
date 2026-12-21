@@ -3162,6 +3162,11 @@
 82744028   2 MULTI  RESOLVED ?GetClockTicks@idSysLocal@@UAANXZ
 827440e8   1 NONE   CALLED   ?Sys_TimeStampToStr@@YAPBDJ@Z
 82746cd0   0 NONE   PAIRED   ?Clear@?$idList@VidRectangle@@@@QAAXXZ
+82748210   2 NONE   CALLED   ?SetScissor@vxRenderDevice@@QAAXHHHH@Z
+82748dc8   2 NONE   CALLED   ?EnableTexCoordArray@vxRenderDevice@@QAAX_N@Z
+82748e18   1 NONE   CALLED   ?DisableTexGen@vxRenderDevice@@QAAXH@Z
+82748e88   1 NONE   CALLED   ?EnableTexGen@vxRenderDevice@@QAAXH@Z
+8274bc78   1 NONE   CALLED   ?SetTexCoord@vxRenderDevice@@QAAXMM@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
 827532d0   1 MULTI  RESOLVED ?R_ListVertexCache_f@@YAXABVidCmdArgs@@@Z
 82753f10   0 NONE   PAIRED   ?R_ShowTriSurfMemory_f@@YAXABVidCmdArgs@@@Z
@@ -3200,6 +3205,7 @@
 82762360   2 NONE   CALLED   ?R_TubeDeform@@YAXPAUdrawSurf_s@@@Z
 827628f0   2 NONE   CALLED   ?R_AutospriteDeform@@YAXPAUdrawSurf_s@@@Z
 827631b8   2 NONE   RESOLVED ?GL_State@@YAXH@Z
+827637a0   1 NONE   CALLED   ?RB_SetDefaultGLState@@YAXXZ
 82763ae0   4 NONE   CALLED   ?RB_ShowImages@@YAXXZ
 82763dd0   2 NONE   CALLED   ?RB_ExecuteBackEndCommands@@YAXPBUemptyCommand_t@@@Z
 827647f0   2 NONE   CALLED   ?ValidSoundArea@idRenderWorldLocal@@UAA_NH@Z
@@ -3379,8 +3385,10 @@
 827a6750   1 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
 827a6978   2 NONE   CALLED   ?SetImageFilterAndRepeat@idImage@@QBAXXZ
 827a82c8  16 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
+827a8c00   1 NONE   CALLED   ?Bind@idImage@@QAAXXZ
 827a8f00   2 NONE   CALLED   ?UploadScratch@idImage@@QAAXPBEHH@Z
 827a8ff8   2 NONE   CALLED   ?CopyFramebuffer@idImage@@QAAXHHHH_N@Z
+827a9188   1 NONE   CALLED   ?BindNull@idImageManager@@QAAXXZ
 827a9348   3 NONE   CALLED   ?ChangeTextureFilter@idImageManager@@QAAXXZ
 827a9868   2 NONE   CALLED   ??1idImageManager@@QAA@XZ
 827a9868   2 NONE   CALLED   ?StartBuild@idImageManager@@QAAXXZ
@@ -3389,10 +3397,15 @@
 827ad6b8   2 NONE   CALLED   ?EndLevelLoad@idImageManager@@QAAXXZ
 827ad970   6 NONE   CALLED   ?ImageFromFile@idImageManager@@QAAPAVidImage@@PBDW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@2W4cubeFiles_t@@@Z
 827ae5f8   6 NONE   CALLED   ?Reload@idImage@@QAAX_N0@Z
-827b2cc8   1 NONE   CALLED   ?RB_STD_DrawGlowView@@YAXXZ
-827b2d50   1 NONE   CALLED   ?RB_STD_DrawView@@YAXXZ
+827af730   2 NONE   CALLED   ?RB_STD_LightScale@@YAXXZ
+827b04b8   2 NONE   CALLED   ?RB_DrawGlowOverlay@@YAXXZ
+827b0d70   1 NONE   CALLED   ?RB_T_DimSubviews@@YAXPBUdrawSurf_s@@@Z
+827b19b0   2 NONE   CALLED   ?RB_STD_FogAllLights@@YAXXZ
+827b1ac0   1 NONE   CALLED   ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
+827b2a60   6 NONE   CALLED   ?RB_STD_DrawShaderPasses@@YAHPAPAUdrawSurf_s@@H@Z
 827b2f18   2 NONE   CALLED   ?R_LoadARBProgram@@YAXH@Z
 827b3bf0   1 NONE   CALLED   ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z
+827b4170   2 NONE   CALLED   ?RB_ARB2_DrawInteractions@@YAXXZ
 827b4588   2 MULTI  RESOLVED ?AnimationLength@hhProfilerGraph@@UAAHXZ
 827b4590   2 MULTI  RESOLVED ?InitFromFile@hhProfilerGraph@@UAA_NPBD_N@Z
 827b4598   2 MULTI  RESOLVED ?AnimationLength@idSndWindow@@UAAHXZ
@@ -3492,7 +3505,6 @@
 82807d28   2 NONE   CALLED   ?GetServerInfo@idAsyncClient@@QAAXPBD@Z
 82807eb8   2 MULTI  RESOLVED ?GetDeathwalkMapName@idSessionLocal@@UAAPBDXZ
 82808120   0 ?      PAIRED   ?AVICmdDemo@idSessionLocal@@QAAXPBD@Z
-82809500   0 NONE   PAIRED   ?Session_Hitch_f@@YAXABVidCmdArgs@@@Z
 828095e4   1 MULTI  RESOLVED ??__FsessLocal@@YAXXZ
 82809708   2 MULTI  RESOLVED ?IsMultiplayer@idSessionLocal@@UAA_NXZ
 82809740   2 NONE   CALLED   ?ShouldAppendLevel@idSessionLocal@@UAA_NXZ
@@ -4127,6 +4139,8 @@
 8290cbc8   5 MULTI  RESOLVED ??__Er_useInteractionScissors@@YAXXZ
 8290cd18   5 MULTI  RESOLVED ??__Er_logFile@@YAXXZ
 8290cd88   5 MULTI  RESOLVED ??__Er_clear@@YAXXZ
+8290cdf8   5 MULTI  RESOLVED ??__Er_offsetFactor@@YAXXZ
+8290ce68   5 MULTI  RESOLVED ??__Er_offsetUnits@@YAXXZ
 8290cfb8   4 MULTI  RESOLVED ??__Er_frontBuffer@@YAXXZ
 8290d098   5 MULTI  RESOLVED ??__Er_skipGuiShaders@@YAXXZ
 8290d178   4 MULTI  RESOLVED ??__Er_subviewOnly@@YAXXZ
@@ -5701,6 +5715,8 @@
 829345c8   2 MULTI  RESOLVED ??__Fr_useInteractionScissors@@YAXXZ
 829345f8   2 MULTI  RESOLVED ??__Fr_logFile@@YAXXZ
 82934610   2 MULTI  RESOLVED ??__Fr_clear@@YAXXZ
+82934628   2 MULTI  RESOLVED ??__Fr_offsetFactor@@YAXXZ
+82934640   2 MULTI  RESOLVED ??__Fr_offsetUnits@@YAXXZ
 82934688   2 MULTI  RESOLVED ??__Fr_frontBuffer@@YAXXZ
 829346b8   2 MULTI  RESOLVED ??__Fr_skipGuiShaders@@YAXXZ
 829346e8   2 MULTI  RESOLVED ??__Fr_subviewOnly@@YAXXZ

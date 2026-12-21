@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 /*
 
@@ -212,7 +215,11 @@ RB_EnterWeaponDepthHack
 ===============
 */
 void RB_EnterWeaponDepthHack() {
+#ifdef _XENON
+	renderDevice.SetDepthRange( 0, 0.5 );
+#else
 	qglDepthRange( 0, 0.5 );
+#endif
 
 	float	matrix[16];
 
@@ -220,9 +227,13 @@ void RB_EnterWeaponDepthHack() {
 
 	matrix[14] *= 0.25;
 
+#ifdef _XENON
+	renderDevice.SetProjectionMatrix( matrix );
+#else
 	qglMatrixMode(GL_PROJECTION);
 	qglLoadMatrixf( matrix );
 	qglMatrixMode(GL_MODELVIEW);
+#endif
 }
 
 /*
@@ -231,7 +242,11 @@ RB_EnterModelDepthHack
 ===============
 */
 void RB_EnterModelDepthHack( float depth ) {
+#ifdef _XENON
+	renderDevice.SetDepthRange( 0.0f, 1.0f );
+#else
 	qglDepthRange( 0.0f, 1.0f );
+#endif
 
 	float	matrix[16];
 
@@ -239,9 +254,13 @@ void RB_EnterModelDepthHack( float depth ) {
 
 	matrix[14] -= depth;
 
+#ifdef _XENON
+	renderDevice.SetProjectionMatrix( matrix );
+#else
 	qglMatrixMode(GL_PROJECTION);
 	qglLoadMatrixf( matrix );
 	qglMatrixMode(GL_MODELVIEW);
+#endif
 }
 
 /*
@@ -250,11 +269,16 @@ RB_LeaveDepthHack
 ===============
 */
 void RB_LeaveDepthHack() {
+#ifdef _XENON
+	renderDevice.SetDepthRange( 0, 1 );
+	renderDevice.SetProjectionMatrix( backEnd.viewDef->projectionMatrix );
+#else
 	qglDepthRange( 0, 1 );
 
 	qglMatrixMode(GL_PROJECTION);
 	qglLoadMatrixf( backEnd.viewDef->projectionMatrix );
 	qglMatrixMode(GL_MODELVIEW);
+#endif
 }
 
 /*
@@ -267,6 +291,50 @@ matrix will already have been loaded, and backEnd.currentSpace will
 be updated after the triangle function completes.
 ====================
 */
+#ifdef _XENON
+void RB_RenderDrawSurfListWithFunction( drawSurf_t **drawSurfs, int numDrawSurfs, 
+											  void (*triFunc_)( const drawSurf_t *) ) {
+	int				i;
+	const drawSurf_t		*drawSurf;
+
+	backEnd.currentSpace = NULL;
+
+	for (i = 0  ; i < numDrawSurfs ; i++ ) {
+		drawSurf = drawSurfs[i];
+
+		// change the matrix if needed
+		if ( drawSurf->space != backEnd.currentSpace ) {
+			renderDevice.SetModelViewMatrix( drawSurf->space->modelViewMatrix );
+		}
+
+		if ( drawSurf->space->weaponDepthHack ) {
+			RB_EnterWeaponDepthHack();
+		}
+
+		if ( drawSurf->space->modelDepthHack != 0.0f ) {
+			RB_EnterModelDepthHack( drawSurf->space->modelDepthHack );
+		}
+
+		// change the scissor if needed
+		if ( r_useScissor.GetBool() && !backEnd.currentScissor.Equals( drawSurf->scissorRect ) ) {
+			backEnd.currentScissor = drawSurf->scissorRect;
+			renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+				backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+				backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+				backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+		}
+
+		// render it
+		triFunc_( drawSurf );
+
+		if ( drawSurf->space->weaponDepthHack || drawSurf->space->modelDepthHack != 0.0f ) {
+			RB_LeaveDepthHack();
+		}
+
+		backEnd.currentSpace = drawSurf->space;
+	}
+}
+#else
 void RB_RenderDrawSurfListWithFunction( drawSurf_t **drawSurfs, int numDrawSurfs, 
 											  void (*triFunc_)( const drawSurf_t *) ) {
 	int				i;
@@ -309,6 +377,7 @@ void RB_RenderDrawSurfListWithFunction( drawSurf_t **drawSurfs, int numDrawSurfs
 		backEnd.currentSpace = drawSurf->space;
 	}
 }
+#endif
 
 /*
 ======================
@@ -590,6 +659,42 @@ Any mirrored or portaled views have already been drawn, so prepare
 to actually render the visible surfaces for this view
 =================
 */
+#ifdef _XENON
+void RB_BeginDrawingView (void) {
+	// XENON: Venom's D3D version
+	renderDevice.SetProjectionMatrix( backEnd.viewDef->projectionMatrix );
+
+	// set the window clipping
+	renderDevice.SetViewportSize( backEnd.viewDef->viewport.x2 + 1 - backEnd.viewDef->viewport.x1,
+		backEnd.viewDef->viewport.y2 + 1 - backEnd.viewDef->viewport.y1 );
+
+	// the scissor may be smaller than the viewport for subviews
+	renderDevice.SetScissor( tr.viewportOffset[0] + backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
+		tr.viewportOffset[1] + backEnd.viewDef->viewport.y1 + backEnd.viewDef->scissor.y1, 
+		backEnd.viewDef->scissor.x2 + 1 - backEnd.viewDef->scissor.x1,
+		backEnd.viewDef->scissor.y2 + 1 - backEnd.viewDef->scissor.y1 );
+	backEnd.currentScissor = backEnd.viewDef->scissor;
+
+	// ensures that depth writes are enabled for the depth clear
+	GL_State( GLS_DEFAULT );
+
+	// we don't have to clear the depth / stencil buffer for 2D rendering
+	if ( backEnd.viewDef->viewEntitys ) {
+		renderDevice.SetRenderState( D3DRS_STENCILMASK, 0xff );
+		// some cards may have 7 bit stencil buffers, so don't assume this
+		// should be 128
+		renderDevice.Clear( D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, 0, 1.0f, 1<<(glConfig.stencilBits-1) );
+		renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
+		renderDevice.stencilTestEnable = 1;
+	} else {
+		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+		renderDevice.stencilTestEnable = 0;
+	}
+
+	backEnd.glState.faceCulling = -1;		// force face culling to set next time
+	GL_Cull( CT_FRONT_SIDED );
+}
+#else
 void RB_BeginDrawingView (void) {
 	// set the modelview matrix for the viewer
 	qglMatrixMode(GL_PROJECTION);
@@ -629,6 +734,7 @@ void RB_BeginDrawingView (void) {
 	GL_Cull( CT_FRONT_SIDED );
 
 }
+#endif
 
 /*
 ==================
