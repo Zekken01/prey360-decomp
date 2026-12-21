@@ -2088,12 +2088,15 @@ void	RB_STD_DrawView( void ) {
 
 	// main light renderer
 	switch( tr.backEndRenderer ) {
+#ifndef _XENON
 	case BE_ARB:
 		RB_ARB_DrawInteractions();
 		break;
+#endif
 	case BE_ARB2:
 		RB_ARB2_DrawInteractions();
 		break;
+#ifndef _XENON
 	case BE_NV20:
 		RB_NV20_DrawInteractions();
 		break;
@@ -2103,6 +2106,7 @@ void	RB_STD_DrawView( void ) {
 	case BE_R200:
 		RB_R200_DrawInteractions();
 		break;
+#endif
 	}
 
 	// disable stencil shadow test

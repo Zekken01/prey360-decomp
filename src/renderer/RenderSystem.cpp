@@ -533,6 +533,54 @@ SetBackEndRenderer
 Check for changes in the back end renderSystem, possibly invalidating cached data
 ==================
 */
+#ifdef _XENON
+void idRenderSystemLocal::SetBackEndRenderer() {
+	// XENON: only the ARB2 path (Venom's D3D back end); r_renderer is not read (retail 0x82776108)
+	if ( !r_renderer.IsModified() ) {
+		return;
+	}
+
+	bool oldVPstate = backEndRendererHasVertexPrograms;
+
+	backEndRenderer = BE_BAD;
+
+	if ( glConfig.allowARB2Path ) {
+		backEndRenderer = BE_ARB2;
+	}
+
+	// fallback
+	if ( backEndRenderer == BE_BAD ) {
+		if ( glConfig.allowARB2Path ) {
+			backEndRenderer = BE_ARB2;
+		}
+	}
+
+	backEndRendererHasVertexPrograms = false;
+	backEndRendererMaxLight = 1.0;
+
+	switch( backEndRenderer ) {
+	case BE_ARB2:
+		common->Printf( "using ARB2 renderSystem\n" );
+		backEndRendererHasVertexPrograms = true;
+		backEndRendererMaxLight = 999;
+		break;
+	default:
+		break;
+	}
+
+	// clear the vertex cache if we are changing between
+	// using vertex programs and not, because specular and
+	// shadows will be different data
+	if ( oldVPstate != backEndRendererHasVertexPrograms ) {
+		vertexCache.PurgeAll();
+		if ( primaryWorld ) {
+			primaryWorld->FreeInteractions();
+		}
+	}
+
+	r_renderer.ClearModified();
+}
+#else
 void idRenderSystemLocal::SetBackEndRenderer() {
 	if ( !r_renderer.IsModified() ) {
 		return;
@@ -618,6 +666,7 @@ void idRenderSystemLocal::SetBackEndRenderer() {
 
 	r_renderer.ClearModified();
 }
+#endif
 
 /*
 ====================
@@ -696,11 +745,13 @@ void idRenderSystemLocal::BeginFrame( int windowWidth, int windowHeight ) {
 	}
 }
 
+#ifndef _XENON	// XENON: no render demos
 void idRenderSystemLocal::WriteDemoPics() {
 	session->writeDemo->WriteInt( DS_RENDER );
 	session->writeDemo->WriteInt( DC_GUI_MODEL );
 	guiModel->WriteToDemo( session->writeDemo );
 }
+#endif
 
 void idRenderSystemLocal::DrawDemoPics() {
 	demoGuiModel->EmitFullScreen();
@@ -755,6 +806,7 @@ void idRenderSystemLocal::EndFrame( int *frontEndMsec, int *backEndMsec ) {
 	// we can now release the vertexes used this frame
 	vertexCache.EndFrame();
 
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_END_FRAME );
@@ -763,6 +815,7 @@ void idRenderSystemLocal::EndFrame( int *frontEndMsec, int *backEndMsec ) {
 		}
 		session->writeDemo->AddFrame();	// HUMANHEAD
 	}
+#endif
 
 	// HUMANHEAD: finish the pbuffer frame
 	if ( r_pbufferRender.GetInteger() ) {
@@ -825,6 +878,7 @@ void	idRenderSystemLocal::CropRenderSize( int width, int height, bool makePowerO
 		common->Error( "CropRenderSize: bad sizes" );
 	}
 
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_CROP_RENDER );
@@ -836,6 +890,7 @@ void	idRenderSystemLocal::CropRenderSize( int width, int height, bool makePowerO
 			common->Printf( "write DC_CROP_RENDER\n" );
 		}
 	}
+#endif
 
 	// convert from virtual SCREEN_WIDTH/SCREEN_HEIGHT coordinates to physical OpenGL pixels
 	renderView_t renderView;
@@ -907,6 +962,7 @@ void idRenderSystemLocal::UnCrop() {
 
 	currentRenderCrop--;
 
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_UNCROP_RENDER );
@@ -915,6 +971,7 @@ void idRenderSystemLocal::UnCrop() {
 			common->Printf( "write DC_UNCROP\n" );
 		}
 	}
+#endif
 }
 
 /*
@@ -929,6 +986,7 @@ void idRenderSystemLocal::CaptureRenderToImage( const char *imageName ) {
 	guiModel->EmitFullScreen();
 	guiModel->Clear();
 
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_CAPTURE_RENDER );
@@ -938,6 +996,7 @@ void idRenderSystemLocal::CaptureRenderToImage( const char *imageName ) {
 			common->Printf( "write DC_CAPTURE_RENDER: %s\n", imageName );
 		}
 	}
+#endif
 
 	// look up the image before we create the render command, because it
 	// may need to sync to create the image

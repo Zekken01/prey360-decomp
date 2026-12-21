@@ -698,6 +698,12 @@ typedef struct {
 const int MAX_GUI_SURFACES	= 1024;		// default size of the drawSurfs list for guis, will
 										// be automatically expanded as needed
 
+#ifdef _XENON	// XENON: Venom's D3D back end is the only one (it keeps the ARB2 name); BE_BAD is 1 in retail
+typedef enum {
+	BE_ARB2,
+	BE_BAD
+} backEndName_t;
+#else
 typedef enum {
 	BE_ARB,
 	BE_NV10,
@@ -706,6 +712,7 @@ typedef enum {
 	BE_ARB2,
 	BE_BAD
 } backEndName_t;
+#endif
 
 typedef struct {
 	int		x, y, width, height;	// these are in physical, OpenGL Y-at-bottom pixels

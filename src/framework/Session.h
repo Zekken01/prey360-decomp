@@ -166,8 +166,13 @@ public:
 
 	// The renderer and sound system will write changes to writeDemo.
 	// Demos can be recorded and played at the same time when splicing.
+#ifdef _XENON	// XENON: no render demos. Retail has three words before the subtitles; which of the two
+				// demo pointers is left is UNVERIFIED (no retail code reads either).
+	idDemoFile *	readDemo;
+#else
 	idDemoFile *	readDemo;
 	idDemoFile *	writeDemo;
+#endif
 #ifndef _XENON	// XENON: no render demos; retail deathwalkMap is at 0xC8
 	int				renderdemoVersion;
 #endif

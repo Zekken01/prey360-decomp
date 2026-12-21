@@ -215,6 +215,9 @@ public:
 
 	// HUMANHEAD: fields recovered from the Mac binary (offsets 0xc8-0xf7). Names marked
 	// UNVERIFIED are guesses; the binary keeps no field names.
+#ifdef _XENON
+	int					xenonUnknownC0;			// UNKNOWN: idSession has one demo pointer fewer, the fields below stay at their retail offsets
+#endif
 	bool				deathwalkMapExists;		// UNVERIFIED name; set by EnsureDeathwalkMapExists
 	const char *		deathwalkMap;			// UNVERIFIED name; set by SetDeathwalkMapForMap
 	bool				loadingMusicPlaying;	// UNVERIFIED name; set by PlayLoadingMusic

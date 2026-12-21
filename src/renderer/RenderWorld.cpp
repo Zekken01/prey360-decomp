@@ -325,10 +325,12 @@ void idRenderWorldLocal::UpdateEntityDef( qhandle_t entityHandle, const renderEn
 	R_AxisToModelMatrix( def->parms.axis, def->parms.origin, def->modelMatrix );
 
 	def->lastModifiedFrameNum = tr.frameCount;
+#ifndef _XENON
 	if ( session->writeDemo && def->archived ) {
 		WriteFreeEntity( entityHandle );
 		def->archived = false;
 	}
+#endif
 
 	// optionally immediately issue any callbacks
 	if ( !r_useEntityCallbacks.GetBool() && def->parms.callback ) {
@@ -364,9 +366,11 @@ void idRenderWorldLocal::FreeEntityDef( qhandle_t entityHandle ) {
 
 	R_FreeEntityDefDerivedData( def, false, false );
 
+#ifndef _XENON
 	if ( session->writeDemo && def->archived ) {
 		WriteFreeEntity( entityHandle );
 	}
+#endif
 
 	// if we are playing a demo, these will have been freed
 	// in R_FreeEntityDefDerivedData(), otherwise the gui
@@ -476,10 +480,12 @@ void idRenderWorldLocal::UpdateLightDef( qhandle_t lightHandle, const renderLigh
 
 	light->parms = *rlight;
 	light->lastModifiedFrameNum = tr.frameCount;
+#ifndef _XENON
 	if ( session->writeDemo && light->archived ) {
 		WriteFreeLight( lightHandle );
 		light->archived = false;
 	}
+#endif
 
 	if ( light->lightHasMoved ) {
 		light->parms.prelightModel = NULL;
@@ -516,9 +522,11 @@ void idRenderWorldLocal::FreeLightDef( qhandle_t lightHandle ) {
 
 	R_FreeLightDefDerivedData( light );
 
+#ifndef _XENON
 	if ( session->writeDemo && light->archived ) {
 		WriteFreeLight( lightHandle );
 	}
+#endif
 
 	delete light;
 	lightDefs[lightHandle] = NULL;
@@ -860,9 +868,11 @@ void idRenderWorldLocal::RenderScene( const renderView_t *renderView ) {
 
 	// now write delete commands for any modified-but-not-visible entities, and
 	// add the renderView command to the demo
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		WriteRenderView( renderView );
 	}
+#endif
 
 #if 0
 	for ( int i = 0 ; i < entityDefs.Num() ; i++ ) {
@@ -2096,9 +2106,11 @@ void idRenderWorldLocal::DebugFrustum( const idVec4 &color, const idFrustum &fru
 #if _HH_RENDERDEMO_HACKS
 void idRenderWorldLocal::DemoSmokeEvent( const idDeclParticle *smoke, const int systemTimeOffset, const float diversity, const idVec3 &origin, const idMat3 &axis ) {
 	// HUMANHEAD: written from the Mac binary
+#ifndef _XENON
 	if ( !session->writeDemo ) {
 		return;
 	}
+#endif
 	session->writeDemo->WriteInt( DS_RENDER );
 	session->writeDemo->WriteInt( DC_SMOKE_EVENT );
 	session->writeDemo->WriteHashString( smoke->GetName() );

@@ -1041,12 +1041,16 @@ void		idRenderWorldLocal::SetPortalState( qhandle_t portal, int blockTypes ) {
 	}
 
 writeDemo:
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_SET_PORTAL_STATE );
 		session->writeDemo->WriteInt( portal );
 		session->writeDemo->WriteInt( blockTypes );
 	}
+#else
+	;
+#endif
 }
 
 /*

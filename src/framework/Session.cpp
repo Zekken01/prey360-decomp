@@ -439,7 +439,9 @@ void idSessionLocal::Clear() {
 	sw = NULL;
 	menuSoundWorld = NULL;
 	readDemo = NULL;
+#ifndef _XENON
 	writeDemo = NULL;
+#endif
 #ifndef _XENON
 	renderdemoVersion = 0;
 #endif
@@ -706,6 +708,7 @@ idSessionLocal::StopRecordingRenderDemo
 ================
 */
 void idSessionLocal::StopRecordingRenderDemo() {
+#ifndef _XENON	// XENON: no render demos
 	if ( !writeDemo ) {
 		common->Printf( "idSessionLocal::StopRecordingRenderDemo: not recording\n" );
 		return;
@@ -719,6 +722,7 @@ void idSessionLocal::StopRecordingRenderDemo() {
 	writeDemo->Close();	// HUMANHEAD: after the print
 	delete writeDemo;
 	writeDemo = NULL;
+#endif
 }
 
 
@@ -1197,6 +1201,7 @@ idSessionLocal::StartRecordingRenderDemo
 ================
 */
 void idSessionLocal::StartRecordingRenderDemo( const char *demoName ) {
+#ifndef _XENON	// XENON: no render demos
 	if ( writeDemo ) {
 		// allow it to act like a toggle
 		StopRecordingRenderDemo();
@@ -1228,6 +1233,7 @@ void idSessionLocal::StartRecordingRenderDemo( const char *demoName ) {
 	sw->StartWritingDemo( writeDemo );
 	rw->StartWritingDemo( writeDemo );
 	uiManager->StartWritingDemo( writeDemo );	// HUMANHEAD
+#endif
 #endif
 }
 
@@ -1803,9 +1809,11 @@ void idSessionLocal::UnloadMap() {
 	}
 #endif
 
+#ifndef _XENON
 	if ( writeDemo ) {
 		StopRecordingRenderDemo();
 	}
+#endif
 
 	mapSpawned = false;
 }
@@ -3177,9 +3185,11 @@ void idSessionLocal::Draw() {
 		}
 
 		// save off the 2D drawing from the game
+#ifndef _XENON
 		if ( writeDemo ) {
 			renderSystem->WriteDemoPics();
 		}
+#endif
 	} else if ( unknownStartMenuFlag ) {
 		// HUMANHEAD: black screen instead of the full console
 		renderSystem->SetColor4( 0, 0, 0, 1 );
@@ -3334,9 +3344,12 @@ void idSessionLocal::Frame() {
 			// will not run more than 30 hz
 			minTic = latchedTicNumber;
 		}
-	} else if ( writeDemo ) {
+	}
+#ifndef _XENON
+	else if ( writeDemo ) {
 		minTic = lastGameTic + USERCMD_PER_DEMO_FRAME;		// demos are recorded at 30 hz
 	}
+#endif
 	
 	// fixedTic lets us run a forced number of usercmd each frame without timing
 	if ( com_fixedTic.GetInteger() ) {
@@ -3436,6 +3449,7 @@ void idSessionLocal::Frame() {
 
 	// don't let a long onDemand sound load unsync everything
 	// HUMANHEAD: hitches are ignored while recording a demo
+#ifndef _XENON
 	if ( writeDemo ) {
 		timeHitch = 0;
 	} else if ( timeHitch ) {
@@ -3444,6 +3458,7 @@ void idSessionLocal::Frame() {
 		numCmdsToRun -= skip;
 		timeHitch = 0;
 	}
+#endif
 
 	// don't get too far behind after a hitch
 	if ( numCmdsToRun > 10 ) {
@@ -3452,6 +3467,7 @@ void idSessionLocal::Frame() {
 
 	// never use more than USERCMD_PER_DEMO_FRAME,
 	// which makes it go into slow motion when recording
+#ifndef _XENON
 	if ( writeDemo ) {
 		int fixedTic = USERCMD_PER_DEMO_FRAME;
 		// we should have waited long enough
@@ -3469,6 +3485,7 @@ void idSessionLocal::Frame() {
 		lastGameTic = latchedTicNumber - com_aviDemoTics.GetInteger();
 #endif
 	}
+#endif
 
 	// force only one game frame update this frame.  the game code requests this after skipping cinematics
 	// so we come back immediately after the cinematic is done instead of a few frames later which can

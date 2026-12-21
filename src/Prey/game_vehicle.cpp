@@ -472,6 +472,9 @@ hhPlayerVehicleInterface::hhPlayerVehicleInterface() {
 	hud = NULL;
 	uniqueHud = true;
 	translationAlpha.Init(gameLocal.time, 0, 0.0f, 0.0f);
+#ifdef _XENON
+	toggleCrouchSaved = false;
+#endif
 }
 
 hhPlayerVehicleInterface::~hhPlayerVehicleInterface() {
@@ -505,6 +508,9 @@ void hhPlayerVehicleInterface::Restore( idRestoreGame *savefile ) {
 	translationAlpha.SetStartValue(set);
 	savefile->ReadFloat( set );
 	translationAlpha.SetEndValue( set );
+#ifdef _XENON
+	toggleCrouchSaved = false;
+#endif
 }
 
 void hhPlayerVehicleInterface::CreateControlHand( hhPlayer* pilot, const char* handName ) {
@@ -536,8 +542,37 @@ void hhPlayerVehicleInterface::RemoveHand() {
 	weaponHandState.RestoreFromArchive();
 }
 
+#ifdef _XENON
+/*
+================
+hhPlayerVehicleInterface::IsPilotLocal
+
+XENON: the local player pilots this vehicle or spectates its pilot (the test TakeControl makes)
+================
+*/
+ID_INLINE bool hhPlayerVehicleInterface::IsPilotLocal() {
+	bool isPilotLocal = false;
+	idPlayer *localPl = gameLocal.GetLocalPlayer();
+	if (localPl) {
+		if (localPl->entityNumber == pilot->entityNumber || (localPl->spectating && localPl->spectator == pilot->entityNumber)) {
+			isPilotLocal = true;
+		}
+	}
+	return isPilotLocal;
+}
+#endif
+
 void hhPlayerVehicleInterface::RetrievePilotInput( usercmd_t& cmds, idAngles& viewAngles ) {
 	if( pilot.IsValid() ) {
+#ifdef _XENON
+		if ( !toggleCrouchSaved ) {
+			toggleCrouchSaved = true;
+			if ( IsPilotLocal() ) {
+				savedToggleCrouch = cvarSystem->GetCVarBool( "in_toggleCrouch" );
+				cvarSystem->SetCVarBool( "in_toggleCrouch", false );
+			}
+		}
+#endif
 		hhPilotVehicleInterface::RetrievePilotInput( cmds, viewAngles );
 		UpdateControlHand( cmds );
 	}
@@ -585,6 +620,12 @@ void hhPlayerVehicleInterface::ReleaseControl() {
 				controlHand->Hide();
 			}
 		}
+#ifdef _XENON
+		if ( IsPilotLocal() ) {
+			cvarSystem->SetCVarBool( "in_toggleCrouch", savedToggleCrouch );
+			toggleCrouchSaved = false;
+		}
+#endif
 	}
 
 	hhPilotVehicleInterface::ReleaseControl();

@@ -1223,9 +1223,11 @@ void R_RenderView( viewDef_t *parms ) {
 	R_RenderSceneGlow( parms );	// HUMANHEAD
 
 	// write everything needed to the demo file
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		static_cast<idRenderWorldLocal *>(parms->renderWorld)->WriteVisibleDefs( tr.viewDef );
 	}
+#endif
 
 	// add the rendering commands for this viewDef
 	R_AddDrawViewCmd( parms );

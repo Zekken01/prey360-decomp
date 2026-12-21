@@ -728,7 +728,11 @@ void R_LinkLightSurf( const drawSurf_t **link, const srfTriangles_t *tri, const 
 		}
 
 		// calculate the specular coordinates if we aren't using vertex programs
+#ifdef _XENON	// XENON: there is no ARB path
+		if ( !tr.backEndRendererHasVertexPrograms && !r_skipSpecular.GetBool() ) {
+#else
 		if ( !tr.backEndRendererHasVertexPrograms && !r_skipSpecular.GetBool() && tr.backEndRenderer != BE_ARB ) {
+#endif
 			R_SpecularTexGen( drawSurf, light->globalLightOrigin, tr.viewDef->renderView.vieworg );
 			// if we failed to allocate space for the specular calculations, drop the surface
 			if ( !drawSurf->dynamicTexCoords ) {
@@ -1386,9 +1390,11 @@ void R_AddDrawSurf( const srfTriangles_t *tri, const viewEntity_t *space, const 
 			// did we ever use this to forward an entity color to a gui that didn't set color?
 //			memcpy( tr.guiShaderParms, shaderParms, sizeof( tr.guiShaderParms ) );
 			// HUMANHEAD: a gui drawn while recording a demo forces the entity to be archived again
+#ifndef _XENON
 			if ( session->writeDemo ) {
 				space->entityDef->archived = false;
 			}
+#endif
 			// HUMANHEAD END
 			R_RenderGuiSurf( gui, drawSurf );
 		}

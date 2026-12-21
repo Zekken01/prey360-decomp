@@ -1894,6 +1894,7 @@ void GfxInfo_f( const idCmdArgs &args ) {
 	common->Printf( "CPU: %s\n", Sys_GetProcessorString() );
 
 	const char *active[2] = { "", " (ACTIVE)" };
+#ifndef _XENON	// XENON: only the ARB2 path
 	common->Printf( "ARB path ENABLED%s\n", active[tr.backEndRenderer == BE_ARB] );
 
 	if ( glConfig.allowNV10Path ) {
@@ -1913,6 +1914,7 @@ void GfxInfo_f( const idCmdArgs &args ) {
 	} else {
 		common->Printf( "R200 path disabled\n" );
 	}
+#endif
 
 	if ( glConfig.allowARB2Path ) {
 		common->Printf( "ARB2 path ENABLED%s\n", active[tr.backEndRenderer == BE_ARB2] );
@@ -2425,8 +2427,13 @@ idRenderSystemLocal::GetCardCaps
 ========================
 */
 void idRenderSystemLocal::GetCardCaps( bool &oldCard, bool &nv10or20 ) {
+#ifdef _XENON	// XENON: only the ARB2 path (UNVERIFIED against retail)
+	nv10or20 = false;
+	oldCard = false;
+#else
 	nv10or20 = ( tr.backEndRenderer == BE_NV10 || tr.backEndRenderer == BE_NV20 );
 	oldCard = ( tr.backEndRenderer == BE_ARB || tr.backEndRenderer == BE_R200 || tr.backEndRenderer == BE_NV10 || tr.backEndRenderer == BE_NV20 );
+#endif
 }
 
 // HUMANHEAD: written from the Mac binary
@@ -2439,12 +2446,14 @@ idRenderSystemLocal::LogViewRender
 ========================
 */
 void idRenderSystemLocal::LogViewRender( const struct renderView_s *view ) {
+#ifndef _XENON
 	if ( session->writeDemo ) {
 		g_scratchRendering = ( view != NULL );
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_LOG_VIEW_RENDER );
 		session->writeDemo->WriteBool( g_scratchRendering );
 	}
+#endif
 }
 #endif
 

@@ -194,6 +194,12 @@ class hhPlayerVehicleInterface : public hhPilotVehicleInterface {
 		idUserInterface*	hud;
 		bool				uniqueHud; //rww
 		idInterpolate<float>	translationAlpha;				// interpolator for hud translation
+#ifdef _XENON
+		// XENON: Venom turns in_toggleCrouch off while the local player pilots (names UNVERIFIED)
+		bool				savedToggleCrouch;				// in_toggleCrouch before piloting
+		bool				toggleCrouchSaved;
+		bool				IsPilotLocal();
+#endif
 };
 
 //==========================================================================

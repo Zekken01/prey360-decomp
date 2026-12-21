@@ -121,6 +121,14 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   every function that has to destroy an object on unwind (constructors, destructors, functions with
   idStr locals) gets an unwind frame and a frame pointer in r31. Dropping the flag placed 1,925 more
   functions (25.7% to 36.7% of retail code).
+- **No render demos at all:** retail has no session->writeDemo or readDemo tests (FreeLightDef,
+  R_FreeEntityDefDerivedData, StartMenu). idSession keeps one demo pointer (subtitles start at 0x10),
+  and idSessionLocal has 4 unknown bytes first so its fields stay where they are.
+- **One back end:** backEndName_t is { BE_ARB2, BE_BAD } (Clear stores BE_BAD = 1). SetBackEndRenderer
+  ignores r_renderer and only takes the ARB2 path; gfxInfo prints only the ARB2 line.
+- **hhPlayerVehicleInterface** has two Venom bools after translationAlpha (0x50, 0x51): while the local
+  player pilots, in_toggleCrouch is saved and turned off, and ReleaseControl restores it. These were
+  the 4 unknown bytes in hhPlayer after vehicleInterfaceLocal.
 - **Heap:** on Xenon Mem_Alloc/Mem_Free/Mem_Alloc16/Mem_Free16 call XMemAlloc/XMemFree with two
   attribute words (read/write heap memory, default alignment) set up once by Mem_SetAttributes
   (0x828AF558). They are plain globals, not file statics. id's idHeap is still built and Mem_Init
