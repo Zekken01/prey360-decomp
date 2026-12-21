@@ -155,6 +155,15 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   are reloaded after stores (EnableTexGen, SetTexCoord) it looks like `this` folded to the global by
   the linker, which a test link without exports did not reproduce. Clear ignores its depth argument
   (always 1), SetStencilFunc its mask (always 255), SetPolygonOffset its factor.
+- **Device shaders:** 200 vertex shaders at device+0xC54 and 200 pixel shaders at +0xF74, indexed by
+  the material's vertex/fragment program; static setters cache the bound ones in the back end cache
+  (+0x50/+0x54, the vertex declaration at +0x58). The fixed-function replacement picks one of two vertex
+  shaders by whether texture unit 1 has an image.
+- **Libraries:** linking the XDK's LTCG builds (d3d9ltcg.lib and the audio ones) made matching worse,
+  since it inlines D3D calls retail keeps as calls: retail linked the ordinary d3d9.lib.
+- **idImage (to do):** Venom's 0x5C bytes come first (two texture pointers at 0 and 4, a shared image
+  at 0x4C, counts at 0x50/0x54), texnum is gone, so type sits at 0x5C and partialImage at 0x68;
+  imgName stays at 0x4C0. EndLevelLoad, Bind and the loaders are Venom rewrites.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

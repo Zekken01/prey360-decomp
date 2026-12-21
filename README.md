@@ -16,10 +16,10 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 38.5% | 11,715 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,613 are already byte-identical). |
+| **Done** | 38.5% | 11,722 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,613 are already byte-identical). |
 | **Close** | 18.9% | 1,383 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 15.0% | 7,289 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 15.0% | 7,282 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -34,7 +34,7 @@ function in retail.
 | Engine: renderer | Doom 3 code, 53 of 59 files | Front end done or close. Venom rewrote the drawing back end for D3D9: `tr_backend.cpp`'s state functions (GL_State, GL_Cull, RB_SetDefaultGLState, RB_SetBuffer, ...) are done against Venom's render-state cache; RB_BeginDrawingView, the depth hacks, RB_STD_DrawView and RB_STD_FillDepthBuffer are done too; the shader passes, fog, light scale and interaction code are not started. |
 | Engine: sound | Doom 3 code, 2 files | Sound shaders and wave files only. Venom replaced the OpenAL mixer with its own XAudio classes (`vxSoundSystem`, `vxSoundWorld`, `vxSoundEmitter`). |
 | System layer | Doom 3's `win_main`, `win_net`, `win_shared`, `win_cpu`, `win_glimp`, `win_qgl`, `win_input`, as Venom adapted them | Threads, events, timers, networking, debug output, GLimp (through Venom's D3D device), the render log and controller key input done. Left: `main`'s loading-screen handoff. |
-| Venom's own code (D3D9, XAudio, pak files, Xbox Live, gamepad) | none | Started: the gamepad's rumble call and the D3D device's state functions (`src/venom/vxRenderDevice.cpp`: render-state cache, clears, scissor, color, projection, texgen, thread ownership). The rest is not started. |
+| Venom's own code (D3D9, XAudio, pak files, Xbox Live, gamepad) | none | Started: the gamepad's rumble call and the D3D device's state functions (`src/venom/vxRenderDevice.cpp`: render-state cache, clears, scissor, color, projection, texgen, thread ownership, shader and vertex declaration management). The rest is not started. |
 
 Some of our functions are not in retail at all. Retail was linked with `/OPT:REF`, which drops
 unused code, and Venom removed features (render and command demos, AVI capture, master servers).

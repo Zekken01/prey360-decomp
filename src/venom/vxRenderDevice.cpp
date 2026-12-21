@@ -277,3 +277,210 @@ void vxRenderDevice::SetTextureMatrix( const float *m ) {
 	renderDevice.device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
 }
+
+/*
+================
+vxRenderDevice::SetVertexShader / SetPixelShader
+
+Bind one of the material programs' shaders, skipping the call if it is bound already.
+================
+*/
+void vxRenderDevice::SetVertexShader( int index ) {
+	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
+		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
+	}
+	backEndCache.vertexShader = renderDevice.vertexShaders[index];
+}
+
+void vxRenderDevice::SetPixelShader( int index ) {
+	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
+		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
+	}
+	backEndCache.pixelShader = renderDevice.pixelShaders[index];
+}
+
+/*
+================
+vxRenderDevice::SetDefaultVertexShader / SetDefaultPixelShader
+================
+*/
+void vxRenderDevice::SetDefaultVertexShader( void ) {
+	renderDevice.vertexShaderIndex = -1;
+	if ( backEndCache.vertexShader != renderDevice.defaultVertexShader ) {
+		renderDevice.device->SetVertexShader( renderDevice.defaultVertexShader );
+	}
+	backEndCache.vertexShader = renderDevice.defaultVertexShader;
+}
+
+void vxRenderDevice::SetDefaultPixelShader( void ) {
+	renderDevice.pixelShaderIndex = -1;
+	if ( backEndCache.pixelShader != renderDevice.defaultPixelShader ) {
+		renderDevice.device->SetPixelShader( renderDevice.defaultPixelShader );
+	}
+	backEndCache.pixelShader = renderDevice.defaultPixelShader;
+}
+
+/*
+================
+vxRenderDevice::FreeVertexShaders / FreePixelShaders
+================
+*/
+void vxRenderDevice::FreeVertexShaders( void ) {
+	for ( int i = 0; i < MAX_XENON_SHADERS; i++ ) {
+		if ( renderDevice.vertexShaders[i] ) {
+			renderDevice.vertexShaders[i]->Release();
+		}
+		renderDevice.vertexShaders[i] = NULL;
+	}
+}
+
+void vxRenderDevice::FreePixelShaders( void ) {
+	for ( int i = 0; i < MAX_XENON_SHADERS; i++ ) {
+		if ( renderDevice.pixelShaders[i] ) {
+			renderDevice.pixelShaders[i]->Release();
+		}
+		renderDevice.pixelShaders[i] = NULL;
+	}
+}
+
+/*
+================
+vxRenderDevice::SetFixedVertexShader
+
+The fixed function replacement: one of two vertex shaders, by whether a second texture is bound.
+================
+*/
+void vxRenderDevice::SetFixedVertexShader( void ) {
+	idImage *second = backEndCache.boundImages[1];
+	vertexShaderIndex = -1;
+	if ( second ) {
+		if ( backEndCache.vertexShader != unknownVertexShader608 ) {
+			device->SetVertexShader( unknownVertexShader608 );
+		}
+		backEndCache.vertexShader = unknownVertexShader608;
+	} else {
+		if ( backEndCache.vertexShader != unknownVertexShader604 ) {
+			device->SetVertexShader( unknownVertexShader604 );
+		}
+		backEndCache.vertexShader = unknownVertexShader604;
+	}
+}
+
+/*
+================
+vxRenderDevice::SetVertexDecl
+================
+*/
+void vxRenderDevice::SetVertexDecl( void ) {
+	if ( backEndCache.vertexDecl != vertexDecl ) {
+		device->SetVertexDeclaration( vertexDecl );
+	}
+	backEndCache.vertexDecl = vertexDecl;
+}
+
+#define RELEASE_D3D( x ) if ( x ) { x->Release(); } x = NULL;
+
+/*
+================
+vxRenderDevice::FreeVertexDecls / FreeFixedVertexShaders / FreeFixedPixelShaders
+================
+*/
+void vxRenderDevice::FreeVertexDecls( void ) {
+	RELEASE_D3D( renderDevice.unknownDecl5CC );
+	RELEASE_D3D( renderDevice.vertexDecl );
+}
+
+void vxRenderDevice::FreeFixedVertexShaders( void ) {
+	RELEASE_D3D( renderDevice.unknownVertexShader604 );
+	RELEASE_D3D( renderDevice.unknownVertexShader608 );
+	RELEASE_D3D( renderDevice.defaultVertexShader );
+	RELEASE_D3D( renderDevice.unknownVertexShader3FB0 );
+}
+
+void vxRenderDevice::FreeFixedPixelShaders( void ) {
+	RELEASE_D3D( renderDevice.unknownPixelShader3FBC );
+	RELEASE_D3D( renderDevice.unknownPixelShader60C );
+	RELEASE_D3D( renderDevice.unknownPixelShader610 );
+	RELEASE_D3D( renderDevice.unknownPixelShader614 );
+	RELEASE_D3D( renderDevice.defaultPixelShader );
+}
+
+/*
+================
+vxRenderDevice::CreateResolveTexture
+================
+*/
+void vxRenderDevice::CreateResolveTexture( void ) {
+	if ( FAILED( renderDevice.device->CreateTexture( renderDevice.width, renderDevice.height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.resolveTexture, NULL ) ) ) {
+		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture() render target failed" );
+	}
+}
+
+/*
+================
+vxRenderDevice::FreeUnknownTextures
+================
+*/
+void vxRenderDevice::FreeUnknownTextures( void ) {
+	RELEASE_D3D( renderDevice.unknownTexture5DC );
+	RELEASE_D3D( renderDevice.unknownTexture5D4 );
+}
+
+/*
+================
+vxRenderDevice::IdentityMatrix
+================
+*/
+void vxRenderDevice::IdentityMatrix( float *m ) {
+	for ( int i = 0; i < 16; i++ ) {
+		m[i] = 0;
+	}
+	m[0] = 1.0f;
+	m[5] = 1.0f;
+	m[10] = 1.0f;
+	m[15] = 1.0f;
+}
+
+/*
+================
+vxRenderDevice::SetPositionDecl
+================
+*/
+void vxRenderDevice::SetPositionDecl( void ) {
+	if ( backEndCache.vertexDecl != renderDevice.unknownDecl5CC ) {
+		renderDevice.device->SetVertexDeclaration( renderDevice.unknownDecl5CC );
+	}
+	backEndCache.vertexDecl = renderDevice.unknownDecl5CC;
+}
+
+/*
+================
+vxRenderDevice::CreateVertexDecls
+
+idDrawVert, and a bare float4 position.
+================
+*/
+static const D3DVERTEXELEMENT9 drawVertElements[] = {
+	{ 0, 0x00, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+	{ 0, 0x0C, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
+	{ 0, 0x14, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_NORMAL, 0 },
+	{ 0, 0x20, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TANGENT, 0 },
+	{ 0, 0x2C, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_BINORMAL, 0 },
+	{ 0, 0x38, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR, 0 },
+	{ 0, 0x3C, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR, 1 },
+	D3DDECL_END()
+};
+
+static const D3DVERTEXELEMENT9 positionElements[] = {
+	{ 0, 0x00, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+	D3DDECL_END()
+};
+
+void vxRenderDevice::CreateVertexDecls( void ) {
+	if ( FAILED( renderDevice.device->CreateVertexDeclaration( drawVertElements, &renderDevice.vertexDecl ) ) ) {
+		common->Warning( "--- Venom --- CreateVertexDeclaration failed\r\n" );
+	}
+	if ( FAILED( renderDevice.device->CreateVertexDeclaration( positionElements, &renderDevice.unknownDecl5CC ) ) ) {
+		common->Warning( "--- Venom --- CreateVertexDeclaration failed\r\n" );
+	}
+}

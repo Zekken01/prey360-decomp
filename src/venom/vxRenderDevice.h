@@ -40,12 +40,16 @@ typedef struct {
 	int					a, r, g, b;							// 0x00: the color mask last set
 	class idImage *		boundImages[8];						// 0x10: per texture unit
 	D3DBaseTexture *	boundTextures[8];					// 0x30: per texture unit
-	int					unknown50[3];						// 0x50: UNKNOWN
+	D3DVertexShader *	vertexShader;						// 0x50: bound vertex shader
+	D3DPixelShader *	pixelShader;						// 0x54: bound pixel shader
+	D3DVertexDeclaration *vertexDecl;						// 0x58: bound vertex declaration
 	float				slopeScaleDepthBias;				// 0x5C
 	float				depthBias;							// 0x60
 } vxBackEndCache_t;
 
 extern vxBackEndCache_t	backEndCache;						// 0x82A3B3C0
+
+const int MAX_XENON_SHADERS = 200;
 
 class vxRenderDevice {
 public:
@@ -82,6 +86,22 @@ public:
 	void				SetColorMask( bool r, bool g, bool b, bool a );	// 0x8274AED0: UNVERIFIED name
 	void				SetAlphaFunc( D3DCMPFUNC func, float ref );	// 0x8274ACD8: alpha test function and reference. UNVERIFIED name
 	void				SetColor( float r, float g, float b, float a );	// 0x8274DA90: the current vertex color (qglColor4f). UNVERIFIED name
+	static void			SetVertexShader( int index );		// 0x82746950: UNVERIFIED names for these six
+	static void			SetPixelShader( int index );		// 0x82746900
+	static void			SetDefaultVertexShader( void );		// 0x82746AA0
+	static void			SetDefaultPixelShader( void );		// 0x82746A30
+	static void			FreeVertexShaders( void );			// 0x827469E8
+	static void			FreePixelShaders( void );			// 0x827469A0
+	void				SetFixedVertexShader( void );		// 0x82746B10: UNVERIFIED names for these five
+	void				SetVertexDecl( void );				// 0x82746FB8
+	void				FreeVertexDecls( void );			// 0x82747010
+	void				FreeFixedVertexShaders( void );		// 0x82746C40
+	void				FreeFixedPixelShaders( void );		// 0x82746B98
+	void				CreateResolveTexture( void );		// 0x82746D18: UNVERIFIED names for these five
+	void				FreeUnknownTextures( void );		// 0x82746D98
+	void				IdentityMatrix( float *m );			// 0x82746F18
+	void				SetPositionDecl( void );			// 0x82746F50
+	void				CreateVertexDecls( void );			// 0x82747070
 	void				SetProjectionMatrix( const float *m );	// 0x8274D130: UNVERIFIED name
 	void				SetOrtho( float left, float right, float bottom, float top, float zNear, float zFar );	// 0x8274EB08: qglOrtho as the projection. UNVERIFIED name
 	void				SetModelViewMatrix( const float *m );
@@ -113,13 +133,26 @@ public:
 	byte				unknown50[0x54 - 0x50];				// UNKNOWN
 	int					width;								// 0x54: back buffer size
 	int					height;								// 0x58
-	byte				unknown5C[0x5D0 - 0x5C];			// UNKNOWN
+	byte				unknown5C[0x5C8 - 0x5C];			// UNKNOWN
+	D3DVertexDeclaration *vertexDecl;						// 0x5C8: idDrawVert's declaration
+	D3DVertexDeclaration *unknownDecl5CC;					// 0x5CC: UNKNOWN, a second declaration
 	bool				unknown5D0;							// 0x5D0: UNKNOWN, set before each frame PacifierUpdate runs
-	byte				unknown5D1[0x5E4 - 0x5D1];			// UNKNOWN
+	byte				unknown5D1[0x5D4 - 0x5D1];			// UNKNOWN
+	D3DTexture *		unknownTexture5D4;					// 0x5D4: UNKNOWN
+	int					unknown5D8;							// UNKNOWN
+	D3DTexture *		unknownTexture5DC;					// 0x5DC: UNKNOWN
+	int					unknown5E0;							// UNKNOWN
 	D3DTexture *		resolveTexture;						// 0x5E4: RB_CopyRender resolves the frame into it
 	int					unknown5E8;							// UNKNOWN
 	D3DVIEWPORT9		viewport;							// 0x5EC: depth range for the depth hacks
-	byte				unknown604[0x624 - 0x604];			// UNKNOWN
+	D3DVertexShader *	unknownVertexShader604;				// 0x604: UNKNOWN, bound with no second texture
+	D3DVertexShader *	unknownVertexShader608;				// 0x608: UNKNOWN, bound with a second texture
+	D3DPixelShader *	unknownPixelShader60C;				// 0x60C: UNKNOWN
+	D3DPixelShader *	unknownPixelShader610;				// 0x610: UNKNOWN
+	D3DPixelShader *	unknownPixelShader614;				// 0x614: UNKNOWN
+	D3DVertexShader *	defaultVertexShader;				// 0x618: UNVERIFIED, bound when no program is
+	D3DPixelShader *	defaultPixelShader;					// 0x61C: UNVERIFIED
+	int					unknown620;							// UNKNOWN
 	int					projectionChanged;					// 0x624
 	int					polygonOffsetEnabled;				// 0x628
 	float				depthBias;							// 0x62C: SetPolygonOffset's units scaled to D3D
@@ -128,7 +161,12 @@ public:
 	int					alphaTestEnable;					// 0xC34: GL_State's alpha test; SetAlphaFunc applies it
 	D3DCULL				cullMode;							// 0xC38: GL_Cull writes it, the draw code applies it
 	int					stencilTestEnable;					// 0xC3C: UNVERIFIED, cleared where Doom 3 disables GL_STENCIL_TEST
-	byte				unknownC40[0x2BE0 - 0xC40];			// UNKNOWN
+	byte				unknownC40[0xC4C - 0xC40];			// UNKNOWN
+	int					vertexShaderIndex;					// 0xC4C: the stage's vertex program, -1 for the default
+	int					pixelShaderIndex;					// 0xC50: the stage's fragment program, -1 for the default
+	D3DVertexShader *	vertexShaders[MAX_XENON_SHADERS];	// 0xC54: indexed by the material's vertex program
+	D3DPixelShader *	pixelShaders[MAX_XENON_SHADERS];	// 0xF74: indexed by the material's fragment program
+	byte				unknown1294[0x2BE0 - 0x1294];		// UNKNOWN
 	float				projectionMatrix[16];				// 0x2BE0: the last projection, with z flipped
 	byte				unknown2C20[0x2C70 - 0x2C20];		// UNKNOWN
 	int					viewportWidth;						// 0x2C70: RB_SetGL2D sets it to the back buffer size
@@ -138,8 +176,12 @@ public:
 	BOOL				texGenDirty;						// 0x3EC0
 	BOOL				texGenEnabled[8][4];				// 0x3EC4: per unit, S T R Q
 	byte				unknown3F44[0x3F74 - 0x3F44];		// UNKNOWN
-	BOOL				texCoordArrayEnabled[3];			// 0x3F74: per unit (the array overlaps texCoords past unit 2)
-	float				texCoords[8][4];					// 0x3F80: SetTexCoord's values per unit
+	BOOL				texCoordArrayEnabled[3];			// 0x3F74: per unit
+	float				texCoords[3][4];					// 0x3F80: SetTexCoord's values per unit
+	D3DVertexShader *	unknownVertexShader3FB0;			// 0x3FB0: UNKNOWN
+	int					unknown3FB4;						// UNKNOWN
+	void *				unknown3FB8;						// 0x3FB8: UNKNOWN
+	D3DPixelShader *	unknownPixelShader3FBC;				// 0x3FBC: UNKNOWN
 };
 
 extern vxRenderDevice	renderDevice;
