@@ -260,6 +260,27 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   `this` folded to the global by LTCG, and it is defined next to renderDevice in the device file.
 - **Out-of-line copies:** retail keeps device methods that LTCG inlined into every caller (the
   viewport and depth-range setters have no callers left), so they are written as real methods.
+- **Parser directives:** Venom added six to idParser::ReadDirective, each with its own handler
+  and indent type: `#localise N` ... `#unlocalise` (kept when N is idSessionLocal's language
+  word at 0xBC), `#widescreenonly` ... `#endwidescreenonly` (kept when r_aspectRatio is set) and
+  `#venom_demo N` ... `#venom_demoend` (kept when N is 0; the error text calls it `#demoversion`).
+  The two value readers read the rest of the line; the last name or number decides. `#include`
+  of a path containing `\script/script/` goes to the base path from idFileSystem slot 56.
+- **idSession layout:** retail idSession has no demo pointer at all: its destructor puts the
+  subtitles at 0x0C, so the Xenon fields at 0xBC and 0xC0 belong to idSessionLocal. The demo
+  playback functions still compile against a static `readDemo` (TODO: guard them out; none is
+  in retail). r_demoInteractionHack and the render-demo branches of the light code are gone.
+- **Shaders:** R_LoadARBProgram loads `venprogs/<name>` through two device loaders that assemble
+  the source with D3DXAssembleShader (defines at device 0x440 and 0x4C8) and create the shader
+  into the device's arrays; the program table names .vsh/.psh files, has no R200 program and
+  adds `Shadow.psh` under the R200 program's number (FPROG_STENCIL_SHADOW). progDef_t has the
+  shader pointer at +8.
+- **Images and GUIs:** idImageManager::Init has no `_menushot`; it loads and keeps the four
+  loading/startup screen images. AddRenderGui sends `guis/nodraw_script1.gui` and
+  `guis/vehicles/shuttle1.gui` to the ui manager's shuttle GUI slot; Reload skips the shuttle GUI
+  and sets a flag (0x82E81F1F) that HandleNamedEvent and two other functions test.
+- **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
+  every return and clears the GUI's returnCmd on the first call into a main menu GUI.
 - **Small Venom edits:** idPush::DiscardEntities tests contents signed (the Mac build is unsigned);
   the view overlay is drawn with unflipped texture coordinates (0, 0, 1, 1); idClip's sector
   UpdateDynamicContents gathers the contents in a local. Venom's renderer cvars ven_fastDrawElements,

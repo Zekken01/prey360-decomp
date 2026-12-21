@@ -236,6 +236,15 @@ AddRenderGui
 */
 void AddRenderGui( const char *name, idUserInterface **gui, const idDict *args ) {
 	const idKeyValue *kv = args->MatchPrefix( "gui_parm", NULL );
+#ifdef _XENON
+	// VENOM BEGIN: the shuttle GUIs come from the ui manager's own copies
+	if ( !idStr::Icmp( name, "guis/nodraw_script1.gui" ) ) {
+		*gui = uiManager->VenomFindShuttleGui( "guis/nodraw_script1.gui" );
+	} else if ( !idStr::Icmp( name, "guis/vehicles/shuttle1.gui" ) ) {
+		*gui = uiManager->VenomFindShuttleGui( "guis/vehicles/shuttle1.gui" );
+	} else
+	// VENOM END
+#endif
 	*gui = uiManager->FindGui( name, true, ( kv != NULL ) );
 	UpdateGuiParms( *gui, args );
 }

@@ -2,6 +2,9 @@
 //
 
 #include "precompiled.h"
+#ifdef _XENON
+#include "../framework/Session_local.h"	// XENON: #localise reads the session's language
+#endif
 #pragma hdrstop
 
 //#define DEBUG_EVAL
@@ -928,6 +931,14 @@ int idParser::Directive_include( void ) {
 		path.StripFilename();
 		path += "/";
 		path += token;
+#ifdef _XENON
+		// XENON: a script including another from the script folder goes to the base path
+		if ( path.Find( "\\script/script/", false ) != -1 ) {
+			path = fileSystem->VenomBasePath();
+			path += "base/";
+			path += token;
+		}
+#endif
 		if ( !script->LoadFile( path, OSPath ) ) {
 			// try absolute path
 			path = token;
@@ -1026,6 +1037,40 @@ int idParser::Directive_undef( void ) {
 	}
 	return true;
 }
+
+#ifdef _XENON
+// VENOM BEGIN
+/*
+================
+idParser::Directive_venom_demo
+================
+*/
+int idParser::Directive_venom_demo( void ) {
+	signed long int value;
+
+	if ( !idParser::EvaluateDemoVersion( &value, NULL, true ) ) {
+		return false;
+	}
+	idParser::PushIndent( INDENT_VENOM_DEMO, value == 0 );
+	return true;
+}
+
+/*
+================
+idParser::Directive_localise
+================
+*/
+int idParser::Directive_localise( void ) {
+	signed long int value;
+
+	if ( !idParser::EvaluateLocalise( &value, NULL, true ) ) {
+		return false;
+	}
+	idParser::PushIndent( INDENT_LOCALISE, value == 0 );
+	return true;
+}
+// VENOM END
+#endif
 
 /*
 ================
@@ -1253,6 +1298,147 @@ int idParser::Directive_endif( void ) {
 	}
 	return true;
 }
+
+#ifdef _XENON
+// VENOM BEGIN
+/*
+================
+idParser::Directive_widescreenonly
+
+XENON: the block is skipped unless r_aspectRatio is set
+================
+*/
+int idParser::Directive_widescreenonly( void ) {
+	idParser::PushIndent( INDENT_WIDESCREENONLY, !cvarSystem->GetCVarBool( "r_aspectRatio" ) );
+	return true;
+}
+
+/*
+================
+idParser::Directive_venom_demoend
+================
+*/
+int idParser::Directive_venom_demoend( void ) {
+	int type, skip;
+
+	idParser::PopIndent( &type, &skip );
+	if (!type) {
+		idParser::Error( "misplaced #venom_demoend" );
+		return false;
+	}
+	return true;
+}
+
+/*
+================
+idParser::Directive_unlocalise
+================
+*/
+int idParser::Directive_unlocalise( void ) {
+	int type, skip;
+
+	idParser::PopIndent( &type, &skip );
+	if (!type) {
+		idParser::Error( "misplaced #unlocalise" );
+		return false;
+	}
+	return true;
+}
+
+/*
+================
+idParser::Directive_endwidescreenonly
+================
+*/
+int idParser::Directive_endwidescreenonly( void ) {
+	int type, skip;
+
+	idParser::PopIndent( &type, &skip );
+	if (!type) {
+		idParser::Error( "misplaced #endwidescreenonly" );
+		return false;
+	}
+	return true;
+}
+
+/*
+================
+idParser::EvaluateDemoVersion
+
+XENON: reads the rest of the line; the value of the last name or number decides.
+The block is kept when that value is 0.
+================
+*/
+int idParser::EvaluateDemoVersion( signed long int *intvalue, double *floatvalue, int integer ) {
+	idToken token;
+	define_t *define;
+	int value;
+
+	if ( intvalue ) {
+		*intvalue = 0;
+	}
+	if ( !idParser::ReadLine( &token ) ) {
+		idParser::Error( "no value after #demoversion" );
+		return false;
+	}
+	do {
+		if ( token.type == TT_NAME ) {
+			define = FindHashedDefine( idParser::definehash, token.c_str() );
+			if ( !define ) {
+				idParser::Error( "can't Evaluate '%s', not defined", token.c_str() );
+				return false;
+			}
+			value = define->tokens->GetIntValue();
+		} else if ( token.type == TT_NUMBER || token.type == TT_PUNCTUATION ) {
+			value = token.GetIntValue();
+		} else {
+			idParser::Error( "can't Evaluate '%s'", token.c_str() );
+			return false;
+		}
+	} while ( idParser::ReadLine( &token ) );
+	*intvalue = ( value == 0 );
+	return true;
+}
+
+/*
+================
+idParser::EvaluateLocalise
+
+XENON: as EvaluateDemoVersion; the block is kept when the value is the session's language
+================
+*/
+int idParser::EvaluateLocalise( signed long int *intvalue, double *floatvalue, int integer ) {
+	idToken token;
+	define_t *define;
+	int value;
+
+	if ( intvalue ) {
+		*intvalue = 0;
+	}
+	if ( !idParser::ReadLine( &token ) ) {
+		idParser::Error( "no value after #localise" );
+		return false;
+	}
+	do {
+		if ( token.type == TT_NAME ) {
+			define = FindHashedDefine( idParser::definehash, token.c_str() );
+			if ( !define ) {
+				idParser::Error( "can't Evaluate '%s', not defined", token.c_str() );
+				return false;
+			}
+			value = define->tokens->GetIntValue();
+		} else if ( token.type == TT_NUMBER || token.type == TT_PUNCTUATION ) {
+			value = token.GetIntValue();
+		} else {
+			idParser::Error( "can't Evaluate '%s'", token.c_str() );
+			return false;
+		}
+	} while ( idParser::ReadLine( &token ) );
+	*intvalue = ( sessLocal.localiseLanguage == value );
+	return true;
+}
+// VENOM END
+#endif
 
 /*
 ================
@@ -2169,6 +2355,28 @@ int idParser::ReadDirective( void ) {
 		else if ( token == "endif" ) {
 			return idParser::Directive_endif();
 		}
+#ifdef _XENON
+		// VENOM BEGIN
+		else if ( token == "localise" ) {
+			return idParser::Directive_localise();
+		}
+		else if ( token == "unlocalise" ) {
+			return idParser::Directive_unlocalise();
+		}
+		else if ( token == "widescreenonly" ) {
+			return idParser::Directive_widescreenonly();
+		}
+		else if ( token == "endwidescreenonly" ) {
+			return idParser::Directive_endwidescreenonly();
+		}
+		else if ( token == "venom_demo" ) {
+			return idParser::Directive_venom_demo();
+		}
+		else if ( token == "venom_demoend" ) {
+			return idParser::Directive_venom_demoend();
+		}
+		// VENOM END
+#endif
 		else if (idParser::skip > 0) {
 			// skip the rest of the line
 			while( idParser::ReadLine( &token ) ) {

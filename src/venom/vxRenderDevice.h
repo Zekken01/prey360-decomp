@@ -202,6 +202,8 @@ public:
 	void				FreeVertexDecls( void );			// 0x82747010
 	void				FreeFixedVertexShaders( void );		// 0x82746C40
 	void				FreeFixedPixelShaders( void );		// 0x82746B98
+	D3DPixelShader *	LoadPixelShader( int index, const char *path );		// 0x8274C388: UNVERIFIED names for these two
+	D3DVertexShader *	LoadVertexShader( int index, const char *path );	// 0x8274C520
 	void				CreateTexture( int width, int height, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747400: UNVERIFIED names for these three
 	void				CreateCubeTexture( int size, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747210
 	void				ResetStreams( void );				// 0x82747538
@@ -243,7 +245,8 @@ public:
 	bool				unknown40;							// 0x40: UNKNOWN, RB_SetBuffer clears instead of setting the buffer while set
 	bool				presentDisabled;					// 0x41: GLimp_SwapBuffers does nothing while set
 	bool				unknown42;							// 0x42: cleared by the loading-screen thread when it stops
-	byte				unknown43[0x46 - 0x43];				// UNKNOWN
+	byte				unknown43[0x45 - 0x43];				// UNKNOWN
+	bool				shadersDisabled;					// 0x45: the shader loaders do nothing while set. Name UNVERIFIED
 	bool				threadOwned;						// 0x46: another thread holds the device
 	byte				unknown47;
 	DWORD				ownerThreadId;						// 0x48
@@ -321,7 +324,8 @@ public:
 	int					batchIndexCurrent;					// 0x2D8
 	int					batchIndexCount;					// 0x2DC
 	DWORD				samplerStates[8][11];				// 0x2E0: last states set per sampler: min, mag, mip filter, address u/v/w, border, lod bias, max anisotropy
-	byte				unknown440[0x5C8 - 0x440];			// UNKNOWN
+	D3DXMACRO			vertexShaderDefines[17];			// 0x440: given to D3DXAssembleShader for vertex shaders; filled by 0x82750728
+	D3DXMACRO			pixelShaderDefines[32];				// 0x4C8: for pixel shaders, ends with a NULL pair
 	D3DVertexDeclaration *vertexDecl;						// 0x5C8: idDrawVert's declaration
 	D3DVertexDeclaration *unknownDecl5CC;					// 0x5CC: UNKNOWN, a second declaration
 	bool				unknown5D0;							// 0x5D0: UNKNOWN, set before each frame PacifierUpdate runs
@@ -349,12 +353,14 @@ public:
 	int					alphaTestEnable;					// 0xC34: GL_State's alpha test; SetAlphaFunc applies it
 	D3DCULL				cullMode;							// 0xC38: GL_Cull writes it, the draw code applies it
 	int					stencilTestEnable;					// 0xC3C: UNVERIFIED, cleared where Doom 3 disables GL_STENCIL_TEST
-	byte				unknownC40[0xC4C - 0xC40];			// UNKNOWN
+	byte				unknownC40[0xC48 - 0xC40];			// UNKNOWN
+	int					numShaders;							// 0xC48: counted by the shader loaders
 	int					vertexShaderIndex;					// 0xC4C: the stage's vertex program, -1 for the default
 	int					pixelShaderIndex;					// 0xC50: the stage's fragment program, -1 for the default
 	D3DVertexShader *	vertexShaders[MAX_XENON_SHADERS];	// 0xC54: indexed by the material's vertex program
 	D3DPixelShader *	pixelShaders[MAX_XENON_SHADERS];	// 0xF74: indexed by the material's fragment program
-	byte				unknown1294[0x2BE0 - 0x1294];		// UNKNOWN
+	idStr				shaderNames[MAX_XENON_SHADERS];		// 0x1294: the file each program index was loaded from
+	byte				unknown2B94[0x2BE0 - 0x2B94];		// UNKNOWN
 	float				projectionMatrix[16];				// 0x2BE0: the last projection, with z flipped
 	byte				unknown2C20[0x2C70 - 0x2C20];		// UNKNOWN
 	int					viewportWidth;						// 0x2C70: RB_SetGL2D sets it to the back buffer size

@@ -168,9 +168,10 @@ public:
 
 	// The renderer and sound system will write changes to writeDemo.
 	// Demos can be recorded and played at the same time when splicing.
-#ifdef _XENON	// XENON: no render demos. Retail has three words before the subtitles; which of the two
-				// demo pointers is left is UNVERIFIED (no retail code reads either).
-	idDemoFile *	readDemo;
+#ifdef _XENON	// XENON: no render demos; retail idSession's destructor puts the subtitles at 0x0C.
+				// TODO: the demo playback functions still compile, so they keep a static pointer
+				// (no layout cost) until they are guarded out.
+	static idDemoFile *	readDemo;
 #else
 	idDemoFile *	readDemo;
 	idDemoFile *	writeDemo;

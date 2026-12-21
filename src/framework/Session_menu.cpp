@@ -68,10 +68,12 @@ void idSessionLocal::StartMenu( bool playIntro ) {
 		return;
 	}
 
+#ifndef _XENON	// XENON: no render demos
 	if ( readDemo ) {
 		// if we're playing a demo, esc kills it
 		UnloadMap();
 	}
+#endif
 
 	// pause the game sound world
 	if ( sw != NULL && !sw->IsPaused() ) {

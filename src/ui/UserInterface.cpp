@@ -39,6 +39,9 @@ extern idCVar r_skipGuiShaders;		// 1 = don't render any gui elements on surface
 
 idUserInterfaceManagerLocal	uiManagerLocal;
 idUserInterfaceManager *	uiManager = &uiManagerLocal;
+#ifdef _XENON
+bool						uiReloadingGuis;	// XENON: set while Reload runs. Name UNVERIFIED
+#endif
 
 /*
 ===============================================================================
@@ -213,6 +216,9 @@ void idUserInterfaceManagerLocal::VenomAddName( const idStr &name ) {
 void idUserInterfaceManagerLocal::Reload( bool all ) {
 	ID_TIME_T ts;
 
+#ifdef _XENON
+	uiReloadingGuis = true;
+#endif
 	int c = guis.Num();
 	for ( int i = 0; i < c; i++ ) {
 		if ( !all ) {
@@ -221,10 +227,19 @@ void idUserInterfaceManagerLocal::Reload( bool all ) {
 				continue;
 			}
 		}
+#ifdef _XENON
+		// XENON: the shuttle GUI is never reloaded
+		if ( !idStr::Icmp( guis[i]->GetSourceFile(), "guis/vehicles/shuttle1.gui" ) ) {
+			continue;
+		}
+#endif
 
 		guis[i]->InitFromFile( guis[i]->GetSourceFile() );
 		common->Printf( "reloading %s.\n", guis[i]->GetSourceFile() );
 	}
+#ifdef _XENON
+	uiReloadingGuis = false;
+#endif
 }
 
 void idUserInterfaceManagerLocal::ListGuis() const {
@@ -581,6 +596,11 @@ const char *idUserInterfaceLocal::HandleEvent( const sysEvent_t *event, int _tim
 }
 
 void idUserInterfaceLocal::HandleNamedEvent ( const char* eventName ) {
+#ifdef _XENON
+	if ( uiReloadingGuis ) {	// XENON: no named events while the GUIs reload
+		return;
+	}
+#endif
 	desktop->RunNamedEvent( eventName );
 }
 

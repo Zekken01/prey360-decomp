@@ -634,6 +634,7 @@ void R_FreeEntityDefDerivedData( idRenderEntityLocal *def, bool keepDecals, bool
 	int i;
 	areaReference_t	*ref, *next;
 
+#ifndef _XENON	// XENON: no render demos
 	// demo playback needs to free the joints, while normal play
 	// leaves them in the control of the game
 	if ( session->readDemo ) {
@@ -658,6 +659,7 @@ void R_FreeEntityDefDerivedData( idRenderEntityLocal *def, bool keepDecals, bool
 			}
 		}
 	}
+#endif
 
 	// free all the interactions
 	while ( def->firstInteraction != NULL ) {

@@ -74,6 +74,9 @@ bool				g_rdRenderUncrop = false;
 const char			*g_rdRenderScratch = NULL;
 // HUMANHEAD END
 idSession			*session = &sessLocal;
+#ifdef _XENON
+idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
+#endif
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 
@@ -459,8 +462,8 @@ void idSessionLocal::Clear() {
 	rw = NULL;
 	sw = NULL;
 	menuSoundWorld = NULL;
-	readDemo = NULL;
 #ifndef _XENON
+	readDemo = NULL;
 	writeDemo = NULL;
 #endif
 #ifndef _XENON

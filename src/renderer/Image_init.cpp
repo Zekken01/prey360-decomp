@@ -2032,7 +2032,9 @@ void idImageManager::Init() {
 	accumImage = ImageFromFunction("_accum", R_RGBA8Image );
 	currentRenderImage = ImageFromFunction("_currentRender", R_RGBA8Image );
 // HUMANHEAD
+#ifndef _XENON	// XENON: no menu shot
 	menuShotImage = ImageFromFunction("_menushot", R_RGBA8Image );
+#endif
 	glowScreenImage = ImageFromFunction("_glowScreen", R_RGB8Image );
 	glowCompositeImage = ImageFromFunction("_glowComposite", R_RGB8Image );
 // HUMANHEAD END
@@ -2040,6 +2042,20 @@ void idImageManager::Init() {
 	cmdSystem->AddCommand( "reloadImages", R_ReloadImages_f, CMD_FL_RENDERER, "reloads images" );
 	cmdSystem->AddCommand( "listImages", R_ListImages_f, CMD_FL_RENDERER, "lists images" );
 	cmdSystem->AddCommand( "combineCubeImages", R_CombineCubeImages_f, CMD_FL_RENDERER, "combines six images for roq compression" );
+
+#ifdef _XENON
+	// XENON: the loading and startup screen images stay loaded
+	loadMaskImage = ImageFromFile( "guis/assets/Loading/LoadMask.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+	loadMaskImage->loaded = true;
+	loadingSpinnerImage = ImageFromFile( "guis/assets/Loading/LoadingSpinner.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+	loadingSpinnerImage->loaded = true;
+	startupBirdImage = ImageFromFile( "guis/assets/Loading/StartupBird.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+	startupBirdImage->loaded = true;
+	startupSpinnerImage = ImageFromFile( "guis/assets/Loading/StartupSpinner.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+	startupSpinnerImage->loaded = true;
+
+	numLoadedImages = 0;
+#endif
 
 	// should forceLoadImages be here?
 }

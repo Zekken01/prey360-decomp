@@ -278,6 +278,9 @@ public:
 
 							// ignore case and seperator char distinctions
 	virtual bool			FilenameCompare( const char *s1, const char *s2 ) const = 0;
+#ifdef _XENON
+	virtual const char *	VenomBasePath( void ) = 0;	// XENON: slot 56, fs_basepath. Name UNVERIFIED
+#endif
 };
 
 extern idFileSystem *		fileSystem;

@@ -459,11 +459,18 @@ public:
 	idImage *			specularTableImage;			// 1D intensity texture with our specular function
 // HUMANHEAD: no specular2DTableImage in Prey
 	idImage *			borderClampImage;			// white inside, black outside
+#ifdef _XENON
+	// XENON: no menu shot; the loading and startup screen images, loaded by Init
+	idImage *			loadMaskImage;				// 0x54
+	idImage *			xenonUnknown58;				// XENON: UNKNOWN
+	idImage *			xenonUnknown5C;				// XENON: UNKNOWN
+	idImage *			loadingSpinnerImage;		// 0x60
+	idImage *			startupBirdImage;			// 0x64
+	idImage *			startupSpinnerImage;		// 0x68
+#else
 // HUMANHEAD
 	idImage *			menuShotImage;
 // HUMANHEAD END
-#ifdef _XENON
-	idImage *			xenonImages[5];				// XENON: UNKNOWN, five more images (images is at 0x6C)
 #endif
 
 	//--------------------------------------------------------

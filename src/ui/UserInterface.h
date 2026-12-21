@@ -167,5 +167,8 @@ public:
 };
 
 extern idUserInterfaceManager *	uiManager;
+#ifdef _XENON
+extern bool						uiReloadingGuis;	// XENON: set while the GUIs reload
+#endif
 
 #endif /* !__USERINTERFACE_H__ */

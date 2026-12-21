@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 #include "cg_explicit.h"
 
@@ -452,13 +455,53 @@ void RB_ARB2_DrawInteractions( void ) {
 
 typedef struct {
 	GLenum			target;
+#ifdef _XENON
+	int				ident;			// XENON: signed
+	void *			shader;			// XENON: the D3D shader the program index was loaded into
+#else
 	GLuint			ident;
+#endif
 	char			name[64];
 } progDef_t;
 
 static	const int	MAX_GLPROGS = 200;
 
 // a single file can have both a vertex program and a fragment program
+#ifdef _XENON
+// XENON: compiled D3D shader sources
+static progDef_t	progs[MAX_GLPROGS] = {
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_TEST, NULL, "test.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_TEST, NULL, "test.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_INTERACTION, NULL, "interaction.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION, NULL, "interaction.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_BUMPY_ENVIRONMENT, NULL, "bumpyEnvironment.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_BUMPY_ENVIRONMENT, NULL, "bumpyEnvironment.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_AMBIENT, NULL, "ambientLight.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_AMBIENT, NULL, "ambientLight.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_STENCIL_SHADOW, NULL, "shadow.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_STENCIL_SHADOW, NULL, "Shadow.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_NV20_BUMP_AND_LIGHT, NULL, "nv20_bumpAndLight.vsh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_NV20_DIFFUSE_COLOR, NULL, "nv20_diffuseColor.vsh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_NV20_SPECULAR_COLOR, NULL, "nv20_specularColor.vsh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_NV20_DIFFUSE_AND_SPECULAR_COLOR, NULL, "nv20_diffuseAndSpecularColor.vsh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_ENVIRONMENT, NULL, "environment.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_ENVIRONMENT, NULL, "environment.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_GLASSWARP, NULL, "arbVP_glasswarp.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_GLASSWARP, NULL, "arbFP_glasswarp.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_INTERACTION_UPDATE, NULL, "interactionUpdate.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION_UPDATE, NULL, "interactionUpdate.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_INTERACTION_CUBEMAPS, NULL, "interactionCubeMaps.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION_CUBEMAPS, NULL, "interactionCubeMaps.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_INTERACTION_NORMBUMP, NULL, "interactionNormBump.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION_NORMBUMP, NULL, "interactionNormBump.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_INTERACTION_NORMBUMPH, NULL, "interactionNormBumpH.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION_NORMBUMPH, NULL, "interactionNormBumpH.psh" },
+	{ GL_VERTEX_PROGRAM_ARB, VPROG_INTERACTION_ALL, NULL, "interactionAll.vsh" },
+	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION_ALL, NULL, "interactionAll.psh" },
+
+	// additional programs can be dynamically specified in materials
+};
+#else
 static progDef_t	progs[MAX_GLPROGS] = {
 	{ GL_VERTEX_PROGRAM_ARB, VPROG_TEST, "test.vfp" },
 	{ GL_FRAGMENT_PROGRAM_ARB, FPROG_TEST, "test.vfp" },
@@ -493,12 +536,57 @@ static progDef_t	progs[MAX_GLPROGS] = {
 
 	// additional programs can be dynamically specified in materials
 };
+#endif
 
 /*
 =================
 R_LoadARBProgram
 =================
 */
+#ifdef _XENON
+void R_LoadARBProgram( int progIndex ) {
+	idStr	fullPath = "venprogs/";
+	fullPath += progs[progIndex].name;
+
+	common->Printf( "%s\n", fullPath.c_str() );
+
+	// XENON: an id program name is turned into the D3D shader source's
+	if ( fullPath.Find( ".vfp", false ) != -1 ) {
+		int ofs = fullPath.Length() - 3;
+		fullPath[ofs + 1] = 's';
+		fullPath[ofs + 2] = 'h';
+		if ( progs[progIndex].target == GL_VERTEX_PROGRAM_ARB ) {
+			fullPath[ofs] = 'v';
+		} else {
+			fullPath[ofs] = 'p';
+		}
+	} else if ( fullPath.Find( ".fp", false ) != -1 ) {
+		fullPath += 'h';
+		int ofs = fullPath.Length() - 3;
+		fullPath[ofs] = 'p';
+		fullPath[ofs + 1] = 's';
+	} else if ( fullPath.Find( ".vp", false ) != -1 ) {
+		fullPath += 'h';
+		int ofs = fullPath.Length() - 3;
+		fullPath[ofs] = 'v';
+		fullPath[ofs + 1] = 's';
+	}
+
+	int ident = progs[progIndex].ident;
+	if ( !ident ) {
+		ident = PROG_USER + progIndex;
+	}
+	if ( progs[progIndex].target == GL_VERTEX_PROGRAM_ARB ) {
+		progs[progIndex].shader = renderDevice.LoadVertexShader( ident, fullPath );
+	} else {
+		progs[progIndex].shader = renderDevice.LoadPixelShader( ident, fullPath );
+	}
+	if ( progs[progIndex].ident == 0 ) {
+		// allocate a new identifier for this program
+		progs[progIndex].ident = PROG_USER + progIndex;
+	}
+}
+#else
 void R_LoadARBProgram( int progIndex ) {
 	int		ofs;
 	int		err;
@@ -591,6 +679,7 @@ void R_LoadARBProgram( int progIndex ) {
 
 	common->Printf( "\n" );
 }
+#endif
 
 /*
 ==================

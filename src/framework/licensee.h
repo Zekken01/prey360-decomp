@@ -11,7 +11,11 @@
 
 #define GAME_NAME						"Prey"			// appears on window titles and errors
 
+#ifdef _XENON
+#define	ENGINE_VERSION					"Prey 0.2"		// XENON: what retail prints
+#else
 #define	ENGINE_VERSION					"Prey 1.2"		// printed in console
+#endif
 
 // paths
 #define	CD_BASEDIR						"Prey"

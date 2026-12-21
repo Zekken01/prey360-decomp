@@ -66,7 +66,9 @@ bool R_CreateAmbientCache( srfTriangles_t *tri, bool needsLighting ) {
 }
 
 // HUMANHEAD: from the Mac binary; read by CreateLightDefInteractions and R_AddLightSurfaces
+#ifndef _XENON	// XENON: no render demos
 idCVar r_demoInteractionHack( "r_demoInteractionHack", "1", CVAR_RENDERER | CVAR_BOOL, "interaction hack" );
+#endif
 
 /*
 ==================
@@ -587,11 +589,14 @@ void idRenderWorldLocal::CreateLightDefInteractions( idRenderLightLocal *ldef ) 
 			// some big outdoor meshes are flagged to not create any dynamic interactions
 			// when the level designer knows that nearby moving lights shouldn't actually hit them
 			// HUMANHEAD: while playing a demo, any existing interaction is enough
+#ifndef _XENON	// XENON: no render demos
 			if ( session->readDemo ) {
 				if ( edef->parms.noDynamicInteractions && edef->firstInteraction ) {
 					continue;
 				}
-			} else if ( edef->parms.noDynamicInteractions && edef->world->generateAllInteractionsCalled ) {
+			} else
+#endif
+			if ( edef->parms.noDynamicInteractions && edef->world->generateAllInteractionsCalled ) {
 				continue;
 			}
 
@@ -636,6 +641,7 @@ void idRenderWorldLocal::CreateLightDefInteractions( idRenderLightLocal *ldef ) 
 			float	modelMatrix[16];
 			float	*m;
 
+#ifndef _XENON	// XENON: no render demos
 			// HUMANHEAD: in demo playback cull before creating the interaction
 			if ( session->readDemo && r_demoInteractionHack.GetBool() ) {
 				if ( edef->viewCount == tr.viewCount ) {
@@ -650,6 +656,7 @@ void idRenderWorldLocal::CreateLightDefInteractions( idRenderLightLocal *ldef ) 
 				idInteraction::AllocAndLink( edef, ldef );
 			} else {
 			// HUMANHEAD END
+#endif
 
 			//
 			// create a new interaction, but don't do any work other than bbox to frustum culling
@@ -669,7 +676,9 @@ void idRenderWorldLocal::CreateLightDefInteractions( idRenderLightLocal *ldef ) 
 				inter->MakeEmpty();
 				continue;
 			}
+#ifndef _XENON
 			}	// HUMANHEAD
+#endif
 
 			// we will do a more precise per-surface check when we are checking the entity
 

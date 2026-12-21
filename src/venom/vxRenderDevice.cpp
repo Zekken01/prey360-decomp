@@ -420,6 +420,63 @@ void vxRenderDevice::FreeFixedPixelShaders( void ) {
 
 /*
 ================
+vxRenderDevice::LoadPixelShader / LoadVertexShader
+
+Assemble a shader source file and create the shader for a program index
+================
+*/
+D3DPixelShader *vxRenderDevice::LoadPixelShader( int index, const char *path ) {
+	void *buffer;
+	LPD3DXBUFFER shader;
+
+	if ( shadersDisabled ) {
+		return NULL;
+	}
+	buffer = NULL;
+	shaderNames[index] = path;
+	if ( fileSystem->ReadFile( path, &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Pixel Shader failed" );
+		return NULL;
+	}
+	if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), pixelShaderDefines, NULL, 0, &shader, NULL ) != D3D_OK ) {
+		common->Warning( "--- Venom --- D3DXAssembleShader failed" );
+	}
+	if ( FAILED( device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &pixelShaders[index] ) ) ) {
+		common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
+	}
+	shader->Release();
+	Mem_Free( buffer );
+	numShaders++;
+	return pixelShaders[index];
+}
+
+D3DVertexShader *vxRenderDevice::LoadVertexShader( int index, const char *path ) {
+	void *buffer;
+	LPD3DXBUFFER shader;
+
+	if ( shadersDisabled ) {
+		return NULL;
+	}
+	buffer = NULL;
+	shaderNames[index] = path;
+	if ( fileSystem->ReadFile( path, &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Vertex Shader failed" );
+		return NULL;
+	}
+	if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), vertexShaderDefines, NULL, 0, &shader, NULL ) != D3D_OK ) {
+		common->Warning( "--- Venom --- D3DXAssembleShader failed" );
+	}
+	if ( FAILED( device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &vertexShaders[index] ) ) ) {
+		common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
+	}
+	shader->Release();
+	Mem_Free( buffer );
+	numShaders++;
+	return vertexShaders[index];
+}
+
+/*
+================
 vxRenderDevice::CreateResolveTexture
 ================
 */

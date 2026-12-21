@@ -25,6 +25,13 @@
 #define INDENT_ELIF				0x0004
 #define INDENT_IFDEF			0x0008
 #define INDENT_IFNDEF			0x0010
+#ifdef _XENON
+// VENOM BEGIN: conditional blocks for localised text, the demo and wide screens
+#define INDENT_LOCALISE			0x0020
+#define INDENT_VENOM_DEMO		0x0040
+#define INDENT_WIDESCREENONLY	0x0080
+// VENOM END
+#endif
 
 // macro definitions
 typedef struct define_s {
@@ -200,6 +207,18 @@ private:
 	int				Directive_ifndef( void );
 	int				Directive_else( void );
 	int				Directive_endif( void );
+#ifdef _XENON
+	// VENOM BEGIN: names follow the directive and error strings; UNVERIFIED
+	int				Directive_widescreenonly( void );
+	int				Directive_endwidescreenonly( void );
+	int				Directive_localise( void );
+	int				Directive_unlocalise( void );
+	int				Directive_venom_demo( void );
+	int				Directive_venom_demoend( void );
+	int				EvaluateLocalise( signed long int *intvalue, double *floatvalue, int integer );
+	int				EvaluateDemoVersion( signed long int *intvalue, double *floatvalue, int integer );
+	// VENOM END
+#endif
 	int				EvaluateTokens( idToken *tokens, signed long int *intvalue, double *floatvalue, int integer );
 	int				Evaluate( signed long int *intvalue, double *floatvalue, int integer );
 	int				DollarEvaluate( signed long int *intvalue, double *floatvalue, int integer);
