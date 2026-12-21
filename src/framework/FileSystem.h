@@ -197,8 +197,8 @@ public:
 	// XENON: three Venom slots follow ReadFile in the retail vtable (24: 480 bytes; 25 and 26 are
 	// small inline functions). Names and signatures unknown.
 	virtual void			VenomFileSystem24( void ) = 0;
-	virtual void			VenomFileSystem25( void ) = 0;
-	virtual void			VenomFileSystem26( void ) = 0;
+	virtual float			VenomFileSystem25( void ) = 0;	// returns a float the file system keeps (0xE0)
+	virtual void			VenomFileSystem26( void ) = 0;	// zeroes that float
 #endif
 							// Frees the memory allocated by ReadFile.
 	virtual void			FreeFile( void *buffer ) = 0;

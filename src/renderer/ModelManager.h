@@ -66,6 +66,23 @@ public:
 
 	// print memory info
 	virtual	void			PrintMemInfo( MemInfo_t *mi ) = 0;
+
+#ifdef _XENON
+	// XENON: twelve Venom slots (16-27) follow in the retail vtable. Names UNVERIFIED; what each
+	// does is from the retail code.
+	virtual void			VenomModelManager16( void ) = 0;				// VenomRenderModel1 on every model
+	virtual int				NumModels( void ) = 0;
+	virtual const char *	ModelName( int index ) = 0;
+	virtual idRenderModel *	ModelByIndex( int index ) = 0;
+	virtual idRenderModel *	FindModelStr( const idStr &modelName ) = 0;
+	virtual idRenderModel *	FindModelVenom( const char *modelName ) = 0;
+	virtual void			ClearPrecacheList( void ) = 0;
+	virtual void			AddToPrecacheList( const char *modelName ) = 0;
+	virtual void			AddToPrecacheListStr( const idStr &modelName ) = 0;
+	virtual idStr &			GetPrecacheList( void ) = 0;
+	virtual void			VenomModelManager26( void ) = 0;				// UNKNOWN (1052 bytes in retail)
+	virtual void			VenomModelManager27( void ) = 0;				// sets a Venom flag on every model
+#endif
 };
 
 // this will be statically pointed at a private implementation

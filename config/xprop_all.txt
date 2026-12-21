@@ -41,6 +41,7 @@
 82122928   2 MULTI  RESOLVED ??_GidCompressor_RunLength_ZeroBased@@UAAPAXI@Z
 82122928   2 MULTI  RESOLVED ??_GidFile@@UAAPAXI@Z
 821229d8   2 MULTI  RESOLVED ?Num@idListGUILocal@@UAAHXZ
+821229d8   2 MULTI  RESOLVED ?NumModels@idRenderModelManagerLocal@@UAAHXZ
 821229d8   2 MULTI  RESOLVED ?VenomGetCharSetShader@idConsoleLocal@@UAAPBVidMaterial@@XZ
 82122b28   2 MULTI  RESOLVED ??_GidConsole@@UAAPAXI@Z
 82122b70   2 MULTI  RESOLVED ??_GidInternalCVar@@UAAPAXI@Z
@@ -72,9 +73,7 @@
 821248f0   2 MULTI  RESOLVED ?GetFullPath@idFile_InZip@@UAAPBDXZ
 821248f0   2 MULTI  RESOLVED ?GetFullPath@idFile_Permanent@@UAAPBDXZ
 82124990   2 MULTI  RESOLVED ??_GidDEntry@@UAAPAXI@Z
-821249e0   2 MULTI  CALLED   ?VenomFileSystem25@idFileSystemLocal@@UAAXXZ
 821249e8   0 NONE   PAIRED   ??0idFrustum@@QAA@XZ
-821249e8   2 MULTI  CALLED   ?VenomFileSystem26@idFileSystemLocal@@UAAXXZ
 82124a28   2 NONE   CALLED   ?StartBackgroundDownloadThread@idFileSystemLocal@@UAAXXZ
 82124a40   2 MULTI  CALLED   ?VenomFileSystem57@idFileSystemLocal@@UAAXXZ
 82124ae0   2 MULTI  CALLED   ?VenomFileSystem60@idFileSystemLocal@@UAAXXZ
@@ -86,7 +85,6 @@
 82124b30   2 MULTI  CALLED   ?VenomFileSystem65@idFileSystemLocal@@UAAXXZ
 82124b38   2 MULTI  CALLED   ?VenomFileSystem66@idFileSystemLocal@@UAAXXZ
 82124b40   0 NONE   PAIRED   ?GetSide@idMapBrush@@QBAPAVidMapBrushSide@@H@Z
-82124b40   2 MULTI  CALLED   ?VenomFileSystem67@idFileSystemLocal@@UAAXXZ
 82124b50   4 NONE   CALLED   ??1idFileSystemLocal@@UAA@XZ
 82124ca0   2 MULTI  RESOLVED ??_GidFileSystemLocal@@UAAPAXI@Z
 82124d58   0 NONE   PAIRED   ?Clear@?$idList@VidVec2@@@@QAAXXZ
@@ -118,9 +116,16 @@
 82127428   2 MULTI  RESOLVED ??_GidCinematic@@UAAPAXI@Z
 82127428   2 MULTI  RESOLVED ??_GidSndWindow@@UAAPAXI@Z
 821274c8   1 MULTI  RESOLVED ??_GidRenderModel@@UAAPAXI@Z
+82127510   2 MULTI  CALLED   ??_GidRenderModelLiquid@@UAAPAXI@Z
 821278e8   0 NONE   PAIRED   ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
-82127c40  10 MULTI  CALLED   ?VenomRenderModel3@idRenderModelStatic@@UAAXXZ
-82127d28   2 NONE   CALLED   ??1idRenderModelManagerLocal@@UAA@XZ
+82127b60   2 MULTI  CALLED   ??_GidRenderModelMD5@@UAAPAXI@Z
+82127c40   2 MULTI  RESOLVED ??_GidRenderModelBeam@@UAAPAXI@Z
+82127c40   2 MULTI  RESOLVED ??_GidRenderModelMD3@@UAAPAXI@Z
+82127c40   2 MULTI  RESOLVED ??_GidRenderModelPrt@@UAAPAXI@Z
+82127c40   2 MULTI  RESOLVED ??_GidRenderModelSprite@@UAAPAXI@Z
+82127c40   2 MULTI  RESOLVED ??_GidRenderModelStatic@@UAAPAXI@Z
+82127c90   2 MULTI  CALLED   ??_GhhRenderModelBeam@@UAAPAXI@Z
+82127da8   2 MULTI  RESOLVED ?FindModelVenom@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 82127f28   2 MULTI  RESOLVED ??_GidRenderModelManagerLocal@@UAAPAXI@Z
 82127f78   6 MULTI  RESOLVED ?ArgCompletion_ModelName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82127ff8   2 MULTI  RESOLVED ??_GidRenderModelManager@@UAAPAXI@Z
@@ -772,7 +777,6 @@
 822ab480   2 MULTI  RESOLVED ?Recharges@hhShuttleDock@@UBA_NXZ
 822ab480   4 MULTI  RESOLVED ?IsValidFor@hhHand@@UAA_NPAVhhPlayer@@@Z
 822ab480 594 MULTI  RESOLVED ?ShouldTouchTrigger@idEntity@@UBA_NPAV1@@Z
-822aed10   2 MULTI  CALLED   ?VenomFileSystem59@idFileSystemLocal@@UAAXXZ
 822aed10   2 MULTI  RESOLVED ?AddFrameCommandExtra@idAnim@@UAA_NAAVidToken@@AAUframeCommand_t@@AAVidLexer@@AAVidStr@@@Z
 822aed10   2 MULTI  RESOLVED ?AllowsBoost@hhShuttleTransport@@UAA_NXZ
 822aed10   2 MULTI  RESOLVED ?AllowsExit@hhShuttleTransport@@UAA_NXZ
@@ -782,6 +786,7 @@
 822aed10   2 MULTI  RESOLVED ?IsTeleportDest@hhShuttleTransport@@UAA_NXZ
 822aed10   2 MULTI  RESOLVED ?Recharges@hhDock@@UBA_NXZ
 822aed10   2 MULTI  RESOLVED ?UseAmmo@hhTalon@@UAA_NHH@Z
+822aed10   2 MULTI  RESOLVED ?VenomFileSystem59@idFileSystemLocal@@UAAHXZ
 822aed10   2 MULTI  RESOLVED ?VerifyData@idTypeDef@@UBA_NPBD@Z
 822aed10   4 MULTI  RESOLVED ?ForcedOpen@idDoor@@MAA_NXZ
 822aed10   4 MULTI  RESOLVED ?HasAmmo@hhWraith@@UAAHHH@Z
@@ -3150,6 +3155,9 @@
 82775cf0   0 NONE   PAIRED   ??0hhAnim@@QAA@XZ
 82775fa0   2 MULTI  RESOLVED ?DrawStretchTri@idRenderSystemLocal@@UAAXVidVec2@@00000PBVidMaterial@@@Z
 82775fd8   0 ?      PAIRED   ?Event_StopRumbleEffect@idEntity@@IAAXXZ
+82776028   2 MULTI  RESOLVED ?UnCrop@idRenderSystemLocal@@UAAXXZ
+82776240   2 NONE   CALLED   ?BeginFrame@idRenderSystemLocal@@UAAXHH@Z
+82776610   2 NONE   CALLED   ?EndFrame@idRenderSystemLocal@@UAAXPAH0@Z
 827766e8   2 MULTI  RESOLVED ?ForceUpdate@idRenderLightLocal@@UAAXXZ
 827766f0   2 MULTI  RESOLVED ?GetRenderLight@idRenderLightLocal@@UAAXPAUrenderLight_s@@@Z
 827766f8   2 MULTI  RESOLVED ?UpdateRenderLight@idRenderLightLocal@@UAAXPBUrenderLight_s@@_N@Z
@@ -3169,11 +3177,10 @@
 82778768   2 NONE   CALLED   ?RemoveModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
 82778a20   2 NONE   CALLED   ?AddModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
 82778d30   0 NONE   PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
-82778d30   2 NONE   CALLED   ?Shutdown@idRenderModelManagerLocal@@UAAXXZ
 82779038   0 NONE   PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
 82779538   4 NONE   CALLED   ?ReloadModels@idRenderModelManagerLocal@@UAAX_N@Z
-827796e8   2 NONE   CALLED   ?FreeModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
-82779830   4 NONE   CALLED   ?GetModel@idRenderModelManagerLocal@@AAAPAVidRenderModel@@PBD_N@Z
+82779830   8 NONE   CALLED   ?GetModel@idRenderModelManagerLocal@@AAAPAVidRenderModel@@PBD_N@Z
+82779fa8   2 MULTI  CALLED   ?VenomModelManager26@idRenderModelManagerLocal@@UAAXXZ
 8277a3c8   2 MULTI  RESOLVED ?CheckModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277a3d0   2 MULTI  RESOLVED ?FindModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277a3d8   2 NONE   CALLED   ?Init@idRenderModelManagerLocal@@UAAXXZ
@@ -3181,6 +3188,7 @@
 8277b058   4 NONE   CALLED   ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
 8277bb20   6 NONE   CALLED   ?AddWinding@idRenderModelDecal@@AAAXABVidWinding@@PBVidMaterial@@QBVidPlane@@MH@Z
 8277c750   0 NONE   PAIRED   ?AddDecalDrawSurf@idRenderModelDecal@@QAAXPAUviewEntity_s@@@Z
+8277ca10   2 MULTI  RESOLVED ?IsLoaded@idRenderModelSprite@@UBA_NXZ
 8277ca18   2 MULTI  RESOLVED ?IsDynamicModel@idRenderModelSprite@@UBA?AW4dynamicModel_t@@XZ
 8277ca20   2 NONE   CALLED   ?Bounds@idRenderModelSprite@@UBA?AVidBounds@@PBUrenderEntity_s@@@Z
 8277cb08   2 NONE   CALLED   ?InstantiateDynamicModel@idRenderModelSprite@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
@@ -3225,6 +3233,7 @@
 8278bb88   2 NONE   CALLED   ?WaterDrop@idRenderModelLiquid@@AAAXHHPAM@Z
 8278c508   2 NONE   CALLED   ?InstantiateDynamicModel@idRenderModelLiquid@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
 8278c690   2 NONE   CALLED   ?InitFromFile@idRenderModelLiquid@@UAAXPBD@Z
+8278d1d0   2 MULTI  RESOLVED ?IsLoaded@idRenderModelBeam@@UBA_NXZ
 8278d1d8   2 MULTI  RESOLVED ?IsDynamicModel@idRenderModelBeam@@UBA?AW4dynamicModel_t@@XZ
 8278d1e0   2 NONE   CALLED   ?Bounds@idRenderModelBeam@@UBA?AVidBounds@@PBUrenderEntity_s@@@Z
 8278d3e8   2 NONE   CALLED   ?InstantiateDynamicModel@idRenderModelBeam@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
@@ -3232,11 +3241,7 @@
 8278e060   2 NONE   CALLED   ?ASE_KeyMESH_NORMALS@@YAXPBD@Z
 8278eff8   2 NONE   CALLED   ?ASE_KeyMAP_DIFFUSE@@YAXPBD@Z
 82790678   2 NONE   CALLED   ?ASE_KeyGEOMOBJECT@@YAXPBD@Z
-82791440   2 MULTI  CALLED   ?IsLoaded@idRenderModelBeam@@UBA_NXZ
-82791440   2 MULTI  CALLED   ?IsLoaded@idRenderModelSprite@@UBA_NXZ
-82791440  10 NONE   CALLED   ?WriteToDemoFile@idRenderModelStatic@@UAAXPAVidDemoFile@@@Z
 82791440  14 MULTI  RESOLVED ?NearestJoint@idRenderModelStatic@@UBAHHHHH@Z
-82791448  10 NONE   CALLED   ?ReadFromDemoFile@idRenderModelStatic@@UAAXPAVidDemoFile@@@Z
 82791448  14 MULTI  RESOLVED ?GetDefaultPose@idRenderModelStatic@@UBAPBVidJointQuat@@XZ
 82791450  14 MULTI  RESOLVED ?GetJointName@idRenderModelStatic@@UBAPBDW4jointHandle_t@@@Z
 82791460  14 MULTI  RESOLVED ?GetJointHandle@idRenderModelStatic@@UBA?AW4jointHandle_t@@PBD@Z
@@ -3246,16 +3251,9 @@
 82791488   2 MULTI  RESOLVED ?Bounds@idRenderModelStatic@@UBA?AVidBounds@@PBUrenderEntity_s@@@Z
 827914b8   2 MULTI  RESOLVED ?IsDynamicModel@idRenderModelStatic@@UBA?AW4dynamicModel_t@@XZ
 827914f8  16 MULTI  RESOLVED ?NumSurfaces@idRenderModelStatic@@UBAHXZ
-827915f8   2 MULTI  CALLED   ??_GhhRenderModelBeam@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelBeam@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelLiquid@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelMD3@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelMD5@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelPrt@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelSprite@@UAAPAXI@Z
-827915f8   2 MULTI  CALLED   ??_GidRenderModelStatic@@UAAPAXI@Z
-82791ef0  16 MULTI  CALLED   ?VenomRenderModel1@idRenderModelStatic@@UAAXXZ
-827920a0  16 MULTI  CALLED   ?VenomRenderModel2@idRenderModelStatic@@UAAXXZ
+827915f8  16 MULTI  CALLED   ?VenomRenderModel1@idRenderModelStatic@@UAAXXZ
+82791ef0  16 MULTI  CALLED   ?VenomRenderModel2@idRenderModelStatic@@UAAXXZ
+827920a0  16 MULTI  CALLED   ?VenomRenderModel3@idRenderModelStatic@@UAAXXZ
 82792388  16 NONE   CALLED   ?PurgeModel@idRenderModelStatic@@UAAXXZ
 82792420  16 MULTI  RESOLVED ?FreeSurfaceTriangles@idRenderModelStatic@@UBAXPAUsrfTriangles_s@@@Z
 827927e0   0 NONE   PAIRED   ?SetGui@idMaterial@@QBAXPBD@Z
@@ -3290,7 +3288,7 @@
 827a9968   1 NONE   CALLED   ?StartBackgroundImageLoad@idImage@@QAAXXZ
 827ab7b8   2 NONE   CALLED   ?PrintMemInfo@idImageManager@@QAAXPAUMemInfo_t@@@Z
 827acbf0   1 NONE   CALLED   ?MakeDefault@idImage@@QAAXXZ
-827ad970   6 NONE   CALLED   ?ImageFromFile@idImageManager@@QAAPAVidImage@@PBDW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@2W4cubeFiles_t@@@Z
+827ad970   8 NONE   CALLED   ?ImageFromFile@idImageManager@@QAAPAVidImage@@PBDW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@2W4cubeFiles_t@@@Z
 827ae5f8   6 NONE   CALLED   ?Reload@idImage@@QAAX_N0@Z
 827aefb0   4 NONE   CALLED   ?RB_T_BlendLight@@YAXPBUdrawSurf_s@@@Z
 827b04b8   2 NONE   CALLED   ?RB_DrawGlowOverlay@@YAXXZ
@@ -3412,10 +3410,10 @@
 8280f690   0 NONE   PAIRED   ?PlayLoadingMusic@idSessionLocal@@QAAXXZ
 8280f930   2 NONE   CALLED   ?AddDeathwalkServerInfo@idSessionLocal@@UAAXXZ
 8280fd40   0 NONE   PAIRED   ?GetLastQuickSave@idSessionLocal@@QAA?AVidStr@@XZ
+828103e8   2 NONE   CALLED   ?Draw@idSessionLocal@@QAAXXZ
 828112b8   0 NONE   PAIRED   ?StartWipe@idSessionLocal@@QAAXPBD_N@Z
 82811408   2 NONE   CALLED   ?Stop@idSessionLocal@@UAAXXZ
 82811618   0 NONE   PAIRED   ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
-828119e0   4 NONE   CALLED   ?UpdateScreen@idSessionLocal@@UAAX_N@Z
 828127e0   0 NONE   PAIRED   ?SaveGame_f@@YAXABVidCmdArgs@@@Z
 82812948   2 NONE   CALLED   ?PacifierUpdate@idSessionLocal@@UAAXXZ
 82812a38   2 NONE   CALLED   ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
@@ -3804,7 +3802,7 @@
 828d9360   2 NONE   CALLED   ?DrawStretchTri@idGuiModel@@QAAXVidVec2@@00000PBVidMaterial@@@Z
 828d9790   4 NONE   CALLED   ?DrawStretchPic@idGuiModel@@QAAXPBVidDrawVert@@PBHHHPBVidMaterial@@_NMMMM@Z
 828da570   2 NONE   CALLED   ?EmitSurface@idGuiModel@@AAAXPAUguiModelSurface_t@@QAM1_N@Z
-828dacc8   0 NONE   PAIRED   ?EmitFullScreen@idGuiModel@@QAAXXZ
+828dacc8   2 NONE   CALLED   ?EmitFullScreen@idGuiModel@@QAAXXZ
 828dc558   2 MULTI  RESOLVED ?ClientGetIncomingRate@idNetworkSystem@@UAAHXZ
 828dc590   2 MULTI  RESOLVED ?ClientGetOutgoingRate@idNetworkSystem@@UAAHXZ
 828dc610   2 MULTI  RESOLVED ?ClientGetPrediction@idNetworkSystem@@UAAHXZ
@@ -3841,7 +3839,7 @@
 828f7608   0 NONE   RESOLVED ?R_MirrorVector@@YAXVidVec3@@PAUorientation_t@@1AAV1@@Z
 828f7908   0 NONE   PAIRED   ?R_PortalViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@PAUrenderEntity_s@@@Z
 828f7cd0   0 NONE   PAIRED   ?R_SkyboxPortalViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@PAUrenderEntity_s@@@Z
-828f86f8   0 NONE   PAIRED   ?R_RemoteRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@@Z
+828f7f30   1 NONE   CALLED   ?R_MirrorViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@@Z
 828f8cc8   2 NONE   CALLED   ?R_GenerateSubViews@@YA_NXZ
 828f9160   0 NONE   PAIRED   ?LoadPPM@idRenderModelStatic@@QAA_NPBD@Z
 828fa9c8   4 NONE   CALLED   ?R_LoadImage@@YAXPBDPAPAEPAH2PAI_N@Z
@@ -3888,7 +3886,7 @@
 82906770   4 MULTI  RESOLVED ??__Ecom_forceGenericSIMD@@YAXXZ
 829067e0   4 MULTI  RESOLVED ??__Ecom_developer@@YAXXZ
 82906850   2 MULTI  RESOLVED ??__Ecom_allowConsole@@YAXXZ
-829068c0   2 MULTI  RESOLVED ??__Ecom_speeds@@YAXXZ
+829068c0   4 MULTI  RESOLVED ??__Ecom_speeds@@YAXXZ
 82906930   2 MULTI  RESOLVED ??__Ecom_showFPS@@YAXXZ
 829069a0   2 MULTI  RESOLVED ??__Ecom_showCopyright@@YAXXZ
 82906a10   2 MULTI  RESOLVED ??__Ecom_showMemoryUsage@@YAXXZ
@@ -3975,6 +3973,7 @@
 8290b000   4 MULTI  RESOLVED ??__E?image_showBackgroundLoads@idImageManager@@2VidCVar@@A@@YAXXZ
 8290b070   5 MULTI  RESOLVED ??__E?image_ignoreHighQuality@idImageManager@@2VidCVar@@A@@YAXXZ
 8290b1c0   1 MULTI  RESOLVED ??__EimageManager@@YAXXZ
+8290b498   1 MULTI  RESOLVED ??__ElocalModelManager@@YAXXZ
 8290b4d0   1 MULTI  RESOLVED ??__Etr@@YAXXZ
 8290b508   4 MULTI  RESOLVED ??__Er_useLightPortalFlow@@YAXXZ
 8290b658   4 MULTI  RESOLVED ??__Er_checkBounds@@YAXXZ
@@ -5555,6 +5554,7 @@
 82933f00   2 MULTI  RESOLVED ??__F?image_useCache@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f18   2 MULTI  RESOLVED ??__F?image_showBackgroundLoads@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f30   2 MULTI  RESOLVED ??__F?image_ignoreHighQuality@idImageManager@@2VidCVar@@A@@YAXXZ
+829340b0   1 MULTI  RESOLVED ??__FlocalModelManager@@YAXXZ
 829340c0   2 MULTI  RESOLVED ??__Ftr@@YAXXZ
 829340d0   2 MULTI  RESOLVED ??__Fr_useLightPortalFlow@@YAXXZ
 82934118   2 MULTI  RESOLVED ??__Fr_checkBounds@@YAXXZ

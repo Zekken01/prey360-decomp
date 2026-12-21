@@ -2194,6 +2194,7 @@ void idRenderModelStatic::FreeVertexCache( void ) {
 	}
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idRenderModelStatic::ReadFromDemoFile
@@ -2281,6 +2282,7 @@ void idRenderModelStatic::WriteToDemoFile( class idDemoFile *f ) {
 		}
 	}
 }
+#endif
 
 /*
 ================

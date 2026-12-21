@@ -199,10 +199,14 @@ public:
 	virtual int				VideoCardNumber( void ) = 0; // HUMANHEAD CJR
 
 	// dump all 2D drawing so far this frame to the demo file
+#ifndef _XENON	// XENON: not in the interface (no render demos)
 	virtual void			WriteDemoPics() = 0;
+#endif
 
 	// draw the 2D pics that were saved out with the current demo frame
+#ifndef _XENON	// XENON: not in the interface (no render demos)
 	virtual void			DrawDemoPics() = 0;
+#endif
 
 	// FIXME: add an interface for arbitrary point/texcoord drawing
 
@@ -221,7 +225,9 @@ public:
 	// This will perform swapbuffers, so it is NOT an approppriate way to
 	// generate image files that happen during gameplay, as for savegame
 	// markers.  Use WriteRender() instead.
+#ifndef _XENON	// XENON: not in the interface
 	virtual void			TakeScreenshot( int width, int height, const char *fileName, int samples, struct renderView_s *ref ) = 0;
+#endif
 
 	// the render output can be cropped down to a subset of the real screen, as
 	// for save-game reviews and split-screen multiplayer.  Users of the renderer
@@ -236,7 +242,9 @@ public:
 	virtual void			CaptureRenderToImage( const char *imageName ) = 0;
 	// fixAlpha will set all the alpha channel values to 0xff, which allows screen captures
 	// to use the default tga loading code without having dimmed down areas in many places
+#ifndef _XENON	// XENON: not in the interface
 	virtual void			CaptureRenderToFile( const char *fileName, bool fixAlpha = false ) = 0;
+#endif
 	virtual void			UnCrop() = 0;
 	virtual void			GetCardCaps( bool &oldCard, bool &nv10or20 ) = 0;
 

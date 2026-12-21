@@ -66,8 +66,12 @@ public:
 	virtual const idJointQuat *	GetDefaultPose( void ) const;
 	virtual int					NearestJoint( int surfaceNum, int a, int b, int c ) const;
 	virtual idBounds			Bounds( const struct renderEntity_s *ent ) const;
+#ifndef _XENON	// XENON: no render demos
 	virtual void				ReadFromDemoFile( class idDemoFile *f );
+#endif
+#ifndef _XENON	// XENON: no render demos
 	virtual void				WriteToDemoFile( class idDemoFile *f );
+#endif
 	virtual float				DepthHack() const;
 
 	// HUMANHEAD pdm: Game access to liquid models
@@ -110,7 +114,9 @@ public:
 	// the Venom slots: a vertex cache entry at 0x04 (fields at +0, +4, +8, +0xC, +0x10), another
 	// buffer at 0x1C, a bool at 0x48, a state int at 0x4C (1, then 2 once built), an int at 0x50.
 	// UNKNOWN beyond that.
-	byte						xenonVertexData[0x54];
+	byte						xenonVertexData[0x50];
+	bool						xenonUnknown54;		// 0x54: set on every model by the model manager (slot 27)
+	byte						xenonPad55[3];
 #endif
 	idList<modelSurface_t>		surfaces;
 	idBounds					bounds;

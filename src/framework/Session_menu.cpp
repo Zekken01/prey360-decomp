@@ -1936,7 +1936,9 @@ void idSessionLocal::HandleNoteCommands( const char *menuCommand ) {
 			cmdSystem->ExecuteCommandBuffer();
 
 			UpdateScreen();
+#ifndef _XENON	// XENON: TakeScreenshot is not in the interface. UNVERIFIED what retail does here
 			renderSystem->TakeScreenshot( renderSystem->GetScreenWidth(), renderSystem->GetScreenHeight(), shotName, 1, NULL );
+#endif
 		}
 		noteNumber++;
 

@@ -54,6 +54,20 @@ public:
 	virtual void			EndLevelLoad();
 
 	virtual	void			PrintMemInfo( MemInfo_t *mi );
+#ifdef _XENON
+	virtual void			VenomModelManager16( void );
+	virtual int				NumModels( void ) { return models.Num(); }
+	virtual const char *	ModelName( int index ) { return models[index]->Name(); }
+	virtual idRenderModel *	ModelByIndex( int index ) { return models[index]; }
+	virtual idRenderModel *	FindModelStr( const idStr &modelName ) { return GetModel( modelName.c_str(), true ); }
+	virtual idRenderModel *	FindModelVenom( const char *modelName ) { return GetModel( modelName, true ); }
+	virtual void			ClearPrecacheList( void ) { precacheList.Empty(); }
+	virtual void			AddToPrecacheList( const char *modelName ) { AddToPrecacheListStr( modelName ); }
+	virtual void			AddToPrecacheListStr( const idStr &modelName );
+	virtual idStr &			GetPrecacheList( void ) { return precacheList; }
+	virtual void			VenomModelManager26( void ) {}	// UNKNOWN
+	virtual void			VenomModelManager27( void );
+#endif
 
 private:
 	idList<idRenderModel*>	models;
@@ -63,6 +77,9 @@ private:
 	idRenderModel *			spriteModel;
 	idRenderModel *			trailModel;
 	bool					insideLevelLoad;		// don't actually load now
+#ifdef _XENON
+	idStr					precacheList;			// XENON: 0x44, model names, one per line. Name UNVERIFIED
+#endif
 
 	idRenderModel *			GetModel( const char *modelName, bool createIfNotFound );
 
@@ -600,6 +617,45 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 idRenderModelManagerLocal::PrintMemInfo
 =================
 */
+#ifdef _XENON
+/*
+=================
+idRenderModelManagerLocal::VenomModelManager16
+=================
+*/
+void idRenderModelManagerLocal::VenomModelManager16( void ) {
+	for ( int i = 0; i < localModelManager.models.Num(); i++ ) {
+		localModelManager.models[i]->VenomRenderModel1();
+	}
+}
+
+/*
+=================
+idRenderModelManagerLocal::AddToPrecacheListStr
+=================
+*/
+void idRenderModelManagerLocal::AddToPrecacheListStr( const idStr &modelName ) {
+	if ( precacheList.Find( modelName.c_str() ) == -1 ) {
+		precacheList += modelName.c_str();
+		precacheList += "\n";
+	}
+}
+
+/*
+=================
+idRenderModelManagerLocal::VenomModelManager27
+=================
+*/
+void idRenderModelManagerLocal::VenomModelManager27( void ) {
+	for ( int i = 0; i < models.Num(); i++ ) {
+		idRenderModelStatic *model = static_cast<idRenderModelStatic *>( models[i] );
+		if ( model ) {
+			model->xenonUnknown54 = true;
+		}
+	}
+}
+#endif
+
 void idRenderModelManagerLocal::PrintMemInfo( MemInfo_t *mi ) {
 	int i, j, totalMem = 0;
 	int *sortIndex;

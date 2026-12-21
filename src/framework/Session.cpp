@@ -2482,6 +2482,7 @@ bool idSessionLocal::SaveGame( const char *saveName, bool autosave ) {
 	// close the sava game file
 	fileSystem->CloseFile( fileOut );
 
+#ifndef _XENON	// XENON: no save game screenshot
 	// Write screenshot
 	if ( !autosave ) {
 		// HUMANHEAD: full size shot; from a menu, use the menu background shot
@@ -2499,6 +2500,7 @@ bool idSessionLocal::SaveGame( const char *saveName, bool autosave ) {
 		renderSystem->CaptureRenderToFile( previewFile, true );
 		renderSystem->UnCrop();
 	}
+#endif
 
 	// Write description, which is just a text file with
 	// the unclean save name on line 1, map name on line 2, screenshot on line 3
@@ -3193,7 +3195,9 @@ void idSessionLocal::Draw() {
 		}
 		// HUMANHEAD END
 		rw->RenderScene( &currentDemoRenderView );
+#ifndef _XENON
 		renderSystem->DrawDemoPics();
+#endif
 	} else if ( mapSpawned ) {
 		bool gameDraw = false;
 		// normal drawing for both single and multi player

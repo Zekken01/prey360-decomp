@@ -369,8 +369,8 @@ public:
 	virtual int				ReadFile( const char *relativePath, void **buffer, ID_TIME_T *timestamp );
 #ifdef _XENON	// XENON: placeholders, see FileSystem.h
 	virtual void			VenomFileSystem24( void ) {}
-	virtual void			VenomFileSystem25( void ) {}
-	virtual void			VenomFileSystem26( void ) {}
+	virtual float			VenomFileSystem25( void ) { return xenonUnknownE0; }
+	virtual void			VenomFileSystem26( void ) { xenonUnknownE0 = 0.0f; }
 #endif
 	virtual void			FreeFile( void *buffer );
 	virtual int				WriteFile( const char *relativePath, const void *buffer, int size, const char *basePath = "fs_savepath" );
@@ -380,7 +380,7 @@ public:
 	// retail vtable. Names and signatures unknown.
 	virtual void			VenomFileSystem57( void ) {}
 	virtual void			VenomFileSystem58( void ) {}
-	virtual void			VenomFileSystem59( void ) {}
+	virtual int				VenomFileSystem59( void ) { return 0; }
 	virtual void			VenomFileSystem60( void ) {}
 	virtual void			VenomFileSystem61( void ) {}
 	virtual void			VenomFileSystem62( void ) {}
@@ -388,7 +388,7 @@ public:
 	virtual void			VenomFileSystem64( void ) {}
 	virtual void			VenomFileSystem65( void ) {}
 	virtual void			VenomFileSystem66( void ) {}
-	virtual void			VenomFileSystem67( void ) {}
+	virtual int				VenomFileSystem67( int index ) { return xenonUnknown98[index]; }
 	virtual void			VenomFileSystem68( void ) {}
 #endif
 	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
@@ -429,7 +429,11 @@ private:
 	friend dword 			BackgroundDownloadThread( void *parms );
 
 #ifdef _XENON
-	int						xenonUnknown[5023];	// XENON: retail searchPaths is at 0x4E80. Venom pak data. UNKNOWN.
+	int						xenonUnknown04[( 0x98 - 0x04 ) / 4];	// XENON: retail searchPaths is at 0x4E80. Venom pak data. UNKNOWN.
+	int *					xenonUnknown98;		// 0x98: indexed by VenomFileSystem67
+	int						xenonUnknown9C[( 0xE0 - 0x9C ) / 4];	// UNKNOWN
+	float					xenonUnknownE0;		// 0xE0: read by VenomFileSystem25, zeroed by VenomFileSystem26
+	int						xenonUnknownE4[( 0x4E80 - 0xE4 ) / 4];	// UNKNOWN
 #endif
 	searchpath_t *			searchPaths;
 	int						readCount;			// total bytes read

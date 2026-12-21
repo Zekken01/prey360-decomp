@@ -29,6 +29,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 idRenderSystemLocal	tr;
 idRenderSystem	*renderSystem = &tr;
@@ -753,9 +756,11 @@ void idRenderSystemLocal::WriteDemoPics() {
 }
 #endif
 
+#ifndef _XENON
 void idRenderSystemLocal::DrawDemoPics() {
 	demoGuiModel->EmitFullScreen();
 }
+#endif
 
 /*
 =============
@@ -878,7 +883,22 @@ void	idRenderSystemLocal::CropRenderSize( int width, int height, bool makePowerO
 		common->Error( "CropRenderSize: bad sizes" );
 	}
 
-#ifndef _XENON
+#ifdef _XENON
+	// XENON: every crop covers the whole device back buffer
+	if ( currentRenderCrop == MAX_RENDER_CROPS ) {
+		common->Error( "idRenderSystemLocal::CropRenderSize: currentRenderCrop == MAX_RENDER_CROPS" );
+	}
+
+	currentRenderCrop++;
+
+	renderCrop_t *rc = &renderCrops[currentRenderCrop];
+
+	rc->x = 0;
+	rc->y = 0;
+	rc->width = renderDevice.width;
+	rc->height = renderDevice.height;
+}
+#else
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_CROP_RENDER );
@@ -890,7 +910,6 @@ void	idRenderSystemLocal::CropRenderSize( int width, int height, bool makePowerO
 			common->Printf( "write DC_CROP_RENDER\n" );
 		}
 	}
-#endif
 
 	// convert from virtual SCREEN_WIDTH/SCREEN_HEIGHT coordinates to physical OpenGL pixels
 	renderView_t renderView;
@@ -941,6 +960,7 @@ void	idRenderSystemLocal::CropRenderSize( int width, int height, bool makePowerO
 	rc->width = width;
 	rc->height = height;
 }
+#endif
 
 /*
 ================
@@ -948,6 +968,10 @@ UnCrop
 ================
 */
 void idRenderSystemLocal::UnCrop() {
+#ifdef _XENON
+	// XENON: empty; the crop stack is reset by BeginFrame
+}
+#else
 	if ( !glConfig.isInitialized ) {
 		return;
 	}
@@ -962,7 +986,6 @@ void idRenderSystemLocal::UnCrop() {
 
 	currentRenderCrop--;
 
-#ifndef _XENON
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_UNCROP_RENDER );
@@ -971,8 +994,8 @@ void idRenderSystemLocal::UnCrop() {
 			common->Printf( "write DC_UNCROP\n" );
 		}
 	}
-#endif
 }
+#endif
 
 /*
 ================
@@ -983,10 +1006,11 @@ void idRenderSystemLocal::CaptureRenderToImage( const char *imageName ) {
 	if ( !glConfig.isInitialized ) {
 		return;
 	}
+#ifndef _XENON	// XENON: the gui drawing is not closed first
 	guiModel->EmitFullScreen();
 	guiModel->Clear();
 
-#ifndef _XENON
+
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_CAPTURE_RENDER );
@@ -1021,6 +1045,7 @@ CaptureRenderToFile
 
 ==============
 */
+#ifndef _XENON
 void idRenderSystemLocal::CaptureRenderToFile( const char *fileName, bool fixAlpha ) {
 	if ( !glConfig.isInitialized ) {
 		return;
@@ -1054,6 +1079,7 @@ void idRenderSystemLocal::CaptureRenderToFile( const char *fileName, bool fixAlp
 	R_StaticFree( data );
 	R_StaticFree( data2 );
 }
+#endif
 
 
 /*

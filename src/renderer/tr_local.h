@@ -767,14 +767,24 @@ public:
 	virtual void			SetShuttleView( bool view ) { shuttleView = view; }
 	virtual bool			SupportsFragmentPrograms( void );
 	virtual int				VideoCardNumber( void );
+#ifndef _XENON	// XENON: no render demos
 	virtual void			WriteDemoPics();
+#endif
+#ifndef _XENON	// XENON: no render demos
 	virtual void			DrawDemoPics();
+#endif
 	virtual void			BeginFrame( int windowWidth, int windowHeight );
 	virtual void			EndFrame( int *frontEndMsec, int *backEndMsec );
+#ifdef _XENON	// XENON: not virtual; the screenshot commands call it directly
+	void					TakeScreenshot( int width, int height, const char *fileName, int downSample, renderView_t *ref );
+#else
 	virtual void			TakeScreenshot( int width, int height, const char *fileName, int downSample, renderView_t *ref );
+#endif
 	virtual void			CropRenderSize( int width, int height, bool makePowerOfTwo = false, bool forceDimensions = false );
 	virtual void			CaptureRenderToImage( const char *imageName );
+#ifndef _XENON	// XENON: not in the interface
 	virtual void			CaptureRenderToFile( const char *fileName, bool fixAlpha );
+#endif
 	virtual void			UnCrop();
 	virtual void			GetCardCaps( bool &oldCard, bool &nv10or20 );
 	virtual bool			UploadImage( const char *imageName, const byte *data, int width, int height );

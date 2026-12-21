@@ -170,15 +170,15 @@ public:
 
 class idRenderModel {
 public:
-	virtual						~idRenderModel() {};
-
 #ifdef _XENON
-	// XENON: three Venom slots before InitFromFile in the retail vtable (InitFromFile is slot 4,
-	// Name slot 18). Names and signatures unknown.
+	// XENON: three Venom slots come first in the retail vtable, then the destructor (slot 3);
+	// InitFromFile is slot 4, Name slot 18. Names and signatures unknown; the first one checks
+	// glConfig.isInitialized and walks the surfaces, and the model manager calls it for every model.
 	virtual void				VenomRenderModel1( void ) = 0;
 	virtual void				VenomRenderModel2( void ) = 0;
 	virtual void				VenomRenderModel3( void ) = 0;
 #endif
+	virtual						~idRenderModel() {};
 
 	// Loads static models only, dynamic models must be loaded by the modelManager
 	virtual void				InitFromFile( const char *fileName ) = 0;
@@ -331,8 +331,12 @@ public:
 
 #ifndef _XENON	// XENON: no demo slots (retail vtable ends at NearestJoint, 43 slots)
 	// Writing to and reading from a demo file.
+#ifndef _XENON	// XENON: no render demos
 	virtual void				ReadFromDemoFile( class idDemoFile *f ) = 0;
+#endif
+#ifndef _XENON	// XENON: no render demos
 	virtual void				WriteToDemoFile( class idDemoFile *f ) = 0;
+#endif
 #endif
 };
 
