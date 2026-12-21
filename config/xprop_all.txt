@@ -851,7 +851,6 @@
 82428790   6 NONE   CALLED   ?GetTouchPos@hhMonsterAI@@QAA?AVidVec3@@PAVidEntity@@PBVhhReactionDesc@@@Z
 8242a360  36 MULTI  RESOLVED ?BecameBound@hhMonsterAI@@UAAXPAVhhBindController@@@Z
 8242aa60  34 NONE   CALLED   ?AttackMelee@hhMonsterAI@@UAA_NPBD@Z
-8242c280  18 NONE   CALLED   ?LinkScriptVariables@hhMonsterAI@@UAAXXZ
 8242cf30  34 MULTI  RESOLVED ?HideNoDormant@hhMonsterAI@@UAAXXZ
 8242d630  28 NONE   CALLED   ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
 8242e9f8  36 NONE   CALLED   ?Damage@hhMonsterAI@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
@@ -861,7 +860,7 @@
 82432b18   2 MULTI  RESOLVED ?GetType@hhSphereBoss@@UBAPAVidTypeInfo@@XZ
 82432f28   2 NONE   CALLED   ?ReachedPos@hhSphereBoss@@UBA_NABVidVec3@@W4moveCommand_t@@@Z
 824333f0   2 NONE   CALLED   ?AdjustFlySpeed@hhSphereBoss@@UAAXAAVidVec3@@@Z
-82433ce0   2 NONE   CALLED   ?LinkScriptVariables@hhSphereBoss@@UAAXXZ
+82433ce0   2 MULTI  RESOLVED ?LinkScriptVariables@hhSphereBoss@@UAAXXZ
 82434888   2 NONE   CALLED   ?LaunchProjectile@hhSphereBoss@@UAAPAVidProjectile@@PBDPAVidEntity@@_NPBVidDict@@@Z
 82435b38   2 MULTI  RESOLVED ?GetType@hhAISpawnCase@@UBAPAVidTypeInfo@@XZ
 82437098   0 NONE   RESOLVED ??0hhReactionHandler@@QAA@XZ
@@ -873,11 +872,11 @@
 8243b888   2 MULTI  RESOLVED ?GetType@hhAIPassageway@@UBAPAVidTypeInfo@@XZ
 8243bc10   0 NONE   PAIRED   ?Event_Trigger@hhAIPassageway@@IAAXPAVidEntity@@@Z
 8243bf38   2 MULTI  RESOLVED ?GetType@hhMutilatedHuman@@UBAPAVidTypeInfo@@XZ
-8243c6e0   2 NONE   CALLED   ?LinkScriptVariables@hhMutilatedHuman@@UAAXXZ
+8243c6e0   2 MULTI  RESOLVED ?LinkScriptVariables@hhMutilatedHuman@@UAAXXZ
 8243c940   2 NONE   CALLED   ?AnimMove@hhMutilatedHuman@@UAAXXZ
 8243d300   2 NONE   CALLED   ?Damage@hhMutilatedHuman@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 8243e5f8   2 MULTI  RESOLVED ?GetType@hhMutate@@UBAPAVidTypeInfo@@XZ
-8243e608   2 NONE   CALLED   ?LinkScriptVariables@hhMutate@@MAAXXZ
+8243e608   2 MULTI  RESOLVED ?LinkScriptVariables@hhMutate@@MAAXXZ
 8243e670   0 NONE   PAIRED   ?Event_OnProjectileLaunch@hhMutate@@IAAXPAVhhProjectile@@@Z
 8243eb38   0 MULTI  RESOLVED ?CreateInstance@hhAIInspector@@SAPAVidClass@@XZ
 8243ebe8   2 MULTI  RESOLVED ?GetType@hhKeeperSimple@@UBAPAVidTypeInfo@@XZ
@@ -886,7 +885,7 @@
 8243eca0   0 NONE   RESOLVED ?Event_EndBlast@hhKeeperSimple@@IAAXXZ
 8243ef88   0 NONE   RESOLVED ?Event_GetTriggerEntity@hhKeeperSimple@@IAAXXZ
 8243f1d0   0 NONE   PAIRED   ?Event_TelepathicThrow@hhKeeperSimple@@IAAXXZ
-8243fc60   2 NONE   CALLED   ?LinkScriptVariables@hhKeeperSimple@@UAAXXZ
+8243fc60   2 MULTI  RESOLVED ?LinkScriptVariables@hhKeeperSimple@@UAAXXZ
 8243fd08   0 NONE   PAIRED   ?Event_UpdateTelepathicThrow@hhKeeperSimple@@IAAXXZ
 824402f8   2 MULTI  RESOLVED ?Hide@hhKeeperSimple@@UAAXXZ
 824409e0   1 MULTI  RESOLVED ?Event_TeleportEnter@hhKeeperSimple@@IAAXXZ
@@ -906,21 +905,18 @@
 824474f0   2 NONE   CALLED   ?ReachedPos@hhHunterSimple@@UBA_NABVidVec3@@W4moveCommand_t@@@Z
 82448078   0 NONE   PAIRED   ?Event_SayEnemyInfo@hhHunterSimple@@QAAXXZ
 8244bde0   2 NONE   CALLED   ?CanSee@hhHunterSimple@@UAA_NPAVidEntity@@_N@Z
-8244c808   2 NONE   CALLED   ?LinkScriptVariables@hhHunterSimple@@UAAXXZ
 8244d8e0   2 NONE   CALLED   ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
 8244eca8   0 NONE   PAIRED   ?Event_OnProjectileLaunch@hhHunterSimple@@QAAXPAVhhProjectile@@@Z
 8244f4b0   2 NONE   CALLED   ?AnimMove@hhHunterSimple@@UAAXXZ
 82450390   2 NONE   CALLED   ?LaunchProjectile@hhHunterSimple@@UAAPAVidProjectile@@PBDPAVidEntity@@_NPBVidDict@@@Z
 82451130   2 NONE   CALLED   ?Think@hhHunterSimple@@UAAXXZ
 82453300   2 MULTI  RESOLVED ?GetType@hhHarvesterSimple@@UBAPAVidTypeInfo@@XZ
-82453ff8   2 NONE   CALLED   ?LinkScriptVariables@hhHarvesterSimple@@UAAXXZ
 824540a0   2 NONE   CALLED   ?Pain@hhHarvesterSimple@@MAA_NPAVidEntity@@0HABVidVec3@@H@Z
 82455898   2 NONE   CALLED   ?AnimMove@hhHarvesterSimple@@MAAXXZ
 82456918   0 NONE   PAIRED   ?Event_AntiProjectileAttack@hhHarvesterSimple@@IAAXPAVhhProjectile@@@Z
 82457608   2 MULTI  RESOLVED ?GetType@hhGasbagSimple@@UBAPAVidTypeInfo@@XZ
 824581d8   0 NONE   PAIRED   ?Event_LaunchPod@hhGasbagSimple@@IAAXXZ
 82458b08   2 MULTI  RESOLVED ?Gib@hhGasbagSimple@@UAAXABVidVec3@@PBD@Z
-82458e30   2 NONE   CALLED   ?LinkScriptVariables@hhGasbagSimple@@MAAXXZ
 82459e48   2 NONE   CALLED   ?LaunchProjectileAtVec@hhGasbagSimple@@MAAPAVidProjectile@@ABVidVec3@@ABVidMat3@@0_NPBVidDict@@@Z
 8245a4f8   2 NONE   CALLED   ?LaunchProjectileAtVec@hhGasbagSimple@@MAAPAVidProjectile@@PBDABVidVec3@@_NPBVidDict@@@Z
 8245afc0   2 NONE   CALLED   ?Killed@hhGasbagSimple@@MAAXPAVidEntity@@0HABVidVec3@@H@Z
@@ -934,7 +930,6 @@
 82461b98   0 NONE   PAIRED   ?Event_LaserOn@hhCreatureX@@IAAXXZ
 82462a90   9 MULTI  RESOLVED ?Event_SparkRight@hhCreatureX@@IAAXXZ
 82462be0   9 MULTI  RESOLVED ?Event_SparkLeft@hhCreatureX@@IAAXXZ
-82462fc0   2 NONE   CALLED   ?LinkScriptVariables@hhCreatureX@@UAAXXZ
 82464520   0 NONE   PAIRED   ?Event_GunRecharge@hhCreatureX@@IAAXH@Z
 82465258   2 NONE   CALLED   ?UpdateAnimationControllers@hhCreatureX@@MAA_NXZ
 82466580   0 NONE   PAIRED   ?Event_LeftGunDeath@hhCreatureX@@IAAXXZ
@@ -947,7 +942,6 @@
 8246f4d0   2 MULTI  RESOLVED ?GetType@hhCenturion@@UBAPAVidTypeInfo@@XZ
 82470200   0 NONE   RESOLVED ?Event_ReachedObstruction@hhCenturion@@IAAXXZ
 82470fb0   0 NONE   RESOLVED ?Event_ForceFieldToggle@hhCenturion@@IAAXH@Z
-82471518   2 NONE   CALLED   ?LinkScriptVariables@hhCenturion@@MAAXXZ
 82471b48   0 NONE   PAIRED   ?Event_CenturionLooseArm@hhCenturion@@IAAXXZ
 82471fc0   2 NONE   CALLED   ?Think@hhCenturion@@UAAXXZ
 82472928   2 MULTI  RESOLVED ?Cmd_Assert_f@@YAXABVidCmdArgs@@@Z
@@ -982,7 +976,6 @@
 8247f9b0   2 MULTI  RESOLVED ?GetType@hhSniperRifleFireController@@UBAPAVidTypeInfo@@XZ
 8247f9e8   2 MULTI  RESOLVED ?GetType@hhWeaponRifle@@UBAPAVidTypeInfo@@XZ
 8247fa18   2 MULTI  RESOLVED ?GetType@hhWeaponZoomable@@UBAPAVidTypeInfo@@XZ
-82480a48   2 NONE   CALLED   ?ZoomIn@hhWeaponRifle@@UAAXXZ
 824813d0   0 NONE   PAIRED   ?CreateInstance@hhWeaponRifle@@SAPAVidClass@@XZ
 824817a8   2 MULTI  RESOLVED ?GetType@hhWeaponHider@@UBAPAVidTypeInfo@@XZ
 824817b8   2 MULTI  RESOLVED ?GetType@hhHiderWeaponAltFireController@@UBAPAVidTypeInfo@@XZ
@@ -1140,10 +1133,8 @@
 824b1640   0 NONE   RESOLVED ?Event_ClipSize@hhWeapon@@IAAXXZ
 824b1d30  18 MULTI  RESOLVED ?GetMasterDefaultPosition@hhWeapon@@UBAXAAVidVec3@@AAVidMat3@@@Z
 824b2a48   4 NONE   CALLED   ?LaunchProjectiles@hhWeapon@@IAAXPAVhhWeaponFireController@@@Z
-824b3970  18 NONE   CALLED   ?InitScriptObject@hhWeapon@@UAAXPBD@Z
 824b4218   2 MULTI  RESOLVED ?SnapUp@hhWeapon@@QAAXXZ
 824b4280   2 MULTI  RESOLVED ?SnapDown@hhWeapon@@QAAXXZ
-824b53c0   2 NONE   CALLED   ?Restore@hhWeapon@@QAAXPAVidRestoreGame@@@Z
 824b6920   2 MULTI  RESOLVED ?SetFriction@hhPhysics_Vehicle@@UAAXMMM@Z
 824b6930   2 MULTI  RESOLVED ?GetType@hhPhysics_Vehicle@@UBAPAVidTypeInfo@@XZ
 824b6940   2 MULTI  RESOLVED ?WriteToSnapshot@hhPhysics_Vehicle@@UBAXAAVidBitMsgDelta@@@Z
@@ -1510,7 +1501,6 @@
 82518d30   4 NONE   CALLED   ?Teleport@hhPlayer@@UAAXABVidVec3@@ABVidAngles@@PAVidEntity@@@Z
 825199c8   4 NONE   CALLED   ?Save@hhPlayer@@QBAXPAVidSaveGame@@@Z
 8251b0c8   4 NONE   CALLED   ?UpdateHudStats@hhPlayer@@UAAXPAVidUserInterface@@@Z
-8251b850   4 NONE   CALLED   ?LinkScriptVariables@hhPlayer@@UAAXXZ
 8251bf30   6 MULTI  RESOLVED ?Event_ResurrectScreenFade@hhPlayer@@IAAXXZ
 8251c218   4 NONE   CALLED   ?WriteToSnapshot@hhPlayer@@UBAXAAVidBitMsgDelta@@@Z
 8251c828   4 MULTI  RESOLVED ?ResetClipModel@hhPlayer@@UAAXXZ
@@ -1746,7 +1736,6 @@
 82572b30   2 NONE   CALLED   ?DoPlayerMove@hhArcadeGame@@QAAXXZ
 82573378   2 MULTI  RESOLVED ?GetType@hhAnimDriven@@UBAPAVidTypeInfo@@XZ
 82573718   2 MULTI  RESOLVED ?ClearAllAnims@hhAnimDriven@@QAAXXZ
-82573810   0 MULTI  RESOLVED ?strstr@@YAPADPADPBD@Z
 82573818   2 NONE   CALLED   ?Spawn@hhAnimDriven@@QAAXXZ
 82574380   2 NONE   CALLED   ?CreateInstance@hhAnimDriven@@SAPAVidClass@@XZ
 82574680   2 MULTI  RESOLVED ?BlendDelta@hhAnimBlend@@MBAXHHAAVidVec3@@AAM@Z
@@ -1795,7 +1784,7 @@
 8257b468   0 NONE   PAIRED   ?Event_GetCvar@idThread@@IBAXPBD@Z
 8257b648   2 NONE   CALLED   ??0idThread@@QAA@PAVidEntity@@PBVfunction_t@@@Z
 8257b9a0   8 MULTI  RESOLVED ?Warning@idThread@@QBAXPBDZZ
-8257bdd0  24 MULTI  RESOLVED ?Error@idThread@@QBAXPBDZZ
+8257bdd0  26 MULTI  RESOLVED ?Error@idThread@@QBAXPBDZZ
 8257c990   8 MULTI  RESOLVED ?EndMultiFrameEvent@idThread@@SAXPAVidEntity@@PBVidEventDef@@@Z
 8257c9e8   4 MULTI  RESOLVED ?BeginMultiFrameEvent@idThread@@SA_NPAVidEntity@@PBVidEventDef@@@Z
 8257dbd0   2 MULTI  RESOLVED ?VerifyData@idTypeDefString@@UBA_NPBD@Z
@@ -2279,7 +2268,6 @@
 82631128  34 NONE   CALLED   ?ReachedPos@idAI@@MBA_NABVidVec3@@W4moveCommand_t@@@Z
 82631380   8 NONE   CALLED   ?KickObstacles@idAI@@IAAXABVidVec3@@MPAVidEntity@@@Z
 82633e98   8 NONE   CALLED   ?CheckObstacleAvoidance@idAI@@IAAXABVidVec3@@AAV2@@Z
-82634970   2 NONE   CALLED   ?LinkScriptVariables@idAI@@MAAXXZ
 82634e10   2 NONE   CALLED   ?TestArea@idAASFindAttackPosition@@UAA_NPBVidAAS@@H@Z
 82635580   2 NONE   CALLED   ?UpdateParticles@idAI@@IAAXXZ
 82635b98   4 NONE   CALLED   ?TriggerWeaponEffects@idAI@@IAAXABVidVec3@@ABVidMat3@@@Z
@@ -2321,7 +2309,6 @@
 82649350   0 NONE   RESOLVED ?Event_ClipSize@idWeapon@@IAAXXZ
 8264b558   0 MULTI  RESOLVED ??1idTrigger_Touch@@UAA@XZ
 8264b728   4 NONE   RESOLVED ?GetGlobalJointTransform@idWeapon@@QAA_N_NW4jointHandle_t@@AAVidVec3@@AAVidMat3@@@Z
-8264c108   2 NONE   CALLED   ?Restore@idWeapon@@QAAXPAVidRestoreGame@@@Z
 8264cb90   0 NONE   PAIRED   ?Event_EjectBrass@idWeapon@@IAAXXZ
 8264ce70   0 NONE   PAIRED   ?Event_Melee@idWeapon@@IAAXXZ
 8264d828   0 NONE   PAIRED   ?Event_LaunchProjectiles@idWeapon@@IAAXHMMMM@Z
@@ -2487,7 +2474,6 @@
 82666770   0 NONE   PAIRED   ?Event_GetCurrentWeapon@idPlayer@@IAAXXZ
 82667208   0 NONE   PAIRED   ?Event_GetPreviousWeapon@idPlayer@@IAAXXZ
 82668328   2 NONE   CALLED   ?Damage@idPlayer@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
-8266a218   2 NONE   CALLED   ?LinkScriptVariables@idPlayer@@UAAXXZ
 8266add8   4 NONE   CALLED   ?SetClipModel@idPlayer@@QAAXXZ
 8266b240   8 MULTI  RESOLVED ?AltAmmoIndexForWeaponClass@idInventory@@QAAHPBDPAH@Z
 8266b360   4 MULTI  RESOLVED ?AmmoIndexForWeaponClass@idInventory@@QAAHPBDPAH@Z
@@ -2880,8 +2866,6 @@
 826f5968  56 NONE   CALLED   ?Event_Footprint_Left@idActor@@MAAXXZ
 826f60a8   2 NONE   CALLED   ?AddBasePush@idActor@@IAAXABVidVec3@@HPBVidDict@@@Z
 826fa5e8  32 NONE   RESOLVED ?SyncAnimChannels@idActor@@IAAXHHH@Z
-826fb7a0   6 NONE   CALLED   ?FinishSetup@idActor@@IAAXXZ
-826fce50   2 NONE   CALLED   ?Restore@idActor@@QAAXPAVidRestoreGame@@@Z
 826fdc90   0 NONE   PAIRED   ??4idWinVar@@QAAAAV0@ABV0@@Z
 826fdc90  56 MULTI  RESOLVED ?SpawnGibs@idActor@@UAAXABVidVec3@@PBD@Z
 826fe790   2 NONE   CALLED   ?Attach@idActor@@QAAXPAVidEntity@@@Z
@@ -3382,7 +3366,6 @@
 82805f90   1 NONE   CALLED   ?HandleRestartMenuCommands@idSessionLocal@@QAAXPBD@Z
 82807918   2 NONE   CALLED   ?WriteCDKey@idSessionLocal@@UAAXXZ
 82807920   2 NONE   CALLED   ?ReadCDKey@idSessionLocal@@UAAXXZ
-82807948   2 NONE   CALLED   ?SetPlayingSoundWorld@idSessionLocal@@UAAX_N@Z
 82807ce0   0 ?      PAIRED   ?EmitClientAuth@idSessionLocal@@UAAXXZ
 82807d28   2 NONE   CALLED   ?GetServerInfo@idAsyncClient@@QAAXPBD@Z
 82807eb8   2 MULTI  RESOLVED ?GetDeathwalkMapName@idSessionLocal@@UAAPBDXZ
@@ -3399,7 +3382,6 @@
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
 8280e9a0   2 NONE   CALLED   ?Shutdown@idSessionLocal@@UAAXXZ
 8280ee40   2 NONE   CALLED   ??0idSessionLocal@@QAA@XZ
-8280f690   0 NONE   PAIRED   ?PlayLoadingMusic@idSessionLocal@@QAAXXZ
 8280f930   2 NONE   CALLED   ?AddDeathwalkServerInfo@idSessionLocal@@UAAXXZ
 8280fd40   0 NONE   PAIRED   ?GetLastQuickSave@idSessionLocal@@QAA?AVidStr@@XZ
 828103e8   2 NONE   CALLED   ?Draw@idSessionLocal@@QAAXXZ
@@ -3563,7 +3545,6 @@
 8284f480   2 MULTI  RESOLVED ?InitTool@idCommonLocal@@UAAXW4toolFlag_t@@PBVidDict@@@Z
 8284f488   1 MULTI  RESOLVED ?ClearCommandLine@idCommonLocal@@AAAXXZ
 8284f588   2 MULTI  RESOLVED ?SetGamePadRumble@idCommonLocal@@UAAXHH@Z
-8284ffc0   4 NONE   CALLED   ?SingleAsyncTic@idCommonLocal@@AAAXXZ
 828501c0   1 MULTI  RESOLVED ??__FimageManager@@YAXXZ
 828501c0   2 MULTI  RESOLVED ?Com_StartBuild_f@@YAXABVidCmdArgs@@@Z
 82850510   2 NONE   CALLED   ?VPrintf@idCommonLocal@@UAAXPBDPAD@Z
@@ -3740,12 +3721,12 @@
 828b1530 325 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  15 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
 828b17a8 1047 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
-828b2c80 372 NONE   CALLED   ?Clear@idDict@@QAAXXZ
+828b2c80 376 NONE   CALLED   ?Clear@idDict@@QAAXXZ
 828b3758   2 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   2 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3d58   4 NONE   CALLED   ?SetDefaults@idDict@@QAAXPBV1@@Z
 828b4a10  30 NONE   CALLED   ?Copy@idDict@@QAAXABV1@@Z
-828b6000  63 NONE   CALLED   ??4idDict@@QAAAAV0@ABV0@@Z
+828b6000  67 NONE   CALLED   ??4idDict@@QAAAAV0@ABV0@@Z
 828b6bc0   2 NONE   CALLED   ?AppendArg@idCmdArgs@@QAAXPBD@Z
 828b73a8   6 NONE   CALLED   ?BitsToDir@idBitMsg@@SA?AVidVec3@@HH@Z
 828bb310  16 NONE   CALLED   ?RandomSpreadDir@hhUtils@@SA?AVidVec3@@ABVidMat3@@M@Z
@@ -3880,7 +3861,7 @@
 829064d0   5 MULTI  RESOLVED ??__Eg_VenomInputControllerID@@YAXXZ
 82906620   4 MULTI  RESOLVED ??__Ecom_preciseTic@@YAXXZ
 82906690   4 MULTI  RESOLVED ??__Ecom_asyncInput@@YAXXZ
-82906700   2 MULTI  RESOLVED ??__Ecom_asyncSound@@YAXXZ
+82906700   5 MULTI  RESOLVED ??__Ecom_asyncSound@@YAXXZ
 82906770   4 MULTI  RESOLVED ??__Ecom_forceGenericSIMD@@YAXXZ
 829067e0   4 MULTI  RESOLVED ??__Ecom_developer@@YAXXZ
 82906850   2 MULTI  RESOLVED ??__Ecom_allowConsole@@YAXXZ
@@ -3930,7 +3911,7 @@
 82907e10   2 MULTI  RESOLVED ??__E?com_guid@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907e80   2 MULTI  RESOLVED ??__E?g_subtitles@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907ef0   2 MULTI  RESOLVED ??__E?com_demoPaused@idSessionLocal@@2VidCVar@@A@@YAXXZ
-82907f60   2 MULTI  RESOLVED ??__E?g_levelLoadMusic@idSessionLocal@@2VidCVar@@A@@YAXXZ
+82907f60   5 MULTI  RESOLVED ??__E?g_levelLoadMusic@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907fd0   2 MULTI  RESOLVED ??__E?g_deathwalk@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82908040   5 MULTI  RESOLVED ??__Ee3_demoIndex@@YAXXZ
 829080b0   1 MULTI  RESOLVED ??__EsessLocal@@YAXXZ

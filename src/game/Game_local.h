@@ -1117,8 +1117,13 @@ ID_INLINE int idEntityPtr<type>::GetEntityNum( void ) const {
 
 template<class type, etype_t etype, class returnType>
 ID_INLINE void idScriptVariable<type, etype, returnType>::LinkTo( idScriptObject &obj, const char *name ) {
-	// MACOS_X: the Mac build has no check for a missing field
 	data = ( type * )obj.GetVariable( name, etype );
+#ifdef _XENON
+	if ( !data ) {
+		gameLocal.Error( "Missing '%s' field in script object '%s'", name, obj.GetTypeName() );
+	}
+#endif
+	// MACOS_X: the Mac build has no check for a missing field
 }
 
 #endif	/* !__GAME_LOCAL_H__ */

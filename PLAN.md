@@ -202,6 +202,15 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **No tools or test commands:** idCommonLocal::InitCommands has no dmap, renderbump, runAAS,
   runAASDir, runReach, roq, testSIMD, setMachineSpec or execImageQuality; the game has no
   exportmodels, reexportmodels or playTime; testVideo is an empty function.
+- **Script variables:** idScriptVariable::LinkTo keeps id's "Missing '%s' field in script object
+  '%s'" error on the 360 (the Mac build dropped it).
+- **Small Venom additions:** the rifle zoom overlay gets "makeWidescreen" instead of "zoomIn" when
+  r_aspectRatio is set; view auto-levelling only runs with the ui_autoCentre option and never in
+  multiplayer; with s_DisableSound set, the async tic skips the sound update and the session never
+  changes the playing sound world; the loading music is always Venom_LoadLoop.
+- **To do:** hhWeaponFireController::DetermineAimAxis has a large aim assist block (ui_aimAssist,
+  single player only, not on the spherebrain map). The file system constructor names a Venom pak
+  object "FrontEnd" at +0x28 with its own constructor (0x827BE230): part of the BPak work.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

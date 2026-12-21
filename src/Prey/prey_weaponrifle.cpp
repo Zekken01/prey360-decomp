@@ -264,7 +264,16 @@ void hhWeaponRifle::ZoomIn() {
 	RestoreGUI( "gui_zoomOverlay", &zoomOverlayGui );
 
 	if (zoomOverlayGui && !alreadyZoomed) {
+#ifdef _XENON
+		// XENON: a widescreen overlay when the aspect ratio is not 4:3
+		if ( r_aspectRatio.GetInteger() ) {
+			zoomOverlayGui->HandleNamedEvent("makeWidescreen");
+		} else {
+			zoomOverlayGui->HandleNamedEvent("zoomIn");
+		}
+#else
 		zoomOverlayGui->HandleNamedEvent("zoomIn");
+#endif
 
 		// Display Tips
 		if (!gameLocal.isMultiplayer && g_tips.GetBool()) {

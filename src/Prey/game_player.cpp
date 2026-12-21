@@ -2558,6 +2558,10 @@ idAngles hhPlayer::DetermineViewAngles( const usercmd_t& cmd, idAngles& cmdAngle
 		fpitch > 1.f  && 
 		idMath::Fabs(oldCmdAngles[YAW] - cmdAngles[YAW]) < 1.0f && 
 		idMath::Fabs(oldCmdAngles[PITCH] - cmdAngles[PITCH]) < 1.0f
+#ifdef _XENON
+		// XENON: auto centring is an option, and single player only
+		&& cvarSystem->GetCVarBool( "ui_autoCentre" ) && !gameLocal.isMultiplayer
+#endif
 	)
 	{
 		// dont start the leveling until we have .5 sec of valid movement

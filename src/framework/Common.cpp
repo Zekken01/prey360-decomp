@@ -2963,6 +2963,10 @@ void idCommonLocal::SingleAsyncTic( void ) {
 		usercmdGen->UsercmdInterrupt();
 	}
 
+#ifdef _XENON
+	// XENON: sound can be switched off
+	if ( !cvarSystem->GetCVarBool( "s_DisableSound" ) ) {
+#endif
 	switch ( com_asyncSound.GetInteger() ) {
 		case 1:
 			soundSystem->AsyncUpdate( 0 );
@@ -2971,6 +2975,9 @@ void idCommonLocal::SingleAsyncTic( void ) {
 			soundSystem->AsyncUpdateWrite( 0 );
 			break;
 	}
+#ifdef _XENON
+	}
+#endif
 
 	// we update com_ticNumber after all the background tasks
 	// have completed their work for this tic

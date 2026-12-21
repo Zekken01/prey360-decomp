@@ -3854,6 +3854,12 @@ idSessionLocal::SetPlayingSoundWorld
 ===============
 */
 void idSessionLocal::SetPlayingSoundWorld( bool pause ) {
+#ifdef _XENON
+	// XENON: sound can be switched off
+	if ( cvarSystem->GetCVarBool( "s_DisableSound" ) ) {
+		return;
+	}
+#endif
 	if ( guiActive && ( guiActive == guiMainMenu || guiActive == guiIntro || guiActive == guiLoading || ( guiActive == guiMsg && !mapSpawned ) ) ) {
 		soundSystem->SetPlayingSoundWorld( menuSoundWorld );
 	} else if ( insideExecuteMapChange ) {
@@ -3915,6 +3921,9 @@ void idSessionLocal::PlayLoadingMusic( void ) {
 		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
 	}
 	idStr music = mapDef->dict.GetString( "snd_loadmusic" );
+#ifdef _XENON
+	music = "Venom_LoadLoop";	// XENON: one loading loop for every map
+#endif
 	if ( soundSystem && music.Length() ) {
 		loadingMusicPlaying = true;
 		SetPlayingSoundWorld( false );
