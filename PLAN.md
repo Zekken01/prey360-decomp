@@ -117,6 +117,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   starts Venom's Xbox Live code (a singleton at 0x840E4248; `vxLive` is our name for it). `main`
   (0x82743678) takes the arguments after `default.xex"` on the command line and, after
   Sys_StartAsyncThread, waits for Venom's loading thread to release the D3D device (not written yet).
+- **No `/EHsc`:** idLib, game and engine were all compiled without C++ unwind semantics. With `/EHsc`,
+  every function that has to destroy an object on unwind (constructors, destructors, functions with
+  idStr locals) gets an unwind frame and a frame pointer in r31. Dropping the flag placed 1,925 more
+  functions (25.7% to 36.7% of retail code).
 - **Heap:** on Xenon Mem_Alloc/Mem_Free/Mem_Alloc16/Mem_Free16 call XMemAlloc/XMemFree with two
   attribute words (read/write heap memory, default alignment) set up once by Mem_SetAttributes
   (0x828AF558). They are plain globals, not file statics. id's idHeap is still built and Mem_Init

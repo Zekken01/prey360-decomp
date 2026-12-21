@@ -6,20 +6,20 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 ## Progress
 
-**About a quarter of the retail executable is decompiled and matching.** Leaving out Microsoft's
-XDK libraries, which are linked in as shipped and never need decompiling, that is about a third of
-the code there is to write (35%).
+**About 37% of the retail executable is decompiled and matching.** Leaving out Microsoft's
+XDK libraries, which are linked in as shipped and never need decompiling, that is about half of
+the code there is to write (51%).
 
-![done](https://img.shields.io/badge/done-25.7%25-brightgreen) ![close](https://img.shields.io/badge/close-28.9%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-17.9%25-red)
+![done](https://img.shields.io/badge/done-36.7%25-brightgreen) ![close](https://img.shields.io/badge/close-20.0%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-15.7%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 25.7% | 9,449 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,580 are already byte-identical). |
-| **Close** | 28.9% | 3,046 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 36.7% | 11,372 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,607 are already byte-identical). |
+| **Close** | 20.0% | 1,512 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 17.9% | 7,889 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 15.7% | 7,500 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -42,7 +42,7 @@ Removed features stay in the source behind `#ifndef _XENON`.
 
 What is known about the build, and what has been fixed so far, is logged in [PLAN.md](PLAN.md) under "Findings so far". Highlights:
 
-- **Compiler flags:** the Prey SDK's VS2005 Release settings plus `/GL`. Some functions are byte-identical with no source changes.
+- **Compiler flags:** the Prey SDK's VS2005 Release settings plus `/GL`, without `/EHsc`. Venom built the whole game without C++ unwind semantics; adding them back puts exception frames in thousands of constructors and destructors that retail does not have.
 - **Link-time code generation:** Prey's own objects were compiled with `/GL`. Code is generated at link time, so matching is checked on a linked image, not on single objects.
 - **HH build switches:** the source already has `XENON`, `VENOM` and `GAMEPAD_SUPPORT` switches. The 360 build turns them on.
 

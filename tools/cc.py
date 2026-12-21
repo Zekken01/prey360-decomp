@@ -9,7 +9,10 @@ import xdk
 
 # Prey SDK 2005 Release|Win32 settings (match retail idStr exactly), plus Xenon defines.
 # WIN32 is defined by both PC project files (engine and game); Venom kept it.
-FLAGS = ["/nologo", "/c", "/GL", "/O2", "/Ob2", "/Oi", "/Ot", "/GF", "/GS-", "/Gy", "/GR", "/EHsc",
+# No /EHsc: Venom built everything without C++ unwind semantics. With /EHsc, constructors,
+# destructors and functions with idStr locals get unwind frames (a frame pointer in r31) that
+# retail does not have. try/catch still compiles (warning C4530).
+FLAGS = ["/nologo", "/c", "/GL", "/O2", "/Ob2", "/Oi", "/Ot", "/GF", "/GS-", "/Gy", "/GR", "/wd4530",
          "/W3", "/DWIN32", "/D_XBOX", "/D_XENON", "/DNDEBUG", "/D__DOOM__", "/DHUMANHEAD", "/D_DOTNET_2005"]
 
 
