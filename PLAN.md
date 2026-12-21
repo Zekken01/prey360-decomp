@@ -211,6 +211,18 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **To do:** hhWeaponFireController::DetermineAimAxis has a large aim assist block (ui_aimAssist,
   single player only, not on the spherebrain map). The file system constructor names a Venom pak
   object "FrontEnd" at +0x28 with its own constructor (0x827BE230): part of the BPak work.
+- **No in-game debugger either:** INGAME_DEBUGGER_ENABLED is 0 on the 360 (hhGameLocal::Shutdown is a
+  bare jump to idGameLocal::Shutdown, and none of the debugger gui strings exist).
+- **Empty on the 360:** idConsoleLocal::Draw (the console is never drawn) and
+  idFileSystemLocal::BackgroundDownload.
+- **Build stamps:** retail was compiled on Jun 8 2006; Common.cpp at 10:39:11, SysCvar.cpp at
+  10:38:22. The source pins those strings for _XENON instead of __DATE__ and __TIME__.
+- **Smaller differences:** no jpeg loader (R_LoadImage only renames to .jpg); BuildOSPath keeps
+  id's "Non-portable" warning; memStats prints physical and virtual memory (repeating the physical
+  total); devmap switches developer back off and sets si_gameType to singleplayer; hhPlayer save
+  games end with the four QuickWeaponCVar values.
+- **To do:** idMultiplayerGame::Precache walks a string list (0x829BDE80) and precaches each model_mp
+  and skin_mp entry: helpers 0x827BFBF0 and 0x828B17A8 are not identified yet.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

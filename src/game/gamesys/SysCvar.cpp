@@ -100,8 +100,16 @@ const char *si_spectateArgs[]		= { "Play", "Spectate", NULL };
 //const char *ui_skinArgs[]			= { "skins/characters/player/marine_mp", "skins/characters/player/marine_mp_red", "skins/characters/player/marine_mp_blue", "skins/characters/player/marine_mp_green", "skins/characters/player/marine_mp_yellow", NULL };
 const char *ui_teamArgs[]			= { "Red", "Blue", NULL }; 
 
+#ifdef _XENON
+// XENON: the date and time this file was compiled for the retail build
+#define GAME_VERSION_DATE	"Jun  8 2006"
+#define GAME_VERSION_TIME	"10:38:22"
+#else
+#define GAME_VERSION_DATE	__DATE__
+#define GAME_VERSION_TIME	__TIME__
+#endif
 struct gameVersion_s {
-	gameVersion_s( void ) { sprintf( string, "%s 1.0.%d%s%s %s %s %s", GAME_NAME, BUILD_NUMBER, BUILD_DEBUG, ID_VERSIONTAG, BUILD_STRING, __DATE__, __TIME__ ); }
+	gameVersion_s( void ) { sprintf( string, "%s 1.0.%d%s%s %s %s %s", GAME_NAME, BUILD_NUMBER, BUILD_DEBUG, ID_VERSIONTAG, BUILD_STRING, GAME_VERSION_DATE, GAME_VERSION_TIME ); }
 	char	string[256];
 } gameVersion;
 
@@ -109,7 +117,7 @@ idCVar g_version(					"g_version",				gameVersion.string,	CVAR_GAME | CVAR_ROM, 
 
 // noset vars
 idCVar gamename(					"gamename",					GAME_VERSION,	CVAR_GAME | CVAR_SERVERINFO | CVAR_ROM, "" );
-idCVar gamedate(					"gamedate",					__DATE__,		CVAR_GAME | CVAR_ROM, "" );
+idCVar gamedate(					"gamedate",					GAME_VERSION_DATE,		CVAR_GAME | CVAR_ROM, "" );
 
 // server info
 //HUMANHEAD rww - changed defaults for si_name, si_map, si_maxPlayers

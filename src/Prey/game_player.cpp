@@ -7045,6 +7045,14 @@ void hhPlayer::Save( idSaveGame *savefile ) const {
 	cameraInterpolator.Save( savefile );
 	//HUMANHEAD PCF mdl 05/04/06 - Save whether the light handle is active
 	savefile->WriteBool( IsLighterOn() );
+
+#ifdef _XENON
+	// XENON: the four quick weapon slots
+	savefile->WriteInt( cvarSystem->GetCVarInteger( "QuickWeaponCVar0" ) );
+	savefile->WriteInt( cvarSystem->GetCVarInteger( "QuickWeaponCVar1" ) );
+	savefile->WriteInt( cvarSystem->GetCVarInteger( "QuickWeaponCVar2" ) );
+	savefile->WriteInt( cvarSystem->GetCVarInteger( "QuickWeaponCVar3" ) );
+#endif
 }
 
 //================
@@ -7214,6 +7222,19 @@ void hhPlayer::Restore( idRestoreGame *savefile ) {
 	if ( bLighter ) {
 		lighterHandle = gameRenderWorld->AddLightDef( &lighter );
 	}
+
+#ifdef _XENON
+	// XENON: the four quick weapon slots
+	int quickWeapon = 0;
+	savefile->ReadInt( quickWeapon );
+	cvarSystem->SetCVarInteger( "QuickWeaponCVar0", quickWeapon );
+	savefile->ReadInt( quickWeapon );
+	cvarSystem->SetCVarInteger( "QuickWeaponCVar1", quickWeapon );
+	savefile->ReadInt( quickWeapon );
+	cvarSystem->SetCVarInteger( "QuickWeaponCVar2", quickWeapon );
+	savefile->ReadInt( quickWeapon );
+	cvarSystem->SetCVarInteger( "QuickWeaponCVar3", quickWeapon );
+#endif
 }
 
 int hhPlayer::GetSpiritPower() {

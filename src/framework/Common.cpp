@@ -53,8 +53,16 @@ typedef enum {
 	#define BUILD_DEBUG ""
 #endif
 
+#ifdef _XENON
+// XENON: the date and time this file was compiled for the retail build
+#define VERSION_DATE	"Jun  8 2006"
+#define VERSION_TIME	"10:39:11"
+#else
+#define VERSION_DATE	__DATE__
+#define VERSION_TIME	__TIME__
+#endif
 struct version_s {
-			version_s( void ) { sprintf( string, "%s.%d%s%s %s %s %s", ENGINE_VERSION, BUILD_NUMBER, BUILD_DEBUG, ID_VERSIONTAG, BUILD_STRING, __DATE__, __TIME__ ); }
+			version_s( void ) { sprintf( string, "%s.%d%s%s %s %s %s", ENGINE_VERSION, BUILD_NUMBER, BUILD_DEBUG, ID_VERSIONTAG, BUILD_STRING, VERSION_DATE, VERSION_TIME ); }
 	char	string[256];
 } version;
 
@@ -1169,7 +1177,14 @@ HUMANHEAD
 void Cmd_MemStats_f( const idCmdArgs &args ) {
 	sysMemoryStats_t stats;
 	Sys_GetCurrentMemoryStatus( stats );
+#ifdef _XENON
+	// XENON: the virtual total repeats the physical total
+	common->Printf( "Physical %.4f MB used / %.4f MB Total,   Virtual %.4f MB used / %.4f Total \n",
+		( stats.totalPhysical - stats.availPhysical ) / ( 1024.0f * 1024.0f ), stats.totalPhysical / ( 1024.0f * 1024.0f ),
+		( stats.totalVirtual - stats.availVirtual ) / ( 1024.0f * 1024.0f ), stats.totalPhysical / ( 1024.0f * 1024.0f ) );
+#else
 	common->Printf( "%d MB used / %d MB total\n", stats.totalPageFile - stats.availPageFile, stats.totalPageFile );
+#endif
 }
 
 /*

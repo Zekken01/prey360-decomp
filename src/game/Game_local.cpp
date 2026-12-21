@@ -315,7 +315,11 @@ void idGameLocal::Init( void ) {
 
 	Printf( "--------- Initializing Game ----------\n" );
 	Printf( "gamename: %s\n", GAME_VERSION );
+#ifdef _XENON
+	Printf( "gamedate: %s\n", "Jun  8 2006" );	// XENON: the retail build date
+#else
 	Printf( "gamedate: %s\n", __DATE__ );
+#endif
 
 	// register game specific decl types
 	declManager->RegisterDeclType( "model",				DECL_MODELDEF,		idDeclAllocator<idDeclModelDef> );

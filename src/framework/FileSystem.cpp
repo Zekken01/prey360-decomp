@@ -820,7 +820,10 @@ const char *idFileSystemLocal::BuildOSPath( const char *base, const char *game, 
 
 		if ( testPath.HasUpper() ) {
 
-			// HUMANHEAD: no "Non-portable" warning
+#ifdef _XENON
+			common->Warning( "Non-portable: path contains uppercase characters: %s", testPath.c_str() );
+#endif
+			// HUMANHEAD: no "Non-portable" warning on the Mac
 
 			// attempt a fixup on the fly
 			if ( fs_caseSensitiveOS.GetBool() ) {
@@ -3899,6 +3902,7 @@ idFileSystemLocal::BackgroundDownload
 =================
 */
 void idFileSystemLocal::BackgroundDownload( backgroundDownload_t *bgl ) {
+#ifndef _XENON	// XENON: no background downloads
 	if ( bgl->opcode == DLTYPE_FILE ) {
 		if ( dynamic_cast<idFile_Permanent *>(bgl->f) ) {
 			// add the bgl to the background download list
@@ -3920,6 +3924,7 @@ void idFileSystemLocal::BackgroundDownload( backgroundDownload_t *bgl ) {
 		Sys_TriggerEvent();
 		Sys_LeaveCriticalSection();
 	}
+#endif
 }
 
 /*

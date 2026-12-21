@@ -241,6 +241,18 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 	sprintf( string, "maps/%s.map", map.c_str() );
 	ff = fileSystem->FindFile( string, true );
 	switch ( ff ) {
+#ifdef _XENON	// XENON: the addon case is laid out first
+	case FIND_ADDON:
+		common->Printf( "map %s is in an addon pak - reloading\n", string.c_str() );
+		rl_args.AppendArg( "devmap" );
+		rl_args.AppendArg( map );
+		cmdSystem->SetupReloadEngine( rl_args );
+		return;
+	case FIND_NO:
+		common->Printf( "Can't find map %s\n", string.c_str() );
+		mapCmdPreviousArg.Clear();	// HUMANHEAD
+		return;
+#else
 	case FIND_NO:
 		common->Printf( "Can't find map %s\n", string.c_str() );
 		mapCmdPreviousArg.Clear();	// HUMANHEAD
@@ -251,12 +263,18 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 		rl_args.AppendArg( map );
 		cmdSystem->SetupReloadEngine( rl_args );
 		return;
+#endif
 	default:
 		break;
 	}
 
 	cvarSystem->SetCVarFloat( "timescale", 1.0f );	// HUMANHEAD
 	cvarSystem->SetCVarBool( "developer", true );
+#ifdef _XENON
+	// XENON: developer is switched straight back off, and devmap always starts single player
+	cvarSystem->SetCVarBool( "developer", false );
+	cvarSystem->SetCVarString( "si_gameType", "singleplayer" );
+#endif
 	sessLocal.StartNewGame( map, true );
 
 	// HUMANHEAD: particles are reloaded when not precaching

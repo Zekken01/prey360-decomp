@@ -190,7 +190,7 @@
 #define INGAME_DEBUGGER_ENABLED			0		// MACOS_X: the Mac build has no in-game debugger
 #define INGAME_PROFILER_ENABLED			0		// MACOS_X: the Mac build has no in-game profiler
 #elif defined( _XENON )
-#define INGAME_DEBUGGER_ENABLED			1
+#define INGAME_DEBUGGER_ENABLED			0		// XENON: no debugger gui code in retail
 #define INGAME_PROFILER_ENABLED			0		// XENON: no Prof_ commands or profile scopes in retail
 #else
 #define INGAME_DEBUGGER_ENABLED			1

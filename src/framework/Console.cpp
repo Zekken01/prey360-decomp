@@ -1211,6 +1211,7 @@ ForceFullScreen is used by the editor
 ==============
 */
 void	idConsoleLocal::Draw( bool forceFullScreen ) {
+#ifndef _XENON	// XENON: the console is never drawn
 	float y = 0.0f;
 
 	if ( !charSetShader ) {
@@ -1256,4 +1257,5 @@ void	idConsoleLocal::Draw( bool forceFullScreen ) {
 	if ( com_showSoundDecoders.GetBool() ) {
 		y = SCR_DrawSoundDecoders( y );
 	}
+#endif
 }

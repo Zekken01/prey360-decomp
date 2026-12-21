@@ -769,9 +769,9 @@
 82199db0   2 MULTI  RESOLVED ?GetName@idFile_InZip@@UAAPBDXZ
 82199db0   2 MULTI  RESOLVED ?GetName@idFile_Memory@@UAAPBDXZ
 82199db0   2 MULTI  RESOLVED ?GetName@idFile_Permanent@@UAAPBDXZ
-821e64e8   0 NONE   PAIRED   ??4hhDisplayCell@@QAAXPBD@Z
+821e64e8   0 ?      PAIRED   ??4hhDisplayCell@@QAAXPBD@Z
 821e9a68   0 NONE   PAIRED   ?Rint@idMath@@SAMM@Z
-821ec260   0 NONE   PAIRED   ??8@YA_NABVhhDisplayItem@@0@Z
+821ec260   0 ?      PAIRED   ??8@YA_NABVhhDisplayItem@@0@Z
 82299470   2 NONE   CALLED   ?RemoveRowColumn@idMatX@@QAAAAV1@H@Z
 8229c940   0 NONE   PAIRED   ??0idToken@@QAA@PBV0@@Z
 822ab480   2 MULTI  RESOLVED ?IsTeleportDest@hhShuttleDock@@UAA_NXZ
@@ -947,8 +947,7 @@
 82472928   2 MULTI  RESOLVED ?Cmd_Assert_f@@YAXABVidCmdArgs@@@Z
 82472c40   2 MULTI  RESOLVED ?Cmd_TestSpiritPulse_f@@YAXABVidCmdArgs@@@Z
 82472c88   2 MULTI  RESOLVED ?Cmd_TestHealthPulse_f@@YAXABVidCmdArgs@@@Z
-82473438   2 NONE   CALLED   ?Cmd_Debug_f@@YAXABVidCmdArgs@@@Z
-824734c8   2 NONE   CALLED   ?Cmd_DebugPointer_f@@YAXABVidCmdArgs@@@Z
+824734c8   2 MULTI  RESOLVED ?Cmd_DebugPointer_f@@YAXABVidCmdArgs@@@Z
 82474a38   2 NONE   CALLED   ?Cmd_SpawnABunch_f@@YAXABVidCmdArgs@@@Z
 82476390   2 MULTI  RESOLVED ?GetType@hhWeaponSpiritBow@@UBAPAVidTypeInfo@@XZ
 824763a0   2 MULTI  RESOLVED ?GetType@hhSpiritBowFireController@@UBAPAVidTypeInfo@@XZ
@@ -1004,7 +1003,6 @@
 82487940   2 MULTI  RESOLVED ?GetType@hhSpiritProxy@@UBAPAVidTypeInfo@@XZ
 824883e8  10 NONE   CALLED   ?UpdateModelForPlayer@hhSpiritProxy@@UAAXXZ
 82489250   2 NONE   CALLED   ?Spawn@hhMPDeathProxy@@QAAXXZ
-82489368   6 NONE   CALLED   ?Damage@hhSpiritProxy@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 8248b1e0   2 NONE   CALLED   ?CrashLand@hhSpiritProxy@@IAAXABVidVec3@@0@Z
 8248c0b0   2 MULTI  RESOLVED ?GetType@hhSpiritBridge@@UBAPAVidTypeInfo@@XZ
 8248c150   2 NONE   CALLED   ?Spawn@hhSpiritBridge@@QAAXXZ
@@ -1100,11 +1098,10 @@
 824a1320   2 MULTI  RESOLVED ?GetType@hhItem@@UBAPAVidTypeInfo@@XZ
 824a3680   2 NONE   CALLED   ?CreateInstance@hhItemSoul@@SAPAVidClass@@XZ
 824a3e78   2 MULTI  RESOLVED ?RegisterTalonTarget@hhGameLocal@@QAAXPAVidEntity@@@Z
-824a4be0   2 NONE   CALLED   ?Draw@hhGameLocal@@UAA_NH@Z
 824a4e48   2 NONE   CALLED   ?InhibitEntitySpawn@hhGameLocal@@MAA_NAAVidDict@@@Z
 824a5a38   4 NONE   CALLED   ?RadiusPush@hhGameLocal@@UAAXABVidVec3@@MMPBVidEntity@@1M_N@Z
 824a6158  28 NONE   CALLED   ?RadiusDamage@hhGameLocal@@UAAXABVidVec3@@PAVidEntity@@111PBDM@Z
-824a6a10   2 NONE   CALLED   ?Shutdown@hhGameLocal@@UAAXXZ
+824a6a10   2 MULTI  RESOLVED ?Shutdown@hhGameLocal@@UAAXXZ
 824a6cb0   2 NONE   CALLED   ?SpawnAppendedMapEntities@hhGameLocal@@MAAXXZ
 824a7670   2 NONE   CALLED   ?InitFromNewMap@hhGameLocal@@UAAXPBDPAVidRenderWorld@@PAVidSoundWorld@@_N3H@Z
 824a84d0   2 NONE   CALLED   ?Init@hhGameLocal@@UAAXXZ
@@ -1736,6 +1733,7 @@
 82572b30   2 NONE   CALLED   ?DoPlayerMove@hhArcadeGame@@QAAXXZ
 82573378   2 MULTI  RESOLVED ?GetType@hhAnimDriven@@UBAPAVidTypeInfo@@XZ
 82573718   2 MULTI  RESOLVED ?ClearAllAnims@hhAnimDriven@@QAAXXZ
+82573810   0 MULTI  RESOLVED ?strstr@@YAPADPADPBD@Z
 82573818   2 NONE   CALLED   ?Spawn@hhAnimDriven@@QAAXXZ
 82574380   2 NONE   CALLED   ?CreateInstance@hhAnimDriven@@SAPAVidClass@@XZ
 82574680   2 MULTI  RESOLVED ?BlendDelta@hhAnimBlend@@MBAXHHAAVidVec3@@AAM@Z
@@ -2201,7 +2199,6 @@
 825f8668  14 MULTI  RESOLVED ?WriteSkin@idSaveGame@@QAAXPBVidDeclSkin@@@Z
 825f86c8  34 MULTI  RESOLVED ?WriteMaterial@idSaveGame@@QAAXPBVidMaterial@@@Z
 825fac38   6 NONE   CALLED   ?ReadRenderEntity@idRestoreGame@@QAAXAAUrenderEntity_s@@@Z
-825fb3d0   0 NONE   PAIRED   ?NumQueuedEvents@idEvent@@SAHPBVidClass@@PBVidEventDef@@@Z
 825fb4b0   1 MULTI  RESOLVED ?NumEventCommands@idEventDef@@SAHXZ
 825fb7c8 1768 NONE   CALLED   ??0idEventDef@@QAA@PBD0D@Z
 825fc138   1 NONE   CALLED   ?Init@idEvent@@SAXXZ
@@ -2505,7 +2502,7 @@
 8267b038   0 NONE   PAIRED   ?ServerCallVote@idMultiplayerGame@@QAAXHABVidBitMsg@@@Z
 8267bfc8   0 NONE   PAIRED   ?UpdateHud@idMultiplayerGame@@AAAXPAVidPlayer@@PAVidUserInterface@@@Z
 8267cd28   0 NONE   PAIRED   ?UpdateScoreboard@idMultiplayerGame@@AAAXPAVidUserInterface@@PAVidPlayer@@@Z
-8267d0b0   0 NONE   PAIRED   ?Draw@idMultiplayerGame@@QAA_NH@Z
+8267d0b0   2 NONE   CALLED   ?Draw@idMultiplayerGame@@QAA_NH@Z
 8267d8d0   2 NONE   CALLED   ?HandleGuiCommands@idMultiplayerGame@@QAAPBDPBD@Z
 8267fbe0   0 NONE   PAIRED   ?PrintDeathMessageEvent@idMultiplayerGame@@QAAXHW4msg_evt_t@1@HHH@Z
 82680d28   2 NONE   CALLED   ?ClearFrags@idMultiplayerGame@@QAAXH@Z
@@ -2715,7 +2712,7 @@
 826bec60   4 NONE   CALLED   ?MapShutdown@idGameLocal@@UAAXXZ
 826bf4a0   2 NONE   CALLED   ?BloodSplat@idGameLocal@@QAAXABVidVec3@@0MPBD@Z
 826bf690   4 MULTI  RESOLVED ?HandleGuiCommands@idGameLocal@@UAAPBDPBD@Z
-826bf960   2 NONE   CALLED   ?Shutdown@idGameLocal@@UAAXXZ
+826bf960   4 NONE   CALLED   ?Shutdown@idGameLocal@@UAAXXZ
 826c0bc8   2 NONE   CALLED   ?SendVersionCheck@idAsyncClient@@QAAX_N@Z
 826c30a8   4 NONE   CALLED   ?RunDebugInfo@idGameLocal@@IAAXXZ
 826c45b0   4 NONE   CALLED   ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
@@ -3153,7 +3150,7 @@
 82778768   2 NONE   CALLED   ?RemoveModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
 82778a20   2 NONE   CALLED   ?AddModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
 82778d30   0 NONE   PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
-82779038   0 NONE   PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
+82779038   0 ?      PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
 82779538   4 NONE   CALLED   ?ReloadModels@idRenderModelManagerLocal@@UAAX_N@Z
 82779830   8 NONE   CALLED   ?GetModel@idRenderModelManagerLocal@@AAAPAVidRenderModel@@PBD_N@Z
 82779fa8   2 MULTI  CALLED   ?VenomModelManager26@idRenderModelManagerLocal@@UAAXXZ
@@ -3400,7 +3397,7 @@
 82817568   2 NONE   CALLED   ?ProcessEvent@idSessionLocal@@UAA_NPBUsysEvent_s@@@Z
 828184e0   2 NONE   CALLED   ?KeysFromBinding@idKeyInput@@SAPBDPBD@Z
 828189b8   2 NONE   CALLED   ?GetNumMaps@idFileSystemLocal@@UAAHXZ
-82818a70   2 NONE   CALLED   ?BackgroundDownload@idFileSystemLocal@@UAAXPAUbackgroundDownload_s@@@Z
+82818a70   2 MULTI  RESOLVED ?BackgroundDownload@idFileSystemLocal@@UAAXPAUbackgroundDownload_s@@@Z
 82818a78   2 MULTI  RESOLVED ?VenomFileSystem68@idFileSystemLocal@@UAAXXZ
 82818dd0   2 NONE   CALLED   ?OSPathToRelativePath@idFileSystemLocal@@UAAPBDPBD@Z
 8281a048   2 NONE   CALLED   ?FreeModList@idFileSystemLocal@@UAAXPAVidModList@@@Z
@@ -3530,7 +3527,7 @@
 82847290   2 NONE   CALLED   ?ListByFlags@idCVarSystemLocal@@CAXABVidCmdArgs@@W4cvarFlags_t@@@Z
 82848888   2 MULTI  RESOLVED ?List_f@idCVarSystemLocal@@CAXABVidCmdArgs@@@Z
 82848890   2 MULTI  RESOLVED ?SetA_f@idCVarSystemLocal@@CAXABVidCmdArgs@@@Z
-82848d20   2 NONE   CALLED   ?Draw@idConsoleLocal@@UAAX_N@Z
+82848d20   2 MULTI  RESOLVED ?Draw@idConsoleLocal@@UAAX_N@Z
 828491f0   2 MULTI  RESOLVED ?Active@idConsoleLocal@@UAA_NXZ
 828498b0   2 NONE   CALLED   ?KeyDownEvent@idConsoleLocal@@AAAXH@Z
 8284b4d8   6 MULTI  RESOLVED ?Flush@idCompressor_None@@UAAXXZ
@@ -3541,7 +3538,6 @@
 8284b688   0 NONE   RESOLVED ??0idCompressor_RunLength_ZeroBased@@QAA@XZ
 8284f280   2 MULTI  RESOLVED ?IsInitialized@idCommonLocal@@UBA_NXZ
 8284f2e0   2 MULTI  RESOLVED ?Cmd_MemStatsProcess_f@@YAXABVidCmdArgs@@@Z
-8284f2e8   2 NONE   CALLED   ?Cmd_MemStats_f@@YAXABVidCmdArgs@@@Z
 8284f480   2 MULTI  RESOLVED ?InitTool@idCommonLocal@@UAAXW4toolFlag_t@@PBVidDict@@@Z
 8284f488   1 MULTI  RESOLVED ?ClearCommandLine@idCommonLocal@@AAAXXZ
 8284f588   2 MULTI  RESOLVED ?SetGamePadRumble@idCommonLocal@@UAAXHH@Z
@@ -3821,7 +3817,6 @@
 828f7f30   1 NONE   CALLED   ?R_MirrorViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@@Z
 828f8cc8   2 NONE   CALLED   ?R_GenerateSubViews@@YA_NXZ
 828f9160   0 NONE   PAIRED   ?LoadPPM@idRenderModelStatic@@QAA_NPBD@Z
-828fa9c8   4 NONE   CALLED   ?R_LoadImage@@YAXPBDPAPAEPAH2PAI_N@Z
 828faf00   0 NONE   PAIRED   ?R_LoadCubeImages@@YA_NPBDW4cubeFiles_t@@QAPAEPAHPAI@Z
 828fb7d8   2 NONE   CALLED   ?DebugOutput@idCollisionModelManagerLocal@@UAAXABVidVec3@@@Z
 828fe720   0 NONE   PAIRED   ??0idBindWindow@@QAA@PAVidUserInterfaceLocal@@@Z
@@ -3944,6 +3939,7 @@
 82909d00   4 MULTI  RESOLVED ??__Enet_channelShowDrop@@YAXXZ
 8290a580   5 MULTI  RESOLVED ??__E?image_anisotropy@idImageManager@@2VidCVar@@A@@YAXXZ
 8290a5f0   5 MULTI  RESOLVED ??__E?image_lodbias@idImageManager@@2VidCVar@@A@@YAXXZ
+8290a9e0   4 MULTI  RESOLVED ??__E?image_roundDown@idImageManager@@2VidCVar@@A@@YAXXZ
 8290ab30   4 MULTI  RESOLVED ??__E?image_useCompression@idImageManager@@2VidCVar@@A@@YAXXZ
 8290aba0   4 MULTI  RESOLVED ??__E?image_useAllFormats@idImageManager@@2VidCVar@@A@@YAXXZ
 8290ac10   5 MULTI  RESOLVED ??__E?image_useNormalCompression@idImageManager@@2VidCVar@@A@@YAXXZ
@@ -5531,6 +5527,7 @@
 82933cc0   2 MULTI  RESOLVED ??__F?image_anisotropy@idImageManager@@2VidCVar@@A@@YAXXZ
 82933cd8   2 MULTI  RESOLVED ??__F?image_filter@idImageManager@@2VidCVar@@A@@YAXXZ
 82933cf0   2 MULTI  RESOLVED ??__F?image_lodbias@idImageManager@@2VidCVar@@A@@YAXXZ
+82933dc8   2 MULTI  RESOLVED ??__F?image_roundDown@idImageManager@@2VidCVar@@A@@YAXXZ
 82933e10   2 MULTI  RESOLVED ??__F?image_useCompression@idImageManager@@2VidCVar@@A@@YAXXZ
 82933e28   2 MULTI  RESOLVED ??__F?image_useAllFormats@idImageManager@@2VidCVar@@A@@YAXXZ
 82933e40   2 MULTI  RESOLVED ??__F?image_useNormalCompression@idImageManager@@2VidCVar@@A@@YAXXZ
