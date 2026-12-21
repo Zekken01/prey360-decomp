@@ -753,6 +753,40 @@ void RB_STD_LightScale( void ) {
 
 	RB_LogComment( "---------- RB_STD_LightScale ----------\n" );
 
+#ifdef _XENON
+	// XENON: Venom's version sets the state and color but draws no quads
+	// the scissor may be smaller than the viewport for subviews
+	if ( r_useScissor.GetBool() ) {
+		renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
+			backEnd.viewDef->viewport.y1 + backEnd.viewDef->scissor.y1, 
+			backEnd.viewDef->scissor.x2 - backEnd.viewDef->scissor.x1 + 1,
+			backEnd.viewDef->scissor.y2 - backEnd.viewDef->scissor.y1 + 1 );
+		backEnd.currentScissor = backEnd.viewDef->scissor;
+	}
+
+	// full screen blends
+	renderDevice.SetOrtho( 0, 1, 0, 1, -1, 1 );
+
+	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_SRC_COLOR );
+	GL_Cull( CT_TWO_SIDED );	// so mirror views also get it
+	globalImages->BindNull();
+	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+	renderDevice.stencilTestEnable = 0;
+
+	v = 1;
+	while ( idMath::Fabs( v - backEnd.overBright ) > 0.01 ) {	// a little extra slop
+		f = backEnd.overBright / v;
+		f /= 2;
+		if ( f > 1 ) {
+			f = 1;
+		}
+		renderDevice.SetColor( f, f, f, 1 );
+		v = v * f * 2;
+	}
+
+	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
+	GL_Cull( CT_FRONT_SIDED );
+#else
 	// the scissor may be smaller than the viewport for subviews
 	if ( r_useScissor.GetBool() ) {
 		qglScissor( backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
@@ -798,6 +832,7 @@ void RB_STD_LightScale( void ) {
 	qglEnable( GL_DEPTH_TEST );
 	qglMatrixMode( GL_MODELVIEW );
 	GL_Cull( CT_FRONT_SIDED );
+#endif
 }
 
 /*
@@ -1322,6 +1357,9 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 
 		// HUMANHEAD: Prey dumps for 2D views too
 		if ( tr.backEndRenderer == BE_ARB2 ) {
+#ifdef _XENON
+			renderDevice.ResolveFrame();
+#endif
 			globalImages->currentRenderImage->CopyFramebuffer( backEnd.viewDef->viewport.x1,
 				backEnd.viewDef->viewport.y1,  backEnd.viewDef->viewport.x2 -  backEnd.viewDef->viewport.x1 + 1,
 				backEnd.viewDef->viewport.y2 -  backEnd.viewDef->viewport.y1 + 1, true );
@@ -1333,7 +1371,11 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	globalImages->BindNull();
 
 	GL_SelectTexture( 0 );
+#ifdef _XENON
+	renderDevice.EnableTexCoordArray( true );
+#else
 	qglEnableClientState( GL_TEXTURE_COORD_ARRAY );
+#endif
 
 	RB_SetProgramEnvironment();
 
@@ -1356,7 +1398,11 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	}
 
 	GL_Cull( CT_FRONT_SIDED );
+#ifdef _XENON
+	renderDevice.SetColor( 1, 1, 1, 1 );
+#else
 	qglColor3f( 1, 1, 1 );
+#endif
 
 	return i;
 }
@@ -1676,6 +1722,80 @@ Dual texture together the falloff and projection texture with a blend
 mode to the framebuffer, instead of interacting with the surface texture
 =====================
 */
+#ifdef _XENON
+static void RB_BlendLight( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurfs2 ) {
+	const idMaterial	*lightShader;
+	const shaderStage_t	*stage;
+	int					i;
+	const float	*regs;
+
+	if ( !drawSurfs ) {
+		return;
+	}
+	if ( r_skipBlendLights.GetBool() ) {
+		return;
+	}
+	RB_LogComment( "---------- RB_BlendLight ----------\n" );
+
+	lightShader = backEnd.vLight->lightShader;
+	regs = backEnd.vLight->shaderRegisters;
+
+	// texture 1 will get the falloff texture
+	GL_SelectTexture( 1 );
+	renderDevice.EnableTexCoordArray( false );
+	renderDevice.EnableTexGen( 0 );
+	renderDevice.SetTexCoord( 0, 0.5 );
+	backEnd.vLight->falloffImage->Bind();
+
+	// texture 0 will get the projected texture
+	GL_SelectTexture( 0 );
+	renderDevice.EnableTexCoordArray( false );
+	renderDevice.EnableTexGen( 0 );
+	renderDevice.EnableTexGen( 1 );
+	renderDevice.EnableTexGen( 3 );
+
+	for ( i = 0 ; i < lightShader->GetNumStages() ; i++ ) {
+		stage = lightShader->GetStage(i);
+
+		if ( !regs[ stage->conditionRegister ] ) {
+			continue;
+		}
+
+		GL_State( GLS_DEPTHMASK | stage->drawStateBits | GLS_DEPTHFUNC_EQUAL );
+
+		GL_SelectTexture( 0 );
+		stage->texture.image->Bind();
+
+		if ( stage->texture.hasMatrix ) {
+			RB_LoadShaderTextureMatrix( regs, &stage->texture );
+		}
+
+		// get the modulate values from the light, including alpha, unlike normal lights
+		backEnd.lightColor[0] = regs[ stage->color.registers[0] ];
+		backEnd.lightColor[1] = regs[ stage->color.registers[1] ];
+		backEnd.lightColor[2] = regs[ stage->color.registers[2] ];
+		backEnd.lightColor[3] = regs[ stage->color.registers[3] ];
+		renderDevice.SetColor( backEnd.lightColor[0], backEnd.lightColor[1], backEnd.lightColor[2], backEnd.lightColor[3] );
+
+		RB_RenderDrawSurfChainWithFunction( drawSurfs, RB_T_BlendLight );
+		RB_RenderDrawSurfChainWithFunction( drawSurfs2, RB_T_BlendLight );
+
+		if ( stage->texture.hasMatrix ) {
+			GL_SelectTexture( 0 );
+			renderDevice.SetTextureMatrix( vxIdentityMatrix );
+		}
+	}
+
+	GL_SelectTexture( 1 );
+	renderDevice.DisableTexGen( 0 );
+	globalImages->BindNull();
+
+	GL_SelectTexture( 0 );
+	renderDevice.DisableTexGen( 0 );
+	renderDevice.DisableTexGen( 1 );
+	renderDevice.DisableTexGen( 3 );
+}
+#else
 static void RB_BlendLight( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurfs2 ) {
 	const idMaterial	*lightShader;
 	const shaderStage_t	*stage;
@@ -1750,6 +1870,7 @@ static void RB_BlendLight( const drawSurf_t *drawSurfs,  const drawSurf_t *drawS
 	qglDisable( GL_TEXTURE_GEN_T );
 	qglDisable( GL_TEXTURE_GEN_Q );
 }
+#endif
 
 
 //========================================================================
@@ -1798,6 +1919,119 @@ local[0] = local[1] = local[2] = 0; local[3] = 0.5;
 RB_FogPass
 ==================
 */
+#ifdef _XENON
+static void RB_FogPass( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurfs2 ) {
+	const srfTriangles_t*frustumTris;
+	drawSurf_t			ds;
+	const idMaterial	*lightShader;
+	const shaderStage_t	*stage;
+	const float			*regs;
+
+	RB_LogComment( "---------- RB_FogPass ----------\n" );
+
+	// create a surface for the light frustom triangles, which are oriented drawn side out
+	frustumTris = backEnd.vLight->frustumTris;
+
+	// if we ran out of vertex cache memory, skip it
+	if ( !frustumTris->ambientCache ) {
+		return;
+	}
+	memset( &ds, 0, sizeof( ds ) );
+	ds.space = &backEnd.viewDef->worldSpace;
+	ds.geo = frustumTris;
+	ds.scissorRect = backEnd.viewDef->scissor;
+
+	// find the current color and density of the fog
+	lightShader = backEnd.vLight->lightShader;
+	regs = backEnd.vLight->shaderRegisters;
+	// assume fog shaders have only a single stage
+	stage = lightShader->GetStage(0);
+
+	backEnd.lightColor[0] = regs[ stage->color.registers[0] ];
+	backEnd.lightColor[1] = regs[ stage->color.registers[1] ];
+	backEnd.lightColor[2] = regs[ stage->color.registers[2] ];
+	backEnd.lightColor[3] = regs[ stage->color.registers[3] ];
+
+	renderDevice.SetColor( backEnd.lightColor[0], backEnd.lightColor[1], backEnd.lightColor[2], 1.0f );
+
+	// calculate the falloff planes
+	float	a;
+
+	// if they left the default value on, set a fog distance of 500
+	if ( backEnd.lightColor[3] <= 1.0 ) {
+		a = -0.5f / DEFAULT_FOG_DISTANCE;
+	} else {
+		// otherwise, distance = alpha color
+		a = -0.5f / backEnd.lightColor[3];
+	}
+
+	GL_State( GLS_DEPTHMASK | GLS_SRCBLEND_SRC_ALPHA | GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA | GLS_DEPTHFUNC_EQUAL );
+
+	// texture 0 is the falloff image
+	GL_SelectTexture( 0 );
+	globalImages->fogImage->Bind();
+	//GL_Bind( tr.whiteImage );
+	renderDevice.EnableTexCoordArray( false );
+	renderDevice.EnableTexGen( 0 );
+	renderDevice.EnableTexGen( 1 );
+	renderDevice.SetTexCoord( 0.5f, 0.5f );		// make sure Q is set
+
+	fogPlanes[0][0] = a * backEnd.viewDef->worldSpace.modelViewMatrix[2];
+	fogPlanes[0][1] = a * backEnd.viewDef->worldSpace.modelViewMatrix[6];
+	fogPlanes[0][2] = a * backEnd.viewDef->worldSpace.modelViewMatrix[10];
+	fogPlanes[0][3] = a * backEnd.viewDef->worldSpace.modelViewMatrix[14];
+
+	fogPlanes[1][0] = a * backEnd.viewDef->worldSpace.modelViewMatrix[0];
+	fogPlanes[1][1] = a * backEnd.viewDef->worldSpace.modelViewMatrix[4];
+	fogPlanes[1][2] = a * backEnd.viewDef->worldSpace.modelViewMatrix[8];
+	fogPlanes[1][3] = a * backEnd.viewDef->worldSpace.modelViewMatrix[12];
+
+
+	// texture 1 is the entering plane fade correction
+	GL_SelectTexture( 1 );
+	globalImages->fogEnterImage->Bind();
+	renderDevice.EnableTexCoordArray( false );
+	renderDevice.EnableTexGen( 0 );
+	renderDevice.EnableTexGen( 1 );
+
+	// T will get a texgen for the fade plane, which is always the "top" plane on unrotated lights
+	fogPlanes[2][0] = 0.001f * backEnd.vLight->fogPlane[0];
+	fogPlanes[2][1] = 0.001f * backEnd.vLight->fogPlane[1];
+	fogPlanes[2][2] = 0.001f * backEnd.vLight->fogPlane[2];
+	fogPlanes[2][3] = 0.001f * backEnd.vLight->fogPlane[3];
+
+	// S is based on the view origin
+	float s = backEnd.viewDef->renderView.vieworg * fogPlanes[2].Normal() + fogPlanes[2][3];
+
+	fogPlanes[3][0] = 0;
+	fogPlanes[3][1] = 0;
+	fogPlanes[3][2] = 0;
+	fogPlanes[3][3] = FOG_ENTER + s;
+
+	renderDevice.SetTexCoord( FOG_ENTER + s, FOG_ENTER );
+
+
+	// draw it
+	RB_RenderDrawSurfChainWithFunction( drawSurfs, RB_T_BasicFog );
+	RB_RenderDrawSurfChainWithFunction( drawSurfs2, RB_T_BasicFog );
+
+	// the light frustum bounding planes aren't in the depth buffer, so use depthfunc_less instead
+	// of depthfunc_equal
+	GL_State( GLS_DEPTHMASK | GLS_SRCBLEND_SRC_ALPHA | GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA | GLS_DEPTHFUNC_LESS );
+	GL_Cull( CT_BACK_SIDED );
+	RB_RenderDrawSurfChainWithFunction( &ds, RB_T_BasicFog );
+	GL_Cull( CT_FRONT_SIDED );
+
+	GL_SelectTexture( 1 );
+	renderDevice.DisableTexGen( 0 );
+	renderDevice.DisableTexGen( 1 );
+	globalImages->BindNull();
+
+	GL_SelectTexture( 0 );
+	renderDevice.DisableTexGen( 0 );
+	renderDevice.DisableTexGen( 1 );
+}
+#else
 static void RB_FogPass( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurfs2 ) {
 	const srfTriangles_t*frustumTris;
 	drawSurf_t			ds;
@@ -1909,6 +2143,7 @@ static void RB_FogPass( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurf
 	qglDisable( GL_TEXTURE_GEN_S );
 	qglDisable( GL_TEXTURE_GEN_T );
 }
+#endif
 
 
 /*
@@ -1928,7 +2163,11 @@ void RB_STD_FogAllLights( void ) {
 
 	RB_LogComment( "---------- RB_STD_FogAllLights ----------\n" );
 
+#ifdef _XENON
+	renderDevice.stencilTestEnable = 0;
+#else
 	qglDisable( GL_STENCIL_TEST );
+#endif
 
 	for ( vLight = backEnd.viewDef->viewLights ; vLight ; vLight = vLight->next ) {
 		backEnd.vLight = vLight;
@@ -1967,10 +2206,18 @@ void RB_STD_FogAllLights( void ) {
 		} else if ( vLight->lightShader->IsBlendLight() ) {
 			RB_BlendLight( vLight->globalInteractions, vLight->localInteractions );
 		}
+#ifdef _XENON
+		renderDevice.stencilTestEnable = 0;
+#else
 		qglDisable( GL_STENCIL_TEST );
+#endif
 	}
 
+#ifdef _XENON
+	renderDevice.stencilTestEnable = 1;
+#else
 	qglEnable( GL_STENCIL_TEST );
+#endif
 }
 
 

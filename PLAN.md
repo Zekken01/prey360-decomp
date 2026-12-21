@@ -139,6 +139,13 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   in the device. tmu_t is 24 bytes. GL_TexEnv stores 4. RB_SetBuffer passes a clear color that is only
   set for the debug clears. RB_CopyRender resolves the frame into a device texture before copying.
   Vertex colors and texgen are vertex shader bool constants (0 and unit + 1).
+- **idMath on Xenon:** Fabs is the FPU's fabs, Sqrt is fsqrts and RSqrt is the bare frsqrte estimate
+  (InvSqrt keeps id's table). Sin, Cos, SinCos and the 16 bit versions call two out-of-line double
+  precision routines (retail 0x8286A008 and 0x82869F38: Cody-Waite reduction by pi and a degree 17
+  odd polynomial, constants in a writable table at 0x82997000) instead of the CRT's sin and cos, which
+  only xmedia.lib still calls. They are compiled with the program, so the linker knows they keep the
+  caller's registers: matching that fixed idAngles::ToMat3 and the debug draw functions. Named
+  vxSin/vxCos here (UNVERIFIED).
 - **Venom's device object** (0x83C24080): the D3D device at 8, back buffer size at 0x54, a D3DVIEWPORT9
   at 0x5EC (depth range), the render-state cache at 0x634, the last projection at 0x2BE0 (z row flipped;
   the transpose goes to c36-c39), vertex shader bool constants at 0x3E80 (b0 vertex colors, b1+ texture

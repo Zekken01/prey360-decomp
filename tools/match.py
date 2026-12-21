@@ -38,8 +38,14 @@ def _link(name, out, rsp, extra):
     for ext in (".pe", ".exe", ".map"):
         if os.path.exists(os.path.join(out, name + ext)):
             os.remove(os.path.join(out, name + ext))
+    # LINKLIBS: XDK libraries to link as well, e.g. "d3d9ltcg.lib xaudioltcg.lib" (their LTCG builds let
+    # the linker inline and register-allocate across calls into them, as retail's link did).
+    libs = []
+    if os.environ.get("LINKLIBS"):
+        libdir = os.path.normpath(os.path.join(ROOT, "..", "xdk2732", "xdk", "XDK", "lib", "xbox"))
+        libs = ["/LIBPATH:" + libdir] + os.environ["LINKLIBS"].split()
     rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/NOENTRY", "/DLL",
-                               "/OPT:NOREF", "/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra +
+                               "/OPT:NOREF", "/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra + libs +
                       ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
     if not os.path.exists(os.path.join(out, name + ".pe")):
         sys.stderr.write(txt)

@@ -10,16 +10,16 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 XDK libraries, which are linked in as shipped and never need decompiling, that is about half of
 the code there is to write (51%).
 
-![done](https://img.shields.io/badge/done-37.1%25-brightgreen) ![close](https://img.shields.io/badge/close-20.0%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-15.3%25-red)
+![done](https://img.shields.io/badge/done-38.5%25-brightgreen) ![close](https://img.shields.io/badge/close-18.9%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-15.0%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 37.1% | 11,560 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,610 are already byte-identical). |
-| **Close** | 20.0% | 1,489 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 38.5% | 11,715 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,613 are already byte-identical). |
+| **Close** | 18.9% | 1,383 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 15.3% | 7,338 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 15.0% | 7,289 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -107,6 +107,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/funcsplice.py` | Puts another version of named functions (for example Doom 3's) behind a preprocessor switch. |
 | `tools/dataname.py` | Names retail globals: pairs the data addresses that matched functions use with ours and looks them up in the link map. |
 | `tools/guardblock.py` | Wraps every `if` block whose condition mentions a name (for example `writeDemo`) in `#ifndef _XENON`, and lists the uses it could not wrap. |
+| `tools/xenonize.py` | Copies a function into an `#ifdef _XENON` version with the OpenGL calls Venom replaced rewritten to the device calls, and lists what is left to port by hand. |
 | `tools/hiloref.py` | Lists retail code that builds an address range with `lis` + displacement (finds the users of a global or a struct member at a known address). |
 | `tools/callers.py` | Lists the retail functions that call or branch to an address, and data that points at it (vtables, event tables). |
 | `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |

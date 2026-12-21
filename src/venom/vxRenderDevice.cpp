@@ -13,6 +13,7 @@
 #pragma hdrstop
 
 #include "vxRenderDevice.h"
+#include <xboxmath.h>
 #include "../renderer/tr_local.h"
 
 // the bits of a float, for exact compares. Name UNVERIFIED
@@ -252,4 +253,27 @@ void vxRenderDevice::SetProjectionMatrix( const float *m ) {
 	renderDevice.projectionMatrix[11] *= -1.0f;
 	D3DXMatrixTranspose( &transposed, (const D3DXMATRIX *)m );
 	renderDevice.device->SetVertexShaderConstantF( 36, (const float *)&transposed, 4 );
+}
+
+const float vxIdentityMatrix[16] = {
+	1, 0, 0, 0,
+	0, 1, 0, 0,
+	0, 0, 1, 0,
+	0, 0, 0, 1
+};
+
+/*
+================
+vxRenderDevice::SetTextureMatrix
+
+qglMatrixMode( GL_TEXTURE ) + qglLoadMatrixf: the transpose goes straight into the
+write-combined constants c40-c43.
+================
+*/
+void vxRenderDevice::SetTextureMatrix( const float *m ) {
+	XMMATRIX transposed = XMMatrixTranspose( XMLoadFloat4x4( (const XMFLOAT4X4 *)m ) );
+	D3DVECTOR4 *constants;
+
+	renderDevice.device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
+	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
 }

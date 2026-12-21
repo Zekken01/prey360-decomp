@@ -219,7 +219,17 @@ private:
 	static bool					initialized;
 };
 
+#ifdef _XENON
+// Venom's sine and cosine, in Math.cpp
+double vxSin( double x );
+double vxCos( double x );
+#endif
+
 ID_INLINE float idMath::RSqrt( float x ) {
+#ifdef _XENON
+	// XENON: the hardware estimate (frsqrte), no Newton step
+	return (float)__frsqrte( x );
+#else
 
 	long i;
 	float y, r;
@@ -230,6 +240,7 @@ ID_INLINE float idMath::RSqrt( float x ) {
 	r = *reinterpret_cast<float *>( &i );
 	r = r * ( 1.5f - r * r * y );
 	return r;
+#endif
 }
 
 ID_INLINE float idMath::InvSqrt16( float x ) {
@@ -281,7 +292,12 @@ ID_INLINE float idMath::Sqrt16( float x ) {
 }
 
 ID_INLINE float idMath::Sqrt( float x ) {
+#ifdef _XENON
+	// XENON: the FPU's fsqrts; InvSqrt keeps the table
+	return sqrtf( x );
+#else
 	return x * InvSqrt( x );
+#endif
 }
 
 ID_INLINE double idMath::Sqrt64( float x ) {
@@ -289,10 +305,17 @@ ID_INLINE double idMath::Sqrt64( float x ) {
 }
 
 ID_INLINE float idMath::Sin( float a ) {
+#ifdef _XENON
+	return (float)vxSin( a );
+#else
 	return sinf( a );
+#endif
 }
 
 ID_INLINE float idMath::Sin16( float a ) {
+#ifdef _XENON
+	return (float)vxSin( a );
+#else
 	float s;
 
 	if ( ( a < 0.0f ) || ( a >= TWO_PI ) ) {
@@ -318,6 +341,7 @@ ID_INLINE float idMath::Sin16( float a ) {
 #endif
 	s = a * a;
 	return a * ( ( ( ( ( -2.39e-08f * s + 2.7526e-06f ) * s - 1.98409e-04f ) * s + 8.3333315e-03f ) * s - 1.666666664e-01f ) * s + 1.0f );
+#endif
 }
 
 ID_INLINE double idMath::Sin64( float a ) {
@@ -325,10 +349,17 @@ ID_INLINE double idMath::Sin64( float a ) {
 }
 
 ID_INLINE float idMath::Cos( float a ) {
+#ifdef _XENON
+	return (float)vxCos( a );
+#else
 	return cosf( a );
+#endif
 }
 
 ID_INLINE float idMath::Cos16( float a ) {
+#ifdef _XENON
+	return (float)vxCos( a );
+#else
 	float s, d;
 
 	if ( ( a < 0.0f ) || ( a >= TWO_PI ) ) {
@@ -362,6 +393,7 @@ ID_INLINE float idMath::Cos16( float a ) {
 #endif
 	s = a * a;
 	return d * ( ( ( ( ( -2.605e-07f * s + 2.47609e-05f ) * s - 1.3888397e-03f ) * s + 4.16666418e-02f ) * s - 4.999999963e-01f ) * s + 1.0f );
+#endif
 }
 
 ID_INLINE double idMath::Cos64( float a ) {
@@ -369,6 +401,10 @@ ID_INLINE double idMath::Cos64( float a ) {
 }
 
 ID_INLINE void idMath::SinCos( float a, float &s, float &c ) {
+#ifdef _XENON
+	s = (float)vxSin( a );
+	c = (float)vxCos( a );
+#else
 #if defined( _WIN32 ) && !defined( _XENON )	// XENON: no x87
 	_asm {
 		fld		a
@@ -382,9 +418,14 @@ ID_INLINE void idMath::SinCos( float a, float &s, float &c ) {
 	s = sinf( a );
 	c = cosf( a );
 #endif
+#endif
 }
 
 ID_INLINE void idMath::SinCos16( float a, float &s, float &c ) {
+#ifdef _XENON
+	s = (float)vxSin( a );
+	c = (float)vxCos( a );
+#else
 	float t, d;
 
 	if ( ( a < 0.0f ) || ( a >= idMath::TWO_PI ) ) {
@@ -419,6 +460,7 @@ ID_INLINE void idMath::SinCos16( float a, float &s, float &c ) {
 	t = a * a;
 	s = a * ( ( ( ( ( -2.39e-08f * t + 2.7526e-06f ) * t - 1.98409e-04f ) * t + 8.3333315e-03f ) * t - 1.666666664e-01f ) * t + 1.0f );
 	c = d * ( ( ( ( ( -2.605e-07f * t + 2.47609e-05f ) * t - 1.3888397e-03f ) * t + 4.16666418e-02f ) * t - 4.999999963e-01f ) * t + 1.0f );
+#endif
 }
 
 ID_INLINE void idMath::SinCos64( float a, double &s, double &c ) {
@@ -758,9 +800,14 @@ ID_INLINE int idMath::Abs( int x ) {
 }
 
 ID_INLINE float idMath::Fabs( float f ) {
+#ifdef _XENON
+	// XENON: the FPU's fabs (retail has about 630 fabs instructions and few integer masks)
+	return fabsf( f );
+#else
 	int tmp = *reinterpret_cast<int *>( &f );
 	tmp &= 0x7FFFFFFF;
 	return *reinterpret_cast<float *>( &tmp );
+#endif
 }
 
 ID_INLINE float idMath::Floor( float f ) {

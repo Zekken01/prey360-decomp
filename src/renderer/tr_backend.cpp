@@ -885,7 +885,7 @@ const void	RB_CopyRender( const void *data ) {
 
 #ifdef _XENON
 	// XENON: resolve the frame into the device's texture first
-	renderDevice.device->Resolve( 0, NULL, renderDevice.resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.ResolveFrame();
 #endif
 
 	if (cmd->image) {

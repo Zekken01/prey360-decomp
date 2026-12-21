@@ -66,6 +66,8 @@ public:
 							}
 						}
 	void				SetViewportSize( int w, int h ) { viewportWidth = w; viewportHeight = h; }
+						// resolves the frame into resolveTexture
+	void				ResolveFrame( void ) { device->Resolve( 0, NULL, resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL ); }
 						// qglDepthRange
 	void				SetDepthRange( float minZ, float maxZ ) { viewport.MinZ = minZ; viewport.MaxZ = maxZ; device->SetViewport( &viewport ); }
 						// vertex colors come from the color array (bool constant 0)
@@ -81,7 +83,9 @@ public:
 	void				SetAlphaFunc( D3DCMPFUNC func, float ref );	// 0x8274ACD8: alpha test function and reference. UNVERIFIED name
 	void				SetColor( float r, float g, float b, float a );	// 0x8274DA90: the current vertex color (qglColor4f). UNVERIFIED name
 	void				SetProjectionMatrix( const float *m );	// 0x8274D130: UNVERIFIED name
-	void				SetModelViewMatrix( const float *m );	// 0x82749420: VMX transpose into vertex shader constants. UNVERIFIED name
+	void				SetOrtho( float left, float right, float bottom, float top, float zNear, float zFar );	// 0x8274EB08: qglOrtho as the projection. UNVERIFIED name
+	void				SetModelViewMatrix( const float *m );
+	void				SetTextureMatrix( const float *m );	// 0x82749348: transposed into c40-c43. UNVERIFIED name	// 0x82749420: VMX transpose into vertex shader constants. UNVERIFIED name
 	void				EnableTexCoordArray( bool enable );	// 0x82748DC8: qglEnable/DisableClientState( GL_TEXTURE_COORD_ARRAY ) for the current unit. UNVERIFIED name
 	void				EnableTexGen( int coord );			// 0x82748E88: qglEnable( GL_TEXTURE_GEN_S + coord ) for the current unit. UNVERIFIED name
 	void				DisableTexGen( int coord );			// 0x82748E18. UNVERIFIED name
@@ -138,7 +142,8 @@ public:
 	float				texCoords[8][4];					// 0x3F80: SetTexCoord's values per unit
 };
 
-extern vxRenderDevice	renderDevice;						// 0x83C24080
+extern vxRenderDevice	renderDevice;
+extern const float		vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
 extern int				xenonFrameStats[2];					// 0x82A3B3A0: [1] gets the back end time each frame. UNKNOWN
 
