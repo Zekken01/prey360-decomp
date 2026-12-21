@@ -52,6 +52,10 @@ public:
 
 extern vxRenderSettings	renderSettings;						// 0x83C23E88
 
+extern idCVar			ven_fastDrawElements;
+extern idCVar			ven_imageDimensionMask;
+extern idCVar			ven_currentImage;
+
 // Venom's back end bookkeeping at 0x82A3B3C0. Struct and member names UNVERIFIED.
 typedef struct {
 	int					a, r, g, b;							// 0x00: the color mask last set

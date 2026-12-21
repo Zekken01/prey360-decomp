@@ -24,6 +24,11 @@ static ID_INLINE int FloatBits( float f ) {
 vxRenderSettings	renderSettings;		// 0x83C23E88
 vxRenderDevice		renderDevice;		// 0x83C24080
 
+// XENON: Venom's renderer cvars. Their uses are not found yet
+idCVar ven_fastDrawElements( "ven_fastDrawElements", "1", CVAR_RENDERER | CVAR_BOOL, "", idCmdSystem::ArgCompletion_Boolean );
+idCVar ven_imageDimensionMask( "ven_imageDimensionMask", "0", CVAR_RENDERER | CVAR_INTEGER, "" );
+idCVar ven_currentImage( "ven_currentImage", "", CVAR_RENDERER, "" );
+
 /*
 ================
 vxRenderDevice::SetScissor

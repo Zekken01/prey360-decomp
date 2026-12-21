@@ -260,6 +260,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   `this` folded to the global by LTCG, and it is defined next to renderDevice in the device file.
 - **Out-of-line copies:** retail keeps device methods that LTCG inlined into every caller (the
   viewport and depth-range setters have no callers left), so they are written as real methods.
+- **Small Venom edits:** idPush::DiscardEntities tests contents signed (the Mac build is unsigned);
+  the view overlay is drawn with unflipped texture coordinates (0, 0, 1, 1); idClip's sector
+  UpdateDynamicContents gathers the contents in a local. Venom's renderer cvars ven_fastDrawElements,
+  ven_imageDimensionMask and ven_currentImage are defined in the device file.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

@@ -1016,7 +1016,11 @@ int idPush::DiscardEntities( idEntity *entityList[], int numEntities, int flags,
 
 		// if the entity doesn't clip with this pusher
 		int clipMask = check->GetPhysics()->GetClipMask();
+#ifdef _XENON
+		if ( !( pusher->GetPhysics()->GetContents() & clipMask ) ) {	// XENON: signed test, as id wrote it
+#else
 		if ( !( (unsigned int)pusher->GetPhysics()->GetContents() & clipMask ) ) {	// HUMANHEAD: unsigned test in the Mac binary
+#endif
 			continue;
 		}
 

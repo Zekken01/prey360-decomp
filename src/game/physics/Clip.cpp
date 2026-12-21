@@ -2085,12 +2085,23 @@ idClip::UpdateDynamicContents
 ============
 */
 void idClip::UpdateDynamicContents( clipSector_t* sector ) {
+#ifdef _XENON
+	// XENON: gathered in a local, stored once
+	clipLink_t* link = sector->clipLinks;
+	int contents = 0;
+	while ( link ) {
+		contents |= link->clipModel->GetContents();
+		link = link->nextInSector;
+	}
+	sector->dynamicContents = contents;
+#else
 	sector->dynamicContents = 0;
 
 	clipLink_t* link;
 	for( link = sector->clipLinks; link; link = link->nextInSector ) {
 		sector->dynamicContents |= link->clipModel->GetContents();
 	}
+#endif
 }
 
 /*

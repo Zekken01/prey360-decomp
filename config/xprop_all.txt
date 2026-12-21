@@ -1478,7 +1478,6 @@
 8250ebe0   0 NONE   PAIRED   ?MotionBlurVision@hhPlayerView@@IAAXPAVidUserInterface@@PBUrenderView_s@@@Z
 8250f160   0 NONE   PAIRED   ?SpiritVision@hhPlayerView@@IAAXPAVidUserInterface@@PBUrenderView_s@@@Z
 8250f5b0   2 NONE   CALLED   ?RenderPlayerView@hhPlayerView@@UAAXPAVidUserInterface@@@Z
-8250f800   2 NONE   CALLED   ?SingleView@hhPlayerView@@MAAXPAVidUserInterface@@PBUrenderView_s@@@Z
 8250fe78   2 NONE   CALLED   ?DamageImpulse@hhPlayerView@@UAAXVidVec3@@PBVidDict@@@Z
 825114f0   2 MULTI  RESOLVED ?GetType@hhArtificialPlayer@@UBAPAVidTypeInfo@@XZ
 82511500   2 MULTI  RESOLVED ?GetType@hhPlayer@@UBAPAVidTypeInfo@@XZ
@@ -1807,7 +1806,6 @@
 8258b520  32 NONE   CALLED   ?GetImmediate@idCompiler@@AAAPAVidVarDef@@PAVidTypeDef@@PBTeval_s@@PBD@Z
 8258f410   4 NONE   CALLED   ?ParseVariableDef@idCompiler@@AAAXPAVidTypeDef@@PBD@Z
 825918c0   0 ?      PAIRED   __catch$2554073
-82591a80   2 NONE   CALLED   ?DiscardEntities@idPush@@AAAHQAPAVidEntity@@HHPAV2@@Z
 82593300   0 NONE   PAIRED   ?ClipTranslationalPush@idPush@@QAAMAAUtrace_s@@PAVidEntity@@HABVidVec3@@2@Z
 82594840   2 MULTI  RESOLVED ?GetAngularEndTime@idPhysics_StaticMulti@@UBAHXZ
 82594848   2 MULTI  RESOLVED ?GetLinearEndTime@idPhysics_StaticMulti@@UBAHXZ
@@ -3269,7 +3267,6 @@
 827b5150   1 MULTI  RESOLVED ??1hhProfilerGraph@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idCinematic@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
-827b6ab0   2 NONE   CALLED   ?InitCinematic@idCinematic@@SAXXZ
 827b6d40   8 NONE   CALLED   ?RoQInterrupt@idCinematicLocal@@AAAXXZ
 827b7510   2 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
 827b7780   2 NONE   CALLED   ?BoundsReachableAreaNum_r@idAASFileLocal@@ABAHHABVidBounds@@HH@Z

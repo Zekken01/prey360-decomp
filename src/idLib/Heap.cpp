@@ -1075,11 +1075,12 @@ XENON: Venom allocates with XMemAlloc/XMemFree. Both attribute words are read/wr
 default alignment (retail 0x828AF558).
 ==================
 */
-XALLOC_ATTRIBUTES	mem_attributes;
-XALLOC_ATTRIBUTES	mem_attributes16;
-DWORD				mem_xallocAttributes;
-DWORD				mem_xallocAttributes16;
-static bool					mem_attributesSet = false;
+// XENON: retail has the four in .data (explicitly initialized) and the flag in .bss
+XALLOC_ATTRIBUTES	mem_attributes = { 0 };
+XALLOC_ATTRIBUTES	mem_attributes16 = { 0 };
+DWORD				mem_xallocAttributes = 0;
+DWORD				mem_xallocAttributes16 = 0;
+static bool					mem_attributesSet;
 
 static void Mem_SetAttributes( void ) {
 	if ( mem_attributesSet ) {

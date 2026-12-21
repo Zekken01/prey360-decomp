@@ -561,7 +561,11 @@ void hhPlayerView::SingleView( idUserInterface *hud, const renderView_t *view ) 
 		//HUMANHEAD: aob
 		if( viewOverlayMaterial ) {		
 			renderSystem->SetColor4( viewOverlayColor[0], viewOverlayColor[1], viewOverlayColor[2], viewOverlayColor[3] );
+#ifdef _XENON
+			renderSystem->DrawStretchPic(0, 0, 640, 480, 0, 0, 1, 1, viewOverlayMaterial);	// XENON: not flipped
+#else
 			renderSystem->DrawStretchPic(0, 0, 640, 480, 0, 1, 1, 0, viewOverlayMaterial);
+#endif
 		}
 		//HUMANHEAD END
 
