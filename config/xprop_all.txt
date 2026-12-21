@@ -74,7 +74,7 @@
 821248f0   2 MULTI  RESOLVED ?GetFullPath@idFile_Permanent@@UAAPBDXZ
 82124990   2 MULTI  RESOLVED ??_GidDEntry@@UAAPAXI@Z
 821249e8   0 NONE   PAIRED   ??0idFrustum@@QAA@XZ
-82124a28   2 NONE   CALLED   ?StartBackgroundDownloadThread@idFileSystemLocal@@UAAXXZ
+82124a28   2 MULTI  RESOLVED ?VenomBasePath@idFileSystemLocal@@UAAPBDXZ
 82124a40   2 MULTI  CALLED   ?VenomFileSystem57@idFileSystemLocal@@UAAXXZ
 82124ae0   2 MULTI  CALLED   ?VenomFileSystem60@idFileSystemLocal@@UAAXXZ
 82124af0   0 NONE   PAIRED   floorf
@@ -83,7 +83,6 @@
 82124b20   2 MULTI  CALLED   ?VenomFileSystem63@idFileSystemLocal@@UAAXXZ
 82124b28   2 MULTI  CALLED   ?VenomFileSystem64@idFileSystemLocal@@UAAXXZ
 82124b30   2 MULTI  CALLED   ?VenomFileSystem65@idFileSystemLocal@@UAAXXZ
-82124b38   2 MULTI  CALLED   ?VenomFileSystem66@idFileSystemLocal@@UAAXXZ
 82124b40   0 NONE   PAIRED   ?GetSide@idMapBrush@@QBAPAVidMapBrushSide@@H@Z
 82124b50   4 NONE   CALLED   ??1idFileSystemLocal@@UAA@XZ
 82124ca0   2 MULTI  RESOLVED ??_GidFileSystemLocal@@UAAPAXI@Z
@@ -2730,7 +2729,6 @@
 826b8f90   4 MULTI  RESOLVED ?PrintMemInfo@idGameLocal@@UAAXPAUMemInfo_t@@@Z
 826b9228   4 MULTI  RESOLVED ?ThrottleUserInfo@idGameLocal@@UAAXXZ
 826b9c18   4 MULTI  RESOLVED ?StartMenu@idGameLocal@@UAAPAVidUserInterface@@XZ
-826bcc48   6 NONE   CALLED   ?SaveGame@idGameLocal@@UAAXPAVidFile@@@Z
 826bec60   4 NONE   CALLED   ?MapShutdown@idGameLocal@@UAAXXZ
 826bf4a0   2 NONE   CALLED   ?BloodSplat@idGameLocal@@QAAXABVidVec3@@0MPBD@Z
 826bf690   4 MULTI  RESOLVED ?HandleGuiCommands@idGameLocal@@UAAPBDPBD@Z
@@ -4600,7 +4598,7 @@
 82918a48   4 MULTI  RESOLVED ??__Eg_tips@@YAXXZ
 82918ab8   2 MULTI  RESOLVED ??__Eg_jawflap@@YAXXZ
 82918b28   4 MULTI  RESOLVED ??__Eg_wicked@@YAXXZ
-82918b98   2 MULTI  RESOLVED ??__Eg_casino@@YAXXZ
+82918b98   4 MULTI  RESOLVED ??__Eg_casino@@YAXXZ
 82918c08   2 MULTI  RESOLVED ??__Eg_roadhouseCompleted@@YAXXZ
 82918c78   4 MULTI  RESOLVED ??__Eg_precache@@YAXXZ
 82918ce8   2 MULTI  RESOLVED ??__Eg_debugProjections@@YAXXZ

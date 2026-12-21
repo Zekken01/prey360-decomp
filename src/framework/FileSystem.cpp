@@ -344,7 +344,12 @@ public:
 							idFileSystemLocal( void );
 
 	virtual void			Init( void );
+#ifdef _XENON
+	// XENON: no background download thread; the slot returns fs_basepath. Name UNVERIFIED
+	virtual const char *	VenomBasePath( void ) { return fs_basepath.GetString(); }
+#else
 	virtual void			StartBackgroundDownloadThread( void );
+#endif
 	virtual void			Restart( void );
 	virtual void			Shutdown( bool reloading );
 	virtual bool			IsInitialized( void ) const;
@@ -387,7 +392,7 @@ public:
 	virtual void			VenomFileSystem63( void ) {}
 	virtual void			VenomFileSystem64( void ) {}
 	virtual void			VenomFileSystem65( void ) {}
-	virtual void			VenomFileSystem66( void ) {}
+	virtual int				VenomFileSystem66( void ) { return xenonUnknown8C; }
 	virtual int				VenomFileSystem67( int index ) { return xenonUnknown98[index]; }
 	virtual void			VenomFileSystem68( void ) {}
 #endif
@@ -429,7 +434,9 @@ private:
 	friend dword 			BackgroundDownloadThread( void *parms );
 
 #ifdef _XENON
-	int						xenonUnknown04[( 0x98 - 0x04 ) / 4];	// XENON: retail searchPaths is at 0x4E80. Venom pak data. UNKNOWN.
+	int						xenonUnknown04[( 0x8C - 0x04 ) / 4];	// XENON: retail searchPaths is at 0x4E80. Venom pak data. UNKNOWN.
+	int						xenonUnknown8C;		// 0x8C: returned by VenomFileSystem66 (a count for the table at 0x98?)
+	int						xenonUnknown90[2];	// UNKNOWN
 	int *					xenonUnknown98;		// 0x98: indexed by VenomFileSystem67
 	int						xenonUnknown9C[( 0xE0 - 0x9C ) / 4];	// UNKNOWN
 	float					xenonUnknownE0;		// 0xE0: read by VenomFileSystem25, zeroed by VenomFileSystem26
@@ -2923,8 +2930,10 @@ void idFileSystemLocal::Init( void ) {
 	// see if we are going to allow add-ons
 	SetRestrictions();
 
+#ifndef _XENON
 	// spawn a thread to handle background file reads
 	StartBackgroundDownloadThread();
+#endif
 
 	// if we can't find default.cfg, assume that the paths are
 	// busted and error out now, rather than getting an unreadable
@@ -3871,6 +3880,7 @@ dword BackgroundDownloadThread( void *parms ) {
 idFileSystemLocal::StartBackgroundReadThread
 =================
 */
+#ifndef _XENON
 void idFileSystemLocal::StartBackgroundDownloadThread() {
 	if ( !backgroundThread.threadHandle ) {
 		Sys_CreateThread( (xthread_t)BackgroundDownloadThread, NULL, THREAD_NORMAL, backgroundThread, "backgroundDownload", g_threads, &g_thread_count );
@@ -3881,6 +3891,7 @@ void idFileSystemLocal::StartBackgroundDownloadThread() {
 		common->Printf( "background thread already running\n" );
 	}
 }
+#endif
 
 /*
 =================

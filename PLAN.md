@@ -183,6 +183,8 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   destructor (slot 3). The model manager has twelve Venom slots after PrintMemInfo (model count,
   name and model by index, a precache name list at 0x44, ...). Four idFileSystem Venom slots are
   simple accessors (a float at 0xE0, an int table at 0x98).
+- **Build number:** save games carry build 95 on the 360 (BUILD_NUMBER), not the PC's 116.
+- **idFileSystem:** no background download thread; its slot (56) returns fs_basepath.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,
