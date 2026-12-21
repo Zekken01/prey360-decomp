@@ -8,18 +8,18 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 **About a quarter of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is about a third of
-the code there is to write.
+the code there is to write (35%).
 
-![done](https://img.shields.io/badge/done-24.9%25-brightgreen) ![close](https://img.shields.io/badge/close-29.1%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-18.3%25-red)
+![done](https://img.shields.io/badge/done-25.7%25-brightgreen) ![close](https://img.shields.io/badge/close-28.9%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-17.9%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 24.9% | 9,201 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,580 are already byte-identical). |
-| **Close** | 29.1% | 3,181 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 25.7% | 9,449 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,580 are already byte-identical). |
+| **Close** | 28.9% | 3,046 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 18.3% | 8,002 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 17.9% | 7,889 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -28,12 +28,12 @@ function in retail.
 
 | Area | Source | State |
 |---|---|---|
-| idLib (math, strings, containers) | id's Doom 3 code, 52 of 53 files | Mostly done. Missing: Venom's AltiVec SIMD file. |
+| idLib (math, strings, containers) | id's Doom 3 code, 52 of 53 files | Mostly done, including Venom's XMemAlloc-based heap. Missing: Venom's AltiVec SIMD file. |
 | Game (Prey's game code) | Prey SDK, 231 of 231 files | Mostly done or close. |
 | Engine: collision, framework, GUIs, bot navigation files | Doom 3 code with Venom's changes, 75 files | Mostly done or close. |
 | Engine: renderer | Doom 3 code, 53 of 59 files | Front end done or close. The drawing back end was rewritten by Venom for D3D9 and is not started. |
 | Engine: sound | Doom 3 code, 2 files | Sound shaders and wave files only. Venom replaced the OpenAL mixer with its own XAudio classes (`vxSoundSystem`, `vxSoundWorld`, `vxSoundEmitter`). |
-| System layer | Doom 3's `win_*.cpp`, as Venom adapted them | Started: networking, timers, threads, debug output. |
+| System layer | Doom 3's `win_main`, `win_net`, `win_shared`, `win_cpu`, as Venom adapted them | Threads, events, timers, networking and debug output done. Left: `main`'s loading-screen handoff, GLimp, input. |
 | Venom's own code (D3D9, XAudio, pak files, Xbox Live) | none | Not started. |
 
 Some of our functions are not in retail at all. Retail was linked with `/OPT:REF`, which drops
@@ -105,6 +105,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/worklist.py` | Ranks near misses (call-graph, fuzzy and string pairs) by how many instructions still differ. Writes `config/worklist_<name>.txt`. |
 | `tools/quick.py` | Compiles one file without `/GL` and diffs one function against a retail address in about a second. `-` as the file finds its source from `build/link/all.map`. |
 | `tools/funcsplice.py` | Puts another version of named functions (for example Doom 3's) behind a preprocessor switch. |
+| `tools/dataname.py` | Names retail globals: pairs the data addresses that matched functions use with ours and looks them up in the link map. |
 | `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
 | `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
 

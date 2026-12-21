@@ -1066,6 +1066,63 @@ void Mem_UpdateFreeStats( int size ) {
 
 #ifndef ID_DEBUG_MEMORY
 
+#ifdef _XENON
+/*
+==================
+Mem_SetAttributes
+
+XENON: Venom allocates with XMemAlloc/XMemFree. Both attribute words are read/write heap memory with
+default alignment (retail 0x828AF558).
+==================
+*/
+XALLOC_ATTRIBUTES	mem_attributes;
+XALLOC_ATTRIBUTES	mem_attributes16;
+DWORD				mem_xallocAttributes;
+DWORD				mem_xallocAttributes16;
+static bool					mem_attributesSet = false;
+
+static void Mem_SetAttributes( void ) {
+	if ( mem_attributesSet ) {
+		return;
+	}
+	mem_attributes.dwObjectType = 0;
+	mem_attributes.dwHeapTracksAttributes = 0;
+	mem_attributes.dwMustSucceed = 0;
+	mem_attributes.dwFixedSize = 0;
+	mem_attributes.dwAllocatorId = eXALLOCAllocatorId_GameMin;
+	mem_attributes.dwAlignment = XALLOC_ALIGNMENT_DEFAULT;
+	mem_attributes.dwMemoryProtect = XALLOC_MEMPROTECT_READWRITE;
+	mem_attributes.dwZeroInitialize = 0;
+	mem_attributes.dwMemoryType = XALLOC_MEMTYPE_HEAP;
+
+	mem_attributes16.dwObjectType = 0;
+	mem_attributes16.dwHeapTracksAttributes = 0;
+	mem_attributes16.dwMustSucceed = 0;
+	mem_attributes16.dwFixedSize = 0;
+	mem_attributes16.dwAllocatorId = eXALLOCAllocatorId_GameMin;
+	mem_attributes16.dwAlignment = XALLOC_ALIGNMENT_DEFAULT;
+	mem_attributes16.dwMemoryProtect = XALLOC_MEMPROTECT_READWRITE;
+	mem_attributes16.dwZeroInitialize = 0;
+	mem_attributes16.dwMemoryType = XALLOC_MEMTYPE_HEAP;
+
+	mem_attributesSet = true;
+	mem_xallocAttributes = *(DWORD *)&mem_attributes;
+	mem_xallocAttributes16 = *(DWORD *)&mem_attributes16;
+}
+
+/*
+==================
+Mem_Alloc
+==================
+*/
+void *Mem_Alloc( const int size ) {
+	Mem_SetAttributes();
+	if ( size ) {
+		return XMemAlloc( size, mem_xallocAttributes );
+	}
+	return NULL;
+}
+#else
 /*
 ==================
 Mem_Alloc
@@ -1109,12 +1166,21 @@ void *Mem_Alloc( const int size ) {
 	return mem;
 #endif // _HH_HEAPCHECKER_
 }
+#endif
 
 /*
 ==================
 Mem_Free
 ==================
 */
+#ifdef _XENON
+void Mem_Free( void *ptr ) {
+	Mem_SetAttributes();
+	if ( ptr ) {
+		XMemFree( ptr, mem_xallocAttributes );
+	}
+}
+#else
 void Mem_Free( void *ptr ) {
 #ifdef _HH_HEAPCHECKER_ // HUMANHEAD mdl
 	CheckAllocs();
@@ -1149,12 +1215,22 @@ void Mem_Free( void *ptr ) {
 	mem_heap->Free( ptr );
 #endif // _HH_HEAPCHECKER_
 }
+#endif
 
 /*
 ==================
 Mem_Alloc16
 ==================
 */
+#ifdef _XENON
+void *Mem_Alloc16( const int size ) {
+	Mem_SetAttributes();
+	if ( size ) {
+		return XMemAlloc( size, mem_xallocAttributes16 );
+	}
+	return NULL;
+}
+#else
 void *Mem_Alloc16( const int size ) {
 	if ( !size ) {
 		return NULL;
@@ -1170,12 +1246,21 @@ void *Mem_Alloc16( const int size ) {
 	assert( ( ((int)mem) & 15) == 0 );
 	return mem;
 }
+#endif
 
 /*
 ==================
 Mem_Free16
 ==================
 */
+#ifdef _XENON
+void Mem_Free16( void *ptr ) {
+	Mem_SetAttributes();
+	if ( ptr ) {
+		XMemFree( ptr, mem_xallocAttributes16 );
+	}
+}
+#else
 void Mem_Free16( void *ptr ) {
 	if ( !ptr ) {
 		return;
@@ -1191,6 +1276,7 @@ void Mem_Free16( void *ptr ) {
 	assert( ( ((int)ptr) & 15) == 0 );
  	mem_heap->Free16( ptr );
 }
+#endif
 
 /*
 ==================
@@ -1199,7 +1285,11 @@ Mem_ClearedAlloc
 */
 void *Mem_ClearedAlloc( const int size ) {
 	void *mem = Mem_Alloc( size );
+#ifdef _XENON
+	memset( mem, 0, size );
+#else
 	SIMDProcessor->Memset( mem, 0, size );
+#endif
 	return mem;
 }
 

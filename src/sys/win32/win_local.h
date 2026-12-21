@@ -30,21 +30,44 @@ If you have questions concerning this license or the applicable additional terms
 #define __WIN_LOCAL_H__
 
 #ifdef _XENON
-// XENON: Venom's Xbox 360 version of this header. There is no window, console or OpenGL; win32 is
-// Venom's own global (0x82E3C8D0 in retail).
+// XENON: Venom's Xbox 360 version of this header: no window, console, DirectInput or OpenGL.
+// win32 is at 0x82E3C8D0 in retail; its cvars are the ones retail still has.
 
 #define	MAX_OSPATH			256
 
 void	Sys_QueEvent( int time, sysEventType_t type, int value, int value2, int ptrLength, void *ptr );
 cpuid_t	Sys_GetCPUId( void );
+void	Win_SetErrorText( const char *text );
+void	Conbuf_AppendText( const char *msg );
 
 typedef struct {
 	int				unknown00;			// UNKNOWN
 	cpuid_t			cpuid;				// 0x04: Sys_GetProcessorId
-	byte			unknown08[0x94];	// UNKNOWN
-	int				unknown9C;			// 0x9C: used once (0x82743D78)
-	int				unknownA0[2];		// UNKNOWN
-	int				activeController;	// 0xA8: pad index passed to the rumble and pad functions; name UNVERIFIED
+	int				unknown08[3];		// UNKNOWN
+
+	static idCVar	in_mouse;
+	static idCVar	win_notaskkeys;
+	static idCVar	win_xpos;			// archived X coordinate of window position
+	static idCVar	win_ypos;			// archived Y coordinate of window position
+	static idCVar	win_outputDebugString;
+	static idCVar	win_outputEditString;
+	static idCVar	win_viewlog;
+	static idCVar	win_timerUpdate;
+	static idCVar	win_allowMultipleInstances;
+
+	CRITICAL_SECTION criticalSections[MAX_CRITICAL_SECTIONS];	// 0x14, 0x1C bytes each
+	HANDLE			backgroundDownloadSemaphore;				// 0x84
+
+	HANDLE			renderCommandsEvent;
+	HANDLE			renderCompletedEvent;
+	HANDLE			renderActiveEvent;
+	HANDLE			renderThreadHandle;
+	unsigned long	renderThreadId;
+	void			(*glimpRenderThread)( void );				// 0x9C: GLimp_RenderThreadWrapper
+	void			*smpData;
+	int				wglErrors;
+
+	void			*unknownA8;			// 0xA8: UNKNOWN, a Venom object the game code uses (fields 0x40, 0x44)
 	int				unknownAC;			// UNKNOWN
 	int				unknownB0;			// 0xB0: used once (0x82742898)
 } Win32Vars_t;

@@ -101,11 +101,26 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   handle helpers; no demo virtuals.
 - **sys/xenon:** idSysLocal's FPU, memory-lock, call-stack and DLL functions are empty or return 0;
   clock functions are Doom 3's QueryPerformanceCounter versions; OpenURL only prints and queues quit.
-- **Venom ported Doom 3's win32 system files:** win_net.cpp (WSA error strings, idPort, no SOCKS, no DNS,
-  no adapter list), win_shared.cpp (Sys_Milliseconds with GetTickCount), and a win_main.cpp-like file at
-  0x82742980-0x82744100 (threads, async thread, Sys_QueEvent, Sys_ListFiles, GLimp init/shutdown, clocks).
-  `win32` is Venom's own struct (0x82E3C8D0): cpuid at 4, the active pad at 0xA8. netadr_t is
-  type, port, 2 bytes, ip.
+- **Venom ported Doom 3's win32 system files** and kept their names: retail's cvar order is sys_local's
+  sys_lang, then win_main's Win32Vars_t cvars, then win_net's. win_net.cpp has the WSA error strings and
+  idPort, without SOCKS, DNS, the adapter list or net_port. win_shared.cpp's Sys_Milliseconds uses
+  GetTickCount. win_cpu.cpp keeps the performance-counter clock; the FPU functions are empty.
+- **win_main.cpp on Xenon:** Win32Vars_t (0x82E3C8D0) is Doom 3's without the window, OpenGL and
+  DirectInput fields: cpuid at 4, critical sections at 0x14 (0x1C bytes each), glimpRenderThread at
+  0x9C, then a Venom pointer at 0xA8 that Sys_Quit frees. It keeps the cvars in_mouse, win_notaskkeys,
+  win_xpos/ypos, win_outputDebugString (default 1), win_outputEditString (default 0), win_viewlog,
+  win_timerUpdate and win_allowMultipleInstances. The thread and critical section functions are built
+  without optimization: the GPL release keeps only the closing `#pragma optimize( "", on )`.
+  Sys_Error is empty, Sys_Printf formats into a local buffer and prints nothing, Sys_QueEvent never
+  stores the event pointer, Sys_GenerateEvents is only its re-entry guard, the async thread runs on
+  hardware thread 3 with a 16 msec wait, Sys_AlreadyRunning uses the mutex name "PREY", and Sys_Init
+  starts Venom's Xbox Live code (a singleton at 0x840E4248; `vxLive` is our name for it). `main`
+  (0x82743678) takes the arguments after `default.xex"` on the command line and, after
+  Sys_StartAsyncThread, waits for Venom's loading thread to release the D3D device (not written yet).
+- **Heap:** on Xenon Mem_Alloc/Mem_Free/Mem_Alloc16/Mem_Free16 call XMemAlloc/XMemFree with two
+  attribute words (read/write heap memory, default alignment) set up once by Mem_SetAttributes
+  (0x828AF558). They are plain globals, not file statics. id's idHeap is still built and Mem_Init
+  still creates one. Mem_ClearedAlloc clears with memset (XMemSet) instead of SIMDProcessor->Memset.
 - **Sound** is Venom's `vxSoundSystem`/`vxSoundWorld`/`vxSoundEmitter` (RTTI names), built from id's
   snd_world/snd_emitter logic with XAudio voices (channel struct 0x1C8 bytes, 8 per emitter).
 

@@ -782,4 +782,30 @@ Sys_ShutdownSymbols
 void Sys_ShutdownSymbols( void ) {
 	Sym_Shutdown();
 }
+#else	// _XENON
+
+// XENON: not used on the 360; the retail idSysLocal slots return 0.
+
+bool Sys_LockMemory( void *ptr, int bytes ) {
+	return false;
+}
+
+bool Sys_UnlockMemory( void *ptr, int bytes ) {
+	return false;
+}
+
+void Sys_GetCallStack( address_t *callStack, const int callStackSize ) {
+}
+
+const char *Sys_GetCallStackStr( const address_t *callStack, const int callStackSize ) {
+	return NULL;
+}
+
+const char *Sys_GetCallStackCurStr( int depth ) {
+	return NULL;
+}
+
+void Sys_ShutdownSymbols( void ) {
+}
+
 #endif	// !_XENON

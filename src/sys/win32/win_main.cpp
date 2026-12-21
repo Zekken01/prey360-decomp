@@ -34,9 +34,11 @@ If you have questions concerning this license or the applicable additional terms
 #include <fcntl.h>
 #include <direct.h>
 #include <io.h>
+#ifndef _XENON	// XENON: no shell, MAPI or console
 #include <conio.h>
 #include <mapi.h>
 #include <ShellAPI.h>
+#endif
 
 #ifndef __MRC__
 #include <sys/types.h>
@@ -45,19 +47,35 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "../sys_local.h"
 #include "win_local.h"
+#ifndef _XENON
 #include "rc/CreateResourceIDs.h"
+#endif
 #include "../../renderer/tr_local.h"
+#ifdef _XENON
+#include "../../venom/vxLive.h"
+#endif
 
+#ifndef _XENON	// XENON: no sys_arch, sys_cpustring, win_allowAltTab or win_username
 idCVar Win32Vars_t::sys_arch( "sys_arch", "", CVAR_SYSTEM | CVAR_INIT, "" );
 idCVar Win32Vars_t::sys_cpustring( "sys_cpustring", "detect", CVAR_SYSTEM | CVAR_INIT, "" );
+#endif
 idCVar Win32Vars_t::in_mouse( "in_mouse", "1", CVAR_SYSTEM | CVAR_BOOL, "enable mouse input" );
+#ifndef _XENON
 idCVar Win32Vars_t::win_allowAltTab( "win_allowAltTab", "0", CVAR_SYSTEM | CVAR_BOOL, "allow Alt-Tab when fullscreen" );
+#endif
 idCVar Win32Vars_t::win_notaskkeys( "win_notaskkeys", "0", CVAR_SYSTEM | CVAR_INTEGER, "disable windows task keys" );
+#ifndef _XENON
 idCVar Win32Vars_t::win_username( "win_username", "", CVAR_SYSTEM | CVAR_INIT, "windows user name" );
+#endif
 idCVar Win32Vars_t::win_xpos( "win_xpos", "3", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_INTEGER, "horizontal position of window" );
 idCVar Win32Vars_t::win_ypos( "win_ypos", "22", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_INTEGER, "vertical position of window" );
+#ifdef _XENON	// XENON: debug output on, no edit window
+idCVar Win32Vars_t::win_outputDebugString( "win_outputDebugString", "1", CVAR_SYSTEM | CVAR_BOOL, "" );
+idCVar Win32Vars_t::win_outputEditString( "win_outputEditString", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
+#else
 idCVar Win32Vars_t::win_outputDebugString( "win_outputDebugString", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
 idCVar Win32Vars_t::win_outputEditString( "win_outputEditString", "1", CVAR_SYSTEM | CVAR_BOOL, "" );
+#endif
 idCVar Win32Vars_t::win_viewlog( "win_viewlog", "0", CVAR_SYSTEM | CVAR_INTEGER, "" );
 idCVar Win32Vars_t::win_timerUpdate( "win_timerUpdate", "0", CVAR_SYSTEM | CVAR_BOOL, "allows the game to be updated while dragging the window" );
 idCVar Win32Vars_t::win_allowMultipleInstances( "win_allowMultipleInstances", "0", CVAR_SYSTEM | CVAR_BOOL, "allow multiple instances running concurrently" );
@@ -73,6 +91,9 @@ int g_thread_count = 0;
 
 static sysMemoryStats_t exeLaunchMemoryStats;
 
+#ifdef _XENON
+static CRITICAL_SECTION	xenonUnknownCriticalSection;	// UNKNOWN: initialized first in main (retail 0x82E3C8A8)
+#endif
 static	xthreadInfo	threadInfo;
 static	HANDLE		hTimer;
 
@@ -84,6 +105,12 @@ Sys_GetExeLaunchMemoryStatus
 void Sys_GetExeLaunchMemoryStatus( sysMemoryStats_t &stats ) {
 	stats = exeLaunchMemoryStats;
 }
+
+#ifdef _XENON
+// XENON: retail builds the thread and critical section functions without optimization. The GPL
+// release keeps only the closing pragma below; this is the opening one.
+#pragma optimize( "", off )
+#endif
 
 /*
 ==================
@@ -332,6 +359,11 @@ Sys_Error
 Show the early console as an error dialog
 =============
 */
+#ifdef _XENON
+void Sys_Error( const char *error, ... ) {
+	// XENON: empty in retail
+}
+#else
 void Sys_Error( const char *error, ... ) {
 	va_list		argptr;
 	char		text[4096];
@@ -366,18 +398,28 @@ void Sys_Error( const char *error, ... ) {
 
 	exit (1);
 }
+#endif
 
 /*
 ==============
 Sys_Quit
 ==============
 */
+#ifdef _XENON
+void Sys_Quit( void ) {
+	// XENON: retail only frees Venom's buffer (inlined into idCommonLocal::Quit)
+	if ( win32.unknownA8 ) {
+		free( win32.unknownA8 );
+	}
+}
+#else
 void Sys_Quit( void ) {
 	timeEndPeriod( 1 );
 	Sys_ShutdownInput();
 	Sys_DestroyConsole();
 	ExitProcess( 0 );
 }
+#endif
 
 
 /*
@@ -395,12 +437,14 @@ void Sys_Printf( const char *fmt, ... ) {
 	va_end(argptr);
 	msg[sizeof(msg)-1] = '\0';
 
+#ifndef _XENON	// XENON: retail formats the message and prints it nowhere
 	if ( win32.win_outputDebugString.GetBool() ) {
 		OutputDebugString( msg );
 	}
 	if ( win32.win_outputEditString.GetBool() ) {
 		Conbuf_AppendText( msg );
 	}
+#endif
 }
 
 /*
@@ -449,18 +493,29 @@ void Sys_Sleep( int msec ) {
 Sys_ShowWindow
 ==============
 */
+#ifdef _XENON
+void Sys_ShowWindow( bool show ) {
+}
+#else
 void Sys_ShowWindow( bool show ) {
 	::ShowWindow( win32.hWnd, show ? SW_SHOW : SW_HIDE );
 }
+#endif
 
 /*
 ==============
 Sys_IsWindowVisible
 ==============
 */
+#ifdef _XENON
+bool Sys_IsWindowVisible( void ) {
+	return true;
+}
+#else
 bool Sys_IsWindowVisible( void ) {
 	return ( ::IsWindowVisible( win32.hWnd ) != 0 );
 }
+#endif
 
 /*
 ==============
@@ -476,17 +531,35 @@ void Sys_Mkdir( const char *path ) {
 Sys_FileTimeStamp
 =================
 */
+#ifdef _XENON
+long Sys_FileTimeStamp( FILE *fp ) {
+	struct _stat st;
+	_fstat( _fileno( fp ), &st );
+	return (long) st.st_mtime;
+}
+#else
 ID_TIME_T Sys_FileTimeStamp( FILE *fp ) {
 	struct _stat st;
 	_fstat( _fileno( fp ), &st );
 	return (long) st.st_mtime;
 }
+#endif
 
 /*
 ==============
 Sys_Cwd
 ==============
 */
+#ifdef _XENON
+const char *Sys_Cwd( void ) {
+	// XENON: PLACEHOLDER, no current directory. Retail 0x82743078 clears a static buffer and returns it.
+	static char cwd[MAX_OSPATH];
+
+	cwd[0] = 0;
+
+	return cwd;
+}
+#else
 const char *Sys_Cwd( void ) {
 	static char cwd[MAX_OSPATH];
 
@@ -495,6 +568,7 @@ const char *Sys_Cwd( void ) {
 
 	return cwd;
 }
+#endif
 
 /*
 ==============
@@ -528,11 +602,20 @@ const char *Sys_DefaultSavePath( void ) {
 Sys_EXEPath
 ==============
 */
+#ifdef _XENON
+const char *Sys_EXEPath( void ) {
+	// XENON: PLACEHOLDER, not checked against retail
+	static char exe[ MAX_OSPATH ];
+	exe[0] = 0;
+	return exe;
+}
+#else
 const char *Sys_EXEPath( void ) {
 	static char exe[ MAX_OSPATH ];
 	GetModuleFileName( NULL, exe, sizeof( exe ) - 1 );
 	return exe;
 }
+#endif
 
 /*
 ==============
@@ -584,6 +667,11 @@ int Sys_ListFiles( const char *directory, const char *extension, idStrList &list
 Sys_GetClipboardData
 ================
 */
+#ifdef _XENON
+char *Sys_GetClipboardData( void ) {
+	return NULL;
+}
+#else
 char *Sys_GetClipboardData( void ) {
 	char *data = NULL;
 	char *cliptext;
@@ -604,12 +692,17 @@ char *Sys_GetClipboardData( void ) {
 	}
 	return data;
 }
+#endif
 
 /*
 ================
 Sys_SetClipboardData
 ================
 */
+#ifdef _XENON
+void Sys_SetClipboardData( const char *string ) {
+}
+#else
 void Sys_SetClipboardData( const char *string ) {
 	HGLOBAL HMem;
 	char *PMem;
@@ -641,6 +734,7 @@ void Sys_SetClipboardData( const char *string ) {
 	// close Clipboard
 	CloseClipboard();
 }
+#endif
 
 /*
 ========================================================================
@@ -655,6 +749,11 @@ DLL Loading
 Sys_DLL_Load
 =====================
 */
+#ifdef _XENON
+int Sys_DLL_Load( const char *dllName ) {
+	return 0;	// XENON: no DLLs, the game is linked in
+}
+#else
 int Sys_DLL_Load( const char *dllName ) {
 	HINSTANCE	libHandle;
 	libHandle = LoadLibrary( dllName );
@@ -670,21 +769,32 @@ int Sys_DLL_Load( const char *dllName ) {
 	}
 	return (int)libHandle;
 }
+#endif
 
 /*
 =====================
 Sys_DLL_GetProcAddress
 =====================
 */
+#ifdef _XENON
+void *Sys_DLL_GetProcAddress( int dllHandle, const char *procName ) {
+	return NULL;
+}
+#else
 void *Sys_DLL_GetProcAddress( int dllHandle, const char *procName ) {
 	return GetProcAddress( (HINSTANCE)dllHandle, procName ); 
 }
+#endif
 
 /*
 =====================
 Sys_DLL_Unload
 =====================
 */
+#ifdef _XENON
+void Sys_DLL_Unload( int dllHandle ) {
+}
+#else
 void Sys_DLL_Unload( int dllHandle ) {
 	if ( !dllHandle ) {
 		return;
@@ -704,6 +814,7 @@ void Sys_DLL_Unload( int dllHandle ) {
 		Sys_Error( "Sys_DLL_Unload: FreeLibrary failed - %s (%d)", lpMsgBuf, lastError );
 	}
 }
+#endif
 
 /*
 ========================================================================
@@ -747,8 +858,13 @@ void Sys_QueEvent( int time, sysEventType_t type, int value, int value2, int ptr
 	ev->evType = type;
 	ev->evValue = value;
 	ev->evValue2 = value2;
+#ifdef _XENON	// XENON: retail never stores the pointer
+	ev->evPtrLength = 0;
+	ev->evPtr = NULL;
+#else
 	ev->evPtrLength = ptrLength;
 	ev->evPtr = ptr;
+#endif
 }
 
 /*
@@ -758,6 +874,10 @@ Sys_PumpEvents
 This allows windows to be moved during renderbump
 =============
 */
+#ifdef _XENON
+void Sys_PumpEvents( void ) {
+}
+#else
 void Sys_PumpEvents( void ) {
     MSG msg;
 
@@ -785,12 +905,26 @@ void Sys_PumpEvents( void ) {
       	DispatchMessage (&msg);
 	}
 }
+#endif
 
 /*
 ================
 Sys_GenerateEvents
 ================
 */
+#ifdef _XENON
+void Sys_GenerateEvents( void ) {
+	// XENON: no message loop, mouse or console input. The guard is all that is left (retail 0x82743458).
+	static bool entered = false;
+
+	if ( entered ) {
+		return;
+	}
+	entered = true;
+
+	entered = false;
+}
+#else
 void Sys_GenerateEvents( void ) {
 	static int entered = false;
 	char *s;
@@ -820,6 +954,7 @@ void Sys_GenerateEvents( void ) {
 
 	entered = false;
 }
+#endif
 
 /*
 ================
@@ -876,6 +1011,16 @@ static void Sys_AsyncThread( void *parm ) {
 
 	startTime = Sys_Milliseconds();
 	wakeNumber = 0;
+
+#ifdef _XENON
+	// XENON: the async thread runs on hardware thread 3 and waits at most 16 msec, unchecked
+	XSetThreadProcessor( GetCurrentThread(), 3 );
+
+	while ( 1 ) {
+		WaitForSingleObject( hTimer, 16 );
+		common->Async();
+	}
+#endif
 
 	while ( 1 ) {
 #ifdef WIN32	
@@ -942,7 +1087,11 @@ returns true if there is a copy of D3 running already
 bool Sys_AlreadyRunning( void ) {
 #ifndef DEBUG
 	if ( !win32.win_allowMultipleInstances.GetBool() ) {
+#ifdef _XENON
+		HANDLE hMutexOneInstance = ::CreateMutex( NULL, FALSE, "PREY" );
+#else
 		HANDLE hMutexOneInstance = ::CreateMutex( NULL, FALSE, "DOOM3" );
+#endif
 		if ( ::GetLastError() == ERROR_ALREADY_EXISTS || ::GetLastError() == ERROR_ACCESS_DENIED ) {
 			return true;
 		}
@@ -961,6 +1110,14 @@ The cvar system must already be setup
 #define OSR2_BUILD_NUMBER 1111
 #define WIN98_BUILD_NUMBER 1998
 
+#ifdef _XENON
+void Sys_Init( void ) {
+	// XENON: starts Venom's Xbox Live code
+	if ( !vxLive::GetInstance()->Init() ) {
+		DebugBreak();
+	}
+}
+#else
 void Sys_Init( void ) {
 
 	CoInitialize( NULL );
@@ -1119,15 +1276,22 @@ void Sys_Init( void ) {
 	common->Printf( "%d MB System Memory\n", Sys_GetSystemRam() );
 	common->Printf( "%d MB Video Memory\n", Sys_GetVideoRam() );
 }
+#endif
 
 /*
 ================
 Sys_Shutdown
 ================
 */
+#ifdef _XENON
+void Sys_Shutdown( void ) {
+	// XENON: PLACEHOLDER, not found in retail yet
+}
+#else
 void Sys_Shutdown( void ) {
 	CoUninitialize();
 }
+#endif
 
 /*
 ================
@@ -1143,9 +1307,15 @@ cpuid_t Sys_GetProcessorId( void ) {
 Sys_GetProcessorString
 ================
 */
+#ifdef _XENON
+const char *Sys_GetProcessorString( void ) {
+	return "";	// XENON: PLACEHOLDER, no sys_cpustring; not found in retail yet
+}
+#else
 const char *Sys_GetProcessorString( void ) {
 	return win32.sys_cpustring.GetString();
 }
+#endif
 
 //=======================================================================
 
@@ -1157,6 +1327,14 @@ const char *Sys_GetProcessorString( void ) {
 Win_Frame
 ====================
 */
+#ifdef _XENON
+void Win_Frame( void ) {
+	// XENON: no log console; the modified flag is only cleared (retail 0x827432B0)
+	if ( win32.win_viewlog.IsModified() ) {
+		win32.win_viewlog.ClearModified();
+	}
+}
+#else
 void Win_Frame( void ) {
 	// if "viewlog" has been modified, show or hide the log console
 	if ( win32.win_viewlog.IsModified() ) {
@@ -1166,7 +1344,59 @@ void Win_Frame( void ) {
 		win32.win_viewlog.ClearModified();
 	}
 }
+#endif
 
+#ifdef _XENON
+/*
+==================
+main
+
+XENON: the 360 entry point (retail 0x82743678).
+==================
+*/
+void __cdecl main() {
+	char	cmdline[256];
+	char	args[256];
+	char	exePath[256];
+
+	InitializeCriticalSection( &xenonUnknownCriticalSection );	// UNKNOWN: retail 0x82E3C8A8
+
+	Sys_GetCurrentMemoryStatus( exeLaunchMemoryStats );
+
+	// the command line starts with the quoted path of default.xex
+	strcpy( cmdline, GetCommandLine() );
+	const char *end = strstr( cmdline, ".xex\"" ) + 5;
+	idStr::Copynz( exePath, cmdline, end - cmdline );
+	idStr::Copynz( args, end, sizeof( args ) );
+
+	for ( int i = 0; i < MAX_CRITICAL_SECTIONS; i++ ) {
+		InitializeCriticalSection( &win32.criticalSections[i] );
+	}
+
+	// get the initial time base
+	Sys_Milliseconds();
+
+	common->Init( 0, NULL, args );
+
+	// PLACEHOLDER: retail stores exePath in an idStr of a Venom object (0x83C23F8C)
+
+	Sys_StartAsyncThread();
+
+	// PLACEHOLDER: retail then waits for Venom's loading screen thread to let go of the D3D
+	// device (an object at 0x83C24080: Sleep( 5 ) while byte 0x44 is set, thread ownership,
+	// D3DDevice_SetTexture( device, 0, NULL )) and purges an image. Not written yet.
+
+	// main game loop
+	while( 1 ) {
+		Win_Frame();
+
+		// run the game
+		common->Frame();
+	}
+}
+#endif
+
+#ifndef _XENON
 extern "C" { void _chkstk( int size ); };
 void clrstk( void );
 
@@ -1541,6 +1771,8 @@ __declspec( naked ) void clrstk( void ) {
 	}
 }
 
+#endif	// !_XENON
+
 /*
 ==================
 idSysLocal::OpenURL
@@ -1548,7 +1780,9 @@ idSysLocal::OpenURL
 */
 void idSysLocal::OpenURL( const char *url, bool doexit ) {
 	static bool doexit_spamguard = false;
+#ifndef _XENON
 	HWND wnd;
+#endif
 
 	if (doexit_spamguard) {
 		common->DPrintf( "OpenURL: already in an exit sequence, ignoring %s\n", url );
@@ -1557,6 +1791,7 @@ void idSysLocal::OpenURL( const char *url, bool doexit ) {
 
 	common->Printf("Open URL: %s\n", url);
 
+#ifndef _XENON	// XENON: no shell or windows
 	if ( !ShellExecute( NULL, "open", url, NULL, NULL, SW_RESTORE ) ) {
 		common->Error( "Could not open url: '%s' ", url );
 		return;
@@ -1566,6 +1801,7 @@ void idSysLocal::OpenURL( const char *url, bool doexit ) {
 	if ( wnd ) {
 		ShowWindow( wnd, SW_MAXIMIZE );
 	}
+#endif
 
 	if ( doexit ) {
 		doexit_spamguard = true;
@@ -1579,6 +1815,7 @@ idSysLocal::StartProcess
 ==================
 */
 void idSysLocal::StartProcess( const char *exePath, bool doexit ) {
+#ifndef _XENON	// XENON: no processes; empty in retail
 	TCHAR				szPathOrig[_MAX_PATH];
 	STARTUPINFO			si;
 	PROCESS_INFORMATION	pi;
@@ -1596,6 +1833,7 @@ void idSysLocal::StartProcess( const char *exePath, bool doexit ) {
 	if ( doexit ) {
 		cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "quit\n" );
 	}
+#endif
 }
 
 /*
