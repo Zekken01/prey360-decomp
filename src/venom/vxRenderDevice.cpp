@@ -22,6 +22,7 @@ static ID_INLINE int FloatBits( float f ) {
 }
 
 vxRenderSettings	renderSettings;		// 0x83C23E88
+idStr				xenonDrivePath( "d:\\" );	// 0x829C0CA0
 vxRenderDevice		renderDevice;		// 0x83C24080
 
 // XENON: Venom's renderer cvars. Their uses are not found yet

@@ -41,7 +41,7 @@ public:
 	D3DCOLOR			clearColor;							// 0x140
 	idStr				unknownStr144;						// 0x144: UNKNOWN
 	idStr				unknownStr164;						// 0x164: UNKNOWN
-	idStr				mapName;							// 0x184: UNVERIFIED, tested for "game/feedingtowerb"
+	idStr				mapName;							// 0x184: "game/FrontEnd" until ExecuteMapChange, tested for "game/feedingtowerb"
 	idStr				unknownStr1A4;						// 0x1A4: UNKNOWN
 	byte				unknown1C4[0x1CC - 0x1C4];			// UNKNOWN
 	idStr				unknownStr1CC;						// 0x1CC: UNKNOWN
@@ -51,6 +51,7 @@ public:
 };
 
 extern vxRenderSettings	renderSettings;						// 0x83C23E88
+extern idStr			xenonDrivePath;						// 0x829C0CA0: "d:\\", default for the file system paths. Name UNVERIFIED
 
 extern idCVar			ven_fastDrawElements;
 extern idCVar			ven_imageDimensionMask;

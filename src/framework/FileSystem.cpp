@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #ifdef _XENON
 #include "../venom/vxPak.h"
+#include "../venom/vxRenderDevice.h"
 #endif
 
 #include "Unzip.h"
@@ -398,7 +399,7 @@ public:
 	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
 	virtual int				VenomFileSystem66( void ) { return pak.table.Num(); }
 	virtual int				VenomFileSystem67( int index ) { return (int)pak.table[index]; }
-	virtual void			VenomFileSystem68( void ) {}
+	virtual void			StartBackgroundDownloadThread( void );	// slot 68: empty, no background downloads
 #endif
 	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
 	virtual idFile *		OpenFileRead( const char *relativePath, bool allowCopyFiles = true, const char* gamedir = NULL );
@@ -2970,6 +2971,17 @@ void idFileSystemLocal::Init( void ) {
 	}
 #endif	
 	
+#ifdef _XENON
+	if ( fs_basepath.GetString()[0] == '\0' ) {
+		fs_basepath.SetString( xenonDrivePath );
+	}
+	if ( fs_savepath.GetString()[0] == '\0' ) {
+		fs_savepath.SetString( xenonDrivePath );
+	}
+	if ( fs_cdpath.GetString()[0] == '\0' ) {
+		fs_cdpath.SetString( xenonDrivePath );
+	}
+#else
 	if ( fs_basepath.GetString()[0] == '\0' ) {
 		fs_basepath.SetString( Sys_DefaultBasePath() );
 	}
@@ -2979,6 +2991,7 @@ void idFileSystemLocal::Init( void ) {
 	if ( fs_cdpath.GetString()[0] == '\0' ) {
 		fs_cdpath.SetString( Sys_DefaultCDPath() );
 	}
+#endif
 
 	if ( fs_devpath.GetString()[0] == '\0' ) {
 #ifdef WIN32
@@ -2991,13 +3004,16 @@ void idFileSystemLocal::Init( void ) {
 	// try to start up normally
 	Startup( );
 
+#ifdef _XENON
+	pak.Init();
+	renderSettings.mapName = "game/FrontEnd";
+#endif
+
 	// see if we are going to allow add-ons
 	SetRestrictions();
 
-#ifndef _XENON
 	// spawn a thread to handle background file reads
 	StartBackgroundDownloadThread();
-#endif
 
 	// if we can't find default.cfg, assume that the paths are
 	// busted and error out now, rather than getting an unreadable
@@ -4034,7 +4050,10 @@ dword BackgroundDownloadThread( void *parms ) {
 idFileSystemLocal::StartBackgroundReadThread
 =================
 */
-#ifndef _XENON
+#ifdef _XENON
+void idFileSystemLocal::StartBackgroundDownloadThread( void ) {
+}
+#else
 void idFileSystemLocal::StartBackgroundDownloadThread() {
 	if ( !backgroundThread.threadHandle ) {
 		Sys_CreateThread( (xthread_t)BackgroundDownloadThread, NULL, THREAD_NORMAL, backgroundThread, "backgroundDownload", g_threads, &g_thread_count );

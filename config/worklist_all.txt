@@ -11,6 +11,7 @@
    1     72     72 8282c698 ?Clear@?$idList@PAVidDict@@@@QAAXXZ
    1     76     76 82418508 ?HasDefaultSound@idSoundShader@@UBA_NXZ
    1     80     80 82123a38 ??1challenge_s@@QAA@XZ
+   1    172    172 827bff00 ?ReadLine@vxPak@@QAA?AVidStr@@PAPAD@Z
    1    196    196 82774fd8 ?DrawSmallChar@idRenderSystemLocal@@UAAXHHHPBVidMaterial@@@Z
    1    264    264 82126450 ??0networkServer_t@@QAA@ABU0@@Z
    1    404    404 8274c388 ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
@@ -19,11 +20,10 @@
    1    600    600 828eaed8 ?ToJointQuat@idJointMat@@QBA?AVidJointQuat@@XZ
    1    652    652 82645fb8 ?CalculateAreaTravelTimes@idAASLocal@@AAAXXZ
    1    652    652 82774230 ?R_ReportImageDuplication_f@@YAXABVidCmdArgs@@@Z
-   1    756    756 82786950 ?add_tvel@@YAHQAM0PAPAUst_lwEnvelope@@PAH@Z
-   1    908    908 82839088 ?Shutdown@idDeclManagerLocal@@UAAXXZ
    1   1044   1044 82618560 ?ANIM_CreateMeshForAnim@idGameEdit@@UAAPAVidRenderModel@@PAV2@PBD1H_N@Z
-   1   1660   1660 828d44b0 ?MA_Free@@YAXPAUmaModel_s@@@Z
+   1   1544   1544 827c7020 ?FindFile@vxPak@@QAA?AW4findFile_t@@PAPAVvxPakFile@@PBD_N@Z
    1   1804   1804 8283b0a0 ?LoadAndParse@idDeclFile@@QAAHXZ
+   1   6676   6676 825d9460 ?AuxiliaryForces@idPhysics_AF@@AAAXM@Z
    2     16      8 8276ceb8 ?Filter@idStr@@QBA_NPBD_N@Z
    2     20     16 821249e8 ??0idFrustum@@QAA@XZ
    2     20     16 82161888 ?Index@idDecl@@QBAHXZ
@@ -42,15 +42,11 @@
    2    232    232 82736e40 ??0BSEntity@@QAA@PAVidGameBearShootWindow@@@Z
    2    248    248 82720e98 ?MangleText@@YAXAAVidStr@@M@Z
    2    304    300 824ed238 ?Spin@hhSlots@@QAAXXZ
-   2    360    360 8212d918 ?Shutdown@?$idDynamicBlockAlloc@H$0BAAAA@$0EAA@@@QAAXXZ
    2    372    372 827d4508 ?UpdateBandwidth@vxLive@@QAAXXZ
    2    372    372 828c5930 ?InitScroller@idListWindow@@AAAX_N@Z
    2    384    392 8278c508 ?InstantiateDynamicModel@idRenderModelLiquid@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
    2    640    644 824d0e10 ?CanBecomeVehicle@hhVehicle@@UAA_NPAVidActor@@@Z
-   2    772    772 82863878 ?MergePolygonWithTreePolygons@idCollisionModelManagerLocal@@AAA_NPAUcm_model_s@@PAUcm_node_s@@PAUcm_polygon_s@@@Z
-   2    824    824 828faf00 ?R_LoadCubeImages@@YA_NPBDW4cubeFiles_t@@QAPAEPAHPAI@Z
-   2    856    856 82863e20 ?FreeModel@idCollisionModelManagerLocal@@AAAXPAUcm_model_s@@@Z
-   2   6676   6676 825d9460 ?AuxiliaryForces@idPhysics_AF@@AAAXM@Z
+   2   1308   1308 825cb830 ?EvaluateConstraints@idPhysics_AF@@AAAXM@Z
    3     32     28 82128540 ?IsValid@idFrustum@@QBA_NXZ
    3     40     36 824b04b0 ?AmmoRequired@hhWeapon@@QBAHXZ
    3     40     36 824b0580 ?AltAmmoRequired@hhWeapon@@QBAHXZ
@@ -72,6 +68,7 @@
    3    148    148 82627440 ?Event_SetAngles@idAI@@IAAXABVidAngles@@@Z
    3    192    188 828337e0 ?Integrate@idParticleParm@@QBAMMAAVidRandom@@@Z
    3    232    232 82518d30 ?Teleport@hhPlayer@@UAAXABVidVec3@@ABVidAngles@@PAVidEntity@@@Z
+   3    248    248 827be0c0 ?MarkAllFiles@vxPak@@QAAX_N@Z
    3    304    300 828a4510 ?LoadFile@idParser@@QAAHPBD_N@Z
    3    400    404 8252a780 ??1hhPlayer@@UAA@XZ
    3    516    520 8278d1e0 ?Bounds@idRenderModelBeam@@UBA?AVidBounds@@PBUrenderEntity_s@@@Z
@@ -83,10 +80,8 @@
    3    744    744 826c6500 ?Setup@idEntityFx@@QAAXPBD@Z
    3    776    776 82446468 ?RestartInspector@hhAIInspector@@SAXPAVidEntity@@PAVidPlayer@@@Z
    3    972    972 82738368 ?UpdateGame@idGameBearShootWindow@@AAAXXZ
-   3   1308   1308 825cb830 ?EvaluateConstraints@idPhysics_AF@@AAAXM@Z
    3   2404   2400 826d26a0 ?ParseSpawnArgsToRenderEntity@idGameEdit@@UAAXPBVidDict@@PAUrenderEntity_s@@@Z
    3   3772   3772 826b2e18 ?ClientReadSnapshot@idGameLocal@@UAAXHHHHHHABVidBitMsg@@@Z
-   4      4     16 82124ae0 ?VenomFileSystem60@idFileSystemLocal@@UAAXXZ
    4     48     60 825e3270 ??1idClipModel@@QAA@XZ
    4     60     60 82605368 ?Divide@idCompiler@@AAAMMM@Z
    4     64     48 8215f848 ?GetVector@idDict@@QBA?AVidVec3@@PBD0@Z
@@ -121,7 +116,6 @@
    4    840    840 826b0298 ?ClientShowSnapshot@idGameLocal@@IBAXH@Z
    4   1060   1052 82790678 ?ASE_KeyGEOMOBJECT@@YAXPBD@Z
    4   1092   1092 8277bb20 ?AddWinding@idRenderModelDecal@@AAAXABVidWinding@@PBVidMaterial@@QBVidPlane@@MH@Z
-   4   1180   1180 827699e8 ?ParseInterAreaPortals@idRenderWorldLocal@@QAAXPAVidLexer@@@Z
    4   1212   1212 8251c218 ?WriteToSnapshot@hhPlayer@@UBAXAAVidBitMsgDelta@@@Z
    4   1696   1700 825ee928 ?Cmd_NextGUI_f@@YAXABVidCmdArgs@@@Z
    4   1880   1884 827d9c50 ?GUIUpdateSelected@idServerScan@@QAAXXZ
@@ -141,6 +135,7 @@
    5    300    300 8250f160 ?SpiritVision@hhPlayerView@@IAAXPAVidUserInterface@@PBUrenderView_s@@@Z
    5    356    352 8248f638 ?Event_StartTracking@hhProjectileTracking@@IAAXXZ
    5    384    384 8281c438 ?GetMapDecl@idFileSystemLocal@@UAAPBVidDict@@H@Z
+   5    508    508 827f1288 ?Reset@vxStats@@QAAX_N@Z
    5    532    532 82776240 ?BeginFrame@idRenderSystemLocal@@UAAXHH@Z
    5    540    536 828dacc8 ?EmitFullScreen@idGuiModel@@QAAXXZ
    5    540    544 828da880 ??0idGuiModel@@QAA@XZ
@@ -155,6 +150,7 @@
    6     72     96 82124d58 ?Clear@?$idList@VidVec2@@@@QAAXXZ
    6     80     76 825408e0 ??0hhJukeBoxSpeaker@@QAA@XZ
    6     80     80 82172670 ?WriteDir@idBitMsg@@QAAXABVidVec3@@H@Z
+   6    140    140 827c0f08 ?FindMap@vxPak@@QAAPAVvxPakMap@@ABVidStr@@@Z
    6    144    156 82829b78 ??1idFile_Memory@@UAA@XZ
    6    148    156 826ce640 ?Event_SetJointAngle@idAnimatedEntity@@AAAXW4jointHandle_t@@W4jointModTransform_t@@ABVidAngles@@@Z
    6    228    220 826e1b30 ?RemoveShard@idBrittleFracture@@AAAXH@Z
@@ -204,7 +200,6 @@
    8    100    104 824cc648 ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
    8    112     80 8257e3b0 ?SetReturnType@idTypeDef@@QAAXPAV1@@Z
    8    112    112 827e5ea8 ?DuplicateUsercmds@idAsyncClient@@AAAXHH@Z
-   8    168    148 8281ddb0 ?TouchFile_f@idFileSystemLocal@@SAXABVidCmdArgs@@@Z
    8    192    164 82784ff8 ?getF4@@YAMPAVidFile@@@Z
    8    200    204 8286a008 ?vxSin@@YANN@Z
    8    232    232 82733178 ??0BOEntity@@QAA@PAVidGameBustOutWindow@@@Z
@@ -217,15 +212,15 @@
    8    848    848 8265cf10 ?DrawPVS@idPVS@@QBAXABVidVec3@@W4pvsType_t@@@Z
    8    932    948 82793580 ?MakeDefaultModel@idRenderModelStatic@@QAAXXZ
    8    984    980 82635580 ?UpdateParticles@idAI@@IAAXXZ
+   8   1032   1036 827c5dd8 ?LoadPak1@vxPak@@QAA_NPBD_N@Z
    8   1040   1068 8250b5a0 ?EvaluateHand@hhPoker@@QAAX_N@Z
+   8   1044   1048 827ca4d0 ?LoadPak2@vxPak@@QAA_NPBD_N@Z
    8   1112   1120 827225c8 ?Draw@idMarkerWindow@@UAAXHMM@Z
    8   1416   1412 8269b230 ?Think@idPhantomObjects@@UAAXXZ
    8   2120   2124 828f4218 ?Parse@idMapPatch@@SAPAV1@AAVidLexer@@ABVidVec3@@_NM@Z
    8   2224   2224 826eee08 ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    8   2228   2232 824a6158 ?RadiusDamage@hhGameLocal@@UAAXABVidVec3@@PAVidEntity@@111PBDM@Z
    8   2320   2344 8268c7b0 ?Spawn@idSplinePath@@QAAXXZ
-   9      4     40 82124af0 ?VenomFileSystem61@idFileSystemLocal@@UAAXXZ
-   9      4     40 82124b18 ?VenomFileSystem62@idFileSystemLocal@@UAAXXZ
    9     64     68 8277dec8 ?SetAngles@idEntity@@QAAXABVidAngles@@@Z
    9     72     84 82477530 ??0hhSunbeamFireController@@QAA@XZ
    9     76    104 8257b3f0 ?Event_SpawnString@idThread@@IAAXPBD0@Z
@@ -281,7 +276,6 @@
   11    108    104 8213f9c0 ?ParseBracedExpression@idWindow@@IAAXPAVidParser@@@Z
   11    144    152 8282bb28 ?IntegratePreviousAreas@idDeclTable@@MBAMHM@Z
   11    172    144 82784e48 ?sgetF4@@YAMPAPAE@Z
-  11    288    332 82124b50 ??1idFileSystemLocal@@UAA@XZ
   11    308    300 82533400 ?MuzzleFlash@hhMountedGun@@IAAXXZ
   11    392    388 826b05e0 ?ServerSendChatMessage@idGameLocal@@QAAXHPBD0@Z
   11    808    808 824e6170 ?Event_PerchSquawk@hhTalon@@IAAXXZ
@@ -300,401 +294,7 @@
   12    712    704 8277c750 ?AddDecalDrawSurf@idRenderModelDecal@@QAAXPAUviewEntity_s@@@Z
   12    916    912 826d7b40 ?ProjectOverlay@idEntity@@UAAXABVidVec3@@0MPBD@Z
   12   1156   1152 826ea828 ?Think@idAFEntity_VehicleFourWheels@@UAAXXZ
+  12   1276   1276 827bf120 ?CloseFile@vxPak@@QAA_NPAVvxPakFile@@@Z
   12   1304   1300 826ea310 ?Think@idAFEntity_VehicleSixWheels@@UAAXXZ
   12   1904   1900 8250fe78 ?DamageImpulse@hhPlayerView@@UAAXVidVec3@@PBVidDict@@@Z
   12   2548   2540 82672df0 ?ClientReceiveEvent@idPlayer@@UAA_NHHABVidBitMsg@@@Z
-  13     88    104 826edac0 ??0hhLightFixture@@QAA@XZ
-  13    104     96 82655c28 ??0idTarget_SetFov@@QAA@XZ
-  13    104    108 82155930 ??1?$idCurve_Spline@VidVec3@@@@UAA@XZ
-  13    144    164 828a9e28 ?RevBitFieldSwap@@YAXPAXH@Z
-  13    180    192 82157860 ?Alloc@?$idBlockAlloc@UclipLink_s@@$0EAA@@@QAAPAUclipLink_s@@XZ
-  13    180    196 82797fe8 ?InstantiateDynamicModel@idRenderModelStatic@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
-  13    204    212 825c4870 ?Rotate@idAFConstraint_Spring@@UAAXABVidRotation@@@Z
-  13    204    212 825c5980 ?Rotate@idAFConstraint_Slider@@UAAXABVidRotation@@@Z
-  13   1160   1160 8251d0a8 ?OffsetThirdPersonView@hhPlayer@@UAAXMMM_N@Z
-  13   2484   2488 8264ce70 ?Event_Melee@idWeapon@@IAAXXZ
-  13   8024   8028 826ab210 ?DisplayEntities@idEditEntities@@QAAXXZ
-  14     96    148 8276ed18 ?BoundsInAreas@idRenderWorldLocal@@UBAHABVidBounds@@PAHH@Z
-  14    104    140 82567550 ?Event_BecomeNonSolid@hhConsole@@IAAXXZ
-  14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
-  14    152    116 827729a8 ?SupportsFragmentPrograms@idRenderSystemLocal@@UAA_NXZ
-  14    164    192 8289efe8 ?Copynz@idStr@@SAXPADPBDH@Z
-  14    188    188 826854b0 ?Event_Bob@idMover@@IAAXMMAAVidVec3@@@Z
-  14    192    208 82780a50 ?PurgeModel@idRenderModelMD5@@UAAXXZ
-  14    204    260 821278e8 ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
-  14    292    288 8249cb48 ?BounceSplat@hhProjectile@@UAAXABVidVec3@@0@Z
-  14    324    332 825c2d78 ?Rotate@idAFConstraint_ConeLimit@@UAAXABVidRotation@@@Z
-  14    352    360 825c90c8 ?Rotate@idAFConstraint_Fixed@@UAAXABVidRotation@@@Z
-  14    384    416 82688480 ?SpawnPlatTrigger@idPlat@@AAAXAAVidVec3@@@Z
-  14    432    456 8266b4e8 ?WriteToSnapshot@idPlayer@@UBAXAAVidBitMsgDelta@@@Z
-  14    440    440 82662ea0 ?Draw@hhPlayerTeamIcon@@UAAXPAVidActor@@W4jointHandle_t@@@Z
-  14   1724   1724 82596890 ?Rotate@idPhysics_StaticMulti@@UAAXABVidRotation@@H@Z
-  15     92    132 82550690 ?CreateInstance@hhGun@@SAPAVidClass@@XZ
-  15     96    112 82720c80 ?IsReallyVisible@idWindow@@QAA_NXZ
-  15    120    100 8289f830 ?StripLeading@idStr@@QAAXD@Z
-  15    132    136 821559a0 ??_G?$idCurve@VidVec3@@@@UAAPAXI@Z
-  15    132    136 821559a0 ??_G?$idCurve@VidVec4@@@@UAAPAXI@Z
-  15    140    124 82164790 ?RestorePilot@hhVehicle@@QAAXPAVhhPilotVehicleInterface@@@Z
-  15    148    176 824df938 ?Event_Trigger@hhTarget_SetSkin@@IAAXPAVidEntity@@@Z
-  15    152    128 82680d28 ?ClearFrags@idMultiplayerGame@@QAAXH@Z
-  15    156    164 827850a0 ?getI1@@YAHPAVidFile@@@Z
-  15    184    180 828338a0 ?Eval@idParticleParm@@QBAMMAAVidRandom@@@Z
-  15    280    288 825c88e0 ?Rotate@idAFConstraint_BallAndSocketJoint@@UAAXABVidRotation@@@Z
-  15    356    364 825c6ac8 ?Rotate@idAFConstraint_Hinge@@UAAXABVidRotation@@@Z
-  15    360    360 82421a88 ?Event_ReachedEntity@hhMonsterAI@@QAAXPAVidEntity@@@Z
-  15    416    416 828beef0 ?DrawReachability@idAASLocal@@ABAXPBVidReachability@@@Z
-  15    472    452 8256bc90 ?Restore@hhDeck@@QAAXPAVidRestoreGame@@@Z
-  15    596    596 826c6a60 ?Event_ClearFx@idEntityFx@@IAAXXZ
-  15    660    660 825699d8 ?Think@hhConsole@@UAAXXZ
-  15    768    772 827e8df8 ?ProcessInfoResponseMessage@idAsyncClient@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
-  15   1376   1372 8249fce0 ?SpawnDebris@hhProjectile@@MAAXABVidVec3@@0@Z
-  15   1692   1676 8244bde0 ?CanSee@hhHunterSimple@@UAA_NPAVidEntity@@_N@Z
-  15   1704   1696 824f4140 ?AttachTarget@hhTractorBeam@@IAAXPAVidEntity@@AAUtrace_s@@@Z
-  16     84    108 8215d310 ??0hhZone@@QAA@XZ
-  16     92    124 827acb10 ?R_BlackImage@@YAXPAVidImage@@@Z
-  16     92    136 82478570 ?CreateInstance@hhBeamBasedFireController@@SAPAVidClass@@XZ
-  16     92    136 824e3fb8 ?CreateInstance@hhModelProxy@@SAPAVidClass@@XZ
-  16    132     92 824ea0f8 ?CreateInstance@hhMutate@@SAPAVidClass@@XZ
-  16    132    180 826cd958 ?Event_GetNextKey@idEntity@@IAAXPBD0@Z
-  16    144    204 821227f8 ?RemoveAllEntities@idMapFile@@QAAXXZ
-  16    472    432 82835910 ?ParseParametric@idDeclParticle@@AAAXAAVidLexer@@PAVidParticleParm@@@Z
-  16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
-  16    540    536 82636e00 ?SpawnParticlesOnJoint@idAI@@IAAPBVidDeclParticle@@AAUparticleEmitter_s@@PBD1@Z
-  16    544    552 825c1e38 ?Rotate@idAFConstraint_PyramidLimit@@UAAXABVidRotation@@@Z
-  16    552    568 824dc2d0 ?ParseFunctionKeyValue@hhFuncParmAccessor@@QAAXAAV?$idList@VidStr@@@@@Z
-  16    640    640 82868578 ?ParseBrushes@idCollisionModelManagerLocal@@AAAXPAVidLexer@@PAUcm_model_s@@@Z
-  16    652    640 824af830 ?SpawnBeam@hhBeamSystem@@SAPAV1@ABVidVec3@@PBDABVidMat3@@_N@Z
-  16    656    672 82644e90 ?ShutdownRoutingCache@idAASLocal@@AAAXXZ
-  16    840    872 824883e8 ?UpdateModelForPlayer@hhSpiritProxy@@UAAXXZ
-  16    984    980 8251ed58 ?Event_SpawnDeathWraith@hhPlayer@@IAAXXZ
-  16   1124   1120 82474a38 ?Cmd_SpawnABunch_f@@YAXABVidCmdArgs@@@Z
-  16   3432   3428 82853df0 ?LocalizeGui@idCommonLocal@@QAAHPBDAAVidLangDict@@_N@Z
-  17     72     52 8215f2e8 ??0SpeechTokens@hhAISpeechHandler@@QAA@XZ
-  17     72     60 8248db38 ??0block_s@?$idBlockAlloc@UentityState_s@@$0BAA@@@QAA@XZ
-  17     76     68 8231bdd0 ??1signalList_t@@QAA@XZ
-  17     80     96 82155a78 ??_G?$idCurve_NURBS@VidVec3@@@@UAAPAXI@Z
-  17     80     96 8215e800 ??_GhhJukeBox@@UAAPAXI@Z
-  17     80     96 8215e938 ??_GhhDeathWraithEnergy@@UAAPAXI@Z
-  17     80     96 82162918 ??_GhhCenturion@@UAAPAXI@Z
-  17     80     96 82163790 ??_GhhSphereBoss@@UAAPAXI@Z
-  17     92    104 82160768 ??_GhhTarget_Earthquake@@UAAPAXI@Z
-  17     92    144 825061f0 ?Event_HideGlowPortal@hhPortal@@IAAXXZ
-  17     92    144 82506280 ?Event_ShowGlowPortal@hhPortal@@IAAXXZ
-  17    124    156 82764ab0 ?CullEntityByPortals@idRenderWorldLocal@@QAA_NPBVidRenderEntityLocal@@PBUportalStack_s@@@Z
-  17    168    148 825e1990 ?SetPosition@idClipModel@@QAAXABVidVec3@@ABVidMat3@@@Z
-  17    188    180 828189b8 ?GetNumMaps@idFileSystemLocal@@UAAHXZ
-  17    228    280 82489250 ?Spawn@hhMPDeathProxy@@QAAXXZ
-  17    352    344 8255b998 ?Ticker@hhEgg@@UAAXXZ
-  17    368    380 825c9cd0 ?GetForce@idAFConstraint@@UAAXPAVidAFBody@@AAVidVec6@@@Z
-  17    472    492 828df9b8 ?PointFurthestFromPlane@idCollisionModelManagerLocal@@AAAHPBUcm_traceWork_s@@ABVidVec3@@ABVidPlane@@MAAM3@Z
-  17    492    468 824eb8a8 ?Event_Pulse@hhSpherePart@@IAAXXZ
-  17    496    504 825c7830 ?Rotate@idAFConstraint_UniversalJoint@@UAAXABVidRotation@@@Z
-  17    652    652 828687f8 ?ParsePolygons@idCollisionModelManagerLocal@@AAAXPAVidLexer@@PAUcm_model_s@@@Z
-  17    672    676 82477ea0 ?LaunchProjectiles@hhPlasmaFireController@@UAA_NABVidVec3@@@Z
-  17    736    764 82691b88 ?Event_SpawnDoorTrigger@idDoor@@IAAXXZ
-  17    756    748 82859a68 ?Init@idCommonLocal@@UAAXHPAPBDPBD@Z
-  17    828    828 8252a918 ??0hhPlayer@@QAA@XZ
-  17   1240   1288 8271aab0 ?DrawBackground@hhTabButtonWindow@@UAAXABVidRectangle@@@Z
-  17   1284   1288 825436a0 ?AddItem@hhItemCabinet@@IAAXVidStr@@H@Z
-  18     80     68 8231bdd0 ??1cm_windingList_s@@QAA@XZ
-  18     80    100 82157dd0 ??_GidElevator@@UAAPAXI@Z
-  18     92    144 8269e848 ?CreateInstance@idSpring@@SAPAVidClass@@XZ
-  18    108    104 827a9120 ?SumOfUsedImages@idImageManager@@QAAHXZ
-  18    108    168 82666770 ?Event_GetCurrentWeapon@idPlayer@@IAAXXZ
-  18    272    260 824f56f0 ?ReleaseTarget@hhTractorBeam@@IAAXXZ
-  18    332    320 82651590 ?TriggerAction@idTrigger_Multi@@AAAXPAVidEntity@@@Z
-  18    336    336 824e4720 ?UpdateAnimationControllers@hhTalon@@UAA_NXZ
-  18    468    504 8248dcf0 ?DamageEntityHit@hhProjectileWrench@@MAAXPBUtrace_s@@ABVidVec3@@PAVidEntity@@@Z
-  18    536    528 824e8b60 ?Think@hhTalon@@MAAXXZ
-  18    840    848 82687b38 ?Spawn@idPendulum@@QAAXXZ
-  18    884    912 825033c0 ?Spawn@hhProxDoor@@QAAXXZ
-  18   1324   1320 826e2870 ?Fracture_r@idBrittleFracture@@AAAXAAVidFixedWinding@@@Z
-  18   1408   1412 82637db0 ?Turn@idAI@@MAAXXZ
-  18   1812   1800 8280e0f0 ?SetBytesNeededForMapLoad@idSessionLocal@@QAAXPBDH@Z
-  18   1856   1904 82706938 ?WriteToSaveGame@idWindow@@UAAXPAVidFile@@@Z
-  18   3544   3552 828d9790 ?DrawStretchPic@idGuiModel@@QAAXPBVidDrawVert@@PBHHHPBVidMaterial@@_NMMMM@Z
-  19     12     76 8259a0d8 ?SetContents@idPhysics_RigidBody@@UAAXHH@Z
-  19     12     76 825dd4d0 ?SetContents@idPhysics_Actor@@UAAXHH@Z
-  19     64     84 827647f0 ?ValidSoundArea@idRenderWorldLocal@@UAA_NH@Z
-  19     80    100 821243b0 ??_GidDeclTable@@UAAPAXI@Z
-  19     80    100 821245d8 ??_GidDeclParticle@@UAAPAXI@Z
-  19    132    152 82792388 ?PurgeModel@idRenderModelStatic@@UAAXXZ
-  19    200    204 82869f38 ?vxCos@@YANN@Z
-  19    204    228 827e2db0 ?InitLocalClient@idAsyncServer@@AAAXH@Z
-  19    244    228 8271d620 ?DrawBackground@idSliderWindow@@UAAXABVidRectangle@@@Z
-  19    268    252 825bd580 ?SetAxis@idAFConstraint_Slider@@QAAXABVidVec3@@@Z
-  19    304    300 824876d0 ?Spawn@hhSpiritSecret@@QAAXXZ
-  19    304    300 8248c150 ?Spawn@hhSpiritBridge@@QAAXXZ
-  19    436    424 824ef500 ?AttachShuttle@hhShuttleTransport@@IAAXPAVhhShuttle@@@Z
-  19    576    548 824c5280 ?Think@hhWraith@@UAAXXZ
-  19    868    860 826829e0 ?CheckRespawns@idMultiplayerGame@@AAAXPAVidPlayer@@@Z
-  20     24     84 82598100 ?SetContents@idPhysics_Static@@UAAXHH@Z
-  20     24     84 825ab4d0 ?SetContents@idPhysics_Parametric@@UAAXHH@Z
-  20     88     68 8231bdd0 ??1addonInfo_t@@QAA@XZ
-  20     92     68 82651ec8 ?LinkTo@?$idScriptVariable@M$03M@@QAAXAAVidScriptObject@@PBD@Z
-  20     92    152 824813d0 ?CreateInstance@hhWeaponRifle@@SAPAVidClass@@XZ
-  20     92    152 825049c0 ?CreateInstance@hhProxDoorRotator@@SAPAVidClass@@XZ
-  20    108    112 828ce6a0 ?R_FreeLightDefFrustum@@YAXPAVidRenderLightLocal@@@Z
-  20    244    220 8285e2a0 ?ShutdownHash@idCollisionModelManagerLocal@@AAAXXZ
-  20    260    280 828a3eb0 ?CheckTokenString@idParser@@QAAHPBD@Z
-  20    268    280 8270c538 ?RunTimeEvents@idWindow@@IAA_NH@Z
-  20    424    464 828b0510 ?Shutdown@idDict@@SAXXZ
-  20    488    492 826bf4a0 ?BloodSplat@idGameLocal@@QAAXABVidVec3@@0MPBD@Z
-  20    800    796 828dcf60 ?TranslatePointThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmVertex_s@@@Z
-  20    968    968 828f7908 ?R_PortalViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@PAUrenderEntity_s@@@Z
-  20   1100   1144 82471b48 ?Event_CenturionLooseArm@hhCenturion@@IAAXXZ
-  20   1200   1180 825d7660 ?SetDensity@idAFBody@@QAAXMABVidMat3@@@Z
-  21     80    112 82161f90 ??_GhhProjectileHiderCanister@@UAAPAXI@Z
-  21     80    112 82163710 ??_GhhAISpawnCase@@UAAPAXI@Z
-  21     92     68 8231bdd0 ??1aseModel_s@@QAA@XZ
-  21     92    156 824a3680 ?CreateInstance@hhItemSoul@@SAPAVidClass@@XZ
-  21     92    156 824effb8 ?CreateInstance@hhShuttleTransport@@SAPAVidClass@@XZ
-  21     92    156 82569dd0 ?CreateInstance@hhConsoleKeypad@@SAPAVidClass@@XZ
-  21     92    156 8269e168 ?CreateInstance@idTextEntity@@SAPAVidClass@@XZ
-  21    212    204 826566c0 ?Event_Timer@idSound@@IAAXXZ
-  21    236    232 826565d8 ?Event_On@idSound@@IAAXXZ
-  21    260    244 827365f0 ?HandleEvent@idGameBustOutWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
-  21    312    312 828e5260 ?ToMat3@idRotation@@QBAABVidMat3@@XZ
-  21    844    848 828cc520 ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
-  21   1060   1068 82783f08 ?InstantiateDynamicModel@idRenderModelMD3@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
-  21   1292   1280 824f57f8 ?Deactivate@hhTractorBeam@@IAAXXZ
-  21   1620   1636 8258f410 ?ParseVariableDef@idCompiler@@AAAXPAVidTypeDef@@PBD@Z
-  21   3600   3604 826c30a8 ?RunDebugInfo@idGameLocal@@IAAXXZ
-  22     68    132 82537a18 ??0hhViewedModel@@QAA@XZ
-  22     92    160 824909f8 ?CreateInstance@hhProjectileSoulCannon@@SAPAVidClass@@XZ
-  22     92    160 82491568 ?CreateInstance@hhProjectileChaff@@SAPAVidClass@@XZ
-  22     92    160 82496880 ?CreateInstance@hhProjectileFreezer@@SAPAVidClass@@XZ
-  22     92    160 82542280 ?CreateInstance@hhJukeBoxSpeaker@@SAPAVidClass@@XZ
-  22     96     68 8231bdd0 ??1hhDemoState@@QAA@XZ
-  22     96     68 8231bdd0 ??1idEditEntities@@QAA@XZ
-  22    112     80 82164a08 ??_GidSoundShader@@UAAPAXI@Z
-  22    152    124 8256be58 ?Save@hhDeck@@QBAXPAVidSaveGame@@@Z
-  22    508    592 821294e8 ?compute_neighbors@polyhedron@@QAAXXZ
-  22    536    508 82162478 ?DetermineProjectileAxis@hhRocketLauncherAltFireController@@MAA?AVidMat3@@ABV2@@Z
-  22    568    568 824540a0 ?Pain@hhHarvesterSimple@@MAA_NPAVidEntity@@0HABVidVec3@@H@Z
-  22    596    596 827861a0 ?lwGetPointPolygons@@YAHPAUst_lwPointList@@PAUst_lwPolygonList@@@Z
-  22    904    896 827661f8 ?SoundPortalFlow_r@idRenderWorldLocal@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@@Z
-  23     12    100 82906318 ??__Eversion@@YAXXZ
-  23     80    116 821244a0 ??_GidDeclEntityDef@@UAAPAXI@Z
-  23     92    164 82491c90 ?CreateInstance@hhProjectileRocketLauncher@@SAPAVidClass@@XZ
-  23     92    164 824929e0 ?CreateInstance@hhProjectileRifleSniper@@SAPAVidClass@@XZ
-  23     92    164 8254f198 ?CreateInstance@hhHand@@SAPAVidClass@@XZ
-  23    112    144 826a5380 ?Pickup@idMoveableItem@@UAA_NPAVidPlayer@@@Z
-  23    140    128 8254a590 ?Restore@hhControlHand@@QAAXPAVidRestoreGame@@@Z
-  23    140    128 8254a610 ?Save@hhControlHand@@QBAXPAVidSaveGame@@@Z
-  23    196    168 82740e38 ?Sys_CompareNetAdrBase@@YA_NUnetadr_t@@0@Z
-  23    212    224 8254c158 ?CheckHandRemove@hhHand@@IAA_NPAVhhPlayer@@@Z
-  23    248    200 828b6bc0 ?AppendArg@idCmdArgs@@QAAXPBD@Z
-  23    292    288 826a33f0 ?Gib@idMoveableItem@@AAAXABVidVec3@@PBD@Z
-  23    380    376 826a2bb8 ?Think@idMoveableItem@@UAAXXZ
-  23    556    536 82827470 ?TouchFileList_f@idFileSystemLocal@@SAXABVidCmdArgs@@@Z
-  23   1064   1044 825fb7c8 ??0idEventDef@@QAA@PBD0D@Z
-  23   3228   3216 828237b8 ?ParseAddonDef@idFileSystemLocal@@AAAPAUaddonInfo_t@@PBDH@Z
-  23   5704   5704 828effe8 ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
-  24     12    104 8291a2c8 ??__EgameVersion@@YAXXZ
-  24     92    168 8253fe58 ?CreateInstance@hhMine@@SAPAVidClass@@XZ
-  24     92    168 82555928 ?CreateInstance@hhShuttleForceField@@SAPAVidClass@@XZ
-  24     92    168 82569fd8 ?CreateInstance@hhConsoleCountdown@@SAPAVidClass@@XZ
-  24    148    184 827f4298 ?UpdateMPLevelShot@idSessionLocal@@QAAXXZ
-  24    164    188 827f4aa8 ?ExitMenu@idSessionLocal@@UAAXXZ
-  24    264    292 8270a638 ?SetupFromState@idWindow@@QAAXXZ
-  24    316    312 8265de10 ?Think@idDebris@@UAAXXZ
-  24    336    332 82696f38 ?Think@idFuncSmoke@@UAAXXZ
-  24    528    528 827708d8 ?GenerateAllInteractions@idRenderWorldLocal@@UAAXXZ
-  24    532    520 828a41d0 ?FreeSource@idParser@@QAAX_N@Z
-  24    560    504 827553d0 ?R_FreeDeformInfo@@YAXPAUdeformInfo_s@@@Z
-  24    668    668 826d78a0 ?StartSoundShader@idEntity@@UAA_NPBVidSoundShader@@HH_NPAH@Z
-  24    728    728 82785340 ?lwGetPolyVMaps@@YAHPAUst_lwPolygonList@@PAUst_lwVMap@@@Z
-  24    868    864 82656bd0 ?UpdateChangeableSpawnArgs@idSound@@UAAXPBVidDict@@@Z
-  24   1444   1444 8275ca70 ?R_SetupViewFrustum@@YAXXZ
-  24   1732   1724 825a6a18 ?CheckGround@idPhysics_Player@@MAAXXZ
-  24   1924   1876 826711b0 ?ReadFromSnapshot@idPlayer@@UAAXABVidBitMsgDelta@@@Z
-  24   5284   5276 8242ff58 ?Think@hhMonsterAI@@UAAXXZ
-  25     64    112 8281a048 ?FreeModList@idFileSystemLocal@@UAAXPAVidModList@@@Z
-  25     64    136 8281a0b8 ?FreeFileList@idFileSystemLocal@@UAAXPAVidFileList@@@Z
-  25     80    120 82160450 ??_GhhSlots@@UAAPAXI@Z
-  25     80    144 8269e848 ??0idSpring@@QAA@XZ
-  25     92    152 825425c8 ?CreateInstance@hhJukeBox@@SAPAVidClass@@XZ
-  25     92    172 824e2900 ?CreateInstance@hhTarget_SetSkin@@SAPAVidClass@@XZ
-  25     92    172 8253de68 ?CreateInstance@hhDeathWraithEnergy@@SAPAVidClass@@XZ
-  25     92    172 8255bb08 ?CreateInstance@hhEgg@@SAPAVidClass@@XZ
-  25    200    140 827a5bf0 ?StorageSize@idImage@@QBAHXZ
-  25    336    392 828c35c8 ?ParseInternalVar@hhTabControlWindow@@UAA_NPBDPAVidParser@@@Z
-  25    340    280 828184e0 ?KeysFromBinding@idKeyInput@@SAPBDPBD@Z
-  25    448    452 82832aa8 ?Default@idParticleStage@@QAAXXZ
-  25    468    464 826518e0 ?Event_Trigger@idTrigger_EntityName@@AAAXPAVidEntity@@@Z
-  25    688    716 82548b10 ?Event_Touch@hhHealthSpore@@IAAXPAVidEntity@@PAUtrace_s@@@Z
-  25    836    816 824905c8 ?Event_FindEnemy@hhProjectileSoulCannon@@IAAXXZ
-  26     80    120 82124718 ??_GhhDeclBeam@@UAAPAXI@Z
-  26     92    176 8253dce0 ?CreateInstance@hhWallWalkable@@SAPAVidClass@@XZ
-  26     92    176 8255d940 ?CreateInstance@hhDoor@@SAPAVidClass@@XZ
-  26     96    164 824a84d0 ?Init@hhGameLocal@@UAAXXZ
-  26    328    328 827ec5e0 ?AdjustAngles@idUsercmdGenLocal@@AAAXXZ
-  26    340    336 828446c0 ?Dec_f@idCVarSystemLocal@@CAXABVidCmdArgs@@@Z
-  26    340    336 82844810 ?Inc_f@idCVarSystemLocal@@CAXABVidCmdArgs@@@Z
-  26    344    320 824959a8 ?SpawnDebris@hhProjectileHiderCanister@@MAAXABVidVec3@@0@Z
-  26    368    344 824eefe8 ?DetachShuttle@hhShuttleTransport@@IAAXPAVhhShuttle@@@Z
-  26    484    536 8243bc10 ?Event_Trigger@hhAIPassageway@@IAAXPAVidEntity@@@Z
-  26    576    572 8253b1f0 ?SetWallWalkable@hhWallWalkable@@QAAX_N@Z
-  26    592    588 8252e210 ?SetWallWalkable@hhMoverWallwalk@@QAAX_N@Z
-  26    744    748 82687e88 ?Spawn@idBobber@@QAAXXZ
-  26    944    928 82693fc8 ?InitInitialSpline@idMoveable@@IAAXH@Z
-  26   1072   1060 824f0b68 ?AttachShuttle@hhShuttleDock@@IAAXPAVhhShuttle@@@Z
-  26   1080   1072 82860618 ?CalculateEdgeNormals@idCollisionModelManagerLocal@@AAAXPAUcm_model_s@@PAUcm_node_s@@@Z
-  26   1608   1600 82585b70 ?CallEvent@idInterpreter@@AAAXPBVfunction_t@@H@Z
-  27     80    128 82127510 ??_GidRenderModelLiquid@@UAAPAXI@Z
-  27     80    128 82157c98 ??_GidPhantomObjects@@UAAPAXI@Z
-  27     80    128 8215d240 ??_GhhBlackJack@@UAAPAXI@Z
-  27     92    156 82574380 ?CreateInstance@hhAnimDriven@@SAPAVidClass@@XZ
-  27     92    180 82577fd8 ?CreateInstance@hhAFEntity@@SAPAVidClass@@XZ
-  27    160     64 82774840 ?InitOpenGL@idRenderSystemLocal@@UAAXXZ
-  27    228    128 8277ca20 ?Bounds@idRenderModelSprite@@UBA?AVidBounds@@PBUrenderEntity_s@@@Z
-  27    260    296 82867250 ?LoadModel@idCollisionModelManagerLocal@@UAAHPBD_N@Z
-  27    456    452 82651718 ?Event_Touch@idTrigger_EntityName@@AAAXPAVidEntity@@PAUtrace_s@@@Z
-  27    520    520 828f7cd0 ?R_SkyboxPortalViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@PAUrenderEntity_s@@@Z
-  27    532    516 825ddc98 ?DetermineRotationVector@idPhysics_Actor@@IAA?AVidVec3@@ABV2@00@Z
-  27    716    796 8281c5b8 ?FindFile@idFileSystemLocal@@UAA?AW4findFile_t@@PBD_N@Z
-  27   1320   1316 82697228 ?Event_Activate@idPhantomObjects@@AAAXPAVidEntity@@@Z
-  27   2548   2544 82722b80 ?Activate@idMarkerWindow@@UAAX_NAAVidStr@@@Z
-  28     80    132 82158650 ??_GidTrigger_Timer@@UAAPAXI@Z
-  28     92    184 824c54b0 ?CreateInstance@hhWraith@@SAPAVidClass@@XZ
-  28     92    184 824ffca8 ?CreateInstance@hhRailShuttle@@SAPAVidClass@@XZ
-  28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ
-  28    172    168 82158f00 ?GetPriorSiblingNode@?$idHierarchy@VidTypeInfo@@@@ABAPAV1@XZ
-  28    424    432 82840100 ?ParseClipMask@idDeclAF@@ABA_NAAVidLexer@@AAH@Z
-  28    424    432 828402b0 ?ParseContents@idDeclAF@@ABA_NAAVidLexer@@AAH@Z
-  28    540    536 8265eb78 ?Explode@idDebris@@QAAXXZ
-  28    776    776 825dd550 ?SetClipModelAxis@idPhysics_Actor@@QAAXXZ
-  28    884    828 82754a50 ?R_ReallyFreeStaticTriSurf@@YAXPAUsrfTriangles_s@@@Z
-  28   1056   1060 8276fe28 ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
-  28   1200   1164 824ae108 ?NodeElectric@hhBeam@@QAAXMMM_N@Z
-  28   1328   1320 8272f468 ?FireWeapon@idGameSSDWindow@@AAAXH@Z
-  28   1416   1424 827ad120 ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z
-  28   1884   1896 825349f8 ?Spawn@hhMountedGun@@QAAXXZ
-  28   2816   2800 82517b30 ?Move@hhPlayer@@UAAXXZ
-  29     88    156 82142828 ?Size@idGuiScriptList@@QAAIXZ
-  29     92    168 824c0e78 ?CreateInstance@hhRemovalVolume@@SAPAVidClass@@XZ
-  29     92    168 824c0f48 ?CreateInstance@hhShuttleSlingshot@@SAPAVidClass@@XZ
-  29     92    168 824c1018 ?CreateInstance@hhShuttleDisconnect@@SAPAVidClass@@XZ
-  29     92    168 824c11b8 ?CreateInstance@hhShuttleRecharge@@SAPAVidClass@@XZ
-  29     92    188 824f7f80 ?CreateInstance@hhShuttle@@SAPAVidClass@@XZ
-  29    124     68 8231bdd0 ??1idGuiModel@@QAA@XZ
-  29    240    312 82667208 ?Event_GetPreviousWeapon@idPlayer@@IAAXXZ
-  29    296    308 8254a370 ??$RemoveContents@V?$idEntityPtr@VidEntityFx@@@@@hhUtils@@SAXAAV?$idList@V?$idEntityPtr@VidEntityFx@@@@@@_N@Z
-  29    336    392 828ff0c8 ?Draw@idRenderWindow@@UAAXHMM@Z
-  29    416    416 82769848 ?ParseNodes@idRenderWorldLocal@@QAAXPAVidLexer@@@Z
-  29    552    560 82764c80 ?DrawValidSoundAreas@idRenderWorldLocal@@UAAXABVidVec3@@ABVidMat3@@@Z
-  29    576    576 8256af90 ?Spawn@hhSphereCilia@@QAAXXZ
-  29   2512   2496 8243c940 ?AnimMove@hhMutilatedHuman@@UAAXXZ
-  30     80    136 82124418 ??_GidDeclSkin@@UAAPAXI@Z
-  30     92    168 8256f320 ?CreateInstance@hhBindController@@SAPAVidClass@@XZ
-  30     92    172 824c10e8 ?CreateInstance@hhDockingZone@@SAPAVidClass@@XZ
-  30     92    192 824e4068 ?CreateInstance@hhTargetProxy@@SAPAVidClass@@XZ
-  30     92    192 8252f1a0 ?CreateInstance@hhMoverWallwalk@@SAPAVidClass@@XZ
-  30    148    172 82161320 ??0hhTriggerZone@@QAA@XZ
-  30    220    204 827ece58 ?GetDirectUsercmd@idUsercmdGenLocal@@UAA?AVusercmd_t@@XZ
-  30    372    380 827de8c0 ?PrintLocalServerInfo@idAsyncServer@@QAAXXZ
-  30    396    396 82662348 ?CalculateShake@idPlayerView@@QAAXXZ
-  30    468    496 827758b0 ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
-  30    492    492 82748020 ?CopyToDynamicBuffers@vxRenderDevice@@QAA_NPAUsrfTriangles_s@@@Z
-  30    608    624 828d1d40 ?R_SetLightDefViewLight@@YAPAUviewLight_s@@PAVidRenderLightLocal@@@Z
-  30   1008   1004 825c2988 ?DebugDraw@idAFConstraint_ConeLimit@@UAAXXZ
-  30   1048   1048 82765580 ?CullLightByPortals@idRenderWorldLocal@@QAA_NPBVidRenderLightLocal@@PBUportalStack_s@@@Z
-  30   4116   4112 8251fb18 ?Damage@hhPlayer@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
-  31     80    144 82160e30 ??_GhhVehicleFireController@@UAAPAXI@Z
-  31     80    148 8215e018 ??_GhhEntitySpawner@@UAAPAXI@Z
-  31     92    196 824eae48 ?CreateInstance@hhSpring@@SAPAVidClass@@XZ
-  31    128     68 822e43c8 ?SetBaseFolder@idLexer@@SAXPBD@Z
-  31    204    188 828bd558 ?RandomVector@hhUtils@@SA?AVidVec3@@XZ
-  31    224    288 82120128 ?Clear@idStrPool@@QAAXXZ
-  31    264    272 8212add8 ?Resize@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHPAHH@Z
-  31    264    272 8212b770 ?Resize@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAPAUshadowCache_s@@PAU2@H@Z
-  31    276    260 827ecf28 ?UsercmdInterrupt@idUsercmdGenLocal@@UAAXXZ
-  31    364    284 82855a28 ?Shutdown@idCommonLocal@@UAAXXZ
-  31    412    400 826f45d8 ?CheckFOV@idActor@@UBA_NABVidVec3@@@Z
-  31    572    520 8265c4f8 ?SetupCurrentPVS@idPVS@@QBA?AUpvsHandle_s@@PBHHW4pvsType_t@@@Z
-  31    852    884 8250ebe0 ?MotionBlurVision@hhPlayerView@@IAAXPAVidUserInterface@@PBUrenderView_s@@@Z
-  31   1504   1504 826e83c0 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
-  31   1888   1920 82503a68 ?Event_PostSpawn@hhProxDoor@@UAAXXZ
-  32     12    136 829353c8 ??__FrenderDevice@@YAXXZ
-  32     80    148 82127c90 ??_GhhRenderModelBeam@@UAAPAXI@Z
-  32    216    212 82749348 ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
-  32    312    300 824adb90 ?SetTargetEntity@hhBeamSystem@@UAAXPAVidEntity@@HVidVec3@@@Z
-  32    448    452 82737c48 ?UpdateButtons@idGameBearShootWindow@@AAAXXZ
-  32    588    580 8266add8 ?SetClipModel@idPlayer@@QAAXXZ
-  32    624    620 82635b98 ?TriggerWeaponEffects@idAI@@IAAXABVidVec3@@ABVidMat3@@@Z
-  32   1000   1004 82471fc0 ?Think@hhCenturion@@UAAXXZ
-  32   1448   1432 82448078 ?Event_SayEnemyInfo@hhHunterSimple@@QAAXXZ
-  33     80    152 821604c8 ??_GhhSpring@@UAAPAXI@Z
-  33     92    204 82498a70 ?CreateInstance@hhProjectileCrawlerGrenade@@SAPAVidClass@@XZ
-  33    136     60 82775cf0 ??0hhAnim@@QAA@XZ
-  33    148    228 827013b0 ?SetFocus@idWindow@@QAAPAV1@PAV1@_N@Z
-  33    204    200 825b6c80 ?SetGravity@idPhysics_Base@@UAAXABVidVec3@@@Z
-  33    216    312 82792bd8 ??0idRenderModelStatic@@QAA@XZ
-  33    368    424 82572b30 ?DoPlayerMove@hhArcadeGame@@QAAXXZ
-  33    900    788 827d9290 ?IsFiltered@idServerScan@@AAA_NUnetworkServer_t@@@Z
-  33   1936   1856 826d5858 ?ClientReceiveEvent@idEntity@@UAA_NHHABVidBitMsg@@@Z
-  33   1980   1900 8251de10 ?Spawn@hhPlayer@@QAAXXZ
-  34    140    188 82836f20 ?BeginLevelLoad@idDeclManagerLocal@@UAAXXZ
-  34    144    104 827d37e0 ?ReturnString@idThread@@SAXPBD@Z
-  34    156    196 825bb800 ?SetContents@idPhysics_AF@@UAAXHH@Z
-  34    320    292 828b73a8 ?BitsToDir@idBitMsg@@SA?AVidVec3@@HH@Z
-  34    380    352 828bb310 ?RandomSpreadDir@hhUtils@@SA?AVidVec3@@ABVidMat3@@M@Z
-  34    400    404 82575748 ?FadeInGui@hhAnimatedGui@@IAAXXZ
-  34    644    680 825548a8 ?ReadFromSnapshot@hhForceField@@UAAXABVidBitMsgDelta@@@Z
-  34   1152   1176 826790c8 ?StartMenu@idMultiplayerGame@@QAAPAVidUserInterface@@XZ
-  34   2820   2824 825d2e60 ?DebugDraw@idPhysics_AF@@AAAXXZ
-  35    436    376 825279b8 ?Kill@hhPlayer@@UAAX_N0@Z
-  35    568    564 8265ed90 ?Fizzle@idDebris@@QAAXXZ
-  35    960    964 82734650 ?SetCurrentBoard@idGameBustOutWindow@@AAAXXZ
-  35   1156   1076 824c63b8 ?ApplyMark@hhWoundManagerRenderEntity@@MAAXABVidDict@@PBDABVidVec3@@22@Z
-  36     92    196 8256eac8 ?CreateInstance@hhBlackJack@@SAPAVidClass@@XZ
-  36    100    168 82158f00 ?RemoveFromParent@?$idHierarchy@VidTypeInfo@@@@QAAXXZ
-  36    196    216 8280c3c0 ?SigninChanged@vxUserState@@QAAX_N@Z
-  36    228    312 82861010 ?ModelInfo@idCollisionModelManagerLocal@@UAAXH@Z
-  36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
-  36    256    148 827ae5f8 ?Reload@idImage@@QAAX_N0@Z
-  36    412    388 825a8cc0 ?SpectatorMove@idPhysics_Player@@IAAXXZ
-  36    932    920 8253ed80 ?SpawnMine@hhMineSpawner@@MAAXXZ
-  36   2780   2800 826d7ed0 ?Spawn@idEntity@@QAAXXZ
-  37     80    168 82162bf8 ??_GhhHunterSimple@@UAAPAXI@Z
-  37     92    200 8250d468 ?CreateInstance@hhPoker@@SAPAVidClass@@XZ
-  37    132    196 824eae48 ??0hhSpring@@QAA@XZ
-  37    144    260 82755dd0 ?R_AllocStaticTriSurfPlanes@@YAXPAUsrfTriangles_s@@H@Z
-  37    164    208 8261d460 ??0idAnimManager@@QAA@XZ
-  37    200    252 828141f8 ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
-  37    372    384 82869a58 ?SLerp@idVec3@@QAAXABV1@0M@Z
-  37    420    428 82707118 ?ResetTime@idWindow@@QAAXH@Z
-  37    480    600 82755a10 ?R_IdentifySilEdges@@YAXPAUsrfTriangles_s@@_N@Z
-  37    492    492 825d1c30 ?Rotate@idPhysics_AF@@UAAXABVidRotation@@H@Z
-  37    568    612 827b2a60 ?RB_STD_DrawShaderPasses@@YAHPAPAUdrawSurf_s@@H@Z
-  37    628    636 827171f0 ?VenomPurgeGuis@idUserInterfaceManagerLocal@@UAAXXZ
-  37    852    780 825276a8 ?StopSpiritWalk@hhPlayer@@QAAX_N@Z
-  37    864    824 8276bdc0 ?PushVolumeIntoTree_r@idRenderWorldLocal@@QAAXPAVidRenderEntityLocal@@PAVidRenderLightLocal@@PBVidSphere@@HPBVidVec3@@H@Z
-  37    996    992 8273f760 ?Init@idDeviceContext@@QAAXXZ
-  37   1016   1012 826eaca8 ?Spawn@idAFEntity_VehicleSimple@@QAAXXZ
-  37   1396   1432 8283e708 ?Parse@idDeclEntityDef@@UAA_NPBDH@Z
-  38    176    156 825e11a8 ?Unlink@idClipModel@@QAAXXZ
-  38    232    100 8280e7f8 ?GetBytesNeededForMapLoad@idSessionLocal@@QAAHPBD@Z
-  38    436    516 8248f798 ?DetermineEnemy@hhProjectileTracking@@MAAPAVidEntity@@XZ
-  38    496    492 826ec2d0 ?Think@idAFEntity_SteamPipe@@UAAXXZ
-  38    960    992 824793f8 ?UpdateGUI@hhWeaponSoulStripper@@UAAXXZ
-  39     72    200 8285d098 ?BufferCommandText@idCmdSystemLocal@@UAAXW4cmdExecution_t@@PBD@Z
-  39     80    172 821420c8 ??_GidListGUILocal@@UAAPAXI@Z
-  39     96    204 82418b00 ??0idSoundShader@@QAA@XZ
-  39    140    228 8275f860 ?R_FinishDeform@@YAXPAUdrawSurf_s@@PAUsrfTriangles_s@@PAVidDrawVert@@@Z
-  39    164     68 8231bdd0 ??1shard_s@@QAA@XZ
-  39    188    108 82846898 ?MenuResetFlaggedVariables@idCVarSystemLocal@@UAAXH@Z
-  39    244    180 8250ac20 ?Save@hhPokerHand@@QBAXPAVidSaveGame@@@Z
-  39    448    432 826cad90 ?Event_ResetGravity@idEntity@@UAAXXZ
-  39    648    620 82492bc8 ?Event_Detonate@hhHarvesterMine@@IAAXPAVidEntity@@@Z
-  39    764    740 8263a0d0 ?PushWithAF@idAI@@IAAXXZ
-  40      4    160 82124a40 ?VenomFileSystem57@idFileSystemLocal@@UAAXXZ
-  40    168     68 8231bdd0 ??1idDeclAF_Body@@QAA@XZ
-  40    208    192 825df7e8 ?Uniform@idForce_Field@@QAAXABVidVec3@@@Z
-  40    224    212 826af4f0 ?SaveEntityNetworkEvent@idGameLocal@@QAAXPBVidEntity@@HPBVidBitMsg@@@Z
-  40    312    236 82858f08 ?Com_ReloadEngine_f@@YAXABVidCmdArgs@@@Z
-  40    360    344 826a29f0 ?GetPhysicsToVisualTransform@idItem@@UAA_NAAVidVec3@@AAVidMat3@@@Z
-  40    472    444 82492f58 ?Killed@hhHarvesterMine@@MAAXPAVidEntity@@0HABVidVec3@@H@Z
-  40    692    628 827637a0 ?RB_SetDefaultGLState@@YAXXZ
-  40   1252   1244 82514c18 ?BobCycle@hhPlayer@@UAAXABVidVec3@@@Z

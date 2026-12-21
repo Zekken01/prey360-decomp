@@ -337,6 +337,14 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   ListOSFiles (through vxPak::ListFiles) use the paks the same way.
 - cmp.py on a function the export-all link keeps separate can show a wrong size. Compare
   against the plain link instead: `python tools/cmp.py all_plain <symbol> <VA>`.
+- A file-scope `static` variable changes register order wherever a function that uses it is
+  inlined. Mem_SetAttributes' flag had to be function-local: 18 functions matched from that.
+- idFileSystemLocal::Init matches: fs_basepath, fs_savepath and fs_cdpath default to one global
+  idStr, "d:\\"; after Startup it calls vxPak::Init and sets renderSettings.mapName to
+  "game/FrontEnd". Slot 68 is StartBackgroundDownloadThread, empty.
+- vxPak::Open is written: it adds up the file sizes of a map's paks, then loads categories 0, 1, 3
+  and 2 in that order. Not matching yet: retail keeps the constructor of a local idStr[4] as a
+  loop and ours unrolls it.
 - Functions that differ only in the operand order of indexed loads, stores and adds
   (tools/commuted.py): 8 functions, 33 KB. No source change found that controls it. Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries

@@ -11,12 +11,18 @@
 
 #include "vxPak.h"
 #include "../renderer/tr_local.h"
+#include "vxRenderDevice.h"
 
 extern idImageManager	imageManager;
 
 idList<idStr>			xenonContentNames;
 bool					xenonContentEnabled[32];
 
+static bool				firstOpen = true;				// 0x8298C596. Name UNVERIFIED
+
+idCVar ven_ReadCacheSize( "ven_ReadCacheSize", "64", CVAR_SYSTEM | CVAR_INTEGER, "Increase Pak Read Cache Size" );
+idCVar ven_UseReadBuffering( "ven_UseReadBuffering", "1", CVAR_SYSTEM | CVAR_BOOL, "Use Buffered Pak Reads" );
+idCVar ven_UseSequentialScan( "ven_UseSequentialScan", "1", CVAR_SYSTEM | CVAR_BOOL, "Use Sequential Buffered Pak Reads" );
 idCVar ven_AllowPakSingleFileReads( "ven_AllowPakSingleFileReads", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Allow Single File Reads From Pak Files" );
 
 /*
@@ -96,6 +102,85 @@ bool vxPak::EnumerateContent( DWORD userIndex ) {
 			return true;
 		}
 		common->Error( "Unable to enumerate content packs - not enough memory to create buffer\n" );
+	}
+	return false;
+}
+
+/*
+===========
+vxPak::Open
+
+Loads every pak file of a map. The first open also clears and presents the screen.
+===========
+*/
+int vxPak::Open( const char *name ) {
+	if ( ven_UseBinPaks.GetBool() ) {
+		int i;
+		idStr mapName = name;
+		idStr unused1;
+		idStr unused2[4];
+		bool loaded = true;
+
+		unknownB4 = 0;
+		progress = 0.0f;
+		mapName.StripPath();
+		mapName.StripFileExtension();
+		if ( ven_UseReadBuffering.GetBool() ) {
+			fileAttributes = FILE_ATTRIBUTE_NORMAL;
+		} else {
+			fileAttributes = FILE_FLAG_NO_BUFFERING;
+		}
+		if ( ven_UseSequentialScan.GetBool() ) {
+			fileAttributes |= FILE_FLAG_SEQUENTIAL_SCAN;
+		}
+		XSetFileCacheSize( ven_ReadCacheSize.GetInteger() );
+
+		vxPakMap *map = FindMap( mapName );
+		if ( map == NULL ) {
+			return false;
+		}
+		for ( int cat = 0; cat < VX_PAK_CATEGORIES; cat++ ) {
+			for ( i = 0; i < map->GetNumFiles( cat ); i++ ) {
+				idStr file = map->GetFile( i, cat );
+				HANDLE handle = CreateFile( file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+				if ( handle != INVALID_HANDLE_VALUE ) {
+					unknownB4 += GetFileSize( handle, NULL );
+					CloseHandle( handle );
+				}
+			}
+		}
+		for ( i = 0; i < map->GetNumFiles( 0 ); i++ ) {
+			idStr file = map->GetFile( i, 0 );
+			if ( !LoadPak0( file, false ) ) {
+				loaded = false;
+			}
+		}
+		if ( firstOpen ) {
+			D3DDevice *device = renderDevice.device;
+			firstOpen = false;
+			device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0 );
+			device->Present( NULL, NULL, NULL, NULL );
+		}
+		for ( i = 0; i < map->GetNumFiles( 1 ); i++ ) {
+			idStr file = map->GetFile( i, 1 );
+			if ( !LoadPak1( file, false ) ) {
+				loaded = false;
+			}
+		}
+		for ( i = 0; i < map->GetNumFiles( 3 ); i++ ) {
+			idStr file = map->GetFile( i, 3 );
+			if ( !LoadPak3( file, false ) ) {
+				loaded = false;
+			}
+		}
+		for ( i = 0; i < map->GetNumFiles( 2 ); i++ ) {
+			idStr file = map->GetFile( i, 2 );
+			if ( !LoadPak2( file, false ) ) {
+				loaded = false;
+			}
+		}
+		XSetFileCacheSize( 64 );
+		return loaded;
 	}
 	return false;
 }

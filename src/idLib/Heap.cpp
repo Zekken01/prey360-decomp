@@ -1080,9 +1080,10 @@ XALLOC_ATTRIBUTES	mem_attributes = { 0 };
 XALLOC_ATTRIBUTES	mem_attributes16 = { 0 };
 DWORD				mem_xallocAttributes = 0;
 DWORD				mem_xallocAttributes16 = 0;
-static bool					mem_attributesSet;
 
 static void Mem_SetAttributes( void ) {
+	static bool mem_attributesSet;	// function-local: a file-scope static changes register order in every inlined copy
+
 	if ( mem_attributesSet ) {
 		return;
 	}
