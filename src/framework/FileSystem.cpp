@@ -541,6 +541,7 @@ idCVar	idFileSystemLocal::fs_caseSensitiveOS( "fs_caseSensitiveOS", "1", CVAR_SY
 idCVar	idFileSystemLocal::fs_searchAddons( "fs_searchAddons", "0", CVAR_SYSTEM | CVAR_BOOL, "search all addon pk4s ( disables addon functionality )" );
 #ifdef _XENON
 idCVar	ven_UseBinPaks( "ven_UseBinPaks", "1", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Use Venom Binary Pak File Loading" );	// XENON
+idCVar	ven_CreateBinPaks( "ven_CreateBinPaks", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Create Venom Binary Pak Files" );	// XENON
 #endif
 
 idFileSystemLocal	fileSystemLocal;
@@ -3451,6 +3452,51 @@ idFileSystemLocal::OpenFileRead
 ===========
 */
 idFile *idFileSystemLocal::OpenFileRead( const char *relativePath, bool allowCopyFiles, const char* gamedir ) {
+#ifdef _XENON
+	idStr path = relativePath;
+	if ( ven_UseBinPaks.GetBool() ) {
+		vxPakFile *file;
+		findFile_t found = pak.FindFile( &file, relativePath, false );
+		switch ( found ) {
+		case FIND_NO:
+		case FIND_YES:
+			if ( file != NULL ) {
+				if ( allowCopyFiles ) {
+					idFile_Memory *f = new idFile_Memory;
+					f->allocated = file->size + 1;
+					f->curPtr = f->filePtr = (char *)Mem_ClearedAlloc( f->allocated );
+					f->name = relativePath;
+					f->mode = ( 1 << FS_READ );
+					f->fileSize = file->size;
+					memcpy( f->filePtr, file->buffer, file->size );
+					if ( !file->keep ) {
+						if ( (int)--file->unknown38 < 1 ) {
+							pak.CloseFile( file );
+						}
+					}
+					return f;
+				} else if ( found == FIND_YES ) {
+					idFile_Memory *f = new idFile_Memory;
+					f->allocated = file->size + 1;
+					f->curPtr = NULL;
+					f->name = relativePath;
+					f->mode = ( 1 << FS_READ );
+					f->fileSize = file->size;
+					return f;
+				}
+				return NULL;
+			}
+			return NULL;
+		}
+	} else if ( ven_CreateBinPaks.GetBool() && allowCopyFiles ) {
+		vxPakFile *file = new vxPakFile;
+		file->SetPath( relativePath, true );
+		idStr unused = relativePath;
+		if ( !pak.AddFile( file, false ) && file != NULL ) {
+			delete file;
+		}
+	}
+#endif
 	return OpenFileReadFlags( relativePath, FSFLAG_SEARCH_DIRS | FSFLAG_SEARCH_PAKS, NULL, allowCopyFiles, gamedir );
 }
 
@@ -4280,6 +4326,12 @@ idFileSystemLocal::FindFile
 ===============
 */
  findFile_t idFileSystemLocal::FindFile( const char *path, bool scheduleAddons ) {
+#ifdef _XENON
+	if ( ven_UseBinPaks.GetBool() ) {
+		vxPakFile *file;
+		return (findFile_t)( this->pak.FindFile( &file, path, false ) == FIND_YES );
+	}
+#endif
 	pack_t *pak;
 	idFile *f = OpenFileReadFlags( path, FSFLAG_SEARCH_DIRS | FSFLAG_SEARCH_PAKS | FSFLAG_SEARCH_ADDONS, &pak );
 	if ( !f ) {

@@ -26,7 +26,7 @@ public:
 
 	void				FreeBuffer( void );				// 0x827CB0F0
 	bool				CopyData( const byte *data, int length );	// 0x827CB150: copies length bytes from data + offset
-	void				SetPath( const char *file );	// 0x827CB2B8: <base path>base\<file>, lower case, backslashes
+	void				SetPath( const char *file, bool unused );	// 0x827CB2B8: <base path>base\<file>, lower case, backslashes
 	void				SetName( const idStr &file, bool unused );	// 0x827CB498: lower case, backslashes
 	idStr				GetFileName( void );			// 0x827CB5A0: name without its path
 
@@ -36,7 +36,7 @@ public:
 	int					offset;							// 0x2C
 	int					size;							// 0x30
 	byte *				buffer;							// 0x34
-	int					unknown38;						// 0x38: summed when the same file is added twice
+	unsigned int		unknown38;						// 0x38: summed when the same file is added twice
 	bool				keep;							// 0x3C: CloseFiles( false ) leaves the file open. UNVERIFIED
 };
 
@@ -117,8 +117,8 @@ public:
 	bool				LoadPak1( const char *path, bool unused );	// 0x827C5DD8
 	bool				LoadPak2( const char *path, bool unused );	// 0x827CA4D0
 	bool				LoadPak3( const char *path, bool unused );	// 0x827C59C8
-	bool				FindFile( vxPakFile **out, const char *file );	// 0x827C7020: an open pak entry, or a single read from a front end pak
-	bool				ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused );	// 0x827C6628
+	findFile_t			FindFile( vxPakFile **out, const char *file, bool unused );	// 0x827C7020: an open pak entry, or a single read from a front end pak
+	findFile_t			ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused );	// 0x827C6628
 	bool				PrecacheImage( vxPakFile *file );	// 0x827C8758: loads a texture entry through the image manager
 
 	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3

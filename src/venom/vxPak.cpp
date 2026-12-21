@@ -175,7 +175,7 @@ bool vxPakFile::CopyData( const byte *data, int length ) {
 vxPakFile::SetPath
 ===========
 */
-void vxPakFile::SetPath( const char *file ) {
+void vxPakFile::SetPath( const char *file, bool unused ) {
 	name = fileSystem->VenomBasePath();
 	name += "base\\";
 	name += file;
@@ -1014,10 +1014,10 @@ header is the "VENOMBINPAK1.0" line and three ints (index size, file count,
 unused).
 ===========
 */
-bool vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused ) {
+findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused ) {
 	if ( !ven_AllowPakSingleFileReads.GetBool() ) {
 		*out = NULL;
-		return false;
+		return FIND_NO;
 	}
 	HANDLE handle = CreateFile( pakPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
 	if ( handle != INVALID_HANDLE_VALUE ) {
@@ -1031,7 +1031,7 @@ bool vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *fi
 		if ( !ReadFile( handle, data, 27, &bytesRead, NULL ) ) {
 			CloseHandle( handle );
 			*out = NULL;
-			return false;
+			return FIND_NO;
 		}
 		header = ReadLine( &text );
 		if ( header == "VENOMBINPAK1.0" && bytesRead == 27 ) {
@@ -1057,7 +1057,7 @@ bool vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *fi
 							CloseHandle( handle );
 							delete[] data;
 							*out = NULL;
-							return false;
+							return FIND_NO;
 						}
 						delete[] data;
 						int size = pakFile->size;
@@ -1068,11 +1068,11 @@ bool vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *fi
 							delete[] data;
 							CloseHandle( handle );
 							*out = pakFile;
-							return true;
+							return FIND_YES;
 						}
 						delete pakFile;
 						*out = NULL;
-						return false;
+						return FIND_NO;
 					}
 					ReadLineInt( &text );
 					ReadLineInt( &text );
@@ -1081,18 +1081,18 @@ bool vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *fi
 				CloseHandle( handle );
 				delete[] data;
 				*out = NULL;
-				return false;
+				return FIND_NO;
 			}
 			CloseHandle( handle );
 			delete[] data;
 			*out = NULL;
-			return false;
+			return FIND_NO;
 		}
 		CloseHandle( handle );
 		delete[] data;
 	}
 	*out = NULL;
-	return false;
+	return FIND_NO;
 }
 
 /*
@@ -1100,7 +1100,7 @@ bool vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *fi
 vxPak::FindFile
 ===========
 */
-bool vxPak::FindFile( vxPakFile **out, const char *file ) {
+findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 	int i;
 	int category = GetFileCategory( file );
 	idStr path = GetFullPath( file );
@@ -1111,7 +1111,7 @@ bool vxPak::FindFile( vxPakFile **out, const char *file ) {
 				vxPakFile *existing = sets[0].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
-					return true;
+					return FIND_YES;
 				}
 			}
 			if ( ven_AllowPakSingleFileReads.GetBool() ) {
@@ -1125,7 +1125,7 @@ bool vxPak::FindFile( vxPakFile **out, const char *file ) {
 				vxPakFile *existing = sets[1].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
-					return true;
+					return FIND_YES;
 				}
 			}
 			if ( ven_AllowPakSingleFileReads.GetBool() ) {
@@ -1147,7 +1147,7 @@ bool vxPak::FindFile( vxPakFile **out, const char *file ) {
 				vxPakFile *existing = sets[2].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
-					return true;
+					return FIND_YES;
 				}
 			}
 			break;
@@ -1156,7 +1156,7 @@ bool vxPak::FindFile( vxPakFile **out, const char *file ) {
 				vxPakFile *existing = sets[3].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
-					return true;
+					return FIND_YES;
 				}
 			}
 			if ( ven_AllowPakSingleFileReads.GetBool() ) {
@@ -1167,7 +1167,7 @@ bool vxPak::FindFile( vxPakFile **out, const char *file ) {
 			break;
 	}
 	*out = NULL;
-	return false;
+	return FIND_NO;
 }
 
 /*
