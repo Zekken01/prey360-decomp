@@ -4,31 +4,41 @@ A byte-matching decompilation of the Xbox 360 version of **Prey** (Human Head St
 
 The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2.0.2732. Its compiler is MSVC 14.00.2712 for PowerPC. The engine and the game are linked into one executable.
 
-## Status
+## Progress
 
-Early. The toolchain is confirmed and the shared code compiles for Xenon.
+**About a quarter of the retail executable is decompiled and matching.** Leaving out Microsoft's
+XDK libraries, which are linked in as shipped and never need decompiling, that is about a third of
+the code there is to write.
 
-| Part | Compiles for Xenon | Found in retail |
-|---|---|---|
-| idLib | 52 of 53 files (Venom's AltiVec SIMD not written yet) | 346 functions placed uniquely (118 byte-identical, 228 identical after address masking) |
-| Game (Prey SDK project) | 231 of 231 files | idLib + game + engine linked together: 11,485 functions placed (2,580 byte-identical, 8,905 after masking; about 3,400 of them placed through calls, vtables, data references and the initializer table) |
-| Engine (Doom 3 based) | cm, framework, ui, AAS files, sys_local: 75 files. Renderer: 53 of 59, including id's back end, which compiles against OpenGL enum values but only matches where Venom kept id's logic (Venom rewrote the drawing for D3D9). Sound: snd_shader.cpp, snd_wavefile.cpp. System: Venom's `sys/xenon` started (`xenon_main.cpp`), plus Doom 3's `win_net.cpp` and `win_shared.cpp` adapted the way Venom did. | counted with the game above |
-| XDK libraries | not decompiled (linked as shipped) | 4,067 functions, 2.36 MB found by `tools/libmatch.py` |
-| Venom platform code (D3D9 renderer, XAudio, BPak, Xbox Live) | not started | |
+![done](https://img.shields.io/badge/done-24.9%25-brightgreen) ![close](https://img.shields.io/badge/close-29.1%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-18.3%25-red)
 
-Retail has 16,362 functions in `.pdata`, plus leaf functions without unwind data (24,297 in all,
-8,468,500 bytes). `tools/coverage.py` splits that code:
+The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
-| Retail code | Functions | Bytes | Share |
+| State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| Ours, placed (EXACT or MASKED) | 9,201 | 2,110,928 | 24.9% |
-| XDK libraries | 3,913 | 2,338,108 | 27.6% |
-| Paired with one of ours, not matching yet | 3,181 | 2,466,584 | 29.1% |
-| Not identified (mostly Venom code: renderer, sound, paks, Live) | 8,002 | 1,552,880 | 18.3% |
+| **Done** | 24.9% | 9,201 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,580 are already byte-identical). |
+| **Close** | 29.1% | 3,181 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
+| **Not started** | 18.3% | 8,002 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
-Some of our functions are not in retail at all: retail was linked with `/OPT:REF`, so unreferenced
-code (like `idMatX::Test`) was dropped, and Venom removed features (render and command demos, AVI
-capture, master servers). Removed features are kept in the source behind `#ifndef _XENON`.
+"Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
+function in retail.
+
+### By area
+
+| Area | Source | State |
+|---|---|---|
+| idLib (math, strings, containers) | id's Doom 3 code, 52 of 53 files | Mostly done. Missing: Venom's AltiVec SIMD file. |
+| Game (Prey's game code) | Prey SDK, 231 of 231 files | Mostly done or close. |
+| Engine: collision, framework, GUIs, bot navigation files | Doom 3 code with Venom's changes, 75 files | Mostly done or close. |
+| Engine: renderer | Doom 3 code, 53 of 59 files | Front end done or close. The drawing back end was rewritten by Venom for D3D9 and is not started. |
+| Engine: sound | Doom 3 code, 2 files | Sound shaders and wave files only. Venom replaced the OpenAL mixer with its own XAudio classes (`vxSoundSystem`, `vxSoundWorld`, `vxSoundEmitter`). |
+| System layer | Doom 3's `win_*.cpp`, as Venom adapted them | Started: networking, timers, threads, debug output. |
+| Venom's own code (D3D9, XAudio, pak files, Xbox Live) | none | Not started. |
+
+Some of our functions are not in retail at all. Retail was linked with `/OPT:REF`, which drops
+unused code, and Venom removed features (render and command demos, AVI capture, master servers).
+Removed features stay in the source behind `#ifndef _XENON`.
 
 What is known about the build, and what has been fixed so far, is logged in [PLAN.md](PLAN.md) under "Findings so far". Highlights:
 
