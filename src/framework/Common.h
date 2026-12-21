@@ -167,7 +167,11 @@ public:
 	//HUMANHEAD END
 
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
+#ifdef _XENON
+	virtual void				SetGamePadRumble( int effect, int priority ) = 0; // allow the game to start a rumble effect
+#else
 	virtual void				SetGamePadRumble( int effect ) = 0; // allow the game to start a rumble effect
+#endif
 #endif // VENOM END
 
 								// Prints message to the console, which may cause a screen update if com_refreshOnPrint is set.

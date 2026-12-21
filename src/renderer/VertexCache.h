@@ -38,7 +38,9 @@ typedef enum {
 } vertBlockTag_t;
 
 typedef struct vertCache_s {
+#ifndef _XENON	// XENON: no buffer objects; Venom's back end keeps its own vertex buffers
 	GLuint			vbo;
+#endif
 	void			*virtMem;			// only one of vbo / virtMem will be set
 	bool			indexBuffer;		// holds indexes instead of vertexes
 

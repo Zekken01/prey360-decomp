@@ -332,8 +332,53 @@ bool R_CheckExtension( char *name ) {
 ==================
 R_CheckPortableExtensions
 
+XENON: nothing to query; Venom fills in what its Direct3D back end supports
 ==================
 */
+#ifdef _XENON
+static void R_CheckPortableExtensions( void ) {
+	glConfig.glVersion = atof( glConfig.version_string );
+	glConfig.glVersion = 2.0f;
+
+	glConfig.maxTextureSize = 4096;
+	glConfig.maxTextureAnisotropy = 16.0f;
+	glConfig.maxTextureUnits = 8;
+	glConfig.maxTextureCoords = 8;
+	glConfig.maxTextureImageUnits = 16;
+	glConfig.colorBits = 32;
+	glConfig.depthBits = 24;
+	glConfig.stencilBits = 8;
+	glConfig.displayFrequency = 0;
+
+	glConfig.multitextureAvailable = true;
+	glConfig.textureCompressionAvailable = true;
+	glConfig.anisotropicAvailable = true;
+	glConfig.textureLODBiasAvailable = true;
+	glConfig.textureEnvAddAvailable = true;
+	glConfig.textureEnvCombineAvailable = true;
+	glConfig.registerCombinersAvailable = true;
+	glConfig.cubeMapAvailable = true;
+	glConfig.envDot3Available = true;
+	glConfig.texture3DAvailable = true;
+	glConfig.sharedTexturePaletteAvailable = false;
+	glConfig.ARBVertexBufferObjectAvailable = true;
+	glConfig.ARBVertexProgramAvailable = true;
+	glConfig.ARBFragmentProgramAvailable = true;
+	glConfig.twoSidedStencilAvailable = true;
+	glConfig.textureNonPowerOfTwoAvailable = true;
+	glConfig.depthBoundsTestAvailable = true;
+	glConfig.atiFragmentShaderAvailable = false;
+	glConfig.atiTwoSidedStencilAvailable = false;
+
+	glConfig.isFullscreen = false;
+	glConfig.allowNV30Path = false;
+	glConfig.allowNV20Path = false;
+	glConfig.allowNV10Path = false;
+	glConfig.allowR200Path = false;
+	glConfig.allowARB2Path = false;
+	glConfig.isInitialized = true;
+}
+#else
 static void R_CheckPortableExtensions( void ) {
 	glConfig.glVersion = atof( glConfig.version_string );
 
@@ -539,6 +584,7 @@ static void R_CheckPortableExtensions( void ) {
  	}
 
 }
+#endif
 
 
 /*
@@ -566,6 +612,16 @@ vidmode_t r_vidModes[] = {
     { "Mode  6: 1152x864",		1152,	864 },
     { "Mode  7: 1280x1024",		1280,	1024 },
     { "Mode  8: 1600x1200",		1600,	1200 },
+#ifdef _XENON	// XENON: retail has the PC's wide screen modes
+    { "Mode  9: 1024x576 (16:9)",	1024,	576 },
+    { "Mode  10: 1280x720 (16:9)",	1280,	720 },
+    { "Mode  11: 1280x800 (16:10)",	1280,	800 },
+    { "Mode  12: 1440x900 (16:10)",	1440,	900 },
+    { "Mode  13: 1600x900 (16:9)",	1600,	900 },
+    { "Mode  14: 1600x1024 (16:10)",	1600,	1024 },
+    { "Mode  15: 1680x1050 (16:10)",	1680,	1050 },
+    { "Mode  16: 1920x1200 (16:10)",	1920,	1200 },
+#endif
 };
 static int	s_numVidModes = ( sizeof( r_vidModes ) / sizeof( r_vidModes[0] ) );
 
@@ -583,11 +639,13 @@ static bool R_GetModeInfo( int *width, int *height, int mode ) {
 		return false;
 	}
 
+#ifndef _XENON	// XENON: no custom mode
 	if ( mode == -1 ) {
 		*width = r_customWidth.GetInteger();
 		*height = r_customHeight.GetInteger();
 		return true;
 	}
+#endif
 
 	vm = &r_vidModes[mode];
 
@@ -669,6 +727,13 @@ void R_InitOpenGL( void ) {
 	soundSystem->InitHW();
 
 	// get our config strings
+#ifdef _XENON
+	// XENON: no OpenGL driver to ask
+	glConfig.vendor_string = "vendor BOLLOX";
+	glConfig.renderer_string = "renderer BOLLOX";
+	glConfig.version_string = "version BOLLOX";
+	glConfig.extensions_string = "extensions BOLLOX";
+#else
 	glConfig.vendor_string = (const char *)qglGetString(GL_VENDOR);
 	glConfig.renderer_string = (const char *)qglGetString(GL_RENDERER);
 	glConfig.version_string = (const char *)qglGetString(GL_VERSION);
@@ -677,6 +742,7 @@ void R_InitOpenGL( void ) {
 	// OpenGL driver constants
 	qglGetIntegerv( GL_MAX_TEXTURE_SIZE, &temp );
 	glConfig.maxTextureSize = temp;
+#endif
 
 	// stubbed or broken drivers may have reported 0...
 	if ( glConfig.maxTextureSize <= 0 ) {
@@ -690,9 +756,11 @@ void R_InitOpenGL( void ) {
 
 	// parse our vertex and fragment programs, possibly disably support for
 	// one of the paths if there was an error
+#ifndef _XENON	// XENON: only the ARB2 path
 	R_NV10_Init();
 	R_NV20_Init();
 	R_R200_Init();
+#endif
 	R_ARB2_Init();
 
 	cmdSystem->AddCommand( "reloadARBprograms", R_ReloadARBPrograms_f, CMD_FL_RENDERER, "reloads ARB programs" );
@@ -708,8 +776,10 @@ void R_InitOpenGL( void ) {
 	// allocate the frame data, which may be more if smp is enabled
 	R_InitFrameData();
 
+#ifndef _XENON	// XENON: no gamma ramp here
 	// Reset our gamma
 	R_SetColorMappings();
+#endif
 
 #if defined( _WIN32 ) && !defined( _XENON )
 	static bool glCheck = false;

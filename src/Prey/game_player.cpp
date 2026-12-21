@@ -177,6 +177,12 @@ void hhPlayer::Spawn( void ) {
 
 	SetupWeaponInfo();
 
+#ifdef _XENON
+	if ( !gameLocal.isMultiplayer ) {
+		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+	}
+#endif
+
 	spiritDrainHeartbeatMS = SEC2MS(spawnArgs.GetFloat( "spiritDrainHeartbeat", "0.15" ));
 
 	ddaHeartbeatMS = SEC2MS(spawnArgs.GetFloat( "dda_heartbeat", "1" ));
@@ -3470,6 +3476,10 @@ void hhPlayer::Killed( idEntity *inflictor, idEntity *attacker, int damage, cons
 		return;
 	}
 
+#ifdef _XENON
+	Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+#endif
+
 	CancelEvents(&EV_DamagePlayer); //rww - don't do any more posted damage events once dead
 
 	if (gameLocal.isMultiplayer) { //rww - this was not handled at all, i guess because there are different circumstances for "death" in sp
@@ -3662,6 +3672,11 @@ void hhPlayer::Kill( bool delayRespawn, bool nodamage ) {
 		//HUMANHEAD END
 		Damage( NULL, NULL, vec3_origin, "damage_suicide", 1.0f, INVALID_JOINT );
 	}
+#ifdef _XENON
+	if ( !gameLocal.isMultiplayer ) {
+		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+	}
+#endif
 }
 
 /*
@@ -3890,6 +3905,9 @@ void hhPlayer::StartSpiritWalk( const bool bThrust, bool force ) {
 		if( swTrig ) {
 			swTrig->PostEventMS( &EV_Activate, 0, this );
 		}
+#ifdef _XENON
+		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+#endif
 	}
 }
 
@@ -3946,6 +3964,9 @@ void hhPlayer::StopSpiritWalk(bool forceAllowance) {
 		fxInfo.RemoveWhenDone( true );
 		fxInfo.SetBindBone( "origin" );
 		BroadcastFxInfoPrefixed( "fx_spiritWalkFlash", origin, axis, &fxInfo );
+#ifdef _XENON
+		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+#endif
 	}
 }
 

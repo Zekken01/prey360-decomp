@@ -4406,6 +4406,10 @@ void idPlayer::Spectate( bool spectate ) {
 		if (IsType(hhPlayer::Type)) {
 			hhPlayer *hhSelf = static_cast<hhPlayer *>(this);
 
+#ifdef _XENON
+			Sys_SetGamePadRumble( 0, 99999 );	// XENON: stop any rumble
+#endif
+
 			if (hhSelf->IsSpiritWalking()) { //stop spirit walking
 				hhSelf->StopSpiritWalk(true);
 			}

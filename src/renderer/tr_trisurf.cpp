@@ -523,6 +523,9 @@ R_AllocStaticTriSurf
 srfTriangles_t *R_AllocStaticTriSurf( void ) {
 	srfTriangles_t *tris = srfTrianglesAllocator.Alloc();
 	memset( tris, 0, sizeof( srfTriangles_t ) );
+#ifdef _XENON
+	tris->xenonUnknown68 = 1;
+#endif
 	return tris;
 }
 

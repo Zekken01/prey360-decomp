@@ -705,8 +705,13 @@ protected://HUMANHEAD
 	virtual // HUMANHEAD jsh
 	void					Event_SetNeverDormant( int enable );
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
+#ifdef _XENON
+	void					Event_PlayRumbleEffect( int effect, int priority );
+	void					Event_StopRumbleEffect( int priority );
+#else
 	void					Event_PlayRumbleEffect( int effect );
 	void					Event_StopRumbleEffect( void );
+#endif
 #endif // VENOM END
 };
 

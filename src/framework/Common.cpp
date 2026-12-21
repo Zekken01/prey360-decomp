@@ -32,6 +32,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "BuildVersion.h"	// HUMANHEAD mdl: no longer in precompiled.h
 
 #include "../renderer/Image.h"
+#ifdef _XENON
+#include "Session_local.h"
+#include "../venom/vxRenderDevice.h"
+#endif
 
 #define	MAX_PRINT_MSG_SIZE	4096
 #define MAX_WARNING_LIST	256
@@ -57,17 +61,31 @@ struct version_s {
 // HUMANHEAD/MACPORT: cvar list recovered from the Mac binary's static initialiser, in its order
 idCVar com_version( "si_version", version.string, CVAR_SYSTEM | CVAR_SERVERINFO | CVAR_ROM, "engine version" );
 idCVar com_skipRenderer( "com_skipRenderer", "0", CVAR_BOOL | CVAR_SYSTEM, "skip the renderer completely" );
+#ifdef _XENON
+// VENOM BEGIN: controller latching (retail has these where com_imageQuality was)
+idCVar g_VenomInputLatched( "g_VenomInputLatched", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_ARCHIVE, "Used to discover if the system is latched" );
+idCVar g_VenomInputControllerID( "g_VenomInputControllerID", "-1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_ARCHIVE, "Used to define the player's controller" );
+// VENOM END
+#endif
+// XENON: retail has no com_imageQuality; kept until its users are checked against retail
 idCVar com_imageQuality( "com_imageQuality", "-1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_ARCHIVE, "hardware classification, -1 = not detected, 0 = low quality, 1 = medium quality, 2 = high quality" );
 idCVar com_purgeAll( "com_purgeAll", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_ARCHIVE, "purge everything between level loads" );
 idCVar com_memoryMarker( "com_memoryMarker", "-1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_INIT, "used as a marker for memory stats" );
 idCVar com_preciseTic( "com_preciseTic", "1", CVAR_BOOL | CVAR_SYSTEM, "run one game tick every async thread update" );
 idCVar com_asyncInput( "com_asyncInput", "0", CVAR_BOOL | CVAR_SYSTEM, "sample input from the async thread" );
+#ifdef _XENON	// XENON: not read-only, and memory mapped mixing by default
+idCVar com_asyncSound( "com_asyncSound", "1", CVAR_INTEGER | CVAR_SYSTEM, "0: mix sound inline, 1: memory mapped async mix, 2: callback mixing, 3: write async mix" );
+#else
 idCVar com_asyncSound( "com_asyncSound", "2", CVAR_INTEGER | CVAR_SYSTEM | CVAR_ROM, "0: mix sound inline, 1: memory mapped async mix, 2: callback mixing, 3: write async mix" );
+#endif
 idCVar com_forceGenericSIMD( "com_forceGenericSIMD", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "force generic platform independent SIMD" );
 idCVar com_developer( "developer", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "developer mode" );
 idCVar com_allowConsole( "com_allowConsole", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "allow toggling console with the tilde key" );
 idCVar com_speeds( "com_speeds", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "show engine timings" );
 idCVar com_showFPS( "com_showFPS", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT | CVAR_ARCHIVE, "show frames rendered per second" );
+#ifdef _XENON
+idCVar com_showCopyright( "com_showCopyright", "1", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT | CVAR_ARCHIVE, "show copyright message" );	// VENOM
+#endif
 idCVar com_showMemoryUsage( "com_showMemoryUsage", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "show total and per frame memory usage" );
 idCVar com_showAsyncStats( "com_showAsyncStats", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "show async network stats" );
 idCVar com_showSoundDecoders( "com_showSoundDecoders", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "show sound decoders" );
@@ -80,12 +98,14 @@ idCVar com_updateLoadSize( "com_updateLoadSize", "0", CVAR_BOOL | CVAR_SYSTEM | 
 idCVar com_videoRam( "com_videoRam", "64", CVAR_INTEGER | CVAR_SYSTEM | CVAR_NOCHEAT | CVAR_ARCHIVE, "holds the last amount of detected video ram" );
 idCVar com_precache( "com_precache", "1", CVAR_BOOL | CVAR_SYSTEM | CVAR_NOCHEAT, "if on, precaches needed resources" );
 idCVar com_profanity( "com_profanity", "1", CVAR_BOOL | CVAR_GAME | CVAR_NOCHEAT | CVAR_ARCHIVE, "if off, blocks profanity" );
+#ifndef _XENON	// XENON: no PunkBuster
 extern "C" void PbShutdown( void );	// HUMANHEAD: punkbuster/pbsdk.cpp
 extern "C" void PBsdk_SetPointers( void );	// HUMANHEAD: punkbuster/pbsdk.cpp
 extern "C" void PbCaptureConsoleOutput( char *msg, int len );	// HUMANHEAD: punkbuster/pbsdk.cpp
 
 idCVar com_clPunkBuster( "cl_punkbuster", "0", CVAR_BOOL | CVAR_USERINFO | CVAR_ROM | CVAR_ARCHIVE, "is client side PunkBuster enabled?" );
 idCVar com_svPunkBuster( "sv_punkbuster", "0", CVAR_BOOL | CVAR_SERVERINFO | CVAR_ROM | CVAR_ARCHIVE, "is server side PunkBuster enabled?" );
+#endif
 idCVar com_product_lang_ext( "com_product_lang_ext", "1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_ARCHIVE, "Extension to use when creating language files." );
 idCVar com_showErrors( "com_showErrors", "1", CVAR_BOOL | CVAR_SYSTEM, "0 to turn off spawning of notepad and console after exit" );
 
@@ -169,7 +189,11 @@ public:
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
 	// XENON: retail (0x8284F588) forwards the effect to a member of a global object (0xA8 into the
 	// object at 0x82E3C8D0) with a tail call to 0x82744D70. Not yet identified.
+#ifdef _XENON
+	virtual void				SetGamePadRumble( int effect, int priority ) { Sys_SetGamePadRumble( effect, priority ); }
+#else
 	virtual void				SetGamePadRumble( int effect ) {}
+#endif
 #endif // VENOM END
 
 	void						InitGame( void );
@@ -392,7 +416,9 @@ void idCommonLocal::VPrintf( const char *fmt, va_list args ) {
 	// echo to console buffer
 	console->Print( msg );
 
+#ifndef _XENON
 	PbCaptureConsoleOutput( msg, strlen( msg ) );	// HUMANHEAD
+#endif
 
 	// remove any color codes
 	idStr::RemoveColors( msg );
@@ -1687,7 +1713,11 @@ void idCommonLocal::InitLanguageDict( void ) {
 	idStrList langList = langFiles->GetList();
 
 	StartupVariable( "sys_lang", false );	// let it be set on the command line - this is needed because this init happens very early
+#ifdef _XENON
+	idStr langName = cvarSystem->GetCVarString( "sys_lang" );
+#else
 	idStr langName = Sys_GetSystemLanguage();	// MACOS_X: the Mac build asks the system for the language
+#endif
 
 	//Loop through the list and filter
 	idStrList currentLangList = langList;
@@ -2691,7 +2721,13 @@ void idCommonLocal::InitRenderSystem( void ) {
 	}
 
 	renderSystem->InitOpenGL();
+#ifdef _XENON
+	// XENON: Venom's loading screen thread shows the legal screen while the game loads
+	renderDevice.presentDisabled = true;
+	renderDevice.StartLoadingScreen( &sessLocal );
+#else
 	PrintLoadingMessage( common->GetLanguageDict()->GetString( "#str_04343" ) );
+#endif
 }
 
 /*
@@ -3249,7 +3285,9 @@ void idCommonLocal::Init( int argc, const char **argv, const char *cmdline ) {
 
 		// clear warning buffer
 		ClearWarnings( GAME_NAME " initialization" );
+#ifndef _XENON
 		PBsdk_SetPointers();	// HUMANHEAD
+#endif
 		
 		// parse command line options
 		idCmdArgs args;
@@ -3355,7 +3393,9 @@ void idCommonLocal::Shutdown( void ) {
 	// game specific shut down
 	ShutdownGame( false );
 
+#ifndef _XENON
 	PbShutdown();	// HUMANHEAD
+#endif
 
 	// shut down non-portable system services
 	Sys_Shutdown();
@@ -3457,7 +3497,9 @@ void idCommonLocal::InitGame( void ) {
 
 	// re-override anything from the config files with command line args
 	StartupVariable( NULL, false );
+#ifndef _XENON
 	Sys_UpdateConsole();	// MACOS_X
+#endif
 
 	// if any archived cvars are modified after this, we will trigger a writing of the config file
 	cvarSystem->ClearModifiedFlags( CVAR_ARCHIVE );

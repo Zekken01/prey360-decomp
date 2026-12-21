@@ -67,9 +67,8 @@ typedef struct {
 	void			*smpData;
 	int				wglErrors;
 
-	void			*unknownA8;			// 0xA8: UNKNOWN, a Venom object the game code uses (fields 0x40, 0x44)
+	class vxGamepad	*gamepad;			// 0xA8: Venom's controller reader (Sys_InitInput); name UNVERIFIED
 	int				unknownAC;			// UNKNOWN
-	int				unknownB0;			// 0xB0: used once (0x82742898)
 } Win32Vars_t;
 
 extern Win32Vars_t	win32;

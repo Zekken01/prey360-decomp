@@ -93,8 +93,11 @@ src/sound/snd_shader.cpp
 src/sound/snd_wavefile.cpp
 src/sys/sys_local.cpp
 src/sys/win32/win_cpu.cpp
+src/sys/win32/win_glimp.cpp
+src/sys/win32/win_input.cpp
 src/sys/win32/win_main.cpp
 src/sys/win32/win_net.cpp
+src/sys/win32/win_qgl.cpp
 src/sys/win32/win_shared.cpp
 src/tools/compilers/aas/AASFile.cpp
 src/tools/compilers/aas/AASFileManager.cpp
@@ -131,3 +134,4 @@ src/ui/Translation.cpp
 src/ui/UserInterface.cpp
 src/ui/Window.cpp
 src/ui/Winvar.cpp
+src/venom/vxGamepad.cpp

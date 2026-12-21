@@ -129,6 +129,29 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **hhPlayerVehicleInterface** has two Venom bools after translationAlpha (0x50, 0x51): while the local
   player pilots, in_toggleCrouch is saved and turned off, and ReleaseControl restores it. These were
   the 4 unknown bytes in hhPlayer after vehicleInterfaceLocal.
+- **No editors:** `ID_ALLOW_TOOLS` is off on Xenon (idCommonLocal::Quit, InitTool, ActivateTool have no tool code).
+- **srfTriangles_t:** R_AllocStaticTriSurf sets the Venom int at 0x68 to 1 after clearing the struct.
+- **GLimp and input on Xenon:** win_glimp.cpp keeps GLimp_Init/Shutdown/SwapBuffers but they start, stop
+  and present through Venom's D3D back end (one global object at 0x83C24080, `vxRenderDevice` is our
+  name). GLimp_SwapBuffers and UpdateScreen do nothing while the device's flag at 0x41 or the
+  loading-thread flag (0x82E81DE6) is set. win_qgl.cpp has only GLimp_EnableLogging (the render log).
+  win_input.cpp reads XInput keystrokes through Venom's gamepad object (win32.gamepad, 0x17C bytes);
+  IN_XenonMapKey maps chatpad/keyboard virtual keys (letters lower-cased, VK_OEM_3 and numpad 0 both
+  give 0xAF, the console key). Sys_InitScanTable only defaults sys_lang to "english".
+- **R_InitOpenGL on Xenon:** glConfig strings are "vendor BOLLOX" and so on; R_CheckPortableExtensions
+  fills fixed values (4096 textures, 16x anisotropy, ARB VBO/VP/FP on); only the ARB2 path is set up;
+  no R_SetColorMappings. r_vidModes has the PC's 17 modes and no custom mode.
+- **Vertex cache:** vertCache_t has no `vbo`; Alloc keeps no data (virtMem NULL), AllocFrameTemp copies
+  nothing, nothing binds buffers. Venom's back end keeps its own vertex buffers.
+- **Rumble:** `common->SetGamePadRumble( effect, priority )` (Venom gamepad, effect 0 stops). The
+  `playRumble`/`stopRumble` events take a priority; hhPlayer stops rumble on spawn, death, kill and both
+  spirit walk transitions (9999), idPlayer::Spectate (99999), death messages for the local player (99).
+- **Common cvars:** Venom's g_VenomInputLatched and g_VenomInputControllerID replace com_imageQuality
+  (whose users are not checked yet); com_showCopyright is new; com_asyncSound defaults to 1 and is not
+  read-only; no PunkBuster.
+- **Loading screen:** InitRenderSystem sets the device's present flag and starts Venom's loading-screen
+  thread (legal screens per sys_lang) instead of PrintLoadingMessage. PacifierUpdate is Venom's: it runs
+  whole frames (session->Frame, UpdateScreen) for a second plus ten more.
 - **Heap:** on Xenon Mem_Alloc/Mem_Free/Mem_Alloc16/Mem_Free16 call XMemAlloc/XMemFree with two
   attribute words (read/write heap memory, default alignment) set up once by Mem_SetAttributes
   (0x828AF558). They are plain globals, not file statics. id's idHeap is still built and Mem_Init

@@ -105,8 +105,13 @@ const idEventDef EV_SetClipMask( "setClipmask", "d" );
 const idEventDef EV_SetPortalCollision( "setPortalCollision", "d" ); // HUMANHEAD CJR
 
 //#if GAMEPAD_SUPPORT	// VENOM BEGIN
+#ifdef _XENON	// XENON: effect and priority
+const idEventDef EV_PlayRumbleEffect( "playRumble", "dd", NULL );
+const idEventDef EV_StopRumbleEffect( "stopRumble", "d", NULL );
+#else
 const idEventDef EV_PlayRumbleEffect( "playRumble", "d", NULL );
 const idEventDef EV_StopRumbleEffect( "stopRumble", NULL, NULL );
+#endif
 //#endif // VENOM END
 
 ABSTRACT_DECLARATION( idClass, idEntity )
@@ -5040,6 +5045,28 @@ void idEntity::Event_SetNeverDormant( int enable ) {
 }
 
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
+#ifdef _XENON
+// XENON: in single player any entity can rumble the pad; in multiplayer only the local player's own
+void idEntity::Event_PlayRumbleEffect( int effect, int priority ) {
+	if ( gameLocal.isMultiplayer ) {
+		if ( bindMaster->entityNumber == gameLocal.GetLocalPlayer()->entityNumber || entityNumber == gameLocal.GetLocalPlayer()->entityNumber ) {
+			common->SetGamePadRumble( effect, priority );
+		}
+	} else {
+		common->SetGamePadRumble( effect, priority );
+	}
+}
+
+void idEntity::Event_StopRumbleEffect( int priority ) {
+	if ( gameLocal.isMultiplayer ) {
+		if ( bindMaster->entityNumber == gameLocal.GetLocalPlayer()->entityNumber || entityNumber == gameLocal.GetLocalPlayer()->entityNumber ) {
+			common->SetGamePadRumble( 0, priority );
+		}
+	} else {
+		common->SetGamePadRumble( 0, priority );
+	}
+}
+#else
 void idEntity::Event_PlayRumbleEffect( int effect ) {
 	if( bindMaster->entityNumber == gameLocal.GetLocalPlayer()->entityNumber ) {
         common->SetGamePadRumble(effect);
@@ -5051,6 +5078,7 @@ void idEntity::Event_StopRumbleEffect( void ) {
 		common->SetGamePadRumble(0);
 	}
 }
+#endif
 #endif // VENOM END
 
 /***********************************************************************

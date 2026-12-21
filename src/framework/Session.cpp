@@ -33,6 +33,9 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "Session_local.h"
 #include "../renderer/tr_local.h"	// HUMANHEAD: LoadLoadingGui purges the save-game screenshot image
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 idCVar	idSessionLocal::com_showAngles( "com_showAngles", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
 idCVar	idSessionLocal::com_minTics( "com_minTics", "1", CVAR_SYSTEM, "" );
@@ -3036,6 +3039,31 @@ void idSessionLocal::DrawSubtitles( void ) {
 idSessionLocal::PacifierUpdate
 ===============
 */
+#ifdef _XENON
+void idSessionLocal::PacifierUpdate() {
+	// XENON: Venom's version runs whole frames for a second, then ten more
+	if ( !com_ticNumber ) {
+		return;
+	}
+
+	console->Close();
+	guiLoading->SetStateFloat( "map_loading", 0.0f );
+
+	int endTime = Sys_Milliseconds() + 1000;
+	int frames = 10;
+	while ( 1 ) {
+		if ( Sys_Milliseconds() >= endTime ) {
+			if ( frames-- <= 0 ) {
+				break;
+			}
+		}
+		renderDevice.unknown5D0 = true;
+		com_frameTime = com_ticNumber * USERCMD_MSEC;
+		session->Frame();
+		session->UpdateScreen( false );
+	}
+}
+#else
 void idSessionLocal::PacifierUpdate() {
 	if ( !insideExecuteMapChange ) {
 		return;
@@ -3069,6 +3097,7 @@ void idSessionLocal::PacifierUpdate() {
 	idAsyncNetwork::client.PacifierUpdate();
 	idAsyncNetwork::server.PacifierUpdate();
 }
+#endif
 
 /*
 ===============
@@ -3227,7 +3256,7 @@ idSessionLocal::UpdateScreen
 */
 void idSessionLocal::UpdateScreen( bool outOfSequence ) {
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )
 
 	if ( com_editors ) {
 		if ( !Sys_IsWindowVisible() ) {
@@ -3240,6 +3269,13 @@ void idSessionLocal::UpdateScreen( bool outOfSequence ) {
 		return;
 //		common->FatalError( "idSessionLocal::UpdateScreen: recursively called" );
 	}
+
+#ifdef _XENON
+	// XENON: not while the loading-screen thread owns the device
+	if ( renderDevice.IsPresentBlocked() ) {
+		return;
+	}
+#endif
 
 	insideUpdateScreen = true;
 
@@ -3259,7 +3295,11 @@ void idSessionLocal::UpdateScreen( bool outOfSequence ) {
 		renderSystem->SetColor4( 0.0f, 0.0f, 0.0f, e3_rdFadeScreen );
 		renderSystem->DrawStretchPic( 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, 1.0f, whiteMaterial );
 	}
+#ifdef _XENON
+	if ( e3_rdFadeSoundLast != -999.0f ) {
+#else
 	if ( e3_rdFadeSoundLast != -999.0f && !session->readDemo ) {
+#endif
 		cvarSystem->SetCVarFloat( "s_volume_dB", e3_rdFadeSoundLast );
 		e3_rdFadeSoundLast = -999.0f;
 	}

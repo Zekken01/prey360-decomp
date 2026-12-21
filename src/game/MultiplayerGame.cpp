@@ -3027,6 +3027,11 @@ const char *idMultiplayerGame::DeathStringForProjectile(int projectileDefNum) {
 }
 
 void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1, int parm2, int inflictorDef ) {
+#ifdef _XENON
+	if ( parm1 == gameLocal.localClientNum ) {
+		Sys_SetGamePadRumble( 0, 99 );	// XENON: stop any rumble
+	}
+#endif
 	switch ( evt ) {
 		//HUMANHEAD rww - reworked all of these AddChatLine calls to allow for our coloring-based-on-kill-involvement junk
 		char *formatting;

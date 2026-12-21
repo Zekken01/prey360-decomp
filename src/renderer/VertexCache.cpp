@@ -70,13 +70,16 @@ void idVertexCache::ActuallyFree( vertCache_t *block ) {
 		staticAllocTotal -= block->size;
 		staticCountTotal--;
 
+#ifndef _XENON
 		if ( block->vbo ) {
 #if 0		// this isn't really necessary, it will be reused soon enough
 			// filling with zero length data is the equivalent of freeing
 			qglBindBufferARB(GL_ARRAY_BUFFER_ARB, block->vbo);
 			qglBufferDataARB(GL_ARRAY_BUFFER_ARB, 0, 0, GL_DYNAMIC_DRAW_ARB);
 #endif
-		} else if ( block->virtMem ) {
+		} else
+#endif
+		if ( block->virtMem ) {
 			Mem_Free( block->virtMem );
 			block->virtMem = NULL;
 		}
@@ -117,6 +120,7 @@ void *idVertexCache::Position( vertCache_t *buffer ) {
 		common->FatalError( "idVertexCache::Position: bad vertCache_t" );
 	}
 
+#ifndef _XENON
 	// the ARB vertex object just uses an offset
 	if ( buffer->vbo ) {
 		if ( r_showVertexCache.GetInteger() == 2 ) {
@@ -133,13 +137,16 @@ void *idVertexCache::Position( vertCache_t *buffer ) {
 		}
 		return (void *)buffer->offset;
 	}
+#endif
 
 	// virtual memory is a real pointer
 	return (void *)((byte *)buffer->virtMem + buffer->offset);
 }
 
 void idVertexCache::UnbindIndex() {
+#ifndef _XENON
 	qglBindBufferARB( GL_ELEMENT_ARRAY_BUFFER_ARB, 0 );
+#endif
 }
 
 
@@ -159,6 +166,7 @@ void idVertexCache::Init() {
 
 	virtualMemory = false;
 
+#ifndef _XENON	// XENON: always Venom's vertex buffers
 	// use ARB_vertex_buffer_object unless explicitly disabled
 	if( r_useVertexBuffers.GetInteger() && glConfig.ARBVertexBufferObjectAvailable ) {
 		common->Printf( "using ARB_vertex_buffer_object memory\n" );
@@ -167,6 +175,7 @@ void idVertexCache::Init() {
 		r_useIndexBuffers.SetBool( false );
 		common->Printf( "WARNING: vertex array range in virtual memory (SLOW)\n" );
 	}
+#endif
 
 	// initialize the cache memory blocks
 	freeStaticHeaders.next = freeStaticHeaders.prev = &freeStaticHeaders;
@@ -244,9 +253,11 @@ void idVertexCache::Alloc( void *data, int size, vertCache_t **buffer, bool inde
 			block->next->prev = block;
 			block->prev->next = block;
 
+#ifndef _XENON
 			if( !virtualMemory ) {
 				qglGenBuffersARB( 1, & block->vbo );
 			}
+#endif
 		}
 	}
 
@@ -280,6 +291,10 @@ void idVertexCache::Alloc( void *data, int size, vertCache_t **buffer, bool inde
 
 	block->indexBuffer = indexBuffer;
 
+#ifdef _XENON
+	// XENON: the data is not kept here
+	block->virtMem = NULL;
+#else
 	// copy the data
 	if ( block->vbo ) {
 		if ( indexBuffer ) {
@@ -297,6 +312,7 @@ void idVertexCache::Alloc( void *data, int size, vertCache_t **buffer, bool inde
 		block->virtMem = Mem_Alloc( size );
 		SIMDProcessor->Memcpy( block->virtMem, data, size );
 	}
+#endif
 }
 
 /*
@@ -417,6 +433,7 @@ vertCache_t	*idVertexCache::AllocFrameTemp( void *data, int size ) {
 
 	// copy the data
 	block->virtMem = tempBuffers[listNum]->virtMem;
+#ifndef _XENON	// XENON: nothing is copied
 	block->vbo = tempBuffers[listNum]->vbo;
 
 	if ( block->vbo ) {
@@ -425,6 +442,7 @@ vertCache_t	*idVertexCache::AllocFrameTemp( void *data, int size ) {
 	} else {
 		SIMDProcessor->Memcpy( (byte *)block->virtMem + block->offset, data, size );
 	}
+#endif
 
 	return block;
 }
@@ -464,12 +482,14 @@ void idVertexCache::EndFrame() {
 	}
 #endif
 
+#ifndef _XENON
 	if( !virtualMemory ) {
 		// unbind vertex buffers so normal virtual memory will be used in case
 		// r_useVertexBuffers / r_useIndexBuffers
 		qglBindBufferARB( GL_ARRAY_BUFFER_ARB, 0 );
 		qglBindBufferARB( GL_ELEMENT_ARRAY_BUFFER_ARB, 0 );
 	}
+#endif
 
 
 	currentFrame = tr.frameCount;

@@ -782,7 +782,31 @@ Sys_ShutdownSymbols
 void Sys_ShutdownSymbols( void ) {
 	Sym_Shutdown();
 }
-#else	// _XENON
+#else	// _XENON
+
+/*
+================
+Sys_GetCurrentMemoryStatus
+
+XENON: GlobalMemoryStatus, and the byte counts are kept as they are
+================
+*/
+void Sys_GetCurrentMemoryStatus( sysMemoryStats_t &stats ) {
+	MEMORYSTATUS statex;
+
+	GlobalMemoryStatus( &statex );
+
+	memset( &stats, 0, sizeof( stats ) );
+
+	stats.memoryLoad = statex.dwMemoryLoad;
+	stats.totalPhysical = statex.dwTotalPhys;
+	stats.availPhysical = statex.dwAvailPhys;
+	stats.availPageFile = statex.dwAvailPageFile;
+	stats.totalPageFile = statex.dwTotalPageFile;
+	stats.totalVirtual = statex.dwTotalVirtual;
+	stats.availVirtual = statex.dwAvailVirtual;
+	stats.availExtendedVirtual = 0;
+}
 
 // XENON: not used on the 360; the retail idSysLocal slots return 0.
 

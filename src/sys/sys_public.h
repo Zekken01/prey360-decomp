@@ -373,6 +373,11 @@ unsigned char	Sys_GetConsoleKey( bool shifted );
 // on other OSes, consider the keyboard mapping
 unsigned char	Sys_MapCharForKey( int key );
 
+#ifdef _XENON
+// XENON: starts or stops a rumble effect; a lower priority than the current effect's is ignored
+void			Sys_SetGamePadRumble( int effect, int priority );
+#endif
+
 // keyboard input polling
 int				Sys_PollKeyboardInputEvents( void );
 int				Sys_ReturnKeyboardInputEvent( const int n, int &ch, bool &state );
