@@ -242,6 +242,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   idRenderModelManagerLocal::EndLevelLoad finishes by calling model manager slot 26, which purges and
   deletes every model whose 0x54 flag is clear (the flag slot 27 sets). Session::UnloadMap no longer
   stops demo playback: retail has no demo playback at all.
+- **Model manager:** BeginLevelLoad frees unflagged models through slot 26 (argument true) before
+  setting insideLevelLoad; EndLevelLoad has no purge pass, no tri-surf purge and no pacifier updates.
+  The default, beam and sprite models are flagged to stay (0x54), and the beam and sprite
+  constructors set the int at 0x50 (0x40 and 0x1000). AddModel calls model slot 0 and, outside a
+  level load, adds the name to the precache list; RemoveModel calls model slot 1; ReloadModels
+  calls slots 1 and 0 during a level load.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

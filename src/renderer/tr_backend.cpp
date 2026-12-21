@@ -36,6 +36,9 @@ If you have questions concerning this license or the applicable additional terms
 
 frameData_t		*frameData;
 backEndState_t	backEnd;
+#ifdef _XENON
+int				xenonFrameStats[8];	// Venom timings (see vxRenderDevice.h)
+#endif
 
 
 /*

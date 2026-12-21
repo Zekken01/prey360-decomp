@@ -126,7 +126,7 @@
 82127c90   2 MULTI  CALLED   ??_GhhRenderModelBeam@@UAAPAXI@Z
 82127da8   2 MULTI  RESOLVED ?FindModelVenom@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 82127f28   2 MULTI  RESOLVED ??_GidRenderModelManagerLocal@@UAAPAXI@Z
-82127f78   6 MULTI  RESOLVED ?ArgCompletion_ModelName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
+82127f78   4 MULTI  RESOLVED ?ArgCompletion_ModelName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82127ff8   2 MULTI  RESOLVED ??_GidRenderModelManager@@UAAPAXI@Z
 82128040   1 MULTI  RESOLVED ??_GidRenderLightLocal@@UAAPAXI@Z
 82128040   2 MULTI  RESOLVED ??_GidRenderLight@@UAAPAXI@Z
@@ -3139,17 +3139,12 @@
 82777378   2 NONE   CALLED   ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
 82778130   2 NONE   CALLED   ?EndLevelLoad@idRenderModelManagerLocal@@UAAXXZ
 82778328   0 ?      PAIRED   ??0ProfileScopeCategory@@QAA@PBDH@Z
-82778328   2 NONE   CALLED   ?BeginLevelLoad@idRenderModelManagerLocal@@UAAXXZ
 827783d0   2 MULTI  RESOLVED ?DefaultModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@XZ
-82778768   2 NONE   CALLED   ?RemoveModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
-82778a20   2 NONE   CALLED   ?AddModel@idRenderModelManagerLocal@@UAAXPAVidRenderModel@@@Z
 82778d30   0 NONE   PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
 82779038   0 ?      PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
-82779538   4 NONE   CALLED   ?ReloadModels@idRenderModelManagerLocal@@UAAX_N@Z
 82779830   8 NONE   CALLED   ?GetModel@idRenderModelManagerLocal@@AAAPAVidRenderModel@@PBD_N@Z
 8277a3c8   2 MULTI  RESOLVED ?CheckModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277a3d0   2 MULTI  RESOLVED ?FindModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
-8277a3d8   2 NONE   CALLED   ?Init@idRenderModelManagerLocal@@UAAXXZ
 8277a988   4 NONE   CALLED   ?GlobalProjectionInfoToLocal@idRenderModelDecal@@SAXAAUdecalProjectionInfo_s@@ABU2@ABVidVec3@@ABVidMat3@@@Z
 8277b058   4 NONE   CALLED   ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
 8277bb20   6 NONE   CALLED   ?AddWinding@idRenderModelDecal@@AAAXABVidWinding@@PBVidMaterial@@QBVidPlane@@MH@Z
@@ -3223,8 +3218,8 @@
 82792388  16 NONE   CALLED   ?PurgeModel@idRenderModelStatic@@UAAXXZ
 82792420  16 MULTI  RESOLVED ?FreeSurfaceTriangles@idRenderModelStatic@@UBAXPAUsrfTriangles_s@@@Z
 827927e0   0 NONE   PAIRED   ?SetGui@idMaterial@@QBAXPBD@Z
-82792bd8   2 NONE   CALLED   ??0idRenderModelStatic@@QAA@XZ
-82793580   4 NONE   CALLED   ?MakeDefaultModel@idRenderModelStatic@@QAAXXZ
+82792bd8   8 NONE   CALLED   ??0idRenderModelStatic@@QAA@XZ
+82793580   6 NONE   CALLED   ?MakeDefaultModel@idRenderModelStatic@@QAAXXZ
 82794ca8   2 NONE   CALLED   ?ConvertLWOToModelSurfaces@idRenderModelStatic@@QAA_NPBUst_lwObject@@@Z
 82797fe8   2 NONE   CALLED   ?InstantiateDynamicModel@idRenderModelStatic@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
 82798170   6 NONE   CALLED   ?InitFromFile@idRenderModelStatic@@UAAXPBD@Z

@@ -259,18 +259,27 @@ void idRenderModelManagerLocal::Init() {
 	model->MakeDefaultModel();
 	model->SetLevelLoadReferenced( true );
 	defaultModel = model;
+#ifdef _XENON
+	model->xenonUnknown54 = true;	// XENON: never freed between levels
+#endif
 	AddModel( model );
 
 	// create the beam model
 	idRenderModelStatic *beam = new idRenderModelBeam;
 	beam->InitEmpty( "_BEAM" );
 	beam->SetLevelLoadReferenced( true );
+#ifdef _XENON
+	beam->xenonUnknown54 = true;
+#endif
 	beamModel = beam;
 	AddModel( beam );
 
 	idRenderModelStatic *sprite = new idRenderModelSprite;
 	sprite->InitEmpty( "_SPRITE" );
 	sprite->SetLevelLoadReferenced( true );
+#ifdef _XENON
+	sprite->xenonUnknown54 = true;
+#endif
 	spriteModel = sprite;
 	AddModel( sprite );
 }
@@ -455,6 +464,13 @@ idRenderModelManagerLocal::AddModel
 */
 void idRenderModelManagerLocal::AddModel( idRenderModel *model ) {
 	hash.Add( hash.GenerateKey( model->Name(), false ), models.Append( model ) );
+#ifdef _XENON
+	model->VenomRenderModel1();
+	// models added outside a level load go on the precache list
+	if ( !insideLevelLoad ) {
+		AddToPrecacheList( model->Name() );
+	}
+#endif
 }
 
 /*
@@ -467,6 +483,9 @@ void idRenderModelManagerLocal::RemoveModel( idRenderModel *model ) {
 	if ( index < 0 ) {	// HUMANHEAD: model not in the list
 		return;
 	}
+#ifdef _XENON
+	model->VenomRenderModel2();
+#endif
 	hash.RemoveIndex( hash.GenerateKey( model->Name(), false ), index );
 	models.RemoveIndex( index );
 }
@@ -508,6 +527,12 @@ void idRenderModelManagerLocal::ReloadModels( bool forceAll ) {
 
 		model->PurgePrecompressed();	// HUMANHEAD: rebuild from the source file, not the precomputed copy
 		model->LoadModel();
+#ifdef _XENON
+		if ( insideLevelLoad ) {
+			model->VenomRenderModel2();
+			model->VenomRenderModel1();
+		}
+#endif
 	}
 
 	// we must force the world to regenerate, because models may
@@ -533,6 +558,12 @@ idRenderModelManagerLocal::BeginLevelLoad
 =================
 */
 void idRenderModelManagerLocal::BeginLevelLoad() {
+#ifdef _XENON
+	// XENON: free every model not flagged to stay, then mark the level load
+	renderModelManager->VenomModelManager26( true );
+	insideLevelLoad = true;
+	return;
+#endif
 	insideLevelLoad = true;
 
 	for ( int i = 0 ; i < models.Num() ; i++ ) {
@@ -605,6 +636,7 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 	int	keepCount = 0;
 	int	loadCount = 0;
 
+#ifndef _XENON	// XENON: models are freed by slot 26 instead
 	// purge any models not touched
 	for ( int i = 0 ; i < models.Num() ; i++ ) {
 		idRenderModel *model = models[i];
@@ -629,6 +661,7 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 
 	// purge unused triangle surface memory
 	R_PurgeTriSurfData( frameData );
+#endif
 
 	// load any new ones
 	for ( int i = 0 ; i < models.Num() ; i++ ) {
@@ -639,9 +672,11 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 			loadCount++;
 			model->LoadModel();
 
+#ifndef _XENON
 			if ( ( loadCount & 15 ) == 0 ) {
 				session->PacifierUpdate();
 			}
+#endif
 		}
 	}
 
