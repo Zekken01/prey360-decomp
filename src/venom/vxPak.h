@@ -17,16 +17,21 @@ extern idCVar			ven_UseBinPaks;		// in FileSystem.cpp
 // One open pak file. Fields UNVERIFIED.
 class vxPakFile {
 public:
-	virtual				~vxPakFile( void );
+						vxPakFile( void );				// 0x827CB228
+	virtual				~vxPakFile( void );				// 0x827CB1B8
 
-	int					unknown04;
+	void				FreeBuffer( void );				// 0x827CB0F0
+	bool				CopyData( const byte *data, int length );	// 0x827CB150: copies length bytes from data + offset
+	void				SetPath( const char *file );	// 0x827CB2B8: <base path>base\<file>, lower case, backslashes
+
+	bool				unknown04;
 	idStr				name;							// 0x08: path passed to CreateFile
-	int					unknown28;
-	int					unknown2C;
+	int					category;						// 0x28: BPak index, 0-3 (6 until set)
+	int					offset;							// 0x2C
 	int					size;							// 0x30
-	int					unknown34;
-	int					unknown38;
-	bool				unknown3C;
+	byte *				buffer;							// 0x34
+	int					unknown38;						// 0x38: summed when the same file is added twice
+	bool				keep;							// 0x3C: CloseFiles( false ) leaves the file open. UNVERIFIED
 };
 
 class vxPakEntry {			// 0x64 list element. UNKNOWN
@@ -68,7 +73,7 @@ public:
 						~vxPak( void );					// 0x827BFC90
 
 	int					Open( const char *name );		// 0x827CA8E8: loads a pak by name
-	void				Unknown5B0( bool arg );			// 0x827BE5B0
+	void				CloseFiles( bool all );			// 0x827BE5B0: all, or only files without the keep flag. UNVERIFIED
 	int					OpenLoadingPak( void );			// 0x827CB070: opens "game/Loading"
 	void				Unknown7628( void );			// 0x827C7628
 	void				Unknown8A00( void );			// 0x827C8A00
@@ -79,6 +84,11 @@ public:
 	int					OpenFileSize( vxPakFile *file );	// 0x827BE1B8: the file's size, or -1
 	static void			GetLine( char **line, char **text );	// 0x827BE038
 	idStr				WideToStr( const WCHAR *wide );	// 0x827BE438
+	static void			ParseQuoted( char **text, idStr &out );	// 0x827BFBF0
+	idStr				ReadLine( char **text );		// 0x827BFF00
+	int					ReadLineInt( char **text );		// 0x827BFFB0
+	vxPakMap *			FindMap( const idStr &name );	// 0x827C0F08: first map whose name starts with name
+	bool				IsNewFile( vxPakFile *file );	// 0x827BEE68: false if its set already has the file
 
 	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3
 	idList<vxPakFile *>	unknown50;						// 0x50: element type UNKNOWN

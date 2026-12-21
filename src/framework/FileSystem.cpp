@@ -391,7 +391,7 @@ public:
 	virtual void			VenomFileSystem58( void ) {}
 	virtual int				VenomFileSystem59( void ) { return 0; }
 	virtual int				VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
-	virtual int				VenomFileSystem61( bool arg ) { pak.Unknown5B0( arg ); return 1; }
+	virtual int				VenomFileSystem61( bool arg ) { pak.CloseFiles( arg ); return 1; }
 	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
 	virtual void			VenomFileSystem63( void ) { pak.Unknown7628(); }
 	virtual void			VenomFileSystem64( void ) { pak.Unknown8A00(); }

@@ -45,10 +45,80 @@ The loading screen's pak, when binary paks are in use
 */
 int vxPak::OpenLoadingPak( void ) {
 	if ( ven_UseBinPaks.GetBool() ) {
-		Unknown5B0( false );
+		CloseFiles( false );
 		return Open( "game/Loading" );
 	}
 	return 0;
+}
+
+/*
+===========
+vxPakFile::vxPakFile
+===========
+*/
+vxPakFile::vxPakFile( void ) : unknown04( false ) {
+	category = 6;
+	offset = 0;
+	size = 0;
+	buffer = NULL;
+	unknown38 = 0;
+	keep = false;
+	name.Empty();
+}
+
+/*
+===========
+vxPakFile::~vxPakFile
+===========
+*/
+vxPakFile::~vxPakFile( void ) {
+	size = 0;
+	offset = 0;
+	FreeBuffer();
+}
+
+/*
+===========
+vxPakFile::FreeBuffer
+===========
+*/
+void vxPakFile::FreeBuffer( void ) {
+	if ( buffer != NULL ) {
+		delete[] buffer;
+	}
+	buffer = NULL;
+}
+
+/*
+===========
+vxPakFile::CopyData
+===========
+*/
+bool vxPakFile::CopyData( const byte *data, int length ) {
+	FreeBuffer();
+	buffer = new byte[length];
+	if ( buffer != NULL ) {
+		memcpy( buffer, data + offset, length );
+		size = length;
+		offset = 0;
+		return true;
+	}
+	return false;
+}
+
+/*
+===========
+vxPakFile::SetPath
+===========
+*/
+void vxPakFile::SetPath( const char *file ) {
+	name = fileSystem->VenomBasePath();
+	name += "base\\";
+	name += file;
+	name.ToLower();
+	if ( name.Find( "/" ) != -1 ) {
+		name.Replace( "/", "\\" );
+	}
 }
 
 /*
@@ -140,7 +210,7 @@ vxPak::~vxPak
 vxPak::~vxPak( void ) {
 	int i;
 
-	Unknown5B0( true );
+	CloseFiles( true );
 	for ( i = table.Num() - 1; i >= 0; i-- ) {
 		vxPakEntry *p = table[i];
 		if ( p != NULL ) {
@@ -171,6 +241,95 @@ bool vxPak::ContentDevicesConnected( void ) {
 		}
 	}
 	return connected;
+}
+
+/*
+===========
+vxPak::CloseFiles
+===========
+*/
+void vxPak::CloseFiles( bool all ) {
+	int i;
+
+	for ( i = sets[0].files.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = sets[0].files[i];
+		if ( file != NULL ) {
+			if ( all ) {
+				sets[0].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[0].files.RemoveIndex( i );
+				openCount--;
+			} else if ( !file->keep ) {
+				sets[0].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[0].files.RemoveIndex( i );
+				openCount--;
+			}
+		}
+	}
+	for ( i = sets[1].files.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = sets[1].files[i];
+		if ( file != NULL ) {
+			if ( all ) {
+				sets[1].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[1].files.RemoveIndex( i );
+				openCount--;
+			} else if ( !file->keep ) {
+				sets[1].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[1].files.RemoveIndex( i );
+				openCount--;
+			}
+		}
+	}
+	for ( i = sets[2].files.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = sets[2].files[i];
+		if ( file != NULL ) {
+			if ( all ) {
+				sets[2].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[2].files.RemoveIndex( i );
+				openCount--;
+			} else if ( !file->keep ) {
+				sets[2].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[2].files.RemoveIndex( i );
+				openCount--;
+			}
+		}
+	}
+	for ( i = sets[3].files.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = sets[3].files[i];
+		if ( file != NULL ) {
+			if ( all ) {
+				sets[3].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[3].files.RemoveIndex( i );
+				openCount--;
+			} else if ( !file->keep ) {
+				sets[3].bytes -= file->size;
+				totalBytes -= file->size;
+				delete file;
+				sets[3].files.RemoveIndex( i );
+				openCount--;
+			}
+		}
+	}
+	sets[0].files.Condense();
+	sets[1].files.Condense();
+	sets[2].files.Condense();
+	sets[3].files.Condense();
+	unknown90 = 0;
+	unknown94.Empty();
+	progress = 0.0f;
 }
 
 /*
@@ -225,6 +384,128 @@ idStr vxPak::WideToStr( const WCHAR *wide ) {
 
 /*
 ===========
+vxPak::ParseQuoted
+
+Cuts the next "quoted" string out of the text in place
+===========
+*/
+void vxPak::ParseQuoted( char **text, idStr &out ) {
+	char *end;
+
+	while ( **text != '"' ) {
+		(*text)++;
+	}
+	end = *text + 1;
+	while ( *end != '"' ) {
+		end++;
+	}
+	*end = '\0';
+	out = *text + 1;
+	*text = end + 1;
+}
+
+/*
+===========
+vxPak::ReadLine
+===========
+*/
+idStr vxPak::ReadLine( char **text ) {
+	idStr line;
+	bool more = true;
+
+	while ( more ) {
+		char c = *(*text)++;
+		if ( c != '\n' ) {
+			line += c;
+		} else {
+			more = false;
+		}
+	}
+	return line;
+}
+
+/*
+===========
+vxPak::ReadLineInt
+===========
+*/
+int vxPak::ReadLineInt( char **text ) {
+	int value;
+	idStr str;
+
+	str = ReadLine( text );
+	sscanf( str.c_str(), "%i", &value );
+	return value;
+}
+
+/*
+===========
+vxPak::FindMap
+===========
+*/
+vxPakMap *vxPak::FindMap( const idStr &name ) {
+	for ( int i = 0; i < maps.Num(); i++ ) {
+		bool found = ( maps[i]->name.Find( name.c_str(), false ) == 0 );
+		if ( found ) {
+			return maps[i];
+		}
+	}
+	return NULL;
+}
+
+/*
+===========
+vxPak::IsNewFile
+===========
+*/
+bool vxPak::IsNewFile( vxPakFile *file ) {
+	int i;
+
+	if ( file != NULL ) {
+		switch ( file->category ) {
+			case 0:
+				for ( i = 0; i < sets[0].files.Num(); i++ ) {
+					vxPakFile *existing = sets[0].files[i];
+					if ( existing->name == file->name ) {
+						existing->unknown38 += file->unknown38;
+						return false;
+					}
+				}
+				return true;
+			case 1:
+				for ( i = 0; i < sets[1].files.Num(); i++ ) {
+					vxPakFile *existing = sets[1].files[i];
+					if ( existing->name == file->name ) {
+						existing->unknown38 += file->unknown38;
+						return false;
+					}
+				}
+				return true;
+			case 2:
+				for ( i = 0; i < sets[2].files.Num(); i++ ) {
+					vxPakFile *existing = sets[2].files[i];
+					if ( existing->name == file->name ) {
+						existing->unknown38 += file->unknown38;
+						return false;
+					}
+				}
+				return true;
+			case 3:
+				for ( i = 0; i < sets[3].files.Num(); i++ ) {
+					vxPakFile *existing = sets[3].files[i];
+					if ( existing->name == file->name ) {
+						existing->unknown38 += file->unknown38;
+						return false;
+					}
+				}
+				return true;
+		}
+	}
+	return false;
+}
+
+/*
+===========
 vxPak::OpenFileSize
 
 Retail never closes the handle.
@@ -250,25 +531,25 @@ void vxPak::MarkAllFiles( void ) {
 	for ( i = 0; i < sets[0].files.Num(); i++ ) {
 		vxPakFile *file = sets[0].files[i];
 		if ( file != NULL ) {
-			file->unknown3C = true;
+			file->keep = true;
 		}
 	}
 	for ( i = 0; i < sets[1].files.Num(); i++ ) {
 		vxPakFile *file = sets[1].files[i];
 		if ( file != NULL ) {
-			file->unknown3C = true;
+			file->keep = true;
 		}
 	}
 	for ( i = 0; i < sets[2].files.Num(); i++ ) {
 		vxPakFile *file = sets[2].files[i];
 		if ( file != NULL ) {
-			file->unknown3C = true;
+			file->keep = true;
 		}
 	}
 	for ( i = 0; i < sets[3].files.Num(); i++ ) {
 		vxPakFile *file = sets[3].files[i];
 		if ( file != NULL ) {
-			file->unknown3C = true;
+			file->keep = true;
 		}
 	}
 }

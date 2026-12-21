@@ -313,8 +313,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   Its code is 0x827BDF88-0x827CBB1C (vxPak.cpp). Each map ships as <map>.BPak0..3; vxPak keeps one
   list of open files per BPak index. BuildMapList (0x827C0F98) is a fixed table of the 34 maps and
   the paks each loads (multiplayer maps add Multiplayer\MPCommon.BPak0..3). The ven_UseBinPaks cvar
-  switches the loader on. Matching: map entries, the content-device check, the line splitter, the
-  loading-screen pak. Close: BuildMapList (operand order in the inlined idList::Append), the
+  switches the loader on. Matching: the pak file object (vxPakFile: buffer, copy, constructor and
+  destructor), closing files, the duplicate check, map entries, the content-device check, the
+  text helpers (line, quoted string, integer line), the loading-screen pak. Retail calls Mem_Free
+  through delete[], which LTCG leaves out of line; a direct Mem_Free call gets inlined. Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at

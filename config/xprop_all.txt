@@ -3277,6 +3277,7 @@
 827bc3d8   2 NONE   CALLED   ?FromParser@idAASSettings@@QAA_NAAVidLexer@@@Z
 827be230   1 NONE   CALLED   ??0vxPak@@QAA@XZ
 827bfc90   2 NONE   CALLED   ??1vxPak@@QAA@XZ
+827bff00   2 NONE   CALLED   ?ReadLine@vxPak@@QAA?AVidStr@@PAPAD@Z
 827d37e0   2 NONE   CALLED   ?ReturnString@idThread@@SAXPBD@Z
 827d4000   2 NONE   CALLED   ?GameTypeIndex@vxLive@@QAAHPBD@Z
 827d4508   2 NONE   CALLED   ?UpdateBandwidth@vxLive@@QAAXXZ

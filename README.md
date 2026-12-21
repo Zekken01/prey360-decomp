@@ -16,10 +16,10 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 40.6% | 12,097 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,665 are already byte-identical). |
-| **Close** | 17.7% | 1,256 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 40.6% | 12,105 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,665 are already byte-identical). |
+| **Close** | 17.7% | 1,257 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 14.1% | 7,047 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 14.1% | 7,038 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
