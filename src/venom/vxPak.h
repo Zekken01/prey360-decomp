@@ -13,6 +13,10 @@
 */
 
 extern idCVar			ven_UseBinPaks;		// in FileSystem.cpp
+extern idCVar			ven_AllowPakSingleFileReads;
+
+extern idList<idStr>	xenonContentNames;				// cleared by EnumerateContent. UNVERIFIED
+extern bool				xenonContentEnabled[32];		// set by EnumerateContent. UNVERIFIED
 
 // One open pak file. Fields UNVERIFIED.
 class vxPakFile {
@@ -89,11 +93,12 @@ public:
 	int					Open( const char *name );		// 0x827CA8E8: loads a pak by name
 	void				CloseFiles( bool all );			// 0x827BE5B0: all, or only files without the keep flag. UNVERIFIED
 	int					OpenLoadingPak( void );			// 0x827CB070: opens "game/Loading"
-	void				Unknown7628( void );			// 0x827C7628
+	bool				EnumerateContent( DWORD userIndex );	// 0x827C7628: starts listing the user's marketplace content
 	void				Unknown8A00( void );			// 0x827C8A00
+	void				Init( void );					// 0x827CAFF0: map list, the always-loaded paks, then FrontEnd
 	bool				ContentDevicesConnected( void );	// 0x827BDFD0
 	bool				BuildMapList( void );			// 0x827C0F98
-	void				MarkAllFiles( void );			// 0x827BE0C0: sets a flag on every open pak file. UNVERIFIED
+	void				MarkAllFiles( bool keep );		// 0x827BE0C0: sets the keep flag on every open pak file (LTCG made a keep = true copy)
 	int					ReadInt( char **text );			// 0x827BDFA8: inlined everywhere
 	int					OpenFileSize( vxPakFile *file );	// 0x827BE1B8: the file's size, or -1
 	static void			GetLine( char **line, char **text );	// 0x827BE038
@@ -108,10 +113,12 @@ public:
 	bool				AddFile( vxPakFile *file, bool loaded );	// 0x827C0090: adds an open file to its set
 	idStr				GetRelativePath( vxPakFile *file );	// 0x827C0A18: path under Base\; textures lose dds\ and become .tga
 	idStr				GetFullPath( const char *file );	// 0x827C0C80
-	bool				LoadPak0( const char *path );	// 0x827C61E8: reads a .BPak0 file. UNVERIFIED names
-	bool				LoadPak1( const char *path );	// 0x827C5DD8
-	bool				LoadPak2( const char *path );	// 0x827CA4D0
-	bool				LoadPak3( const char *path );	// 0x827C59C8
+	bool				LoadPak0( const char *path, bool unused );	// 0x827C61E8: reads a .BPak0 file. UNVERIFIED names
+	bool				LoadPak1( const char *path, bool unused );	// 0x827C5DD8
+	bool				LoadPak2( const char *path, bool unused );	// 0x827CA4D0
+	bool				LoadPak3( const char *path, bool unused );	// 0x827C59C8
+	bool				FindFile( vxPakFile **out, const char *file );	// 0x827C7020: an open pak entry, or a single read from a front end pak
+	bool				ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused );	// 0x827C6628
 	bool				PrecacheImage( vxPakFile *file );	// 0x827C8758: loads a texture entry through the image manager
 
 	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3
@@ -133,10 +140,16 @@ public:
 	idList<vxPakMap *>	maps;							// 0xE4: filled by BuildMapList
 	bool				unknownF4;
 	byte				currentContent;					// 0xF5: index into contents. UNVERIFIED
-	XCONTENT_DATA		contents[64];					// 0xF8
-	byte				unknown4DF8[0x4E30 - 0x4DF8];	// UNKNOWN
+	XCONTENT_DATA		contents[64];					// 0xF8: filled by XEnumerate
+	HANDLE				enumerator;						// 0x4DF8
+	int					unknown4DFC;
+	XOVERLAPPED			enumOverlapped;					// 0x4E00
+	byte				unknown4E1C[0x4E30 - 0x4E1C];	// UNKNOWN
 	DWORD				contentCount;					// 0x4E30
-	byte				unknown4E34[0x4E58 - 0x4E34];	// UNKNOWN
+	int					unknown4E34;
+	byte				unknown4E38[0x4E50 - 0x4E38];	// UNKNOWN
+	int					unknown4E50;
+	int					unknown4E54;
 };
 
 #endif /* !__VXPAK_H__ */

@@ -323,7 +323,13 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   line and three integer lines (size, offset, a count). LoadPak0..3 read them; LoadPak2 also
   hands textures to the image manager (PrecacheImage, which reads image parameters past the
   end of the 0x40-byte vxPakFile). The loaders are 4 bytes off retail: retail keeps the
-  header pointer steps as separate adds. Close: BuildMapList (operand order in the inlined idList::Append), the
+  header pointer steps as separate adds.
+  FindFile looks a name up in the open pak sets. With ven_AllowPakSingleFileReads set it
+  falls back to ReadSingleFile, which reads just one entry out of guis.bpak0 or
+  FrontEndIndividual.bpak1/3 by scanning the pak index. vxPak::Init opens the always-loaded
+  paks (guis, loadingkit, misc) and then the FrontEnd map; EnumerateContent starts the
+  XContent enumeration of marketplace content. FindFile, ReadSingleFile and Init match apart
+  from register-order noise in inlined idStr compares. Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at

@@ -77,7 +77,7 @@
 82124a28   2 MULTI  RESOLVED ?VenomBasePath@idFileSystemLocal@@UAAPBDXZ
 82124af0   0 NONE   PAIRED   floorf
 82124b18   2 MULTI  RESOLVED ?VenomFileSystem62@idFileSystemLocal@@UAAHXZ
-82124b20   2 MULTI  RESOLVED ?VenomFileSystem63@idFileSystemLocal@@UAAXXZ
+82124b20   2 MULTI  RESOLVED ?VenomFileSystem63@idFileSystemLocal@@UAA_NK@Z
 82124b28   2 MULTI  RESOLVED ?VenomFileSystem64@idFileSystemLocal@@UAAXXZ
 82124b30   2 MULTI  RESOLVED ?VenomFileSystem65@idFileSystemLocal@@UAAXXZ
 82124b40   0 NONE   PAIRED   ?GetSide@idMapBrush@@QBAPAVidMapBrushSide@@H@Z
@@ -3275,9 +3275,14 @@
 827b86c8   2 NONE   CALLED   ?PointReachableAreaNum@idAASFileLocal@@UBAHABVidVec3@@ABVidBounds@@HH@Z
 827b9480   2 NONE   CALLED   ??0idAASSettings@@QAA@XZ
 827bc3d8   2 NONE   CALLED   ?FromParser@idAASSettings@@QAA_NAAVidLexer@@@Z
+827be0c0   2 NONE   CALLED   ?MarkAllFiles@vxPak@@QAAX_N@Z
 827be230   1 NONE   CALLED   ??0vxPak@@QAA@XZ
 827bfc90   2 NONE   CALLED   ??1vxPak@@QAA@XZ
 827bff00   2 NONE   CALLED   ?ReadLine@vxPak@@QAA?AVidStr@@PAPAD@Z
+827c0f98   3 NONE   CALLED   ?BuildMapList@vxPak@@QAA_NXZ
+827c5dd8   2 NONE   CALLED   ?LoadPak1@vxPak@@QAA_NPBD_N@Z
+827c61e8   2 NONE   CALLED   ?LoadPak0@vxPak@@QAA_NPBD_N@Z
+827ca4d0   2 NONE   CALLED   ?LoadPak2@vxPak@@QAA_NPBD_N@Z
 827d37e0   2 NONE   CALLED   ?ReturnString@idThread@@SAXPBD@Z
 827d4000   2 NONE   CALLED   ?GameTypeIndex@vxLive@@QAAHPBD@Z
 827d4508   2 NONE   CALLED   ?UpdateBandwidth@vxLive@@QAAXXZ

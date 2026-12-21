@@ -393,7 +393,7 @@ public:
 	virtual int				VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
 	virtual int				VenomFileSystem61( bool arg ) { pak.CloseFiles( arg ); return 1; }
 	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
-	virtual void			VenomFileSystem63( void ) { pak.Unknown7628(); }
+	virtual bool			VenomFileSystem63( DWORD userIndex ) { return pak.EnumerateContent( userIndex ); }
 	virtual void			VenomFileSystem64( void ) { pak.Unknown8A00(); }
 	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
 	virtual int				VenomFileSystem66( void ) { return pak.table.Num(); }
