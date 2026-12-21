@@ -196,6 +196,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **Main menu commands (to do):** retail HandleMainMenuCommands is 34.7 KB against our 15.9 KB:
   about 200 Venom commands (venom_LiveLobbyCreate, venom_refreshLANServers, venom_setupScoreboard,
   venom_startLoadStats, venom_displayMarketplace, profile and storage device handling, ...).
+- **No in-game profiler:** retail has no Prof_ commands and no profile scope names, so the 360 was
+  built with INGAME_PROFILER_ENABLED 0 (the debugger stays). The PROFILE_SCOPE calls in the game
+  code cost about 50 functions until this was switched off.
+- **No tools or test commands:** idCommonLocal::InitCommands has no dmap, renderbump, runAAS,
+  runAASDir, runReach, roq, testSIMD, setMachineSpec or execImageQuality; the game has no
+  exportmodels, reexportmodels or playTime; testVideo is an empty function.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

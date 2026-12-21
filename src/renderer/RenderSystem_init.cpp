@@ -983,6 +983,7 @@ Plays the cinematic file in a testImage
 =============
 */
 void R_TestVideo_f( const idCmdArgs &args ) {
+#ifndef _XENON	// XENON: empty in retail
 	if ( tr.testVideo ) {
 		delete tr.testVideo;
 		tr.testVideo = NULL;
@@ -1018,6 +1019,7 @@ void R_TestVideo_f( const idCmdArgs &args ) {
 	wavString.StripFileExtension();
 	wavString = wavString + ".wav";
 	session->sw->PlayShaderDirectly( wavString.c_str() );
+#endif
 }
 
 static int R_QsortSurfaceAreas( const void *a, const void *b ) {

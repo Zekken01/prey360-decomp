@@ -30,9 +30,9 @@ def func_size(va):
     return _funcs.get(va)
 
 
-def cstring(va):
+def cstring(va, image=None):
     try:
-        b = img().read(va, 120)
+        b = (image or img()).read(va, 120)
     except ValueError:
         return None
     end = b.find(b"\0")
@@ -42,7 +42,7 @@ def cstring(va):
     return None
 
 
-def string_refs(code, va):
+def string_refs(code, va, image=None, starts_only=False):
     """Strings addressed by lis rX,hi / addi rY,rX,lo pairs."""
     hi = {}
     out = []
@@ -53,7 +53,13 @@ def string_refs(code, va):
             hi[rd] = imm << 16
         elif op == 14 and ra in hi:
             a = (hi[ra] + (imm - 0x10000 if imm & 0x8000 else imm)) & 0xFFFFFFFF
-            s = cstring(a)
+            s = cstring(a, image)
+            if s and starts_only:
+                try:
+                    if (image or img()).read(a - 1, 1) != b"\0":
+                        s = None
+                except ValueError:
+                    s = None
             if s:
                 out.append((va + i, s))
     return out
