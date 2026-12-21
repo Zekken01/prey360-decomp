@@ -345,6 +345,14 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - vxPak::Open is written: it adds up the file sizes of a map's paks, then loads categories 0, 1, 3
   and 2 in that order. Not matching yet: retail keeps the constructor of a local idStr[4] as a
   loop and ours unrolls it.
+- Dead code must be removed before code generation. A function that nothing calls has unknown
+  arguments, and that stops LTCG from folding constants into everything it calls. match.py now
+  makes a third link from `main` with /OPT:REF, as retail was linked (`<name>_ref`): 175 more
+  functions matched from that alone.
+- Networking: protocol 3.40, 32 server pings at once, 1000-byte UDP messages, sockets of type
+  IPPROTO_VDP on request (idPort::useVDP), no name lookups, no pure-server checks, no
+  PunkBuster fields. The client and server report to vxLive (SetClientNum, ClientHeard,
+  StartSession, EndSession) and award achievement 21 after ten finished matches.
 - Audit (tools/audit.py): masking hides offsets into globals, constants, strings and callees.
   54 of 13,375 placed functions point at something else; most are identical template instances
   or classes whose names are swapped with each other. Real errors it found, now fixed: the

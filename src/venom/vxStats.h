@@ -17,7 +17,7 @@ static const int VX_NUM_ACHIEVEMENTS = 44;
 
 struct vxAchievementState_t {
 	int					unknown0;
-	byte				unknown4;
+	byte				earned;					// 1 once awarded. Name UNVERIFIED
 	byte				state;					// 1 while its write is pending
 	byte				unknown6[2];
 };
@@ -32,6 +32,8 @@ public:
 						vxStats( void );						// 0x827F1488
 
 	void				Reset( bool full );						// 0x827F1288
+	bool				AwardAchievement( int index );			// 0x827F1E88
+	void				ReadAchievements( void );				// 0x827F18B8: fills in which are earned. UNVERIFIED name
 	void				RetryAchievements( void );				// 0x827F1100: re-sends finished achievement writes
 
 	vxAchievementState_t	achievementStates[VX_NUM_ACHIEVEMENTS];	// 0x000
@@ -60,7 +62,7 @@ public:
 	XUSER_ACHIEVEMENT	achievements[VX_NUM_ACHIEVEMENTS];		// 0xC24
 	XOVERLAPPED			achievementOverlapped[VX_NUM_ACHIEVEMENTS];	// 0xD84
 	byte				unknown1254[0x18A4 - 0x1254];
-	bool				unknown18A4;
+	bool				achievementsRead;						// 0x18A4: set by ReadAchievements. Name UNVERIFIED
 	bool				unknown18A5;
 	bool				unknown18A6;
 };

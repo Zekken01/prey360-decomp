@@ -153,14 +153,14 @@ bool vxLive::Init( void ) {
 	controllerID = 0;
 	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
 	unknown1D20 = 0;
-	unknown1DD8 = 0;
+	registration = 0;
 	task = 0;
 	unknown1F78 = 0;
 	unknown7D = false;
 	unknownA4 = 0;
 	unknown1C68 = 0;
 	notifyListener = XNotifyCreateListener( XNOTIFY_ALL );
-	unknownList1C90.Clear();
+	peers.Clear();
 	unknownList1CA0.Clear();
 	unknownList1CB0.Clear();
 	mapEntries.Clear();
@@ -416,7 +416,7 @@ vxLive::LeaveSession
 ===========
 */
 void vxLive::LeaveSession( void ) {
-	unknownList1C90.Clear();
+	peers.Clear();
 	unknownList1CB0.Clear();
 	unknownList1CA0.Clear();
 	if ( idAsyncNetwork::IsActive() ) {
@@ -443,5 +443,103 @@ void vxLive::RunFrame( void ) {
 	VenomLive2FB8();
 	if ( !renderDevice.unknown42 ) {
 		VenomLive6BD8();
+	}
+}
+
+/*
+===========
+vxLive::StartSession
+===========
+*/
+void vxLive::StartSession( void ) {
+	if ( !unknown7D ) {
+		return;
+	}
+	if ( unknown7C ) {
+		if ( ranked ) {
+			startTime = Sys_Milliseconds();
+			unknownA4 = 5;
+		} else {
+			unknownA4 = 8;
+			XSessionStart( session130, 0, NULL );
+			common->Printf( "XSession Started (standard)\n" );
+		}
+	} else {
+		if ( ranked ) {
+			memset( &taskOverlapped, 0, sizeof( taskOverlapped ) );
+			registrationSize = 0;
+			XSessionArbitrationRegister( session130, 0, nonce, &registrationSize, NULL, NULL );
+			registration = (XSESSION_REGISTRATION_RESULTS *)new byte[registrationSize];
+			memset( &taskOverlapped, 0, sizeof( taskOverlapped ) );
+			task = 8;
+			DWORD result = XSessionArbitrationRegister( session130, 0, nonce, &registrationSize, registration, &taskOverlapped );
+			if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+				SessionFailed();
+				return;
+			}
+			unknown1C68 = 4;
+		} else {
+			unknown1C68 = 6;
+			XSessionStart( session130, 0, NULL );
+			common->Printf( "XSession Started (standard)\n" );
+		}
+	}
+}
+
+/*
+===========
+vxLive::ClientHeard
+===========
+*/
+void vxLive::ClientHeard( int num ) {
+	if ( !unknown7C ) {
+		hostHeardTime = Sys_Milliseconds();
+		return;
+	}
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->clientNum == num ) {
+			peers[i]->heardTime = Sys_Milliseconds();
+			return;
+		}
+	}
+}
+
+/*
+===========
+vxLive::SessionFailed
+
+Back to the main menu, with the reason for it to show
+===========
+*/
+void vxLive::SessionFailed( void ) {
+	bool inGame = ( unknownA4 > 2 || unknown1C68 > 2 );
+
+	EndSession( false, true );
+	if ( xenonUserState.asyncState == 1 || xenonUserState.asyncState == 0 ) {
+		AsyncStopped( 0 );
+	}
+	task = 0;
+	unknown1F78 = 0;
+	unknown7D = false;
+	unknownA4 = 0;
+	unknown1C68 = 0;
+	peers.Clear();
+	unknownList1CA0.Clear();
+	unknownList1CB0.Clear();
+	if ( xenonUserState.signinToggled ) {
+		xenonMenuReason.reason = 6;
+		xenonMenuReason.param = 6;
+	} else {
+		xenonMenuReason.reason = 8;
+		xenonMenuReason.param = 4;
+	}
+	if ( inGame ) {
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+	} else {
+		sessLocal.StartWipe( "wipeMaterial", true );
+		sessLocal.CompleteWipe();
+		sessLocal.Stop();
+		uiManager->Reload( true );
+		sessLocal.StartMenu( true );
 	}
 }

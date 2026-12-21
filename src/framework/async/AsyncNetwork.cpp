@@ -165,12 +165,18 @@ idAsyncNetwork::Shutdown
 ==================
 */
 void idAsyncNetwork::Shutdown( void ) {
+#ifdef _XENON
+	Sys_EnterCriticalSection( CRITICAL_SECTION_TWO );
+#endif
 	client.serverList.Shutdown();
 	client.DisconnectFromServer();
 	client.ClearServers();
 	client.ClosePort();
 	server.Kill();
 	server.ClosePort();
+#ifdef _XENON
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_TWO );
+#endif
 }
 
 /*
@@ -342,19 +348,29 @@ void idAsyncNetwork::SpawnServer_f( const idCmdArgs &args ) {
 			break;
 		case 1:
 			if ( renderSystem->IsOpenGLRunning() ) {
+#ifdef _XENON
+#else
 				Sys_ShowConsole( 1, false );
+#endif
 				renderSystem->ShutdownOpenGL();
 			}
 			soundSystem->SetMute( true );
 			soundSystem->ShutdownHW();
 			break;
 	}
+#ifdef _XENON
+	cvarSystem->SetCVarBool( "si_pure", false );
+	if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+		vxLive::GetInstance()->VenomLive8000();
+	}
+#else
 	// use serverMapRestart if we already have a running server
 	if ( server.IsActive() ) {
 		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "serverMapRestart" );
 	} else {
 		server.Spawn();
 	}
+#endif
 }
 
 /*

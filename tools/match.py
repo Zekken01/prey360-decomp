@@ -1,7 +1,7 @@
 """Link Xenon objects with /LTCG and find each of our functions in the retail .text.
 
 Usage: python tools/match.py <name> <obj or dir>...
-  REUSE=1 matches the existing build/link/<name>.pe and _plain.pe again without linking.
+  REUSE=1 matches the existing build/link/<name>.pe, _plain.pe and _ref.pe again without linking.
   Links build/obj/... objects into build/link/<name>.pe (+ .map) and writes
   config/match_<name>.txt: one line per function of ours:
       <status> <retail VA or -> <size> <symbol>
@@ -35,7 +35,7 @@ def collect(paths):
     return objs
 
 
-def _link(name, out, rsp, extra):
+def _link(name, out, rsp, extra, ref=False):
     if os.environ.get("REUSE") and os.path.exists(os.path.join(out, name + ".pe")):  # re-match only
         return pe.Image(os.path.join(out, name + ".pe")), open(os.path.join(out, name + ".map"), encoding="latin1").read()
     for ext in (".pe", ".exe", ".map"):
@@ -47,8 +47,8 @@ def _link(name, out, rsp, extra):
     if os.environ.get("LINKLIBS"):
         libdir = os.path.normpath(os.path.join(ROOT, "..", "xdk2732", "xdk", "XDK", "lib", "xbox"))
         libs = ["/LIBPATH:" + libdir] + os.environ["LINKLIBS"].split()
-    rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/NOENTRY", "/DLL",
-                               "/OPT:NOREF", "/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra + libs +
+    mode = ["/OPT:REF"] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF"]
+    rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra + libs +
                       ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
     if not os.path.exists(os.path.join(out, name + ".pe")):
         sys.stderr.write(txt)
@@ -65,7 +65,46 @@ def _link_plain(name, objs):
     return _link(name, out, rsp, [])
 
 
-def link(name, objs):
+def link_names(name):
+    """The links of <name> that exist: dead code removed, plain, every function exported."""
+    d = os.path.join(ROOT, "build", "link")
+    return [n for n in (name + "_ref", name + "_plain", name) if os.path.exists(os.path.join(d, n + ".pe"))]
+
+
+def best_link(name, sym, rva, size):
+    """(link name, image, va, size) of the link whose sym is closest to the retail function at rva."""
+    import difflib
+    from findcode import map_functions as mf
+    d = os.path.join(ROOT, "build", "link")
+    b = ppcmask.mask_words(pe.Image(ORIG).read(rva, size)).rstrip(b"\0")
+    b = [b[i:i + 4] for i in range(0, len(b) - 3, 4)]
+    best = None
+    for n in link_names(name):
+        img = pe.Image(os.path.join(d, n + ".pe"))
+        for va, sz, s in mf(open(os.path.join(d, n + ".map"), encoding="latin1").read(), img):
+            if s == sym:
+                a = ppcmask.mask_words(img.read(va, sz)).rstrip(b"\0")
+                a = [a[i:i + 4] for i in range(0, len(a) - 3, 4)]
+                same = sum(m.size for m in difflib.SequenceMatcher(None, a, b, False).get_matching_blocks())
+                diff = max(len(a), len(b)) - same
+                if best is None or diff < best[0]:
+                    best = (diff, n, img, va, sz)
+                break
+    return best[1:] if best else None
+
+
+def _link_ref(name, objs):
+    """Link as retail was: from main, with functions nothing refers to removed (/OPT:REF). A function that
+    only dead code calls with an unknown argument would otherwise keep LTCG from folding constants, such
+    as the address of a global object passed as this."""
+    out = os.path.join(ROOT, "build", "link")
+    rsp = os.path.join(out, name + ".rsp")
+    with open(rsp, "w") as f:
+        f.write("\n".join('"%s"' % os.path.abspath(o) for o in objs))
+    return _link(name, out, rsp, ["/ENTRY:main"], ref=True)
+
+
+def link(name, objs, plain=None):
     """Link twice: the second link exports every function of the first, so LTCG cannot specialise a
     function for the few callers a partial link has (retail sees the whole program's callers)."""
     out = os.path.join(ROOT, "build", "link")
@@ -73,7 +112,7 @@ def link(name, objs):
     rsp = os.path.join(out, name + ".rsp")
     with open(rsp, "w") as f:
         f.write("\n".join('"%s"' % os.path.abspath(o) for o in objs))
-    img, mp = _link(name, out, rsp, [])
+    img, mp = plain or _link(name, out, rsp, [])
     if os.environ.get("NOEXPORT"):
         return img, mp
     names = set()
@@ -199,27 +238,31 @@ RANK = {"EXACT": 0, "MASKED": 1, "MULTI": 2, "NONE": 3}
 
 
 def main():
-    """Match a plain LTCG link and an export-all link; keep the better result per function.
-    Retail specialises some functions for their callers (plain link closer) and keeps others generic
-    (export-all closer)."""
+    """Match three links and keep the best result per function: one from main with dead code removed, as
+    retail was linked (only when the objects include main), a plain one that keeps everything, and one
+    that exports every function. Retail specialises some functions for their callers and keeps others
+    generic (export-all closer)."""
     name, paths = sys.argv[1], sys.argv[2:]
     objs = collect(paths)
-    # Both links run at once (link.exe is single-threaded).
+    # The first two links run at once (link.exe is single-threaded); the export list needs the plain map.
     import threading
     res = {}
-    def plain():
-        res["plain"] = _link_plain(name + "_plain", objs)
-    t = threading.Thread(target=plain)
-    t.start()
-    res["export"] = link(name, objs)
-    t.join()
+    has_main = any(os.path.basename(o).lower() == "win_main.obj" for o in objs)
+    def dead():
+        res["ref"] = _link_ref(name + "_ref", objs)
+    t = threading.Thread(target=dead)
+    if has_main:
+        t.start()
+    res["plain"] = _link_plain(name + "_plain", objs)
+    res["export"] = link(name, objs, res["plain"])
+    if has_main:
+        t.join()
     best = {}
-    for row in match(*res["plain"]):
-        best[row[3]] = row
-    for row in match(*res["export"]):
-        old = best.get(row[3])
-        if old is None or RANK[row[0]] < RANK[old[0]]:
-            best[row[3]] = row
+    for k in ("ref", "plain", "export"):
+        for row in match(*res[k]) if k in res else ():
+            old = best.get(row[3])
+            if old is None or RANK[row[0]] < RANK[old[0]]:
+                best[row[3]] = row
     rows = sorted(best.values(), key=lambda r: (RANK[r[0]], r[1] or 0, r[3]))
     os.makedirs(os.path.join(ROOT, "config"), exist_ok=True)
     with open(os.path.join(ROOT, "config", "match_%s.txt" % name), "w", newline="\n") as f:

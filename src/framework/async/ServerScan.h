@@ -129,7 +129,11 @@ public:
 	int					GetChallenge( );
 
 private:
+#ifdef _XENON
+	static const int	MAX_PINGREQUESTS 	= 32;	// how many servers to query at once
+#else
 	static const int	MAX_PINGREQUESTS 	= 8;	// HUMANHEAD: 8 in Prey		// how many servers to query at once
+#endif
 	static const int	REPLY_TIMEOUT 		= 2000;	// HUMANHEAD: 2000 in Prey		// how long should we wait for a reply from a game server
 	static const int	INCOMING_TIMEOUT	= 115000;	// HUMANHEAD: 115000 in Prey (Mac binary)		// when we got an incoming server list, how long till we decide the list is done
 	static const int	REFRESH_START		= 115000;	// HUMANHEAD: 115000 in Prey	// how long to wait when sending the initial refresh request

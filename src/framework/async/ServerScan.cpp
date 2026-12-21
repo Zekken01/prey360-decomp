@@ -99,6 +99,10 @@ idServerScan::Shutdown
 ================
 */
 void idServerScan::Shutdown( ) {
+#ifdef _XENON
+	m_pGUI = NULL;
+	screenshot.Clear();
+#else
 	m_pGUI = NULL;
 	if ( listGUI ) {
 		listGUI->Config( NULL, NULL );
@@ -106,6 +110,7 @@ void idServerScan::Shutdown( ) {
 		listGUI = NULL;
 	}
 	screenshot.Clear();
+#endif
 }
 
 /*
@@ -632,6 +637,7 @@ bool idServerScan::IsFiltered( const networkServer_t server ) {
 	}
 
 	// HUMANHEAD: gui_filter_pb 1 hides servers running PunkBuster, 2 hides the others
+#ifndef _XENON
 	bool pbServer = ( server.serverInfo.GetString( "sv_punkbuster" )[ 0 ] == '1' );
 	if ( pbServer && gui_filter_pb.GetInteger() == 1 ) {
 		return true;
@@ -639,6 +645,7 @@ bool idServerScan::IsFiltered( const networkServer_t server ) {
 	if ( !pbServer && gui_filter_pb.GetInteger() == 2 ) {
 		return true;
 	}
+#endif
 	// HUMANHEAD END
 
 	// filter based on the game doom or XP

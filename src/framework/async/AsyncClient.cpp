@@ -33,6 +33,11 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "../Session_local.h"
 
+#ifdef _XENON
+#include "../../venom/vxLive.h"
+#include "../../venom/vxStats.h"
+#endif
+
 // HUMANHEAD: PunkBuster client entry point
 extern "C" {
 void	PbClAddEvent( int event, int datalen, char *data );
@@ -217,9 +222,11 @@ void idAsyncClient::ConnectToServer( const netadr_t adr ) {
 
 	active = true;
 
+#ifndef _XENON
 	guiNetMenu = uiManager->FindGui( "guis/netmenu.gui", true, false, true );
 	guiNetMenu->SetStateString( "status", va( common->GetLanguageDict()->GetString( "#str_06749" ), Sys_NetAdrToString( adr ) ) );
 	session->SetGUI( guiNetMenu, HandleGuiCommand );
+#endif
 }
 
 /*
@@ -241,12 +248,16 @@ void idAsyncClient::ConnectToServer( const char *address ) {
 	netadr_t adr;
 
 	if ( idStr::IsNumeric( address ) ) {
+#ifdef _XENON
+		// XENON: numbers are taken but adr is left unset
+#else
 		serverNum = atoi( address );
 		if ( serverNum < 0 || serverNum >= serverList.Num() ) {
 			session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06733" ), serverNum ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
 			return;
 		}
 		adr = serverList[ serverNum ].adr;
+#endif
 	} else {
 		if ( !Sys_StringToNetAdr( address, &adr, true ) ) {
 			session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06734" ), address ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
@@ -696,9 +707,19 @@ void idAsyncClient::SendUsercmdsToServer( void ) {
 
 	// generate user command for this client
 	index = gameFrame & ( MAX_USERCMD_BACKUP - 1 );
+#ifdef _XENON
+	if ( sessLocal.guiActive ) {
+		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, true );
+	}
+#endif
 	userCmds[index][clientNum] = usercmdGen->GetDirectUsercmd();
 	userCmds[index][clientNum].gameFrame = gameFrame;
 	userCmds[index][clientNum].gameTime = gameTime;
+#ifdef _XENON
+	if ( sessLocal.guiActive ) {
+		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, false );
+	}
+#endif
 
 	// send the user commands to the server
 	msg.Init( msgBuf, sizeof( msgBuf ) );
@@ -862,6 +883,9 @@ void idAsyncClient::ProcessUnreliableServerMessage( const idBitMsg &msg ) {
 			if ( clientState == CS_CONNECTED ) {
 				gameTimeResidual = 0;
 				clientState = CS_INGAME;
+#ifdef _XENON
+				vxLive::GetInstance()->StartSession();
+#endif
 				assert( !sessLocal.GetActiveMenu( ) );
 				if ( idAsyncNetwork::verbose.GetInteger() ) {
 					common->Printf( "received first snapshot, gameInitId = %d, gameFrame %d gameTime %d\n", gameInitId, snapshotGameFrame, snapshotGameTime );
@@ -922,10 +946,12 @@ void idAsyncClient::ProcessReliableMessagePure( const idBitMsg &msg ) {
 		return;
 	}
 
+#ifndef _XENON
 	if ( !ValidatePureServerChecksums( serverAddress, msg ) ) {
 		
 		return;
 	}
+#endif
 
 	if ( idAsyncNetwork::verbose.GetInteger() ) {
 		common->Printf( "received new pure server info. ExecuteMapChange and report back\n" );
@@ -1155,6 +1181,9 @@ void idAsyncClient::ProcessConnectResponseMessage( const netadr_t from, const id
 
 	channel.Init( from, clientId );
 	clientNum = msg.ReadLong();
+#ifdef _XENON
+	vxLive::GetInstance()->SetClientNum( clientNum );
+#endif
 	clientState = CS_CONNECTED;
 	lastPacketTime = -9999;
 
@@ -1720,6 +1749,10 @@ void idAsyncClient::SetupConnection( void ) {
 		msg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
 		msg.WriteString( "challenge" );
 		msg.WriteLong( clientId );
+#ifdef _XENON
+		serverAddress.type = NA_IP;
+		serverAddress.port = PORT_SERVER;
+#endif
 		clientPort.SendPacket( serverAddress, msg.GetData(), msg.GetSize() );
 	} else if ( clientState == CS_CONNECTING ) {
 		common->Printf( "sending connect to %s with challenge 0x%x\n", Sys_NetAdrToString( serverAddress ), serverChallenge );
@@ -1738,9 +1771,13 @@ void idAsyncClient::SetupConnection( void ) {
 		msg.WriteShort( clientId );
 		msg.WriteLong( cvarSystem->GetCVarInteger( "net_clientMaxRate" ) );
 		msg.WriteString( cvarSystem->GetCVarString( "com_guid" ) );
+#ifdef _XENON
+		msg.WriteShort( 0 );
+#else
 		msg.WriteString( cvarSystem->GetCVarString( "password" ), -1, false );
 		// HUMANHEAD: Prey tells the server whether PunkBuster is on
 		msg.WriteShort( cvarSystem->GetCVarBool( "cl_punkbuster" ) );
+#endif
 		clientPort.SendPacket( serverAddress, msg.GetData(), msg.GetSize() );
 		
 		if ( idAsyncNetwork::LANServer.GetBool() ) {
@@ -2255,9 +2292,16 @@ idAsyncClient::CheckTimeout
 */
 bool idAsyncClient::CheckTimeout( void ) {
 	if ( lastPacketTime > 0 && ( lastPacketTime + idAsyncNetwork::clientServerTimeout.GetInteger()*1000 < clientTime ) ) {
+#ifdef _XENON
+		if ( xenonStats.savedStats[21] >= 10 ) {
+			xenonStats.AwardAchievement( 21 );
+		}
+		vxLive::GetInstance()->EndSession( true, false );
+#else
 		session->StopBox();
 		session->MessageBox( MSG_OK, common->GetLanguageDict()->GetString ( "#str_04328" ), common->GetLanguageDict()->GetString ( "#str_04329" ), true );
 		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+#endif
 		return true;
 	}
 	return false;

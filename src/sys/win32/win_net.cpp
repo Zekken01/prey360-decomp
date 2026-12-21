@@ -246,7 +246,11 @@ static bool Net_StringToSockaddr( const char *s, struct sockaddr *sadr, bool doD
 NET_IPSocket
 ====================
 */
+#ifdef _XENON
+int NET_IPSocket( const char *net_interface, int port, netadr_t *bound_to, bool vdp ) {
+#else
 int NET_IPSocket( const char *net_interface, int port, netadr_t *bound_to ) {
+#endif
 	SOCKET				newsocket;
 	struct sockaddr_in	address;
 	unsigned long		_true = 1;
@@ -259,12 +263,25 @@ int NET_IPSocket( const char *net_interface, int port, netadr_t *bound_to ) {
 		common->DPrintf( "Opening IP socket: localhost:%i\n", port );
 	}
 
-	if( ( newsocket = socket( AF_INET, SOCK_DGRAM, IPPROTO_UDP ) ) == INVALID_SOCKET ) {
-		err = WSAGetLastError();
-		if( err != WSAEAFNOSUPPORT ) {
-			common->Printf( "WARNING: UDP_OpenSocket: socket: %s\n", NET_ErrorString() );
+#ifdef _XENON
+	if ( vdp ) {
+		if( ( newsocket = socket( AF_INET, SOCK_DGRAM, IPPROTO_VDP ) ) == INVALID_SOCKET ) {
+			err = WSAGetLastError();
+			if( err != WSAEAFNOSUPPORT ) {
+				common->Printf( "WARNING: UDP_OpenSocket: socket: %s\n", NET_ErrorString() );
+			}
+			return 0;
 		}
-		return 0;
+	} else
+#endif
+	{
+		if( ( newsocket = socket( AF_INET, SOCK_DGRAM, IPPROTO_UDP ) ) == INVALID_SOCKET ) {
+			err = WSAGetLastError();
+			if( err != WSAEAFNOSUPPORT ) {
+				common->Printf( "WARNING: UDP_OpenSocket: socket: %s\n", NET_ErrorString() );
+			}
+			return 0;
+		}
 	}
 
 	// make it non-blocking
@@ -274,7 +291,11 @@ int NET_IPSocket( const char *net_interface, int port, netadr_t *bound_to ) {
 	}
 
 	// make it broadcast capable
+#ifdef _XENON
+	if( !vdp && setsockopt( newsocket, SOL_SOCKET, SO_BROADCAST, (char *)&i, sizeof(i) ) == SOCKET_ERROR ) {
+#else
 	if( setsockopt( newsocket, SOL_SOCKET, SO_BROADCAST, (char *)&i, sizeof(i) ) == SOCKET_ERROR ) {
+#endif
 		common->Printf( "WARNING: UDP_OpenSocket: setsockopt SO_BROADCAST: %s\n", NET_ErrorString() );
 		return 0;
 	}
@@ -282,9 +303,11 @@ int NET_IPSocket( const char *net_interface, int port, netadr_t *bound_to ) {
 	if( !net_interface || !net_interface[0] || !idStr::Icmp( net_interface, "localhost" ) ) {
 		address.sin_addr.s_addr = INADDR_ANY;
 	}
+#ifndef _XENON	// XENON: no name lookup
 	else {
 		Net_StringToSockaddr( net_interface, (struct sockaddr *)&address, true );
 	}
+#endif
 
 	if( port == PORT_ANY ) {
 		address.sin_port = 0;
@@ -552,9 +575,12 @@ bool Net_GetUDPPacket( int netSocket, netadr_t &net_from, char *data, int &size,
 		if( err == WSAEWOULDBLOCK || err == WSAECONNRESET ) {
 			return false;
 		}
+#ifdef _XENON
+#else
 		char	buf[1024];
 		sprintf( buf, "Net_GetUDPPacket: %s\n", NET_ErrorString() );
 		OutputDebugString( buf );
+#endif
 		return false;
 	}
 
@@ -581,9 +607,12 @@ bool Net_GetUDPPacket( int netSocket, netadr_t &net_from, char *data, int &size,
 	}
 
 	if( ret == maxSize ) {
+#ifdef _XENON
+#else
 		char	buf[1024];
 		sprintf( buf, "Net_GetUDPPacket: oversize packet from %s\n", Sys_NetAdrToString( net_from ) );
 		OutputDebugString( buf );
+#endif
 		return false;
 	}
 
@@ -635,9 +664,12 @@ void Net_SendUDPPacket( int netSocket, int length, const void *data, const netad
 			return;
 		}
 
+#ifdef _XENON
+#else
 		char	buf[1024];
 		sprintf( buf, "Net_SendUDPPacket: %s\n", NET_ErrorString() );
 		OutputDebugString( buf );
+#endif
 	}
 }
 
@@ -854,7 +886,11 @@ bool Sys_CompareNetAdrBase( const netadr_t a, const netadr_t b ) {
 //=============================================================================
 
 
+#ifdef _XENON
+#define MAX_UDP_MSG_SIZE	1000
+#else
 #define MAX_UDP_MSG_SIZE	1400
+#endif
 
 typedef struct udpMsg_s {
 	byte				data[MAX_UDP_MSG_SIZE];
@@ -910,10 +946,19 @@ idPort::~idPort() {
 InitForPort
 ==================
 */
+#ifdef _XENON
+bool idPort::InitForPort( int portNumber, bool vdp ) {
+#else
 bool idPort::InitForPort( int portNumber ) {
+#endif
 	int len = sizeof( struct sockaddr_in );
 
+#ifdef _XENON
+	useVDP = vdp;
+	netSocket = NET_IPSocket( net_ip.GetString(), portNumber, &bound_to, vdp );
+#else
 	netSocket = NET_IPSocket( net_ip.GetString(), portNumber, &bound_to );
+#endif
 	if ( netSocket <= 0 ) {
 		netSocket = 0;
 		memset( &bound_to, 0, sizeof( bound_to ) );

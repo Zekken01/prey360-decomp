@@ -19,7 +19,7 @@ from collections import defaultdict, Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pe, ppcmask
 from findcode import map_functions
-from match import ROOT, ORIG
+from match import ROOT, ORIG, link_names
 from xprop import branch_target
 
 
@@ -92,7 +92,7 @@ def main():
             placed[p[3]] = int(p[1], 16)
             order.append((p[3], int(p[1], 16), int(p[2])))
     links = []
-    for ln in (name + "_plain", name):
+    for ln in link_names(name):
         b = os.path.join(ROOT, "build", "link", ln)
         img = pe.Image(b + ".pe")
         mp = open(b + ".map", encoding="latin1").read()

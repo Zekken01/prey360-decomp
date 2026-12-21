@@ -468,7 +468,11 @@ public:
 	virtual		~idPort();
 
 	// if the InitForPort fails, the idPort.port field will remain 0
+#ifdef _XENON
+	bool		InitForPort( int portNumber, bool vdp = false );	// vdp: use the Voice and Data Protocol
+#else
 	bool		InitForPort( int portNumber );
+#endif
 	int			GetPort( void ) const { return bound_to.port; }
 	netadr_t	GetAdr( void ) const { return bound_to; }
 	void		Close();
@@ -487,7 +491,7 @@ private:
 	netadr_t	bound_to;		// interface and port
 	int			netSocket;		// OS specific socket
 #ifdef _XENON
-	int			unknown24;		// XENON: UNKNOWN; idPort is 0x28 bytes in idAsyncClient and idAsyncServer. The constructor leaves it alone
+	bool		useVDP;			// XENON: the socket is IPPROTO_VDP. The constructor leaves it alone
 #endif
 };
 

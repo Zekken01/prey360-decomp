@@ -22,7 +22,7 @@ from collections import defaultdict, Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pe, ppcmask, rtti
 from findcode import map_functions
-from match import _last_terminator, retail, find_all
+from match import _last_terminator, retail, find_all, link_names
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIG = os.environ.get("PREY360_ORIG") or os.path.join(ROOT, "orig", "default.pe")
@@ -151,7 +151,7 @@ def propagate(name, status, at):
     """rows (retail VA, votes, old status, new status, symbol) for functions not EXACT/MASKED."""
     orig = pe.Image(ORIG)
     links = []
-    for link in (name, name + "_plain"):
+    for link in link_names(name):
         base = os.path.join(ROOT, "build", "link", link)
         if os.path.exists(base + ".pe"):
             img = pe.Image(base + ".pe")

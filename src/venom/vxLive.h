@@ -23,6 +23,13 @@ struct vxMapEntry_t {
 	int					id;
 };
 
+struct vxPeer_t {									// a player in the session. Name and members UNVERIFIED
+	byte				unknown00[0x30];
+	int					clientNum;						// 0x30
+	byte				unknown34[0x64 - 0x34];
+	int					heardTime;						// 0x64: Sys_Milliseconds of the last message
+};
+
 class vxLive {
 public:
 	static vxLive *		GetInstance( void );			// 0x827D4490
@@ -49,6 +56,11 @@ public:
 	ULONGLONG			NewNonce( void );				// 0x827D3850
 	void				OnXMPControllerChanged( BOOL titleHasControl );	// 0x827D3888
 	void				StartJoinLocal( void );			// 0x827D3900: joins the controller's user to session130 as task 2. UNVERIFIED name
+	void				SetClientNum( int num ) { clientNum = num; common->Printf( "ClientNum: %d\n", num ); }	// 0x827CBB58
+	void				ClientHeard( int num );			// 0x827D3748: notes when a player's peer was last heard. UNVERIFIED names
+	void				StartSession( void );			// 0x827CD9E8: "XSession Started"
+	void				SessionFailed( void );			// 0x827D5C90: UNVERIFIED name
+	bool				VenomLive8000( void );			// 0x827D8000: hosts a match from the si_ settings; fails unless signed in to Live
 	void				VenomLive8E80( void );			// 0x827D8E80: steps the XSession task
 	void				VenomLive1ED0( void );			// 0x827D1ED0
 	void				VenomLive2FB8( void );			// 0x827D2FB8
@@ -60,24 +72,30 @@ public:
 	byte				unknown034[0x7C - 0x34];		// UNKNOWN
 	bool				unknown7C;						// 0x7C: UNKNOWN; picks 0xA4 or 0x1C68 as the state idSessionLocal::Draw tests
 	bool				unknown7D;						// 0x7D: UNKNOWN, cleared by Init
-	byte				unknown7E[0xA4 - 0x7E];			// UNKNOWN
+	byte				unknown7E[0x80 - 0x7E];			// UNKNOWN
+	int					hostHeardTime;					// 0x80: Sys_Milliseconds of the last message as a client. Names UNVERIFIED
+	int					startTime;						// 0x84: when a ranked host began registering players
+	byte				unknown88[0xA4 - 0x88];			// UNKNOWN
 	int					unknownA4;						// 0xA4: UNKNOWN state
 	idPort				port0;							// 0xA8: three ports. UNVERIFIED
 	idPort				port1;							// 0xD0
 	idPort				port2;							// 0xF8
-	byte				unknown120[0x130 - 0x120];		// UNKNOWN
+	byte				unknown120[0x12C - 0x120];		// UNKNOWN
+	bool				ranked;							// 0x12C: arbitrated session; the other kind prints "standard". Name UNVERIFIED
 	HANDLE				session130;						// 0x130: an XSession handle, INVALID_HANDLE_VALUE when closed. UNVERIFIED role
 	byte				unknown134[0x138 - 0x134];		// UNKNOWN
 	ULONGLONG			nonce;							// 0x138: from XNetRandom
 	byte				unknown140[0x180 - 0x140];		// UNKNOWN
 	HANDLE				session180;						// 0x180: a second XSession handle. UNVERIFIED role
-	byte				unknown184[0x1C5C - 0x184];		// UNKNOWN
+	byte				unknown184[0x1C18 - 0x184];		// UNKNOWN
+	int					clientNum;						// 0x1C18: set by the async client and server
+	byte				unknown1C1C[0x1C5C - 0x1C1C];	// UNKNOWN
 	int					controllerID;					// 0x1C5C: g_VenomInputControllerID, copied each frame
 	byte				unknown1C60[0x1C68 - 0x1C60];	// UNKNOWN
 	int					unknown1C68;					// 0x1C68: UNKNOWN state
 	byte				unknown1C6C[0x1C88 - 0x1C6C];	// UNKNOWN
 	unsigned __int64	unknown1C88;					// 0x1C88: UNKNOWN, cleared by Init
-	idList<int>			unknownList1C90;				// 0x1C90: four lists, element types UNKNOWN
+	idList<vxPeer_t *>	peers;							// 0x1C90: four lists, the other element types UNKNOWN
 	idList<int>			unknownList1CA0;
 	idList<int>			unknownList1CB0;
 	idList<vxMapEntry_t *>	mapEntries;				// 0x1CC0: maps beyond the built-in eight. UNVERIFIED
@@ -86,8 +104,8 @@ public:
 	byte				unknown1CF8[0x1D20 - 0x1CF8];	// UNKNOWN
 	int					unknown1D20;					// 0x1D20: UNKNOWN, cleared by Init
 	byte				unknown1D24[0x1DD8 - 0x1D24];	// UNKNOWN
-	int					unknown1DD8;					// 0x1DD8: UNKNOWN, cleared by Init
-	byte				unknown1DDC[0x1DE0 - 0x1DDC];	// UNKNOWN
+	XSESSION_REGISTRATION_RESULTS *	registration;		// 0x1DD8: arbitration results, cleared by Init
+	DWORD				registrationSize;				// 0x1DDC
 	WSADATA				wsaData;						// 0x1DE0: from WSAStartup
 	HANDLE				notifyListener;					// 0x1F70: XNotifyCreateListener( XNOTIFY_ALL )
 	int					task;							// 0x1F74: the XSession task in progress (2 joining). Init clears these two

@@ -1,7 +1,7 @@
 """List PAIRED functions that differ from retail only in commutative operand order.
 
 Usage: python tools/commuted.py <link name>
-  Reads config/coverage_<name>.txt and compares both links (plain and export-all).
+  Reads config/coverage_<name>.txt and compares every link of it.
   These are still counted as not matching; the list shows where only register
   allocation order is left.
 """
@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pe, ppcmask
 from findcode import map_functions
-from match import ROOT, ORIG
+from match import ROOT, ORIG, link_names
 
 # X-form ops (primary 31) where rA and rB can be swapped: indexed loads/stores, add, mullw, and, or, xor
 XO = {23, 55, 87, 119, 151, 183, 215, 247, 279, 311, 343, 375, 407, 439, 535, 567, 599, 631,
@@ -43,7 +43,7 @@ def main():
         if len(f) >= 4 and f[2] == "PAIRED":
             paired.append((int(f[0], 16), int(f[1]), f[3]))
     ours = {}
-    for link in (name, name + "_plain"):
+    for link in link_names(name):
         p = os.path.join(ROOT, "build", "link", link)
         img = pe.Image(p + ".pe")
         for va, n, sym in map_functions(open(p + ".map", encoding="latin1").read(), img):

@@ -33,6 +33,12 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "../Session_local.h"
 
+#ifdef _XENON
+#include "../../game/Game_local.h"
+#include "../../venom/vxLive.h"
+#include "../../venom/vxStats.h"
+#endif
+
 // HUMANHEAD: PunkBuster entry points
 extern "C" {
 void	PbClAddEvent( int event, int datalen, char *data );
@@ -216,6 +222,12 @@ void idAsyncServer::Kill( void ) {
 	if ( !active ) {
 		return;
 	}
+
+#ifdef _XENON
+	if ( gameLocal.isMultiplayer && xenonStats.savedStats[21] >= 10 ) {
+		xenonStats.AwardAchievement( 21 );
+	}
+#endif
 
 	// drop all clients
 	for ( i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
@@ -738,6 +750,9 @@ void idAsyncServer::InitLocalClient( int clientNum ) {
 
 	localClientNum = clientNum;
 	InitClient( clientNum, 0, 0 );
+#ifdef _XENON
+	vxLive::GetInstance()->SetClientNum( localClientNum );
+#endif
 	memset( &badAddress, 0, sizeof( badAddress ) );
 	badAddress.type = NA_BAD;
 	clients[clientNum].channel.Init( badAddress, serverId );
@@ -751,6 +766,9 @@ idAsyncServer::BeginLocalClient
 ==================
 */
 void idAsyncServer::BeginLocalClient( void ) {
+#ifdef _XENON
+	vxLive::GetInstance()->StartSession();
+#endif
 	game->SetLocalClient( localClientNum );
 	game->SetUserInfo( localClientNum, sessLocal.mapSpawnData.userInfo[localClientNum], false, false );
 	game->ServerClientBegin( localClientNum );
@@ -768,6 +786,11 @@ void idAsyncServer::LocalClientInput( void ) {
 		return;
 	}
 
+#ifdef _XENON
+	if ( sessLocal.guiActive ) {
+		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, true );
+	}
+#endif
 	index = gameFrame & ( MAX_USERCMD_BACKUP - 1 );
 	userCmds[index][localClientNum] = usercmdGen->GetDirectUsercmd();
 	userCmds[index][localClientNum].gameFrame = gameFrame;
@@ -778,6 +801,11 @@ void idAsyncServer::LocalClientInput( void ) {
 	clients[localClientNum].gameFrame = gameFrame;
 	clients[localClientNum].gameTime = gameTime;
 	clients[localClientNum].lastPacketTime = serverTime;
+#ifdef _XENON
+	if ( sessLocal.guiActive ) {
+		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, false );
+	}
+#endif
 }
 
 /*
@@ -1281,12 +1309,14 @@ void idAsyncServer::ProcessUnreliableClientMessage( int clientNum, const idBitMs
 			// send game init to client
 			SendGameInitToClient( clientNum );
 
+#ifndef _XENON
 			if ( sessLocal.mapSpawnData.serverInfo.GetBool( "si_pure" ) ) {
 				client.clientState = SCS_PUREWAIT;
 				if ( !SendReliablePureToClient( clientNum ) ) {
 					client.clientState = SCS_CONNECTED;
 				}
 			}
+#endif
 		} else if ( idAsyncNetwork::verbose.GetInteger() ) {
 			common->Printf( "ignore unreliable msg from client %d, wrong gameInit, old sequence\n", clientNum );
 		}
@@ -1385,6 +1415,9 @@ void idAsyncServer::ProcessReliableClientMessages( int clientNum ) {
 
 	serverClient_t &client = clients[clientNum];
 
+#ifdef _XENON
+	vxLive::GetInstance()->ClientHeard( clientNum );
+#endif
 	msg.Init( msgBuf, sizeof( msgBuf ) );
 
 	while ( client.channel.GetReliableMessage( msg ) ) {

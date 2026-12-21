@@ -6,20 +6,20 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 ## Progress
 
-**About 41% of the retail executable is decompiled and matching.** Leaving out Microsoft's
+**About 43% of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is about half of
-the code there is to write (56%).
+the code there is to write (60%).
 
-![done](https://img.shields.io/badge/done-40.9%25-brightgreen) ![close](https://img.shields.io/badge/close-17.9%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-13.6%25-red)
+![done](https://img.shields.io/badge/done-43.1%25-brightgreen) ![close](https://img.shields.io/badge/close-16.5%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-12.8%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 40.9% | 12,139 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,663 are already byte-identical). |
-| **Close** | 17.9% | 1,243 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 43.1% | 12,418 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,676 are already byte-identical). |
+| **Close** | 16.5% | 1,056 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 13.6% | 7,018 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 12.8% | 6,926 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -90,7 +90,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | Tool | What it does |
 |---|---|
 | `tools/cc.py` | Compiles sources with the retail flags into `build/obj/`. |
-| `tools/match.py` | Links objects with `/LTCG`, once plainly and once with every function exported, and finds each function in the retail `.text`. Writes `config/match_<name>.txt`. |
+| `tools/match.py` | Links objects with `/LTCG` three ways (from `main` with dead code removed, as retail was; keeping everything; with every function exported) and finds each function in the retail `.text`. Writes `config/match_<name>.txt`. |
 | `tools/fuzzy.py` | Finds the most similar unclaimed retail function near a file's placed functions. Writes `config/fuzzy_<name>.txt`. |
 | `tools/cmp.py` | Shows our function and a retail address side by side. `!` marks real differences, `~` address-only differences. |
 | `tools/aligndiff.py` | Compares one function with retail after aligning the instructions, so one extra instruction does not shift the rest. |

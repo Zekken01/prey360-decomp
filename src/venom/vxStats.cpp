@@ -12,6 +12,8 @@
 #include "../game/Game_local.h"	// XENON: retail's initializer table has this file's header constants before xenonStats
 #include "vxStats.h"
 
+extern idCVar			g_VenomInputControllerID;
+
 vxStats					xenonStats;
 
 /*
@@ -79,7 +81,7 @@ void vxStats::Reset( bool full ) {
 	unknownC10 = -1;
 	unknownBA4 = false;
 	if ( full ) {
-		unknown18A4 = false;
+		achievementsRead = false;
 		unknown18A5 = true;
 	}
 	unknown18A6 = false;
@@ -109,7 +111,37 @@ vxStats::vxStats( void ) {
 	unknownC18 = 0;
 	unknownC1C = 0;
 	unknownC20 = 100;
-	unknown18A4 = false;
+	achievementsRead = false;
 	unknown18A5 = true;
 	Reset( false );
+}
+
+/*
+===========
+vxStats::AwardAchievement
+===========
+*/
+bool vxStats::AwardAchievement( int index ) {
+	if ( unknownC0C && !idAsyncNetwork::IsActive() ) {
+		return true;
+	}
+	RetryAchievements();
+	vxAchievementState_t *state = &achievementStates[index];
+	if ( state->earned == 1 || state->state ) {
+		return true;
+	}
+	if ( !achievementsRead ) {
+		ReadAchievements();
+		if ( !achievementsRead ) {
+			return false;
+		}
+	}
+	state->state = 1;
+	achievements[index].dwAchievementId = state->unknown0;
+	achievements[index].dwUserIndex = g_VenomInputControllerID.GetInteger();
+	achievementOverlapped[index].dwCompletionContext = index;
+	if ( XUserWriteAchievements( 1, &achievements[index], &achievementOverlapped[index] ) == ERROR_SUCCESS ) {
+		state->state = 0;
+	}
+	return true;
 }

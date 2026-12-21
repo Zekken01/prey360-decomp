@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pe, ppcmask
 from findcode import map_functions
 from fuzzy import retail_functions
-from match import ROOT, ORIG, _last_terminator
+from match import ROOT, ORIG, _last_terminator, link_names
 
 
 def words(b):
@@ -24,9 +24,11 @@ def main():
     maxd = int(sys.argv[2]) if len(sys.argv) > 2 else 20
     filt = sys.argv[3] if len(sys.argv) > 3 else ""
     link = os.path.join(ROOT, "build", "link")
-    oimg = pe.Image(os.path.join(link, name + ".pe"))
-    mp = open(os.path.join(link, name + ".map"), encoding="latin1").read()
-    ours = {sym: (va, n) for va, n, sym in map_functions(mp, oimg)}
+    links = []
+    for ln in link_names(name):
+        oimg = pe.Image(os.path.join(link, ln + ".pe"))
+        mp = open(os.path.join(link, ln + ".map"), encoding="latin1").read()
+        links.append((oimg, {sym: (va, n) for va, n, sym in map_functions(mp, oimg)}))
     rimg = pe.Image(ORIG)
     rsize = dict(retail_functions(rimg))
     pairs = {}
@@ -46,22 +48,27 @@ def main():
     for sym, ra in pairs.items():
         if sym in placed:
             continue
-        if filt and filt not in sym or sym not in ours or ra not in rsize:
+        if filt and filt not in sym or ra not in rsize:
             continue
-        va, n = ours[sym]
-        code = oimg.read(va, n)
-        cut = _last_terminator(code)
-        if cut:
-            code = code[:cut]
-        a = words(ppcmask.mask_words(code))
         b = words(ppcmask.mask_words(rimg.read(ra, rsize[ra])))
-        if len(a) * len(b) > 6e6:
-            continue
-        sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-        same = sum(m.size for m in sm.get_matching_blocks())
-        d = max(len(a), len(b)) - same
-        if d <= maxd:
-            rows.append((d, 4 * len(a), 4 * len(b), ra, sym))
+        best = None
+        for oimg, ours in links:  # the closest of the links counts
+            if sym not in ours:
+                continue
+            va, n = ours[sym]
+            code = oimg.read(va, n)
+            cut = _last_terminator(code)
+            if cut:
+                code = code[:cut]
+            a = words(ppcmask.mask_words(code))
+            if len(a) * len(b) > 6e6:
+                continue
+            sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+            d = max(len(a), len(b)) - sum(m.size for m in sm.get_matching_blocks())
+            if best is None or d < best[0]:
+                best = (d, 4 * len(a), 4 * len(b), ra, sym)
+        if best and best[0] <= maxd:
+            rows.append(best)
     rows.sort()
     with open(os.path.join(ROOT, "config", "worklist_%s.txt" % name), "w", newline="\n") as f:
         for d, n, rn, ra, sym in rows:
