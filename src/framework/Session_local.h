@@ -463,7 +463,7 @@ private:
 	int					saveGuiEndTime;		// HUMANHEAD: 0x779a80; set by SaveGUI (name UNVERIFIED)
 #ifdef _XENON
 public:
-	int					WriteAutosave( void *buffer );	// XENON: 0x827F4718, fills the autosave buffer and returns its size. UNVERIFIED
+	int					WriteProfileSettings( void *buffer );	// XENON: 0x827F4718: the options and stats Frame autosaves to the profile; returns the size
 #endif
 };
 
@@ -478,6 +478,20 @@ struct xenonMenuReason_t {
 extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
 extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal
 extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
+
+// XENON: a Venom stats object (0x836D7FB8) the minigames, god mode, the level end and the
+// multiplayer death messages report to. Name, size and fields UNVERIFIED; the constructor
+// (0x827F1488) and destructor (0x82933430) are not written yet
+class vxStats {
+public:
+	byte				unknown000[0xB4C];
+	int					unknownB4C[22];			// 0xB4C: saved with the profile settings
+	byte				unknownBA4[0xC18 - 0xBA4];
+	int					unknownC18;				// 0xC18: saved with the profile settings
+	int					unknownC1C;				// 0xC1C: saved with the profile settings as a byte
+	byte				unknownC1D[0x18A8 - 0xC1D];
+};
+extern vxStats			xenonStats;
 extern bool				xenonUnknown82E81DE6;	// 0x82E81DE6: skips the wipe when the sign-in changes
 extern bool				xenonUnknown82E81DE7;	// 0x82E81DE7: cleared when the sign-in changes
 

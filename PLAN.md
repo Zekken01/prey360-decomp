@@ -298,6 +298,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   xenonSaveGame, a 0x7CC0-byte global right after sessLocal), sign-in changes, accepted invites
   and a removed controller, and sets xenonMenuReason (0x829B8EE0) before opening the start menu.
   Frame is written but still differs in register use (2192 bytes retail, 1956 ours).
+  What Frame writes to the profile is the options profile (idSessionLocal::WriteProfileSettings,
+  version 6: model, pad layout, toggles, look speeds, volumes, brightness, gamma, subtitles) plus
+  0x5C bytes of a Venom stats object (xenonStats, 0x836D7FB8, at least 0x18A6 bytes; its
+  constructor 0x827F1488 and destructor 0x82933430 are not written yet). Written, but it differs
+  in register choice only.
 - **version:** retail inlines version_s's sprintf into its initializer ("Prey 0.2", build 95,
   "win-x86", Jun  8 2006 10:39:11); ours calls the constructor.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at

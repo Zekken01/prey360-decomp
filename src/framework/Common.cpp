@@ -2835,7 +2835,7 @@ static __forceinline void XenonFrame( void ) {
 				xenonUserState.unknown6C = 1;
 			}
 			if ( result == 1 ) {
-				save.Write( xenonAutosaveBuffer, sessLocal.WriteAutosave( xenonAutosaveBuffer ) );
+				save.Write( xenonAutosaveBuffer, sessLocal.WriteProfileSettings( xenonAutosaveBuffer ) );
 				save.autosaveWriting = true;
 			}
 		}

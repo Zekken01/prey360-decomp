@@ -167,6 +167,62 @@ void vxUserState::SetAsyncState( int state, int code ) {
 #ifdef _XENON
 /*
 =================
+idSessionLocal::WriteProfileSettings
+
+XENON: the options and stats the profile keeps, version 6
+=================
+*/
+int idSessionLocal::WriteProfileSettings( void *buffer ) {
+	int *data = (int *)buffer;
+
+	*data = 6;
+	data++;
+	*data = cvarSystem->GetCVarInteger( "ui_modelNum" );
+	data++;
+	*data = cvarSystem->GetCVarInteger( "ven_padSticks" );
+	data++;
+	*data = cvarSystem->GetCVarInteger( "ven_padButtons" );
+	data++;
+	*data = cvarSystem->GetCVarBool( "ui_padVibration" ) != false;
+	data++;
+	*data = cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false;
+	data++;
+	*data = cvarSystem->GetCVarBool( "ui_autoCentre" ) != false;
+	data++;
+	*data = cvarSystem->GetCVarBool( "ui_aimAssist" ) != false;
+	data++;
+	*data = cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false;
+	data++;
+	*data = cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false;
+	data++;
+	*data = cvarSystem->GetCVarBool( "pm_viewbob" ) != false;
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "in_yawspeed" );
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "in_pitchspeed" );
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "s_volume_db" );
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "s_Musicvolume_db" );
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "s_Speechvolume_dB" );
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "r_brightness" );
+	data++;
+	*(float *)data = cvarSystem->GetCVarFloat( "r_gamma" );
+	data++;
+	*data = cvarSystem->GetCVarInteger( "g_subtitles" );
+	data++;
+	*data = (byte)xenonStats.unknownC1C;
+	data++;
+	*data = xenonStats.unknownC18;
+	data++;
+	memcpy( data, xenonStats.unknownB4C, sizeof( xenonStats.unknownB4C ) );
+	return 0xAC;
+}
+
+/*
+=================
 vxSaveGame::Poll
 =================
 */
@@ -222,6 +278,7 @@ idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 #ifdef _XENON
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
+vxStats				xenonStats;
 void *				xenonAutosaveBuffer;
 bool				xenonUnknown82E81DE6;
 bool				xenonUnknown82E81DE7;
