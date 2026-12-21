@@ -185,6 +185,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   simple accessors (a float at 0xE0, an int table at 0x98).
 - **Build number:** save games carry build 95 on the 360 (BUILD_NUMBER), not the PC's 116.
 - **idFileSystem:** no background download thread; its slot (56) returns fs_basepath.
+- **Dynamic buffers:** the device keeps four rings of D3D buffers (64-byte vertices at 0xC8,
+  indexes at 0x110, batch indexes at 0x17C, 16-byte shadow vertices at 0x1EC), each with a block of
+  size, mapped pointer, peak, percent used, lock flag, current buffer and buffer count (0x254, 0x278,
+  0x29C, 0x2C0). BeginFrame maps them (LockDynamicBuffers); EndFrame unmaps them, copies the queued
+  index batches into the batch ring and moves every ring on (UnlockDynamicBuffers, FlushIndexBatches).
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

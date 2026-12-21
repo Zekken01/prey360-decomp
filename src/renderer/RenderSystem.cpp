@@ -277,12 +277,14 @@ See if some cvars that we watch have changed
 static void R_CheckCvars( void ) {
 	globalImages->CheckCvars();
 
+#ifndef _XENON	// XENON: no gamma ramp
 	// gamma stuff
 	if ( r_gamma.IsModified() || r_brightness.IsModified() ) {
 		r_gamma.ClearModified();
 		r_brightness.ClearModified();
 		R_SetColorMappings();
 	}
+#endif
 
 	// check for changes to logging state
 	GLimp_EnableLogging( r_logFile.GetInteger() != 0 );
@@ -683,6 +685,7 @@ void idRenderSystemLocal::BeginFrame( int windowWidth, int windowHeight ) {
 		return;
 	}
 
+#ifndef _XENON
 	// HUMANHEAD: render this frame into the offscreen buffer, at the current size
 	if ( r_pbufferRender.GetInteger() ) {
 		GLW_PBufferBegin();
@@ -690,11 +693,23 @@ void idRenderSystemLocal::BeginFrame( int windowWidth, int windowHeight ) {
 		windowHeight = glConfig.vidHeight;
 	}
 	// HUMANHEAD END
+#endif
 
 	// determine which back end we will use
 	SetBackEndRenderer();
 
 	guiModel->Clear();
+
+#ifdef _XENON
+	// XENON: start the device's frame and map its dynamic buffers
+	renderSettings.frameCountdown--;
+	renderDevice.frameNumber = frameCount + 1;
+	if ( renderSettings.frameCountdown < 0 ) {
+		renderSettings.frameCountdown = 0;
+	}
+	renderDevice.LockDynamicBuffers();
+	renderDevice.numBatches = 0;
+#endif
 
 	// for the larger-than-window tiled rendering screenshots
 	if ( tiledViewport[0] ) {
@@ -713,8 +728,13 @@ void idRenderSystemLocal::BeginFrame( int windowWidth, int windowHeight ) {
 
 	// screenFraction is just for quickly testing fill rate limitations
 	if ( r_screenFraction.GetInteger() != 100 ) {
+#ifdef _XENON
+		int	w = SCREEN_WIDTH * r_screenFraction.GetInteger() * 0.01f;
+		int h = SCREEN_HEIGHT * r_screenFraction.GetInteger() * 0.01f;
+#else
 		int	w = SCREEN_WIDTH * r_screenFraction.GetInteger() / 100.0f;
 		int h = SCREEN_HEIGHT * r_screenFraction.GetInteger() / 100.0f;
+#endif
 		CropRenderSize( w, h );
 	}
 
@@ -791,11 +811,19 @@ void idRenderSystemLocal::EndFrame( int *frontEndMsec, int *backEndMsec ) {
 	// print any other statistics and clear all of them
 	R_PerformanceCounters();
 
+#ifdef _XENON
+	// XENON: finish the device's dynamic buffers for this frame
+	renderDevice.UnlockDynamicBuffers();
+	renderDevice.FlushIndexBatches();
+#endif
+
 	// check for dynamic changes that require some initialization
 	R_CheckCvars();
 
+#ifndef _XENON
     // check for errors
 	GL_CheckErrors();
+#endif
 
 	// add the swapbuffers command
 	cmd = (emptyCommand_t *)R_GetCommandBuffer( sizeof( *cmd ) );
@@ -822,10 +850,12 @@ void idRenderSystemLocal::EndFrame( int *frontEndMsec, int *backEndMsec ) {
 	}
 #endif
 
+#ifndef _XENON
 	// HUMANHEAD: finish the pbuffer frame
 	if ( r_pbufferRender.GetInteger() ) {
 		GLW_PBufferEnd();
 	}
+#endif
 }
 
 /*

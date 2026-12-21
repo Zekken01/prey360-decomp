@@ -3041,7 +3041,7 @@
 827416e0   1 MULTI  RESOLVED ??1idPort@@UAA@XZ
 82741b20   7 NONE   CALLED   ?SendPacket@idPort@@QAAXUnetadr_t@@PBXH@Z
 82741d98   3 NONE   CALLED   ?GetPacket@idPort@@QAA_NAAUnetadr_t@@PAXAAHH@Z
-82742c40   2 NONE   CALLED   ?GLimp_EnableLogging@@YAX_N@Z
+82742c40   4 NONE   CALLED   ?GLimp_EnableLogging@@YAX_N@Z
 82742e78   2 MULTI  RESOLVED ?StartProcess@idSysLocal@@UAAXPBD_N@Z
 827430d8   2 MULTI  RESOLVED ?Sys_Error@@YAXPBDZZ
 82743f50   2 MULTI  RESOLVED ?FPU_EnableExceptions@idSysLocal@@UAAXH@Z
@@ -3067,6 +3067,8 @@
 82747138   1 NONE   CALLED   ?ReleaseTexture4@vxRenderDevice@@QAAXPAVidImage@@@Z
 82748210   3 NONE   CALLED   ?SetScissor@vxRenderDevice@@QAAXHHHH@Z
 82749348   6 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
+82749d58   1 NONE   CALLED   ?FlushIndexBatches@vxRenderDevice@@QAAXXZ
+8274a0b0   1 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
 8274c358   0 ?      PAIRED   __unwind$2580091
 827532d0   1 MULTI  RESOLVED ?R_ListVertexCache_f@@YAXABVidCmdArgs@@@Z
 82753f10   0 NONE   PAIRED   ?R_ShowTriSurfMemory_f@@YAXABVidCmdArgs@@@Z
@@ -3149,13 +3151,13 @@
 82774cf8   2 NONE   CALLED   ?Init@idRenderSystemLocal@@UAAXXZ
 82774fd8   2 NONE   CALLED   ?DrawSmallChar@idRenderSystemLocal@@UAAXHHHPBVidMaterial@@@Z
 82775410   2 MULTI  RESOLVED ?GlobalToNormalizedDeviceCoordinates@idRenderSystemLocal@@UAAXABVidVec3@@AAV2@@Z
+82775478   1 NONE   CALLED   ?R_PerformanceCounters@@YAXXZ
 827758b0   0 NONE   PAIRED   ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
 82775cf0   0 NONE   PAIRED   ??0hhAnim@@QAA@XZ
 82775fa0   2 MULTI  RESOLVED ?DrawStretchTri@idRenderSystemLocal@@UAAXVidVec2@@00000PBVidMaterial@@@Z
 82775fd8   0 ?      PAIRED   ?Event_StopRumbleEffect@idEntity@@IAAXXZ
 82776028   2 MULTI  RESOLVED ?UnCrop@idRenderSystemLocal@@UAAXXZ
 82776240   2 NONE   CALLED   ?BeginFrame@idRenderSystemLocal@@UAAXHH@Z
-82776610   2 NONE   CALLED   ?EndFrame@idRenderSystemLocal@@UAAXPAH0@Z
 827766e8   2 MULTI  RESOLVED ?ForceUpdate@idRenderLightLocal@@UAAXXZ
 827766f0   2 MULTI  RESOLVED ?GetRenderLight@idRenderLightLocal@@UAAXPAUrenderLight_s@@@Z
 827766f8   2 MULTI  RESOLVED ?UpdateRenderLight@idRenderLightLocal@@UAAXPBUrenderLight_s@@_N@Z
@@ -3800,7 +3802,7 @@
 828d9360   2 NONE   CALLED   ?DrawStretchTri@idGuiModel@@QAAXVidVec2@@00000PBVidMaterial@@@Z
 828d9790   4 NONE   CALLED   ?DrawStretchPic@idGuiModel@@QAAXPBVidDrawVert@@PBHHHPBVidMaterial@@_NMMMM@Z
 828da570   2 NONE   CALLED   ?EmitSurface@idGuiModel@@AAAXPAUguiModelSurface_t@@QAM1_N@Z
-828dacc8   2 NONE   CALLED   ?EmitFullScreen@idGuiModel@@QAAXXZ
+828dacc8   3 NONE   CALLED   ?EmitFullScreen@idGuiModel@@QAAXXZ
 828dc558   2 MULTI  RESOLVED ?ClientGetIncomingRate@idNetworkSystem@@UAAHXZ
 828dc590   2 MULTI  RESOLVED ?ClientGetOutgoingRate@idNetworkSystem@@UAAHXZ
 828dc610   2 MULTI  RESOLVED ?ClientGetPrediction@idNetworkSystem@@UAAHXZ

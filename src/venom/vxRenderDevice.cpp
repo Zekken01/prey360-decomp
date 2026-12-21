@@ -667,3 +667,148 @@ void vxRenderDevice::SetSamplerStates( int unit, idImage *image ) {
 		dev->device->SetSamplerState( unit, D3DSAMP_MAXANISOTROPY, image->maxAnisotropy );
 	}
 }
+
+/*
+================
+vxRenderDevice::LockDynamicBuffers
+================
+*/
+void vxRenderDevice::LockDynamicBuffers( void ) {
+	vxRenderDevice *dev = &renderDevice;
+
+	dev->ResetStreams();
+
+	dev->vertexBuffers[dev->vertexCurrent].buffer->Lock( 0, 0, &dev->vertexMapped, 0 );
+	dev->vertexLocked = 1;
+	dev->vertexBuffers[dev->vertexCurrent].used = 0;
+
+	dev->shadowBuffers[dev->shadowCurrent].buffer->Lock( 0, 0, &dev->shadowMapped, 0 );
+	dev->shadowLocked = 1;
+	dev->shadowBuffers[dev->shadowCurrent].used = 0;
+
+	dev->indexBuffers[dev->indexCurrent].buffer->Lock( 0, 0, &dev->indexMapped, 0 );
+	dev->indexBuffers[dev->indexCurrent].used = 0;
+	dev->indexLocked = 1;
+}
+
+/*
+================
+vxRenderDevice::UnlockDynamicBuffers
+================
+*/
+void vxRenderDevice::UnlockDynamicBuffers( void ) {
+	vxRenderDevice *dev = &renderDevice;
+	int total;
+
+	dev->vertexLocked = 0;
+	dev->shadowLocked = 0;
+	dev->indexLocked = 0;
+
+	dev->vertexBuffers[dev->vertexCurrent].buffer->Unlock();
+	dev->vertexPercent = ( dev->vertexBuffers[dev->vertexCurrent].used * sizeof( idDrawVert ) ) * ( 100.0f / dev->vertexBufferSize );
+	total = dev->vertexBuffers[dev->vertexCurrent].used + dev->vertexUsedTotal;
+	if ( dev->vertexPeak < total ) {
+		dev->vertexPeak = total;
+		dev->vertexPeakReached = true;
+	}
+	dev->vertexUsedTotal = 0;
+
+	dev->shadowBuffers[dev->shadowCurrent].buffer->Unlock();
+	dev->shadowPercent = ( dev->shadowBuffers[dev->shadowCurrent].used * sizeof( shadowCache_t ) ) * ( 100.0f / dev->shadowBufferSize );
+	total = dev->shadowBuffers[dev->shadowCurrent].used + dev->shadowUsedTotal;
+	if ( dev->shadowPeak < total ) {
+		dev->shadowPeak = total;
+		dev->shadowPeakReached = true;
+	}
+	dev->shadowUsedTotal = 0;
+
+	dev->indexBuffers[dev->indexCurrent].buffer->Unlock();
+	dev->indexPercent = ( dev->indexBuffers[dev->indexCurrent].used * 4 ) * ( 100.0f / dev->indexBufferSize );
+	if ( dev->indexPeak < dev->indexBuffers[dev->indexCurrent].used + dev->indexUsedTotal ) {
+		dev->indexPeakReached = true;
+		dev->indexPeak = dev->indexBuffers[dev->indexCurrent].used + dev->indexUsedTotal;
+	}
+	dev->indexUsedTotal = 0;
+}
+
+/*
+================
+vxRenderDevice::FlushIndexBatches
+
+Copies the indexes of the batches queued this frame into the batch index ring, then moves
+every dynamic ring on to its next buffer.
+================
+*/
+void vxRenderDevice::FlushIndexBatches( void ) {
+	vxRenderDevice *dev = &renderDevice;
+
+	if ( !dev->batchIndexBuffers[dev->batchIndexCurrent].buffer ) {
+		return;
+	}
+	if ( dev->batchIndexLocked != 0 ) {
+		return;
+	}
+	if ( !dev->numBatches ) {
+		return;
+	}
+
+	if ( dev->currentIndexBuffer == dev->batchIndexBuffers[dev->batchIndexCurrent].buffer ) {
+		dev->device->SetIndices( NULL );
+		dev->currentIndexBuffer = NULL;
+	}
+
+	dev->batchIndexBuffers[dev->batchIndexCurrent].buffer->Lock( 0, 0, &dev->batchIndexMapped, 0 );
+	dev->batchIndexBuffers[dev->batchIndexCurrent].used = 0;
+
+	int offset = 0;
+	for ( int i = dev->numBatches - 1; i >= 0; i-- ) {
+		vxIndexBatch_t *batch = dev->batches[i];
+		if ( renderSettings.useIndexBatches ) {
+			if ( batch->source ) {
+				int num = batch->numSourceIndexes;
+				if ( num * 4 + offset < dev->batchIndexBufferSize ) {
+					memcpy( dev->batchIndexMapped, batch->sourceIndexes, num * 4 );
+					vxIndexBatch_t *source = batch->source;
+					batch->primitiveType = D3DPT_TRIANGLELIST;
+					batch->baseVertexIndex = 0;
+					batch->numIndexes = num;
+					batch->indexBuffer = dev->batchIndexBuffers[dev->batchIndexCurrent].buffer;
+					batch->primitiveCount = num / 3;
+					batch->startIndex = dev->batchIndexBuffers[dev->batchIndexCurrent].used;
+					batch->unknown48 = source->unknown48;
+					batch->streams = source->streams;
+					batch->state = 2;
+					offset += num * 4;
+					dev->batchIndexBuffers[dev->batchIndexCurrent].used += num;
+					dev->batchIndexMapped = (byte *)dev->batchIndexMapped + num * 4;
+				} else if ( batch->source ) {
+					dev->batchIndexUsedTotal += batch->numSourceIndexes;
+				}
+			}
+		} else {
+			batch->streams.d[0] = 0;
+			batch->indexBuffer = NULL;
+		}
+	}
+
+	dev->batchIndexPercent = ( dev->batchIndexBuffers[dev->batchIndexCurrent].used * 4 ) * ( 100.0f / dev->batchIndexBufferSize );
+	if ( dev->batchIndexPeak < dev->batchIndexBuffers[dev->batchIndexCurrent].used + dev->batchIndexUsedTotal ) {
+		dev->batchIndexPeakReached = true;
+		dev->batchIndexPeak = dev->batchIndexBuffers[dev->batchIndexCurrent].used + dev->batchIndexUsedTotal;
+	}
+	dev->batchIndexUsedTotal = 0;
+	dev->batchIndexBuffers[dev->batchIndexCurrent].buffer->Unlock();
+
+	if ( ++dev->vertexCurrent >= dev->vertexCount ) {
+		dev->vertexCurrent = 0;
+	}
+	if ( ++dev->indexCurrent >= dev->indexCount ) {
+		dev->indexCurrent = 0;
+	}
+	if ( ++dev->shadowCurrent >= dev->shadowCount ) {
+		dev->shadowCurrent = 0;
+	}
+	if ( ++dev->batchIndexCurrent >= dev->batchIndexCount ) {
+		dev->batchIndexCurrent = 0;
+	}
+}

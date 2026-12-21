@@ -27,10 +27,14 @@ public:
 	int					fillMode;							// 0x00: D3DFILL_WIREFRAME makes Clear use dark grey
 	byte				unknown04[0x40 - 0x04];				// UNKNOWN
 	int					useScissor;							// 0x40: SetScissor does nothing while 0
-	byte				unknown44[0x13C - 0x44];			// UNKNOWN
+	byte				unknown44[0x60 - 0x44];				// UNKNOWN
+	int					useIndexBatches;					// 0x60: FlushIndexBatches drops the batches while 0. Name UNVERIFIED
+	byte				unknown64[0x13C - 0x64];			// UNKNOWN
 	int					overrideClearColor;					// 0x13C
 	D3DCOLOR			clearColor;							// 0x140
-	byte				unknown144[0x1F8 - 0x144];			// UNKNOWN
+	byte				unknown144[0x1F0 - 0x144];			// UNKNOWN
+	int					frameCountdown;						// 0x1F0: counted down to 0 by BeginFrame. Name UNVERIFIED
+	int					unknown1F4;							// UNKNOWN
 };
 
 extern vxRenderSettings	renderSettings;						// 0x83C23E88
@@ -50,6 +54,46 @@ typedef struct {
 extern vxBackEndCache_t	backEndCache;						// 0x82A3B3C0
 
 const int MAX_XENON_SHADERS = 200;
+
+// XENON: a draw whose indexes are copied into the batch index ring at the end of the frame.
+// Struct and member names UNVERIFIED.
+typedef struct {
+	DWORD				d[6];
+} vxBatchStreams_t;
+
+typedef struct vxIndexBatch_s {
+	byte				unknown00[0x2C];					// UNKNOWN
+	vxBatchStreams_t	streams;							// 0x2C: copied from the source batch
+	D3DIndexBuffer *	indexBuffer;						// 0x44
+	int					unknown48;							// 0x48: copied from the source batch
+	int					baseVertexIndex;					// 0x4C
+	int					startIndex;							// 0x50
+	int					numIndexes;							// 0x54
+	int					primitiveCount;						// 0x58
+	int					primitiveType;						// 0x5C: D3DPT_TRIANGLELIST
+	int					unknown60[2];						// UNKNOWN
+	int					state;								// 0x68: 2 once copied
+	int					numSourceIndexes;					// 0x6C
+	const int *			sourceIndexes;						// 0x70
+	byte				unknown74[0xA8 - 0x74];				// UNKNOWN
+	struct vxIndexBatch_s *source;							// 0xA8
+} vxIndexBatch_t;
+
+// XENON: one buffer of a dynamic vertex ring (24 bytes)
+typedef struct {
+	D3DVertexBuffer *	buffer;
+	int					unknown04;							// UNKNOWN
+	int					used;								// 0x08: vertices written this frame
+	int					unknown0C[3];						// UNKNOWN
+} vxDynamicBuffer_t;
+
+// XENON: one buffer of a dynamic index ring (36 bytes)
+typedef struct {
+	D3DIndexBuffer *	buffer;
+	int					unknown04[3];						// UNKNOWN
+	int					used;								// 0x10: indexes written this frame
+	int					unknown14[4];						// UNKNOWN
+} vxDynamicIndexBuffer_t;
 
 
 class vxRenderDevice {
@@ -101,6 +145,9 @@ public:
 	void				CreateTexture( int width, int height, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747400: UNVERIFIED names for these three
 	void				CreateCubeTexture( int size, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747210
 	void				ResetStreams( void );				// 0x82747538
+	void				LockDynamicBuffers( void );			// 0x8274A2D8: maps the current vertex, shadow and index buffers. UNVERIFIED name
+	void				UnlockDynamicBuffers( void );		// 0x8274A0B0: unmaps them and records how much each frame used. UNVERIFIED name
+	void				FlushIndexBatches( void );			// 0x82749D58: copies the queued index batches into the batch ring. UNVERIFIED name
 	void				SetSamplerStates( int unit, idImage *image );	// 0x8274A400: filter and repeat for a bound image. UNVERIFIED name
 	void				ReleaseTexture( idImage *image );	// 0x82747328: UNVERIFIED names for these three
 	void				ReleaseTexture4( idImage *image );	// 0x82747138
@@ -151,7 +198,60 @@ public:
 	int					numTextures;						// 0x74
 	int					textureMemory;						// 0x78
 	int					textureMemory49;					// 0x7C
-	byte				unknown80[0x2E0 - 0x80];			// UNKNOWN
+	byte				unknown80[0xB4 - 0x80];				// UNKNOWN
+	int					frameNumber;						// 0xB4: tr.frameCount + 1, set by BeginFrame
+	int					unknownB8[2];						// UNKNOWN
+	unsigned int		numBatches;							// 0xC0: index batches queued this frame, cleared by BeginFrame
+	vxIndexBatch_t **	batches;							// 0xC4
+	vxDynamicBuffer_t	vertexBuffers[3];					// 0xC8: dynamic vertex ring (64-byte vertices)
+	vxDynamicIndexBuffer_t indexBuffers[3];					// 0x110: dynamic index ring
+	vxDynamicIndexBuffer_t batchIndexBuffers[3];			// 0x17C: index ring the batches are copied into
+	int					unknown1E8;							// UNKNOWN
+	vxDynamicBuffer_t	shadowBuffers[3];					// 0x1EC: dynamic shadow vertex ring (16-byte vertices)
+	int					unknown234;							// UNKNOWN
+	bool				vertexPeakReached;					// 0x238: set when a frame used more than any before
+	byte				pad239[7];
+	bool				indexPeakReached;					// 0x240
+	byte				pad241[7];
+	bool				shadowPeakReached;					// 0x248
+	byte				pad249[7];
+	bool				batchIndexPeakReached;				// 0x250
+	byte				pad251[3];
+	int					vertexBufferSize;					// 0x254: bytes per vertex ring buffer
+	int					unknown258;							// UNKNOWN
+	void *				vertexMapped;						// 0x25C: locked pointer into the current vertex buffer
+	int					vertexPeak;							// 0x260: most vertices used in a frame
+	int					vertexUsedTotal;					// 0x264
+	float				vertexPercent;						// 0x268: percent of the buffer the last frame used
+	int					vertexLocked;						// 0x26C
+	int					vertexCurrent;						// 0x270: ring index
+	int					vertexCount;						// 0x274: buffers in the ring
+	int					indexBufferSize;					// 0x278
+	int					unknown27C;							// UNKNOWN
+	void *				indexMapped;						// 0x280
+	int					indexPeak;							// 0x284
+	int					indexUsedTotal;						// 0x288
+	float				indexPercent;						// 0x28C
+	int					indexLocked;						// 0x290
+	int					indexCurrent;						// 0x294
+	int					indexCount;							// 0x298
+	int					shadowBufferSize;					// 0x29C
+	int					unknown2A0;							// UNKNOWN
+	void *				shadowMapped;						// 0x2A4
+	int					shadowPeak;							// 0x2A8
+	int					shadowUsedTotal;					// 0x2AC
+	float				shadowPercent;						// 0x2B0
+	int					shadowLocked;						// 0x2B4
+	int					shadowCurrent;						// 0x2B8
+	int					shadowCount;						// 0x2BC
+	int					batchIndexBufferSize;				// 0x2C0
+	void *				batchIndexMapped;					// 0x2C4
+	int					batchIndexPeak;						// 0x2C8
+	int					batchIndexUsedTotal;				// 0x2CC: indexes of batches that did not fit
+	float				batchIndexPercent;					// 0x2D0
+	int					batchIndexLocked;					// 0x2D4
+	int					batchIndexCurrent;					// 0x2D8
+	int					batchIndexCount;					// 0x2DC
 	DWORD				samplerStates[8][11];				// 0x2E0: last states set per sampler: min, mag, mip filter, address u/v/w, border, lod bias, max anisotropy
 	byte				unknown440[0x5C8 - 0x440];			// UNKNOWN
 	D3DVertexDeclaration *vertexDecl;						// 0x5C8: idDrawVert's declaration
