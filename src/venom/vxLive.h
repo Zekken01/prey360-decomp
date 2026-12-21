@@ -31,6 +31,8 @@ public:
 	void				OnSystemUI( BOOL open );				// 0x827D3FD0
 	void				OnSigninChanged( void );				// 0x827D4818
 	void				OnInputDevicesChanged( void );			// 0x827D7278
+	void				EndSession( bool notifyPeers, bool keepHandles );	// 0x827CD528: sends QUIT/SQUIT, closes the ports and sessions. UNVERIFIED names
+	void				LeaveSession( void );			// 0x827D5BC8: clears three lists, stops the async network, then EndSession( false, false ). UNVERIFIED
 	void				VenomLive8E80( void );			// 0x827D8E80
 	void				VenomLive1ED0( void );			// 0x827D1ED0
 	void				VenomLive2FB8( void );			// 0x827D2FB8

@@ -289,6 +289,17 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   0x82809778, sign-in update 0x8280C3C0). At 0x836D7FB8 sits a third object used by the poker and
   blackjack games, god mode, the level end and the multiplayer death messages (achievements or
   stats; constructor 0x827F1488, a list at 0xAF0). Neither is written yet.
+- **Link order:** retail's static initializer table lists each folder's files sorted without
+  case (CmdSystem, Common, Console, CVarSystem), as a Visual Studio project orders them; tools/match.py
+  now links in that order, which lets tools/xprop.py align the tables (+50 initializers).
+- **Frame:** Venom's Xbox block sits in idCommonLocal::Frame after the network frame (Common.cpp
+  includes Game_local.h: its two header constants start Common's initializer block in retail).
+  It handles the autosave (written to the profile's XPROFILE_TITLE_SPECIFIC1 through
+  xenonSaveGame, a 0x7CC0-byte global right after sessLocal), sign-in changes, accepted invites
+  and a removed controller, and sets xenonMenuReason (0x829B8EE0) before opening the start menu.
+  Frame is written but still differs in register use (2192 bytes retail, 1956 ours).
+- **version:** retail inlines version_s's sprintf into its initializer ("Prey 0.2", build 95,
+  "win-x86", Jun  8 2006 10:39:11); ours calls the constructor.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
   every return and clears the GUI's returnCmd on the first call into a main menu GUI.
 - **Small Venom edits:** idPush::DiscardEntities tests contents signed (the Mac build is unsigned);

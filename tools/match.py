@@ -25,8 +25,11 @@ def collect(paths):
     objs = []
     for p in paths:
         if os.path.isdir(p):
+            # Retail's static initializer table lists files sorted without case within each folder
+            # (CmdSystem, Common, Console, CVarSystem), as a Visual Studio project orders them.
             for dp, dn, fn in os.walk(p):
-                objs += [os.path.join(dp, f) for f in sorted(fn) if f.endswith(".obj")]
+                dn.sort(key=str.lower)
+                objs += [os.path.join(dp, f) for f in sorted(fn, key=str.lower) if f.endswith(".obj")]
         else:
             objs.append(p)
     return objs

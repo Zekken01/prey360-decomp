@@ -236,6 +236,21 @@ void vxLive::ProcessNotifications( void ) {
 
 /*
 ===========
+vxLive::LeaveSession
+===========
+*/
+void vxLive::LeaveSession( void ) {
+	unknownList1C90.Clear();
+	unknownList1CB0.Clear();
+	unknownList1CA0.Clear();
+	if ( idAsyncNetwork::IsActive() ) {
+		idAsyncNetwork::Shutdown();
+	}
+	EndSession( false, false );
+}
+
+/*
+===========
 vxLive::RunFrame
 
 Nothing but the second update runs while the loading-screen thread is up

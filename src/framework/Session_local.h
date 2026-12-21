@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #ifndef __SESSIONLOCAL_H__
 #define __SESSIONLOCAL_H__
 
+#ifdef _XENON
+#include "../venom/vxSaveGame.h"
+#endif
+
 /*
 
 IsConnectedToServer();
@@ -457,8 +461,26 @@ private:
 
 	idStr				authMsg;
 	int					saveGuiEndTime;		// HUMANHEAD: 0x779a80; set by SaveGUI (name UNVERIFIED)
+#ifdef _XENON
+public:
+	int					WriteAutosave( void *buffer );	// XENON: 0x827F4718, fills the autosave buffer and returns its size. UNVERIFIED
+#endif
 };
 
 extern idSessionLocal	sessLocal;
+
+#ifdef _XENON
+// XENON: Venom globals the session and frame code share. Names UNVERIFIED
+struct xenonMenuReason_t {
+	int					reason;				// why the start menu was opened: 6 sign-in change, 9 storage, 11 invite, -1 none
+	int					param;
+};
+extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
+extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal
+extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
+extern bool				xenonUnknown82E81DE6;	// 0x82E81DE6: skips the wipe when the sign-in changes
+extern bool				xenonUnknown82E81DE7;	// 0x82E81DE7: cleared when the sign-in changes
+
+#endif
 
 #endif /* !__SESSIONLOCAL_H__ */

@@ -34,6 +34,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "Session_local.h"
 #ifdef _XENON
 #include "../venom/vxUserState.h"
+#include "../venom/vxLive.h"
 #endif
 #include "../renderer/tr_local.h"	// HUMANHEAD: LoadLoadingGui purges the save-game screenshot image
 #ifdef _XENON
@@ -162,6 +163,54 @@ void vxUserState::SetAsyncState( int state, int code ) {
 	}
 }
 #endif
+
+#ifdef _XENON
+/*
+=================
+vxSaveGame::Poll
+=================
+*/
+int vxSaveGame::Poll( void ) {
+	if ( state == 4 ) {
+		if ( overlapped.InternalLow != ERROR_IO_PENDING ) {
+			autosaveWriting = false;
+			state = -1;
+			return 1;
+		}
+	} else if ( state == -1 ) {
+		return 1;
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::Write
+=================
+*/
+void vxSaveGame::Write( void *buffer, int size ) {
+	if ( state != -1 ) {
+		return;
+	}
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	if ( XUserGetSigninState( controller ) == eXUserSigninState_NotSignedIn ) {
+		return;
+	}
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	autosaveSetting.source = XSOURCE_TITLE;
+	autosaveSetting.dwSettingId = XPROFILE_TITLE_SPECIFIC1;
+	autosaveSetting.user.dwUserIndex = controller;
+	autosaveSetting.data.type = XUSER_DATA_TYPE_BINARY;
+	autosaveSetting.data.binary.cbData = size;
+	autosaveSetting.data.binary.pbData = (BYTE *)buffer;
+	XUserWriteProfileSettings( controller, 1, &autosaveSetting, &overlapped );
+	state = 4;
+}
+
+#endif
 // HUMANHEAD: render demo capture to image (nothing in the shipped game sets these)
 bool				g_rdRenderUncrop = false;
 const char			*g_rdRenderScratch = NULL;
@@ -169,6 +218,13 @@ const char			*g_rdRenderScratch = NULL;
 idSession			*session = &sessLocal;
 #ifdef _XENON
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
+#endif
+#ifdef _XENON
+xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
+vxSaveGame			xenonSaveGame;
+void *				xenonAutosaveBuffer;
+bool				xenonUnknown82E81DE6;
+bool				xenonUnknown82E81DE7;
 #endif
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD

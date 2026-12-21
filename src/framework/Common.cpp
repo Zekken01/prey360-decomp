@@ -29,12 +29,22 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+// XENON: retail's static initializer table has Game_local.h's two header constants at the start of
+// this file's block; Frame tells the local player's HUD when the autosave is written
+#include "../game/Game_local.h"
+#endif
+
 #include "BuildVersion.h"	// HUMANHEAD mdl: no longer in precompiled.h
 
 #include "../renderer/Image.h"
 #ifdef _XENON
 #include "Session_local.h"
 #include "../venom/vxRenderDevice.h"
+#ifdef _XENON
+#include "../venom/vxLive.h"
+#include "../venom/vxUserState.h"
+#endif
 #endif
 
 #define	MAX_PRINT_MSG_SIZE	4096
@@ -2785,6 +2795,142 @@ void idCommonLocal::InitSIMD( void ) {
 	com_forceGenericSIMD.ClearModified();
 }
 
+#ifdef _XENON
+/*
+=================
+XenonDisconnect
+
+XENON: wipe, disconnect and run the disconnect now
+=================
+*/
+static void XenonDisconnect( void ) {
+	sessLocal.StartWipe( "wipeMaterial", true );
+	sessLocal.CompleteWipe();
+	cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+	cmdSystem->ExecuteCommandBuffer();
+}
+
+/*
+=================
+XenonFrame
+
+XENON: Venom's per-frame handling of the autosave, sign-in changes, accepted
+invites and a removed controller. Inlined into Frame in retail
+=================
+*/
+static __forceinline void XenonFrame( void ) {
+	vxSaveGame &save = xenonSaveGame;
+
+	if ( save.unknown3C11 && save.Poll() ) {
+		save.unknown3C11 = false;
+	}
+
+	if ( sessLocal.mapSpawned ) {
+		if ( xenonUserState.systemUIOpen ) {
+			return;
+		}
+		if ( save.autosavePending ) {
+			int result = save.Begin( 7, xenonAutosaveBuffer, sessLocal.currentMapName.c_str() );
+			if ( result == -1 || result == -2 ) {
+				xenonUserState.unknown6C = 1;
+			}
+			if ( result == 1 ) {
+				save.Write( xenonAutosaveBuffer, sessLocal.WriteAutosave( xenonAutosaveBuffer ) );
+				save.autosaveWriting = true;
+			}
+		}
+		if ( save.autosaveWriting && save.Poll() ) {
+			gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "AutosaveFinished" );
+			Mem_Free( xenonAutosaveBuffer );
+			xenonAutosaveBuffer = NULL;
+		}
+		if ( xenonUserState.unknown6C ) {
+			xenonMenuReason.reason = 9;
+			xenonUserState.unknown6C = 0;
+			xenonMenuReason.param = 0;
+			sessLocal.StartMenu( false );
+		}
+		if ( xenonUserState.signinChanged ) {
+			if ( xenonUserState.signinToggled ) {
+				xenonUnknown82E81DE7 = false;
+				int controller = g_VenomInputControllerID.GetInteger();
+				if ( controller < 0 ) {
+					g_VenomInputControllerID.SetInteger( -2 - controller );
+				}
+				xenonMenuReason.reason = 6;
+				xenonUserState.signinToggled = 0;
+				xenonMenuReason.param = 6;
+				vxLive::GetInstance()->LeaveSession();
+				if ( !( renderDevice.presentDisabled || xenonUnknown82E81DE6 ) ) {
+					sessLocal.StartWipe( "wipeMaterial", true );
+					sessLocal.CompleteWipe();
+				}
+				vxLive::GetInstance()->EndSession( true, false );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+				cmdSystem->ExecuteCommandBuffer();
+			}
+			xenonUserState.SigninChanged( false );
+		}
+		if ( xenonUserState.inviteAccepted ) {
+			if ( idAsyncNetwork::IsActive() ) {
+				vxLive::GetInstance()->unknown1C68 = 0;
+				xenonMenuReason.reason = -1;
+				xenonMenuReason.param = 0;
+				sessLocal.StartWipe( "wipeMaterial", true );
+				sessLocal.CompleteWipe();
+				vxLive::GetInstance()->EndSession( true, false );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+				cmdSystem->ExecuteCommandBuffer();
+			} else if ( xenonMenuReason.reason != 5 ) {
+				xenonUserState.inviteAccepted = 0;
+				if ( sessLocal.mapSpawned && sessLocal.guiActive ) {
+					if ( sessLocal.guiActive == sessLocal.guiRestartMenu ) {
+						xenonMenuReason.reason = -1;
+						xenonMenuReason.param = 0;
+						XenonDisconnect();
+					} else {
+						sessLocal.guiActive->HandleNamedEvent( "PauseInvite" );
+					}
+				} else {
+					xenonMenuReason.reason = 11;
+					xenonMenuReason.param = 0;
+					sessLocal.StartMenu( false );
+				}
+			}
+		}
+		if ( xenonUserState.controllerRemoved && !sessLocal.guiActive ) {
+			xenonUserState.controllerRemoved = false;
+			if ( idAsyncNetwork::IsActive() ) {
+				idAsyncNetwork::ExecuteSessionCommand( "game_startmenu" );
+			} else {
+				sessLocal.StartMenu( false );
+			}
+		}
+	} else {
+		if ( xenonUserState.systemUIOpen || sessLocal.guiActive != sessLocal.guiRestartMenu ) {
+			return;
+		}
+		if ( xenonUserState.inviteAccepted && sessLocal.guiActive ) {
+			xenonMenuReason.reason = -1;
+			xenonMenuReason.param = 0;
+			XenonDisconnect();
+		} else if ( xenonUserState.signinToggled ) {
+			xenonUnknown82E81DE7 = false;
+			int controller = g_VenomInputControllerID.GetInteger();
+			if ( controller < 0 ) {
+				g_VenomInputControllerID.SetInteger( -2 - controller );
+			}
+			xenonMenuReason.reason = 6;
+			xenonUserState.signinToggled = 0;
+			xenonMenuReason.param = 6;
+			vxLive::GetInstance()->LeaveSession();
+			XenonDisconnect();
+			xenonUserState.SigninChanged( false );
+		}
+	}
+}
+#endif
+
 /*
 =================
 idCommonLocal::Frame
@@ -2796,8 +2942,10 @@ void idCommonLocal::Frame( void ) {
 		// pump all the events
 		Sys_GenerateEvents();
 
+#ifndef _XENON
 		// write config file if anything changed
 		WriteConfiguration(); 
+#endif
 
 		// change SIMD implementation if required
 		if ( com_forceGenericSIMD.IsModified() ) {
@@ -2808,7 +2956,17 @@ void idCommonLocal::Frame( void ) {
 
 		com_frameTime = com_ticNumber * USERCMD_MSEC;
 
+#ifdef _XENON
+		// XENON: a multiplayer game that ended during the network frame skips the rest of it
+		bool wasActive = idAsyncNetwork::IsActive();
 		idAsyncNetwork::RunFrame();
+		if ( wasActive && !idAsyncNetwork::IsActive() ) {
+			return;
+		}
+		XenonFrame();
+#else
+		idAsyncNetwork::RunFrame();
+#endif
 
 		if ( idAsyncNetwork::IsActive() ) {
 			if ( idAsyncNetwork::serverDedicated.GetInteger() != 1 ) {
@@ -2838,17 +2996,20 @@ void idCommonLocal::Frame( void ) {
 		// set idLib frame number for frame based memory dumps
 		idLib::frameNumber = com_frameNumber;
 
+#ifndef _XENON
 		// the FPU stack better be empty at this point or some bad code or compiler bug left values on the stack
 		if ( !Sys_FPU_StackIsEmpty() ) {
 			Printf( Sys_FPU_GetState() );
 			FatalError( "idCommon::Frame: the FPU stack is not empty at the end of the frame\n" );
 		}
+#endif
 	}
 
 	catch( idException & ) {
 		return;			// an ERP_DROP was thrown
 	}
 }
+
 
 /*
 =================

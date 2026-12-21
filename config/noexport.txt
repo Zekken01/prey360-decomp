@@ -7,3 +7,5 @@
 # vxLive has one instance: retail folds `this` in its constructor and destructor
 ^\?\?[01]vxLive@@
 ^\?[A-Za-z]+@vxUserState@@
+^\?[A-Za-z]+@vxSaveGame@@
+^\?XenonFrame@@

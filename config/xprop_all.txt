@@ -797,6 +797,7 @@
 822aed10  42 MULTI  RESOLVED ?IsWallWalking@idActor@@UBA_NXZ
 822aed10  42 MULTI  RESOLVED ?ShouldRemainAlignedToAxial@idActor@@UBA_NXZ
 822e3114   0 ?      PAIRED   __unwind$2551425
+822e43c8   2 NONE   CALLED   ?SetBaseFolder@idLexer@@SAXPBD@Z
 822e4554   0 ?      PAIRED   __unwind$2555263
 822edb78   0 NONE   PAIRED   atan2f
 822fe698   0 NONE   PAIRED   ??0hhProjectileChaff@@QAA@XZ
@@ -1731,7 +1732,6 @@
 82572b30   2 NONE   CALLED   ?DoPlayerMove@hhArcadeGame@@QAAXXZ
 82573378   2 MULTI  RESOLVED ?GetType@hhAnimDriven@@UBAPAVidTypeInfo@@XZ
 82573718   2 MULTI  RESOLVED ?ClearAllAnims@hhAnimDriven@@QAAXXZ
-82573810   0 MULTI  RESOLVED ?strstr@@YAPADPADPBD@Z
 82573818   2 NONE   CALLED   ?Spawn@hhAnimDriven@@QAAXXZ
 82574380   2 NONE   CALLED   ?CreateInstance@hhAnimDriven@@SAPAVidClass@@XZ
 82574680   2 MULTI  RESOLVED ?BlendDelta@hhAnimBlend@@MBAXHHAAVidVec3@@AAM@Z
@@ -2197,7 +2197,7 @@
 825f86c8  34 MULTI  RESOLVED ?WriteMaterial@idSaveGame@@QAAXPBVidMaterial@@@Z
 825fac38   6 NONE   CALLED   ?ReadRenderEntity@idRestoreGame@@QAAXAAUrenderEntity_s@@@Z
 825fb4b0   1 MULTI  RESOLVED ?NumEventCommands@idEventDef@@SAHXZ
-825fb7c8 1768 NONE   CALLED   ??0idEventDef@@QAA@PBD0D@Z
+825fb7c8 1770 NONE   CALLED   ??0idEventDef@@QAA@PBD0D@Z
 825fc138   1 NONE   CALLED   ?Init@idEvent@@SAXXZ
 825fcde0  94 MULTI  RESOLVED ?Event_Remove@idClass@@UAAXXZ
 825fce30  26 MULTI  RESOLVED ?Spawn@idClass@@QAAXXZ
@@ -3298,7 +3298,6 @@
 827de8c0   0 NONE   PAIRED   ?PrintLocalServerInfo@idAsyncServer@@QAAXXZ
 827dea40   0 NONE   PAIRED   ?ValidateChallenge@idAsyncServer@@AAAHUnetadr_t@@HH@Z
 827dec10   0 NONE   PAIRED   ?ProcessChallengeMessage@idAsyncServer@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
-827df0e0   5 NONE   CALLED   ?DropClient@idAsyncServer@@QAAXHPBD@Z
 827df828   0 NONE   PAIRED   ?ProcessGetInfoMessage@idAsyncServer@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
 827e0c90   0 NONE   PAIRED   ?SendEmptyToClient@idAsyncServer@@AAA_NH_N@Z
 827e18e8   2 NONE   CALLED   ?Kill@idAsyncServer@@QAAXXZ
@@ -3311,7 +3310,7 @@
 827e34c8   3 NONE   CALLED   ?ExecuteMapChange@idAsyncServer@@QAAXXZ
 827e3de8   2 NONE   CALLED   ?RunFrame@idAsyncServer@@QAAXXZ
 827e48c0   3 NONE   CALLED   ?GetMasterAddress@idAsyncNetwork@@SA_NHAAUnetadr_t@@@Z
-827e5750   2 NONE   CALLED   ?Shutdown@idAsyncNetwork@@SAXXZ
+827e5750   4 NONE   CALLED   ?Shutdown@idAsyncNetwork@@SAXXZ
 827e57c8   0 NONE   PAIRED   ?SpawnServer_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e5a78   1 MULTI  RESOLVED ??__F?server@idAsyncNetwork@@2VidAsyncServer@@A@@YAXXZ
 827e5a78   1 MULTI  RESOLVED ?NextMap_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
@@ -3833,8 +3832,7 @@
 829061c8   2 MULTI  RESOLVED ??__Ecm_testRadius@@YAXXZ
 82906238   2 MULTI  RESOLVED ??__Ecm_testAngle@@YAXXZ
 829062a8   2 MULTI  RESOLVED ??__EcollisionModelManagerLocal@@YAXXZ
-829062b8   2 MULTI  RESOLVED ??__ElocalCVarSystem@@YAXXZ
-829062f0   2 MULTI  CALLED   ??__EcmdSystemLocal@@YAXXZ
+829062b8   2 MULTI  RESOLVED ??__EcmdSystemLocal@@YAXXZ
 82906318   2 MULTI  CALLED   ??__Eversion@@YAXXZ
 82906380   2 MULTI  RESOLVED ??__Ecom_version@@YAXXZ
 829063f0   4 MULTI  RESOLVED ??__Ecom_skipRenderer@@YAXXZ
@@ -3866,6 +3864,10 @@
 82907030   0 ?      PAIRED   __unwind$2580090
 82907030   1 MULTI  RESOLVED ??__EcommonLocal@@YAXXZ
 829070b0   1 MULTI  RESOLVED ??__ElocalConsole@@YAXXZ
+829070e8   2 MULTI  RESOLVED ??__E?con_speed@idConsoleLocal@@0VidCVar@@A@@YAXXZ
+82907158   2 MULTI  RESOLVED ??__E?con_notifyTime@idConsoleLocal@@0VidCVar@@A@@YAXXZ
+829071c8   2 MULTI  RESOLVED ??__E?con_noPrint@idConsoleLocal@@0VidCVar@@A@@YAXXZ
+82907238   2 MULTI  RESOLVED ??__ElocalCVarSystem@@YAXXZ
 829072e8   5 MULTI  RESOLVED ??__E?decl_show@idDeclManagerLocal@@0VidCVar@@A@@YAXXZ
 82907358   1 MULTI  RESOLVED ??__EdeclManagerLocal@@YAXXZ
 82907390   5 MULTI  RESOLVED ??__E?com_journal@idEventLoop@@0VidCVar@@A@@YAXXZ
@@ -4208,7 +4210,9 @@
 82913458   5 MULTI  RESOLVED ??__Enet_clientSmoothing@@YAXXZ
 829134c8   5 MULTI  RESOLVED ??__Enet_clientSelfSmoothing@@YAXXZ
 82913538   5 MULTI  RESOLVED ??__Enet_clientMaxPrediction@@YAXXZ
+829135a8   2 MULTI  RESOLVED ??__Enet_clientLagOMeter@@YAXXZ
 82913668   2 MULTI  RESOLVED ??__E?Type@idCursor3D@@2VidTypeInfo@@A@@YAXXZ
+829136d8   2 MULTI  RESOLVED ??__EgameEditLocal@@YAXXZ
 82913788   1 MULTI  RESOLVED ??__EEV_DropToFloor@@YAXXZ
 829137a8   2 MULTI  RESOLVED ??__EEV_RespawnItem@@YAXXZ
 829137c8   2 MULTI  RESOLVED ??__EEV_RespawnFx@@YAXXZ
@@ -4715,7 +4719,9 @@
 82920fd0   2 MULTI  RESOLVED ??__Etimer_lcp@@YAXXZ
 82920fe0   1 MULTI  RESOLVED ??__EAF_VELOCITY_EXPONENT_BITS@@YAXXZ
 82921038   2 MULTI  RESOLVED ??__EAF_VELOCITY_MANTISSA_BITS@@YAXXZ
-82921110   4 MULTI  RESOLVED ??__E?Type@idPhysics_Base@@2VidTypeInfo@@A@@YAXXZ
+82921050   2 MULTI  RESOLVED ??__EAF_FORCE_EXPONENT_BITS@@YAXXZ
+829210a8   2 MULTI  RESOLVED ??__EAF_FORCE_MANTISSA_BITS@@YAXXZ
+82921110   2 MULTI  RESOLVED ??__E?Type@idPhysics_Base@@2VidTypeInfo@@A@@YAXXZ
 829211d0   2 MULTI  RESOLVED ??__E?Type@idPhysics_Monster@@2VidTypeInfo@@A@@YAXXZ
 82921240   1 MULTI  RESOLVED ??__EMONSTER_VELOCITY_EXPONENT_BITS@@YAXXZ
 82921298   2 MULTI  RESOLVED ??__EMONSTER_VELOCITY_MANTISSA_BITS@@YAXXZ
@@ -4860,6 +4866,7 @@
 829233d0   2 MULTI  RESOLVED ??__EEV_SetAnim@@YAXXZ
 829233f0   1 MULTI  RESOLVED ??__EEV_IsAnimDone@@YAXXZ
 82923410   2 MULTI  RESOLVED ??__E?Type@hhAnimated@@2VidTypeInfo@@A@@YAXXZ
+82923520   2 MULTI  RESOLVED ??__EEV_PlayCycle@@YAXXZ
 82923540   2 MULTI  RESOLVED ??__E?Type@hhAnimDriven@@2VidTypeInfo@@A@@YAXXZ
 82923600   1 MULTI  RESOLVED ??__EEV_GameStart@@YAXXZ
 82923620   1 MULTI  RESOLVED ??__EEV_PlayerRespawn@@YAXXZ
@@ -4879,7 +4886,7 @@
 829239c0   1 MULTI  RESOLVED ??__EEV_Double@@YAXXZ
 829239e0   2 MULTI  RESOLVED ??__E?Type@hhBlackJack@@2VidTypeInfo@@A@@YAXXZ
 82923aa0   2 MULTI  RESOLVED ??__E?Type@hhDeck@@2VidTypeInfo@@A@@YAXXZ
-82923b60   1 MULTI  RESOLVED ??__EEV_StickOut@@YAXXZ
+82923b60   2 MULTI  RESOLVED ??__EEV_StickOut@@YAXXZ
 82923b80   2 MULTI  RESOLVED ??__EEV_TriggerNearby@@YAXXZ
 82923ba0   2 MULTI  RESOLVED ??__EEV_Idle@@YAXXZ
 82923bc0   3 MULTI  RESOLVED ??__E?Type@hhSphereCilia@@2VidTypeInfo@@A@@YAXXZ
@@ -5439,7 +5446,7 @@
 82932ab8   2 MULTI  RESOLVED ??__Fcm_testRadius@@YAXXZ
 82932ad0   2 MULTI  RESOLVED ??__Fcm_testAngle@@YAXXZ
 82932ae8   2 MULTI  RESOLVED ??__FcollisionModelManagerLocal@@YAXXZ
-82932af8   2 MULTI  RESOLVED ??__FlocalCVarSystem@@YAXXZ
+82932af8   1 MULTI  RESOLVED ??__FcmdSystemLocal@@YAXXZ
 82932b08   2 MULTI  RESOLVED ??__Fcom_version@@YAXXZ
 82932b20   2 MULTI  RESOLVED ??__Fcom_skipRenderer@@YAXXZ
 82932b38   2 MULTI  RESOLVED ??__Fg_VenomInputLatched@@YAXXZ
@@ -5467,6 +5474,10 @@
 82932d78   2 MULTI  RESOLVED ??__Fcom_profanity@@YAXXZ
 82932d90   2 MULTI  RESOLVED ??__Fcom_product_lang_ext@@YAXXZ
 82932da8   2 MULTI  RESOLVED ??__Fcom_showErrors@@YAXXZ
+82932ec0   2 MULTI  RESOLVED ??__F?con_speed@idConsoleLocal@@0VidCVar@@A@@YAXXZ
+82932ed8   2 MULTI  RESOLVED ??__F?con_notifyTime@idConsoleLocal@@0VidCVar@@A@@YAXXZ
+82932ef0   2 MULTI  RESOLVED ??__F?con_noPrint@idConsoleLocal@@0VidCVar@@A@@YAXXZ
+82932f08   2 MULTI  RESOLVED ??__FlocalCVarSystem@@YAXXZ
 82932f78   2 MULTI  RESOLVED ??__F?decl_show@idDeclManagerLocal@@0VidCVar@@A@@YAXXZ
 82932f90   2 MULTI  RESOLVED ??__FdeclManagerLocal@@YAXXZ
 82932fa0   2 MULTI  RESOLVED ??__FeventLoopLocal@@YAXXZ
@@ -5669,7 +5680,9 @@
 829360c8   2 MULTI  RESOLVED ??__Fnet_clientSmoothing@@YAXXZ
 829360e0   2 MULTI  RESOLVED ??__Fnet_clientSelfSmoothing@@YAXXZ
 829360f8   2 MULTI  RESOLVED ??__Fnet_clientMaxPrediction@@YAXXZ
+82936110   2 MULTI  RESOLVED ??__Fnet_clientLagOMeter@@YAXXZ
 82936128   1 MULTI  RESOLVED ??__F?Type@idCursor3D@@2VidTypeInfo@@A@@YAXXZ
+82936168   2 MULTI  RESOLVED ??__FgameEditLocal@@YAXXZ
 82936180   1 MULTI  RESOLVED ??__F?Type@idItem@@2VidTypeInfo@@A@@YAXXZ
 829361c0   1 MULTI  RESOLVED ??__F?Type@idMoveableItem@@2VidTypeInfo@@A@@YAXXZ
 82936200   2 MULTI  RESOLVED ??__F?Type@idItemRemover@@2VidTypeInfo@@A@@YAXXZ
