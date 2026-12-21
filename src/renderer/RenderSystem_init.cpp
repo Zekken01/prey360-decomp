@@ -2196,11 +2196,19 @@ Written from the Mac binary.
 */
 void R_ForceBuildImage_f( const idCmdArgs &args ) {
 	const idMaterial *material = declManager->FindMaterial( args.Argv( 1 ) );
+#ifdef _XENON
+	if ( !material ) {
+		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
+	} else {
+		material->ReloadImages( true );
+	}
+#else
 	if ( material ) {
 		material->ReloadImages( true );
 	} else {
 		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
 	}
+#endif
 }
 
 /*

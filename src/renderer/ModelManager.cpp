@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "Model_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 #include "tr_local.h"	// just for R_FreeWorldInteractions and R_CreateWorldInteractions
 
 
@@ -65,7 +68,7 @@ public:
 	virtual void			AddToPrecacheList( const char *modelName ) { AddToPrecacheListStr( modelName ); }
 	virtual void			AddToPrecacheListStr( const idStr &modelName );
 	virtual idStr &			GetPrecacheList( void ) { return precacheList; }
-	virtual void			VenomModelManager26( void ) {}	// UNKNOWN
+	virtual void			VenomModelManager26( bool unused );	// XENON: frees every model not flagged to stay (0x82779FA8)
 	virtual void			VenomModelManager27( void );
 #endif
 
@@ -549,6 +552,46 @@ void idRenderModelManagerLocal::BeginLevelLoad() {
 
 /*
 =================
+idRenderModelManagerLocal::VenomModelManager26
+
+XENON: purges and deletes every model whose xenonUnknown54 flag is clear. The
+argument is not used. EndLevelLoad calls it with false. Name UNVERIFIED.
+=================
+*/
+void idRenderModelManagerLocal::VenomModelManager26( bool unused ) {
+	int i;
+
+	for ( i = 0 ; i < models.Num() ; i++ ) {
+		idRenderModel *model = models[i];
+		if ( model && !static_cast<idRenderModelStatic *>( model )->xenonUnknown54 ) {
+			model->SetLevelLoadReferenced( false );
+			R_CheckForEntityDefsUsingModel( model );
+			model->PurgeModel();
+		}
+	}
+
+	R_PurgeTriSurfData( frameData );
+
+	for ( i = models.Num() - 1 ; i >= 0 ; i-- ) {
+		idRenderModel *model = models[i];
+		if ( model && !static_cast<idRenderModelStatic *>( model )->xenonUnknown54 ) {
+			idStr name = model->Name();
+			name.ToLower();
+			int key = hash.GenerateKey( model->Name(), false );
+			for ( int j = hash.First( key ) ; j != -1 ; j = hash.Next( j ) ) {
+				if ( idStr::Icmp( name, models[j]->Name() ) == 0 ) {
+					hash.Remove( key, j );
+					break;
+				}
+			}
+			models.Remove( model );
+			delete model;
+		}
+	}
+}
+
+/*
+=================
 idRenderModelManagerLocal::EndLevelLoad
 =================
 */
@@ -604,6 +647,10 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 
 	// _D3XP added this
 	int	end = Sys_Milliseconds();
+#ifdef _XENON
+	xenonFrameStats[6] = end - start;
+	renderModelManager->VenomModelManager26( false );
+#endif
 	common->Printf( "%5i models purged from previous level, ", purgeCount );
 	common->Printf( "%5i models kept.\n", keepCount );
 	if ( loadCount ) {

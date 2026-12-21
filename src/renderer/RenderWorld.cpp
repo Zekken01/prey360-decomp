@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 /*
 ===================
@@ -891,6 +894,9 @@ void idRenderWorldLocal::RenderScene( const renderView_t *renderView ) {
 	int endTime = Sys_Milliseconds();
 
 	tr.pc.frontEndMsec += endTime - startTime;
+#ifdef _XENON
+	xenonFrameStats[2] = tr.pc.frontEndMsec;
+#endif
 
 	// prepare for any 2D drawing after this
 	tr.guiModel->Clear();
@@ -1637,6 +1643,9 @@ void idRenderWorldLocal::GenerateAllInteractions() {
 
 	int end = Sys_Milliseconds();
 	int	msec = end - start;
+#ifdef _XENON
+	xenonFrameStats[5] = msec;
+#endif
 
 	common->Printf( "idRenderWorld::GenerateAllInteractions, msec = %i, staticAllocCount = %i.\n", msec, tr.staticAllocCount );
 

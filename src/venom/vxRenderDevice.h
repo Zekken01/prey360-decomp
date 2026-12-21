@@ -309,6 +309,9 @@ public:
 extern vxRenderDevice	renderDevice;
 extern const float		vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
-extern int				xenonFrameStats[2];					// 0x82A3B3A0: [1] gets the back end time each frame. UNKNOWN
+// 0x82A3B3A0: Venom's timings, in milliseconds: [1] back end, [2] front end, [3] game frame (as of
+// the last draw), [4] last game tic, [5] GenerateAllInteractions, [6] model purge at level end.
+// [0] is set by an unidentified function (0x8274F2D0). Names UNVERIFIED.
+extern int				xenonFrameStats[8];
 
 #endif /* !__VXRENDERDEVICE_H__ */

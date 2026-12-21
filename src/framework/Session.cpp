@@ -1816,7 +1816,9 @@ void idSessionLocal::UnloadMap() {
 	common->StopiTunesTrack();	// HUMANHEAD
 #endif
 
+#ifndef _XENON	// XENON: no demo playback
 	StopPlayingRenderDemo();
+#endif
 
 	// end the current map in the game
 	if ( game ) {
@@ -3228,6 +3230,9 @@ void idSessionLocal::Draw() {
 			int	start = Sys_Milliseconds();
 			gameDraw = game->Draw( GetLocalClientNum() );
 			int end = Sys_Milliseconds();
+#ifdef _XENON
+			xenonFrameStats[3] = time_gameFrame;
+#endif
 			time_gameDraw += ( end - start );	// note time used for com_speeds
 		}
 		// HUMANHEAD
@@ -3641,6 +3646,9 @@ void idSessionLocal::RunGameTic() {
 
 	int end = Sys_Milliseconds();
 	time_gameFrame += end - start;	// note time used for com_speeds
+#ifdef _XENON
+	xenonFrameStats[4] = end - start;
+#endif
 
 #ifndef _XENON
 	// check for constency failure from a recorded command

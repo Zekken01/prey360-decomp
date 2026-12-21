@@ -3057,7 +3057,7 @@
 8275a750   4 NONE   CALLED   ?RB_RenderDrawSurfChainWithFunction@@YAXPBUdrawSurf_s@@P6AX0@Z@Z
 8275ca70   2 NONE   CALLED   ?R_SetupViewFrustum@@YAXXZ
 8275d018   2 NONE   CALLED   ?R_SetupProjection@@YAXXZ
-8275d7b0   4 MULTI  RESOLVED ?R_ClearedFrameAlloc@@YAPAXH@Z
+8275d7b0   6 MULTI  RESOLVED ?R_ClearedFrameAlloc@@YAPAXH@Z
 8275d810  16 MULTI  RESOLVED ?R_ClearedStaticAlloc@@YAPAXH@Z
 8275d9d8   2 NONE   CALLED   ?R_RenderSceneGlow@@YAXPAUviewDef_s@@@Z
 8275dce0   2 NONE   CALLED   ?R_SurfaceToTextureAxis@@YAXPBUsrfTriangles_s@@AAVidVec3@@QAV2@@Z
@@ -3106,17 +3106,14 @@
 8276fe28   2 NONE   CALLED   ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
 827703b8   0 NONE   PAIRED   ?AddDefinedVar@idWindow@@QAAXPAVidWinVar@@@Z
 827708d8   2 NONE   CALLED   ?GenerateAllInteractions@idRenderWorldLocal@@UAAXXZ
-82771cc8   2 NONE   CALLED   ?RenderScene@idRenderWorldLocal@@UAAXPBUrenderView_s@@@Z
 82771f30   2 NONE   CALLED   ?VideoCardNumber@idRenderSystemLocal@@UAAHXZ
 82772668   2 MULTI  RESOLVED ?GetScreenHeight@idRenderSystemLocal@@UBAHXZ
 82772678   2 MULTI  RESOLVED ?GetScreenWidth@idRenderSystemLocal@@UBAHXZ
 827727a8   2 MULTI  RESOLVED ?R_TestVideo_f@@YAXABVidCmdArgs@@@Z
 827729a8   2 NONE   CALLED   ?SupportsFragmentPrograms@idRenderSystemLocal@@UAA_NXZ
-82772a20   2 NONE   CALLED   ?BeginLevelLoad@idRenderSystemLocal@@UAAXXZ
 827736e8   2 NONE   CALLED   ?Shutdown@idRenderSystemLocal@@UAAXXZ
 82773808   2 NONE   CALLED   ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z
 82774230   2 NONE   CALLED   ?R_ReportImageDuplication_f@@YAXABVidCmdArgs@@@Z
-82774648   2 NONE   CALLED   ?R_ForceBuildImage_f@@YAXABVidCmdArgs@@@Z
 82774840   0 NONE   PAIRED   ?GetDict@hhWeapon@@SAPBVidDict@@PBD@Z
 82774840   2 NONE   CALLED   ?InitOpenGL@idRenderSystemLocal@@UAAXXZ
 82774fd8   2 NONE   CALLED   ?DrawSmallChar@idRenderSystemLocal@@UAAXHHHPBVidMaterial@@@Z
@@ -3150,7 +3147,6 @@
 82779038   0 ?      PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
 82779538   4 NONE   CALLED   ?ReloadModels@idRenderModelManagerLocal@@UAAX_N@Z
 82779830   8 NONE   CALLED   ?GetModel@idRenderModelManagerLocal@@AAAPAVidRenderModel@@PBD_N@Z
-82779fa8   2 MULTI  CALLED   ?VenomModelManager26@idRenderModelManagerLocal@@UAAXXZ
 8277a3c8   2 MULTI  RESOLVED ?CheckModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277a3d0   2 MULTI  RESOLVED ?FindModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277a3d8   2 NONE   CALLED   ?Init@idRenderModelManagerLocal@@UAAXXZ
@@ -3309,6 +3305,7 @@
 827df0e0   5 NONE   CALLED   ?DropClient@idAsyncServer@@QAAXHPBD@Z
 827df828   0 NONE   PAIRED   ?ProcessGetInfoMessage@idAsyncServer@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
 827e0c90   0 NONE   PAIRED   ?SendEmptyToClient@idAsyncServer@@AAA_NH_N@Z
+827e18e8   2 NONE   CALLED   ?Kill@idAsyncServer@@QAAXXZ
 827e1a28   0 NONE   PAIRED   ?ProcessConnectMessage@idAsyncServer@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
 827e2620   1 NONE   CALLED   ?ProcessReliableClientMessages@idAsyncServer@@AAAXH@Z
 827e2878   1 NONE   CALLED   ?ProcessUnreliableClientMessage@idAsyncServer@@AAAXHABVidBitMsg@@@Z
@@ -3380,7 +3377,6 @@
 8280fd40   0 NONE   PAIRED   ?GetLastQuickSave@idSessionLocal@@QAA?AVidStr@@XZ
 828103e8   2 NONE   CALLED   ?Draw@idSessionLocal@@QAAXXZ
 828112b8   0 NONE   PAIRED   ?StartWipe@idSessionLocal@@QAAXPBD_N@Z
-82811408   2 NONE   CALLED   ?Stop@idSessionLocal@@UAAXXZ
 82811618   0 NONE   PAIRED   ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 828127e0   0 NONE   PAIRED   ?SaveGame_f@@YAXABVidCmdArgs@@@Z
 82812948   2 NONE   CALLED   ?PacifierUpdate@idSessionLocal@@UAAXXZ
@@ -3770,7 +3766,7 @@
 828d9790   4 NONE   CALLED   ?DrawStretchPic@idGuiModel@@QAAXPBVidDrawVert@@PBHHHPBVidMaterial@@_NMMMM@Z
 828da570   2 NONE   CALLED   ?EmitSurface@idGuiModel@@AAAXPAUguiModelSurface_t@@QAM1_N@Z
 828da880   4 NONE   CALLED   ??0idGuiModel@@QAA@XZ
-828dacc8   3 NONE   CALLED   ?EmitFullScreen@idGuiModel@@QAAXXZ
+828dacc8   5 NONE   CALLED   ?EmitFullScreen@idGuiModel@@QAAXXZ
 828dc558   2 MULTI  RESOLVED ?ClientGetIncomingRate@idNetworkSystem@@UAAHXZ
 828dc590   2 MULTI  RESOLVED ?ClientGetOutgoingRate@idNetworkSystem@@UAAHXZ
 828dc610   2 MULTI  RESOLVED ?ClientGetPrediction@idNetworkSystem@@UAAHXZ
@@ -3962,6 +3958,7 @@
 8290c308   4 MULTI  RESOLVED ??__Er_skipBlendLights@@YAXXZ
 8290c378   4 MULTI  RESOLVED ??__Er_skipFogLights@@YAXXZ
 8290c3e8   4 MULTI  RESOLVED ??__Er_skipDeforms@@YAXXZ
+8290c458   4 MULTI  RESOLVED ??__Er_skipFrontEnd@@YAXXZ
 8290c4c8   4 MULTI  RESOLVED ??__Er_skipUpdates@@YAXXZ
 8290c5a8   4 MULTI  RESOLVED ??__Er_skipSpecular@@YAXXZ
 8290c618   4 MULTI  RESOLVED ??__Er_skipBump@@YAXXZ
@@ -5550,6 +5547,7 @@
 829343d0   2 MULTI  RESOLVED ??__Fr_skipBlendLights@@YAXXZ
 829343e8   2 MULTI  RESOLVED ??__Fr_skipFogLights@@YAXXZ
 82934400   2 MULTI  RESOLVED ??__Fr_skipDeforms@@YAXXZ
+82934418   2 MULTI  RESOLVED ??__Fr_skipFrontEnd@@YAXXZ
 82934430   2 MULTI  RESOLVED ??__Fr_skipUpdates@@YAXXZ
 82934460   2 MULTI  RESOLVED ??__Fr_skipSpecular@@YAXXZ
 82934478   2 MULTI  RESOLVED ??__Fr_skipBump@@YAXXZ
