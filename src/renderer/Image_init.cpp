@@ -990,7 +990,11 @@ static filterName_t textureFilters[] = {
 		}
 
 		// make sure we don't start a background load
+#ifdef _XENON
+		if ( !glt->loaded ) {
+#else
 		if ( glt->texnum == idImage::TEXTURE_NOT_LOADED ) {
+#endif
 			continue;
 		}
 		glt->Bind();
@@ -1196,16 +1200,28 @@ void R_ListImages_f( const idCmdArgs &args ) {
 		if ( matchTag && image->classification != matchTag ) {
 			continue;
 		}
+#ifdef _XENON
+		if ( unloaded && image->loaded ) {
+#else
 		if ( unloaded && image->texnum != idImage::TEXTURE_NOT_LOADED ) {
+#endif
 			continue;
 		}
 		if ( partial && !image->isPartialImage ) {
 			continue;
 		}
+#ifdef _XENON
+		if ( cached && ( !image->partialImage || !image->loaded ) ) {
+#else
 		if ( cached && ( !image->partialImage || image->texnum == idImage::TEXTURE_NOT_LOADED ) ) {
+#endif
 			continue;
 		}
+#ifdef _XENON
+		if ( uncached && ( !image->partialImage || image->loaded ) ) {
+#else
 		if ( uncached && ( !image->partialImage || image->texnum != idImage::TEXTURE_NOT_LOADED ) ) {
+#endif
 			continue;
 		}
 
@@ -1859,7 +1875,11 @@ void idImage::StartBackgroundImageLoad() {
 	while ( ( totalSize + needed ) > globalImages->image_cacheMegs.GetFloat() * 1024 * 1024 ) {
 		// purge the least recently used
 		idImage	*check = globalImages->cacheLRU.cacheUsagePrev;
+#ifdef _XENON
+		if ( check->loaded ) {
+#else
 		if ( check->texnum != TEXTURE_NOT_LOADED ) {
+#endif
 			totalSize -= check->StorageSize();
 			if ( globalImages->image_showBackgroundLoads.GetBool() ) {
 				common->Printf( "purging %s\n", check->imgName.c_str() );
@@ -2090,6 +2110,44 @@ void idImageManager::EndLevelLoad() {
 	int		keepCount = 0;
 	int		loadCount = 0;
 
+#ifdef _XENON
+	// XENON: nothing is purged here; images sharing textures keep their source referenced,
+	// and the referenced ones that are not loaded yet are loaded now
+	numLoadedImages = 0;
+	for ( int i = 0 ; i < images.Num() ; i++ ) {
+		idImage	*image = images[ i ];
+		if ( image->shareMode == 1 && image->levelLoadReferenced && image->sharedImage ) {
+			image->sharedImage->levelLoadReferenced = true;
+		}
+	}
+
+	for ( int i = 0 ; i < images.Num() ; i++ ) {
+		idImage	*image = images[ i ];
+		if ( image->generatorFunction ) {
+			continue;
+		}
+
+		if ( image->levelLoadReferenced && !image->loaded ) {
+			loadCount++;
+			if ( image->shareMode != 1 ) {
+				image->ActuallyLoadImage( true, false );
+				if ( !image->texture4 && !image->texture ) {
+					image->MakeDefault();
+				} else {
+					numLoadedImages++;
+				}
+				if ( image->defaulted ) {
+					common->Warning( "%s - Image Defaulted...", image->imgName.c_str() );
+				}
+			}
+
+			if ( ( loadCount & 15 ) == 0 ) {
+				session->PacifierUpdate();
+			}
+		}
+	}
+#else
+
 	// purge the ones we don't need
 	for ( int i = 0 ; i < images.Num() ; i++ ) {
 		idImage	*image = images[ i ];
@@ -2101,7 +2159,11 @@ void idImageManager::EndLevelLoad() {
 //			common->Printf( "Purging %s\n", image->imgName.c_str() );
 			purgeCount++;
 			image->PurgeImage();
+#ifdef _XENON
+		} else if ( image->loaded ) {
+#else
 		} else if ( image->texnum != idImage::TEXTURE_NOT_LOADED ) {
+#endif
 //			common->Printf( "Keeping %s\n", image->imgName.c_str() );
 			keepCount++;
 		}
@@ -2114,7 +2176,11 @@ void idImageManager::EndLevelLoad() {
 			continue;
 		}
 
+#ifdef _XENON
+		if ( image->levelLoadReferenced && !image->loaded && !image->partialImage ) {
+#else
 		if ( image->levelLoadReferenced && image->texnum == idImage::TEXTURE_NOT_LOADED && !image->partialImage ) {
+#endif
 //			common->Printf( "Loading %s\n", image->imgName.c_str() );
 			loadCount++;
 			image->ActuallyLoadImage( true, false );
@@ -2124,6 +2190,8 @@ void idImageManager::EndLevelLoad() {
 			}
 		}
 	}
+
+#endif
 
 	int	end = Sys_Milliseconds();
 	common->Printf( "%5i purged from previous\n", purgeCount );
@@ -2141,12 +2209,14 @@ idImageManager::StartBuild
 void idImageManager::StartBuild() {
 	ddsList.Clear();
 	ddsHash.Free();
+#ifndef _XENON	// XENON: no TGA lists
 	// HUMANHEAD
 	unknownDDSList.Clear();
 	unknownDDSHash.Free();
 	removeTGAList.Clear();
 	removeTGAHash.Free();
 	// HUMANHEAD END
+#endif
 }
 
 /*
@@ -2190,6 +2260,7 @@ void idImageManager::FinishBuild( bool removeDups ) {
 	ddsList.Clear();
 	ddsHash.Free();
 
+#ifndef _XENON	// XENON: no TGA lists
 	// HUMANHEAD: batch file that deletes the TGAs now covered by DDS files
 	batchFile = fileSystem->OpenFileWrite( "removeTGAs.bat", "fs_savepath" );
 	if ( batchFile ) {
@@ -2204,6 +2275,7 @@ void idImageManager::FinishBuild( bool removeDups ) {
 	removeTGAList.Clear();
 	removeTGAHash.Free();
 	// HUMANHEAD END
+#endif
 }
 
 /*
@@ -2239,12 +2311,14 @@ void idImageManager::AddCompressedImage( const char *imageName, bool compressed 
 		}
 	}
 
+#ifndef _XENON	// XENON: no TGA lists
 	if ( !compressed ) {
 		removeTGAList.Remove( name );
 		unknownDDSList.AddUnique( name );
 	} else if ( unknownDDSList.FindIndex( name ) == -1 ) {
 		removeTGAList.AddUnique( name );
 	}
+#endif
 }
 
 /*

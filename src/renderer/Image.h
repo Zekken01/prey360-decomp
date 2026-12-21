@@ -203,6 +203,11 @@ public:
 	bool		CheckPrecompressedImage( bool fullLoad );
 	void		UploadPrecompressedImage( byte *data, int len );
 	void		ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd );
+#ifdef _XENON
+	void		ReleaseSharedTextures();		// XENON: UNVERIFIED names for these three
+	void		DecShareCount();
+	void		ShareTextures( idImage *source );
+#endif
 	void		StartBackgroundImageLoad();
 	int			BitsForInternalFormat( int internalFormat ) const;
 	void		UploadCompressedNormalMap( int width, int height, const byte *rgba, int mipLevel );
@@ -213,7 +218,27 @@ public:
 
 	// data commonly accessed is grouped here
 	static const int TEXTURE_NOT_LOADED = -1;
+#ifdef _XENON
+	// XENON: Venom's D3D data comes first (names UNVERIFIED), and texnum is a flag
+	struct D3DBaseTexture *texture;				// 0x00
+	struct D3DBaseTexture *texture4;			// 0x04: UNKNOWN, created for cube images
+	bool				externalTexture;		// 0x08: UNVERIFIED, texture is not released with the image
+	bool				d3dLoaded;				// 0x09: UNVERIFIED, set while the D3D textures exist
+	byte				unknown0A[0x38 - 0x0A];	// UNKNOWN
+	int					d3dWidth;				// 0x38
+	int					d3dHeight;				// 0x3C
+	int					d3dMemory;				// 0x40: counted in the device's texture memory totals
+	int					d3dLevels;				// 0x44
+	byte				unknown48;				// UNKNOWN
+	bool				unknown49;				// 0x49: UNKNOWN, counted separately in the device's totals
+	bool				unknown4A;				// 0x4A: UNKNOWN
+	idImage *			sharedImage;			// 0x4C: UNKNOWN, an image whose textures this one uses
+	int					shareMode;				// 0x50: 0 owns its textures, 1 borrows sharedImage's. UNVERIFIED
+	int					shareCount;				// 0x54: images borrowing this one's textures. UNVERIFIED
+	bool				loaded;					// 0x58: replaces texnum != TEXTURE_NOT_LOADED
+#else
 	GLuint				texnum;					// gl texture binding, will be TEXTURE_NOT_LOADED if not loaded
+#endif
 	textureType_t		type;
 	int					frameUsed;				// for texture usage in frame statistics
 	int					bindCount;				// incremented each bind
@@ -224,9 +249,6 @@ public:
 	bool				backgroundLoadInProgress;	// true if another thread is reading the complete d3t file
 	backgroundDownload_t	bgl;
 	idImage *			bglNext;				// linked from tr.backgroundImageLoads
-#ifdef _XENON
-	int					xenonUnknown[22];	// XENON: retail imgName is at 0x4C0 (0x58 later). Venom D3D texture data. UNKNOWN.
-#endif
 
 	// parameters that define this image
 	idStr				imgName;				// game path, including extension (except for cube maps), may be an image program
@@ -261,7 +283,11 @@ public:
 };
 
 ID_INLINE idImage::idImage() {
+#ifdef _XENON
+	loaded = false;
+#else
 	texnum = TEXTURE_NOT_LOADED;
+#endif
 	partialImage = NULL;
 	type = TT_DISABLED;
 	isPartialImage = false;
@@ -425,6 +451,9 @@ public:
 // HUMANHEAD
 	idImage *			menuShotImage;
 // HUMANHEAD END
+#ifdef _XENON
+	idImage *			xenonImages[5];				// XENON: UNKNOWN, five more images (images is at 0x6C)
+#endif
 
 	//--------------------------------------------------------
 	
@@ -435,6 +464,7 @@ public:
 	idList<idImage*>	images;
 	idStrList			ddsList;
 	idHashIndex			ddsHash;
+#ifndef _XENON	// XENON: the build lists are gone
 // HUMANHEAD: two more string list / hash pairs. The first feeds removeTGAs.bat in FinishBuild;
 // the second is cleared by StartBuild. Names UNVERIFIED.
 	idStrList			removeTGAList;
@@ -442,6 +472,7 @@ public:
 	idStrList			unknownDDSList;
 	idHashIndex			unknownDDSHash;
 // HUMANHEAD END
+#endif
 
 	bool				insideLevelLoad;			// don't actually load images now
 
@@ -451,6 +482,11 @@ public:
 	// default filter modes for images
 	GLenum				textureMinFilter;
 	GLenum				textureMaxFilter;
+#ifdef _XENON
+	int					textureMipFilter;			// XENON: D3D has a separate mip filter. UNVERIFIED
+	int					numLoadedImages;			// XENON: 0x4B8, counted by EndLevelLoad. UNVERIFIED
+	int					xenonUnknown4BC[9];			// XENON: UNKNOWN
+#endif
 	float				textureAnisotropy;
 	float				textureLODBias;
 

@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 /*
 PROBLEM: compressed textures may break the zero clamp rule!
@@ -577,7 +580,9 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 	scaledBuffer = NULL;
 
 	// generate the texture number
+#ifndef _XENON
 	qglGenTextures( 1, &texnum );
+#endif
 
 	// select proper internal format before we resample
 	internalFormat = SelectInternalFormat( &pic, 1, width, height, depth, &isMonochrome );
@@ -785,7 +790,9 @@ void idImage::Generate3DImage( const byte *pic, int width, int height, int picDe
 	// FIXME: allow picmip here
 
 	// generate the texture number
+#ifndef _XENON
 	qglGenTextures( 1, &texnum );
+#endif
 
 	// select proper internal format before we resample
 	// this function doesn't need to know it is 3D, so just make it very "tall"
@@ -920,7 +927,9 @@ void idImage::GenerateCubeImage( const byte *pic[6], int size,
 	width = height = size;
 
 	// generate the texture number
+#ifndef _XENON
 	qglGenTextures( 1, &texnum );
+#endif
 
 	// select proper internal format before we resample
 	internalFormat = SelectInternalFormat( pic, 6, width, height, depth, &isMonochrome );
@@ -1500,7 +1509,9 @@ void idImage::UploadPrecompressedImage( byte *data, int len ) {
 	}
 
 	// generate the texture number
+#ifndef _XENON
 	qglGenTextures( 1, &texnum );
+#endif
 
 	int externalFormat = 0;
 
@@ -1736,6 +1747,73 @@ PurgeImage
 ===============
 */
 void idImage::PurgeImage() {
+#ifdef _XENON
+	bool own = renderDevice.IsPresentBlocked();
+	if ( own ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	if ( !loaded ) {
+		levelLoadReferenced = false;
+	}
+	switch ( shareMode ) {
+	case 0:
+		if ( shareCount > 1 ) {
+			for ( idImage *image = hashNext; image; image = image->hashNext ) {
+				if ( image->shareMode == 1 && image->sharedImage ) {
+					image->sharedImage->ReleaseSharedTextures();
+				}
+			}
+		}
+		if ( shareCount > 0 ) {
+			shareCount--;
+		}
+		if ( d3dLoaded ) {
+			if ( defaulted ) {
+				texture = NULL;
+				texture4 = NULL;
+				unknown4A = false;
+				d3dLoaded = false;
+				ReleaseSharedTextures();
+			} else {
+				if ( renderDevice.unknown00 ) {
+					renderDevice.UnbindTextures();
+				}
+				if ( texture && !externalTexture ) {
+					renderDevice.ReleaseTexture( this );
+				}
+				if ( texture4 ) {
+					renderDevice.ReleaseTexture4( this );
+				}
+				unknown4A = false;
+				d3dLoaded = false;
+			}
+		}
+		break;
+	case 1:
+		if ( sharedImage ) {
+			texture = NULL;
+			texture4 = NULL;
+			unknown4A = false;
+			d3dLoaded = false;
+			sharedImage->ReleaseSharedTextures();
+		}
+		break;
+	}
+	if ( glConfig.isInitialized ) {
+		renderDevice.UnbindTextures();
+	}
+
+	// clear all the current binding caches, so the next bind will do a real one
+	for ( int i = 0 ; i < MAX_MULTITEXTURE_UNITS ; i++ ) {
+		backEnd.glState.tmu[i].current2DMap = 0;
+		backEnd.glState.tmu[i].current3DMap = 0;
+		backEnd.glState.tmu[i].currentCubeMap = 0;
+	}
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+	return;
+#else
 	if ( texnum != TEXTURE_NOT_LOADED ) {
 		// sometimes is NULL when exiting with an error
 		if ( qglDeleteTextures ) {
@@ -1743,6 +1821,7 @@ void idImage::PurgeImage() {
 		}
 		texnum = TEXTURE_NOT_LOADED;
 	}
+#endif
 
 	// clear all the current binding caches, so the next bind will do a real one
 	for ( int i = 0 ; i < MAX_MULTITEXTURE_UNITS ; i++ ) {
@@ -1780,7 +1859,11 @@ void idImage::Bind() {
 	}
 
 	// load the image if necessary (FIXME: not SMP safe!)
+#ifdef _XENON
+	if ( !loaded ) {
+#else
 	if ( texnum == TEXTURE_NOT_LOADED ) {
+#endif
 		if ( partialImage ) {
 			// if we have a partial image, go ahead and use that
 			this->partialImage->Bind();
@@ -1823,6 +1906,7 @@ void idImage::Bind() {
 		tmu->textureType = type;
 	}
 
+#ifndef _XENON	// XENON: Venom binds through the device (not written yet)
 	// bind the texture
 	if ( type == TT_2D ) {
 		if ( tmu->current2DMap != texnum ) {
@@ -1845,6 +1929,7 @@ void idImage::Bind() {
 		GLclampf priority = 1.0f;
 		qglPrioritizeTextures( 1, &texnum, &priority );
 	}
+#endif
 }
 
 /*
@@ -1876,7 +1961,11 @@ void idImage::BindFragment() {
 	}
 
 	// load the image if necessary (FIXME: not SMP safe!)
+#ifdef _XENON
+	if ( !loaded ) {
+#else
 	if ( texnum == TEXTURE_NOT_LOADED ) {
+#endif
 		if ( partialImage ) {
 			// if we have a partial image, go ahead and use that
 			this->partialImage->BindFragment();
@@ -1897,6 +1986,7 @@ void idImage::BindFragment() {
 	frameUsed = backEnd.frameCount;
 	bindCount++;
 
+#ifndef _XENON
 	// bind the texture
 	if ( type == TT_2D ) {
 		qglBindTexture( GL_TEXTURE_2D, texnum );
@@ -1907,6 +1997,7 @@ void idImage::BindFragment() {
 	} else if ( type == TT_3D ) {
 		qglBindTexture( GL_TEXTURE_3D, texnum );
 	}
+#endif
 }
 
 
@@ -2104,6 +2195,54 @@ void idImage::SetClassification( int tag ) {
 	classification = tag;
 }
 
+#ifdef _XENON
+/*
+==================
+idImage::ReleaseSharedTextures / DecShareCount / ShareTextures
+
+XENON: images with the same source share one set of D3D textures; the owner counts its borrowers.
+==================
+*/
+void idImage::ReleaseSharedTextures() {
+	switch ( shareMode ) {
+	case 0:
+		DecShareCount();
+		break;
+	case 1:
+		if ( sharedImage ) {
+			sharedImage->ReleaseSharedTextures();
+		}
+		break;
+	}
+}
+
+void idImage::DecShareCount() {
+	shareCount--;
+}
+
+void idImage::ShareTextures( idImage *source ) {
+	if ( shareMode == 0 ) {
+		return;
+	}
+	shareMode = 1;
+	if ( source->shareMode != 0 ) {
+		source->shareMode = 0;
+	}
+	sharedImage = source;
+	texture = source->texture;
+	texture4 = source->texture4;
+	unknown4A = source->unknown4A;
+	d3dLoaded = source->d3dLoaded;
+	unknown48 = source->unknown48;
+	externalTexture = source->externalTexture;
+	d3dWidth = source->d3dWidth;
+	d3dHeight = source->d3dHeight;
+	d3dLevels = source->d3dLevels;
+	d3dMemory = source->d3dMemory;
+	source->shareCount++;
+}
+#endif
+
 /*
 ==================
 StorageSize
@@ -2112,7 +2251,11 @@ StorageSize
 int idImage::StorageSize() const {
 	int		baseSize;
 
+#ifdef _XENON
+	if ( !loaded ) {
+#else
 	if ( texnum == TEXTURE_NOT_LOADED ) {
+#endif
 		return 0;
 	}
 

@@ -484,3 +484,129 @@ void vxRenderDevice::CreateVertexDecls( void ) {
 		common->Warning( "--- Venom --- CreateVertexDeclaration failed\r\n" );
 	}
 }
+
+/*
+================
+vxRenderDevice::ReleaseTexture / ReleaseTexture4
+
+Releases one of an image's two textures and takes it out of the totals.
+================
+*/
+void vxRenderDevice::ReleaseTexture( idImage *image ) {
+	if ( renderDevice.device && image && image->texture ) {
+		image->texture->Release();
+		image->texture = NULL;
+		renderDevice.numTextures--;
+		renderDevice.textureMemory -= image->d3dMemory;
+		if ( image->unknown49 ) {
+			renderDevice.numTextures49--;
+			renderDevice.textureMemory49 -= image->d3dMemory;
+		}
+		if ( image->unknown4A ) {
+			renderDevice.numTextures4A--;
+		} else {
+			renderDevice.numTexturesNot4A--;
+		}
+		image->d3dMemory = 0;
+	}
+}
+
+void vxRenderDevice::ReleaseTexture4( idImage *image ) {
+	if ( renderDevice.device && image && image->texture4 ) {
+		image->texture4->Release();
+		image->texture4 = NULL;
+		renderDevice.numTextures--;
+		renderDevice.textureMemory -= image->d3dMemory;
+		if ( image->unknown49 ) {
+			renderDevice.numTextures49--;
+			renderDevice.textureMemory49 -= image->d3dMemory;
+		}
+		if ( image->unknown4A ) {
+			renderDevice.numTextures4A--;
+		} else {
+			renderDevice.numTexturesNot4A--;
+		}
+		image->d3dMemory = 0;
+	}
+}
+
+/*
+================
+vxRenderDevice::UnbindTextures
+================
+*/
+void vxRenderDevice::UnbindTextures( void ) {
+	for ( int i = 0; i < 8; i++ ) {
+		if ( backEndCache.boundTextures[i] ) {
+			renderDevice.device->SetTexture( i, NULL );
+		}
+		backEndCache.boundImages[i] = NULL;
+		backEndCache.boundTextures[i] = NULL;
+	}
+}
+
+/*
+================
+vxRenderDevice::CreateTexture / CreateCubeTexture
+
+Create an image's texture (any previous one is released first) and count it in the totals.
+================
+*/
+void vxRenderDevice::CreateTexture( int width, int height, int levels, idImage *image, D3DFORMAT format, BOOL flag ) {
+	if ( image->texture ) {
+		renderDevice.ReleaseTexture( image );
+	}
+	if ( SUCCEEDED( renderDevice.device->CreateTexture( width, height, levels, 0, format, D3DPOOL_MANAGED, (D3DTexture **)&image->texture, NULL ) ) ) {
+		image->d3dWidth = width;
+		image->d3dHeight = height;
+		image->d3dMemory = 0;
+		image->d3dLevels = image->texture->GetLevelCount();
+		renderDevice.textureMemory = image->d3dMemory + renderDevice.textureMemory;
+		renderDevice.numTextures++;
+		if ( image->unknown49 ) {
+			renderDevice.numTextures49++;
+			renderDevice.textureMemory49 = image->d3dMemory + renderDevice.textureMemory49;
+		} else if ( flag ) {
+			renderDevice.numTexturesNot4A++;
+		} else {
+			renderDevice.numTextures4A++;
+		}
+	} else {
+		common->Warning( "--- Venom --- Failed to Create Texture! - Check Available Memory with Shift & D...", "Error" );
+	}
+}
+
+void vxRenderDevice::CreateCubeTexture( int size, int levels, idImage *image, D3DFORMAT format, BOOL flag ) {
+	if ( image->texture4 ) {
+		renderDevice.ReleaseTexture4( image );
+	}
+	if ( SUCCEEDED( renderDevice.device->CreateCubeTexture( size, levels, 0, format, D3DPOOL_MANAGED, (D3DCubeTexture **)&image->texture4, NULL ) ) ) {
+		image->d3dLevels = levels;
+		image->d3dWidth = size;
+		image->d3dHeight = size;
+		image->d3dMemory = 0;
+		renderDevice.numTextures++;
+		if ( image->unknown49 ) {
+			renderDevice.numTextures49++;
+			renderDevice.textureMemory49 += image->d3dMemory;
+		} else if ( flag ) {
+			renderDevice.numTexturesNot4A++;
+		} else {
+			renderDevice.numTextures4A++;
+		}
+	} else {
+		common->Warning( "--- Venom --- Failed to Create Cube Texture! - Check Available Memory with Shift & D..." );
+	}
+}
+
+/*
+================
+vxRenderDevice::ResetStreams
+================
+*/
+void vxRenderDevice::ResetStreams( void ) {
+	currentVertexBuffer = NULL;
+	currentIndexBuffer = NULL;
+	device->SetStreamSource( 0, NULL, 0, 0 );
+	device->SetIndices( NULL );
+}

@@ -97,6 +97,12 @@ public:
 	void				FreeVertexDecls( void );			// 0x82747010
 	void				FreeFixedVertexShaders( void );		// 0x82746C40
 	void				FreeFixedPixelShaders( void );		// 0x82746B98
+	void				CreateTexture( int width, int height, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747400: UNVERIFIED names for these three
+	void				CreateCubeTexture( int size, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747210
+	void				ResetStreams( void );				// 0x82747538
+	void				ReleaseTexture( idImage *image );	// 0x82747328: UNVERIFIED names for these three
+	void				ReleaseTexture4( idImage *image );	// 0x82747138
+	void				UnbindTextures( void );				// 0x8274A9E8
 	void				CreateResolveTexture( void );		// 0x82746D18: UNVERIFIED names for these five
 	void				FreeUnknownTextures( void );		// 0x82746D98
 	void				IdentityMatrix( float *m );			// 0x82746F18
@@ -116,9 +122,12 @@ public:
 	bool				AcquireThreadOwnership( int owner );	// 0x827483F8: lets this thread use the device while the loading screen runs. UNVERIFIED name
 	bool				ReleaseThreadOwnership( int owner );	// 0x82748370. UNVERIFIED name
 
-	byte				unknown00[8];						// UNKNOWN
+	int					unknown00;							// UNKNOWN, PurgeImage unbinds the textures when set
+	int					unknown04;							// UNKNOWN
 	D3DDevice *			device;								// 0x08
-	byte				unknown0C[0x20 - 0x0C];				// UNKNOWN
+	void *				currentVertexBuffer;				// 0x0C: UNVERIFIED, cleared with the stream source
+	void *				currentIndexBuffer;					// 0x10: UNVERIFIED, cleared with the indices
+	byte				unknown14[0x20 - 0x14];				// UNKNOWN
 	int					vertexColorEnabled;					// 0x20
 	float				vertexColor[4];						// 0x24: SetColor's color, vertex shader constant c52
 	byte				unknown34[0x40 - 0x34];				// UNKNOWN
@@ -133,7 +142,14 @@ public:
 	byte				unknown50[0x54 - 0x50];				// UNKNOWN
 	int					width;								// 0x54: back buffer size
 	int					height;								// 0x58
-	byte				unknown5C[0x5C8 - 0x5C];			// UNKNOWN
+	byte				unknown5C[0x68 - 0x5C];				// UNKNOWN
+	int					numTextures49;						// 0x68: texture totals, by the image's flags. UNVERIFIED
+	int					numTextures4A;						// 0x6C
+	int					numTexturesNot4A;					// 0x70
+	int					numTextures;						// 0x74
+	int					textureMemory;						// 0x78
+	int					textureMemory49;					// 0x7C
+	byte				unknown80[0x5C8 - 0x80];			// UNKNOWN
 	D3DVertexDeclaration *vertexDecl;						// 0x5C8: idDrawVert's declaration
 	D3DVertexDeclaration *unknownDecl5CC;					// 0x5CC: UNKNOWN, a second declaration
 	bool				unknown5D0;							// 0x5D0: UNKNOWN, set before each frame PacifierUpdate runs

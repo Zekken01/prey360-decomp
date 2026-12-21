@@ -161,9 +161,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   shaders by whether texture unit 1 has an image.
 - **Libraries:** linking the XDK's LTCG builds (d3d9ltcg.lib and the audio ones) made matching worse,
   since it inlines D3D calls retail keeps as calls: retail linked the ordinary d3d9.lib.
-- **idImage (to do):** Venom's 0x5C bytes come first (two texture pointers at 0 and 4, a shared image
-  at 0x4C, counts at 0x50/0x54), texnum is gone, so type sits at 0x5C and partialImage at 0x68;
-  imgName stays at 0x4C0. EndLevelLoad, Bind and the loaders are Venom rewrites.
+- **idImage:** Venom's 0x58 bytes come first (two D3D textures at 0 and 4, a shared image at 0x4C, a
+  share mode at 0x50 — 0 owns its textures, 1 borrows the shared image's — and a share count at 0x54),
+  and texnum became a loaded flag at 0x58, so type sits at 0x5C; imgName stays at 0x4C0. PurgeImage,
+  EndLevelLoad, Bind and the loaders are Venom rewrites (PurgeImage and EndLevelLoad are written).
+  idImageManager: five more image pointers before images (0x6C), no HUMANHEAD TGA lists, a D3D mip
+  filter after the min/mag filters and a block from 0x4B8 (EndLevelLoad's loaded count).
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

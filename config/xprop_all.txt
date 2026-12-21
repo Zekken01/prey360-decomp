@@ -811,7 +811,6 @@
 8231bdd0   1 NONE   CALLED   ??1idDeclAF_Body@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1idEditEntities@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1idGuiModel@@QAA@XZ
-8231bdd0   1 NONE   CALLED   ??1idImage@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1idModList@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1shard_s@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1signalList_t@@QAA@XZ
@@ -3313,18 +3312,18 @@
 827a39e8   2 NONE   CALLED   ?R_SmoothNormalMap@@YAXPAEHH@Z
 827a3e40   2 NONE   CALLED   ?R_HeightmapToNormalMap@@YAXPAEHHM@Z
 827a41f0   2 NONE   CALLED   ?R_AddNormalMaps@@YAXPAEHH0HH@Z
+827a5bf0   2 NONE   CALLED   ?StorageSize@idImage@@QBAHXZ
 827a5d50   2 NONE   CALLED   ?ImageProgramStringToCompressedFileName@idImage@@QBAXPBDPAD@Z
 827a6750   1 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
 827a6978   2 NONE   CALLED   ?SetImageFilterAndRepeat@idImage@@QBAXXZ
+827a7c08   1 NONE   CALLED   ?UploadPrecompressedImage@idImage@@QAAXPAEH@Z
 827a82c8  20 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
 827a8c00   5 NONE   CALLED   ?Bind@idImage@@QAAXXZ
 827a8f00   2 NONE   CALLED   ?UploadScratch@idImage@@QAAXPBEHH@Z
 827a9188   4 NONE   CALLED   ?BindNull@idImageManager@@QAAXXZ
 827a9348   3 NONE   CALLED   ?ChangeTextureFilter@idImageManager@@QAAXXZ
 827a9868   2 NONE   CALLED   ??1idImageManager@@QAA@XZ
-827a9868   2 NONE   CALLED   ?StartBuild@idImageManager@@QAAXXZ
 827ab7b8   2 NONE   CALLED   ?PrintMemInfo@idImageManager@@QAAXPAUMemInfo_t@@@Z
-827abae0   2 NONE   CALLED   ?FinishBuild@idImageManager@@QAAX_N@Z
 827ad6b8   2 NONE   CALLED   ?EndLevelLoad@idImageManager@@QAAXXZ
 827ad970   6 NONE   CALLED   ?ImageFromFile@idImageManager@@QAAPAVidImage@@PBDW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@2W4cubeFiles_t@@@Z
 827ae5f8   6 NONE   CALLED   ?Reload@idImage@@QAAX_N0@Z
@@ -4014,6 +4013,7 @@
 8290ac10   5 MULTI  RESOLVED ??__E?image_useNormalCompression@idImageManager@@2VidCVar@@A@@YAXXZ
 8290aeb0   5 MULTI  RESOLVED ??__E?image_cacheMinK@idImageManager@@2VidCVar@@A@@YAXXZ
 8290af90   4 MULTI  RESOLVED ??__E?image_useCache@idImageManager@@2VidCVar@@A@@YAXXZ
+8290b000   4 MULTI  RESOLVED ??__E?image_showBackgroundLoads@idImageManager@@2VidCVar@@A@@YAXXZ
 8290b070   5 MULTI  RESOLVED ??__E?image_ignoreHighQuality@idImageManager@@2VidCVar@@A@@YAXXZ
 8290b1c0   1 MULTI  RESOLVED ??__EimageManager@@YAXXZ
 8290b4d0   1 MULTI  RESOLVED ??__Etr@@YAXXZ
@@ -5594,6 +5594,7 @@
 82933e40   2 MULTI  RESOLVED ??__F?image_useNormalCompression@idImageManager@@2VidCVar@@A@@YAXXZ
 82933ed0   2 MULTI  RESOLVED ??__F?image_cacheMinK@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f00   2 MULTI  RESOLVED ??__F?image_useCache@idImageManager@@2VidCVar@@A@@YAXXZ
+82933f18   2 MULTI  RESOLVED ??__F?image_showBackgroundLoads@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f30   2 MULTI  RESOLVED ??__F?image_ignoreHighQuality@idImageManager@@2VidCVar@@A@@YAXXZ
 829340c0   2 MULTI  RESOLVED ??__Ftr@@YAXXZ
 829340d0   2 MULTI  RESOLVED ??__Fr_useLightPortalFlow@@YAXXZ

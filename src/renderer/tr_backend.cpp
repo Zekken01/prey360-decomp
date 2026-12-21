@@ -803,7 +803,11 @@ void RB_ShowImages( void ) {
 	for ( i = 0 ; i < globalImages->images.Num() ; i++ ) {
 		image = globalImages->images[i];
 
+#ifdef _XENON
+		if ( !image->loaded && image->partialImage == NULL ) {
+#else
 		if ( image->texnum == idImage::TEXTURE_NOT_LOADED && image->partialImage == NULL ) {
+#endif
 			continue;
 		}
 
