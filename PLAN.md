@@ -279,6 +279,16 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   loading/startup screen images. AddRenderGui sends `guis/nodraw_script1.gui` and
   `guis/vehicles/shuttle1.gui` to the ui manager's shuttle GUI slot; Reload skips the shuttle GUI
   and sets a flag (0x82E81F1F) that HandleNamedEvent and two other functions test.
+- **vxLive:** the Live object (0x840E4248, 0x2040 bytes) has the title XNADDR at 0, three idPorts
+  at 0xA8, sockets at 0x130/0x180, four lists at 0x1C90, WSADATA at 0x1DE0 and the XNotify listener
+  at 0x1F70. Init, RunFrame (idAsyncNetwork::RunFrame calls it before the client and server, which
+  now run in critical section two) and the bandwidth probe (XNetQosServiceLookup every two minutes
+  while signed in, kept as a level 2..8) are written. The notification pump (0x827D7380, XNotifyGetNext)
+  writes a second Venom global at 0x836D7F18: a sign-in state object (gamertag idStr at 0, sign-in
+  state at 0x28, flags for the system UI, Live connection, invites and storage changes; constructor
+  0x82809778, sign-in update 0x8280C3C0). At 0x836D7FB8 sits a third object used by the poker and
+  blackjack games, god mode, the level end and the multiplayer death messages (achievements or
+  stats; constructor 0x827F1488, a list at 0xAF0). Neither is written yet.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
   every return and clears the GUI's returnCmd on the first call into a main menu GUI.
 - **Small Venom edits:** idPush::DiscardEntities tests contents signed (the Mac build is unsigned);

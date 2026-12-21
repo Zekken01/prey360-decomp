@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "../../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../../venom/vxLive.h"
+#endif
+
 #include "AsyncNetwork.h"
 
 // HUMANHEAD: PunkBuster event pumps (punkbuster/pbsv.cpp, pbcl.cpp); C linkage,
@@ -176,12 +180,24 @@ idAsyncNetwork::RunFrame
 */
 void idAsyncNetwork::RunFrame( void ) {
 	if ( console->Active() ) {
+#ifndef _XENON
 		Sys_GrabMouseCursor( false );
+#endif
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, true );
 	} else {
+#ifndef _XENON
 		Sys_GrabMouseCursor( true );
+#endif
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, false );
 	}
+#ifdef _XENON
+	// XENON: Live runs first; the client and server run inside critical section two
+	vxLive::GetInstance()->RunFrame();
+	Sys_EnterCriticalSection( CRITICAL_SECTION_TWO );
+	client.RunFrame();
+	server.RunFrame();
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_TWO );
+#else
 	client.RunFrame();
 	server.RunFrame();
 	// HUMANHEAD: let PunkBuster work; a dedicated server has no PunkBuster client
@@ -190,6 +206,7 @@ void idAsyncNetwork::RunFrame( void ) {
 		PbClientProcessEvents();
 	}
 	// HUMANHEAD END
+#endif
 }
 
 /*

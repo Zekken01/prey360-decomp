@@ -4,3 +4,6 @@
 ^\?\?[01]vxRenderSettings@@
 # vxRenderDevice shader loaders: retail rebuilds `this` from renderDevice
 ^\?Load(Vertex|Pixel)Shader@vxRenderDevice@@
+# vxLive has one instance: retail folds `this` in its constructor and destructor
+^\?\?[01]vxLive@@
+^\?[A-Za-z]+@vxUserState@@

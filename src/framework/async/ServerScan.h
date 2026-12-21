@@ -58,6 +58,11 @@ typedef struct {
 	int			rate[ MAX_ASYNC_CLIENTS ];
 	int			OSMask;
     int			challenge;
+#ifdef _XENON
+	// XENON: 0x3C more bytes, the size of an XNADDR, XNKID and XNKEY (a system link host's
+	// address and session keys). UNVERIFIED
+	byte		xenonUnknown50C[0x3C];
+#endif
 } networkServer_t;
 
 typedef enum {
@@ -134,10 +139,12 @@ private:
 	bool				incoming_net;	// set to true while new servers are fed through AddServer
 	bool				incoming_useTimeout;
 	int					incoming_lastTime;
+#ifndef _XENON	// XENON: no periodic re-sort
 // HUMANHEAD: RunFrame re-sorts the list every 2 seconds while it grows; names UNVERIFIED
 	int					nextSortTime;
 	int					numSortedLast;
 // HUMANHEAD END
+#endif
 	
 	int					lan_pingtime;	// holds the time of LAN scan
 	

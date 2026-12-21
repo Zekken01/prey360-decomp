@@ -18,8 +18,69 @@
 
 class vxLive {
 public:
-	static vxLive *		GetInstance( void );
-	bool				Init( void );
+	static vxLive *		GetInstance( void );			// 0x827D4490
+	bool				Init( void );					// 0x827D4688
+	void				RunFrame( void );				// 0x827D9020: run by idAsyncNetwork::RunFrame. UNVERIFIED names
+														// for this and the six functions it calls
+	void				UpdateBandwidth( void );		// 0x827D4508
+	void				ProcessNotifications( void );	// 0x827D7380
+	void				AsyncStopped( int code );		// 0x827D3948: the notification handlers, inlined into
+	void				OnInviteAccepted( DWORD controller );	// 0x827D3F40	ProcessNotifications
+	void				OnLiveConnectionChanged( HRESULT hr );	// 0x827D3F60
+	void				OnStorageDevicesChanged( void );		// 0x827D3FB0
+	void				OnSystemUI( BOOL open );				// 0x827D3FD0
+	void				OnSigninChanged( void );				// 0x827D4818
+	void				OnInputDevicesChanged( void );			// 0x827D7278
+	void				VenomLive8E80( void );			// 0x827D8E80
+	void				VenomLive1ED0( void );			// 0x827D1ED0
+	void				VenomLive2FB8( void );			// 0x827D2FB8
+	void				VenomLive6BD8( void );			// 0x827D6BD8
+
+	XNADDR				xnaddr;							// 0x00: the title's address, waited for by Init
+	byte				unknown024[0x30 - 0x24];		// UNKNOWN
+	int					unknown30;						// 0x30: UNKNOWN, cleared by Init
+	byte				unknown034[0x7C - 0x34];		// UNKNOWN
+	bool				unknown7C;						// 0x7C: UNKNOWN; picks 0xA4 or 0x1C68 as the state idSessionLocal::Draw tests
+	bool				unknown7D;						// 0x7D: UNKNOWN, cleared by Init
+	byte				unknown7E[0xA4 - 0x7E];			// UNKNOWN
+	int					unknownA4;						// 0xA4: UNKNOWN state
+	idPort				port0;							// 0xA8: three ports, each followed by a word. UNVERIFIED
+	int					unknownCC;
+	idPort				port1;							// 0xD0
+	int					unknownF4;
+	idPort				port2;							// 0xF8
+	int					unknown11C;
+	byte				unknown120[0x130 - 0x120];		// UNKNOWN
+	SOCKET				socket130;						// 0x130: INVALID_SOCKET after Init. UNVERIFIED
+	byte				unknown134[0x180 - 0x134];		// UNKNOWN
+	SOCKET				socket180;						// 0x180: INVALID_SOCKET after Init. UNVERIFIED
+	byte				unknown184[0x1C5C - 0x184];		// UNKNOWN
+	int					controllerID;					// 0x1C5C: g_VenomInputControllerID, copied each frame
+	byte				unknown1C60[0x1C68 - 0x1C60];	// UNKNOWN
+	int					unknown1C68;					// 0x1C68: UNKNOWN state
+	byte				unknown1C6C[0x1C88 - 0x1C6C];	// UNKNOWN
+	unsigned __int64	unknown1C88;					// 0x1C88: UNKNOWN, cleared by Init
+	idList<int>			unknownList1C90;				// 0x1C90: four lists, element types UNKNOWN
+	idList<int>			unknownList1CA0;
+	idList<int>			unknownList1CB0;
+	idList<int>			unknownList1CC0;
+	byte				unknown1CD0[0x1D20 - 0x1CD0];	// UNKNOWN
+	int					unknown1D20;					// 0x1D20: UNKNOWN, cleared by Init
+	byte				unknown1D24[0x1DD8 - 0x1D24];	// UNKNOWN
+	int					unknown1DD8;					// 0x1DD8: UNKNOWN, cleared by Init
+	byte				unknown1DDC[0x1DE0 - 0x1DDC];	// UNKNOWN
+	WSADATA				wsaData;						// 0x1DE0: from WSAStartup
+	HANDLE				notifyListener;					// 0x1F70: XNotifyCreateListener( XNOTIFY_ALL )
+	int					unknown1F74;					// 0x1F74: UNKNOWN; Init clears these two
+	int					unknown1F78;
+	XNQOS *				qos;							// 0x1F7C: the pending bandwidth probe
+	DWORD				nextQosTime;					// 0x1F80: GetTickCount time of the next probe
+	int					bandwidthLevel;					// 0x1F84: 2 (under 32 kbit/s) to 8 (112 kbit/s and up). Name UNVERIFIED
+	int					unknown1F88;					// 0x1F88: UNKNOWN, cleared by Init
+	byte				unknown1F8C[0x202C - 0x1F8C];	// UNKNOWN
+	bool				unknown202C;					// 0x202C: UNKNOWN, cleared by Init
+	byte				unknown202D[0x2038 - 0x202D];	// UNKNOWN
+	unsigned __int64	unknown2038;					// 0x2038: UNKNOWN, cleared by Init
 };
 
 #endif /* !__VXLIVE_H__ */

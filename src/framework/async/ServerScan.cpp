@@ -237,10 +237,12 @@ void idServerScan::StartServers( bool timeout ) {
 	incoming_net = true;
 	incoming_useTimeout = timeout;
 	incoming_lastTime = Sys_Milliseconds() + REFRESH_START;
+#ifndef _XENON
 // HUMANHEAD
 	nextSortTime = 0;
 	numSortedLast = 0;
 // HUMANHEAD END
+#endif
 }
 
 /*
@@ -360,6 +362,7 @@ void idServerScan::RunFrame( ) {
 		cur_info++;
 	}
 
+#ifndef _XENON	// XENON: no periodic re-sort
 // HUMANHEAD: keep the list sorted while servers come in
 	if ( numSortedLast != m_sortedServers.Num() && nextSortTime < Sys_Milliseconds() ) {
 		l_serverScan = this;
@@ -369,6 +372,7 @@ void idServerScan::RunFrame( ) {
 		numSortedLast = m_sortedServers.Num();
 	}
 // HUMANHEAD END
+#endif
 	
 	// update state
 	if ( ( !incoming_net || ( incoming_useTimeout && Sys_Milliseconds() > incoming_lastTime ) ) && net_info.GetNumKeyVals() == 0 ) {
@@ -450,6 +454,13 @@ void idServerScan::GUIUpdateSelected( void ) {
 				m_pGUI->SetStateString( va( "player%i", j + 1 ) , "" );
 			}
 		}
+#ifdef _XENON
+		// XENON: the game rules of the selected server
+		m_pGUI->SetStateString( "serverFragLimit", (*this)[ i ].serverInfo.GetString( "si_fragLimit" ) );
+		m_pGUI->SetStateString( "serverTimeLimit", (*this)[ i ].serverInfo.GetString( "si_timeLimit" ) );
+		m_pGUI->SetStateString( "serverTeamDamage", (*this)[ i ].serverInfo.GetString( "si_teamDamage" ) );
+		cvarSystem->SetCVarInteger( "si_teamDamage", (*this)[ i ].serverInfo.GetInt( "si_teamDamage" ) );
+#endif
 		m_pGUI->SetStateString( "server_map", (*this)[ i ].serverInfo.GetString( "si_mapName" ) );
 #ifdef _XENON
 		fileSystem->FindMapScreenshot( (*this)[ i ].serverInfo.GetString( "si_map" ), screenshot, MAX_STRING_CHARS );

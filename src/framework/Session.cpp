@@ -32,6 +32,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/Game_local.h"	// HUMANHEAD: the Mac binary initialises Game_local.h and Player.h constants here
 
 #include "Session_local.h"
+#ifdef _XENON
+#include "../venom/vxUserState.h"
+#endif
 #include "../renderer/tr_local.h"	// HUMANHEAD: LoadLoadingGui purges the save-game screenshot image
 #ifdef _XENON
 #include "../venom/vxRenderDevice.h"
@@ -69,6 +72,96 @@ idCVar	e3_demoIndex( "e3_demoIndex", "0", CVAR_INTEGER, "" );
 
 int					g_rdRenderCrop[3];	// HUMANHEAD: crop width, height, power of two
 idSessionLocal		sessLocal;
+#ifdef _XENON
+extern idCVar		g_VenomInputControllerID;
+vxUserState			xenonUserState;		// XENON: see vxUserState.h
+
+/*
+===============
+vxUserState::vxUserState
+===============
+*/
+vxUserState::vxUserState( void ) {
+	unknown24 = -1;
+	signinChanged = 0;
+	inviteAccepted = 0;
+	unknown5C = 1;
+	signinToggled = 0;
+	signinState = 0;
+	liveConnected = 1;
+	liveConnectionChanged = 0;
+	storageChanged = 0;
+	gamertag = "";
+	signinChanged = 0;
+	unknown78 = false;
+	for ( int i = 0; i < 6; i++ ) {
+		unknown2C[i] = -2;
+	}
+	asyncState = 3;
+	unknown88 = 0;
+	unknown84 = 0;
+	unknown70 = 1;
+}
+
+/*
+===============
+vxUserState::SigninChanged
+
+Reads the active controller's sign-in state and gamertag; with notify set, a change raises the flags
+===============
+*/
+void vxUserState::SigninChanged( bool notify ) {
+	char name[32];
+
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XUSER_SIGNIN_STATE state = XUserGetSigninState( controller );
+	if ( !notify ) {
+		signinState = state;
+		signinChanged = 0;
+		signinToggled = 0;
+	} else if ( state != signinState ) {
+		if ( state == eXUserSigninState_NotSignedIn || signinState == eXUserSigninState_NotSignedIn ) {
+			signinToggled = 1;
+		}
+		signinChanged = 1;
+		signinState = state;
+	}
+	if ( state == eXUserSigninState_NotSignedIn ) {
+		SetGamertag( "" );
+	} else {
+		XUserGetName( controller, name, sizeof( name ) );
+		SetGamertag( name );
+	}
+}
+
+/*
+===============
+vxUserState::SetLiveConnected
+===============
+*/
+void vxUserState::SetLiveConnected( int connected ) {
+	if ( liveConnected != connected ) {
+		liveConnectionChanged = 1;
+		liveConnected = connected;
+	}
+}
+
+/*
+===============
+vxUserState::SetAsyncState
+===============
+*/
+void vxUserState::SetAsyncState( int state, int code ) {
+	asyncState = state;
+	if ( state == 0 ) {
+		asyncCode = code;
+		unknown8C = false;
+	}
+}
+#endif
 // HUMANHEAD: render demo capture to image (nothing in the shipped game sets these)
 bool				g_rdRenderUncrop = false;
 const char			*g_rdRenderScratch = NULL;
