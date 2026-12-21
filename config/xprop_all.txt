@@ -2491,7 +2491,6 @@
 82675380   0 NONE   PAIRED   ?DisableMenu@idMultiplayerGame@@AAAXXZ
 826760e8   1 NONE   CALLED   ?Reset@idMultiplayerGame@@QAAXXZ
 82676690   1 NONE   CALLED   ?Precache@idMultiplayerGame@@QAAXXZ
-82676e70   0 NONE   PAIRED   ?SetMapShot@idMultiplayerGame@@AAAXXZ
 826775b8   2 NONE   CALLED   ?EnoughClientsToPlay@idMultiplayerGame@@AAA_NXZ
 82677e30   4 NONE   CALLED   ?EnterGame@idMultiplayerGame@@QAAXH@Z
 82678580   0 NONE   PAIRED   ?ClientStartVote@idMultiplayerGame@@QAAXHW4voteStringType_e@1@HPAPBD@Z
@@ -3033,7 +3032,6 @@
 82744028   2 MULTI  RESOLVED ?GetClockTicks@idSysLocal@@UAANXZ
 827440e8   1 NONE   CALLED   ?Sys_TimeStampToStr@@YAPBDJ@Z
 82746cd0   0 NONE   PAIRED   ?Clear@?$idList@VidRectangle@@@@QAAXXZ
-82747138   1 NONE   CALLED   ?ReleaseTexture4@vxRenderDevice@@QAAXPAVidImage@@@Z
 82748210   3 NONE   CALLED   ?SetScissor@vxRenderDevice@@QAAXHHHH@Z
 82749348   6 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
 82749d58   1 NONE   CALLED   ?FlushIndexBatches@vxRenderDevice@@QAAXXZ
@@ -3121,7 +3119,6 @@
 82774648   2 NONE   CALLED   ?R_ForceBuildImage_f@@YAXABVidCmdArgs@@@Z
 82774840   0 NONE   PAIRED   ?GetDict@hhWeapon@@SAPBVidDict@@PBD@Z
 82774840   2 NONE   CALLED   ?InitOpenGL@idRenderSystemLocal@@UAAXXZ
-82774cf8   2 NONE   CALLED   ?Init@idRenderSystemLocal@@UAAXXZ
 82774fd8   2 NONE   CALLED   ?DrawSmallChar@idRenderSystemLocal@@UAAXHHHPBVidMaterial@@@Z
 82775410   2 MULTI  RESOLVED ?GlobalToNormalizedDeviceCoordinates@idRenderSystemLocal@@UAAXABVidVec3@@AAV2@@Z
 82775478   1 NONE   CALLED   ?R_PerformanceCounters@@YAXXZ
@@ -3247,9 +3244,8 @@
 827a39e8   2 NONE   CALLED   ?R_SmoothNormalMap@@YAXPAEHH@Z
 827a3e40   2 NONE   CALLED   ?R_HeightmapToNormalMap@@YAXPAEHHM@Z
 827a41f0   2 NONE   CALLED   ?R_AddNormalMaps@@YAXPAEHH0HH@Z
-827a5bf0   2 NONE   CALLED   ?StorageSize@idImage@@QBAHXZ
-827a5d50   2 NONE   CALLED   ?ImageProgramStringToCompressedFileName@idImage@@QBAXPBDPAD@Z
-827a6750   1 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
+827a5bf0   8 NONE   CALLED   ?StorageSize@idImage@@QBAHXZ
+827a6750   3 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
 827a6978   2 NONE   CALLED   ?SetImageFilterAndRepeat@idImage@@QBAXXZ
 827a7c08   1 NONE   CALLED   ?UploadPrecompressedImage@idImage@@QAAXPAEH@Z
 827a82c8  22 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
@@ -3258,11 +3254,11 @@
 827a9188   4 NONE   CALLED   ?BindNull@idImageManager@@QAAXXZ
 827a9348   3 NONE   CALLED   ?ChangeTextureFilter@idImageManager@@QAAXXZ
 827a9868   2 NONE   CALLED   ??1idImageManager@@QAA@XZ
-827a9968   1 NONE   CALLED   ?StartBackgroundImageLoad@idImage@@QAAXXZ
 827ab7b8   2 NONE   CALLED   ?PrintMemInfo@idImageManager@@QAAXPAUMemInfo_t@@@Z
 827acbf0   1 NONE   CALLED   ?MakeDefault@idImage@@QAAXXZ
 827ad970   8 NONE   CALLED   ?ImageFromFile@idImageManager@@QAAPAVidImage@@PBDW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@2W4cubeFiles_t@@@Z
 827ae5f8   6 NONE   CALLED   ?Reload@idImage@@QAAX_N0@Z
+827ae778   2 NONE   CALLED   ?Init@idImageManager@@QAAXXZ
 827aefb0   4 NONE   CALLED   ?RB_T_BlendLight@@YAXPBUdrawSurf_s@@@Z
 827b04b8   2 NONE   CALLED   ?RB_DrawGlowOverlay@@YAXXZ
 827b0640   2 NONE   CALLED   ?RB_FogPass@@YAXPBUdrawSurf_s@@0@Z
@@ -3283,6 +3279,7 @@
 827b5150   1 MULTI  RESOLVED ??1hhProfilerGraph@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idCinematic@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
+827b6ab0   2 NONE   CALLED   ?InitCinematic@idCinematic@@SAXXZ
 827b6d40   8 NONE   CALLED   ?RoQInterrupt@idCinematicLocal@@AAAXXZ
 827b7510   2 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
 827b7780   2 NONE   CALLED   ?BoundsReachableAreaNum_r@idAASFileLocal@@ABAHHABVidBounds@@HH@Z
@@ -3403,7 +3400,6 @@
 8281a048   2 NONE   CALLED   ?FreeModList@idFileSystemLocal@@UAAXPAVidModList@@@Z
 8281a0b8   2 NONE   CALLED   ?FreeFileList@idFileSystemLocal@@UAAXPAVidFileList@@@Z
 8281bff0   2 NONE   CALLED   ??0idFileSystemLocal@@QAA@XZ
-8281c210   2 NONE   CALLED   ?FindMapScreenshot@idFileSystemLocal@@UAAXPBDPADH_N@Z
 8281c438   2 NONE   CALLED   ?GetMapDecl@idFileSystemLocal@@UAAPBVidDict@@H@Z
 8281c5b8   2 NONE   CALLED   ?FindFile@idFileSystemLocal@@UAA?AW4findFile_t@@PBD_N@Z
 8281c8d8   2 NONE   CALLED   ?OpenFileRead@idFileSystemLocal@@UAAPAVidFile@@PBD_N0@Z
@@ -3415,8 +3411,6 @@
 8281f1c0   5 NONE   CALLED   ?ListOSFiles@idFileSystemLocal@@AAAHPBD0AAV?$idList@VidStr@@@@@Z
 8281f4f8   3 NONE   CALLED   ?GetFileList@idFileSystemLocal@@AAAHPBDABV?$idList@VidStr@@@@AAV2@AAVidHashIndex@@_N0@Z
 828237b8   0 NONE   PAIRED   ?ParseAddonDef@idFileSystemLocal@@AAAPAUaddonInfo_t@@PBDH@Z
-82824550   4 NONE   CALLED   ?CopyFileA@idFileSystemLocal@@AAAXPAVidFile@@PBD@Z
-82824718   2 NONE   CALLED   ?CopyFileA@idFileSystemLocal@@UAAXPBD0@Z
 82824f00   2 NONE   CALLED   ?OpenFileReadFlags@idFileSystemLocal@@UAAPAVidFile@@PBDHPAPAUpack_t@@_N0@Z
 82825ba8   2 NONE   CALLED   ?Dir_f@idFileSystemLocal@@SAXABVidCmdArgs@@@Z
 82826428   3 NONE   CALLED   ?LoadZipFile@idFileSystemLocal@@AAAPAUpack_t@@PBD@Z
@@ -3543,7 +3537,6 @@
 8284f588   2 MULTI  RESOLVED ?SetGamePadRumble@idCommonLocal@@UAAXHH@Z
 828501c0   1 MULTI  RESOLVED ??__FimageManager@@YAXXZ
 828501c0   2 MULTI  RESOLVED ?Com_StartBuild_f@@YAXABVidCmdArgs@@@Z
-82850510   2 NONE   CALLED   ?VPrintf@idCommonLocal@@UAAXPBDPAD@Z
 82851148   4 NONE   CALLED   ?Error@idCommonLocal@@UAAXPBDZZ
 82851da0   2 NONE   CALLED   ?FixupKeyTranslations@idCommonLocal@@UAAXPBDPADH@Z
 82852db8   2 NONE   CALLED   ?PrintMemInfo_f@@YAXABVidCmdArgs@@@Z
@@ -3664,7 +3657,7 @@
 8289cea8   0 NONE   PAIRED   ?SetupDodecahedron@idTraceModel@@QAAXABVidBounds@@@Z
 8289d700   0 NONE   PAIRED   ?SetupOctahedron@idTraceModel@@QAAXABVidBounds@@@Z
 8289ee68   2 MULTI  RESOLVED ?ShowMemoryUsage_f@idStr@@SAXABVidCmdArgs@@@Z
-8289efe8  18 NONE   CALLED   ?Copynz@idStr@@SAXPADPBDH@Z
+8289efe8  20 NONE   CALLED   ?Copynz@idStr@@SAXPADPBDH@Z
 8289f830   1 NONE   CALLED   ?StripLeading@idStr@@QAAXD@Z
 8289fa38   0 NONE   PAIRED   ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
 8289fa38  53 MULTI  RESOLVED ?FreeData@idStr@@QAAXXZ
@@ -3776,6 +3769,7 @@
 828d9360   2 NONE   CALLED   ?DrawStretchTri@idGuiModel@@QAAXVidVec2@@00000PBVidMaterial@@@Z
 828d9790   4 NONE   CALLED   ?DrawStretchPic@idGuiModel@@QAAXPBVidDrawVert@@PBHHHPBVidMaterial@@_NMMMM@Z
 828da570   2 NONE   CALLED   ?EmitSurface@idGuiModel@@AAAXPAUguiModelSurface_t@@QAM1_N@Z
+828da880   4 NONE   CALLED   ??0idGuiModel@@QAA@XZ
 828dacc8   3 NONE   CALLED   ?EmitFullScreen@idGuiModel@@QAAXXZ
 828dc558   2 MULTI  RESOLVED ?ClientGetIncomingRate@idNetworkSystem@@UAAHXZ
 828dc590   2 MULTI  RESOLVED ?ClientGetOutgoingRate@idNetworkSystem@@UAAHXZ
@@ -3866,10 +3860,10 @@
 82906a10   2 MULTI  RESOLVED ??__Ecom_showMemoryUsage@@YAXXZ
 82906a80   2 MULTI  RESOLVED ??__Ecom_showAsyncStats@@YAXXZ
 82906af0   2 MULTI  RESOLVED ??__Ecom_showSoundDecoders@@YAXXZ
-82906b60   2 MULTI  RESOLVED ??__Ecom_timestampPrints@@YAXXZ
+82906b60   5 MULTI  RESOLVED ??__Ecom_timestampPrints@@YAXXZ
 82906bd0   5 MULTI  RESOLVED ??__Ecom_timescale@@YAXXZ
 82906c40   5 MULTI  RESOLVED ??__Ecom_logFile@@YAXXZ
-82906cb0   2 MULTI  RESOLVED ??__Ecom_logFileName@@YAXXZ
+82906cb0   5 MULTI  RESOLVED ??__Ecom_logFileName@@YAXXZ
 82906d20   2 MULTI  RESOLVED ??__Ecom_makingBuild@@YAXXZ
 82906d90   2 MULTI  RESOLVED ??__Ecom_updateLoadSize@@YAXXZ
 82906e00   2 MULTI  RESOLVED ??__Ecom_videoRam@@YAXXZ
@@ -3944,6 +3938,7 @@
 8290aba0   4 MULTI  RESOLVED ??__E?image_useAllFormats@idImageManager@@2VidCVar@@A@@YAXXZ
 8290ac10   5 MULTI  RESOLVED ??__E?image_useNormalCompression@idImageManager@@2VidCVar@@A@@YAXXZ
 8290aeb0   5 MULTI  RESOLVED ??__E?image_cacheMinK@idImageManager@@2VidCVar@@A@@YAXXZ
+8290af20   5 MULTI  RESOLVED ??__E?image_cacheMegs@idImageManager@@2VidCVar@@A@@YAXXZ
 8290af90   4 MULTI  RESOLVED ??__E?image_useCache@idImageManager@@2VidCVar@@A@@YAXXZ
 8290b000   4 MULTI  RESOLVED ??__E?image_showBackgroundLoads@idImageManager@@2VidCVar@@A@@YAXXZ
 8290b070   5 MULTI  RESOLVED ??__E?image_ignoreHighQuality@idImageManager@@2VidCVar@@A@@YAXXZ
@@ -5532,6 +5527,7 @@
 82933e28   2 MULTI  RESOLVED ??__F?image_useAllFormats@idImageManager@@2VidCVar@@A@@YAXXZ
 82933e40   2 MULTI  RESOLVED ??__F?image_useNormalCompression@idImageManager@@2VidCVar@@A@@YAXXZ
 82933ed0   2 MULTI  RESOLVED ??__F?image_cacheMinK@idImageManager@@2VidCVar@@A@@YAXXZ
+82933ee8   2 MULTI  RESOLVED ??__F?image_cacheMegs@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f00   2 MULTI  RESOLVED ??__F?image_useCache@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f18   2 MULTI  RESOLVED ??__F?image_showBackgroundLoads@idImageManager@@2VidCVar@@A@@YAXXZ
 82933f30   2 MULTI  RESOLVED ??__F?image_ignoreHighQuality@idImageManager@@2VidCVar@@A@@YAXXZ

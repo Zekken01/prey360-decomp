@@ -2343,8 +2343,10 @@ void idRenderSystemLocal::Init( void ) {
 
 	idCinematic::InitCinematic( );
 
+#ifndef _XENON	// XENON: no gamma tables
 	// build brightness translation tables
 	R_SetColorMappings();
+#endif
 
 	R_InitMaterials();
 

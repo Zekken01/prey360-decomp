@@ -223,6 +223,18 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   games end with the four QuickWeaponCVar values.
 - **To do:** idMultiplayerGame::Precache walks a string list (0x829BDE80) and precaches each model_mp
   and skin_mp entry: helpers 0x827BFBF0 and 0x828B17A8 are not identified yet.
+- **Venom texture names:** compressed images are .gbg files under gbg/. An addnormals program with
+  a heightmap is named after its first image under gbg/addnormals/; other programs lose a leading
+  base/ and keep up to 16 directory levels (a test meant to add levels before digits can never pass).
+- **Map screenshots:** idFileSystem::FindMapScreenshot is id's three-argument version again, with
+  guis/assets/splash/ paths and guis/assets/splash/pdtempa as the fallback.
+- **Smaller:** renderSystem Init builds no gamma tables; image purging checks the D3D texture flag;
+  idCommonLocal::VPrintf makes an unused copy of the format with the warning colours stripped.
+- **To do:** idSIMD::InitProcessor always creates a Venom VMX processor (vtable 0x820750FC, 0xF0
+  bytes, permute tables in the constructor) and reports the module as "prey". The sound shader
+  parser (permanent, streaming, pitchMin/Max, .xma/.xwb) belongs to the XAudio work.
+  idAsyncServer::BeginLocalClient first calls a method (0x827CD9E8) on a Venom Live singleton
+  (getter 0x827D4490).
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

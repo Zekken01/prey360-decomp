@@ -502,8 +502,8 @@ void vxRenderDevice::ReleaseTexture( idImage *image ) {
 	if ( dev->device && image && image->texture ) {
 		image->texture->Release();
 		image->texture = NULL;
-		dev->numTextures--;
 		dev->textureMemory -= image->d3dMemory;
+		dev->numTextures--;
 		if ( image->unknown49 ) {
 			dev->numTextures49--;
 			dev->textureMemory49 -= image->d3dMemory;
@@ -522,8 +522,8 @@ void vxRenderDevice::ReleaseTexture4( idImage *image ) {
 	if ( dev->device && image && image->texture4 ) {
 		image->texture4->Release();
 		image->texture4 = NULL;
-		dev->numTextures--;
 		dev->textureMemory -= image->d3dMemory;
+		dev->numTextures--;
 		if ( image->unknown49 ) {
 			dev->numTextures49--;
 			dev->textureMemory49 -= image->d3dMemory;

@@ -270,7 +270,11 @@ public:
 							// the decl 'name' is in the "path" entry of the dict
 	virtual int				GetNumMaps() = 0;
 	virtual const idDict *	GetMapDecl( int i ) = 0;
+#ifdef _XENON
+	virtual void			FindMapScreenshot( const char *path, char *buf, int len ) = 0;	// XENON: id's version, no thumbnails
+#else
 	virtual void			FindMapScreenshot( const char *path, char *buf, int len, bool thumb = true ) = 0;
+#endif
 
 							// ignore case and seperator char distinctions
 	virtual bool			FilenameCompare( const char *s1, const char *s2 ) const = 0;

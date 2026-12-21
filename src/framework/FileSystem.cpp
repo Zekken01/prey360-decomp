@@ -405,7 +405,11 @@ public:
 	virtual idFile *		OpenExplicitFileWrite( const char *OSPath );
 	virtual idFile *		OpenExplicitFileAppend( const char *OSPath, bool sync );	// HUMANHEAD
 	virtual void			SetReadCount( int count ) { readCount = count; }	// HUMANHEAD
+#ifdef _XENON
+	virtual void			FindMapScreenshot( const char *path, char *buf, int len );
+#else
 	virtual void			FindMapScreenshot( const char *path, char *buf, int len, bool thumb );	// HUMANHEAD
+#endif
 	virtual void			CloseFile( idFile *f );
 	virtual void			BackgroundDownload( backgroundDownload_t *bgl );
 	virtual void			ResetReadCount( void ) { readCount = 0; }
@@ -732,7 +736,11 @@ void idFileSystemLocal::CopyFile( const char *fromOSPath, const char *toOSPath )
 	fseek( f, 0, SEEK_SET );
 
 	buf = (byte *)Mem_Alloc( len );
+#ifdef _XENON
+	if ( fread( buf, 1, len, f ) != (unsigned int)len ) {
+#else
 	if ( (unsigned int)len != fread( buf, 1, len, f ) ) {
+#endif
 		common->FatalError( "short read in idFileSystemLocal::CopyFile()\n" );
 	}
 	fclose( f );
@@ -778,7 +786,11 @@ void idFileSystemLocal::CopyFile( idFile *src, const char *toOSPath ) {
 		Mem_Free( buf );
 		return;
 	}
+#ifdef _XENON
+	if ( fwrite( buf, 1, len, f ) != (unsigned int)len ) {
+#else
 	if ( (unsigned int)len != fwrite( buf, 1, len, f ) ) {
+#endif
 		common->FatalError( "Short write in idFileSystemLocal::CopyFile()\n" );
 	}
 	fclose( f );
@@ -3602,6 +3614,33 @@ HUMANHEAD: loading-screen image for a map. Images found only in an addon pak
 are copied out to fs_savepath. Written from the Mac binary.
 ===========
 */
+#ifdef _XENON
+void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len ) {
+	idFile	*file;
+	idStr	mapname = path;
+
+	mapname.StripPath();
+	mapname.StripFileExtension();
+
+	idStr::snPrintf( buf, len, "guis/assets/splash/%s.tga", mapname.c_str() );
+	if ( ReadFile( buf, NULL, NULL ) == -1 ) {
+		// try to extract from an addon
+		file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
+		if ( file ) {
+			// save it out to an addon splash directory
+			int dlen = file->Length();
+			char *data = new char[ dlen ];
+			file->Read( data, dlen );
+			CloseFile( file );
+			idStr::snPrintf( buf, len, "guis/assets/splash/addon/%s.tga", mapname.c_str() );
+			WriteFile( buf, data, dlen, "fs_savepath" );
+			delete[] data;
+		} else {
+			idStr::Copynz( buf, "guis/assets/splash/pdtempa", len );
+		}
+	}
+}
+#else
 void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len, bool thumb ) {
 	idStr mapname = path;
 	mapname.StripPath();
@@ -3641,6 +3680,7 @@ void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len,
 		}
 	}
 }
+#endif
 
 /*
 ===========

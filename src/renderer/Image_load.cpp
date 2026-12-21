@@ -1019,6 +1019,69 @@ void idImage::ImageProgramStringToCompressedFileName( const char *imageProg, cha
 	const char	*s;
 	char	*f;
 
+#ifdef _XENON
+	// XENON: Venom's .gbg textures. An addnormals program with a heightmap is named after its
+	// first image under addnormals/; everything else loses a leading base/ and keeps up to
+	// 16 directory levels.
+	strcpy( fileName, "gbg/" );
+	f = fileName + strlen( fileName );
+
+	int depth = 0;
+	bool addNormals = false;
+	if ( strstr( imageProg, "addnormals" ) && strstr( imageProg, "heightmap" ) ) {
+		addNormals = true;
+	}
+
+	if ( addNormals ) {
+		s = imageProg;
+		strcat( fileName, "addnormals/" );
+		f = fileName + strlen( fileName );
+		while ( *s != '(' ) {
+			s++;
+		}
+		s++;
+		while ( *s == ' ' || *s == '/' ) {
+			s++;
+		}
+		while ( *s != '.' && *s != ',' ) {
+			*f++ = *s++;
+		}
+	} else {
+		int skip = 0;
+		if ( ( imageProg[0] == 'B' || imageProg[0] == 'b' ) && ( imageProg[1] == 'A' || imageProg[1] == 'a' ) && ( imageProg[2] == 'S' || imageProg[2] == 's' ) && ( imageProg[3] == 'E' || imageProg[3] == 'e' ) && imageProg[4] == '/' ) {
+			skip = 5;
+		}
+		for ( s = imageProg + skip ; *s ; s++ ) {
+			if ( *s == '/' || *s == '\\' || *s == '(' ) {
+				if ( depth < 16 ) {
+					depth++;
+					*f = '/';
+				} else {
+					*f = ' ';
+				}
+				f++;
+			} else if ( *s == '<' || *s == '>' || *s == ':' || *s == '|' || *s == '"' || *s == '.' ) {
+				*f = '_';
+				f++;
+			} else if ( *s == ' ' && *(f-1) == '/' ) {	// ignore a space right after a slash
+			} else if ( *s == ')' || *s == ',' ) {		// always ignore these
+			} else if ( *s == ' ' && depth < 16 ) {
+				// a space before a digit was meant to start a new level; the test can never pass
+				if ( s[1] > '9' && s[1] < '0' ) {
+					depth++;
+					*f = '\\';
+					f++;
+				}
+			} else {
+				*f = *s;
+				f++;
+			}
+		}
+	}
+	*f++ = 0;
+	strcat( fileName, ".gbg" );
+#else
+
 	strcpy( fileName, "dds/" );
 	f = fileName + strlen( fileName );
 
@@ -1050,6 +1113,7 @@ void idImage::ImageProgramStringToCompressedFileName( const char *imageProg, cha
 	}
 	*f++ = 0;
 	strcat( fileName, ".dds" );
+#endif
 }
 
 /*

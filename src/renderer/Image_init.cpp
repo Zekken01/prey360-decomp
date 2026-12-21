@@ -1876,7 +1876,7 @@ void idImage::StartBackgroundImageLoad() {
 		// purge the least recently used
 		idImage	*check = globalImages->cacheLRU.cacheUsagePrev;
 #ifdef _XENON
-		if ( check->loaded ) {
+		if ( check->d3dLoaded ) {
 #else
 		if ( check->texnum != TEXTURE_NOT_LOADED ) {
 #endif
@@ -2065,6 +2065,10 @@ loading the actual data.
 */
 void idImageManager::BeginLevelLoad() {
 	insideLevelLoad = true;
+#ifdef _XENON
+	// XENON: images are not purged or unmarked at the start of a level load
+	return;
+#endif
 
 	for ( int i = 0 ; i < images.Num() ; i++ ) {
 		idImage	*image = images[ i ];

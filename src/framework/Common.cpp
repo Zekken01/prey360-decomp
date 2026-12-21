@@ -388,6 +388,15 @@ void idCommonLocal::VPrintf( const char *fmt, va_list args ) {
 	int			timeLength;
 	static bool	logFileFailed = false;
 
+#ifdef _XENON
+	// XENON: a plain copy of warning formats; nothing below uses it
+	idStr format;
+	format = fmt;
+	if ( format == "^3WARNING: ^1%s\n" ) {
+		format = "WARNING : %s\n";
+	}
+#endif
+
 	// if the cvar system is not initialized
 	if ( !cvarSystem->IsInitialized() ) {
 		return;

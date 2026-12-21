@@ -1873,7 +1873,11 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 
 	if ( loadImage == "" ) {
 		char buf[1024];
+#ifdef _XENON
+		fileSystem->FindMapScreenshot( stripped, buf, sizeof( buf ) );
+#else
 		fileSystem->FindMapScreenshot( stripped, buf, sizeof( buf ), false );
+#endif
 		loadImage = buf;
 	}
 	declManager->FindMaterial( loadImage, true );
