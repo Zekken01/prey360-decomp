@@ -51,6 +51,7 @@ extern vxBackEndCache_t	backEndCache;						// 0x82A3B3C0
 
 const int MAX_XENON_SHADERS = 200;
 
+
 class vxRenderDevice {
 public:
 	bool				IsPresentBlocked( void ) const { return ( presentDisabled || loadingThreadActive ) ? true : false; }
@@ -100,6 +101,7 @@ public:
 	void				CreateTexture( int width, int height, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747400: UNVERIFIED names for these three
 	void				CreateCubeTexture( int size, int levels, idImage *image, D3DFORMAT format, BOOL flag );	// 0x82747210
 	void				ResetStreams( void );				// 0x82747538
+	void				SetSamplerStates( int unit, idImage *image );	// 0x8274A400: filter and repeat for a bound image. UNVERIFIED name
 	void				ReleaseTexture( idImage *image );	// 0x82747328: UNVERIFIED names for these three
 	void				ReleaseTexture4( idImage *image );	// 0x82747138
 	void				UnbindTextures( void );				// 0x8274A9E8
@@ -112,7 +114,7 @@ public:
 	void				SetOrtho( float left, float right, float bottom, float top, float zNear, float zFar );	// 0x8274EB08: qglOrtho as the projection. UNVERIFIED name
 	void				SetModelViewMatrix( const float *m );
 	void				SetTextureMatrix( const float *m );	// 0x82749348: transposed into c40-c43. UNVERIFIED name	// 0x82749420: VMX transpose into vertex shader constants. UNVERIFIED name
-	void				EnableTexCoordArray( bool enable );	// 0x82748DC8: qglEnable/DisableClientState( GL_TEXTURE_COORD_ARRAY ) for the current unit. UNVERIFIED name
+	void				EnableTexCoordArray( BOOL enable );	// 0x82748DC8: qglEnable/DisableClientState( GL_TEXTURE_COORD_ARRAY ) for the current unit. UNVERIFIED name
 	void				EnableTexGen( int coord );			// 0x82748E88: qglEnable( GL_TEXTURE_GEN_S + coord ) for the current unit. UNVERIFIED name
 	void				DisableTexGen( int coord );			// 0x82748E18. UNVERIFIED name
 	void				SetTexCoord( float s, float t );	// 0x8274BC78: qglTexCoord2f for the current unit (vertex shader constant c53 + unit). UNVERIFIED name
@@ -149,7 +151,9 @@ public:
 	int					numTextures;						// 0x74
 	int					textureMemory;						// 0x78
 	int					textureMemory49;					// 0x7C
-	byte				unknown80[0x5C8 - 0x80];			// UNKNOWN
+	byte				unknown80[0x2E0 - 0x80];			// UNKNOWN
+	DWORD				samplerStates[8][11];				// 0x2E0: last states set per sampler: min, mag, mip filter, address u/v/w, border, lod bias, max anisotropy
+	byte				unknown440[0x5C8 - 0x440];			// UNKNOWN
 	D3DVertexDeclaration *vertexDecl;						// 0x5C8: idDrawVert's declaration
 	D3DVertexDeclaration *unknownDecl5CC;					// 0x5CC: UNKNOWN, a second declaration
 	bool				unknown5D0;							// 0x5D0: UNKNOWN, set before each frame PacifierUpdate runs

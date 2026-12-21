@@ -1839,9 +1839,11 @@ Automatically enables 2D mapping, cube mapping, or 3D texturing if needed
 ==============
 */
 void idImage::Bind() {
+#ifndef _XENON
 	if ( tr.logFile ) {
 		RB_LogComment( "idImage::Bind( %s )\n", imgName.c_str() );
 	}
+#endif
 
 	// if this is an image that we are caching, move it to the front of the LRU chain
 	if ( partialImage ) {
@@ -1860,7 +1862,7 @@ void idImage::Bind() {
 
 	// load the image if necessary (FIXME: not SMP safe!)
 #ifdef _XENON
-	if ( !loaded ) {
+	if ( !d3dLoaded ) {
 #else
 	if ( texnum == TEXTURE_NOT_LOADED ) {
 #endif
@@ -1880,6 +1882,57 @@ void idImage::Bind() {
 	}
 
 
+#ifdef _XENON
+	// XENON: bind through the device's cache; the tmu records the image
+	frameUsed = backEnd.frameCount;
+
+	tmu_t			*tmu = &backEnd.glState.tmu[backEnd.glState.currenttmu];
+
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	switch ( type ) {
+	case TT_2D:
+	case TT_RECT:
+		tmu->current2DMap = (GLuint)this;
+		backEndCache.boundImages[backEnd.glState.currenttmu] = this;
+		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] != texture ) {
+			renderDevice.device->SetTexture( backEnd.glState.currenttmu, texture );
+			backEndCache.boundTextures[backEnd.glState.currenttmu] = texture;
+		}
+		renderDevice.SetSamplerStates( backEnd.glState.currenttmu, this );
+		break;
+	case TT_3D:
+		tmu->current3DMap = (GLuint)this;
+		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] != texture ) {
+			renderDevice.device->SetTexture( backEnd.glState.currenttmu, texture );
+			backEndCache.boundTextures[backEnd.glState.currenttmu] = texture;
+		}
+		renderDevice.SetSamplerStates( backEnd.glState.currenttmu, this );
+		backEndCache.boundImages[backEnd.glState.currenttmu] = this;
+		break;
+	case TT_CUBIC:
+		tmu->currentCubeMap = (GLuint)this;
+		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] != texture4 ) {
+			renderDevice.device->SetTexture( backEnd.glState.currenttmu, texture4 );
+			backEndCache.boundTextures[backEnd.glState.currenttmu] = texture4;
+		}
+		renderDevice.SetSamplerStates( backEnd.glState.currenttmu, this );
+		backEndCache.boundImages[backEnd.glState.currenttmu] = this;
+		break;
+	case TT_DISABLED:
+		tmu->current2DMap = 0;
+		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] ) {
+			renderDevice.device->SetTexture( backEnd.glState.currenttmu, NULL );
+		}
+		backEndCache.boundTextures[backEnd.glState.currenttmu] = NULL;
+		backEndCache.boundImages[backEnd.glState.currenttmu] = NULL;
+		break;
+	}
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+#else
 	// bump our statistic counters
 	frameUsed = backEnd.frameCount;
 	bindCount++;
@@ -1929,6 +1982,7 @@ void idImage::Bind() {
 		GLclampf priority = 1.0f;
 		qglPrioritizeTextures( 1, &texnum, &priority );
 	}
+#endif
 #endif
 }
 

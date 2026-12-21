@@ -224,7 +224,18 @@ public:
 	struct D3DBaseTexture *texture4;			// 0x04: UNKNOWN, created for cube images
 	bool				externalTexture;		// 0x08: UNVERIFIED, texture is not released with the image
 	bool				d3dLoaded;				// 0x09: UNVERIFIED, set while the D3D textures exist
-	byte				unknown0A[0x38 - 0x0A];	// UNKNOWN
+	byte				unknown0A[0x0C - 0x0A];	// UNKNOWN
+	DWORD				minFilter;				// 0x0C: sampler states, applied when bound. UNVERIFIED names
+	DWORD				magFilter;				// 0x10
+	DWORD				mipFilter;				// 0x14
+	DWORD				addressU;				// 0x18
+	DWORD				addressV;				// 0x1C
+	DWORD				addressW;				// 0x20
+	DWORD				borderColor;			// 0x24
+	DWORD				mipMapLodBias;			// 0x28
+	DWORD				unknown2C;				// UNKNOWN
+	DWORD				unknown30;				// UNKNOWN
+	DWORD				maxAnisotropy;			// 0x34
 	int					d3dWidth;				// 0x38
 	int					d3dHeight;				// 0x3C
 	int					d3dMemory;				// 0x40: counted in the device's texture memory totals

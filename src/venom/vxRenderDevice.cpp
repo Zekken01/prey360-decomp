@@ -39,24 +39,26 @@ void vxRenderDevice::SetScissor( int x, int y, int w, int h ) {
 		return;
 	}
 
+	vxRenderDevice *dev = &renderDevice;
 	RECT rect;
+	int bottom = dev->height - y;
 	rect.left = x;
-	rect.top = renderDevice.height - y - h;
+	rect.top = bottom - h;
 	rect.right = x + w;
-	rect.bottom = renderDevice.height - y;
+	rect.bottom = bottom;
 	if ( rect.left < 0 ) {
 		rect.left = 0;
 	}
-	if ( rect.right > renderDevice.width ) {
-		rect.right = renderDevice.width;
+	if ( rect.right > dev->width ) {
+		rect.right = dev->width;
 	}
 	if ( rect.top < 0 ) {
 		rect.top = 0;
 	}
-	if ( rect.bottom > renderDevice.height ) {
-		rect.bottom = renderDevice.height;
+	if ( rect.bottom > dev->height ) {
+		rect.bottom = dev->height;
 	}
-	renderDevice.device->SetScissorRect( &rect );
+	dev->device->SetScissorRect( &rect );
 }
 
 /*
@@ -183,7 +185,7 @@ void vxRenderDevice::SetStencilFunc( D3DCMPFUNC func, DWORD ref, DWORD mask ) {
 vxRenderDevice::EnableTexCoordArray
 ================
 */
-void vxRenderDevice::EnableTexCoordArray( bool enable ) {
+void vxRenderDevice::EnableTexCoordArray( BOOL enable ) {
 	texCoordArrayEnabled[backEnd.glState.currenttmu] = enable;
 	SetBoolConstant( backEnd.glState.currenttmu + 1, enable );
 }
@@ -194,9 +196,10 @@ vxRenderDevice::DisableTexGen
 ================
 */
 void vxRenderDevice::DisableTexGen( int coord ) {
-	texGenDirty = TRUE;
-	texGenEnabled[backEnd.glState.currenttmu][coord] = FALSE;
-	SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, FALSE );
+	vxRenderDevice *dev = &renderDevice;
+	dev->texGenDirty = TRUE;
+	dev->texGenEnabled[backEnd.glState.currenttmu][coord] = FALSE;
+	dev->SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, FALSE );
 }
 
 /*
@@ -205,9 +208,10 @@ vxRenderDevice::EnableTexGen
 ================
 */
 void vxRenderDevice::EnableTexGen( int coord ) {
-	texGenDirty = TRUE;
-	texGenEnabled[backEnd.glState.currenttmu][coord] = TRUE;
-	SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, TRUE );
+	vxRenderDevice *dev = &renderDevice;
+	dev->texGenDirty = TRUE;
+	dev->texGenEnabled[backEnd.glState.currenttmu][coord] = TRUE;
+	dev->SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, TRUE );
 }
 
 /*
@@ -231,9 +235,10 @@ vxRenderDevice::SetTexCoord
 ================
 */
 void vxRenderDevice::SetTexCoord( float s, float t ) {
-	texCoords[backEnd.glState.currenttmu][0] = s;
-	texCoords[backEnd.glState.currenttmu][1] = t;
-	device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, texCoords[backEnd.glState.currenttmu], 1 );
+	vxRenderDevice *dev = &renderDevice;
+	dev->texCoords[backEnd.glState.currenttmu][0] = s;
+	dev->texCoords[backEnd.glState.currenttmu][1] = t;
+	dev->device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, dev->texCoords[backEnd.glState.currenttmu], 1 );
 }
 
 /*
@@ -609,4 +614,54 @@ void vxRenderDevice::ResetStreams( void ) {
 	currentIndexBuffer = NULL;
 	device->SetStreamSource( 0, NULL, 0, 0 );
 	device->SetIndices( NULL );
+}
+
+/*
+================
+vxRenderDevice::SetSamplerStates
+
+Applies a bound image's sampler states, skipping the ones the sampler already has.
+================
+*/
+void vxRenderDevice::SetSamplerStates( int unit, idImage *image ) {
+	if ( unit > 7 || !image ) {
+		return;
+	}
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->samplerStates[unit][0] != image->minFilter ) {
+		dev->samplerStates[unit][0] = image->minFilter;
+		dev->device->SetSamplerState( unit, D3DSAMP_MINFILTER, image->minFilter );
+	}
+	if ( dev->samplerStates[unit][1] != image->magFilter ) {
+		dev->samplerStates[unit][1] = image->magFilter;
+		dev->device->SetSamplerState( unit, D3DSAMP_MAGFILTER, image->magFilter );
+	}
+	if ( dev->samplerStates[unit][2] != image->mipFilter ) {
+		dev->samplerStates[unit][2] = image->mipFilter;
+		dev->device->SetSamplerState( unit, D3DSAMP_MIPFILTER, image->mipFilter );
+	}
+	if ( dev->samplerStates[unit][3] != image->addressU ) {
+		dev->samplerStates[unit][3] = image->addressU;
+		dev->device->SetSamplerState( unit, D3DSAMP_ADDRESSU, image->addressU );
+	}
+	if ( dev->samplerStates[unit][4] != image->addressV ) {
+		dev->samplerStates[unit][4] = image->addressV;
+		dev->device->SetSamplerState( unit, D3DSAMP_ADDRESSV, image->addressV );
+	}
+	if ( dev->samplerStates[unit][5] != image->addressW ) {
+		dev->samplerStates[unit][5] = image->addressW;
+		dev->device->SetSamplerState( unit, D3DSAMP_ADDRESSW, image->addressW );
+	}
+	if ( dev->samplerStates[unit][6] != image->borderColor ) {
+		dev->samplerStates[unit][6] = image->borderColor;
+		dev->device->SetSamplerState( unit, D3DSAMP_BORDERCOLOR, image->borderColor );
+	}
+	if ( dev->samplerStates[unit][7] != image->mipMapLodBias ) {
+		dev->samplerStates[unit][7] = image->mipMapLodBias;
+		dev->device->SetSamplerState( unit, D3DSAMP_MIPMAPLODBIAS, image->mipMapLodBias );
+	}
+	if ( dev->samplerStates[unit][8] != image->maxAnisotropy ) {
+		dev->samplerStates[unit][8] = image->maxAnisotropy;
+		dev->device->SetSamplerState( unit, D3DSAMP_MAXANISOTROPY, image->maxAnisotropy );
+	}
 }

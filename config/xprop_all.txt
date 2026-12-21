@@ -3095,12 +3095,9 @@
 82744028   2 MULTI  RESOLVED ?GetClockTicks@idSysLocal@@UAANXZ
 827440e8   1 NONE   CALLED   ?Sys_TimeStampToStr@@YAPBDJ@Z
 82746cd0   0 NONE   PAIRED   ?Clear@?$idList@VidRectangle@@@@QAAXXZ
+82747138   1 NONE   CALLED   ?ReleaseTexture4@vxRenderDevice@@QAAXPAVidImage@@@Z
 82748210   3 NONE   CALLED   ?SetScissor@vxRenderDevice@@QAAXHHHH@Z
-82748dc8   6 NONE   CALLED   ?EnableTexCoordArray@vxRenderDevice@@QAAX_N@Z
-82748e18   9 NONE   CALLED   ?DisableTexGen@vxRenderDevice@@QAAXH@Z
-82748e88   9 NONE   CALLED   ?EnableTexGen@vxRenderDevice@@QAAXH@Z
 82749348   6 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
-8274bc78   3 NONE   CALLED   ?SetTexCoord@vxRenderDevice@@QAAXMM@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
 827532d0   1 MULTI  RESOLVED ?R_ListVertexCache_f@@YAXABVidCmdArgs@@@Z
 82753f10   0 NONE   PAIRED   ?R_ShowTriSurfMemory_f@@YAXABVidCmdArgs@@@Z
@@ -3318,11 +3315,12 @@
 827a6978   2 NONE   CALLED   ?SetImageFilterAndRepeat@idImage@@QBAXXZ
 827a7c08   1 NONE   CALLED   ?UploadPrecompressedImage@idImage@@QAAXPAEH@Z
 827a82c8  20 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
-827a8c00   5 NONE   CALLED   ?Bind@idImage@@QAAXXZ
+827a88e0   1 NONE   CALLED   ?ActuallyLoadImage@idImage@@QAAX_N0@Z
 827a8f00   2 NONE   CALLED   ?UploadScratch@idImage@@QAAXPBEHH@Z
 827a9188   4 NONE   CALLED   ?BindNull@idImageManager@@QAAXXZ
 827a9348   3 NONE   CALLED   ?ChangeTextureFilter@idImageManager@@QAAXXZ
 827a9868   2 NONE   CALLED   ??1idImageManager@@QAA@XZ
+827a9968   1 NONE   CALLED   ?StartBackgroundImageLoad@idImage@@QAAXXZ
 827ab7b8   2 NONE   CALLED   ?PrintMemInfo@idImageManager@@QAAXPAUMemInfo_t@@@Z
 827ad6b8   2 NONE   CALLED   ?EndLevelLoad@idImageManager@@QAAXXZ
 827ad970   6 NONE   CALLED   ?ImageFromFile@idImageManager@@QAAPAVidImage@@PBDW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@2W4cubeFiles_t@@@Z

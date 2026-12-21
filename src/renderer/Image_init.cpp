@@ -2097,9 +2097,16 @@ preload low mip levels, background load remainder on demand
 ====================
 */
 void idImageManager::EndLevelLoad() {
+#ifdef _XENON
+	idImageManager *mgr = &imageManager;
+#endif
 	int			start = Sys_Milliseconds();
 
+#ifdef _XENON
+	mgr->insideLevelLoad = false;
+#else
 	insideLevelLoad = false;
+#endif
 	if ( idAsyncNetwork::serverDedicated.GetInteger() ) {
 		return;
 	}
@@ -2111,18 +2118,18 @@ void idImageManager::EndLevelLoad() {
 	int		loadCount = 0;
 
 #ifdef _XENON
-	// XENON: nothing is purged here; images sharing textures keep their source referenced,
+	// XENON: nothing is purged here; mgr->images sharing textures keep their source referenced,
 	// and the referenced ones that are not loaded yet are loaded now
-	numLoadedImages = 0;
-	for ( int i = 0 ; i < images.Num() ; i++ ) {
-		idImage	*image = images[ i ];
+	mgr->numLoadedImages = 0;
+	for ( int i = 0 ; i < mgr->images.Num() ; i++ ) {
+		idImage	*image = mgr->images[ i ];
 		if ( image->shareMode == 1 && image->levelLoadReferenced && image->sharedImage ) {
 			image->sharedImage->levelLoadReferenced = true;
 		}
 	}
 
-	for ( int i = 0 ; i < images.Num() ; i++ ) {
-		idImage	*image = images[ i ];
+	for ( int i = 0 ; i < mgr->images.Num() ; i++ ) {
+		idImage	*image = mgr->images[ i ];
 		if ( image->generatorFunction ) {
 			continue;
 		}
@@ -2134,7 +2141,7 @@ void idImageManager::EndLevelLoad() {
 				if ( !image->texture4 && !image->texture ) {
 					image->MakeDefault();
 				} else {
-					numLoadedImages++;
+					mgr->numLoadedImages++;
 				}
 				if ( image->defaulted ) {
 					common->Warning( "%s - Image Defaulted...", image->imgName.c_str() );

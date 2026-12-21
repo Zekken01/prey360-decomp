@@ -167,6 +167,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   EndLevelLoad, Bind and the loaders are Venom rewrites (PurgeImage and EndLevelLoad are written).
   idImageManager: five more image pointers before images (0x6C), no HUMANHEAD TGA lists, a D3D mip
   filter after the min/mag filters and a block from 0x4B8 (EndLevelLoad's loaded count).
+- **"this" folded to the global:** where retail addresses the device (or the image manager) through
+  a register loaded with the global's address while ignoring `this`, the source matches with a local
+  pointer (`vxRenderDevice *dev = &renderDevice;`), not with `this` and not with `renderDevice.` on
+  every access: the compiler then indexes arrays off that pointer the way retail does (SetSamplerStates,
+  EnableTexGen, SetTexCoord). idImage::Bind binds through the device cache, keeps the image pointer in
+  the tmu fields and sets the image's sampler states (11 per sampler, cached from device+0x2E0).
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,
