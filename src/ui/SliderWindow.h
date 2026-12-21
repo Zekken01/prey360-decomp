@@ -89,6 +89,9 @@ private:
 	bool				cvar_init;
 	idWinBool			liveUpdate;
 	idWinStr			cvarGroup;	
+#ifdef _XENON
+	bool				venomStyle;		// VENOM: "venomStyle" slider (no thumb material)
+#endif
 };
 
 #endif /* !__SLIDERWINDOW_H__ */

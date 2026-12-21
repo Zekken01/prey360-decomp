@@ -626,6 +626,9 @@ typedef struct {
 	int		currentCubeMap;
 	int		texEnv;
 	textureType_t	textureType;
+#ifdef _XENON
+	int		xenonUnknown14;		// XENON: retail tmu_t is 24 bytes (GL_SelectTexture: currenttmu at 0x184). UNKNOWN
+#endif
 } tmu_t;
 
 const int MAX_MULTITEXTURE_UNITS =	8;

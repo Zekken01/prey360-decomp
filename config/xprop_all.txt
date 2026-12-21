@@ -26,6 +26,7 @@
 82122470   2 MULTI  RESOLVED ?CanUseOpenAL@idCommonLocal@@UAA_NXZ
 82122518   2 MULTI  RESOLVED ??_GidCommonLocal@@UAAPAXI@Z
 821227f8   0 NONE   PAIRED   ?RemoveAllEntities@idMapFile@@QAAXXZ
+821228c8   2 MULTI  RESOLVED ??$idListSortCompare@PBUcommandDef_s@@@@YAHPBQBUcommandDef_s@@0@Z
 821228c8   3 MULTI  RESOLVED ??$idListSortCompare@PAVidStr@@@@YAHPBQAVidStr@@0@Z
 821228c8   4 MULTI  RESOLVED ??$idListSortCompare@PBVidPoolStr@@@@YAHPBQBVidPoolStr@@0@Z
 821228e0   2 MULTI  RESOLVED ??_GidCommon@@UAAPAXI@Z
@@ -3051,8 +3052,6 @@
 8271d708   2 NONE   CALLED   ?Draw@idSliderWindow@@UAAXHMM@Z
 8271dcd0   2 NONE   CALLED   ?PostParse@idSliderWindow@@UAAXXZ
 8271de00   2 NONE   CALLED   ?HandleEvent@idSliderWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
-8271e2e0   2 NONE   CALLED   ?CommonInit@idSliderWindow@@AAAXXZ
-8271e880   2 NONE   CALLED   ?ParseInternalVar@idSliderWindow@@EAA_NPBDPAVidParser@@@Z
 8271fb10   2 NONE   CALLED   ??1idSimpleWindow@@UAA@XZ
 827204b0   0 NONE   PAIRED   ?Redraw@idSimpleWindow@@QAAXMM@Z
 82720b90   0 NONE   PAIRED   ?ValidCharacter@@YA_ND@Z
@@ -3120,7 +3119,6 @@
 82739d30   2 MULTI  RESOLVED ?HandleBuddyUpdate@idEditWindow@@UAAXPAVidWindow@@@Z
 8273a040   2 NONE   CALLED   ?InitScroller@idEditWindow@@AAAX_N@Z
 8273a9e8   2 NONE   CALLED   ?Draw@idEditWindow@@UAAXHMM@Z
-8273ae10   2 NONE   CALLED   ?CommonInit@idEditWindow@@AAAXXZ
 8273b060   2 NONE   CALLED   ?HandleEvent@idEditWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
 8273bec0   8 NONE   CALLED   ?SetFontByScale@idDeviceContext@@AAAXM@Z
 8273c610   2 MULTI  RESOLVED ?MaxCharHeight@idDeviceContext@@QAAHM@Z
@@ -3143,6 +3141,7 @@
 82741d98   3 NONE   CALLED   ?GetPacket@idPort@@QAA_NAAUnetadr_t@@PAXAAHH@Z
 82742c40   2 NONE   CALLED   ?GLimp_EnableLogging@@YAX_N@Z
 82742e78   2 MULTI  RESOLVED ?StartProcess@idSysLocal@@UAAXPBD_N@Z
+827430d8   2 MULTI  RESOLVED ?Sys_Error@@YAXPBDZZ
 82743f50   2 MULTI  RESOLVED ?FPU_EnableExceptions@idSysLocal@@UAAXH@Z
 82743fa0   2 MULTI  RESOLVED ?DLL_GetFileName@idSysLocal@@UAAXPBDPADH@Z
 82743fa8   2 MULTI  RESOLVED ?DLL_Unload@idSysLocal@@UAAXH@Z
@@ -3200,8 +3199,8 @@
 82761410   2 NONE   CALLED   ?R_FlareDeform@@YAXPAUdrawSurf_s@@@Z
 82762360   2 NONE   CALLED   ?R_TubeDeform@@YAXPAUdrawSurf_s@@@Z
 827628f0   2 NONE   CALLED   ?R_AutospriteDeform@@YAXPAUdrawSurf_s@@@Z
-827637a0   1 NONE   CALLED   ?RB_SetDefaultGLState@@YAXXZ
-82763ae0   2 NONE   CALLED   ?RB_ShowImages@@YAXXZ
+827631b8   2 NONE   RESOLVED ?GL_State@@YAXH@Z
+82763ae0   4 NONE   CALLED   ?RB_ShowImages@@YAXXZ
 82763dd0   2 NONE   CALLED   ?RB_ExecuteBackEndCommands@@YAXPBUemptyCommand_t@@@Z
 827647f0   2 NONE   CALLED   ?ValidSoundArea@idRenderWorldLocal@@UAA_NH@Z
 82764ab0   2 NONE   CALLED   ?CullEntityByPortals@idRenderWorldLocal@@QAA_NPBVidRenderEntityLocal@@PBUportalStack_s@@@Z
@@ -3381,6 +3380,7 @@
 827a6978   2 NONE   CALLED   ?SetImageFilterAndRepeat@idImage@@QBAXXZ
 827a82c8  16 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
 827a8f00   2 NONE   CALLED   ?UploadScratch@idImage@@QAAXPBEHH@Z
+827a8ff8   2 NONE   CALLED   ?CopyFramebuffer@idImage@@QAAXHHHH_N@Z
 827a9348   3 NONE   CALLED   ?ChangeTextureFilter@idImageManager@@QAAXXZ
 827a9868   2 NONE   CALLED   ??1idImageManager@@QAA@XZ
 827a9868   2 NONE   CALLED   ?StartBuild@idImageManager@@QAAXXZ
@@ -3667,7 +3667,6 @@
 8284f480   2 MULTI  RESOLVED ?InitTool@idCommonLocal@@UAAXW4toolFlag_t@@PBVidDict@@@Z
 8284f488   1 MULTI  RESOLVED ?ClearCommandLine@idCommonLocal@@AAAXXZ
 8284f588   2 MULTI  RESOLVED ?SetGamePadRumble@idCommonLocal@@UAAXHH@Z
-8284fba8   4 NONE   CALLED   ?FatalError@idCommonLocal@@UAAXPBDZZ
 8284ffc0   4 NONE   CALLED   ?SingleAsyncTic@idCommonLocal@@AAAXXZ
 828501c0   1 MULTI  RESOLVED ??__FimageManager@@YAXXZ
 828501c0   1 MULTI  RESOLVED ?Com_StartBuild_f@@YAXABVidCmdArgs@@@Z
@@ -3691,21 +3690,15 @@
 82859d5c   0 ?      PAIRED   __unwind$2557043
 82859e40   2 NONE   CALLED   ?Frame@idCommonLocal@@UAAXXZ
 8285a6d8   0 ?      PAIRED   __catch$2433883
-8285a900   2 NONE   CALLED   ?CommandCompletion@idCmdSystemLocal@@UAAXP6AXPBD@Z@Z
 8285a9c0   2 NONE   CALLED   ?ExecuteTokenizedString@idCmdSystemLocal@@AAAXABVidCmdArgs@@@Z
-8285abe0   2 NONE   CALLED   ?Wait_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
-8285afa8   2 NONE   CALLED   ?RemoveFlaggedCommands@idCmdSystemLocal@@UAAXH@Z
-8285b040   2 NONE   CALLED   ?RemoveCommand@idCmdSystemLocal@@UAAXPBD@Z
 8285b120   2 NONE   CALLED   ?Shutdown@idCmdSystemLocal@@UAAXXZ
-8285b628   2 NONE   CALLED   ?AddCommand@idCmdSystemLocal@@UAAXPBDP6AXABVidCmdArgs@@@ZH0P6AX1P6AX0@Z@Z@Z
-8285c9f8  12 NONE   CALLED   ?ListByFlags@idCmdSystemLocal@@CAXABVidCmdArgs@@W4cmdFlags_t@@@Z
 8285cda8   2 MULTI  RESOLVED ?ToolList_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
 8285cdb0   2 MULTI  RESOLVED ?GameList_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
+8285cdb8   2 MULTI  RESOLVED ?SoundList_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
 8285cdc0   2 MULTI  RESOLVED ?RendererList_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
 8285cdc8   2 MULTI  RESOLVED ?SystemList_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
 8285cdd0   2 MULTI  RESOLVED ?List_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
 8285cdd8   2 NONE   CALLED   ?ExecuteCommandBuffer@idCmdSystemLocal@@UAAXXZ
-8285cff0   2 NONE   CALLED   ?ArgCompletion@idCmdSystemLocal@@UAAXPBDP6AX0@Z@Z
 8285d098   2 NONE   CALLED   ?BufferCommandText@idCmdSystemLocal@@UAAXW4cmdExecution_t@@PBD@Z
 8285d1f8   2 NONE   CALLED   ?ExecNow_f@idCmdSystemLocal@@CAXABVidCmdArgs@@@Z
 8285e2a0   4 NONE   CALLED   ?ShutdownHash@idCollisionModelManagerLocal@@AAAXXZ
@@ -3830,7 +3823,7 @@
 828a7ec0   2 NONE   CALLED   ?ReadDirective@idParser@@AAAHXZ
 828a8e38  10 MULTI  RESOLVED ?SkipUntilString@idParser@@QAAHPBD@Z
 828a9420  22 MULTI  RESOLVED ?ExpectTokenString@idParser@@QAAHPBD@Z
-828a9740  64 MULTI  RESOLVED ?ParseBool@idParser@@QAA_NXZ
+828a9740  74 MULTI  RESOLVED ?ParseBool@idParser@@QAA_NXZ
 828a9838  95 MULTI  RESOLVED ?ParseInt@idParser@@QAAHXZ
 828a9b18   2 MULTI  RESOLVED ?RevBitFieldNoSwap@@YAXPAXH@Z
 828a9b20   4 MULTI  RESOLVED ?RevBytesNoSwap@@YAXPAXHH@Z
@@ -3860,7 +3853,7 @@
 828b08d0  33 NONE   CALLED   ?Delete@idDict@@QAAXPBD@Z
 828b1530 309 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  11 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
-828b17a8 1006 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
+828b17a8 1007 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
 828b2c80 372 NONE   CALLED   ?Clear@idDict@@QAAXXZ
 828b3758   0 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   0 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
@@ -3891,7 +3884,6 @@
 828c5930   2 NONE   CALLED   ?InitScroller@idListWindow@@AAAX_N@Z
 828c5aa8   2 MULTI  RESOLVED ?StateChanged@idListWindow@@UAAX_N@Z
 828c5ab0   2 NONE   CALLED   ?Draw@idListWindow@@UAAXHMM@Z
-828c6318   2 NONE   CALLED   ?CommonInit@idListWindow@@AAAXXZ
 828c6700   2 NONE   CALLED   ?HandleEvent@idListWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
 828c7ff8   2 NONE   CALLED   ?ParseInternalVar@idListWindow@@EAA_NPBDPAVidParser@@@Z
 828c8c90   2 NONE   CALLED   ?HandleEvent@idChoiceWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
@@ -4118,6 +4110,7 @@
 8290ba48   5 MULTI  RESOLVED ??__Er_znear@@YAXXZ
 8290bce8   5 MULTI  RESOLVED ??__Er_renderer@@YAXXZ
 8290bdc8   4 MULTI  RESOLVED ??__Er_skipSuppress@@YAXXZ
+8290bff8   4 MULTI  RESOLVED ??__Er_skipCopyTexture@@YAXXZ
 8290c068   4 MULTI  RESOLVED ??__Er_skipBackEnd@@YAXXZ
 8290c0d8   4 MULTI  RESOLVED ??__Er_skipRender@@YAXXZ
 8290c148   4 MULTI  RESOLVED ??__Er_skipRenderContext@@YAXXZ
@@ -4133,6 +4126,8 @@
 8290cb58   4 MULTI  RESOLVED ??__Er_useInteractionCulling@@YAXXZ
 8290cbc8   5 MULTI  RESOLVED ??__Er_useInteractionScissors@@YAXXZ
 8290cd18   5 MULTI  RESOLVED ??__Er_logFile@@YAXXZ
+8290cd88   5 MULTI  RESOLVED ??__Er_clear@@YAXXZ
+8290cfb8   4 MULTI  RESOLVED ??__Er_frontBuffer@@YAXXZ
 8290d098   5 MULTI  RESOLVED ??__Er_skipGuiShaders@@YAXXZ
 8290d178   4 MULTI  RESOLVED ??__Er_subviewOnly@@YAXXZ
 8290d3a8   5 MULTI  RESOLVED ??__Er_lightScale@@YAXXZ
@@ -4141,8 +4136,10 @@
 8290d728   5 MULTI  RESOLVED ??__Er_screenFraction@@YAXXZ
 8290d878   5 MULTI  RESOLVED ??__Er_singleLight@@YAXXZ
 8290d8e8   5 MULTI  RESOLVED ??__Er_singleEntity@@YAXXZ
+8290d9c8   4 MULTI  RESOLVED ??__Er_singleArea@@YAXXZ
 8290da38   4 MULTI  RESOLVED ??__Er_forceLoadImages@@YAXXZ
 8290ddb8   4 MULTI  RESOLVED ??__Er_showUpdates@@YAXXZ
+8290e0c8   5 MULTI  RESOLVED ??__Er_showImages@@YAXXZ
 8290e368   4 MULTI  RESOLVED ??__Er_showEntityScissors@@YAXXZ
 8290e3d8   5 MULTI  RESOLVED ??__Er_showInteractionFrustums@@YAXXZ
 8290e448   5 MULTI  RESOLVED ??__Er_showInteractionScissors@@YAXXZ
@@ -5687,6 +5684,7 @@
 829341f0   2 MULTI  RESOLVED ??__Fr_znear@@YAXXZ
 82934298   2 MULTI  RESOLVED ??__Fr_renderer@@YAXXZ
 829342b0   2 MULTI  RESOLVED ??__Fr_skipSuppress@@YAXXZ
+82934328   2 MULTI  RESOLVED ??__Fr_skipCopyTexture@@YAXXZ
 82934340   2 MULTI  RESOLVED ??__Fr_skipBackEnd@@YAXXZ
 82934358   2 MULTI  RESOLVED ??__Fr_skipRender@@YAXXZ
 82934370   2 MULTI  RESOLVED ??__Fr_skipRenderContext@@YAXXZ
@@ -5702,6 +5700,8 @@
 82934598   2 MULTI  RESOLVED ??__Fr_useInteractionCulling@@YAXXZ
 829345c8   2 MULTI  RESOLVED ??__Fr_useInteractionScissors@@YAXXZ
 829345f8   2 MULTI  RESOLVED ??__Fr_logFile@@YAXXZ
+82934610   2 MULTI  RESOLVED ??__Fr_clear@@YAXXZ
+82934688   2 MULTI  RESOLVED ??__Fr_frontBuffer@@YAXXZ
 829346b8   2 MULTI  RESOLVED ??__Fr_skipGuiShaders@@YAXXZ
 829346e8   2 MULTI  RESOLVED ??__Fr_subviewOnly@@YAXXZ
 82934760   2 MULTI  RESOLVED ??__Fr_lightScale@@YAXXZ
@@ -5710,8 +5710,10 @@
 82934820   2 MULTI  RESOLVED ??__Fr_screenFraction@@YAXXZ
 82934868   2 MULTI  RESOLVED ??__Fr_singleLight@@YAXXZ
 82934880   2 MULTI  RESOLVED ??__Fr_singleEntity@@YAXXZ
+829348b0   2 MULTI  RESOLVED ??__Fr_singleArea@@YAXXZ
 829348c8   2 MULTI  RESOLVED ??__Fr_forceLoadImages@@YAXXZ
 82934988   2 MULTI  RESOLVED ??__Fr_showUpdates@@YAXXZ
+82934a30   2 MULTI  RESOLVED ??__Fr_showImages@@YAXXZ
 82934ac0   2 MULTI  RESOLVED ??__Fr_showEntityScissors@@YAXXZ
 82934ad8   2 MULTI  RESOLVED ??__Fr_showInteractionFrustums@@YAXXZ
 82934af0   2 MULTI  RESOLVED ??__Fr_showInteractionScissors@@YAXXZ

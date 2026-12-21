@@ -29,6 +29,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 
 frameData_t		*frameData;
@@ -43,6 +46,47 @@ This should initialize all GL state that any part of the entire program
 may touch, including the editor.
 ======================
 */
+#ifdef _XENON
+void RB_SetDefaultGLState( void ) {
+	int		i;
+
+	RB_LogComment( "--- R_SetDefaultGLState ---\n" );
+
+	// XENON: Venom's D3D versions of Doom 3's calls, in retail's order
+	renderDevice.Clear( 0x10, 0, 1.0f, 0 );			// depth only
+	renderDevice.SetColor( 1.0f, 1.0f, 1.0f, 1.0f );
+
+	renderDevice.EnableVertexColor( false );
+	renderDevice.EnableTexGen( backEnd.glState.currenttmu, false );
+
+	//
+	// make sure our GL state vector is set correctly
+	//
+	memset( &backEnd.glState, 0, sizeof( backEnd.glState ) );
+	backEnd.glState.forceGlState = true;
+
+	renderDevice.SetColorMask( false, false, false, false );	// retail passes 0 for all four
+
+	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
+	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+	renderDevice.SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
+	renderDevice.stencilTestEnable = 0;
+
+	renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+	renderDevice.cullMode = D3DCULL_NONE;
+	renderDevice.SetRenderState( D3DRS_ZWRITEENABLE, TRUE );
+	renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_ALWAYS );
+
+	if ( r_useScissor.GetBool() ) {
+		renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
+	}
+
+	for ( i = glConfig.maxTextureUnits - 1 ; i >= 0 ; i-- ) {
+		GL_SelectTexture( i );
+		GL_TexEnv( GL_MODULATE );
+	}
+}
+#else
 void RB_SetDefaultGLState( void ) {
 	int		i;
 
@@ -102,6 +146,7 @@ void RB_SetDefaultGLState( void ) {
 		}
 	}
 }
+#endif
 
 
 /*
@@ -142,8 +187,10 @@ void GL_SelectTexture( int unit ) {
 		return;
 	}
 
+#ifndef _XENON	// XENON: Venom's back end binds textures to D3D samplers by unit
 	qglActiveTextureARB( GL_TEXTURE0_ARB + unit );
 	qglClientActiveTextureARB( GL_TEXTURE0_ARB + unit );
+#endif
 	RB_LogComment( "glActiveTextureARB( %i );\nglClientActiveTextureARB( %i );\n", unit, unit );
 
 	backEnd.glState.currenttmu = unit;
@@ -163,6 +210,31 @@ void GL_Cull( int cullType ) {
 		return;
 	}
 
+#ifdef _XENON
+	// XENON: Venom's back end keeps the D3D cull mode in its device (D3D culls clockwise or
+	// counter-clockwise faces where OpenGL culls front or back)
+	if ( cullType == CT_TWO_SIDED ) {
+		renderDevice.cullMode = D3DCULL_NONE;
+	} else  {
+		if ( backEnd.glState.faceCulling == CT_TWO_SIDED ) {
+			renderDevice.cullMode = D3DCULL_NONE;
+		}
+
+		if ( cullType == CT_BACK_SIDED ) {
+			if ( backEnd.viewDef->isMirror ) {
+				renderDevice.cullMode = D3DCULL_CCW;
+			} else {
+				renderDevice.cullMode = D3DCULL_CW;
+			}
+		} else {
+			if ( backEnd.viewDef->isMirror ) {
+				renderDevice.cullMode = D3DCULL_CW;
+			} else {
+				renderDevice.cullMode = D3DCULL_CCW;
+			}
+		}
+	}
+#else
 	if ( cullType == CT_TWO_SIDED ) {
 		qglDisable( GL_CULL_FACE );
 	} else  {
@@ -184,6 +256,7 @@ void GL_Cull( int cullType ) {
 			}
 		}
 	}
+#endif
 
 	backEnd.glState.faceCulling = cullType;
 }
@@ -201,6 +274,11 @@ void GL_TexEnv( int env ) {
 		return;
 	}
 
+#ifdef _XENON
+	// XENON: retail stores 4 (every caller passes GL_MODULATE, so LTCG keeps only that case;
+	// what Venom stored for other modes is UNKNOWN). There is no texture environment to set.
+	tmu->texEnv = 4;
+#else
 	tmu->texEnv = env;
 
 	switch ( env ) {
@@ -215,6 +293,7 @@ void GL_TexEnv( int env ) {
 		common->Error( "GL_TexEnv: invalid env '%d' passed\n", env );
 		break;
 	}
+#endif
 }
 
 /*
@@ -236,6 +315,184 @@ GL_State
 This routine is responsible for setting the most commonly changed state
 ====================
 */
+#ifdef _XENON
+/*
+====================
+GL_State
+
+XENON: Venom's version sets D3D render states through the device's state cache.
+There is no r_useStateCaching test.
+====================
+*/
+void GL_State( int stateBits ) {
+	int	diff;
+
+	if ( backEnd.glState.forceGlState ) {
+		diff = -1;
+		backEnd.glState.forceGlState = false;
+	} else {
+		diff = stateBits ^ backEnd.glState.glStateBits;
+		if ( !diff ) {
+			return;
+		}
+	}
+
+	//
+	// check depthFunc bits
+	//
+	if ( diff & ( GLS_DEPTHFUNC_EQUAL | GLS_DEPTHFUNC_LESS | GLS_DEPTHFUNC_ALWAYS ) ) {
+		if ( stateBits & GLS_DEPTHFUNC_EQUAL ) {
+			renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_EQUAL );
+		} else if ( stateBits & GLS_DEPTHFUNC_ALWAYS ) {
+			renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_ALWAYS );
+		} else {
+			renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_LESSEQUAL );
+		}
+	}
+
+	//
+	// check blend bits
+	//
+	if ( diff & ( GLS_SRCBLEND_BITS | GLS_DSTBLEND_BITS ) ) {
+		DWORD srcFactor, dstFactor;
+
+		switch ( stateBits & GLS_SRCBLEND_BITS ) {
+		case GLS_SRCBLEND_ZERO:
+			srcFactor = D3DBLEND_ZERO;
+			break;
+		case GLS_SRCBLEND_ONE:
+			srcFactor = D3DBLEND_ONE;
+			break;
+		case GLS_SRCBLEND_DST_COLOR:
+			srcFactor = D3DBLEND_DESTCOLOR;
+			break;
+		case GLS_SRCBLEND_ONE_MINUS_DST_COLOR:
+			srcFactor = D3DBLEND_INVSRCCOLOR;	// XENON: retail has the source color here, not the destination
+			break;
+		case GLS_SRCBLEND_SRC_ALPHA:
+			srcFactor = D3DBLEND_SRCALPHA;
+			break;
+		case GLS_SRCBLEND_ONE_MINUS_SRC_ALPHA:
+			srcFactor = D3DBLEND_INVSRCALPHA;
+			break;
+		case GLS_SRCBLEND_DST_ALPHA:
+			srcFactor = D3DBLEND_DESTALPHA;
+			break;
+		case GLS_SRCBLEND_ONE_MINUS_DST_ALPHA:
+			srcFactor = D3DBLEND_INVDESTALPHA;
+			break;
+		case GLS_SRCBLEND_ALPHA_SATURATE:
+			srcFactor = D3DBLEND_SRCALPHASAT;
+			break;
+		default:
+			srcFactor = D3DBLEND_ONE;		// to get warning to shut up
+			common->Error( "GL_State: invalid src blend state bits\n" );
+			break;
+		}
+
+		switch ( stateBits & GLS_DSTBLEND_BITS ) {
+		case GLS_DSTBLEND_ZERO:
+			dstFactor = D3DBLEND_ZERO;
+			break;
+		case GLS_DSTBLEND_ONE:
+			dstFactor = D3DBLEND_ONE;
+			break;
+		case GLS_DSTBLEND_SRC_COLOR:
+			dstFactor = D3DBLEND_SRCCOLOR;
+			break;
+		case GLS_DSTBLEND_ONE_MINUS_SRC_COLOR:
+			dstFactor = D3DBLEND_INVSRCCOLOR;
+			break;
+		case GLS_DSTBLEND_SRC_ALPHA:
+			dstFactor = D3DBLEND_SRCALPHA;
+			break;
+		case GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA:
+			dstFactor = D3DBLEND_INVSRCALPHA;
+			break;
+		case GLS_DSTBLEND_DST_ALPHA:
+			dstFactor = D3DBLEND_DESTALPHA;
+			break;
+		case GLS_DSTBLEND_ONE_MINUS_DST_ALPHA:
+			dstFactor = D3DBLEND_INVDESTALPHA;
+			break;
+		default:
+			dstFactor = D3DBLEND_ONE;		// to get warning to shut up
+			common->Error( "GL_State: invalid dst blend state bits\n" );
+			break;
+		}
+
+		renderDevice.SetRenderState( D3DRS_SRCBLEND, srcFactor );
+		renderDevice.SetRenderState( D3DRS_DESTBLEND, dstFactor );
+		if ( srcFactor == D3DBLEND_ONE && dstFactor == D3DBLEND_ZERO ) {
+			renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+		} else {
+			renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+		}
+	}
+
+	//
+	// check depthmask
+	//
+	if ( diff & GLS_DEPTHMASK ) {
+		if ( stateBits & GLS_DEPTHMASK ) {
+			renderDevice.SetRenderState( D3DRS_ZWRITEENABLE, FALSE );
+		} else {
+			renderDevice.SetRenderState( D3DRS_ZWRITEENABLE, TRUE );
+		}
+	}
+
+	//
+	// check colormask
+	//
+	if ( diff & (GLS_REDMASK|GLS_GREENMASK|GLS_BLUEMASK|GLS_ALPHAMASK) ) {
+		bool		r, g, b, a;
+		r = ( stateBits & GLS_REDMASK ) ? 0 : 1;
+		g = ( stateBits & GLS_GREENMASK ) ? 0 : 1;
+		b = ( stateBits & GLS_BLUEMASK ) ? 0 : 1;
+		a = ( stateBits & GLS_ALPHAMASK ) ? 0 : 1;
+		renderDevice.SetColorMask( r, g, b, a );
+	}
+
+	//
+	// fill/line mode
+	//
+	if ( diff & GLS_POLYMODE_LINE ) {
+		if ( stateBits & GLS_POLYMODE_LINE ) {
+			renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_WIREFRAME );
+		} else {
+			renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+		}
+	}
+
+	//
+	// alpha test
+	//
+	if ( diff & GLS_ATEST_BITS ) {
+		switch ( stateBits & GLS_ATEST_BITS ) {
+		case 0:
+			renderDevice.alphaTestEnable = 0;
+			break;
+		case GLS_ATEST_EQ_255:
+			renderDevice.alphaTestEnable = 1;
+			renderDevice.SetAlphaFunc( D3DCMP_EQUAL, 1.0f );
+			break;
+		case GLS_ATEST_LT_128:
+			renderDevice.alphaTestEnable = 1;
+			renderDevice.SetAlphaFunc( D3DCMP_LESS, 0.5f );
+			break;
+		case GLS_ATEST_GE_128:
+			renderDevice.alphaTestEnable = 1;
+			renderDevice.SetAlphaFunc( D3DCMP_GREATEREQUAL, 0.5f );
+			break;
+		default:
+			assert( 0 );
+			break;
+		}
+	}
+
+	backEnd.glState.glStateBits = stateBits;
+}
+#else
 void GL_State( int stateBits ) {
 	int	diff;
 	
@@ -401,6 +658,7 @@ void GL_State( int stateBits ) {
 
 	backEnd.glState.glStateBits = stateBits;
 }
+#endif
 
 
 
@@ -421,6 +679,23 @@ This is not used by the normal game paths, just by some tools
 =============
 */
 void RB_SetGL2D( void ) {
+#ifdef _XENON
+	// XENON: Venom's back end sets its 640x480 projection itself
+	renderDevice.viewportWidth = renderDevice.width;
+	renderDevice.viewportHeight = renderDevice.height;
+	if ( r_useScissor.GetBool() ) {
+		renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
+	}
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS |
+			  GLS_SRCBLEND_SRC_ALPHA |
+			  GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA );
+
+	GL_Cull( CT_TWO_SIDED );
+
+	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+	renderDevice.stencilTestEnable = 0;
+#else
 	// set 2D virtual screen size
 	qglViewport( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
 	if ( r_useScissor.GetBool() ) {
@@ -440,6 +715,7 @@ void RB_SetGL2D( void ) {
 
 	qglDisable( GL_DEPTH_TEST );
 	qglDisable( GL_STENCIL_TEST );
+#endif
 }
 
 
@@ -459,6 +735,28 @@ static void	RB_SetBuffer( const void *data ) {
 
 	backEnd.frameCount = cmd->frameCount;
 
+#ifdef _XENON
+	// XENON: Venom's back end takes the clear color with the buffer. The color is only set
+	// for the debug clears; otherwise it is passed uninitialized, as in retail.
+	D3DCOLOR color;
+	if ( r_clear.GetFloat() || idStr::Length( r_clear.GetString() ) != 1 || r_lockSurfaces.GetBool() || r_singleArea.GetBool() || r_showOverDraw.GetBool() ) {
+		float c[3];
+		if ( sscanf( r_clear.GetString(), "%f %f %f", &c[0], &c[1], &c[2] ) == 3 ) {
+			color = 0xFF000000 + ( (int)( c[0] * 255.0f ) << 16 ) + ( (int)( c[1] * 255.0f ) << 8 ) + (int)( c[2] * 255.0f );
+		} else if ( r_clear.GetInteger() == 2 ) {
+			color = D3DCOLOR_COLORVALUE( 0.0f, 0.0f,  0.0f, 1.0f );
+		} else if ( r_showOverDraw.GetBool() ) {
+			color = D3DCOLOR_COLORVALUE( 1.0f, 1.0f, 1.0f, 1.0f );
+		} else {
+			color = D3DCOLOR_COLORVALUE( 0.4f, 0.0f, 0.25f, 1.0f );
+		}
+	}
+	if ( renderDevice.unknown40 ) {
+		renderDevice.Clear( 0xF, color, 1.0f, 0 );
+	} else {
+		renderDevice.SetBuffer( cmd->buffer );
+	}
+#else
 	qglDrawBuffer( cmd->buffer );
 
 	// clear screen for debugging
@@ -477,6 +775,7 @@ static void	RB_SetBuffer( const void *data ) {
 		}
 		qglClear( GL_COLOR_BUFFER_BIT );
 	}
+#endif
 }
 
 /*
@@ -552,10 +851,12 @@ const void	RB_SwapBuffers( const void *data ) {
 		RB_ShowImages();
 	}
 
+#ifndef _XENON	// XENON: no r_finish
 	// force a gl sync if requested
 	if ( r_finish.GetBool() ) {
 		qglFinish();
 	}
+#endif
 
     RB_LogComment( "***************** RB_SwapBuffers *****************\n\n\n" );
 
@@ -582,6 +883,11 @@ const void	RB_CopyRender( const void *data ) {
 	}
 
     RB_LogComment( "***************** RB_CopyRender *****************\n" );
+
+#ifdef _XENON
+	// XENON: resolve the frame into the device's texture first
+	renderDevice.device->Resolve( 0, NULL, renderDevice.resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+#endif
 
 	if (cmd->image) {
 		cmd->image->CopyFramebuffer( cmd->x, cmd->y, cmd->imageWidth, cmd->imageHeight, false );
@@ -620,6 +926,11 @@ smp extensions, or asyncronously by another thread.
 */
 int		backEndStartTime, backEndFinishTime;
 void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
+#ifdef _XENON
+	// r_debugRenderToTexture
+	int	c_draw3d = 0, c_draw2d = 0, c_setBuffers = 0, c_swapBuffers = 0, c_copyRenders = 0;
+#endif
+
 	if ( cmds->commandId == RC_NOP && !cmds->next ) {
 		return;
 	}
@@ -637,9 +948,19 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 	for ( glowCmds = cmds ; glowCmds ; glowCmds = (const emptyCommand_t *)glowCmds->next ) {
 		switch ( glowCmds->commandId ) {
 		case RC_DRAW_GLOW_VIEW:
+#ifdef _XENON
+			if ( !renderDevice.unknown40 ) {
+				renderDevice.SetBuffer( 0 );
+			}
+#endif
 			RB_RenderGlow( glowCmds );
 			break;
 		case RC_RENDER_GLOW_IMAGE:
+#ifdef _XENON
+			if ( !renderDevice.unknown40 ) {
+				renderDevice.SetBuffer( 0 );
+			}
+#endif
 			RB_RenderGlowImage( glowCmds );
 			break;
 		case RC_SET_BUFFER:
@@ -650,16 +971,25 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 		}
 	}
 	// HUMANHEAD END
-
+#ifdef _XENON
+	backEndCommandsRun = true;
+#else
 	// r_debugRenderToTexture
 	int	c_draw3d = 0, c_draw2d = 0, c_setBuffers = 0, c_swapBuffers = 0, c_copyRenders = 0;
+#endif
 
 	for ( ; cmds ; cmds = (const emptyCommand_t *)cmds->next ) {
 		switch ( cmds->commandId ) {
 		case RC_NOP:
 			break;
 		case RC_DRAW_VIEW:
+#ifdef _XENON
+			if ( renderDevice.unknown40 ) {
+				RB_DrawView( cmds );
+			}
+#else
 			RB_DrawView( cmds );
+#endif
 			if ( ((const drawSurfsCommand_t *)cmds)->viewDef->viewEntitys ) {
 				c_draw3d++;
 			}
@@ -689,12 +1019,19 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 	}
 
 	// go back to the default texture so the editor doesn't mess up a bound image
+#ifdef _XENON
+	backEnd.glState.tmu[0].current2DMap = 0;
+#else
 	qglBindTexture( GL_TEXTURE_2D, 0 );
 	backEnd.glState.tmu[0].current2DMap = -1;
+#endif
 
 	// stop rendering on this thread
 	backEndFinishTime = Sys_Milliseconds();
 	backEnd.pc.msec = backEndFinishTime - backEndStartTime;
+#ifdef _XENON
+	xenonFrameStats[1] = backEnd.pc.msec;
+#endif
 
 	if ( r_debugRenderToTexture.GetInteger() == 1 ) {
 		common->Printf( "3d: %i, 2d: %i, SetBuf: %i, SwpBuf: %i, CpyRenders: %i, CpyFrameBuf: %i\n", c_draw3d, c_draw2d, c_setBuffers, c_swapBuffers, c_copyRenders, backEnd.c_copyFrameBuffer );

@@ -817,6 +817,10 @@ Dump out of the game to a system dialog
 void idCommonLocal::FatalError( const char *fmt, ... ) {
 	va_list		argptr;
 
+#ifdef _XENON
+	DebugBreak();	// XENON: stop in the debugger first
+#endif
+
 	// if we got a recursive error, make it fatal
 	if ( com_errorEntered ) {
 		// if we are recursively erroring while exiting

@@ -85,15 +85,16 @@ public:
 private:
 	static const int		MAX_CMD_BUFFER = 0x10000;
 
-	commandDef_t *			commands;
-
-	int						wait;
 #ifdef _XENON
-	// XENON: retail has 0x10004 more bytes here (textLength at 0x10010, textBuf at 0x10014), likely a
-	// second command buffer. UNKNOWN.
+	// XENON: retail has 0x10004 more bytes first (commands at 0x10008, textLength at 0x10010,
+	// textBuf at 0x10014), likely a second command buffer. UNKNOWN.
 	int						xenonUnknownLength;
 	byte					xenonUnknownBuf[MAX_CMD_BUFFER];
 #endif
+
+	commandDef_t *			commands;
+
+	int						wait;
 	int						textLength;
 	byte					textBuf[MAX_CMD_BUFFER];
 

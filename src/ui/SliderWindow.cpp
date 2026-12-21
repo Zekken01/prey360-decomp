@@ -56,6 +56,9 @@ void idSliderWindow::CommonInit() {
 	volumeSlider = false;	// HUMANHEAD
 
 	verticalFlip = false;
+#ifdef _XENON
+	venomStyle = false;
+#endif
 }
 
 idSliderWindow::idSliderWindow(idDeviceContext *d, idUserInterfaceLocal *g) : idWindow(d, g) {
@@ -107,6 +110,12 @@ bool idSliderWindow::ParseInternalVar(const char *_name, idParser *src) {
 		declManager->FindMaterial(thumbShader);
 		return true;
 	}
+#ifdef _XENON
+	if (idStr::Icmp(_name, "venomStyle") == 0) {	// VENOM
+		venomStyle = src->ParseBool();
+		return true;
+	}
+#endif
 	return idWindow::ParseInternalVar(_name, src);
 }
 
@@ -186,10 +195,20 @@ void idSliderWindow::SetBuddy(idWindow *buddy) {
 void idSliderWindow::PostParse() {
 	idWindow::PostParse();
 	value = 0.0;
+#ifdef _XENON
+	if ( venomStyle ) {
+		// VENOM: no thumb material; a 2 pixel wide thumb as tall as the window
+		thumbWidth = 2.0f;
+		thumbHeight = drawRect.h;
+		thumbMat = NULL;
+	} else
+#endif
+	{
 	thumbMat = declManager->FindMaterial(thumbShader);
 	thumbMat->SetSort( SS_GUI );
 	thumbWidth = thumbMat->GetImageWidth();
 	thumbHeight = thumbMat->GetImageHeight();
+	}
 	//vertical = state.GetBool("vertical");
 	//scrollbar = state.GetBool("scrollbar");
 	flags |= (WIN_HOLDCAPTURE | WIN_CANFOCUS);

@@ -131,6 +131,20 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   the 4 unknown bytes in hhPlayer after vehicleInterfaceLocal.
 - **No editors:** `ID_ALLOW_TOOLS` is off on Xenon (idCommonLocal::Quit, InitTool, ActivateTool have no tool code).
 - **srfTriangles_t:** R_AllocStaticTriSurf sets the Venom int at 0x68 to 1 after clearing the struct.
+- **Back end state (tr_backend.cpp):** Venom's device object keeps a `DWORD renderStates[D3DRS_MAX]` cache
+  at 0x634 and sets a D3D render state only when the value changes (the XDK's per-state functions,
+  e.g. D3DDevice_SetRenderState_ZFunc). GL_State maps the GLS bits to D3D blend/compare/fill values
+  (GLS_SRCBLEND_ONE_MINUS_DST_COLOR becomes D3DBLEND_INVSRCCOLOR, a Venom slip) and turns alpha blending
+  off for ONE/ZERO; alpha test is a device flag plus a reference (0..255). GL_Cull stores D3DCULL_CW/CCW
+  in the device. tmu_t is 24 bytes. GL_TexEnv stores 4. RB_SetBuffer passes a clear color that is only
+  set for the debug clears. RB_CopyRender resolves the frame into a device texture before copying.
+  Vertex colors and texgen are vertex shader bool constants (0 and unit + 1).
+- **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,
+  a shared-texture entry at 0x4C with counts at 0x50/0x54); `type` is at 0x5C, `partialImage` at 0x68.
+  PurgeImage and Bind are Venom rewrites. Not written yet.
+- **Smaller layout fixes:** idCmdSystemLocal's extra 0x10004 bytes come first (commands at 0x10008);
+  idSliderWindow has Venom's `venomStyle` flag (2-pixel thumb, no material); FatalError starts with
+  DebugBreak().
 - **GLimp and input on Xenon:** win_glimp.cpp keeps GLimp_Init/Shutdown/SwapBuffers but they start, stop
   and present through Venom's D3D back end (one global object at 0x83C24080, `vxRenderDevice` is our
   name). GLimp_SwapBuffers and UpdateScreen do nothing while the device's flag at 0x41 or the
