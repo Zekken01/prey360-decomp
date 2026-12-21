@@ -137,3 +137,4 @@ src/ui/Winvar.cpp
 src/venom/vxGamepad.cpp
 src/venom/vxLive.cpp
 src/venom/vxRenderDevice.cpp
+src/venom/vxStats.cpp

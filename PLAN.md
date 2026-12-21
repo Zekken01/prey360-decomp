@@ -301,8 +301,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   What Frame writes to the profile is the options profile (idSessionLocal::WriteProfileSettings,
   version 6: model, pad layout, toggles, look speeds, volumes, brightness, gamma, subtitles) plus
   0x5C bytes of a Venom stats object (xenonStats, 0x836D7FB8, at least 0x18A6 bytes; its
-  constructor 0x827F1488 and destructor 0x82933430 are not written yet). Written, but it differs
-  in register choice only.
+  since written as vxStats). Written, but it differs in register choice only.
+- **vxStats:** Venom's achievement and MP stats tracker (src/venom/vxStats.cpp): 44 achievement
+  slots with their XUSER_ACHIEVEMENT and XOVERLAPPED arrays (writes retried by RetryAchievements),
+  an idHashTable of 0x4C-byte stat entries, the profile-saved block, and two empty console
+  commands (TriggerAllAchievements, ListMPStats). Reset differs in scheduling only.
 - **version:** retail inlines version_s's sprintf into its initializer ("Prey 0.2", build 95,
   "win-x86", Jun  8 2006 10:39:11); ours calls the constructor.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at

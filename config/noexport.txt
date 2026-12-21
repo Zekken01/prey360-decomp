@@ -9,3 +9,5 @@
 ^\?[A-Za-z]+@vxUserState@@
 ^\?[A-Za-z]+@vxSaveGame@@
 ^\?XenonFrame@@
+# vxStats has one instance (xenonStats): retail folds `this` in its constructor and destructor
+^\?\?[01]vxStats@@

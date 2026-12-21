@@ -217,7 +217,7 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 	data++;
 	*data = xenonStats.unknownC18;
 	data++;
-	memcpy( data, xenonStats.unknownB4C, sizeof( xenonStats.unknownB4C ) );
+	memcpy( data, xenonStats.savedStats, sizeof( xenonStats.savedStats ) );
 	return 0xAC;
 }
 
@@ -278,7 +278,6 @@ idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 #ifdef _XENON
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
-vxStats				xenonStats;
 void *				xenonAutosaveBuffer;
 bool				xenonUnknown82E81DE6;
 bool				xenonUnknown82E81DE7;

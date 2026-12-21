@@ -31,6 +31,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #ifdef _XENON
 #include "../venom/vxSaveGame.h"
+#include "../venom/vxStats.h"
 #endif
 
 /*
@@ -479,19 +480,7 @@ extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
 extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal
 extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
 
-// XENON: a Venom stats object (0x836D7FB8) the minigames, god mode, the level end and the
-// multiplayer death messages report to. Name, size and fields UNVERIFIED; the constructor
-// (0x827F1488) and destructor (0x82933430) are not written yet
-class vxStats {
-public:
-	byte				unknown000[0xB4C];
-	int					unknownB4C[22];			// 0xB4C: saved with the profile settings
-	byte				unknownBA4[0xC18 - 0xBA4];
-	int					unknownC18;				// 0xC18: saved with the profile settings
-	int					unknownC1C;				// 0xC1C: saved with the profile settings as a byte
-	byte				unknownC1D[0x18A8 - 0xC1D];
-};
-extern vxStats			xenonStats;
+// XENON: xenonStats, the achievement and multiplayer stats tracker, is in vxStats.h
 extern bool				xenonUnknown82E81DE6;	// 0x82E81DE6: skips the wipe when the sign-in changes
 extern bool				xenonUnknown82E81DE7;	// 0x82E81DE7: cleared when the sign-in changes
 

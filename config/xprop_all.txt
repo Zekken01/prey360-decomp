@@ -3341,6 +3341,7 @@
 827f0978   2 NONE   CALLED   ?inflateInit2_@@YAHPAUz_stream_s@@HPBDH@Z
 827f0e10   0 NONE   PAIRED   ?unzGetCurrentFileInfo@@YAHPAXPAUunz_file_info_s@@PADK0K2K@Z
 827f1030   0 NONE   PAIRED   ?ReadShort@idBitMsg@@QBAHXZ
+827f1288   2 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
 827f4000   0 NONE   PAIRED   ?UpdateSoundOptions@idSessionLocal@@QAAXXZ
 827f4298   0 NONE   PAIRED   ?UpdateMPLevelShot@idSessionLocal@@QAAXXZ
 827f4aa8   2 NONE   CALLED   ?ExitMenu@idSessionLocal@@UAAXXZ
@@ -3899,6 +3900,7 @@
 82908040   5 MULTI  RESOLVED ??__Ee3_demoIndex@@YAXXZ
 829080b0   1 MULTI  RESOLVED ??__EsessLocal@@YAXXZ
 82908248   1 MULTI  RESOLVED ??__ExenonUserState@@YAXXZ
+82908390   1 MULTI  RESOLVED ??__ExenonStats@@YAXXZ
 829086b8   4 MULTI  RESOLVED ??__E?in_freeLook@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82908728   2 MULTI  RESOLVED ??__E?in_toggleCrouch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82908798   2 MULTI  RESOLVED ??__E?in_toggleZoom@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
@@ -5508,6 +5510,7 @@
 82933228   2 MULTI  RESOLVED ??__Fe3_demoIndex@@YAXXZ
 829333c8   1 MULTI  RESOLVED ??1vxUserState@@QAA@XZ
 829333c8   1 MULTI  RESOLVED ??__FxenonUserState@@YAXXZ
+82933430   2 MULTI  CALLED   ??__FxenonStats@@YAXXZ
 82933568   2 MULTI  RESOLVED ??__F?in_freeLook@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82933580   2 MULTI  RESOLVED ??__F?in_toggleCrouch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82933598   2 MULTI  RESOLVED ??__F?in_toggleZoom@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
