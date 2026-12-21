@@ -81,7 +81,6 @@
 82124b28   2 MULTI  RESOLVED ?VenomFileSystem64@idFileSystemLocal@@UAAXXZ
 82124b30   2 MULTI  RESOLVED ?VenomFileSystem65@idFileSystemLocal@@UAAXXZ
 82124b40   0 NONE   PAIRED   ?GetSide@idMapBrush@@QBAPAVidMapBrushSide@@H@Z
-82124b50   4 NONE   CALLED   ??1idFileSystemLocal@@UAA@XZ
 82124ca0   2 MULTI  RESOLVED ??_GidFileSystemLocal@@UAAPAXI@Z
 82124d58   0 NONE   PAIRED   ?Clear@?$idList@VidVec2@@@@QAAXXZ
 82124db8   2 MULTI  RESOLVED ??$idListSortComparePaths@PAVidStr@@@@YAHPBQAVidStr@@0@Z
@@ -818,6 +817,7 @@
 8231bdd0   1 NONE   CALLED   ??1idModList@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1shard_s@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1signalList_t@@QAA@XZ
+8231bdd0   1 NONE   CALLED   ??1vxPakMap@@QAA@XZ
 8231bec8   0 NONE   PAIRED   sinf
 8231bef0   0 NONE   PAIRED   ?GetUnsignedLongValue@idToken@@QAAKXZ
 8231c080   6 MULTI  RESOLVED ?SetOrder@?$idCurve_BSpline@VidVec3@@@@UAAXH@Z
@@ -3275,6 +3275,8 @@
 827b86c8   2 NONE   CALLED   ?PointReachableAreaNum@idAASFileLocal@@UBAHABVidVec3@@ABVidBounds@@HH@Z
 827b9480   2 NONE   CALLED   ??0idAASSettings@@QAA@XZ
 827bc3d8   2 NONE   CALLED   ?FromParser@idAASSettings@@QAA_NAAVidLexer@@@Z
+827be230   1 NONE   CALLED   ??0vxPak@@QAA@XZ
+827bfc90   2 NONE   CALLED   ??1vxPak@@QAA@XZ
 827d37e0   2 NONE   CALLED   ?ReturnString@idThread@@SAXPBD@Z
 827d4000   2 NONE   CALLED   ?GameTypeIndex@vxLive@@QAAHPBD@Z
 827d4508   2 NONE   CALLED   ?UpdateBandwidth@vxLive@@QAAXXZ
@@ -3388,7 +3390,6 @@
 82818dd0   2 NONE   CALLED   ?OSPathToRelativePath@idFileSystemLocal@@UAAPBDPBD@Z
 8281a048   2 NONE   CALLED   ?FreeModList@idFileSystemLocal@@UAAXPAVidModList@@@Z
 8281a0b8   2 NONE   CALLED   ?FreeFileList@idFileSystemLocal@@UAAXPAVidFileList@@@Z
-8281bff0   2 NONE   CALLED   ??0idFileSystemLocal@@QAA@XZ
 8281c438   2 NONE   CALLED   ?GetMapDecl@idFileSystemLocal@@UAAPBVidDict@@H@Z
 8281c5b8   2 NONE   CALLED   ?FindFile@idFileSystemLocal@@UAA?AW4findFile_t@@PBD_N@Z
 8281c8d8   2 NONE   CALLED   ?OpenFileRead@idFileSystemLocal@@UAAPAVidFile@@PBD_N0@Z
@@ -3700,7 +3701,7 @@
 828b1530 325 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  15 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
 828b17a8 1048 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
-828b2c80 378 NONE   CALLED   ?Clear@idDict@@QAAXXZ
+828b2c80 380 NONE   CALLED   ?Clear@idDict@@QAAXXZ
 828b3758   2 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   2 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3d58   4 NONE   CALLED   ?SetDefaults@idDict@@QAAXPBV1@@Z
@@ -3882,6 +3883,7 @@
 82907848   5 MULTI  RESOLVED ??__E?fs_game_base@idFileSystemLocal@@0VidCVar@@A@@YAXXZ
 829078b8   4 MULTI  RESOLVED ??__E?fs_caseSensitiveOS@idFileSystemLocal@@0VidCVar@@A@@YAXXZ
 82907928   4 MULTI  RESOLVED ??__E?fs_searchAddons@idFileSystemLocal@@0VidCVar@@A@@YAXXZ
+82907998   4 MULTI  RESOLVED ??__Even_UseBinPaks@@YAXXZ
 82907a78   1 MULTI  RESOLVED ??__EfileSystemLocal@@YAXXZ
 82907b70   4 MULTI  RESOLVED ??__E?com_showAngles@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907be0   2 MULTI  RESOLVED ??__E?com_minTics@idSessionLocal@@2VidCVar@@A@@YAXXZ
@@ -5492,6 +5494,7 @@
 82933080   2 MULTI  RESOLVED ??__F?fs_game_base@idFileSystemLocal@@0VidCVar@@A@@YAXXZ
 82933098   2 MULTI  RESOLVED ??__F?fs_caseSensitiveOS@idFileSystemLocal@@0VidCVar@@A@@YAXXZ
 829330b0   2 MULTI  RESOLVED ??__F?fs_searchAddons@idFileSystemLocal@@0VidCVar@@A@@YAXXZ
+829330c8   2 MULTI  RESOLVED ??__Fven_UseBinPaks@@YAXXZ
 829330f8   2 MULTI  RESOLVED ??__FfileSystemLocal@@YAXXZ
 82933120   2 MULTI  RESOLVED ??__F?com_showAngles@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82933138   2 MULTI  RESOLVED ??__F?com_minTics@idSessionLocal@@2VidCVar@@A@@YAXXZ

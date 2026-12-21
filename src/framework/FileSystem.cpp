@@ -387,7 +387,7 @@ public:
 #ifdef _XENON
 	// XENON: twelve Venom slots (57-68) come before OpenFileReadFlags, the last slot (69), in the
 	// retail vtable. Names and signatures unknown.
-	virtual void			VenomFileSystem57( const idStr &path ) { xenonPath04 = path; xenonPathE4 = xenonPath04; }
+	virtual void			VenomFileSystem57( const idStr &path ) { xenonPath04 = path; pak.basePath = xenonPath04; }
 	virtual void			VenomFileSystem58( void ) {}
 	virtual int				VenomFileSystem59( void ) { return 0; }
 	virtual int				VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
@@ -395,9 +395,9 @@ public:
 	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
 	virtual void			VenomFileSystem63( void ) { pak.Unknown7628(); }
 	virtual void			VenomFileSystem64( void ) { pak.Unknown8A00(); }
-	virtual void			VenomFileSystem65( void ) { pak.UnknownDFD0(); }
-	virtual int				VenomFileSystem66( void ) { return pak.count; }
-	virtual int				VenomFileSystem67( int index ) { return pak.table[index]; }
+	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
+	virtual int				VenomFileSystem66( void ) { return pak.table.Num(); }
+	virtual int				VenomFileSystem67( int index ) { return (int)pak.table[index]; }
 	virtual void			VenomFileSystem68( void ) {}
 #endif
 	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
@@ -446,8 +446,6 @@ private:
 	idStr					xenonPath04;		// 0x04: set by VenomFileSystem57. UNVERIFIED role
 	int						xenonUnknown24;		// UNKNOWN
 	vxPak					pak;				// 0x28
-	idStr					xenonPathE4;		// 0xE4: copy of xenonPath04
-	int						xenonUnknown104[( 0x4E80 - 0x104 ) / 4];	// UNKNOWN
 #endif
 	searchpath_t *			searchPaths;
 	int						readCount;			// total bytes read
@@ -541,6 +539,9 @@ idCVar	idFileSystemLocal::fs_caseSensitiveOS( "fs_caseSensitiveOS", "0", CVAR_SY
 idCVar	idFileSystemLocal::fs_caseSensitiveOS( "fs_caseSensitiveOS", "1", CVAR_SYSTEM | CVAR_BOOL, "" );
 #endif
 idCVar	idFileSystemLocal::fs_searchAddons( "fs_searchAddons", "0", CVAR_SYSTEM | CVAR_BOOL, "search all addon pk4s ( disables addon functionality )" );
+#ifdef _XENON
+idCVar	ven_UseBinPaks( "ven_UseBinPaks", "1", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Use Venom Binary Pak File Loading" );	// XENON
+#endif
 
 idFileSystemLocal	fileSystemLocal;
 idFileSystem *		fileSystem = &fileSystemLocal;
@@ -562,6 +563,10 @@ idFileSystemLocal::idFileSystemLocal( void ) {
 	restartGamePakChecksum = 0;
 	memset( &backgroundThread, 0, sizeof( backgroundThread ) );
 	addonPaks = NULL;
+#ifdef _XENON
+	xenonPath04 = "FrontEnd";
+	pak.basePath = xenonPath04;
+#endif
 }
 
 /*
