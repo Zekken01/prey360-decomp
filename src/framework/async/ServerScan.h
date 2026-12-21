@@ -164,8 +164,10 @@ private:
 	serverSort_t		m_sort;
 	bool				m_sortAscending;
 	idList<int>			m_sortedServers;	// use ascending for the walking order
+#ifndef _XENON	// XENON: no deferred refresh (retail screenshot is at 0x80, challenge at 0xA0)
 	bool				unknownGUIDirty;	// HUMANHEAD: UNVERIFIED name; set by GUIAdd, cleared in RunFrame
 	int					unknownGUITime;		// HUMANHEAD: UNVERIFIED name; compared and set in RunFrame
+#endif
 
 	idStr				screenshot;
 	int					challenge;			// challenge for current scan

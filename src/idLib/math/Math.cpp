@@ -143,9 +143,8 @@ static struct {
 
 double vxSin( double x ) {
 	double a = __fabs( x );
-	double t = a * vxTrig.invPi;
 	double sign = __fsel( x, vxTrig.one, vxTrig.minusOne );
-	double n = __fcfid( __fctid( t ) );
+	double n = __frnd( a * vxTrig.invPi );
 	double r = a - n * vxTrig.piHi;
 	double q = __fctidz( n );
 	r = r - n * vxTrig.piLo;
@@ -165,7 +164,7 @@ double vxSin( double x ) {
 
 double vxCos( double x ) {
 	double a = __fabs( x );
-	double n = __fcfid( __fctid( a * vxTrig.invPi ) );
+	double n = __frnd( a * vxTrig.invPi );
 	__int64 q;
 	*(double *)&q = __fctidz( n );
 	n = n - vxTrig.half;

@@ -1,0 +1,54 @@
+call               82164c80    120 ??1hashnode_s@?$idHashTable@V?$idList@VidStr@@@@@@QAA@XZ  +2c ??_EidStr@@QAAPAXI@Z placed 82120000, retail calls 82164f68
+field              82449068   3000 ?Event_FindReaction@hhHunterSimple@@UAAXPBD@Z  +c8 ?gameLocal@@3VhhGameLocal@@A+0x5d4: retail -1536
+field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?gameLocal@@3VhhGameLocal@@A+0x5e58: retail -15732
+call               82506fc8    256 ?Spawn@hhArtificialPortal@@QAAXXZ  +e8 ?SetPortalState@hhArtificialPortal@@QAAX_N0@Z placed 825070c8, retail calls 82506f78
+field              825663b0    280 ?Event_ResetTarget@hhDamageTester@@QAAXXZ  +4c ?MAX_EVENTS_NUM_BITS@@3HB+0x27ee: retail -15688
+string             82571660    292 ?GetMazeForLevel@hhArcadeGame@@QAAXH@Z  +110 b'collision mask' retail b'mLocal::TokenizeString'
+field              825a0c08    140 ?EvaluateGroundTrace@hhPhysics_Player@@IAA_NABUtrace_s@@@Z  +64 ?animationLib@@3VidAnimManager@@A+0x33: retail -4349536
+field              825f2800   1852 ?Cmd_KillMonsters_f@@YAXABVidCmdArgs@@@Z  +1ac ?MAX_EVENTS_NUM_BITS@@3HB+0x4548: retail -164
+call               825fc5d8    916 ?Alloc@idEvent@@SAPAV1@PBVidEventDef@@HPAD@Z  +e0 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
+call               825fc970   1132 ?Restore@idEvent@@SAXPAVidRestoreGame@@@Z  +224 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
+field              8261ef38   1276 ?GetOriginRotation@idMD5Anim@@QBAXAAVidQuat@@HH@Z  +234 ??_7idCommon@@6B@+0x54: retail -65536
+call               826797d0     36 ?Event_GetAnimState@idActor@@IAAXH@Z  +c ?GetAnimState@idActor@@QBAPBDH@Z placed 826f6a08, retail calls 827d4490
+field              8272bff0    124 ?GetNewPowerup@SSDPowerup@@SAPAV1@PAVidGameSSDWindow@@MM@Z  +30 ?explosionPool@SSDExplosion@@1PAV1@A+0xa7: retail +42496
+field              8272c190    228 ?WriteProjectiles@SSDProjectile@@SAXPAVidFile@@@Z  +68 ?pointsPool@SSDPoints@@1PAV1@A+0x17b: retail +17408
+field              8272c278    124 ?GetNewProjectile@SSDProjectile@@SAPAV1@PAVidGameSSDWindow@@ABVidVec3@@1MM@Z  +30 ?pointsPool@SSDPoints@@1PAV1@A+0xa7: retail +17408
+field              8272c2f8    228 ?WritePoints@SSDPoints@@SAXPAVidFile@@@Z  +68 ?astronautPool@SSDAstronaut@@1PAV1@A+0x197: retail +18144
+field              8272c3e0    136 ?GetNewPoints@SSDPoints@@SAPAV1@PAVidGameSSDWindow@@PAVSSDEntity@@HHHABVidVec4@@@Z  +34 ?astronautPool@SSDAstronaut@@1PAV1@A+0xa7: retail +18144
+field              8272c468    228 ?WriteExplosions@SSDExplosion@@SAXPAVidFile@@@Z  +d0 ?uiManagerLocal@@3VidUserInterfaceManagerLocal@@A+0x4: retail +19375540
+field              8272c550    144 ?GetNewExplosion@SSDExplosion@@SAPAV1@PAVidGameSSDWindow@@ABVidVec3@@ABVidVec2@@HHPAVSSDEntity@@_N4@Z  +2c ?uiManagerLocal@@3VidUserInterfaceManagerLocal@@A+0xa3: retail +19375540
+field              8272c5e0    132 ?GetNewAstronaut@SSDAstronaut@@SAPAV1@PAVidGameSSDWindow@@ABVidVec3@@MMH@Z  +34 ?asteroidPool@SSDAsteroid@@1PAV1@A+0xa7: retail +13536
+field              8272c758    136 ?GetNewAsteroid@SSDAsteroid@@SAPAV1@PAVidGameSSDWindow@@ABVidVec3@@ABVidVec2@@MMH@Z  +34 ?powerupPool@SSDPowerup@@1PAV1@A+0xa7: retail -31712
+field              8272e118    340 ?WritePowerups@SSDPowerup@@SAXPAVidFile@@@Z  +68 ?explosionPool@SSDExplosion@@1PAV1@A+0x167: retail +42496
+field              8272e6c0    384 ?WriteAstronauts@SSDAstronaut@@SAXPAVidFile@@@Z  +16c ?asteroidPool@SSDAsteroid@@1PAV1@A+0xb4: retail +13536
+field              8272e840    312 ?WriteAsteroids@SSDAsteroid@@SAXPAVidFile@@@Z  +68 ?powerupPool@SSDPowerup@@1PAV1@A+0x163: retail -31712
+call               82755ed8     56 ?R_AllocStaticTriSurfShadowVerts@@YAXPAUsrfTriangles_s@@H@Z  +1c ?Alloc@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAPAUshadowCache_s@@H@Z placed 8212e008, retail calls 8212b6c0
+call               82755f10     56 ?R_AllocStaticTriSurfIndexes@@YAXPAUsrfTriangles_s@@H@Z  +1c ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
+call               82755f48     56 ?R_AllocStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z  +1c ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
+call               82756188    312 ?R_MergeSurfaceList@@YAPAUsrfTriangles_s@@PAPBU1@H@Z  +68 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               82756c70    736 ?R_BuildDeformInfo@@YAPAUdeformInfo_s@@HPBVidDrawVert@@HPBH_N@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               82776bd8   1948 ?AddOverlaySurfacesToModel@idRenderModelOverlay@@QAAXPAVidRenderModel@@@Z  +3f4 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               82793508    116 ?AllocSurfaceTriangles@idRenderModelStatic@@UBAPAUsrfTriangles_s@@HH@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z  +150 ?server@idAsyncNetwork@@2VidAsyncServer@@A+0x15e64: retail -47848
+call               828c2938    480 ?HH_UpdateSurface@idRenderModelStatic@@IAAXPBUviewDef_s@@PBUrenderEntity_s@@PAUmodelSurface_s@@H@Z  +140 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               828d1980    144 ?R_CreateVertexProgramShadowCache@@YAXPAUsrfTriangles_s@@@Z  +84 ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z placed 82752d60, retail calls 827532e0
+field              82912378     32 ??__EEV_BindPosition@@YAXXZ  +18 ?Type@idCameraView@@2VidTypeInfo@@A+0x148: retail +16024
+field              82912858     32 ??__EEV_GetNextKey@@YAXXZ  +18 ?Type@idCameraView@@2VidTypeInfo@@A+0x188: retail +18456
+field              829128b8     32 ??__EEV_GetIntKey@@YAXXZ  +18 ?Type@idCameraView@@2VidTypeInfo@@A+0x48: retail +18968
+field              829129d8     32 ??__EEV_HasFunction@@YAXXZ  +18 ?Type@idCameraView@@2VidTypeInfo@@A+0x88: retail +19480
+field              82912ab8     32 ??__EEV_StopRumbleEffect@@YAXXZ  +18 ?Type@idCameraView@@2VidTypeInfo@@A+0xc8: retail +19864
+field              8292c038     28 ??__EEV_Guide@@YAXXZ  +14 ?Type@hhProjectileSpiritArrow@@2VidTypeInfo@@A+0x50: retail -1960
+call               82935010     76 ??1?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
+call               82935060     76 ??1?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212a630
+call               829350b0     76 ??1?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212afc8
+call               82935100     76 ??1?$idDynamicBlockAlloc@VidPlane@@$0CAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@VidPlane@@$0CAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212b960
+call               82935150     76 ??1?$idDynamicBlockAlloc@H$0CAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@H$0CAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212c138
+call               829351a0     76 ??1?$idDynamicBlockAlloc@UsilEdge_t@@$0CAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@UsilEdge_t@@$0CAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212c960
+call               829351f0     76 ??1?$idDynamicBlockAlloc@UdominantTri_s@@$0BAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@UdominantTri_s@@$0BAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212d138
+field              82935690    132 ??__F?asteroidPool@SSDAsteroid@@1PAV1@A@@YAXXZ  +18 ?powerupPool@SSDPowerup@@1PAV1@A+0x64: retail -31712
+field              82935718    132 ??__F?astronautPool@SSDAstronaut@@1PAV1@A@@YAXXZ  +18 ?asteroidPool@SSDAsteroid@@1PAV1@A+0x64: retail +13536
+field              829357a0    132 ??__F?explosionPool@SSDExplosion@@1PAV1@A@@YAXXZ  +18 ?uiManagerLocal@@3VidUserInterfaceManagerLocal@@A+0x60: retail +19375540
+field              82935828    132 ??__F?pointsPool@SSDPoints@@1PAV1@A@@YAXXZ  +18 ?astronautPool@SSDAstronaut@@1PAV1@A+0x64: retail +18144
+field              829358b0    132 ??__F?projectilePool@SSDProjectile@@1PAV1@A@@YAXXZ  +18 ?pointsPool@SSDPoints@@1PAV1@A+0x64: retail +17408
+field              82935938    132 ??__F?powerupPool@SSDPowerup@@1PAV1@A@@YAXXZ  +18 ?explosionPool@SSDExplosion@@1PAV1@A+0x64: retail +42496

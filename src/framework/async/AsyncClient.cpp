@@ -1833,8 +1833,10 @@ void idAsyncClient::RunFrame( void ) {
 		return;
 	}
 
+#ifndef _XENON	// XENON: no pak or patch downloads
 	// handle ongoing pk4 downloads and patch downloads
 	HandleDownloads();
+#endif
 
 	gameTimeResidual += msec;
 

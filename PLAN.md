@@ -345,6 +345,20 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - vxPak::Open is written: it adds up the file sizes of a map's paks, then loads categories 0, 1, 3
   and 2 in that order. Not matching yet: retail keeps the constructor of a local idStr[4] as a
   loop and ours unrolls it.
+- Audit (tools/audit.py): masking hides offsets into globals, constants, strings and callees.
+  54 of 13,375 placed functions point at something else; most are identical template instances
+  or classes whose names are swapped with each other. Real errors it found, now fixed: the
+  default sound definition ("_default.wav", ".xma" extension) and the argument types of
+  launchMissiles and addToAltClip. Still open: idAsyncServer's client array (retail 47,848
+  bytes smaller by SendReliableGameMessage) and gameLocal offsets in Event_FindReaction and
+  hhWeaponSoulStripper::WriteToSnapshot.
+- idPort is 0x28 bytes (unknown word at 0x24). idServerScan has no deferred GUI refresh fields,
+  and idAsyncClient::RunFrame does not handle downloads.
+- vxSin matches with the __frnd intrinsic. vxCos is one instruction off: retail stores the
+  quotient through a materialized address, which costs it r7. Callers that keep a value across
+  sine/cosine calls therefore use r6 in retail and r7 in ours; about ten near misses wait on it.
+- config/files_*.txt must have LF endings; cc.py now strips stray carriage returns and stops
+  on a missing source.
 - Functions that differ only in the operand order of indexed loads, stores and adds
   (tools/commuted.py): 8 functions, 33 KB. No source change found that controls it. Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries

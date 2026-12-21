@@ -62,12 +62,9 @@ public:
 	bool				unknown7D;						// 0x7D: UNKNOWN, cleared by Init
 	byte				unknown7E[0xA4 - 0x7E];			// UNKNOWN
 	int					unknownA4;						// 0xA4: UNKNOWN state
-	idPort				port0;							// 0xA8: three ports, each followed by a word. UNVERIFIED
-	int					unknownCC;
+	idPort				port0;							// 0xA8: three ports. UNVERIFIED
 	idPort				port1;							// 0xD0
-	int					unknownF4;
 	idPort				port2;							// 0xF8
-	int					unknown11C;
 	byte				unknown120[0x130 - 0x120];		// UNKNOWN
 	HANDLE				session130;						// 0x130: an XSession handle, INVALID_HANDLE_VALUE when closed. UNVERIFIED role
 	byte				unknown134[0x138 - 0x134];		// UNKNOWN

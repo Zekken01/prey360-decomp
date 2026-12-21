@@ -486,6 +486,9 @@ public:
 private:
 	netadr_t	bound_to;		// interface and port
 	int			netSocket;		// OS specific socket
+#ifdef _XENON
+	int			unknown24;		// XENON: UNKNOWN; idPort is 0x28 bytes in idAsyncClient and idAsyncServer. The constructor leaves it alone
+#endif
 };
 
 class idTCP {

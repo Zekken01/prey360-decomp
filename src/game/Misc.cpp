@@ -833,7 +833,11 @@ void idForceField::Event_FindTargets( void ) {
 */
 
 const idEventDef EV_Animated_Start( "<start>" );
+#ifdef _XENON
+const idEventDef EV_LaunchMissiles( "launchMissiles", "ssssdd" );	// XENON: the handler takes an int
+#else
 const idEventDef EV_LaunchMissiles( "launchMissiles", "ssssdf" );
+#endif
 const idEventDef EV_LaunchMissilesUpdate( "<launchMissiles>", "dddd" );
 const idEventDef EV_AnimDone( "<AnimDone>", "d" );
 const idEventDef EV_StartRagdoll( "startRagdoll" );

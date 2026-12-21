@@ -92,7 +92,11 @@ bool idSoundShader::SetDefaultText( void ) {
 	idStr wavname;
 
 	wavname = GetName();
+#ifdef _XENON
+	wavname.DefaultFileExtension( ".xma" );
+#else
 	wavname.DefaultFileExtension( ".wav" );		// if the name has .ogg in it, that will stay
+#endif
 
 	// if there exists a wav file with the same name
 	if ( 1 ) { //fileSystem->ReadFile( wavname, NULL ) != -1 ) {
@@ -117,7 +121,11 @@ DefaultDefinition
 const char *idSoundShader::DefaultDefinition() const {
 	return
 		"{\n"
+#ifdef _XENON
+	"\t"	"_default.wav\n"
+#else
 	"\t"	"sound/_default.wav\n"
+#endif
 		"}";
 }
 

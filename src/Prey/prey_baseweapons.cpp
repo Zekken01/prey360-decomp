@@ -24,7 +24,11 @@ const idEventDef EV_Weapon_GetAltSpread( "getAltSpread", "", 'f' );
 const idEventDef EV_Weapon_GetString( "getString", "s", 's' );
 const idEventDef EV_Weapon_GetAltString( "getAltString", "s", 's' );
 
+#ifdef _XENON
+const idEventDef EV_Weapon_AddToAltClip( "addToAltClip", "d" );	// XENON: the handler takes an int
+#else
 const idEventDef EV_Weapon_AddToAltClip( "addToAltClip", "f" );
+#endif
 const idEventDef EV_Weapon_AltAmmoInClip( "altAmmoInClip", "", 'f' );		
 const idEventDef EV_Weapon_AltAmmoAvailable( "altAmmoAvailable", "", 'f' );	
 const idEventDef EV_Weapon_AltClipSize( "altClipSize", "", 'f' );		

@@ -58,8 +58,10 @@ idServerScan::idServerScan( ) {
 	m_sortAscending = true;
 	challenge = 0;
 	LocalClear();
+#ifndef _XENON
 	unknownGUIDirty = false;	// HUMANHEAD (Mac binary)
 	unknownGUITime = 0;
+#endif
 }
 
 /*
@@ -308,6 +310,7 @@ idServerScan::ServerScanFrame
 ===============
 */
 void idServerScan::RunFrame( ) {
+#ifndef _XENON
 // HUMANHEAD: deferred list GUI refresh
 	if ( unknownGUIDirty && listGUI ) {
 		int now = Sys_Milliseconds();
@@ -318,6 +321,7 @@ void idServerScan::RunFrame( ) {
 		}
 	}
 // HUMANHEAD END
+#endif
 	if ( scan_state == IDLE ) {
 		return;
 	} 
@@ -523,8 +527,10 @@ void idServerScan::GUIAdd( int id, const networkServer_t server ) {
 	name += "\t";
 	name += server.serverInfo.GetString( "si_mapName" );
 	name += "\t";
+#ifndef _XENON
 	unknownGUIDirty = true;
 	listGUI->SetStateChanges( false );
+#endif
 	listGUI->Add( id, name );
 // HUMANHEAD END
 }

@@ -187,9 +187,6 @@ private:
 	idPort				serverPort;					// UDP port
 	int					serverId;					// server identification
 	int					serverDataChecksum;			// checksum of the data used by the server
-#ifdef _XENON
-	int					xenonUnknown0;				// XENON: retail localClientNum is at 0x3C. UNKNOWN (position UNVERIFIED).
-#endif
 	int					localClientNum;				// local client on listen server
 
 	challenge_t			challenges[MAX_CHALLENGES];	// to prevent invalid IPs from connecting

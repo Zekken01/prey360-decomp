@@ -33,7 +33,10 @@ def compile(src, extra=()):
 if __name__ == "__main__":
     from concurrent.futures import ThreadPoolExecutor
     jobs = int(os.environ.get("JOBS", str(max(1, (os.cpu_count() or 2) - 1))))
-    files = sys.argv[1:]
+    files = [f.strip() for f in sys.argv[1:] if f.strip()]  # a CRLF list file leaves a \r on each name
+    missing = [f for f in files if not os.path.isfile(f)]
+    if missing:
+        raise SystemExit("no such source: " + ", ".join(map(repr, missing[:10])))
     with ThreadPoolExecutor(jobs) as pool:
         results = list(pool.map(compile, files))
     bad = 0
