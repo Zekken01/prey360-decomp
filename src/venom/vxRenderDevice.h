@@ -29,7 +29,9 @@ public:
 	int					useScissor;							// 0x40: SetScissor does nothing while 0
 	byte				unknown44[0x60 - 0x44];				// UNKNOWN
 	int					useIndexBatches;					// 0x60: FlushIndexBatches drops the batches while 0. Name UNVERIFIED
-	byte				unknown64[0x13C - 0x64];			// UNKNOWN
+	byte				unknown64[0x88 - 0x64];				// UNKNOWN
+	int					numViewLights;						// 0x88: tr.pc.c_viewLights of the last frame. Name UNVERIFIED
+	byte				unknown8C[0x13C - 0x8C];			// UNKNOWN
 	int					overrideClearColor;					// 0x13C
 	D3DCOLOR			clearColor;							// 0x140
 	byte				unknown144[0x1F0 - 0x144];			// UNKNOWN

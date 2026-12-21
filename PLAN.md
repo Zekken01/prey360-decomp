@@ -190,6 +190,12 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   size, mapped pointer, peak, percent used, lock flag, current buffer and buffer count (0x254, 0x278,
   0x29C, 0x2C0). BeginFrame maps them (LockDynamicBuffers); EndFrame unmaps them, copies the queued
   index batches into the batch ring and moves every ring on (UnlockDynamicBuffers, FlushIndexBatches).
+- **Renderer console commands:** no MakeMegaTexture, screenshot, pbuffershot, pbufferinit, envshot,
+  benchmark or vid_restart; gfxInfo has no CPU line or swap interval. R_PerformanceCounters first
+  copies tr.pc.c_viewLights into the render settings.
+- **Main menu commands (to do):** retail HandleMainMenuCommands is 34.7 KB against our 15.9 KB:
+  about 200 Venom commands (venom_LiveLobbyCreate, venom_refreshLANServers, venom_setupScoreboard,
+  venom_startLoadStats, venom_displayMarketplace, profile and storage device handling, ...).
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

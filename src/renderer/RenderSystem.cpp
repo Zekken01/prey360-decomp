@@ -46,11 +46,21 @@ only be called when the back end thread is idle.
 =====================
 */
 static void R_PerformanceCounters( void ) {
+#ifdef _XENON
+	renderSettings.numViewLights = tr.pc.c_viewLights;
+	int showPrimitives = r_showPrimitives.GetInteger();
+	if ( showPrimitives != 0 ) {
+		
+		float megaBytes = globalImages->SumOfUsedImages() / ( 1024*1024.0 );
+
+		if ( showPrimitives > 1 ) {
+#else
 	if ( r_showPrimitives.GetInteger() != 0 ) {
 		
 		float megaBytes = globalImages->SumOfUsedImages() / ( 1024*1024.0 );
 
 		if ( r_showPrimitives.GetInteger() > 1 ) {
+#endif
 			common->Printf( "v:%i ds:%i t:%i/%i v:%i/%i st:%i sv:%i image:%5.1f MB\n",
 				tr.pc.c_numViews,
 				backEnd.pc.c_drawElements + backEnd.pc.c_shadowElements,
