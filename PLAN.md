@@ -173,6 +173,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   every access: the compiler then indexes arrays off that pointer the way retail does (SetSamplerStates,
   EnableTexGen, SetTexCoord). idImage::Bind binds through the device cache, keeps the image pointer in
   the tmu fields and sets the image's sampler states (11 per sampler, cached from device+0x2E0).
+- **Square root:** idMath::Sqrt is the `__fsqrts` intrinsic, not `sqrtf`: both emit fsqrts, but only
+  the intrinsic gives retail's register choice around it (about 50 functions).
+- **idSession:** no EmitClientAuth on the 360 (no PunkBuster authorization in ExecuteMapChange), so
+  idSessionLocal's own virtuals start at slot 0x84 with ExitMenu.
 - **Removed on the 360:** RB_RenderDebugTools is not called from RB_STD_DrawView; Sys_Sleep only yields
   (Sleep(0)).
 - **idImage** starts with 0x5C bytes of Venom texture data (D3D textures at 0 and 4, a loaded flag at 9,

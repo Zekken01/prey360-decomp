@@ -4181,10 +4181,12 @@ idSessionLocal::EmitClientAuth
 HUMANHEAD: written from the Mac binary
 ===============
 */
+#ifndef _XENON
 void idSessionLocal::EmitClientAuth( void ) {
 	idAsyncNetwork::client.SendClientAuth();
 	authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;
 }
+#endif
 
 // digits to letters table
 #define CDKEY_DIGITS "TWSBJCGD7PA23RLH"

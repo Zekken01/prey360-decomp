@@ -156,9 +156,11 @@ public:
 
 	virtual int		GetSaveGameVersion( void ) = 0;
 
+#ifndef _XENON	// XENON: not in the interface (retail's slot 0x84 is the first idSessionLocal virtual)
 	// HUMANHEAD: asks the master server to authorize the local client
 	// (vtable slot 0x88 in the Mac engine)
 	virtual void	EmitClientAuth( void ) = 0;
+#endif
 
 	// The render world and sound world used for this session.
 	idRenderWorld *	rw;

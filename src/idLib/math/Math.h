@@ -294,7 +294,7 @@ ID_INLINE float idMath::Sqrt16( float x ) {
 ID_INLINE float idMath::Sqrt( float x ) {
 #ifdef _XENON
 	// XENON: the FPU's fsqrts; InvSqrt keeps the table
-	return sqrtf( x );
+	return __fsqrts( x );
 #else
 	return x * InvSqrt( x );
 #endif

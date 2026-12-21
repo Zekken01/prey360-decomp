@@ -328,11 +328,13 @@ void idAsyncServer::ExecuteMapChange( void ) {
 
 	if ( idAsyncNetwork::serverDedicated.GetInteger() == 0 ) {
 		InitLocalClient( 0 );
+#ifndef _XENON	// XENON: no PunkBuster authorization for the local client
 		// HUMANHEAD: the local client keeps its guid, and is authorized for PunkBuster
 		strncpy( clients[ 0 ].guid, cvarSystem->GetCVarString( "com_guid" ), 12 );
 		clients[ 0 ].guid[11] = 0;
 		session->EmitClientAuth();
 		// HUMANHEAD END
+#endif
 	} else {
 		localClientNum = -1;
 	}

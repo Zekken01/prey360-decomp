@@ -103,7 +103,9 @@ public:
 	virtual bool		ProcessEvent( const sysEvent_t *event );
 
 	virtual void		StartMenu( bool playIntro = false );
+#ifndef _XENON
 	virtual void		EmitClientAuth( void );	// HUMANHEAD: vtable slot 0x88
+#endif
 	virtual void		ExitMenu();
 	virtual void		GuiFrameEvents();
 	virtual void		SetGUI( idUserInterface *gui, HandleGuiCommand_t handle );

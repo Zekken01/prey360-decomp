@@ -498,38 +498,40 @@ Releases one of an image's two textures and takes it out of the totals.
 ================
 */
 void vxRenderDevice::ReleaseTexture( idImage *image ) {
-	if ( renderDevice.device && image && image->texture ) {
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->device && image && image->texture ) {
 		image->texture->Release();
 		image->texture = NULL;
-		renderDevice.numTextures--;
-		renderDevice.textureMemory -= image->d3dMemory;
+		dev->numTextures--;
+		dev->textureMemory -= image->d3dMemory;
 		if ( image->unknown49 ) {
-			renderDevice.numTextures49--;
-			renderDevice.textureMemory49 -= image->d3dMemory;
+			dev->numTextures49--;
+			dev->textureMemory49 -= image->d3dMemory;
 		}
 		if ( image->unknown4A ) {
-			renderDevice.numTextures4A--;
+			dev->numTextures4A--;
 		} else {
-			renderDevice.numTexturesNot4A--;
+			dev->numTexturesNot4A--;
 		}
 		image->d3dMemory = 0;
 	}
 }
 
 void vxRenderDevice::ReleaseTexture4( idImage *image ) {
-	if ( renderDevice.device && image && image->texture4 ) {
+	vxRenderDevice *dev = &renderDevice;
+	if ( dev->device && image && image->texture4 ) {
 		image->texture4->Release();
 		image->texture4 = NULL;
-		renderDevice.numTextures--;
-		renderDevice.textureMemory -= image->d3dMemory;
+		dev->numTextures--;
+		dev->textureMemory -= image->d3dMemory;
 		if ( image->unknown49 ) {
-			renderDevice.numTextures49--;
-			renderDevice.textureMemory49 -= image->d3dMemory;
+			dev->numTextures49--;
+			dev->textureMemory49 -= image->d3dMemory;
 		}
 		if ( image->unknown4A ) {
-			renderDevice.numTextures4A--;
+			dev->numTextures4A--;
 		} else {
-			renderDevice.numTexturesNot4A--;
+			dev->numTexturesNot4A--;
 		}
 		image->d3dMemory = 0;
 	}
