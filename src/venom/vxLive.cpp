@@ -14,6 +14,32 @@
 #include "vxLive.h"
 #include "vxRenderDevice.h"
 #include "vxUserState.h"
+#include "../framework/Session_local.h"
+
+struct vxNameValue_t {
+	const char *		name;
+	int					value;
+};
+
+// XENON: retail 0x82067C88, the si_GameType names Live sessions use
+static const vxNameValue_t vxGameTypes[] = {
+	{ "SinglePlayer",	0 },
+	{ "Multiplayer",	1 },
+	{ "Deathmatch",		2 },
+	{ "Team DM",		3 },
+};
+
+// XENON: retail 0x82067C48, the built-in deathmatch maps
+static const vxNameValue_t vxMaps[] = {
+	{ "dmsalvagewalk",	0 },
+	{ "dmshuttle1",		1 },
+	{ "dmshuttle2",		2 },
+	{ "dmsphere",		3 },
+	{ "dmwallwalk2",	4 },
+	{ "dmescher",		5 },
+	{ "dmescher2",		6 },
+	{ "dmroadhouse",	7 },
+};
 
 extern idCVar		g_VenomInputControllerID;
 
@@ -112,8 +138,8 @@ bool vxLive::Init( void ) {
 	if ( result != 0 ) {
 		DebugBreak();
 	}
-	socket130 = INVALID_SOCKET;
-	socket180 = INVALID_SOCKET;
+	session130 = INVALID_HANDLE_VALUE;
+	session180 = INVALID_HANDLE_VALUE;
 	if ( WSAStartup( MAKEWORD( 2, 2 ), &wsaData ) != 0 ) {
 		DebugBreak();
 	}
@@ -128,7 +154,7 @@ bool vxLive::Init( void ) {
 	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
 	unknown1D20 = 0;
 	unknown1DD8 = 0;
-	unknown1F74 = 0;
+	task = 0;
 	unknown1F78 = 0;
 	unknown7D = false;
 	unknownA4 = 0;
@@ -137,7 +163,7 @@ bool vxLive::Init( void ) {
 	unknownList1C90.Clear();
 	unknownList1CA0.Clear();
 	unknownList1CB0.Clear();
-	unknownList1CC0.Clear();
+	mapEntries.Clear();
 	unknown2038 = 0;
 	unknown1C88 = 0;
 	return true;
@@ -189,6 +215,146 @@ void vxLive::UpdateBandwidth( void ) {
 
 /*
 ===========
+vxLive::GameTypeIndex
+===========
+*/
+int vxLive::GameTypeIndex( const char *gameType ) {
+	int i;
+	for ( i = 0; i < 4; i++ ) {
+		if ( idStr::Icmp( gameType, vxGameTypes[i].name ) == 0 ) {
+			break;
+		}
+	}
+	if ( i == 4 ) {
+		return -1;
+	}
+	return vxGameTypes[i].value;
+}
+
+/*
+===========
+vxLive::MapName
+===========
+*/
+const char *vxLive::MapName( int map ) {
+	for ( int i = 0; i < 8; i++ ) {
+		if ( vxMaps[i].value == map ) {
+			return vxMaps[i].name;
+		}
+	}
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( mapEntries[i]->id == map ) {
+			return mapEntries[i]->name.c_str();
+		}
+	}
+	return "Unknown";
+}
+
+/*
+===========
+vxLive::OnInputDevicesChanged
+
+A removed controller opens the start menu, or flags it for when no menu is up
+===========
+*/
+void vxLive::OnInputDevicesChanged( void ) {
+	XINPUT_CAPABILITIES caps;
+
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller < 0 ) {
+		return;
+	}
+	if ( XInputGetCapabilities( controller, XINPUT_FLAG_GAMEPAD, &caps ) == ERROR_DEVICE_NOT_CONNECTED ) {
+		if ( sessLocal.insideExecuteMapChange ) {
+			xenonUserState.controllerRemoved = true;
+		} else if ( sessLocal.mapSpawned ) {
+			if ( sessLocal.guiActive ) {
+				xenonUserState.controllerRemoved = true;
+			} else {
+				int gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+				if ( gameType != 0 && gameType != -1 ) {
+					idAsyncNetwork::ExecuteSessionCommand( "game_startmenu" );
+				} else {
+					sessLocal.StartMenu( false );
+				}
+			}
+		}
+	} else {
+		xenonUserState.controllerRemoved = false;
+	}
+}
+
+/*
+===========
+vxLive::OnProfileSettingChanged
+===========
+*/
+void vxLive::OnProfileSettingChanged( void ) {
+}
+
+/*
+===========
+vxLive::OnMuteListChanged
+===========
+*/
+void vxLive::OnMuteListChanged( void ) {
+}
+
+/*
+===========
+vxLive::OnVoiceChatAway
+===========
+*/
+void vxLive::OnVoiceChatAway( void ) {
+}
+
+/*
+===========
+vxLive::OnXMPStateChanged
+===========
+*/
+void vxLive::OnXMPStateChanged( void ) {
+}
+
+/*
+===========
+vxLive::NewNonce
+===========
+*/
+ULONGLONG vxLive::NewNonce( void ) {
+	XNetRandom( (BYTE *)&nonce, sizeof( nonce ) );
+	return nonce;
+}
+
+/*
+===========
+vxLive::OnXMPControllerChanged
+
+The game's music plays only while the title has the media player
+===========
+*/
+void vxLive::OnXMPControllerChanged( BOOL titleHasControl ) {
+	if ( titleHasControl ) {
+		cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 1.0f );
+	} else {
+		cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 0.0f );
+	}
+}
+
+/*
+===========
+vxLive::StartJoinLocal
+===========
+*/
+void vxLive::StartJoinLocal( void ) {
+	memset( &taskOverlapped, 0, sizeof( taskOverlapped ) );
+	taskOverlapped.dwCompletionContext = 2;
+	task = 2;
+	XSessionJoinLocal( session130, 1, (const DWORD *)&controllerID, (const BOOL *)&unknown1C60, NULL );
+}
+
+/*
+===========
 vxLive::OnSigninChanged
 ===========
 */
@@ -216,6 +382,12 @@ void vxLive::ProcessNotifications( void ) {
 			case XN_SYS_STORAGEDEVICESCHANGED:
 				OnStorageDevicesChanged();
 				break;
+			case XN_SYS_PROFILESETTINGCHANGED:
+				OnProfileSettingChanged();
+				break;
+			case XN_SYS_MUTELISTCHANGED:
+				OnMuteListChanged();
+				break;
 			case XN_SYS_INPUTDEVICESCHANGED:
 				OnInputDevicesChanged();
 				break;
@@ -225,10 +397,14 @@ void vxLive::ProcessNotifications( void ) {
 			case XN_LIVE_INVITE_ACCEPTED:
 				OnInviteAccepted( param );
 				break;
+			case XN_XMP_STATECHANGED:
+				OnXMPStateChanged();
+				break;
 			case XN_LIVE_VOICECHAT_AWAY:
+				OnVoiceChatAway();
 				break;
 			case XN_XMP_PLAYBACKCONTROLLERCHANGED:
-				cvarSystem->SetCVarFloat( "s_XMPVolumeMod", param ? 1.0f : 0.0f );
+				OnXMPControllerChanged( param );
 				break;
 		}
 	}

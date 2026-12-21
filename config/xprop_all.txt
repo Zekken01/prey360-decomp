@@ -3279,10 +3279,10 @@
 827b9480   2 NONE   CALLED   ??0idAASSettings@@QAA@XZ
 827bc3d8   2 NONE   CALLED   ?FromParser@idAASSettings@@QAA_NAAVidLexer@@@Z
 827d37e0   2 NONE   CALLED   ?ReturnString@idThread@@SAXPBD@Z
+827d4000   2 NONE   CALLED   ?GameTypeIndex@vxLive@@QAAHPBD@Z
 827d4508   2 NONE   CALLED   ?UpdateBandwidth@vxLive@@QAAXXZ
 827d4680   2 MULTI  RESOLVED ?ListLiveServers_f@@YAXABVidCmdArgs@@@Z
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
-827d7380   2 NONE   CALLED   ?ProcessNotifications@vxLive@@QAAXXZ
 827d9130   1 MULTI  RESOLVED ?GetChallenge@idServerScan@@QAAHXZ
 827d9290   2 NONE   CALLED   ?IsFiltered@idServerScan@@AAA_NUnetworkServer_t@@@Z
 827d95a8   2 NONE   CALLED   ?GUIAdd@idServerScan@@AAAXHUnetworkServer_t@@@Z
@@ -3347,7 +3347,7 @@
 827f4aa8   2 NONE   CALLED   ?ExitMenu@idSessionLocal@@UAAXXZ
 827f6400   1 NONE   CALLED   ?HandleNoteCommands@idSessionLocal@@QAAXPBD@Z
 827f7fe0   2 NONE   CALLED   ?SetMainMenuGuiVars@idSessionLocal@@QAAXXZ
-827f8d40   2 NONE   CALLED   ?StartMenu@idSessionLocal@@UAAX_N@Z
+827f8d40   4 NONE   CALLED   ?StartMenu@idSessionLocal@@UAAX_N@Z
 827fd7f0   2 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 82805f90   1 NONE   CALLED   ?HandleRestartMenuCommands@idSessionLocal@@QAAXPBD@Z
 82807918   2 NONE   CALLED   ?WriteCDKey@idSessionLocal@@UAAXXZ
@@ -3360,7 +3360,7 @@
 82809708   2 MULTI  RESOLVED ?IsMultiplayer@idSessionLocal@@UAA_NXZ
 82809740   2 NONE   CALLED   ?ShouldAppendLevel@idSessionLocal@@UAA_NXZ
 8280ba10   2 NONE   CALLED   ?EmitGameAuth@idSessionLocal@@AAAXXZ
-8280c3c0   2 NONE   CALLED   ?SigninChanged@vxUserState@@QAAX_N@Z
+8280c3c0   4 NONE   CALLED   ?SigninChanged@vxUserState@@QAAX_N@Z
 8280ca98   0 NONE   PAIRED   ?GetLastSave@idSessionLocal@@QAA?AVidStr@@XZ
 8280d000   2 NONE   CALLED   ?CheckKey@idSessionLocal@@UAA_NPBD_NQA_N@Z
 8280d378   0 NONE   PAIRED   ?DrawSubtitles@idSessionLocal@@QAAXXZ
