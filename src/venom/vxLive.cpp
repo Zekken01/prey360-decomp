@@ -1228,8 +1228,8 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 			byte buffer[MAX_MESSAGE_SIZE];
 			outMsg.Init( buffer, sizeof( buffer ) );
 			outMsg.WriteString( "SFULL" );
-			to.port = VX_PORT_CLIENT;
 			to.type = NA_IP;
+			to.port = VX_PORT_CLIENT;
 			*(DWORD *)to.ip = *(DWORD *)from.ip;
 			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 			return;
@@ -1242,8 +1242,8 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		peer->unknown85 = false;
 		peer->unknown6C = 0;
 		peer->controllerID = 0;
-		peer->connectState = 2;
 		peer->heardTime = Sys_Milliseconds();
+		peer->connectState = 2;
 		peer->inAddr.s_addr = clientAddr;
 		peer->xuid = xuid;
 		peer->clientNum = -1;
@@ -1281,8 +1281,8 @@ reply:
 	outMsg.WriteChar( lobbyPrivateSlots );
 	outMsg.WriteChar( lobbyPublicSlots );
 	outMsg.WriteLong( gameType );
-	to.port = VX_PORT_CLIENT;
 	to.type = NA_IP;
+	to.port = VX_PORT_CLIENT;
 	*(DWORD *)to.ip = clientAddr;
 	port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 }

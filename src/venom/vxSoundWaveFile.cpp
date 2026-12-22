@@ -165,6 +165,10 @@ int idWaveFile::OpenXMA( const char* strFileName, waveformatex_t* pwfx ) {
 // Name: idWaveFile::ReadMMIOXMA()
 // Desc: XENON: ReadMMIO() for an XMA file. Also loads the seek table.
 //-----------------------------------------------------------------------------
+static ID_INLINE void SwapLong( int &value ) {
+	value = LittleLong( value );
+}
+
 int idWaveFile::ReadMMIOXMA( void ) {
 	mminfo_t		ckIn;           // chunk info. for general use.
 
@@ -210,15 +214,15 @@ int idWaveFile::ReadMMIOXMA( void ) {
 	xmaFormat.XmaStreams[0].LoopEnd = LittleLong( xmaFormat.XmaStreams[0].LoopEnd );
 	xmaFormat.XmaStreams[0].ChannelMask = LittleShort( xmaFormat.XmaStreams[0].ChannelMask );
 
+	isXma = true;
+	mpwfx.Format.nAvgBytesPerSec = xmaFormat.XmaStreams[0].PsuedoBytesPerSec;
 	mpwfx.Format.wFormatTag = WAVE_FORMAT_TAG_XMA;
+	mpwfx.Format.cbSize = 0;
+	mpwfx.Format.wBitsPerSample = xmaFormat.BitsPerSample;
 	mpwfx.Format.nChannels = xmaFormat.XmaStreams[0].Channels;
 	mpwfx.Format.nSamplesPerSec = xmaFormat.XmaStreams[0].SampleRate;
-	mpwfx.Format.nAvgBytesPerSec = xmaFormat.XmaStreams[0].PsuedoBytesPerSec;
-	mpwfx.Format.wBitsPerSample = xmaFormat.BitsPerSample;
-	mpwfx.Format.cbSize = 0;
 	mpwfx.Samples.wReserved = 0;
 	mpwfx.dwChannelMask = xmaFormat.XmaStreams[0].ChannelMask;
-	isXma = true;
 
 	// find the seek table
 	ckIn.ckid = 0;
@@ -235,10 +239,11 @@ int idWaveFile::ReadMMIOXMA( void ) {
 	ckIn.cksize = LittleLong( ckIn.cksize );
 	mpwfx.Format.seekTable = (int *)Mem_Alloc( ckIn.cksize );
 	mhmmio->Read( mpwfx.Format.seekTable, ckIn.cksize );
-	mpwfx.Format.seekTable[0] = LittleLong( mpwfx.Format.seekTable[0] );
-	mpwfx.Format.seekTable[1] = LittleLong( mpwfx.Format.seekTable[1] );
-	for ( int i = 0; i < mpwfx.Format.seekTable[1]; i++ ) {
-		mpwfx.Format.seekTable[i + 2] = LittleLong( mpwfx.Format.seekTable[i + 2] );
+	SwapLong( mpwfx.Format.seekTable[0] );
+	int &numEntries = mpwfx.Format.seekTable[1];
+	SwapLong( numEntries );
+	for ( int i = 0; i < numEntries; i++ ) {
+		SwapLong( mpwfx.Format.seekTable[i + 2] );
 	}
 
 	return 0;

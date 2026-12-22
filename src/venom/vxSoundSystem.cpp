@@ -473,7 +473,7 @@ int vxSoundSystem::AsyncUpdate( int inTime ) {
 	}
 	olddwCurrentWritePos = newPosition;
 
-	int newSoundTime = ( buffers * MIXBUFFER_SAMPLES * ROOM_SLICES_IN_BUFFER ) + newPosition;
+	int newSoundTime = ( buffers * ROOM_SLICES_IN_BUFFER + nextWriteBlock ) * MIXBUFFER_SAMPLES;
 
 	// let the active sound world start its voices and set their volumes
 	if ( !muted && currentSoundWorld && !currentSoundWorld->fpa[0] && !currentSoundWorld->IsPaused() ) {
