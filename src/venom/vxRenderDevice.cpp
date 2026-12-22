@@ -49,27 +49,6 @@ idCVar ven_currentImage( "ven_currentImage", "", CVAR_RENDERER, "" );
 
 /*
 ================
-vxRenderDevice::SetVertexShader / SetPixelShader
-
-Bind one of the material programs' shaders, skipping the call if it is bound already.
-================
-*/
-void vxRenderDevice::SetVertexShader( int index ) {
-	if ( backEndCache.vertexShader != renderDevice.GetVertexShader( index ) ) {
-		renderDevice.GetDevice()->SetVertexShader( renderDevice.GetVertexShader( index ) );
-	}
-	backEndCache.vertexShader = renderDevice.GetVertexShader( index );
-}
-
-void vxRenderDevice::SetPixelShader( int index ) {
-	if ( backEndCache.pixelShader != renderDevice.GetPixelShader( index ) ) {
-		renderDevice.GetDevice()->SetPixelShader( renderDevice.GetPixelShader( index ) );
-	}
-	backEndCache.pixelShader = renderDevice.GetPixelShader( index );
-}
-
-/*
-================
 vxRenderDevice::SetScissor
 
 Takes an OpenGL-style rectangle (origin at the bottom left), x == 32000 means none.
@@ -273,12 +252,12 @@ vxRenderDevice::SetPolygonOffset
 ================
 */
 void vxRenderDevice::SetPolygonOffset( float factor, float units ) {
-	depthBias = units * ( 1.0f / 16777216.0f );
-	backEndCache.depthBias = depthBias;
-	backEndCache.slopeScaleDepthBias = slopeScaleDepthBias;
-	if ( polygonOffsetEnabled ) {
-		SetRenderState( D3DRS_DEPTHBIAS, FloatBits( depthBias ) );
-		SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( slopeScaleDepthBias ) );
+	renderDevice.depthBias = units * ( 1.0f / 16777216.0f );
+	backEndCache.depthBias = renderDevice.depthBias;
+	backEndCache.slopeScaleDepthBias = renderDevice.slopeScaleDepthBias;
+	if ( renderDevice.polygonOffsetEnabled ) {
+		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( renderDevice.depthBias ) );
+		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( renderDevice.slopeScaleDepthBias ) );
 	}
 }
 
@@ -1476,7 +1455,7 @@ Returns NULL if the file is not there. videoMuted silences it: the user's own mu
 ================
 */
 IXMediaXmvPlayer *vxRenderDevice::OpenVideo( const char *path ) {
-	if ( !FileExists( path ) ) {
+	if ( !renderDevice.FileExists( path ) ) {
 		return NULL;
 	}
 
@@ -1484,7 +1463,7 @@ IXMediaXmvPlayer *vxRenderDevice::OpenVideo( const char *path ) {
 	strcat( fullPath, path );
 
 	IXMediaXmvPlayer *player = NULL;
-	XMediaCreateXmvPlayerFromFile( device, fullPath, &player );
+	XMediaCreateXmvPlayerFromFile( renderDevice.device, fullPath, &player );
 	player->GetSourceVoice( &videoVoice );
 	if ( videoMuted ) {
 		videoVoice->SetVolume( 0.0f );
@@ -1510,9 +1489,9 @@ bool vxRenderDevice::DrawVideoFrame( IXMediaXmvPlayer *player ) {
 	if ( status.Status == XMEDIA_PLAYER_STOPPED ) {
 		return true;
 	}
-	device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
+	renderDevice.device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
 	player->RenderNextFrame( 0, NULL );
-	device->Present( NULL, NULL, NULL, NULL );
+	renderDevice.device->Present( NULL, NULL, NULL, NULL );
 	videoTicks = GetTickCount() - videoStartTime;
 	videoTime = videoTicks * 0.001f;
 	return false;
@@ -1530,22 +1509,22 @@ void vxRenderDevice::CloseVideo( IXMediaXmvPlayer *player ) {
 
 	player->Release();
 	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
-		device->SetRenderState( allRenderStates[i], renderStates[allRenderStates[i]] );
+		renderDevice.device->SetRenderState( allRenderStates[i], renderDevice.renderStates[allRenderStates[i]] );
 	}
 	for ( i = 0; i < 8; i++ ) {
-		device->SetTexture( i, NULL );
+		renderDevice.device->SetTexture( i, NULL );
 		backEndCache.boundTextures[i] = NULL;
 	}
 	backEndCache.vertexShader = (D3DVertexShader *)-1;
 	backEndCache.pixelShader = (D3DPixelShader *)-1;
 	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
-	currentVertexBuffer = NULL;
-	currentIndexBuffer = NULL;
-	device->SetStreamSource( 0, NULL, 0, 0 );
-	device->SetIndices( NULL );
-	SetFixedVertexShader();
-	SetFixedPixelShader();
-	SetVertexDecl();
+	renderDevice.currentVertexBuffer = NULL;
+	renderDevice.currentIndexBuffer = NULL;
+	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
+	renderDevice.device->SetIndices( NULL );
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	renderDevice.SetVertexDecl();
 }
 
 /*
@@ -1557,21 +1536,21 @@ guide can take over or give back the music meanwhile.
 ================
 */
 void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bool muted ) {
-	if ( presentDisabled ) {
-		AcquireThreadOwnership( 0 );
+	if ( renderDevice.presentDisabled ) {
+		renderDevice.AcquireThreadOwnership( 0 );
 	}
 	videoMuted = muted;
-	IXMediaXmvPlayer *player = OpenVideo( path );
+	IXMediaXmvPlayer *player = renderDevice.OpenVideo( path );
 	if ( !player ) {
-		if ( presentDisabled ) {
-			ReleaseThreadOwnership( 0 );
+		if ( renderDevice.presentDisabled ) {
+			renderDevice.ReleaseThreadOwnership( 0 );
 		}
 		return;
 	}
 	videoSkipTime = skipTime;
 	HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
-	while ( !DrawVideoFrame( player ) ) {
-		if ( StartPressed() && videoTime > videoSkipTime ) {
+	while ( !renderDevice.DrawVideoFrame( player ) ) {
+		if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
 			break;
 		}
 		DWORD id;
@@ -1588,10 +1567,10 @@ void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bo
 			}
 		}
 	}
-	CloseVideo( player );
+	renderDevice.CloseVideo( player );
 	CloseHandle( listener );
-	if ( presentDisabled ) {
-		ReleaseThreadOwnership( 0 );
+	if ( renderDevice.presentDisabled ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
 	}
 }
 

@@ -549,6 +549,27 @@ public:
 
 extern vxRenderDevice	renderDevice;
 
+/*
+================
+vxRenderDevice::SetVertexShader / SetPixelShader
+
+Bind one of the material programs' shaders, skipping the call if it is bound already.
+================
+*/
+ID_INLINE void vxRenderDevice::SetVertexShader( int index ) {
+	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
+		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
+	}
+	backEndCache.vertexShader = renderDevice.vertexShaders[index];
+}
+
+ID_INLINE void vxRenderDevice::SetPixelShader( int index ) {
+	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
+		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
+	}
+	backEndCache.pixelShader = renderDevice.pixelShaders[index];
+}
+
 extern const float		vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
 // 0x82A3B3A0: Venom's timings, in milliseconds: [1] back end, [2] front end, [3] game frame (as of

@@ -1046,12 +1046,15 @@ typedef struct {
 	int						nodeNum;
 } areaStack_t;
 
-static areaStack_t areaStack[256];			// 0x82A3B480. Size UNVERIFIED
+// 0x82A3B480: the collision code's TraceThroughAxialBSPTree_r keeps its stack in the same buffer.
+// Name and size UNVERIFIED
+int xenonTreeStack[4832];
 
 // XENON: walks the nodes with a stack instead of recursion. Name UNVERIFIED
 void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {
 	int i;
 	const areaNode_t *node;
+	areaStack_t *areaStack = (areaStack_t *)xenonTreeStack;
 	idVec3 mins = bounds[0];
 	idVec3 maxs = bounds[1];
 	idVec3 center = ( maxs + mins ) * 0.5f;
@@ -1183,13 +1186,16 @@ int idRenderWorldLocal::BoundsInAreas( const idBounds &bounds, int *areas, int m
 		return numAreas;
 	}
 #ifdef _XENON
-	if ( !gameLocal.isMultiplayer ) {
-		BoundsInAreasStack( 0, bounds, areas, &numAreas, maxAreas );
+	if ( gameLocal.isMultiplayer ) {
+		BoundsInAreas_r( 0, bounds, areas, &numAreas, maxAreas );
 		return numAreas;
 	}
-#endif
+	BoundsInAreasStack( 0, bounds, areas, &numAreas, maxAreas );
+	return numAreas;
+#else
 	BoundsInAreas_r( 0, bounds, areas, &numAreas, maxAreas );
 	return numAreas;
+#endif
 }
 
 /*

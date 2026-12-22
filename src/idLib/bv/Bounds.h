@@ -407,49 +407,36 @@ __forceinline float idBounds::GetRadius( void ) const {
 }
 
 __forceinline int idBounds::PlaneSide( const idPlane &plane, const float epsilon ) const {
-	__declspec( align( 16 ) ) int mask[4] = { -1, -1, -1, 0 };
-	__declspec( align( 16 ) ) float half[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
-	__declspec( align( 16 ) ) float pointW[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
-	__vector4 eps;
-	__vector4 side;
-
-	// the corners with w cleared, and the plane
+	__vector4 half = { 0.5f, 0.5f, 0.5f, 0.5f };
+	__vector4 mask;
+	mask.u[0] = 0xFFFFFFFF;
+	mask.u[1] = 0xFFFFFFFF;
+	mask.u[2] = 0xFFFFFFFF;
+	mask.u[3] = 0;
+	__vector4 pointW = { 0.0f, 0.0f, 0.0f, 1.0f };
+	__vector4 one = { 1.0f, 1.0f, 1.0f, 1.0f };
 	__vector4 b1 = __lvrx( (void *)&b[1], 12 );
-	b1 = __vsldoi( b1, b1, 4 );
 	__vector4 b0 = __vor( __lvrx( (void *)&b[0], 16 ), __lvlx( (void *)&b[0], 0 ) );
-	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
-	__vector4 vMask = __lvx( mask, 0 );
-	b0 = __vand( b0, vMask );
-	b1 = __vand( b1, vMask );
+	b1 = __vsldoi( b1, b1, 4 );
 	__vector4 vPlane = __vor( __lvrx( (void *)&plane, 16 ), __lvlx( (void *)&plane, 0 ) );
-	*(float *)&eps = epsilon;
-
-	// center and extents, times the plane
+	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
+	b0 = __vand( b0, mask );
+	b1 = __vand( b1, mask );
 	__vector4 center = __vaddfp( b0, b1 );
-	__vector4 signMask = __vspltisw( -1 );
-	__vector4 vBack = __vspltisw( PLANESIDE_BACK );
+	__vector4 eps;
+	*(float *)&eps = epsilon;
 	b1 = __vmulfp( b1, vPlane );
-	__vector4 vHalf = __lvx( half, 0 );
-	__vector4 vW = __lvx( pointW, 0 );
-	center = __vmaddfp( vHalf, center, vW );
-	__vector4 vCross = __vspltisw( PLANESIDE_CROSS );
-	__vector4 vFront = __vspltisw( PLANESIDE_FRONT );
-	__vector4 vOne = __lvx( one, 0 );
+	center = __vmaddfp( half, center, pointW );
 	b1 = __vnmsubfp( center, vPlane, b1 );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
+	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
 	eps = __vspltw( eps, 0 );
 	__vector4 negEps = __vxor( eps, signMask );
 	b1 = __vandc( b1, signMask );
-	__vector4 d2 = __vmsum3fp( b1, vOne );
-
-	__vector4 dMax = __vaddfp( d1, d2 );
-	__vector4 dMin = __vsubfp( d1, d2 );
-	__vector4 back = __vcmpgtfp( negEps, dMax );
-	__vector4 front = __vcmpgtfp( dMin, eps );
-	side = __vsel( vCross, vBack, back );
-	side = __vsel( side, vFront, front );
+	__vector4 d2 = __vmsum3fp( b1, one );
+	__vector4 side = __vsel( __vspltisw( PLANESIDE_CROSS ), __vspltisw( PLANESIDE_BACK ), __vcmpgtfp( negEps, __vaddfp( d1, d2 ) ) );
+	side = __vsel( side, __vspltisw( PLANESIDE_FRONT ), __vcmpgtfp( __vsubfp( d1, d2 ), eps ) );
 	return *(int *)&side;
 }
 
@@ -465,26 +452,22 @@ __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
 	b1 = __vsldoi( b1, b1, 4 );
 	__vector4 b0 = __vor( __lvrx( (void *)&b[0], 16 ), __lvlx( (void *)&b[0], 0 ) );
 	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
-	__vector4 vMask = __lvx( mask, 0 );
-	b0 = __vand( b0, vMask );
-	b1 = __vand( b1, vMask );
+	b0 = __vand( b0, __lvx( mask, 0 ) );
+	b1 = __vand( b1, __lvx( mask, 0 ) );
 	__vector4 vPlane = __vor( __lvrx( (void *)&plane, 16 ), __lvlx( (void *)&plane, 0 ) );
 
 	// center and extents, times the plane
 	__vector4 center = __vaddfp( b0, b1 );
-	__vector4 signMask = __vspltisw( -1 );
-	__vector4 vZero = __vspltisw( 0 );
 	b1 = __vmulfp( b1, vPlane );
-	__vector4 vHalf = __lvx( half, 0 );
-	__vector4 vW = __lvx( pointW, 0 );
-	center = __vmaddfp( vHalf, center, vW );
-	__vector4 vOne = __lvx( one, 0 );
+	center = __vmaddfp( __lvx( half, 0 ), center, __lvx( pointW, 0 ) );
 	b1 = __vnmsubfp( center, vPlane, b1 );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
+	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
 	b1 = __vandc( b1, signMask );
-	__vector4 d2 = __vmsum3fp( b1, vOne );
+	__vector4 d2 = __vmsum3fp( b1, __lvx( one, 0 ) );
 
+	__vector4 vZero = __vspltisw( 0 );
 	__vector4 dMax = __vaddfp( d1, d2 );
 	__vector4 dMin = __vsubfp( d1, d2 );
 	__vector4 back = __vcmpgtfp( vZero, dMax );

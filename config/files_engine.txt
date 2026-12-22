@@ -147,5 +147,6 @@ src/venom/vxSoundEmitter.cpp
 src/venom/vxSoundWaveFile.cpp
 src/venom/vxSoundSystem.cpp
 src/venom/vxSoundCache.cpp
+src/venom/vxAudioHardware.cpp
 build/xdksamples/PeakMeterEffect.cpp
 build/xdksamples/CWavebankStream.cpp

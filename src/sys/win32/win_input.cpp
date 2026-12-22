@@ -364,9 +364,10 @@ Sys_ReturnKeyboardInputEvent
 ====================
 */
 int Sys_ReturnKeyboardInputEvent( const int n, int &ch, bool &state ) {
-	ch = IN_XenonMapKey( polled_keystrokes[ n ].VirtualKey );
+	int key = IN_XenonMapKey( polled_keystrokes[ n ].VirtualKey );
+	ch = key;
 	state = ( polled_keystrokes[ n ].Flags & XINPUT_KEYSTROKE_KEYDOWN ) != 0;
-	return ch;
+	return key;
 }
 
 /*

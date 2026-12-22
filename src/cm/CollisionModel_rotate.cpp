@@ -106,8 +106,8 @@ int idCollisionModelManagerLocal::CollisionBetweenEdgeBounds( cm_traceWork_t *tw
 		CM_RotateEdge( at, bt, tw->origin, tw->axis, tanHalfAngle );
 	}
 
-	dir1 = (at - tw->origin).Cross( tw->axis );
-	dir2 = (bt - tw->origin).Cross( tw->axis );
+	dir1.Cross( at - tw->origin, tw->axis );
+	dir2.Cross( bt - tw->origin, tw->axis );
 	if ( dir1 * dir1 > dir2 * dir2 ) {
 		dir = dir1;
 	}
@@ -137,7 +137,7 @@ int idCollisionModelManagerLocal::CollisionBetweenEdgeBounds( cm_traceWork_t *tw
 	}
 
 	// collision point on the edge at-bt
-	dir1 = (vd - vc).Cross( dir );
+	dir1.Cross( vd - vc, dir );
 	d = dir1 * vc;
 	d1 = dir1 * at - d;
 	d2 = dir1 * bt - d;
@@ -1029,170 +1029,79 @@ void idCollisionModelManagerLocal::RotateVertexThroughTrmPolygon( cm_traceWork_t
 
 /*
 ================
-idCollisionModelManagerLocal::RotateTrmThroughPolygon
-
-  returns true if the polygon blocks the complete rotation
-================
-*/
-bool idCollisionModelManagerLocal::RotateTrmThroughPolygon( cm_traceWork_t *tw, cm_polygon_t *p ) {
-	int i, j, k, edgeNum;
-	float d;
-	cm_trmVertex_t *bv;
-	cm_trmEdge_t *be;
-	cm_trmPolygon_t *bp;
-	cm_vertex_t *v;
-	cm_edge_t *e;
-	idVec3 *rotationOrigin;
-
-	// if already checked this polygon
-	if ( p->checkcount == idCollisionModelManagerLocal::checkCount ) {
-		return false;
-	}
-	p->checkcount = idCollisionModelManagerLocal::checkCount;
-
-	// if this polygon does not have the right contents behind it
-	if ( !(p->contents & tw->contents) ) {
-		return false;
-	}
-
-	// if the the trace bounds do not intersect the polygon bounds
-	if ( !tw->bounds.IntersectsBounds( p->bounds ) ) {
-		return false;
-	}
-
-	// back face culling
-	if ( tw->isConvex ) {
-		// if the center of the convex trm is behind the polygon plane
-		if ( p->plane.Distance( tw->start ) < 0.0f ) {
-			// if the rotation axis intersects the trace model
-			if ( tw->axisIntersectsTrm ) {
-				return false;
-			}
-			else {
-				// if the direction of motion at the start and end position of the
-				// center of the trm both go towards or away from the polygon plane
-				// or if the intersections of the rotation axis with the expanded heart planes
-				// are both in front of the polygon plane
-			}
-		}
-	}
-
-	// if the polygon is too far from the first heart plane
-	d = p->bounds.PlaneDistance( tw->heartPlane1 );
-	if ( idMath::Fabs(d) > tw->maxDistFromHeartPlane1 ) {
-		return false;
-	}
-
-	// rotation bounds should cross polygon plane
-	switch( tw->bounds.PlaneSide( p->plane ) ) {
-		case PLANESIDE_CROSS:
-			break;
-		case PLANESIDE_FRONT:
-			if ( tw->model->isConvex ) {
-				tw->quickExit = true;
-				return true;
-			}
-		default:
-			return false;
-	}
-
-	for ( i = 0; i < tw->numVerts; i++ ) {
-		bv = tw->vertices + i;
-		// calculate polygon side this vertex is on
-		d = p->plane.Distance( bv->p );
-		bv->polygonSide = FLOATSIGNBITSET( d );
-	}
-
-	for ( i = 0; i < p->numEdges; i++ ) {
-		edgeNum = p->edges[i];
-		e = tw->model->edges + abs(edgeNum);
-		v = tw->model->vertices + e->vertexNum[INTSIGNBITSET(edgeNum)];
-
-		// pluecker coordinate for edge
-		tw->polygonEdgePlueckerCache[i].FromLine( tw->model->vertices[e->vertexNum[0]].p,
-													tw->model->vertices[e->vertexNum[1]].p );
-
-		// calculate rotation origin projected into rotation plane through the vertex
-		tw->polygonRotationOriginCache[i] = tw->origin + tw->axis * ( tw->axis * ( v->p - tw->origin ) );
-	}
-	// copy first to last so we can easily cycle through
-	tw->polygonRotationOriginCache[p->numEdges] = tw->polygonRotationOriginCache[0];
-
-	// fast point rotation
-	if ( tw->pointTrace ) {
-		RotateTrmVertexThroughPolygon( tw, p, &tw->vertices[0], 0 );
-	}
-	else {
-		// rotate trm vertices through polygon
-		for ( i = 0; i < tw->numVerts; i++ ) {
-			bv = tw->vertices + i;
-			if ( bv->used ) {
-				RotateTrmVertexThroughPolygon( tw, p, bv, i );
-			}
-		}
-
-		// rotate trm edges through polygon
-		for ( i = 1; i <= tw->numEdges; i++ ) {
-			be = tw->edges + i;
-			if ( be->used ) {
-				RotateTrmEdgeThroughPolygon( tw, p, be );
-			}
-		}
-
-		// rotate all polygon vertices through the trm
-		for ( i = 0; i < p->numEdges; i++ ) {
-			edgeNum = p->edges[i];
-			e = tw->model->edges + abs(edgeNum);
-
-			if ( e->checkcount == idCollisionModelManagerLocal::checkCount ) {
-				continue;
-			}
-			// set edge check count
-			e->checkcount = idCollisionModelManagerLocal::checkCount;
-			// can never collide with internal edges
-			if ( e->internal ) {
-				continue;
-			}
-			// got to check both vertices because we skip internal edges
-			for ( k = 0; k < 2; k++ ) {
-
-				v = tw->model->vertices + e->vertexNum[k ^ INTSIGNBITSET(edgeNum)];
-
-				// if this vertex is already checked
-				if ( v->checkcount == idCollisionModelManagerLocal::checkCount ) {
-					continue;
-				}
-				// set vertex check count
-				v->checkcount = idCollisionModelManagerLocal::checkCount;
-
-				// if the vertex is outside the trm rotation bounds
-				if ( !tw->bounds.ContainsPoint( v->p ) ) {
-					continue;
-				}
-
-				rotationOrigin = &tw->polygonRotationOriginCache[i+k];
-
-				for ( j = 0; j < tw->numPolys; j++ ) {
-					bp = tw->polys + j;
-					if ( bp->used ) {
-						RotateVertexThroughTrmPolygon( tw, bp, p, v, *rotationOrigin );
-					}
-				}
-			}
-		}
-	}
-
-	return ( tw->maxTan == 0.0f );
-}
-
-/*
-================
 idCollisionModelManagerLocal::BoundsForRotation
 
   only for rotations < 180 degrees
 ================
 */
 void idCollisionModelManagerLocal::BoundsForRotation( const idVec3 &origin, const idVec3 &axis, const idVec3 &start, const idVec3 &end, idBounds &bounds ) {
+#ifdef _XENON
+	// the loop below for all three axes at once, with an estimate for the square root
+	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	__declspec( align( 16 ) ) float half[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
+	__declspec( align( 16 ) ) float epsilon[4] = { CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON };
+
+	__vector4 vStart = __lvrx( (void *)&start, 12 );
+	vStart = __vsldoi( vStart, vStart, 4 );
+	vStart = __vor( vStart, __lvlx( (void *)&start, 0 ) );
+	__vector4 vOrigin = __lvrx( (void *)&origin, 12 );
+	vOrigin = __vsldoi( vOrigin, vOrigin, 4 );
+	vOrigin = __vor( vOrigin, __lvlx( (void *)&origin, 0 ) );
+	__vector4 vEnd = __lvrx( (void *)&end, 12 );
+	vEnd = __vsldoi( vEnd, vEnd, 4 );
+	vEnd = __vor( vEnd, __lvlx( (void *)&end, 0 ) );
+	__vector4 vAxis = __lvrx( (void *)&axis, 12 );
+	vAxis = __vsldoi( vAxis, vAxis, 4 );
+	vAxis = __vor( vAxis, __lvlx( (void *)&axis, 0 ) );
+	__vector4 zero = __vspltisw( 0 );
+
+	__vector4 dir1 = __vsubfp( vStart, vOrigin );
+	__vector4 dir2 = __vsubfp( vEnd, vOrigin );
+	__vector4 middle = __vaddfp( vStart, vEnd );
+	__vector4 vMin = __vminfp( vStart, vEnd );
+	__vector4 vMax = __vmaxfp( vStart, vEnd );
+
+	// v1 = dir1.Cross( axis ), v2 = dir2.Cross( axis )
+	__vector4 axisZXY = __vpermwi( vAxis, 0x87 );
+	__vector4 axisYZX = __vpermwi( vAxis, 0x63 );
+	__vector4 v1 = __vmulfp( __vpermwi( dir1, 0x63 ), axisZXY );
+	__vector4 v2 = __vmulfp( __vpermwi( dir2, 0x63 ), axisZXY );
+	v1 = __vnmsubfp( __vpermwi( dir1, 0x87 ), axisYZX, v1 );
+	v2 = __vnmsubfp( __vpermwi( dir2, 0x87 ), axisYZX, v2 );
+
+	__vector4 radiusSqr = __vmsum3fp( dir1, dir1 );
+	radiusSqr = __vmulfp( radiusSqr, __vnmsubfp( vAxis, vAxis, __lvx( one, 0 ) ) );
+	__vector4 rsqrt = __vrsqrtefp( radiusSqr );
+
+	// if the derivative changes sign along an axis during the rotation from start to end
+	__vector4 change = __vor( __vand( __vcmpgtfp( zero, v1 ), __vcmpgtfp( v2, zero ) ), __vand( __vcmpgtfp( v1, zero ), __vcmpgtfp( zero, v2 ) ) );
+	__vector4 above = __vcmpgtfp( __vmulfp( middle, __lvx( half, 0 ) ), vOrigin );
+	__vector4 swap = __vcmpgtfp( vStart, vEnd );
+
+	__vector4 lower = __vsel( __vnmsubfp( rsqrt, radiusSqr, vOrigin ), vMin, above );
+	__vector4 upper = __vsel( vMax, __vmaddfp( rsqrt, radiusSqr, vOrigin ), above );
+	__vector4 maxs = __vsel( vEnd, vStart, swap );
+	__vector4 mins = __vsel( vStart, vEnd, swap );
+	maxs = __vsel( maxs, upper, change );
+	mins = __vsel( mins, lower, change );
+
+	// expand for epsilons
+	mins = __vsubfp( mins, __lvx( epsilon, 0 ) );
+	maxs = __vaddfp( maxs, __lvx( epsilon, 0 ) );
+
+	__vector4 minX = __vspltw( mins, 0 );
+	__vector4 minY = __vspltw( mins, 1 );
+	__vector4 minZ = __vspltw( mins, 2 );
+	__vector4 maxX = __vspltw( maxs, 0 );
+	__vector4 maxY = __vspltw( maxs, 1 );
+	__vector4 maxZ = __vspltw( maxs, 2 );
+	__stvewx( minX, &bounds[0], 0 );
+	__stvewx( minY, &bounds[0], 4 );
+	__stvewx( minZ, &bounds[0], 8 );
+	__stvewx( maxX, &bounds[1], 0 );
+	__stvewx( maxY, &bounds[1], 4 );
+	__stvewx( maxZ, &bounds[1], 8 );
+#else
 	int i;
 	float radiusSqr;
 	idVec3 v1, v2;
@@ -1225,6 +1134,7 @@ void idCollisionModelManagerLocal::BoundsForRotation( const idVec3 &origin, cons
 		bounds[0][i] -= CM_BOX_EPSILON;
 		bounds[1][i] += CM_BOX_EPSILON;
 	}
+#endif
 }
 
 /*

@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 
 /*
@@ -259,6 +262,41 @@ idRenderModel *idRenderWorldLocal::ParseShadowModel( idLexer *src ) {
 
 	// add the completed surface to the model
 	model->AddSurface( surf );
+
+#ifdef _XENON
+	// Venom: static shadow volumes get their own vertex and index buffer
+	tri->xenonGeometry.vertexes.numVertexes = tri->numVerts;
+	tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
+	renderDevice.CreateShadowVertexStream( &tri->xenonGeometry.vertexes );
+	renderDevice.CreateIndexStream( &tri->xenonGeometry.indexes );
+	if ( tri->xenonGeometry.vertexes.buffer && tri->xenonGeometry.indexes.buffer ) {
+		void *vertexData;
+		void *indexData;
+
+		tri->xenonGeometry.vertexes.buffer->Lock( 0, 0, &vertexData, 0 );
+		tri->xenonGeometry.indexes.buffer->Lock( 0, 0, &indexData, 0 );
+		memcpy( vertexData, tri->shadowVertexes, tri->numVerts * sizeof( shadowCache_t ) );
+		tri->xenonGeometry.vertexes.firstVertex = 0;
+		if ( tri->xenonGeometry.indexes.indexSize == 2 ) {
+			unsigned short *shortIndexes = new unsigned short[tri->numIndexes];
+			for ( j = 0 ; j < tri->numIndexes ; j++ ) {
+				shortIndexes[j] = tri->indexes[j];
+			}
+			memcpy( indexData, shortIndexes, tri->numIndexes * sizeof( unsigned short ) );
+			delete[] shortIndexes;
+		} else {
+			memcpy( indexData, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
+		}
+		tri->xenonGeometry.indexes.baseVertexIndex = 0;
+		tri->xenonGeometry.indexes.unknown08 = 0;
+		tri->xenonGeometry.indexes.startIndex = 0;
+		tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
+		tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
+		tri->bufferUsage = 0x800000;
+		tri->xenonGeometry.vertexes.buffer->Unlock();
+		tri->xenonGeometry.indexes.buffer->Unlock();
+	}
+#endif
 
 	src->ExpectTokenString( "}" );
 
