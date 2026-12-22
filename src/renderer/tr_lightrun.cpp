@@ -448,7 +448,9 @@ Fills everything in based on light->parms
 =================
 */
 void R_DeriveLightData( idRenderLightLocal *light ) {
+#ifndef _XENON
 	int i;
+#endif
 
 	// decide which light shader we are going to use
 	if ( light->parms.shader ) {
@@ -502,12 +504,20 @@ void R_DeriveLightData( idRenderLightLocal *light ) {
 	// rotate the light planes and projections by the axis
 	R_AxisToModelMatrix( light->parms.axis, light->parms.origin, light->modelMatrix );
 
+#ifdef _XENON
+	for ( int i = 0 ; i < 6 ; i++ ) {
+#else
 	for ( i = 0 ; i < 6 ; i++ ) {
+#endif
 		idPlane		temp;
 		temp = light->frustum[i];
 		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->frustum[i] );
 	}
+#ifdef _XENON
+	for ( int i = 0 ; i < 4 ; i++ ) {
+#else
 	for ( i = 0 ; i < 4 ; i++ ) {
+#endif
 		idPlane		temp;
 		temp = light->lightProject[i];
 		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->lightProject[i] );

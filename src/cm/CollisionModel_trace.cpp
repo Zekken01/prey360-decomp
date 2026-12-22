@@ -28,13 +28,14 @@ Trace through the spatial subdivision
 ================
 CM_Prefetch
 
-XENON: loads two cache lines. Name UNVERIFIED. Masks with 128 rather than 127, as retail does
+XENON: loads two cache lines. A macro: retail reads the pointer expression again after the tests.
+Name UNVERIFIED. Masks with 128 rather than 127, as retail does
 ================
 */
-static ID_INLINE void CM_Prefetch( const void *data ) {
-	const char *line = (const char *)data - ( (int)data & 128 );
-	__dcbt( 0, line );
-	__dcbt( 128, line );
+#define CM_Prefetch( data ) {	\
+	const char *line = (const char *)( (int)(data) - ( (int)(data) & 128 ) );	\
+	__dcbt( 0, line );	\
+	__dcbt( 128, line );	\
 }
 #else
 #define CM_INLINE
@@ -731,10 +732,11 @@ void idCollisionModelManagerLocal::TraceTrmThroughNode( cm_traceWork_t *tw, cm_n
 		}
 		// test if any of the trm vertices is inside a brush
 #ifdef _XENON
-		if ( node->brushes ) {
-			CM_Prefetch( node->brushes->b );
-			if ( node->brushes->next ) {
-				CM_Prefetch( node->brushes->next->b );
+		bref = node->brushes;
+		if ( bref ) {
+			CM_Prefetch( bref->b );
+			if ( bref->next ) {
+				CM_Prefetch( bref->next->b );
 			}
 		}
 #endif
@@ -754,10 +756,11 @@ void idCollisionModelManagerLocal::TraceTrmThroughNode( cm_traceWork_t *tw, cm_n
 		}
 		// test if the trm is stuck in any polygons
 #ifdef _XENON
-		if ( node->polygons ) {
-			CM_Prefetch( node->polygons->p );
-			if ( node->polygons->next ) {
-				CM_Prefetch( node->polygons->next->p );
+		pref = node->polygons;
+		if ( pref ) {
+			CM_Prefetch( pref->p );
+			if ( pref->next ) {
+				CM_Prefetch( pref->next->p );
 			}
 		}
 #endif
@@ -775,10 +778,11 @@ void idCollisionModelManagerLocal::TraceTrmThroughNode( cm_traceWork_t *tw, cm_n
 	else if ( tw->rotation ) {
 		// rotate through all polygons in this leaf
 #ifdef _XENON
-		if ( node->polygons ) {
-			CM_Prefetch( node->polygons->p );
-			if ( node->polygons->next ) {
-				CM_Prefetch( node->polygons->next->p );
+		pref = node->polygons;
+		if ( pref ) {
+			CM_Prefetch( pref->p );
+			if ( pref->next ) {
+				CM_Prefetch( pref->next->p );
 			}
 		}
 #endif
@@ -796,10 +800,11 @@ void idCollisionModelManagerLocal::TraceTrmThroughNode( cm_traceWork_t *tw, cm_n
 	else {
 		// trace through all polygons in this leaf
 #ifdef _XENON
-		if ( node->polygons ) {
-			CM_Prefetch( node->polygons->p );
-			if ( node->polygons->next ) {
-				CM_Prefetch( node->polygons->next->p );
+		pref = node->polygons;
+		if ( pref ) {
+			CM_Prefetch( pref->p );
+			if ( pref->next ) {
+				CM_Prefetch( pref->next->p );
 			}
 		}
 #endif

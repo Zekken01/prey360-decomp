@@ -34,6 +34,7 @@ void hhSuperWindow::DrawBackground( const idRectangle &drawRect ) {
 	r.h -= margins[2] + margins[3];
 	idWindow::DrawBackground( r );
 
+	float hs, vs;
 	int cw = idMath::Abs( cornerWidth );
 	int ch = idMath::Abs( cornerHeight );
 	int ew = idMath::Abs( edgeWidth );
@@ -52,19 +53,19 @@ void hhSuperWindow::DrawBackground( const idRectangle &drawRect ) {
 	}
 
 	if ( leftMat ) {
-		float scale = drawRect.h / cornerMat->GetImageHeight();
+		vs = drawRect.h / cornerMat->GetImageHeight();
 		if ( drawRect.h > ch ) {
-			dc->DrawMaterial( drawRect.x, drawRect.y + ch, edgeWidth, drawRect.h - ch * 2, leftMat, colorWhite, 1.0f, scale );
-			dc->DrawMaterial( drawRect.x + drawRect.w - ew, drawRect.y + ch, -edgeWidth, drawRect.h - ch * 2, leftMat, colorWhite, 1.0f, scale );
+			dc->DrawMaterial( drawRect.x, drawRect.y + ch, edgeWidth, drawRect.h - ch * 2, leftMat, colorWhite, 1.0f, vs );
+			dc->DrawMaterial( drawRect.x + drawRect.w - ew, drawRect.y + ch, -edgeWidth, drawRect.h - ch * 2, leftMat, colorWhite, 1.0f, vs );
 		}
 	}
 
 	if ( topMat ) {
-		float scale = drawRect.w / cornerMat->GetImageWidth();
+		hs = drawRect.w / cornerMat->GetImageWidth();
 		if ( drawRect.h > ch ) {
-			dc->DrawMaterial( drawRect.x + cw, drawRect.y, drawRect.w - cw * 2, edgeHeight, topMat, colorWhite, scale, 1.0f );
+			dc->DrawMaterial( drawRect.x + cw, drawRect.y, drawRect.w - cw * 2, edgeHeight, topMat, colorWhite, hs, 1.0f );
 		}
-		dc->DrawMaterial( drawRect.x + cw, drawRect.y + drawRect.h - edgeHeight, drawRect.w - cw * 2, -edgeHeight, topMat, colorWhite, scale, 1.0f );
+		dc->DrawMaterial( drawRect.x + cw, drawRect.y + drawRect.h - edgeHeight, drawRect.w - cw * 2, -edgeHeight, topMat, colorWhite, hs, 1.0f );
 	}
 }
 

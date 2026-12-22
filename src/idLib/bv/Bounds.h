@@ -442,38 +442,43 @@ __forceinline int idBounds::PlaneSide( const idPlane &plane, const float epsilon
 }
 
 __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
-	__declspec( align( 16 ) ) int mask[4] = { -1, -1, -1, 0 };
-	__declspec( align( 16 ) ) float half[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
-	__declspec( align( 16 ) ) float pointW[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
-	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
-	__vector4 dist;
+	__vector4 mask;
+	mask.u[0] = 0xFFFFFFFF;
+	mask.u[1] = 0xFFFFFFFF;
+	mask.u[2] = 0xFFFFFFFF;
+	mask.u[3] = 0;
+	__vector4 half = { 0.5f, 0.5f, 0.5f, 0.5f };
+	__vector4 pointW = { 0.0f, 0.0f, 0.0f, 1.0f };
+	__vector4 one = { 1.0f, 1.0f, 1.0f, 1.0f };
 
 	// the corners with w cleared, and the plane
 	__vector4 b1 = __lvrx( (void *)&b[1], 12 );
 	b1 = __vsldoi( b1, b1, 4 );
-	__vector4 b0 = __vor( __lvrx( (void *)&b[0], 16 ), __lvlx( (void *)&b[0], 0 ) );
+	__vector4 b0 = __lvrx( (void *)&b[0], 16 );
+	b0 = __vor( b0, __lvlx( (void *)&b[0], 0 ) );
 	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
-	b0 = __vand( b0, __lvx( mask, 0 ) );
-	b1 = __vand( b1, __lvx( mask, 0 ) );
-	__vector4 vPlane = __vor( __lvrx( (void *)&plane, 16 ), __lvlx( (void *)&plane, 0 ) );
+	b0 = __vand( b0, mask );
+	b1 = __vand( b1, mask );
+	__vector4 vPlane = __lvrx( (void *)&plane, 16 );
+	vPlane = __vor( vPlane, __lvlx( (void *)&plane, 0 ) );
 
 	// center and extents, times the plane
 	__vector4 center = __vaddfp( b0, b1 );
 	b1 = __vmulfp( b1, vPlane );
-	center = __vmaddfp( __lvx( half, 0 ), center, __lvx( pointW, 0 ) );
-	b1 = __vnmsubfp( center, vPlane, b1 );
+	center = __vmaddfp( half, center, pointW );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
+	b1 = __vnmsubfp( center, vPlane, b1 );
 	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
 	b1 = __vandc( b1, signMask );
-	__vector4 d2 = __vmsum3fp( b1, __lvx( one, 0 ) );
+	__vector4 d2 = __vmsum3fp( b1, one );
 
 	__vector4 vZero = __vspltisw( 0 );
 	__vector4 dMax = __vaddfp( d1, d2 );
 	__vector4 dMin = __vsubfp( d1, d2 );
 	__vector4 back = __vcmpgtfp( vZero, dMax );
 	__vector4 front = __vcmpgtfp( dMin, vZero );
-	dist = __vsel( vZero, dMax, back );
+	__vector4 dist = __vsel( vZero, dMax, back );
 	dist = __vsel( dist, dMin, front );
 	return *(float *)&dist;
 }

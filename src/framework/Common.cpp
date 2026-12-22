@@ -807,7 +807,7 @@ void idCommonLocal::Error( const char *fmt, ... ) {
 	Sys_SetClipboardData( errorMessage );
 
 	// add the message to the error list
-	errorList.AddUnique( errorMessage );
+	errorList.AddUnique( idStr( errorMessage ) );
 
 	// Dont shut down the session for gui editor or debugger
 	if ( !( com_editors & ( EDITOR_GUI | EDITOR_DEBUGGER ) ) ) {
@@ -2959,7 +2959,8 @@ static __forceinline void XenonFrame( void ) {
 		}
 		if ( xenonUserState.inviteAccepted ) {
 			if ( idAsyncNetwork::IsActive() ) {
-				vxLive::GetInstance()->local.state = 0;
+				vxLive *live = vxLive::GetInstance();
+				live->local.state = 0;
 				xenonMenuReason.reason = -1;
 				xenonMenuReason.param = 0;
 				sessLocal.StartWipe( "wipeMaterial", true );

@@ -288,8 +288,8 @@ bool idWindow::IsReallyVisible( void ) {
 	return visible && parentVisible;
 #else
 	bool parentVisible = true;
-	if ( parent ) {
-		parentVisible = parent->IsReallyVisible();
+	if ( parent && !parent->IsReallyVisible() ) {
+		parentVisible = false;
 	}
 	if ( visible && parentVisible ) {
 		return true;

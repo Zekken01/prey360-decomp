@@ -164,26 +164,26 @@ struct stPbCl {							// 0x3b0 bytes
 		m_ReloadDll = 0;
 		return NULL;
 	}
-	unsigned int AddEvent( int event, int datalen, char *data ) {	// return type UNVERIFIED, see stPbSv::AddEvent
+	char *AddEvent( int event, int datalen, char *data, int retry = 0 ) {
 		if ( m_GameCommand == NULL ) {
-			return 0;
+			return NULL;
 		}
 		if ( m_ReloadDll || m_hDll == NULL ) {
 			if ( m_hDll != NULL ) {
 				unloadDll();
-				return 0;
+				return NULL;
 			}
 			// a failed load hands back the loader's message, except to the
-			// enabled check (event 0x71), which reads 0; form UNVERIFIED
+			// enabled check (event 0x71), which reads 0
 			char *err = loadDll();
 			if ( err != NULL ) {
 				if ( event == 0x71 ) {
-					return 0;
+					return NULL;
 				}
-				return (unsigned int)err;
+				return err;
 			}
 		}
-		return m_AddEvent( this, event, datalen, data, 0 );
+		return (char *)m_AddEvent( this, event, datalen, data, retry );
 	}
 	int ProcessEvents( int level ) {
 		if ( m_GameCommand == NULL ) {
@@ -191,7 +191,7 @@ struct stPbCl {							// 0x3b0 bytes
 		}
 		if ( m_hDll == NULL ) {
 			if ( m_ReloadDll ) {
-				return AddEvent( 16, 0, "" );
+				return (unsigned int)AddEvent( 16, 0, "" );
 			}
 			return 0;
 		}
@@ -250,7 +250,7 @@ struct stPbSv {							// 0x380 bytes
 	tdPbSvProcessEvents	m_ProcessEvents;	// 0x358, "sa" in pbsv.mac
 	int				( *m_SendToAddrPort )( char *addr, unsigned short port, int datalen, char *data );	// 0x35c
 	void			( *m_PassConnectString )( stPbSv *sv, char *fromAddr, char *connectString );	// 0x360
-	int				( *m_AuthClient )( stPbSv *sv, char *fromAddr, int cl_pb, char *cl_guid );		// 0x364
+	char *			( *m_AuthClient )( stPbSv *sv, char *fromAddr, int cl_pb, char *cl_guid );		// 0x364
 	void			( *m_CaptureConsoleOutput )( stPbSv *sv, char *msg, int len );				// 0x368
 	void *			m_fn36c;			// 0x36c
 	int				m_unk370;			// 0x370

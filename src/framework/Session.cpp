@@ -2248,7 +2248,7 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 		}
 	} else if ( xenonUnknownC0 == 0 ) {
 		xenonUnknownC0 = xenonSaveGame.StartReadProfile() ? 1 : 3;
-		return false;
+		goto notReady;
 	} else if ( xenonUnknownC0 == 1 ) {
 		unsigned int done;
 		if ( xenonSaveGame.PollReadProfile( xenonProfileData, 256, (int *)&done ) ) {
@@ -2377,6 +2377,7 @@ enumerate:
 		}
 		xenonUserState.unknown74 = 1;
 	} else {
+notReady:
 		return false;
 	}
 
@@ -2757,17 +2758,17 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 	rand();
 	SYSTEMTIME time;
 	GetLocalTime( &time );
-	int random = time.wMilliseconds;
+	unsigned int random = time.wMilliseconds;
 	vxLoadScreen_t *screen = xenonLoadScreens.Find( stripped, -1 );
 	guiLoading->SetStateString( "venomLoadingImage", screen->image );
 	guiLoading->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( screen->title ) );
 	char text[1024];
-	common->FixupKeyTranslations( common->GetLanguageDict()->GetString( screen->texts[ random % screen->numTexts ] ), text, sizeof( text ) );
+	common->FixupKeyTranslations( common->GetLanguageDict()->GetString( screen->texts[ random % screen->numTexts % screen->numTexts ] ), text, sizeof( text ) );
 	guiLoading->SetStateString( "venomLoadingText", text );
 
 	stripped = mapName;
 	stripped.StripFileExtension();
-	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped, false );
+	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped.c_str(), false );
 	if ( mapDecl ) {
 		const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
 		const char *friendlyName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name" ) );
@@ -2801,7 +2802,7 @@ void idSessionLocal::LoadTestGui( int map, int string, int category ) {
 	stripped = "game\\";
 	stripped += xenonLoadScreens.GetMap( map );
 	stripped.StripFileExtension();
-	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped, false );
+	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped.c_str(), false );
 	if ( mapDecl ) {
 		const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
 		const char *friendlyName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name" ) );
@@ -3936,7 +3937,8 @@ idStr idSessionLocal::GetCurrentQuickSave( void ) {
 		path = "savegames/" + path;
 
 		ID_TIME_T timeStamp;
-		if ( fileSystem->ReadFile( path, NULL, &timeStamp ) == -1 ) {
+		int length = fileSystem->ReadFile( path, NULL, &timeStamp );
+		if ( length == -1 ) {
 			return name;
 		}
 		if ( timeStamp < oldestTime ) {
@@ -3998,7 +4000,8 @@ idStr idSessionLocal::GetLastSave( void ) {
 		path = "savegames/" + name;
 
 		ID_TIME_T timeStamp;
-		if ( fileSystem->ReadFile( path, NULL, &timeStamp ) == -1 ) {
+		int length = fileSystem->ReadFile( path, NULL, &timeStamp );
+		if ( length == -1 ) {
 			common->Warning( "GetLastSave was a given a savefile that doesn't exist:  %s\n", path.c_str() );
 			continue;
 		}
@@ -4630,7 +4633,7 @@ void idSessionLocal::Draw() {
 #ifdef _XENON
 	// XENON: "Connecting" while a network game waits for its first snapshot
 	if ( idAsyncNetwork::IsActive() && !sessLocal.insideExecuteMapChange && !renderDevice.IsPresentBlocked()
-		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && !vxLive::GetInstance()->InLobby() && gameLocal.mpGame.spectateGui ) {
+		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && !(byte)vxLive::GetInstance()->InLobby() && gameLocal.mpGame.spectateGui ) {
 		const char *text = common->GetLanguageDict()->GetString( "#str_04245" );
 		idUserInterface *gui = gameLocal.mpGame.spectateGui;
 		gui->SetStateString( "spectatetext0", text );
@@ -5203,7 +5206,7 @@ void idSessionLocal::Init() {
 
 	// we have a single instance of the main menu
 #ifdef _XENON
-	xenonUserState.language = XGetLanguage();
+	xenonUserState.SetLanguage( XGetLanguage() );
 	xenonLoadScreens.Load( "guis/venom_map/loading.txt" );
 	if ( r_aspectRatio.GetInteger() ) {
 		guiMainMenu = uiManager->FindGui( "guis/widemenu.gui", true, false, true );

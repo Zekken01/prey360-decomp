@@ -2440,17 +2440,17 @@ void vxRenderDevice::WriteTGA( idStr name, int width, int height, int bytesPerPi
 			vxTGAHeader_t header;
 			memset( &header, 0, sizeof( header ) );
 			header.idLength = 0;
+			header.colorMapSize = 0;
 			header.colorMapType = 0;
 			header.imageType = 2;
-			header.colorMapFirst = 0;
-			header.colorMapLength = 0;
-			header.colorMapSize = 0;
+			header.attributes = 0x20;
 			header.width = width;
+			header.pixelSize = bytesPerPixel * 8;
+			header.colorMapLength = 0;
 			header.height = height;
+			header.colorMapFirst = 0;
 			SwapShort( header.width );
 			SwapShort( header.height );
-			header.pixelSize = bytesPerPixel * 8;
-			header.attributes = 0x20;
 			WriteFile( file, &header.idLength, sizeof( header.idLength ), &written, NULL );
 			WriteFile( file, &header.colorMapType, sizeof( header.colorMapType ), &written, NULL );
 			WriteFile( file, &header.imageType, sizeof( header.imageType ), &written, NULL );
@@ -3267,10 +3267,11 @@ void vxRenderDevice::StartLoadingScreen( idSessionLocal *session ) {
 		case 0:
 			if ( ( XGetGameRegion() & 0xFF00 ) != XC_GAME_REGION( EUROPE, 0 ) ) {
 				globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/English_US/English_US.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+				globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/English_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
 			} else {
 				globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/English_UK/English_UK.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+				globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/English_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
 			}
-			globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/English_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
 			break;
 		case 1:
 			globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/French/French.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
@@ -3917,8 +3918,8 @@ void vxRenderDevice::CreateDevice( void ) {
 		parms.MultiSampleType = D3DMULTISAMPLE_NONE;
 	}
 	parms.MultiSampleQuality = 0;
-	parms.SwapEffect = D3DSWAPEFFECT_DISCARD;
 	parms.Windowed = FALSE;
+	parms.SwapEffect = D3DSWAPEFFECT_DISCARD;
 	parms.EnableAutoDepthStencil = TRUE;
 	parms.AutoDepthStencilFormat = D3DFMT_D24S8;
 	parms.PresentationInterval = D3DPRESENT_INTERVAL_TWO;

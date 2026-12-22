@@ -172,7 +172,7 @@ const char *Sys_TimeStampToStr( long timeStamp ) {	// HUMANHEAD: long, as in sys
 
 	time_t t = timeStamp;	// HUMANHEAD
 	tm*	time = localtime( &t );
-#ifndef _XENON
+#ifndef _XENON	// not in the Xbox 360 version
 	if ( !time ) {
 		// HUMANHEAD: bad time stamps get a fixed date
 		idStr::snPrintf( timeString, sizeof( timeString ), "01/01/06\t01:01am" );

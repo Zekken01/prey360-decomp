@@ -514,11 +514,11 @@ void idSoundEmitterLocal::CheckForCompletion( int current44kHzTime ) {
 				chan->decoder->ClearDecoder();
 			}
 
+			hasActive = true;
+
 			if ( chan->parms.shakes > 0.0f ) {
 				hasShakes = true;
 			}
-
-			hasActive = true;
 		}
 	}
 
@@ -924,15 +924,17 @@ int idSoundEmitterLocal::StartSound( const idSoundShader *shader, const s_channe
 
 	// adjust the start time based on diversity for looping sounds, so they don't all start
 	// at the same point
-	if ( chan->parms.soundShaderFlags & SSF_LOOPING && !chan->leadinSample->LengthIn44kHzSamples() ) {
-		chan->trigger44kHzTime -= diversity * length;
-		chan->trigger44kHzTime &= ~7;		// so we don't have to worry about the 22kHz and 11kHz expansions
-											// starting in fractional samples
-		chan->triggerGame44kHzTime -= diversity * length;
-		chan->triggerGame44kHzTime &= ~7;
-		// HUMANHEAD: OpenAL streaming starts at the same point
-		chan->openalStreamingOffset = diversity * length;
-		chan->openalStreamingOffset &= ~7;
+	if ( chan->parms.soundShaderFlags & SSF_LOOPING ) {
+		if ( !chan->leadinSample->LengthIn44kHzSamples() ) {
+			chan->trigger44kHzTime -= diversity * length;
+			chan->trigger44kHzTime &= ~7;		// so we don't have to worry about the 22kHz and 11kHz expansions
+												// starting in fractional samples
+			chan->triggerGame44kHzTime -= diversity * length;
+			chan->triggerGame44kHzTime &= ~7;
+			// HUMANHEAD: OpenAL streaming starts at the same point
+			chan->openalStreamingOffset = diversity * length;
+			chan->openalStreamingOffset &= ~7;
+		}
 	}
 
 	// HUMANHEAD pdm: voices lower the other sound classes while they play
@@ -1181,6 +1183,7 @@ void idSoundEmitterLocal::UpdateSubtitle( int ch ) {
 		inRange = false;
 	}
 
+	int i, start, end;
 	if ( !subtitleActive[ch] ) {
 		if ( !inRange ) {
 			return;
@@ -1199,7 +1202,6 @@ void idSoundEmitterLocal::UpdateSubtitle( int ch ) {
 		}
 
 		if ( sameChannel ) {
-			int start, end;
 			if ( firstChannel > 2 ) {
 				start = 3;
 				end = 4;
@@ -1216,7 +1218,7 @@ void idSoundEmitterLocal::UpdateSubtitle( int ch ) {
 				if ( end - start == 1 ) {
 					subtitleLast[ch] = -2;
 				} else {
-					for ( int i = start; i < end; i++ ) {
+					for ( i = start; i < end; i++ ) {
 						if ( session->subtitles[i].unknown00 == listenerId ) {
 							session->subtitles[i].endTime = 0;
 							session->subtitles[i].unknown00 = 0;
@@ -1236,61 +1238,58 @@ void idSoundEmitterLocal::UpdateSubtitle( int ch ) {
 	}
 
 	float time = ( (float)current44kHz - (float)chan->trigger44kHzTime ) / 44100.0f;
-	if ( time < 0.01f ) {
-		time = 0.01f;
-	}
+	time = hhMath::hhMax( 0.01f, time );
 
 	soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
-	idList<soundSub_t> &subs = list->subList;
 	int best = -1;
-	for ( int i = 0; i < subs.Num(); i++ ) {
-		if ( time > subs[i].subTime ) {
-			if ( best == -1 || subs[i].subTime > subs[best].subTime ) {
+	for ( int i = 0; i < list->subList.Num(); i++ ) {
+		if ( time > list->subList[i].subTime ) {
+			if ( best == -1 || list->subList[i].subTime > list->subList[best].subTime ) {
 				best = i;
 			}
 		}
 	}
-	if ( best == -1 ) {
-		return;
-	}
+	if ( best != -1 ) {
+		int slot = list->subList[best].subChannel;
+		if ( subtitleLast[ch] != -1 ) {
+			slot = subtitleLast[ch];
+		}
 
-	int slot = subs[best].subChannel;
-	if ( subtitleLast[ch] != -1 ) {
-		slot = subtitleLast[ch];
-	}
+		if ( inRange ) {
+			float alpha;
+			if ( chan->parms.maxDistance == 0.0f || global ) {
+				alpha = 1.0f;
+			} else {
+				dist /= chan->parms.maxDistance;
+				alpha = ( 1.0f - dist ) * 2.0f;
+				if ( alpha > 1.0f ) {
+					alpha = 1.0f;
+				} else if ( alpha < 0.0f ) {
+					alpha = 0.0f;
+				}
+			}
 
-	if ( !inRange ) {
+			session->subtitles[slot].alpha = alpha;
+			session->subtitles[slot].text = list->subList[best].subText;
+
+			int channels = 1;
+			if ( chan->leadinSample->objectInfo.nChannels == 2 ) {
+				channels = 2;
+			}
+			float length = chan->leadinSample->LengthIn44kHzSamples() / (float)channels;
+			current44kHz -= chan->trigger44kHzTime;
+			float remaining = ( length - current44kHz ) / 44100.0f;
+			if ( remaining <= 0.0f ) {
+				remaining = 0.02f;
+			}
+			session->subtitles[slot].endTime = com_frameTime + (int)( remaining * 1000.0f );
+			session->subtitles[slot].unknown00 = listenerId;
+			return;
+		}
 		session->subtitles[slot].endTime = 0;
 		session->subtitles[slot].unknown00 = 0;
 		subtitleActive[ch] = false;
-		return;
 	}
-
-	float alpha;
-	if ( chan->parms.maxDistance == 0.0f || global ) {
-		alpha = 1.0f;
-	} else {
-		dist /= chan->parms.maxDistance;
-		alpha = ( 1.0f - dist ) * 2.0f;
-		if ( alpha > 1.0f ) {
-			alpha = 1.0f;
-		} else if ( alpha < 0.0f ) {
-			alpha = 0.0f;
-		}
-	}
-
-	session->subtitles[slot].alpha = alpha;
-	session->subtitles[slot].text = list->subList[best].subText;
-
-	float channels = ( chan->leadinSample->objectInfo.nChannels == 2 ) ? 2.0f : 1.0f;
-	float length = chan->leadinSample->LengthIn44kHzSamples() / channels;
-	current44kHz -= chan->trigger44kHzTime;
-	float remaining = ( length - current44kHz ) / 44100.0f;
-	if ( remaining <= 0.0f ) {
-		remaining = 0.02f;
-	}
-	session->subtitles[slot].endTime = com_frameTime + (int)( remaining * 1000.0f );
-	session->subtitles[slot].unknown00 = listenerId;
 }
 
 /*

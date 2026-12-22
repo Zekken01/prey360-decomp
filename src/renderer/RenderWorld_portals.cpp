@@ -1459,6 +1459,8 @@ void idRenderWorldLocal::RegisterGamePortals( idMapFile *mapFile ) {
 	idList<portalInfo_t> portals;
 
 	if ( mapFile ) {
+		portals.Clear();
+
 		for ( i = 0; i < mapFile->GetNumEntities(); i++ ) {
 			idMapEntity *mapEnt = mapFile->GetEntity( i );
 			DictionaryForMapEnt( mapEnt, args );

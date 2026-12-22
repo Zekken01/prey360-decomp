@@ -3499,37 +3499,30 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "writebindings %s", name.c_str() ) );
 				guiActive->SetStateString( "saveProfileName", "" );
 			}
-		}
-
-		if ( !idStr::Icmp( cmd, "deleteProfile" ) ) {
+		} else if ( !idStr::Icmp( cmd, "deleteProfile" ) ) {
 			char name[40];
 			profileListGUI->GetSelection( name, sizeof( name ) );
 			idStr fileName = name;
 			fileName.DefaultFileExtension( ".binds" );
 			fileSystem->RemoveFile( fileName );
 			guiActive->StateChanged( com_frameTime );
-		}
-
-		if ( !idStr::Icmp( cmd, "loadProfile" ) ) {
+		} else if ( !idStr::Icmp( cmd, "loadProfile" ) ) {
 			char name[40];
 			profileListGUI->GetSelection( name, sizeof( name ) );
 			idStr fileName = name;
 			fileName.DefaultFileExtension( ".binds" );
 			cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "execnow %s", fileName.c_str() ) );
 			guiActive->SetKeyBindingNames();
-		}
-
-		if ( !idStr::Icmp( cmd, "updateProfileInfo" ) ) {
+		} else if ( !idStr::Icmp( cmd, "updateProfileInfo" ) ) {
 			char name[40];
 			profileListGUI->GetSelection( name, sizeof( name ) );
 			guiActive->SetStateString( "saveProfileName", name );
 			guiActive->StateChanged( com_frameTime );
-		}
-
-		// HUMANHEAD: fill the profile list with every .binds file
-		if ( !idStr::Icmp( cmd, "scanforprofiles" ) ) {
+		} else if ( !idStr::Icmp( cmd, "scanforprofiles" ) ) {
+			// HUMANHEAD: fill the profile list with every .binds file
+			idStrList profiles;
 			idFileList *files = fileSystem->ListFiles( "", ".binds" );
-			idStrList profiles = files->GetList();
+			profiles = files->GetList();
 			fileSystem->FreeFileList( files );
 			idStr name;
 			profileListGUI->Clear();
@@ -3539,16 +3532,12 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 				name.StripFileExtension();
 				profileListGUI->Add( i, name );
 			}
-		}
-
-		// HUMANHEAD: the options pages reset their own group of cvars
-		if ( !idStr::Icmp( cmd, "resetgame" ) ) {
+		} else if ( !idStr::Icmp( cmd, "resetgame" ) ) {
+			// HUMANHEAD: the options pages reset their own group of cvars
 			cvarSystem->MenuResetFlaggedVariables( CVAR_GAME );
 			guiActive->HandleNamedEvent( "cvar read game" );
 			continue;
-		}
-
-		if ( !idStr::Icmp( cmd, "resetvideo" ) ) {
+		} else if ( !idStr::Icmp( cmd, "resetvideo" ) ) {
 			cvarSystem->MenuResetFlaggedVariables( CVAR_RENDERER );
 			guiActive->HandleNamedEvent( "cvar read render" );
 			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "setMachineSpec\n" );
@@ -3561,15 +3550,11 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 			guiActive->SetStateInt( "com_imageQuality", com_imageQuality.GetInteger() );
 			guiActive->HandleNamedEvent( "videoupdated" );
 			continue;
-		}
-
-		if ( !idStr::Icmp( cmd, "resetaudio" ) ) {
+		} else if ( !idStr::Icmp( cmd, "resetaudio" ) ) {
 			cvarSystem->MenuResetFlaggedVariables( CVAR_SOUND );
 			guiActive->HandleNamedEvent( "cvar read sound" );
 			continue;
-		}
-
-		if ( !idStr::Icmp( cmd, "resetbindings" ) ) {
+		} else if ( !idStr::Icmp( cmd, "resetbindings" ) ) {
 			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "execnow default.cfg" );
 			guiMainMenu->SetKeyBindingNames();
 			continue;
@@ -3659,10 +3644,6 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 				UpdateScreen();
 				if ( cvarSystem->GetCVarBool( "s_useEAXReverb" ) ) {
 					switch ( soundSystem->IsEAXAvailable() ) {
-					case 2:
-						// OpenAL subsystem load failed
-						MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07238" ), common->GetLanguageDict()->GetString( "#str_07231" ), true );
-						break;
 					case -1:
 						cvarSystem->SetCVarBool( "s_useEAXReverb", false );
 						// disabled
@@ -3672,6 +3653,10 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 						cvarSystem->SetCVarBool( "s_useEAXReverb", false );
 						// not available
 						MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07232" ), common->GetLanguageDict()->GetString( "#str_07231" ), true );
+						break;
+					case 2:
+						// OpenAL subsystem load failed
+						MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07238" ), common->GetLanguageDict()->GetString( "#str_07231" ), true );
 						break;
 					}
 				}

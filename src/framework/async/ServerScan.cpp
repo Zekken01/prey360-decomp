@@ -234,10 +234,11 @@ void idServerScan::AddServer( int id, const char *srv ) {
 	}
 
 	// HUMANHEAD: skip servers already in the list (Mac binary)
-	int ip = *(int *)s.adr.ip;
 	for ( int i = 0; i < net_servers.Num(); i++ ) {
-		if ( s.adr.port == net_servers[i].adr.port && s.adr.type == net_servers[i].adr.type && ip == *(int *)net_servers[i].adr.ip ) {
-			return;
+		if ( s.adr.port == net_servers[i].adr.port && s.adr.type == net_servers[i].adr.type ) {
+			if ( *(int *)s.adr.ip == *(int *)net_servers[i].adr.ip ) {
+				return;
+			}
 		}
 	}
 
@@ -551,13 +552,16 @@ void idServerScan::GUIAdd( int id, const networkServer_t server ) {
 	usePass = server.serverInfo.GetInt( "si_usePass" );
 	pb = server.serverInfo.GetString( "sv_punkbuster" )[ 0 ];
 
-	if ( !idStr::Icmp( server.serverInfo.GetString( "fs_game" ), "pxp" ) ||
-		 !idStr::Icmp( server.serverInfo.GetString( "fs_game_base" ), "pxp" ) ) {
+	bool xp = false;
+	if ( !idStr::Icmp( server.serverInfo.GetString( "fs_game" ), "pxp" ) || !idStr::Icmp( server.serverInfo.GetString( "fs_game_base" ), "pxp" ) ) {
+		xp = true;
+	}
+	if ( xp ) {
 		name += "mtr_preyXPIcon";
-	} else if ( !mod ) {
-		name += "mtr_preyIcon";
-	} else {
+	} else if ( mod ) {
 		name += "mtr_modIcon";
+	} else {
+		name += "mtr_preyIcon";
 	}
 	name += "\t";
 	if ( pb == '1' ) {
@@ -572,7 +576,8 @@ void idServerScan::GUIAdd( int id, const networkServer_t server ) {
 	name += "\t";
 	// DECOMP: atoi( GetString() ), not GetInt(): the original has no GetInt inline
 	// clone here, which puts GUIAdd before IsFiltered in emission order.
-	name += va( "%i/%i\t", server.clients, atoi( server.serverInfo.GetString( "si_maxPlayers", "0" ) ) );
+	int maxPlayers = atoi( server.serverInfo.GetString( "si_maxPlayers", "0" ) );
+	name += va( "%i/%i\t", server.clients, maxPlayers );
 	name += ( server.ping > -1 ) ? va( "%i\t", server.ping ) : "na\t";
 	name += server.serverInfo.GetString( "si_gametype" );
 	name += "\t";

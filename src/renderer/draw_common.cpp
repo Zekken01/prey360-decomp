@@ -3346,11 +3346,12 @@ void RB_RenderGlowImage( const void *data ) {
 	float upAndDown[4] = { 0.0f, 1.0f / 512.0f, 0.0f, -1.0f / 512.0f };
 	float weights[4] = { alpha, alpha2, alpha3, alpha4 };
 	float weights2[4] = { alpha5, alpha6, alpha6 * alpha, 1.0f };
-	float steps[2][4] = { { 1.0f, 2.0f, 3.0f, 4.0f }, { 5.0f, 6.0f, 7.0f, 8.0f } };
+	float steps[4] = { 1.0f, 2.0f, 3.0f, 4.0f };
+	float steps2[4] = { 5.0f, 6.0f, 7.0f, 8.0f };
 
 	renderDevice.GetDevice()->SetVertexShaderConstantF( 18, sideways, 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps[0], 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps[1], 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps, 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps2, 1 );
 	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();
@@ -3361,8 +3362,8 @@ void RB_RenderGlowImage( const void *data ) {
 	renderDevice.DrawBlurred( 1 );
 
 	renderDevice.GetDevice()->SetVertexShaderConstantF( 18, upAndDown, 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps[0], 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps[1], 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps, 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps2, 1 );
 	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();

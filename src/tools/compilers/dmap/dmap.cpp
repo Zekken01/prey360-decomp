@@ -394,10 +394,10 @@ void Dmap( const idCmdArgs &args ) {
 
 	// HUMANHEAD: a map that didn't leak can still have bad portals
 	if ( c_portalErrors.Num() && !leaked ) {
-		common->Warning( "***** WARNING:  THE GENERATED MAP DATA IS INVALID.  The following errors occurred:\n" );
-		for ( int i = 0; i < c_portalErrors.Num(); i++ ) {
-			common->Warning( c_portalErrors[i].c_str() );
-		}
+			common->Warning( "***** WARNING:  THE GENERATED MAP DATA IS INVALID.  The following errors occurred:\n" );
+			for ( int i = 0; i < c_portalErrors.Num(); i++ ) {
+				common->Warning( (const char *)c_portalErrors[i] );
+			}
 	}
 
 #ifdef _WIN32

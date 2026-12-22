@@ -113,20 +113,37 @@ void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 
 	// HUMANHEAD: only count when r_showPrimitives wants it, and never for glow views
-	if ( r_showPrimitives.GetInteger() ) {
-		if ( backEnd.viewDef && !backEnd.viewDef->isGlowView ) {
-			backEnd.pc.c_drawElements++;
-			backEnd.pc.c_drawIndexes += tri->numIndexes;
-			backEnd.pc.c_drawVertexes += tri->numVerts;
+	if ( !r_showPrimitives.GetInteger() ) {
+		if ( tri->indexCache && r_useIndexBuffers.GetBool() ) {
+			qglDrawElements( GL_TRIANGLES, 
+							tri->numIndexes,
+							GL_INDEX_TYPE,
+							(int *)vertexCache.Position( tri->indexCache ) );
+			backEnd.pc.c_vboIndexes += tri->numIndexes;
+		} else {
+			if ( r_useIndexBuffers.GetBool() ) {
+				vertexCache.UnbindIndex();
+			}
+			qglDrawElements( GL_TRIANGLES, 
+							tri->numIndexes,
+							GL_INDEX_TYPE,
+							tri->indexes );
 		}
+		return;
+	}
 
-		if ( tri->ambientSurface != NULL  ) {
-			if ( tri->indexes == tri->ambientSurface->indexes ) {
-				backEnd.pc.c_drawRefIndexes += tri->numIndexes;
-			}
-			if ( tri->verts == tri->ambientSurface->verts ) {
-				backEnd.pc.c_drawRefVertexes += tri->numVerts;
-			}
+	if ( backEnd.viewDef && !backEnd.viewDef->isGlowView ) {
+		backEnd.pc.c_drawElements++;
+		backEnd.pc.c_drawIndexes += tri->numIndexes;
+		backEnd.pc.c_drawVertexes += tri->numVerts;
+	}
+
+	if ( tri->ambientSurface != NULL  ) {
+		if ( tri->indexes == tri->ambientSurface->indexes ) {
+			backEnd.pc.c_drawRefIndexes += tri->numIndexes;
+		}
+		if ( tri->verts == tri->ambientSurface->verts ) {
+			backEnd.pc.c_drawRefVertexes += tri->numVerts;
 		}
 	}
 
@@ -225,6 +242,16 @@ void RB_RenderTriangleSurface( const srfTriangles_t *tri ) {
 #endif
 
 /*
+===============
+RB_T_RenderTriangleSurface
+
+===============
+*/
+void RB_T_RenderTriangleSurface( const drawSurf_t *surf ) {
+	RB_RenderTriangleSurface( surf->geo );
+}
+
+/*
 ================
 RB_T_RenderTriangleSurfaceBatch
 
@@ -254,16 +281,6 @@ void RB_T_RenderTriangleSurfaceBatch( const drawSurf_t *surf ) {
 	RB_RenderTriangleSurface( surf->geo );
 }
 #endif
-
-/*
-===============
-RB_T_RenderTriangleSurface
-
-===============
-*/
-void RB_T_RenderTriangleSurface( const drawSurf_t *surf ) {
-	RB_RenderTriangleSurface( surf->geo );
-}
 
 /*
 ===============

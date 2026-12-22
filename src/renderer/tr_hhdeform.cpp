@@ -467,9 +467,7 @@ void HH_DeformRippleCenter( const viewDef_t *view, const renderEntity_t *ent, sr
 		v = tri->verts[i].xyz - center;
 		float falloff = 1.0f - v.LengthFast() * invRadius;
 		float len = v.ToVec2().NormalizeFast();
-		len += idMath::Sin( v.z * ( invRadius * idMath::TWO_PI ) + time ) * falloff * falloff * amplitude;
-		v[0] *= len;
-		v[1] *= len;
+		v.ToVec2() *= idMath::Sin( v.z * ( invRadius * idMath::TWO_PI ) + time ) * falloff * falloff * amplitude + len;
 		tri->verts[i].xyz = v + center;
 	}
 }
@@ -574,9 +572,7 @@ void HH_DeformPod( const viewDef_t *view, const renderEntity_t *ent, srfTriangle
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		idVec3 v = tri->verts[i].xyz * scale;
 		float len = v.ToVec2().NormalizeFast();
-		len += idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + offset + time ) * 1.1f;
-		v.x *= len;
-		v.y *= len;
+		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + offset + time ) * 1.1f + len;
 		tri->verts[i].xyz = v;
 	}
 }
@@ -624,9 +620,7 @@ void HH_DeformRipple( const viewDef_t *view, const renderEntity_t *ent, srfTrian
 		idVec3 v;
 		v = tri->verts[i].xyz;
 		float len = v.ToVec2().NormalizeFast();
-		len += idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + time ) * amplitude;
-		v[0] *= len;
-		v[1] *= len;
+		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + time ) * amplitude + len;
 		tri->verts[i].xyz = v;
 	}
 }

@@ -27,6 +27,8 @@ public:
 							gamertag = name;
 						}
 
+	void				SetLanguage( int value ) { language = value; }		// Name UNVERIFIED
+
 	void				SetInvite( int accepted, DWORD controller = 99 ) {	// 99 keeps the controller. Name UNVERIFIED
 							inviteAccepted = accepted;
 							if ( controller != 99 ) {

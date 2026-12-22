@@ -159,7 +159,9 @@ void idDeclParticle::GetStageBounds( idParticleStage *stage, idDrawVert *particl
 	}
 
 	// users can specify a per-stage bounds expansion to handle odd cases
-	stage->bounds.ExpandSelf( stage->bounds.GetRadius() * 0.05f + stage->boundsExpansion );
+	float expand = stage->boundsExpansion;
+	expand += stage->bounds.GetRadius() * 0.05f;
+	stage->bounds.ExpandSelf( expand );
 
 	// pull in runaway bounds
 	for ( i = 0 ; i < 3 ; i++ ) {
@@ -167,7 +169,7 @@ void idDeclParticle::GetStageBounds( idParticleStage *stage, idDrawVert *particl
 		if ( size >= 10000.0f ) {
 			float excess = size - 10000.0f + 1.0f;
 			stage->bounds[1][i] += excess * -0.5f;
-			stage->bounds[0][i] += excess * 0.5f;
+			stage->bounds[0][i] = stage->bounds[0][i] + excess * 0.5f;
 		}
 	}
 }

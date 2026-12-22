@@ -224,33 +224,33 @@ ID_INLINE void idPluecker::Zero( void ) {
 ID_INLINE void idPluecker::FromLine( const idVec3 &start, const idVec3 &end ) {
 	// HUMANHEAD: products in double precision, all taken before the first store
 #ifdef _XENON
-	p[0] = (double)start[0] * end[1] - (double)end[0] * start[1];
-	p[1] = (double)start[0] * end[2] - (double)end[0] * start[2];
-	p[2] = start[0] - end[0];
-	p[3] = (double)start[1] * end[2] - (double)end[1] * start[2];
-	p[4] = start[2] - end[2];
-	p[5] = end[1] - start[1];
+	p[0] = (double)start.x * end.y - (double)end.x * start.y;
+	p[1] = (double)start.x * end.z - (double)end.x * start.z;
+	p[2] = start.x - end.x;
+	p[3] = (double)start.y * end.z - (double)end.y * start.z;
+	p[4] = start.z - end.z;
+	p[5] = end.y - start.y;
 #else
-	double d0 = (double)start[0] * end[1] - (double)end[0] * start[1];
-	double d1 = (double)start[0] * end[2] - (double)end[0] * start[2];
-	double d3 = (double)start[1] * end[2] - (double)end[1] * start[2];
+	double d0 = (double)start.x * end.y - (double)end.x * start.y;
+	double d1 = (double)start.x * end.z - (double)end.x * start.z;
+	double d3 = (double)start.y * end.z - (double)end.y * start.z;
 	p[0] = d0;
 	p[1] = d1;
-	p[2] = start[0] - end[0];
+	p[2] = start.x - end.x;
 	p[3] = d3;
-	p[4] = start[2] - end[2];
-	p[5] = end[1] - start[1];
+	p[4] = start.z - end.z;
+	p[5] = end.y - start.y;
 #endif
 }
 
 ID_INLINE void idPluecker::FromRay( const idVec3 &start, const idVec3 &dir ) {
 #ifdef _XENON
-	p[0] = (double)start.x * dir[1] - (double)dir.x * start[1];
-	p[1] = (double)start.x * dir[2] - (double)dir.x * start[2];
+	p[0] = (double)start.x * dir.y - (double)dir.x * start.y;
+	p[1] = (double)start.x * dir.z - (double)dir.x * start.z;
 	p[2] = -dir.x;
-	p[3] = (double)start[1] * dir[2] - (double)dir[1] * start[2];
-	p[4] = -dir[2];
-	p[5] = dir[1];
+	p[3] = (double)start.y * dir.z - (double)dir.y * start.z;
+	p[4] = -dir.z;
+	p[5] = dir.y;
 #else
 	p[0] = start[0] * dir[1] - dir[0] * start[1];
 	p[1] = start[0] * dir[2] - dir[0] * start[2];
