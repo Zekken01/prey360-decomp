@@ -911,9 +911,10 @@ void idUsercmdGenLocal::MakeCurrent( void ) {
 		mouseDy = 0;
 	}
 
-	for ( i = 0; i < 3; i++ ) {
+	i = 0;
+	do {
 		cmd.angles[i] = ANGLE2SHORT( viewangles[i] );
-	}
+	} while ( ++i < 3 );
 
 	cmd.mx = continuousMouseX;
 	cmd.my = continuousMouseY;

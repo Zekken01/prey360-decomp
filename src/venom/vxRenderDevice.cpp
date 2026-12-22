@@ -1128,10 +1128,10 @@ void vxRenderDevice::AllocShadowVertexes( int numVerts, vxVertexStream_t *stream
 	int full = ( used + numVerts ) * dev->shadowBuffers[dev->shadowCurrent].stride >= dev->shadowBuffers[dev->shadowCurrent].bytes;
 	if ( dev->shadowLocked ) {
 		if ( !full ) {
-			stream->firstVertex = used;
 			*mapped = dev->shadowMapped;
-			stream->numVertexes = numVerts;
+			stream->firstVertex = used;
 			stream->buffer = dev->shadowBuffers[dev->shadowCurrent].buffer;
+			stream->numVertexes = numVerts;
 			stream->stride = dev->shadowBuffers[dev->shadowCurrent].stride;
 			dev->shadowMapped = (byte *)dev->shadowMapped + numVerts * sizeof( shadowCache_t );
 			dev->shadowBuffers[dev->shadowCurrent].used += numVerts;
@@ -1153,10 +1153,10 @@ void vxRenderDevice::AllocIndexes( int numIndexes, vxIndexStream_t *stream, void
 		if ( !full ) {
 			*mapped = dev->indexMapped;
 			stream->indexSize = sizeof( glIndex_t );
-			stream->numIndexes = numIndexes;
 			stream->buffer = dev->indexBuffers[dev->indexCurrent].buffer;
-			stream->primitiveCount = numIndexes / 3;
+			stream->numIndexes = numIndexes;
 			stream->startIndex = dev->indexBuffers[dev->indexCurrent].used;
+			stream->primitiveCount = numIndexes / 3;
 			dev->indexBuffers[dev->indexCurrent].used += numIndexes;
 			dev->indexMapped = (byte *)dev->indexMapped + numIndexes * sizeof( glIndex_t );
 			return;
@@ -1175,10 +1175,10 @@ void vxRenderDevice::AllocVertexes( int numVerts, vxVertexStream_t *stream, void
 	int full = ( used + numVerts ) * dev->vertexBuffers[dev->vertexCurrent].stride >= dev->vertexBuffers[dev->vertexCurrent].bytes;
 	if ( dev->vertexLocked ) {
 		if ( !full ) {
-			stream->firstVertex = used;
 			*mapped = dev->vertexMapped;
-			stream->numVertexes = numVerts;
+			stream->firstVertex = used;
 			stream->buffer = dev->vertexBuffers[dev->vertexCurrent].buffer;
+			stream->numVertexes = numVerts;
 			stream->stride = dev->vertexBuffers[dev->vertexCurrent].stride;
 			dev->vertexMapped = (byte *)dev->vertexMapped + numVerts * sizeof( idDrawVert );
 			dev->vertexBuffers[dev->vertexCurrent].used += numVerts;
@@ -1560,30 +1560,34 @@ void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bo
 	}
 	videoMuted = muted;
 	IXMediaXmvPlayer *player = renderDevice.OpenVideo( path );
-	if ( player ) {
-		videoSkipTime = skipTime;
-		HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
-		while ( !renderDevice.DrawVideoFrame( player ) ) {
-			if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
-				break;
-			}
-			DWORD id;
-			ULONG_PTR param;
-			while ( XNotifyGetNext( listener, 0, &id, &param ) ) {
-				if ( id == XN_XMP_PLAYBACKCONTROLLERCHANGED ) {
-					if ( param ) {
-						videoVoice->SetVolume( 1.0f );
-						cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 1.0f );
-					} else {
-						videoVoice->SetVolume( 0.0f );
-						cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 0.0f );
-					}
+	if ( !player ) {
+		if ( renderDevice.presentDisabled ) {
+			renderDevice.ReleaseThreadOwnership( 0 );
+		}
+		return;
+	}
+	videoSkipTime = skipTime;
+	HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
+	while ( !renderDevice.DrawVideoFrame( player ) ) {
+		if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
+			break;
+		}
+		DWORD id;
+		ULONG_PTR param;
+		while ( XNotifyGetNext( listener, 0, &id, &param ) ) {
+			if ( id == XN_XMP_PLAYBACKCONTROLLERCHANGED ) {
+				if ( param ) {
+					videoVoice->SetVolume( 1.0f );
+					cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 1.0f );
+				} else {
+					videoVoice->SetVolume( 0.0f );
+					cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 0.0f );
 				}
 			}
 		}
-		renderDevice.CloseVideo( player );
-		CloseHandle( listener );
 	}
+	renderDevice.CloseVideo( player );
+	CloseHandle( listener );
 	if ( renderDevice.presentDisabled ) {
 		renderDevice.ReleaseThreadOwnership( 0 );
 	}
@@ -1616,20 +1620,20 @@ void vxRenderDevice::CreateQuadBuffer( void ) {
 	renderDevice.vertexStreamMemory += 4 * sizeof( idDrawVert );
 	renderDevice.quadBuffer->Lock( 0, 0, (void **)&v, 0 );
 	v[0].xyz = idVec3( -0.5f, -0.5f, 0.0f );
-	*(int *)v[0].color = -1;
 	v[0].st[0] = 0.0f;
+	*(int *)v[0].color = -1;
 	v[0].st[1] = 0.0f;
 	v[1].xyz = idVec3( renderDevice.width - 0.5f, -0.5f, 0.0f );
-	*(int *)v[1].color = -1;
 	v[1].st[0] = 1.0f;
+	*(int *)v[1].color = -1;
 	v[1].st[1] = 0.0f;
 	v[2].xyz = idVec3( renderDevice.width - 0.5f, renderDevice.height - 0.5f, 0.0f );
-	*(int *)v[2].color = -1;
 	v[2].st[0] = 1.0f;
+	*(int *)v[2].color = -1;
 	v[2].st[1] = 1.0f;
 	v[3].xyz = idVec3( -0.5f, renderDevice.height - 0.5f, 0.0f );
-	*(int *)v[3].color = -1;
 	v[3].st[0] = 0.0f;
+	*(int *)v[3].color = -1;
 	v[3].st[1] = 1.0f;
 	renderDevice.quadBuffer->Unlock();
 }
@@ -1640,7 +1644,7 @@ vxRenderDevice::CreateRenderTargets
 ================
 */
 void vxRenderDevice::CreateRenderTargets( void ) {
-	if ( FAILED( renderDevice.device->CreateTexture( renderDevice.width, renderDevice.height, 1, 0, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.unknownTexture5D4, NULL ) ) ) {
+	if ( FAILED( renderDevice.device->CreateTexture( renderDevice.width, renderDevice.height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.unknownTexture5D4, NULL ) ) ) {
 		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture failed" );
 	}
 	renderDevice.unknownTexture5D8 = renderDevice.unknownTexture5D4;
@@ -1864,15 +1868,15 @@ void vxRenderDevice::SetViewOrigin( const idVec3 &origin ) {
 
 /*
 ================
-vxRenderDevice::ResetTexCoord
+vxRenderDevice::SetTexCoord
 ================
 */
-void vxRenderDevice::ResetTexCoord( void ) {
+void vxRenderDevice::SetTexCoord( float s, float t, float r, float q ) {
 	vxRenderDevice *dev = &renderDevice;
-	dev->texCoords[backEnd.glState.currenttmu][0] = 0.0f;
-	dev->texCoords[backEnd.glState.currenttmu][1] = 0.0f;
-	dev->texCoords[backEnd.glState.currenttmu][2] = 0.0f;
-	dev->texCoords[backEnd.glState.currenttmu][3] = 1.0f;
+	dev->texCoords[backEnd.glState.currenttmu][0] = s;
+	dev->texCoords[backEnd.glState.currenttmu][1] = t;
+	dev->texCoords[backEnd.glState.currenttmu][2] = r;
+	dev->texCoords[backEnd.glState.currenttmu][3] = q;
 	dev->device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, dev->texCoords[backEnd.glState.currenttmu], 1 );
 }
 
@@ -2086,10 +2090,14 @@ void vxRenderDevice::DrawRotatedQuad( float w, float h, float x, float y, float 
 		float ws = w * -0.5f * s;
 		float hs = h * 0.5f * s;
 		float hc = h * 0.5f * c;
-		v[0].xyz.Set( x - wc - ws, y - hs - hc, 0.0f );
-		v[1].xyz.Set( x + wc - ws, y + hs - hc, 0.0f );
-		v[2].xyz.Set( x + wc + ws, y + hs + hc, 0.0f );
-		v[3].xyz.Set( x - wc + ws, y - hs + hc, 0.0f );
+		float left = x - wc;
+		float right = x + wc;
+		float top = y - hs;
+		float bottom = y + hs;
+		v[0].xyz.Set( left - ws, top - hc, 0.0f );
+		v[1].xyz.Set( right - ws, bottom - hc, 0.0f );
+		v[2].xyz.Set( right + ws, bottom + hc, 0.0f );
+		v[3].xyz.Set( left + ws, top + hc, 0.0f );
 	} else {
 		double s = vxSin( angle );
 		double c = vxCos( angle );
@@ -2097,9 +2105,11 @@ void vxRenderDevice::DrawRotatedQuad( float w, float h, float x, float y, float 
 		float ws = -w * s;
 		float hs = h * s;
 		float hc = h * c;
+		float right = x + wc;
+		float bottom = y + hs;
 		v[0].xyz.Set( x, y, 0.0f );
-		v[1].xyz.Set( x + wc, y + hs, 0.0f );
-		v[2].xyz.Set( x + wc + ws, y + hs + hc, 0.0f );
+		v[1].xyz.Set( right, bottom, 0.0f );
+		v[2].xyz.Set( right + ws, bottom + hc, 0.0f );
 		v[3].xyz.Set( x + ws, y + hc, 0.0f );
 	}
 	v[0].st[0] = 0.0f;
@@ -2205,7 +2215,7 @@ void vxRenderDevice::LoadFixedPixelShaders( void ) {
 		Mem_Free( buffer );
 		shader->Release();
 	}
-	if ( FAILED( hr ) ) {
+	if ( hr != D3D_OK ) {
 		common->Warning( "--- Venom --- failed to Create Test Texture" );
 	}
 }
@@ -2702,7 +2712,7 @@ vxRenderDevice::DrawBlurred
 Copies the bound texture into the 256x256 target and binds the result; draw also shows it.
 ================
 */
-void vxRenderDevice::DrawBlurred( bool draw ) {
+void vxRenderDevice::DrawBlurred( int pass ) {
 	D3DSurface *backBuffer;
 
 	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
@@ -2725,7 +2735,7 @@ void vxRenderDevice::DrawBlurred( bool draw ) {
 	renderDevice.device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
 	renderDevice.device->SetTexture( 0, renderDevice.unknownTexture5DC );
 	backEndCache.boundTextures[0] = renderDevice.unknownTexture5DC;
-	if ( draw == true ) {
+	if ( pass == 1 ) {
 		renderDevice.DrawFullScreenQuad();
 	}
 	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
@@ -2752,23 +2762,23 @@ D3DFORMAT vxRenderDevice::FormatForInternalFormat( unsigned int internalFormat, 
 	switch ( internalFormat ) {
 		case GL_COLOR_INDEX8_EXT:
 			common->Warning( "--- Venom --- Texture \"dds\\%s\" Needs Converting from P8 Format Unsupported on Xenon", name.c_str() );
-			return D3DFMT_X8R8G8B8;
+			return D3DFMT_LIN_X8R8G8B8;
+		case GL_RGBA8:
+			return D3DFMT_LIN_A8R8G8B8;
 		case GL_RGB8:
 			common->Warning( "--- Venom --- Texture \"dds\\%s\" Needs Converting from R8G8B8 to X8R8G8B8 for Xenon", name.c_str() );
-			return D3DFMT_X8R8G8B8;
-		case GL_RGBA8:
-			return D3DFMT_A8R8G8B8;
+			return D3DFMT_LIN_X8R8G8B8;
 		case GL_RGBA2:
-			return D3DFMT_X8R8G8B8;
+			return D3DFMT_LIN_X8R8G8B8;
 		case GL_ALPHA8:
-			return D3DFMT_A8;
+			return D3DFMT_LIN_A8;
 		case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
 		case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
-			return D3DFMT_DXT1;
+			return D3DFMT_LIN_DXT1;
 		case GL_COMPRESSED_RGBA_S3TC_DXT3_EXT:
-			return D3DFMT_DXT3;
+			return D3DFMT_LIN_DXT3;
 		case GL_COMPRESSED_RGBA_S3TC_DXT5_EXT:
-			return D3DFMT_DXT5;
+			return D3DFMT_LIN_DXT5;
 		default:
 			return D3DFMT_UNKNOWN;
 	}
@@ -3099,8 +3109,8 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 	float x, y, w, h, textY, textW, textH;
 
 	SetThreadPriority( GetCurrentThread(), 5 );
-	fade = true;
 	renderDevice.loadingScreenActive = true;
+	fade = true;
 	angle1 = 0.0f;
 	angle2 = 0.0f;
 	renderDevice.LegalScreen();
@@ -3111,20 +3121,25 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 
 	if ( r_aspectRatio.GetBool() ) {
 		x = renderDevice.width * 0.5f;
-		w = renderDevice.width * 0.85f * 0.5625f;
+		y = renderDevice.height * 0.5f;
+		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.85f;
-		textW = renderDevice.width * 0.41666f * 0.5625f;
+		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
 		textY = renderDevice.height * 0.6641f;
-		y = renderDevice.height * 0.5f;
+		w *= 0.5625f;
+		textW *= 0.5625f;
 	} else {
 		x = renderDevice.width * 0.5f;
-		w = renderDevice.width * 0.85f * 0.75f;
-		h = renderDevice.height * 0.01f * 85.0f;
-		textW = renderDevice.width * 0.41666f * 0.75f;
+		y = renderDevice.height * 0.5f;
+		w = renderDevice.width * 0.85f;
+		h = renderDevice.height * 0.01f;
+		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
 		textY = renderDevice.height * 0.6641f;
-		y = renderDevice.height * 0.5f;
+		h *= 85.0f;
+		w *= 0.75f;
+		textW *= 0.75f;
 	}
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
@@ -3237,13 +3252,15 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 	float percentY = renderDevice.height * 0.01f;
 	h = percentY * 46.875f;
 	if ( r_aspectRatio.GetBool() ) {
-		w = percentX * 46.875f * 0.5625f;
+		w = percentX * 46.875f;
 		x = percentX * 38.828125f;
 		y = percentY * 52.0833f;
+		w *= 0.5625f;
 	} else {
-		w = percentX * 46.875f * 0.75f;
+		w = percentX * 46.875f;
 		x = percentX * 35.449211f;
 		y = percentY * 52.0833f;
+		w *= 0.75f;
 	}
 	idImage *spinner = globalImages->loadingSpinnerImage;
 	idImage *mask = globalImages->loadMaskImage;
@@ -3308,20 +3325,25 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 	angle2 = 0.0f;
 	if ( r_aspectRatio.GetBool() ) {
 		x = renderDevice.width * 0.5f;
-		w = renderDevice.width * 0.85f * 0.5625f;
+		y = renderDevice.height * 0.5f;
+		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.85f;
-		textW = renderDevice.width * 0.41666f * 0.5625f;
+		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
 		textY = renderDevice.height * 0.6641f;
-		y = renderDevice.height * 0.5f;
+		w *= 0.5625f;
+		textW *= 0.5625f;
 	} else {
 		x = renderDevice.width * 0.5f;
-		w = renderDevice.width * 0.85f * 0.75f;
-		h = renderDevice.height * 0.01f * 85.0f;
-		textW = renderDevice.width * 0.41666f * 0.75f;
+		y = renderDevice.height * 0.5f;
+		w = renderDevice.width * 0.85f;
+		h = renderDevice.height * 0.01f;
+		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
 		textY = renderDevice.height * 0.6641f;
-		y = renderDevice.height * 0.5f;
+		h *= 85.0f;
+		w *= 0.75f;
+		textW *= 0.75f;
 	}
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
@@ -4019,17 +4041,17 @@ void vxRenderDevice::Init( void ) {
 	renderDevice.texGenPlanes[1][2][3] = 0.0f;
 
 	for ( i = 0; i < 8; i++ ) {
-		renderDevice.samplerStates[i][0] = D3DTEXF_LINEAR;
-		renderDevice.samplerStates[i][1] = D3DTEXF_LINEAR;
-		renderDevice.samplerStates[i][2] = D3DTEXF_LINEAR;
+		renderDevice.samplerStates[i][6] = (DWORD)-1;
+		renderDevice.samplerStates[i][1] = D3DTEXF_NONE;
+		renderDevice.samplerStates[i][0] = D3DTEXF_NONE;
+		renderDevice.samplerStates[i][2] = D3DTEXF_NONE;
+		renderDevice.samplerStates[i][8] = (DWORD)-1;
+		renderDevice.samplerStates[i][7] = (DWORD)-1;
 		renderDevice.samplerStates[i][3] = 1;
 		renderDevice.samplerStates[i][4] = 1;
 		renderDevice.samplerStates[i][5] = 1;
-		renderDevice.samplerStates[i][6] = (DWORD)-1;
-		renderDevice.samplerStates[i][7] = (DWORD)-1;
-		renderDevice.samplerStates[i][8] = (DWORD)-1;
-		renderDevice.samplerStates[i][9] = 0;
 		renderDevice.samplerStates[i][10] = 13;
+		renderDevice.samplerStates[i][9] = 0;
 	}
 	renderDevice.SetFixedVertexShader();
 	renderDevice.SetFixedPixelShader();
@@ -4043,7 +4065,7 @@ void vxRenderDevice::Init( void ) {
 	for ( i = 0; i < 2; i++ ) {
 		backEnd.glState.currenttmu = i;
 		renderDevice.EnableTexCoordArray( TRUE );
-		renderDevice.ResetTexCoord();
+		renderDevice.SetTexCoord( 0.0f, 0.0f, 0.0f, 1.0f );
 	}
 	backEnd.glState.currenttmu = currenttmu;
 	renderDevice.SetUnknown34( FALSE );

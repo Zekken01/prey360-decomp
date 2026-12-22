@@ -679,6 +679,40 @@ Small forms that decided a match in this code:
 - Still open: how the player list's row bounds check is written, `vxSaveGame::ToggleFilter` (retail stores in each
   case, like a `switch`), `StartNewest` and `PollNewest`.
 
+### What the unidentified functions were
+
+`tools/coverage.py` used to report 2.4% of retail as not identified. Most of that was a counting problem:
+
+- **Leaf functions have no `.pdata` entry**, so `retail_functions()` cuts them after every `blr`. The pieces inside the known length of a placed function now count as that function (`idToken::NumberValue` alone was five "unknown" functions).
+- **`/OPT:NOICF` keeps every copy.** The initialisers of `NUM_RENDER_PORTAL_BITS` and `ASYNC_PLAYER_INV_AMMO_BITS` are in retail once per source file that includes the header, over 230 times each. Identical code is matched by count.
+- **A function with a `try` block** (every `CreateInstance`) has two words in front of it and a separate 20-byte catch block. They count with their function.
+- **XDK code between two functions of the same library** (hand-written assembly, and the shader compiler that is in both d3dx9 and xgraphics) counts as that library's.
+
+What was left was paired by hand and by call graph. `config/pairs.txt` holds those pairs (retail address and our symbol); `tools/coverage.py` and `tools/xprop.py` read it.
+
+`idAnimManager` has a second flush (0x8261EBD0) that Venom calls at every map change. It frees all animations, used or not, except those with the byte at `idMD5Anim`+0x88 set, which nothing sets.
+
+### More source forms that decide the code
+
+- `do { ... } while ( ++i < 3 )` keeps a short loop from being unrolled.
+- Assigning to an unused parameter reproduces a store to that parameter's home slot.
+- `ULARGE_INTEGER size = { 0 }` stores the first member and clears the rest; `memset` gives one 64-bit store.
+- A failure tail written out in every branch is merged by the compiler as in retail; a shared tail reached with `goto` is laid out differently.
+- Variables declared after an early return are initialised after it. `idLangDict::LoadBuffer` and `vxLive::SendPeerInfo` needed that.
+- A local copy of a value (`int difficulty = data[20]`) read before another store fixes the load order.
+- Two multiplications by constants in retail are two statements; one expression is folded.
+- `mask & ( 1 << n )` gives `slw`, `( mask >> n ) & 1` gives `sraw`.
+- `a || b` with one return merges its blocks differently from two `else if` cases.
+- `glConfig.renderer_string` reloaded at each test means there was no local copy.
+- Naming the global object in some members of a class changes whether its other members keep a real `this`. `vxPlayerList::FindPlayer` and `RemovePlayer` match only when they name `xenonPlayerList` for the player count.
+
+### Tried without success
+
+- `idRenderWorldLocal::CullLightByPortals`: retail computes the plane distance in double precision; double constants and a double variable still give single-precision code.
+- `idCollisionModelManagerLocal::ChopWindingListWithBrush`: retail steps pointers in the first loop.
+- The base and index order of `peers[i]` in `vxLive::SendPeerInfo`, `ReadPeerState`, `ToggleReady` and `RemovePeer`.
+- `Session_DevMap_f` and `Session_Map_f`: retail duplicates the string destructors after the add-on return.
+
 ### Menus, GUI scripts and gamepad input
 
 - **`idWindow::HandleEvent`** takes the gamepad buttons `K_JOY1`-`K_JOY20` and the stick axes (`SE_JOYSTICK_AXIS`) and

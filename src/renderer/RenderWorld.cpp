@@ -1268,7 +1268,7 @@ guiPoint_t	idRenderWorldLocal::GuiTrace( qhandle_t entityHandle, const idVec3 st
 			continue;
 		}
 		// HUMANHEAD: only the guis the caller can interact with
-		if ( !( ( interactiveMask >> ( shader->GetEntityGui() - 1 ) ) & 1 ) ) {
+		if ( !( interactiveMask & ( 1 << ( shader->GetEntityGui() - 1 ) ) ) ) {
 			continue;
 		}
 

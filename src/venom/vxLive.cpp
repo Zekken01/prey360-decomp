@@ -262,11 +262,12 @@ vxLive::SendPeerInfo
 */
 void vxLive::SendPeerInfo( netadr_t from, const idBitMsg &msg ) {
 	XUID xuid;
+
+	msg.ReadData( &xuid, sizeof( xuid ) );
+
 	idBitMsg outMsg;
 	byte buffer[MAX_MESSAGE_SIZE];
 	netadr_t to;
-
-	msg.ReadData( &xuid, sizeof( xuid ) );
 	to.type = NA_IP;
 	to.port = VX_PORT_CLIENT;
 	*(DWORD *)to.ip = *(DWORD *)from.ip;
@@ -2545,9 +2546,9 @@ void vxLive::SearchSystemLink( idListGUI *gui ) {
 	searchContexts[1].dwValue = type;
 	searchContexts[2].dwContextId = 3;
 	searchContexts[2].dwValue = 0;
-	numSearchContexts = 3;
 	searchResultsSize = 0;
 	resultsGUI = gui;
+	numSearchContexts = 3;
 	xenonSearchHosts.num = 0;
 	searchOverlapped.dwCompletionContext = 7;
 	searchTask = 7;

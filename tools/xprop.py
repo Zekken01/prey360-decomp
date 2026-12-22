@@ -181,9 +181,10 @@ def propagate(name, status, at):
             for a, b in pairs:
                 if a and b and a in byva:
                     base_votes[byva[a][1]][b] += 1
-    # weak votes: near-miss pairs from fuzzy.py and strpair.py (the code check decides)
-    for fn, col in (("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4))):
-        p = os.path.join(ROOT, "config", fn % name)
+    # weak votes: near-miss pairs from fuzzy.py and strpair.py, and the hand-written pairs.txt
+    # (the code check decides)
+    for fn, col in (("pairs.txt", (0, 1)), ("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4))):
+        p = os.path.join(ROOT, "config", fn % name if "%" in fn else fn)
         if os.path.exists(p):
             for l in open(p):
                 f = l.split(None, 4)

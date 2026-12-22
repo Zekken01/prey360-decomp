@@ -210,7 +210,7 @@ public:
 	void				Init( void );						// 0x82750728: creates the device, compiles the shaders
 	void				Shutdown( void );					// 0x8274B2A8
 	void				PlayVideo( const char *path, int unused, float skipTime, bool muted );	// 0x8274E928: parameter names UNVERIFIED
-						// names of everything down to ResetTexCoord UNVERIFIED
+						// names of everything down to SetTexCoord UNVERIFIED
 	bool				FileExists( const char *path );		// 0x827466C0
 	bool				StartPressed( void );				// 0x82746780
 	IXMediaXmvPlayer *	OpenVideo( const char *path );		// 0x82748B58
@@ -234,7 +234,7 @@ public:
 	void				StartLoadingThread( void *param );	// 0x8274AFF8
 	static DWORD WINAPI	LoadingScreenThread( void *param );	// 0x82751BE0
 	void				SetViewOrigin( const idVec3 &origin );	// 0x8274BC10
-	void				ResetTexCoord( void );				// 0x8274BD20
+	void				SetTexCoord( float s, float t, float r, float q );	// 0x8274BD20. UNVERIFIED name
 	void				ApplyTransforms( void );			// 0x82748FB8
 	void				SetSamplerState( int sampler, DWORD value, D3DSAMPLERSTATETYPE state );	// 0x8274A690
 	void				ApplyGamma( float unused );					// 0x8274B120
@@ -253,7 +253,7 @@ public:
 	void				StopVideoTexture( void );			// 0x8274E288
 	void				SelectVideoTexture( int index );	// 0x82748A58
 	void				CreateDevice( void );				// 0x8274EEB8
-	void				DrawBlurred( bool draw );	// 0x8274E780
+	void				DrawBlurred( int pass );	// 0x8274E780
 	void				LegalScreen( void );				// 0x8274F7B0
 	static DWORD WINAPI	StartupScreenThread( void *param );	// 0x8274FC78
 	static DWORD WINAPI	MapLoadingScreenThread( void *param );	// 0x82752278
@@ -264,7 +264,7 @@ public:
 	bool				ReadLine( const idStr &text, int &offset, idStr &line );	// 0x8274ED70
 	bool				PrecacheMap( const idStr &map );	// 0x827513F8
 	D3DFORMAT			FormatForInternalFormat( unsigned int internalFormat, idStr name );	// 0x82749880
-	int					MipLevels( const idImage *image, int width, int height );	// 0x82749B30
+	static int			MipLevels( const idImage *image, int width, int height );	// 0x82749B30
 	bool				DumpCubeTexture( idImage *image );	// 0x82749838
 	void				SetScreenStates( bool loading );			// inlined in the loading screens
 						// keeps a vertex shader constant until the caller sends them together. Name UNVERIFIED

@@ -116,8 +116,8 @@ vxPlayerList::FindPlayer
 ===========
 */
 __declspec( noinline ) char vxPlayerList::FindPlayer( XUID xuid ) {
-	for ( char i = 0; i < numPlayers; i++ ) {
-		if ( xuid == xuids[i] ) {
+	for ( char i = 0; i < xenonPlayerList.numPlayers; i++ ) {
+		if ( xuid == xenonPlayerList.xuids[i] ) {
 			return i;
 		}
 	}
@@ -196,9 +196,9 @@ vxPlayerList::SetTalking
 ===========
 */
 void vxPlayerList::SetTalking( XUID xuid, int isTalking ) {
-	char i = FindPlayer( xuid );
+	char i = xenonPlayerList.FindPlayer( xuid );
 	if ( i != -1 && isTalking ) {
-		talking[i] = 1;
+		xenonPlayerList.talking[i] = 1;
 	}
 }
 
@@ -364,15 +364,15 @@ The last player takes the free place
 void vxPlayerList::RemovePlayer( XUID xuid ) {
 	char i = FindPlayer( xuid );
 	if ( i != -1 ) {
-		if ( i < numPlayers - 1 ) {
-			names[i] = names[numPlayers - 1];
-			xuids[i] = xuids[numPlayers - 1];
-			talking[i] = talking[numPlayers - 1];
-			ready[i] = ready[numPlayers - 1];
-			unknown888[i] = unknown888[numPlayers - 1];
-			teams[i] = teams[numPlayers - 1];
+		if ( i < xenonPlayerList.numPlayers - 1 ) {
+			names[i] = names[xenonPlayerList.numPlayers - 1];
+			xuids[i] = xuids[xenonPlayerList.numPlayers - 1];
+			talking[i] = talking[xenonPlayerList.numPlayers - 1];
+			ready[i] = ready[xenonPlayerList.numPlayers - 1];
+			unknown888[i] = unknown888[xenonPlayerList.numPlayers - 1];
+			teams[i] = teams[xenonPlayerList.numPlayers - 1];
 		}
-		numPlayers--;
+		xenonPlayerList.numPlayers--;
 	}
 }
 

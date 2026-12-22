@@ -229,10 +229,10 @@ vxUserState::SetAsyncState
 ===============
 */
 void vxUserState::SetAsyncState( int state, int code ) {
-	asyncState = state;
+	xenonUserState.asyncState = state;
 	if ( state == 0 ) {
-		asyncCode = code;
-		unknown8C = false;
+		xenonUserState.asyncCode = code;
+		xenonUserState.unknown8C = false;
 	}
 }
 #endif
@@ -268,9 +268,10 @@ void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 		cvarSystem->SetCVarFloat( "r_brightness", *(const float *)&data[16] );
 		cvarSystem->SetCVarFloat( "r_gamma", *(const float *)&data[17] );
 		cvarSystem->SetCVarInteger( "g_subtitles", data[18] );
+		int difficulty = data[20];
 		xenonStats.chaptersUnlocked = data[19];
-		if ( data[20] ) {
-			xenonStats.SetDifficultyUnlocked( data[20] );
+		if ( !difficulty || xenonStats.difficultyUnlocked < difficulty ) {
+			xenonStats.difficultyUnlocked = difficulty;
 		}
 		memcpy( &xenonStats.savedStats, &data[21], sizeof( xenonStats.savedStats ) );
 	}
@@ -2441,6 +2442,8 @@ XENON: LoadGame from a buffer. Name UNVERIFIED
 ===============
 */
 bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
+	// the save is always the one the autosave thread read; both callers pass NULL
+	buffer = xenonAutosaveBuffer;
 	idStr in, saveMap, gamename;
 	int value;
 
@@ -3092,7 +3095,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	soundSystem->BeginLevelLoad( false );
 	globalImages->VenomPurgeImages();
 	renderModelManager->VenomModelManager26( false );
-	animationLib.FlushUnusedAnims();
+	animationLib.VenomFlushAnims();
 	collisionModelManager->VenomFreeMap();
 	uiManager->VenomPurgeGuis();
 

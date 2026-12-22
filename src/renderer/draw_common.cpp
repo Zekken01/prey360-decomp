@@ -3337,7 +3337,7 @@ void RB_RenderGlowImage( const void *data ) {
 	renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
 	renderDevice.stencilTestEnable = 0;
 	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
-	renderDevice.DrawBlurred( false );
+	renderDevice.DrawBlurred( 0 );
 
 	int size = cmd->width;
 	float alpha = r_glowAlpha.GetFloat();
@@ -3369,7 +3369,7 @@ void RB_RenderGlowImage( const void *data ) {
 	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D8, NULL, 0, 0, NULL, 0.0f, 0, NULL );
 	globalImages->glowCompositeImage->CopyFramebuffer( 0, 0, size, size, false );
 	globalImages->glowCompositeImage->Bind();
-	renderDevice.DrawBlurred( true );
+	renderDevice.DrawBlurred( 1 );
 
 	renderDevice.device->SetVertexShaderConstantF( 18, upAndDown, 1 );
 	renderDevice.device->SetVertexShaderConstantF( 19, steps[0], 1 );

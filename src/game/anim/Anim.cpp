@@ -26,6 +26,9 @@ idMD5Anim::idMD5Anim() {
 	frameRate	= 24;
 	animLength	= 0;
 	totaldelta.Zero();
+#ifdef _XENON
+	xenonKeep	= false;
+#endif
 }
 
 /*
@@ -1232,6 +1235,33 @@ void idAnimManager::PrintMemInfo( MemInfo_t *mi ) {
 	f->Printf( "\nTotal anim bytes allocated: %s\n", idStr::FormatNumber( totalMem ).c_str() );
 	fileSystem->CloseFile( f );
 }
+
+#ifdef _XENON
+/*
+================
+idAnimManager::VenomFlushAnims
+
+XENON: written from the retail binary (0x8261EBD0). Name UNVERIFIED.
+================
+*/
+void idAnimManager::VenomFlushAnims( void ) {
+	int						i;
+	idMD5Anim				**animptr;
+	idList<idMD5Anim *>		removeAnims;
+
+	for( i = 0; i < animations.Num(); i++ ) {
+		animptr = animations.GetIndex( i );
+		if ( animptr && *animptr && !( *animptr )->xenonKeep ) {
+			removeAnims.Append( *animptr );
+		}
+	}
+
+	for( i = 0; i < removeAnims.Num(); i++ ) {
+		animations.Remove( removeAnims[ i ]->Name() );
+		delete removeAnims[ i ];
+	}
+}
+#endif
 
 /*
 ================

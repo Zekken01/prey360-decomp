@@ -1414,7 +1414,8 @@ void idRenderWorldLocal::DrawGamePortals( int mode, const idMat3 &viewAxis ) {
 			continue;
 		}
 
-		idVec4 color = ColorForIndex( i );
+		idVec4 color;
+		color = ColorForIndex( i );
 
 		DebugWinding( color, gamePortals[i].winding, vec3_origin, mat3_identity, 0, false );
 		if ( !gamePortals[i].portal.blockingBits ) {
@@ -1457,113 +1458,115 @@ void idRenderWorldLocal::RegisterGamePortals( idMapFile *mapFile ) {
 	int i;
 	idList<portalInfo_t> portals;
 
-	if ( !mapFile ) {
-		return;
-	}
+	if ( mapFile ) {
+		for ( i = 0; i < mapFile->GetNumEntities(); i++ ) {
+			idMapEntity *mapEnt = mapFile->GetEntity( i );
+			DictionaryForMapEnt( mapEnt, args );
 
-	for ( i = 0; i < mapFile->GetNumEntities(); i++ ) {
-		idMapEntity *mapEnt = mapFile->GetEntity( i );
-		DictionaryForMapEnt( mapEnt, args );
+			if ( !ShouldGenerateGamePortal( args, mapFile ) ) {
+				continue;
+			}
 
-		if ( !ShouldGenerateGamePortal( args, mapFile ) ) {
-			continue;
-		}
+			origin = args.GetVector( "origin" );
+			axis = GetAxisFromDict( args );
 
-		origin = args.GetVector( "origin" );
-		axis = GetAxisFromDict( args );
+			const char *targetName = args.GetString( "cameraTarget", NULL );
+			targetName = args.GetString( "portal_buddy", targetName );
+			targetName = args.GetString( "portalTarget", targetName );
+			targetEnt = mapFile->FindEntity( targetName );
+			DictionaryForMapEnt( targetEnt, targetArgs );
 
-		const char *targetName = args.GetString( "cameraTarget", NULL );
-		targetName = args.GetString( "portal_buddy", targetName );
-		targetName = args.GetString( "portalTarget", targetName );
-		targetEnt = mapFile->FindEntity( targetName );
-		DictionaryForMapEnt( targetEnt, targetArgs );
+			dstOrigin = targetArgs.GetVector( "origin" );
+			dstAxis = GetAxisFromDict( targetArgs );
 
-		dstOrigin = targetArgs.GetVector( "origin" );
-		dstAxis = GetAxisFromDict( targetArgs );
+			bool offset = false;
+			bool twoWay = true;
+			const char *buddy = args.GetString( "portal_buddy", NULL );
+			if ( buddy && buddy[0] && !idStr::Icmp( buddy, targetName ) ) {
+				offset = true;
+				if ( args.GetBool( "portal_noTeleport" ) ) {
+					twoWay = false;
+				}
+			}
+			if ( offset ) {
+				origin += axis[2] * args.GetFloat( "offset_portal" );
+			}
 
-		bool offset = false;
-		bool twoWay = true;
-		const char *buddy = args.GetString( "portal_buddy", NULL );
-		if ( buddy && buddy[0] && !idStr::Icmp( buddy, targetName ) ) {
-			twoWay = !args.GetBool( "portal_noTeleport" );
-			origin += axis[2] * args.GetFloat( "offset_portal" );
-			offset = true;
-		}
+			if ( PointInArea( origin ) < 0 ) {
+				common->Warning( "Entity '%s' has bad portal source origin at (%f, %f, %f).\n", mapEnt->epairs.GetString( "name" ), origin.x, origin.y, origin.z );
+				continue;
+			}
+			if ( PointInArea( dstOrigin ) < 0 ) {
+				common->Warning( "Entity '%s' has bad portal target origin at (%f, %f, %f).\n", targetEnt->epairs.GetString( "name" ), dstOrigin.x, dstOrigin.y, dstOrigin.z );
+				continue;
+			}
 
-		if ( PointInArea( origin ) < 0 ) {
-			common->Warning( "Entity '%s' has bad portal source origin at (%f, %f, %f).\n", mapEnt->epairs.GetString( "name" ), origin.x, origin.y, origin.z );
-			continue;
-		}
-		if ( PointInArea( dstOrigin ) < 0 ) {
-			common->Warning( "Entity '%s' has bad portal target origin at (%f, %f, %f).\n", targetEnt->epairs.GetString( "name" ), dstOrigin.x, dstOrigin.y, dstOrigin.z );
-			continue;
-		}
-
-		portalInfo_t info;
-		info.entity = mapEnt;
-		info.origin = origin;
-		info.axis = axis;
-		info.dstOrigin = dstOrigin;
-		info.dstAxis = dstAxis;
-		info.offset = offset;
-		portals.Append( info );
-
-		if ( offset && twoWay ) {
-			info.entity = targetEnt;
-			info.origin = dstOrigin;
-			info.axis = dstAxis;
-			info.dstOrigin = origin;
-			info.dstAxis = axis;
-			info.offset = true;
+			portalInfo_t info;
+			info.entity = mapEnt;
+			info.origin = origin;
+			info.axis = axis;
+			info.dstOrigin = dstOrigin;
+			info.dstAxis = dstAxis;
+			info.offset = offset;
 			portals.Append( info );
+
+			if ( offset && twoWay ) {
+				info.entity = targetEnt;
+				info.origin = dstOrigin;
+				info.axis = dstAxis;
+				info.dstOrigin = origin;
+				info.dstAxis = axis;
+				info.offset = true;
+				portals.Append( info );
+			}
 		}
-	}
 
-	numGamePortals = portals.Num();
-	if ( gamePortals ) {
-		delete[] gamePortals;
-		gamePortals = NULL;
-	}
-	if ( numGamePortals ) {
-		gamePortals = new gamePortal_t[numGamePortals];
-	}
+		numGamePortals = portals.Num();
+		if ( gamePortals ) {
+			delete[] gamePortals;
+			gamePortals = NULL;
+		}
+		if ( numGamePortals ) {
+			gamePortals = new gamePortal_t[numGamePortals];
+		}
 
-	common->Printf( "%d total game portals ++++++++++++++++++++++\n", numGamePortals );
+		common->Printf( "%d total game portals ++++++++++++++++++++++\n", numGamePortals );
 
-	for ( i = 0; i < numGamePortals; i++ ) {
-		const portalInfo_t &info = portals[i];
-		DictionaryForMapEnt( info.entity, args );
+		for ( i = 0; i < numGamePortals; i++ ) {
+			const portalInfo_t &info = portals[i];
+			DictionaryForMapEnt( info.entity, args );
 
-		dstOrigin = info.dstOrigin;
-		dstAxis = info.dstAxis;
-		origin = info.origin;
-		axis = info.axis;
-		bool offset = info.offset;
+			dstOrigin = info.dstOrigin;
+			dstAxis = info.dstAxis;
+			origin = info.origin;
+			axis = info.axis;
+			bool offset = info.offset;
 
-		const float size = 32.0f;
+			const float size = 32.0f;
 
-		gamePortals[i].dstWinding.SetNumPoints( 4 );
-		gamePortals[i].dstWinding[0] = dstOrigin + dstAxis[1] * size + dstAxis[2] * size;
-		gamePortals[i].dstWinding[1] = dstOrigin + dstAxis[1] * size - dstAxis[2] * size;
-		gamePortals[i].dstWinding[2] = dstOrigin - dstAxis[1] * size - dstAxis[2] * size;
-		gamePortals[i].dstWinding[3] = dstOrigin - dstAxis[1] * size + dstAxis[2] * size;
+			gamePortals[i].dstWinding.SetNumPoints( 4 );
+			gamePortals[i].dstWinding[0] = dstOrigin + dstAxis[1] * size + dstAxis[2] * size;
+			gamePortals[i].dstWinding[1] = dstOrigin + dstAxis[1] * size - dstAxis[2] * size;
+			gamePortals[i].dstWinding[2] = dstOrigin - dstAxis[1] * size - dstAxis[2] * size;
+			gamePortals[i].dstWinding[3] = dstOrigin - dstAxis[1] * size + dstAxis[2] * size;
 
-		gamePortals[i].winding.SetNumPoints( 4 );
-		gamePortals[i].winding[0] = origin + axis[1] * size + axis[2] * size;
-		gamePortals[i].winding[1] = origin + axis[1] * size - axis[2] * size;
-		gamePortals[i].winding[2] = origin - axis[1] * size - axis[2] * size;
-		gamePortals[i].winding[3] = origin - axis[1] * size + axis[2] * size;
+			gamePortals[i].winding.SetNumPoints( 4 );
+			gamePortals[i].winding[0] = origin + axis[1] * size + axis[2] * size;
+			gamePortals[i].winding[1] = origin + axis[1] * size - axis[2] * size;
+			gamePortals[i].winding[2] = origin - axis[1] * size - axis[2] * size;
+			gamePortals[i].winding[3] = origin - axis[1] * size + axis[2] * size;
 
-		gamePortals[i].srcPosition = origin;
-		gamePortals[i].dstPosition = dstOrigin;
-		gamePortals[i].portal.areas[0] = PointInArea( origin );
-		gamePortals[i].portal.areas[1] = PointInArea( dstOrigin );
-		gamePortals[i].portal.blockingBits = offset ? PS_BLOCK_ALL : PS_BLOCK_NONE;
-		gamePortals[i].portal.w = &gamePortals[i].winding;
-		gamePortals[i].portal.portalHandle = GamePortalIndexToHandle( i );
-		gamePortals[i].name = args.GetString( "name" );
+			gamePortals[i].srcPosition = origin;
+			gamePortals[i].dstPosition = dstOrigin;
+			gamePortals[i].portal.areas[0] = PointInArea( origin );
+			gamePortals[i].portal.areas[1] = PointInArea( dstOrigin );
+			gamePortals[i].portal.blockingBits = offset ? PS_BLOCK_ALL : PS_BLOCK_NONE;
+			gamePortals[i].portal.w = &gamePortals[i].winding;
+			gamePortals[i].portal.portalHandle = GamePortalIndexToHandle( i );
+			gamePortals[i].name = args.GetString( "name" );
 
-		common->Printf( "  GamePortal: area %d -> %d (%s)\n", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1], gamePortals[i].name.c_str() );
+			common->Printf( "  GamePortal: area %d -> %d (%s)\n", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1], gamePortals[i].name.c_str() );
+		}
 	}
 }
 

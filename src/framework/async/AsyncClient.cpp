@@ -711,12 +711,12 @@ void idAsyncClient::SendUsercmdsToServer( void ) {
 	}
 
 	// generate user command for this client
-	index = gameFrame & ( MAX_USERCMD_BACKUP - 1 );
 #ifdef _XENON
 	if ( sessLocal.guiActive ) {
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, true );
 	}
 #endif
+	index = gameFrame & ( MAX_USERCMD_BACKUP - 1 );
 	userCmds[index][clientNum] = usercmdGen->GetDirectUsercmd();
 	userCmds[index][clientNum].gameFrame = gameFrame;
 	userCmds[index][clientNum].gameTime = gameTime;

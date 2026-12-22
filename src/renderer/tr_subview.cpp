@@ -479,7 +479,8 @@ static viewDef_t *R_PortalViewBySurface( drawSurf_t *drawSurf, renderEntity_t *e
 	// optional distance cull from the material
 	int distance = (int)drawSurf->shaderRegisters[ drawSurf->material->GetDirectPortalDistance() ];
 	if ( distance > 0 ) {
-		if ( ( tr.viewDef->renderView.vieworg - ent->origin ).LengthSqr() > distance * distance ) {
+		idVec3 delta = tr.viewDef->renderView.vieworg - ent->origin;
+		if ( delta.LengthSqr() > distance * distance ) {
 			return NULL;
 		}
 	} else if ( distance < 0 ) {

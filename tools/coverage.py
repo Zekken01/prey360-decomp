@@ -9,21 +9,80 @@ Usage: python tools/coverage.py [name]
 Writes config/coverage_<name>.txt: <retail VA> <size> <class> <our symbol or ->
   class: OURS, LIB, PAIRED (unplaced, a function of ours is paired), UNKNOWN
 """
-import os, sys
+import bisect, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import pe
+import pe, ppcmask
 from fuzzy import retail_functions
 from match import ROOT, ORIG
+
+
+def parts(img, rf, cls, who):
+    """Give the pieces of a function with a try block the class of that function.
+
+    Such a function has two words in front of it (the C++ exception handler and its table), and each of
+    its catch blocks is a separate piece of code that returns the address where the function goes on.
+    """
+    order = sorted(rf)
+    words = {a: struct.unpack(">%dI" % (rf[a] // 4), img.read(a, rf[a] // 4 * 4)) for a in order
+             if a not in cls and rf[a] <= 32}
+    handler = 0x822EDD28    # __CxxFrameHandler
+    for a, w in words.items():
+        # stwu; lis r3; addi r3: the address to go on at
+        if len(w) == 5 and w[1] >> 16 == 0x3C60 and w[2] >> 16 == 0x3863 and w[4] == 0x4E800020:
+            to = ((w[1] & 0xFFFF) << 16) + ((w[2] & 0xFFFF) ^ 0x8000) - 0x8000
+            i = bisect.bisect_right(order, to) - 1
+            parent = order[i]
+            if parent in cls and to < parent + rf[parent]:
+                cls[a], who[a] = cls[parent], who[parent]
+    for i, a in enumerate(order[:-1]):
+        w = words.get(a)
+        if w and len(w) == 2 and w[0] == handler and order[i + 1] in cls:
+            cls[a], who[a] = cls[order[i + 1]], who[order[i + 1]]
+
+
+def copies(img, rf, cls, who, name, placed):
+    """Match up functions whose code occurs more than once, by count.
+
+    /OPT:NOICF keeps every copy of a function, so which name belongs to which copy cannot be told
+    from the code. If our link has n unplaced functions with that code, n unidentified retail copies are
+    accounted for. Code that loads one constant (the initialisers of file-scope constants in headers)
+    must also load the same value.
+    """
+    from findcode import map_functions
+    base = os.path.join(ROOT, "build", "link", name + "_ref")
+    if not os.path.exists(base + ".map"):
+        return
+
+    def key(im, a, n):
+        c = im.read(a, n).rstrip(b"\0")
+        c += b"\0" * (-len(c) % 4)
+        w = struct.unpack_from(">2I", c) if len(c) >= 8 else (0, 0)
+        v = None
+        if w[0] >> 21 == 0x3D60 >> 5 and w[1] >> 16 == 0xC00B:  # lis r11; lfs f0
+            v = im.read(((w[0] & 0xFFFF) << 16) + ((w[1] & 0xFFFF) ^ 0x8000) - 0x8000, 4)
+        return ppcmask.mask_words(c), v
+    ours = pe.Image(base + ".pe")
+    have, seen = {}, set()
+    for a, n, s in map_functions(open(base + ".map", encoding="latin1").read(), ours):
+        if (s not in placed or s in seen):  # a static function has a copy per source file
+            have.setdefault(key(ours, a, n), []).append(s)
+        seen.add(s)
+    for a in sorted(rf):
+        if a not in cls:
+            l = have.get(key(img, a, rf[a]))
+            if l:
+                cls[a], who[a] = "OURS", l.pop() + " (a copy)"
 
 
 def main():
     name = sys.argv[1] if len(sys.argv) > 1 else "all"
     rf = dict(retail_functions(pe.Image(ORIG)))
-    cls, who = {}, {}
+    cls, who, length = {}, {}, {}
     for l in open(os.path.join(ROOT, "config", "libmatch.txt")):
         p = l.split(None, 3)
         if p and int(p[0], 16) in rf:
             cls[int(p[0], 16)], who[int(p[0], 16)] = "LIB", p[2]
+            length[int(p[0], 16)] = int(p[1])
     placed = set()
     for l in open(os.path.join(ROOT, "config", "match_%s.txt" % name)):
         s, va, n, sym = l.split(None, 3)
@@ -31,6 +90,7 @@ def main():
             placed.add(sym.strip())
             if int(va, 16) in rf:
                 cls[int(va, 16)], who[int(va, 16)] = "OURS", sym.strip()
+                length[int(va, 16)] = int(n)
     for fn, col in (("xprop_%s.txt", (0, 4)), ("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4)), ("pairs.txt", (0, 1))):
         p = os.path.join(ROOT, "config", fn % name if "%" in fn else fn)
         if not os.path.exists(p):
@@ -40,6 +100,32 @@ def main():
             a, sym = int(f[col[0]], 16), f[col[1]].strip()
             if a in rf and a not in cls and sym not in placed:
                 cls[a], who[a] = "PAIRED", sym
+    # The linker keeps a library's objects, and each object's functions, together: an unidentified run
+    # with the same library on both sides is that library's (assembly and duplicated code that
+    # libmatch.py cannot tell apart).
+    run, before = [], None
+    for a in sorted(rf):
+        if a not in cls:
+            run.append(a)
+            continue
+        after = who[a] if cls[a] == "LIB" else None
+        if run and before and after and before.split(":")[0] == after.split(":")[0]:
+            for r in run:
+                cls[r] = "LIB"
+                who[r] = before if before == after else before.split(":")[0] + ":?"
+        run, before = [], after
+    img = pe.Image(ORIG)
+    # A leaf function has no .pdata entry, so retail_functions() cuts it after every blr: the pieces
+    # inside the known length of a placed function are part of it.
+    order = sorted(rf)
+    for va, n in length.items():
+        i = bisect.bisect_right(order, va)
+        while va in cls and i < len(order) and order[i] + rf[order[i]] <= va + n + 4:
+            if cls.get(order[i], "PAIRED") == "PAIRED":
+                cls[order[i]], who[order[i]] = cls[va], who[va]
+            i += 1
+    copies(img, rf, cls, who, name, placed)
+    parts(img, rf, cls, who)
     total = sum(rf.values())
     sums = {}
     with open(os.path.join(ROOT, "config", "coverage_%s.txt" % name), "w", newline="\n") as f:

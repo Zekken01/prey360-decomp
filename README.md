@@ -6,23 +6,25 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 ## Progress
 
-**About 58% of the retail executable is decompiled and matching.** Leaving out Microsoft's
-XDK libraries, which are linked in as shipped and never need decompiling, that is more than two thirds of
-the code there is to write (86%).
+**About 59% of the retail executable is decompiled and matching.** Leaving out Microsoft's
+XDK libraries, which are linked in as shipped and never need decompiling, that is almost nine tenths of
+the code there is to write (89%).
 
-![done](https://img.shields.io/badge/done-58.5%25-brightgreen) ![close](https://img.shields.io/badge/close-7.2%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.0%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-2.4%25-red)
+![done](https://img.shields.io/badge/done-59.5%25-brightgreen) ![close](https://img.shields.io/badge/close-7.4%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.3%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 58.5% | 14,668 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,871 are already byte-identical). |
-| **Close** | 7.2% | 374 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
-| **XDK libraries** | 32.0% | 5,863 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 2.4% | 3,392 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Done** | 59.5% | 16,805 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,872 are already byte-identical). |
+| **Close** | 7.4% | 371 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **XDK libraries** | 32.8% | 6,658 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
+| **Not started** | 0.3% | 463 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
-"Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
-function in retail.
+"Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
+retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
+per source file), and those are matched by count. The pieces of a function that has a `try` block count
+with that function, and code between two functions of one XDK library counts as that library's.
 
 ### By area
 
@@ -34,7 +36,7 @@ function in retail.
 | Engine: renderer | Doom 3 code, 53 of 59 files | Front end done or close. Venom rewrote the drawing back end for D3D9: `tr_backend.cpp`'s state functions (GL_State, GL_Cull, RB_SetDefaultGLState, RB_SetBuffer, ...) are done against Venom's render-state cache; RB_BeginDrawingView, the depth hacks, RB_STD_DrawView and RB_STD_FillDepthBuffer are done too. The shader passes, shadow volumes, light interactions, fog, blend lights and the glow overlay are written; about half of those functions match and the rest are close. |
 | Engine: sound | id's Doom 3 sound code, reworked to Venom's XAudio version (`src/venom/vxSound*.cpp`), and two XDK sample classes | Mostly done: the sound system, world, emitters, sample cache, wave files, voice meter and wave bank streaming. The largest mixing and streaming functions still differ. |
 | System layer | Doom 3's `win_main`, `win_net`, `win_shared`, `win_cpu`, `win_glimp`, `win_qgl`, `win_input`, as Venom adapted them | Threads, events, timers, networking, debug output, GLimp (through Venom's D3D device), the render log and controller key input done. Left: `main`'s loading-screen handoff. |
-| Venom's own code (D3D9, XAudio, pak files, Xbox Live, gamepad) | none | Started: the gamepad's rumble call and the D3D device's state functions (`src/venom/vxRenderDevice.cpp`: render-state cache, clears, scissor, color, projection, texgen, thread ownership, shader and vertex declaration management, texture creation, the dynamic vertex/index/shadow rings, model vertex and index buffers, the light batch queue, resolves, depth ranges), the render settings object, the static model's D3D geometry slots, and the shader loaders behind R_LoadARBProgram). Also the parser's six Venom directives (`#localise`, `#widescreenonly`, `#venom_demo` and their ends), and the start of Xbox Live (`src/venom/vxLive.cpp`: startup, the per-frame update, the bandwidth probe, the system notification handlers, hosting, searching for and joining matches, and most lobby messages), voice chat (`vxVoice.cpp`), the recent-player list (`vxPlayerList.cpp`), downloaded-map mounting (`vxContent.cpp`), with the signed-in user state they report to, the Xbox part of the main frame (autosave to the profile, sign-in changes, accepted invites, a removed controller), and the achievement and multiplayer stats tracker (`src/venom/vxStats.cpp`). Save games, profile settings, video playback and the loading screens are written and mostly match. Left: closing the differences in the main menu's command handler (written, not matching yet) and a few D3D device functions. |
+| Venom's own code (D3D9, XAudio, pak files, Xbox Live, gamepad) | none | Started: the gamepad's rumble call and the D3D device's state functions (`src/venom/vxRenderDevice.cpp`: render-state cache, clears, scissor, color, projection, texgen, thread ownership, shader and vertex declaration management, texture creation, the dynamic vertex/index/shadow rings, model vertex and index buffers, the light batch queue, resolves, depth ranges), the render settings object, the static model's D3D geometry slots, and the shader loaders behind R_LoadARBProgram). Also the parser's six Venom directives (`#localise`, `#widescreenonly`, `#venom_demo` and their ends), and the start of Xbox Live (`src/venom/vxLive.cpp`: startup, the per-frame update, the bandwidth probe, the system notification handlers, hosting, searching for and joining matches, and most lobby messages), voice chat (`vxVoice.cpp`), the recent-player list (`vxPlayerList.cpp`), downloaded-map mounting (`vxContent.cpp`), with the signed-in user state they report to, the Xbox part of the main frame (autosave to the profile, sign-in changes, accepted invites, a removed controller), and the achievement and multiplayer stats tracker (`src/venom/vxStats.cpp`). Save games, profile settings, video playback and the loading screens are written and mostly match. Left: closing the differences in the main menu's command handler and the largest lobby functions (written, not matching yet) and a few D3D device functions. |
 
 Some of our functions are not in retail at all. Retail was linked with `/OPT:REF`, which drops
 unused code, and Venom removed features (render and command demos, AVI capture, master servers).

@@ -121,9 +121,10 @@ vxSaveGame::Begin
 One step of writing a save whose package StartSave is creating
 =================
 */
-int vxSaveGame::Begin( int slot, void *unused, const char *mapName ) {
+int vxSaveGame::Begin( int slot, void *buffer, const char *mapName ) {
 	DWORD	written;
-	void *	buffer = xenonAutosaveBuffer;
+
+	buffer = xenonAutosaveBuffer;
 
 	if ( state == 1 ) {
 		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
@@ -141,6 +142,10 @@ int vxSaveGame::Begin( int slot, void *unused, const char *mapName ) {
 			state = 2;
 			return 0;
 		}
+		XContentClose( "save", NULL );
+		state = -1;
+		autosavePending = 0;
+		return -2;
 	} else if ( state == 2 ) {
 		if ( GetOverlappedResult( file, &fileOverlapped, &written, FALSE ) ) {
 			CloseHandle( file );
@@ -154,6 +159,10 @@ int vxSaveGame::Begin( int slot, void *unused, const char *mapName ) {
 		} else if ( XContentGetDeviceState( device, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
 			return 0;
 		}
+		XContentClose( "save", NULL );
+		state = -1;
+		autosavePending = 0;
+		return -2;
 	} else if ( state == 3 ) {
 		if ( GetOverlappedResult( file, &fileOverlapped, &written, FALSE ) ) {
 			CloseHandle( file );
@@ -165,13 +174,12 @@ int vxSaveGame::Begin( int slot, void *unused, const char *mapName ) {
 		if ( XContentGetDeviceState( device, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
 			return 0;
 		}
-	} else {
-		return 0;
+		XContentClose( "save", NULL );
+		state = -1;
+		autosavePending = 0;
+		return -2;
 	}
-	XContentClose( "save", NULL );
-	state = -1;
-	autosavePending = 0;
-	return -2;
+	return 0;
 }
 
 /*
@@ -255,14 +263,14 @@ vxSaveGame::PollDeviceSelector
 int vxSaveGame::PollDeviceSelector( void ) {
 	DWORD	result;
 
-	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-		return 0;
+	if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+		DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
+		if ( error == ERROR_FUNCTION_FAILED || error == ERROR_CANCELLED ) {
+			return -1;
+		}
+		return 1;
 	}
-	DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
-	if ( error == ERROR_FUNCTION_FAILED || error == ERROR_CANCELLED ) {
-		return -1;
-	}
-	return 1;
+	return 0;
 }
 
 /*
@@ -274,10 +282,13 @@ int vxSaveGame::HasRoom( void ) {
 	XDEVICE_DATA	data;
 
 	ULONGLONG size = XContentCalculateSize( VX_SAVE_SIZE, 0 );
-	if ( XContentGetDeviceData( device, &data ) == ERROR_SUCCESS && data.ulDeviceFreeBytes >= size ) {
-		return 1;
+	if ( XContentGetDeviceData( device, &data ) != ERROR_SUCCESS ) {
+		return 0;
 	}
-	return 0;
+	if ( data.ulDeviceFreeBytes < size ) {
+		return 0;
+	}
+	return 1;
 }
 
 /*
@@ -302,15 +313,15 @@ vxSaveGame::PollAutosaveDevice
 int vxSaveGame::PollAutosaveDevice( void ) {
 	DWORD	result;
 
-	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-		return 0;
+	if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+		DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
+		if ( error == ERROR_FUNCTION_FAILED || error == ERROR_CANCELLED ) {
+			return -1;
+		}
+		device = autosaveDevice;
+		return 1;
 	}
-	DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
-	if ( error == ERROR_FUNCTION_FAILED || error == ERROR_CANCELLED ) {
-		return -1;
-	}
-	device = autosaveDevice;
-	return 1;
+	return 0;
 }
 
 /*
@@ -364,7 +375,6 @@ int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
 	memset( &overlapped, 0, sizeof( overlapped ) );
 	int controller = ActiveController();
 	statsSpec.dwViewId = view;
-	statsSpec.dwNumColumnIds = 7;
 	statsSpec.rgwColumnIds[0] = 1;
 	statsSpec.rgwColumnIds[1] = 2;
 	statsSpec.rgwColumnIds[2] = 3;
@@ -372,6 +382,7 @@ int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
 	statsSpec.rgwColumnIds[4] = 5;
 	statsSpec.rgwColumnIds[5] = 6;
 	statsSpec.rgwColumnIds[6] = 7;
+	statsSpec.dwNumColumnIds = 7;
 	readLocalRow = true;
 	statsTime = GetTickCount();
 
@@ -502,13 +513,14 @@ int vxSaveGame::PollReadProfile( void *dest, int size, int *done ) {
 		if ( XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
 			XGetOverlappedResult( &overlapped, &result, FALSE );
 			XUSER_READ_PROFILE_SETTING_RESULT *profile = xenonProfileResult;
-			if ( !profile->pSettings[0].data.binary.pbData ) {
+			if ( profile->pSettings[0].data.binary.pbData ) {
+				memcpy( xenonProfileData, profile->pSettings[0].data.binary.pbData, profile->pSettings[0].data.binary.cbData );
+				delete[] (byte *)profile;
+				*done = 1;
+			} else {
 				delete[] (byte *)profile;
 				return 0;
 			}
-			memcpy( xenonProfileData, profile->pSettings[0].data.binary.pbData, profile->pSettings[0].data.binary.cbData );
-			delete[] (byte *)profile;
-			*done = 1;
 		}
 	} else {
 		common->Printf( "***** Invalid access to the profile detected! (code %d)\n", state );
@@ -683,11 +695,10 @@ vxSaveGame::SelectDevice
 */
 void vxSaveGame::SelectDevice( void ) {
 	DWORD			result;
-	ULARGE_INTEGER	size;
 
 	XGetOverlappedResult( &overlapped, &result, FALSE );
 	memset( &overlapped, 0, sizeof( overlapped ) );
-	size.QuadPart = 0;
+	ULARGE_INTEGER	size = { 0 };
 	overlapped.dwCompletionContext = selectorCookie++;
 	XShowDeviceSelectorUI( ActiveController(), XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &device, &overlapped );
 }
@@ -701,7 +712,8 @@ void vxSaveGame::SelectAutosaveDevice( int unused ) {
 	ULARGE_INTEGER	size;
 
 	memset( &overlapped, 0, sizeof( overlapped ) );
-	size.QuadPart = VX_SAVE_SIZE;
+	size.HighPart = 0;
+	size.LowPart = VX_SAVE_SIZE;
 	XShowDeviceSelectorUI( ActiveController(), XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &autosaveDevice, &overlapped );
 }
 
@@ -712,7 +724,6 @@ vxSaveGame::PollLeaderboard
 */
 int vxSaveGame::PollLeaderboard( void ) {
 	DWORD	count;
-	char	name[32];
 
 	if ( state == 0 ) {
 		if ( !XHasOverlappedIoCompleted( &overlapped ) || GetTickCount() <= statsTime + 500 ) {
@@ -764,6 +775,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 		}
 		numRows = count;
 
+		char name[32];
 		int controller = ActiveController();
 		XUserGetXUID( controller, &localRow.xuid );
 		XUserGetName( controller, name, sizeof( name ) );
@@ -793,214 +805,210 @@ int vxSaveGame::PollLeaderboard( void ) {
 	}
 
 	if ( state == 1 ) {
-		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-			return -1;
-		}
-		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
-			CloseHandle( enumerator );
-			delete[] (byte *)stats;
-			state = 99;
-			return -1;
-		}
-		count = stats->pViews[0].dwNumRows;
-		if ( count > 0 ) {
-			localRow.xuid = stats->pViews[0].pRows[0].xuid;
-			localRow.name = stats->pViews[0].pRows[0].szGamertag;
-			localRow.rating = stats->pViews[0].pRows[0].i64Rating;
-			localRow.rank = stats->pViews[0].pRows[0].dwRank;
-			localRow.column1 = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
-			localRow.column2 = stats->pViews[0].pRows[0].pColumns[1].Value.i64Data;
-			localRow.column3 = stats->pViews[0].pRows[0].pColumns[2].Value.i64Data;
-			localRow.column4 = stats->pViews[0].pRows[0].pColumns[3].Value.i64Data;
-			localRow.column5 = stats->pViews[0].pRows[0].pColumns[4].Value.i64Data;
-			localRow.column6 = stats->pViews[0].pRows[0].pColumns[5].Value.i64Data;
-			localRow.column7 = stats->pViews[0].pRows[0].pColumns[6].Value.i64Data;
-			localRow.skill = 0;
-		}
-		CloseHandle( enumerator );
-		delete[] (byte *)stats;
-		state = 5;
-		return -1;
-	}
-
-	if ( state == 2 ) {
-		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-			return -1;
-		}
-		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
-			CloseHandle( enumerator );
-			delete[] (byte *)stats;
-			state = 99;
-			return -1;
-		}
-		localRow.skill = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
-		count = stats->pViews[0].dwNumRows;
-		for ( int i = 1; i < count; i++ ) {
-			rows[i - 1].skill = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
-		}
-		delete[] (byte *)stats;
-		state = 97;
-		return -1;
-	}
-
-	if ( state == 3 ) {
-		if ( enumerator ) {
-			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-				return -1;
-			}
-			DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
-			if ( result == ERROR_FUNCTION_FAILED && count == 0 ) {
-				// no friends
-				CloseHandle( enumerator );
-				enumerator = NULL;
-			} else if ( result != ERROR_SUCCESS ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
 				CloseHandle( enumerator );
 				delete[] (byte *)stats;
 				state = 99;
 				return -1;
 			}
-		}
-		int controller = ActiveController();
-		XUserGetXUID( controller, &localRow.xuid );
-		XUserGetName( controller, name, sizeof( name ) );
-		localRow.name = name;
-		localRow.rating = 0;
-		localRow.rank = 0;
-		localRow.column1 = 0;
-		localRow.column2 = 0;
-		localRow.column3 = 0;
-		localRow.column4 = 0;
-		localRow.column5 = 0;
-		localRow.column6 = 0;
-		localRow.column7 = 0;
-		localRow.skill = 50;
-		if ( enumerator ) {
-			XGetOverlappedResult( &overlapped, &count, FALSE );
-			numFriends = count;
-			friends = new XUID[count + 1];
-			for ( int i = 0; i < numFriends; i++ ) {
-				friends[i] = ( (XONLINE_FRIEND *)stats )[i].xuid;
+			count = stats->pViews[0].dwNumRows;
+			if ( count > 0 ) {
+				localRow.xuid = stats->pViews[0].pRows[0].xuid;
+				localRow.name = stats->pViews[0].pRows[0].szGamertag;
+				localRow.rating = stats->pViews[0].pRows[0].i64Rating;
+				localRow.rank = stats->pViews[0].pRows[0].dwRank;
+				localRow.column1 = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
+				localRow.column2 = stats->pViews[0].pRows[0].pColumns[1].Value.i64Data;
+				localRow.column3 = stats->pViews[0].pRows[0].pColumns[2].Value.i64Data;
+				localRow.column4 = stats->pViews[0].pRows[0].pColumns[3].Value.i64Data;
+				localRow.column5 = stats->pViews[0].pRows[0].pColumns[4].Value.i64Data;
+				localRow.column6 = stats->pViews[0].pRows[0].pColumns[5].Value.i64Data;
+				localRow.column7 = stats->pViews[0].pRows[0].pColumns[6].Value.i64Data;
+				localRow.skill = 0;
 			}
 			CloseHandle( enumerator );
 			delete[] (byte *)stats;
-		} else {
-			numFriends = 0;
-			friends = new XUID[1];
+			state = 5;
 		}
-		XUserGetXUID( controller, &friends[numFriends] );
-		numFriends++;
-		statsTime = GetTickCount();
-		state = 7;
+		return -1;
+	}
+
+	if ( state == 2 ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
+				CloseHandle( enumerator );
+				delete[] (byte *)stats;
+				state = 99;
+				return -1;
+			}
+			localRow.skill = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
+			count = stats->pViews[0].dwNumRows;
+			for ( int i = 1; i < count; i++ ) {
+				rows[i - 1].skill = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
+			}
+			delete[] (byte *)stats;
+			state = 97;
+		}
+		return -1;
+	}
+
+	if ( state == 3 ) {
+		if ( !enumerator || XHasOverlappedIoCompleted( &overlapped ) ) {
+			if ( enumerator ) {
+				DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
+				if ( result == ERROR_FUNCTION_FAILED && count == 0 ) {
+					// no friends
+					CloseHandle( enumerator );
+					enumerator = NULL;
+				} else if ( result != ERROR_SUCCESS ) {
+					CloseHandle( enumerator );
+					delete[] (byte *)stats;
+					state = 99;
+					return -1;
+				}
+			}
+			char name[32];
+			int controller = ActiveController();
+			XUserGetXUID( controller, &localRow.xuid );
+			XUserGetName( controller, name, sizeof( name ) );
+			localRow.name = name;
+			localRow.rating = 0;
+			localRow.rank = 0;
+			localRow.column1 = 0;
+			localRow.column2 = 0;
+			localRow.column3 = 0;
+			localRow.column4 = 0;
+			localRow.column5 = 0;
+			localRow.column6 = 0;
+			localRow.column7 = 0;
+			localRow.skill = 50;
+			if ( enumerator ) {
+				XGetOverlappedResult( &overlapped, &count, FALSE );
+				numFriends = count;
+				friends = new XUID[count + 1];
+				for ( int i = 0; i < numFriends; i++ ) {
+					friends[i] = ( (XONLINE_FRIEND *)stats )[i].xuid;
+				}
+				CloseHandle( enumerator );
+				delete[] (byte *)stats;
+			} else {
+				numFriends = 0;
+				friends = new XUID[1];
+			}
+			XUserGetXUID( controller, &friends[numFriends] );
+			numFriends++;
+			statsTime = GetTickCount();
+			state = 7;
+		}
 		return -1;
 	}
 
 	if ( state == 4 ) {
-		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-			return -1;
-		}
-		delete[] friends;
-		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
-			delete[] (byte *)stats;
-			state = 99;
-			return -1;
-		}
-		totalRows = stats->pViews[0].dwTotalViewRows;
-		DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
-		if ( result != ERROR_SUCCESS ) {
-			common->Printf( "Error in stats retrieval : %d, %d\n", result, XGetOverlappedExtendedError( &overlapped ) );
-		}
-		count = stats->pViews[0].dwNumRows;
-		if ( count == 0 ) {
-			delete[] (byte *)stats;
-			localRow.rank = 0;
-			state = 97;
-			return -1;
-		}
-
-		localRow.xuid = stats->pViews[0].pRows[count - 1].xuid;
-		localRow.name = stats->pViews[0].pRows[count - 1].szGamertag;
-		localRow.rating = stats->pViews[0].pRows[count - 1].i64Rating;
-		localRow.rank = stats->pViews[0].pRows[count - 1].dwRank;
-		localRow.column1 = stats->pViews[0].pRows[count - 1].pColumns[0].Value.i64Data;
-		localRow.column2 = stats->pViews[0].pRows[count - 1].pColumns[1].Value.i64Data;
-		localRow.column3 = stats->pViews[0].pRows[count - 1].pColumns[2].Value.i64Data;
-		localRow.column4 = stats->pViews[0].pRows[count - 1].pColumns[3].Value.i64Data;
-		localRow.column5 = stats->pViews[0].pRows[count - 1].pColumns[4].Value.i64Data;
-		localRow.column6 = stats->pViews[0].pRows[count - 1].pColumns[5].Value.i64Data;
-		localRow.column7 = stats->pViews[0].pRows[count - 1].pColumns[6].Value.i64Data;
-		localRow.skill = 0;
-
-		if ( count > 1 ) {
-			// players without a rank go last
-			for ( int i = 0; i < count; i++ ) {
-				if ( stats->pViews[0].pRows[i].dwRank == 0 ) {
-					stats->pViews[0].pRows[i].dwRank = -1;
-				}
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			delete[] friends;
+			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
+				delete[] (byte *)stats;
+				state = 99;
+				return -1;
 			}
-			for ( int i = 0; i < count - 1; i++ ) {
-				for ( int j = i + 1; j < count; j++ ) {
-					if ( stats->pViews[0].pRows[j].dwRank < stats->pViews[0].pRows[i].dwRank ) {
-						XUSER_STATS_ROW temp = stats->pViews[0].pRows[j];
-						stats->pViews[0].pRows[j] = stats->pViews[0].pRows[i];
-						stats->pViews[0].pRows[i] = temp;
+			totalRows = stats->pViews[0].dwTotalViewRows;
+			DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
+			if ( result != ERROR_SUCCESS ) {
+				common->Printf( "Error in stats retrieval : %d, %d\n", result, XGetOverlappedExtendedError( &overlapped ) );
+			}
+			count = stats->pViews[0].dwNumRows;
+			if ( count ) {
+				localRow.xuid = stats->pViews[0].pRows[count - 1].xuid;
+				localRow.name = stats->pViews[0].pRows[count - 1].szGamertag;
+				localRow.rating = stats->pViews[0].pRows[count - 1].i64Rating;
+				localRow.rank = stats->pViews[0].pRows[count - 1].dwRank;
+				localRow.column1 = stats->pViews[0].pRows[count - 1].pColumns[0].Value.i64Data;
+				localRow.column2 = stats->pViews[0].pRows[count - 1].pColumns[1].Value.i64Data;
+				localRow.column3 = stats->pViews[0].pRows[count - 1].pColumns[2].Value.i64Data;
+				localRow.column4 = stats->pViews[0].pRows[count - 1].pColumns[3].Value.i64Data;
+				localRow.column5 = stats->pViews[0].pRows[count - 1].pColumns[4].Value.i64Data;
+				localRow.column6 = stats->pViews[0].pRows[count - 1].pColumns[5].Value.i64Data;
+				localRow.column7 = stats->pViews[0].pRows[count - 1].pColumns[6].Value.i64Data;
+				localRow.skill = 0;
+
+				if ( count > 1 ) {
+					// players without a rank go last
+					for ( int i = 0; i < count; i++ ) {
+						if ( stats->pViews[0].pRows[i].dwRank == 0 ) {
+							stats->pViews[0].pRows[i].dwRank = -1;
+						}
+					}
+					for ( int i = 0; i < count - 1; i++ ) {
+						for ( int j = i + 1; j < count; j++ ) {
+							if ( stats->pViews[0].pRows[j].dwRank < stats->pViews[0].pRows[i].dwRank ) {
+								XUSER_STATS_ROW temp = stats->pViews[0].pRows[j];
+								stats->pViews[0].pRows[j] = stats->pViews[0].pRows[i];
+								stats->pViews[0].pRows[i] = temp;
+							}
+						}
 					}
 				}
-			}
-		}
 
-		if ( firstRow > (int)( count - 11 ) ) {
-			firstRow = count - 11;
-		}
-		if ( firstRow < 0 ) {
-			firstRow = 0;
-		}
-		numRows = 0;
-		for ( int i = firstRow; numRows < VX_LEADERBOARD_ROWS && i != count; i++ ) {
-			if ( stats->pViews[0].pRows[i].dwRank == -1 ) {
-				continue;
+				if ( firstRow > (int)( count - 11 ) ) {
+					firstRow = count - 11;
+				}
+				if ( firstRow < 0 ) {
+					firstRow = 0;
+				}
+				numRows = 0;
+				for ( int i = firstRow; numRows < VX_LEADERBOARD_ROWS && i != count; i++ ) {
+					if ( stats->pViews[0].pRows[i].dwRank == -1 ) {
+						continue;
+					}
+					rows[numRows].xuid = stats->pViews[0].pRows[i].xuid;
+					rows[numRows].name = stats->pViews[0].pRows[i].szGamertag;
+					rows[numRows].rating = stats->pViews[0].pRows[i].i64Rating;
+					rows[numRows].rank = stats->pViews[0].pRows[i].dwRank;
+					rows[numRows].column1 = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
+					rows[numRows].column2 = stats->pViews[0].pRows[i].pColumns[1].Value.i64Data;
+					rows[numRows].column3 = stats->pViews[0].pRows[i].pColumns[2].Value.i64Data;
+					rows[numRows].column4 = stats->pViews[0].pRows[i].pColumns[3].Value.i64Data;
+					rows[numRows].column5 = stats->pViews[0].pRows[i].pColumns[4].Value.i64Data;
+					rows[numRows].column6 = stats->pViews[0].pRows[i].pColumns[5].Value.i64Data;
+					rows[numRows].column7 = stats->pViews[0].pRows[i].pColumns[6].Value.i64Data;
+					rows[numRows].skill = 0;
+					numRows++;
+				}
+				delete[] (byte *)stats;
+				state = 5;
+			} else {
+				delete[] (byte *)stats;
+				localRow.rank = 0;
+				state = 97;
 			}
-			rows[numRows].xuid = stats->pViews[0].pRows[i].xuid;
-			rows[numRows].name = stats->pViews[0].pRows[i].szGamertag;
-			rows[numRows].rating = stats->pViews[0].pRows[i].i64Rating;
-			rows[numRows].rank = stats->pViews[0].pRows[i].dwRank;
-			rows[numRows].column1 = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
-			rows[numRows].column2 = stats->pViews[0].pRows[i].pColumns[1].Value.i64Data;
-			rows[numRows].column3 = stats->pViews[0].pRows[i].pColumns[2].Value.i64Data;
-			rows[numRows].column4 = stats->pViews[0].pRows[i].pColumns[3].Value.i64Data;
-			rows[numRows].column5 = stats->pViews[0].pRows[i].pColumns[4].Value.i64Data;
-			rows[numRows].column6 = stats->pViews[0].pRows[i].pColumns[5].Value.i64Data;
-			rows[numRows].column7 = stats->pViews[0].pRows[i].pColumns[6].Value.i64Data;
-			rows[numRows].skill = 0;
-			numRows++;
 		}
-		delete[] (byte *)stats;
-		state = 5;
 		return -1;
 	}
 
 	if ( state == 5 ) {
 		if ( leaderboardFlags & VX_LB_UNRANKED ) {
 			state = 97;
-			return -1;
-		}
-		memset( &statsSpec, 0, sizeof( statsSpec ) );
-		memset( &overlapped, 0, sizeof( overlapped ) );
-		if ( leaderboardFlags & VX_LB_BOARD_A ) {
-			statsSpec.dwViewId = 0xFFFF0002;
 		} else {
-			statsSpec.dwViewId = 0xFFFF0003;
+			memset( &statsSpec, 0, sizeof( statsSpec ) );
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			if ( leaderboardFlags & VX_LB_BOARD_A ) {
+				statsSpec.dwViewId = 0xFFFF0002;
+			} else {
+				statsSpec.dwViewId = 0xFFFF0003;
+			}
+			statsSpec.rgwColumnIds[0] = 61;
+			statsSpec.dwNumColumnIds = 1;
+			XUserGetXUID( ActiveController(), &statsXuids[0] );
+			for ( int i = 0; i < numRows; i++ ) {
+				statsXuids[i + 1] = rows[i].xuid;
+			}
+			statsSize = 0;
+			XUserReadStats( 0, numRows + 1, statsXuids, 1, &statsSpec, &statsSize, stats, NULL );
+			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+			XUserReadStats( 0, numRows + 1, statsXuids, 1, &statsSpec, &statsSize, stats, &overlapped );
+			state = 2;
 		}
-		statsSpec.rgwColumnIds[0] = 61;
-		statsSpec.dwNumColumnIds = 1;
-		XUserGetXUID( ActiveController(), &statsXuids[0] );
-		for ( int i = 0; i < numRows; i++ ) {
-			statsXuids[i + 1] = rows[i].xuid;
-		}
-		statsSize = 0;
-		XUserReadStats( 0, numRows + 1, statsXuids, 1, &statsSpec, &statsSize, stats, NULL );
-		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
-		XUserReadStats( 0, numRows + 1, statsXuids, 1, &statsSpec, &statsSize, stats, &overlapped );
-		state = 2;
 		return -1;
 	}
 
@@ -1071,7 +1079,10 @@ int vxSaveGame::PollSlotNames( void ) {
 		return 0;
 	}
 	int controller = ActiveController();
-	while ( state != 0 ) {
+	while ( true ) {
+		if ( state == 0 ) {
+			break;
+		}
 		if ( state == VX_MAX_SAVES + 1 ) {
 			CloseHandle( enumerator );
 			enumerating = 0;
@@ -1085,23 +1096,24 @@ int vxSaveGame::PollSlotNames( void ) {
 			int i = state - 51;
 			if ( XGetOverlappedResult( &overlapped, &result, FALSE ) == ERROR_FUNCTION_FAILED ) {
 				wcscpy( content[i].szDisplayName, L"damaged" );
-			} else {
-				HANDLE handle = CreateFile( "savedrive:\\mapdata.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
-				if ( handle == INVALID_HANDLE_VALUE ) {
-					wcscpy( content[i].szDisplayName, L"" );
-				} else {
-					FILETIME	time;
-					char		mapName[60];
-					DWORD		read;
-
-					GetFileTime( handle, NULL, NULL, &time );
-					FileTimeToLocalFileTime( &time, &saveTimes[i] );
-					ReadFile( handle, mapName, sizeof( mapName ), &read, NULL );
-					CloseHandle( handle );
-					mapNames[i] = mapName;
-				}
-				XContentClose( "savedrive", NULL );
+				state -= 49;
+				continue;
 			}
+			HANDLE handle = CreateFile( "savedrive:\\mapdata.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+			if ( handle != INVALID_HANDLE_VALUE ) {
+				FILETIME	time;
+				char		mapName[60];
+				DWORD		read;
+
+				GetFileTime( handle, NULL, NULL, &time );
+				FileTimeToLocalFileTime( &time, &saveTimes[i] );
+				ReadFile( handle, mapName, sizeof( mapName ), &read, NULL );
+				CloseHandle( handle );
+				mapNames[i] = mapName;
+			} else {
+				wcscpy( content[i].szDisplayName, L"" );
+			}
+			XContentClose( "savedrive", NULL );
 			state -= 49;
 		} else {
 			int i = state - 1;
@@ -1123,8 +1135,9 @@ int vxSaveGame::PollSlotNames( void ) {
 		slots[i].szDisplayName[0] = 0;
 	}
 	for ( int i = 0; i < numContent; i++ ) {
-		int number = atoi( &content[i].szFileName[4] );
-		if ( number == 0 && !strcmp( content[i].szFileName, "save0" ) ) {
+		const char *name = content[i].szFileName;
+		int number = atoi( &name[4] );
+		if ( number == 0 && !strcmp( name, "save0" ) ) {
 			slots[VX_MAX_SAVES] = content[i];
 		} else {
 			slots[number - 1] = content[i];
@@ -1203,8 +1216,8 @@ void vxSaveGame::CreateAutosave( int size ) {
 
 	if ( state == -1 ) {
 		bufferSize = VX_SAVE_SIZE;
-		contentSize.LowPart = VX_SAVE_SIZE;
 		contentSize.HighPart = 0;
+		contentSize.LowPart = VX_SAVE_SIZE;
 		data.dwContentType = XCONTENTTYPE_SAVEDGAME;
 		data.DeviceID = autosaveDevice;
 		swprintf( data.szDisplayName, L"%S", common->GetLanguageDict()->GetString( "#str_16386" ) );

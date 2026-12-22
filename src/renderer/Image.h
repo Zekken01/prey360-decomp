@@ -302,7 +302,32 @@ public:
 
 ID_INLINE idImage::idImage() {
 #ifdef _XENON
+	texture = NULL;
+	texture4 = NULL;
+	d3dLoaded = false;
+	minFilter = D3DTEXF_POINT;
+	magFilter = D3DTEXF_POINT;
+	mipFilter = D3DTEXF_NONE;
+	addressU = D3DTADDRESS_WRAP;
+	addressV = D3DTADDRESS_WRAP;
+	addressW = D3DTADDRESS_WRAP;
+	unknown2C = 0;
+	unknown30 = 13;
+	borderColor = 0;
+	mipMapLodBias = 0;
+	maxAnisotropy = 1;
+	externalTexture = false;
+	d3dMemory = 0;
+	d3dLevels = 0;
+	d3dWidth = 0;
+	d3dHeight = 0;
+	unknown48 = 0;
+	unknown49 = false;
+	unknown4A = false;
 	loaded = false;
+	sharedImage = NULL;
+	shareMode = 2;
+	shareCount = 0;
 #else
 	texnum = TEXTURE_NOT_LOADED;
 #endif
@@ -383,7 +408,7 @@ public:
 #ifdef _XENON	// XENON: UNVERIFIED names for these three
 	void				VenomMarkImages( void );		// 0x827A9258: keeps all images but the credits
 	void				VenomPurgeImages( void );		// 0x827A92D8: purges the images that are not kept
-	void				ClearPrecacheList( void ) { precacheList.Empty(); }	// 0x82125400
+	void				ClearPrecacheList( void );	// 0x82125400
 #endif
 
 	// reloads all apropriate images after a vid_restart
@@ -413,6 +438,7 @@ public:
 
 	void				PrintMemInfo( MemInfo_t *mi );
 #ifdef _XENON
+	idImage *			FindTextureSource( idImage *unused, const char *name );	// 0x827AA580. Name UNVERIFIED
 	void				AddToPrecacheList( const idStr &name );	// 0x827AABE8. Name UNVERIFIED
 #endif
 
@@ -535,6 +561,12 @@ public:
 };
 
 extern idImageManager	*globalImages;		// pointer to global list for the rest of the system
+
+#ifdef _XENON
+ID_INLINE void idImageManager::ClearPrecacheList( void ) {
+	globalImages->precacheList.Empty();
+}
+#endif
 
 int MakePowerOfTwo( int num );
 

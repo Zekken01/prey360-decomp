@@ -1652,8 +1652,10 @@ redump:
 		case	ROQ_QUAD_JPEG:
 			if (!numQuads) { 
 				normalBuffer0 = t[0];
+#ifndef _XENON	// XENON: no JPEG frames
 				JPEGBlit( image, framedata, RoQFrameSize );
 				memcpy(image+screenDelta, image, samplesPerLine*ysize);
+#endif
 				numQuads++;
 			}
 			break;

@@ -357,7 +357,7 @@ int vxVoice::ReadMessages( void ) {
 			readMsg.ReadData( data, length );
 			SubmitVoice( data, length, xuid );
 			received = 1;
-			for ( i = 0; i < (int)numTalkers; i++ ) {
+			for ( i = 0; i < numTalkers; i++ ) {
 				if ( talkers[i] == xuid && allowed[i] == 1 ) {
 					talkingMask |= 1 << i;
 				}

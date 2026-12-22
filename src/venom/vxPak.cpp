@@ -793,9 +793,11 @@ Retail never terminates the copy.
 idStr vxPak::WideToStr( const WCHAR *wide ) {
 	if ( wide != NULL ) {
 		char buf[128];
+		const WCHAR *p = wide;
 		int i = 0;
-		while ( *wide != 0 && i < 128 ) {
-			buf[i++] = (char)*wide++;
+		while ( *p != 0 && i < 128 ) {
+			buf[i] = (char)*p++;
+			i++;
 		}
 		idStr str = buf;
 		return str;

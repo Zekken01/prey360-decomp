@@ -92,7 +92,6 @@ XENON: adds the strings of a file that is already in memory. Name UNVERIFIED.
 ============
 */
 bool idLangDict::LoadBuffer( const char *buffer ) {
-	int count = 0;
 	idLexer src( LEXFL_NOFATALERRORS | LEXFL_NOSTRINGCONCAT | LEXFL_ALLOWMULTICHARLITERALS | LEXFL_ALLOWBACKSLASHSTRINGCONCAT );
 
 	src.LoadMemory( buffer, strlen( buffer ), "memory" );
@@ -100,6 +99,7 @@ bool idLangDict::LoadBuffer( const char *buffer ) {
 		return false;
 	}
 
+	int count = 0;
 	idToken tok, tok2;
 	src.ExpectTokenString( "{" );
 	while ( src.ReadToken( &tok ) ) {

@@ -1218,7 +1218,7 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 			if ( xenonSaveGame.PollLoad( xenonSaveGame.GetSlot(), xenonAutosaveBuffer, &xenonSaveSize, &isCreator ) ) {
 				if ( xenonSaveSize != -1 && xenonSaveSize != 0 ) {
 					int size = xenonSaveSize;
-					sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
+					sessLocal.ReadSaveGame( NULL, &size );
 					if ( !isCreator && !xenonStats.suspended ) {
 						xenonStats.suspended = true;	// no achievements from somebody else's save
 					}
@@ -2712,7 +2712,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				if ( xenonSaveGame.PollLoad( xenonSaveGame.GetSlot(), xenonAutosaveBuffer, &xenonSaveSize, &isCreator ) ) {
 					int size = xenonSaveSize;
 					if ( size != 0 && size != -1 ) {
-						sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
+						sessLocal.ReadSaveGame( NULL, &size );
 						if ( !isCreator && !xenonStats.suspended ) {
 							xenonStats.suspended = true;	// no achievements from somebody else's save
 						}

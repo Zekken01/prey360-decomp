@@ -141,11 +141,11 @@ vxSoundWorld::AddChannelContribution turns the speakers up.
 void vxSoundChannel::CreateVoice( void ) {
 	XAUDIOCHANNELMAPENTRY entries[6] = {
 		{ 0, 0, 0.0f },
-		{ 1, 1, 0.0f },
-		{ 2, 2, 0.0f },
-		{ 3, 3, 0.0f },
-		{ 4, 4, 0.0f },
-		{ 5, 5, 0.0f },
+		{ 0, 1, 0.0f },
+		{ 0, 2, 0.0f },
+		{ 0, 3, 0.0f },
+		{ 0, 4, 0.0f },
+		{ 0, 5, 0.0f },
 	};
 	XAUDIOCHANNELMAP map = { 6, entries };
 	XAUDIOVOICEOUTPUTENTRY outputEntry = { NULL, &map };
@@ -162,19 +162,22 @@ void vxSoundChannel::CreateVoice( void ) {
 
 	if ( leadinSample->defaultSound ) {
 		memset( &voiceInit, 0, sizeof( voiceInit ) );
+		voiceInit.Format.NumStreams = 1;
 		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_16BITPCM;
+		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
+		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
 	} else {
 		memset( &voiceInit, 0, sizeof( voiceInit ) );
+		voiceInit.Format.NumStreams = 1;
 		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_XMA;
+		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
+		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
 	}
-	voiceInit.Format.NumStreams = 1;
-	voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
-	voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
 
-	meterInit.EffectHeader.EffectId = 4;		// the peak meter's place in the effect table
-	meterInit.EffectHeader.pContext = NULL;
 	meterInit.dwNumChannels = leadinSample->objectInfo.nChannels;
 	meterInit.dwNumFramesStored = 1;
+	meterInit.EffectHeader.EffectId = 4;		// the peak meter's place in the effect table
+	meterInit.EffectHeader.pContext = NULL;
 
 	// NOTE: static, so every channel shares the first channel's meter settings
 	static LPCXAUDIOFXINIT effects[1] = { &meterInit.EffectHeader };
@@ -184,7 +187,6 @@ void vxSoundChannel::CreateVoice( void ) {
 	voiceInit.MaxPitchShift = 1.0f;
 	voiceInit.Category = 0;
 	voiceInit.Flags = 0;
-	voiceInit.MaxOutputVoiceCount = 0;
 	voiceInit.MaxChannelMapEntryCount = 0;
 	voiceInit.MaxPacketCount = 2;
 	voiceInit.pEffectChain = &effectChain;
@@ -229,11 +231,7 @@ void vxSoundChannel::Start( void ) {
 
 		bool loops = false;
 		if ( soundShader->parms.soundShaderFlags & SSF_LOOPING ) {
-			if ( soundShader->leadins[0] ) {
-				loops = ( soundShader->entries[0] == leadinSample );
-			} else {
-				loops = true;
-			}
+			loops = soundShader->leadins[0] ? ( soundShader->entries[0] == leadinSample ) : true;
 		}
 		if ( loops && !leadinSample->defaultSound ) {
 			packet.XMALoop[0].LoopStart = leadinSample->xmaFormat.XmaStreams[0].LoopStart;
@@ -250,11 +248,11 @@ void vxSoundChannel::Start( void ) {
 		if ( parms.minPitch != parms.maxPitch ) {
 			pitch = rnd.RandomFloat() * ( parms.maxPitch - parms.minPitch ) + parms.minPitch;
 		}
-		pitch = idMath::ClampFloat( -0.9f, 0.9f, pitch );
-		sourceVoice->SetPitch( pitch );
+		sourceVoice->SetPitch( idMath::ClampFloat( -0.9f, 0.9f, pitch ) );
 
 		// how much longer or shorter the sample plays at this pitch
-		lengthScale = pow( 1.0594631433486938, idMath::Fabs( pitch ) * 12.0 );
+		float semitones = idMath::Fabs( pitch ) * 12.0;
+		lengthScale = pow( 1.0594631433486938, (double)semitones );
 		if ( pitch >= 0.0f ) {
 			lengthScale = 1.0f / lengthScale;
 		}
@@ -605,75 +603,73 @@ void vxSoundEmitter::Spatialize( idVec3 listenerPos, int listenerArea, idRenderW
 	if ( listenerArea == -1 ) {		// listener is outside the world
 		return;
 	}
-	if ( !rw ) {
-		// no portals available
-		distance = realDistance;
-		spatializedOrigin = origin;			// sound is in our area
-		unknown90 = 0;						// HUMANHEAD
-		return;
-	}
+	if ( rw ) {
+		// we have a valid renderWorld
+		int soundInArea = rw->PointInArea( origin );
+		if ( soundInArea == -1 ) {
+			if ( lastValidPortalArea == -1 ) {		// sound is outside the world
+				// HUMANHEAD: show where the sound is
+				if ( vxSoundSystem::s_showSoundsInWalls.GetBool() ) {
+					common->Warning( "Entity placed outside of world playing sound" );
+					common->Warning( "  these sounds will not be localized through portals:" );
 
-	// we have a valid renderWorld
-	int soundInArea = rw->PointInArea( origin );
-	if ( soundInArea == -1 ) {
-		if ( lastValidPortalArea == -1 ) {		// sound is outside the world
-			// HUMANHEAD: show where the sound is
-			if ( vxSoundSystem::s_showSoundsInWalls.GetBool() ) {
-				common->Warning( "Entity placed outside of world playing sound" );
-				common->Warning( "  these sounds will not be localized through portals:" );
+					idBounds bounds( idVec3( -10.0f, -10.0f, -10.0f ), idVec3( 10.0f, 10.0f, 10.0f ) );
+					rw->DebugBounds( colorYellow, bounds, origin, 0 );
 
-				idBounds bounds;
-				bounds.Clear();
-				bounds.AddPoint( idVec3( -10.0f, -10.0f, -10.0f ) );
-				bounds.AddPoint( idVec3( 10.0f, 10.0f, 10.0f ) );
-				rw->DebugBounds( colorYellow, bounds, origin, 0 );
-
-				idVec3 textPos = origin;
-				for ( int j = 0; j < SOUND_MAX_CHANNELS; j++ ) {
-					if ( !channels[j].triggerState ) {
-						continue;
+					idVec3 textPos = origin;
+					for ( int j = 0; j < SOUND_MAX_CHANNELS; j++ ) {
+						if ( !channels[j].triggerState ) {
+							continue;
+						}
+						rw->DrawText( va( "%d: %s", j, channels[j].soundShader->GetName() ), textPos, 0.1f, idVec4( 1.0f, 0.0f, 0.0f, 1.0f ), soundWorld->listenerAxis, 1, 0, false );
+						textPos.z += 8.0f;
 					}
-					rw->DrawText( va( "%d: %s", j, channels[j].soundShader->GetName() ), textPos, 0.1f, idVec4( 1.0f, 0.0f, 0.0f, 1.0f ), soundWorld->listenerAxis, 1, 0, false );
-					textPos.z += 8.0f;
 				}
+				distance = realDistance;
+				spatializedOrigin = origin;			// sound is in our area
+				unknown90 = 0;
+				return;
 			}
+			// HUMANHEAD: the last valid area may be from an older map
+			if ( lastValidPortalArea >= 0 && lastValidPortalArea < rw->NumAreas() ) {
+				soundInArea = lastValidPortalArea;
+			}
+		}
+		lastValidPortalArea = soundInArea;
+		if ( soundInArea == listenerArea ) {
 			distance = realDistance;
 			spatializedOrigin = origin;			// sound is in our area
 			unknown90 = 0;
 			return;
 		}
-		// HUMANHEAD: the last valid area may be from an older map
-		if ( lastValidPortalArea >= 0 && lastValidPortalArea < rw->NumAreas() ) {
-			soundInArea = lastValidPortalArea;
-		} else {
-			soundInArea = -1;
+
+		// HUMANHEAD: the listener's sound flood decides what can be heard
+		if ( !rw->ValidSoundArea( soundInArea ) ) {
+			distance = maxDistance;
+			unknown90 = 0;
+			return;
 		}
-	}
-	lastValidPortalArea = soundInArea;
-	if ( soundInArea == listenerArea ) {
+		float areaExtents, areaDist;
+		areaDist = rw->DistanceToSoundArea( soundInArea );
+		areaExtents = rw->MaxSoundAreaExtents( soundInArea );
+		if ( areaDist - areaExtents > maxDistance ) {
+			if ( realDistance > maxDistance ) {
+				distance = realDistance;
+			} else {
+				distance = maxDistance;
+			}
+			unknown90 = 0;
+			return;
+		}
+
+		soundWorld->ResolveOrigin( 0, NULL, soundInArea, 0.0f, 0, origin, this );
+		distance *= DOOM_TO_METERS;
+	} else {
+		// no portals available
 		distance = realDistance;
 		spatializedOrigin = origin;			// sound is in our area
-		unknown90 = 0;
-		return;
+		unknown90 = 0;						// HUMANHEAD
 	}
-
-	// HUMANHEAD: the listener's sound flood decides what can be heard
-	if ( !rw->ValidSoundArea( soundInArea ) ) {
-		distance = maxDistance;
-		unknown90 = 0;
-		return;
-	}
-	float areaExtents, areaDist;
-	areaDist = rw->DistanceToSoundArea( soundInArea );
-	areaExtents = rw->MaxSoundAreaExtents( soundInArea );
-	if ( areaDist - areaExtents > maxDistance ) {
-		distance = Max( realDistance, maxDistance );
-		unknown90 = 0;
-		return;
-	}
-
-	soundWorld->ResolveOrigin( 0, NULL, soundInArea, 0.0f, 0, origin, this );
-	distance *= DOOM_TO_METERS;
 }
 
 
@@ -760,14 +756,7 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 	}
 
 	// this is the sample time it will be first mixed
-	int start44kHz;
-	
-	if ( soundWorld->fpa[0] ) {
-		// if we are recording an AVI demo, don't use hardware time
-		start44kHz = soundWorld->lastAVI44kHz + MIXBUFFER_SAMPLES;
-	} else {
-		start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
-	}
+	int start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
 
 	//
 	// pick which sound to play from the shader
@@ -1126,11 +1115,14 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 		subtitleActive[ch] = false;
 		return;
 	}
+	if ( subIndex >= soundSystemLocal.subtitleList.Num() ) {
+		return;
+	}
 
 	int current44kHz = soundSystemLocal.GetHardwareTime();
 
 	bool global = ( chan->parms.soundShaderFlags & SSF_GLOBAL ) != 0;
-	bool noOcclusion = ( chan->parms.soundShaderFlags & SSF_NO_OCCLUSION ) || !vxSoundSystem::s_useOcclusion.GetInteger();
+	bool noOcclusion = ( chan->parms.soundShaderFlags & SSF_NO_OCCLUSION ) || !vxSoundSystem::s_useOcclusion.GetBool();
 	if ( listenerId == soundWorld->listenerPrivateId ) {
 		global = true;
 	}
@@ -1143,7 +1135,7 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 	}
 
 	bool inRange;
-	if ( chan->parms.maxDistance == 0.0f || global || chan->parms.maxDistance > dist ) {
+	if ( chan->parms.maxDistance == 0.0f || global || dist < chan->parms.maxDistance ) {
 		inRange = true;
 	} else {
 		inRange = false;
@@ -1158,22 +1150,20 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 
 		soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
 		int firstChannel = list->subList[0].subChannel;
-		bool sameChannel = true;
+		bool mixedChannels = false;
 		for ( int i = 1; i < list->subList.Num(); i++ ) {
 			if ( list->subList[i].subChannel != firstChannel ) {
-				sameChannel = false;
+				mixedChannels = true;
 				break;
 			}
 		}
 
-		if ( sameChannel ) {
-			int start, end;
-			if ( firstChannel > 2 ) {
+		if ( !mixedChannels ) {
+			int start = 0;
+			int end = 3;
+			if ( firstChannel >= 3 ) {
 				start = 3;
 				end = 4;
-			} else {
-				start = 0;
-				end = 3;
 			}
 
 			if ( session->subtitles[firstChannel].unknown00 == listenerId ) {
@@ -1209,11 +1199,10 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 	}
 
 	soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
-	idList<soundSub_t> &subs = list->subList;
 	int best = -1;
-	for ( int i = 0; i < subs.Num(); i++ ) {
-		if ( time > subs[i].subTime ) {
-			if ( best == -1 || subs[i].subTime > subs[best].subTime ) {
+	for ( int i = 0; i < list->subList.Num(); i++ ) {
+		if ( time > list->subList[i].subTime ) {
+			if ( best == -1 || list->subList[i].subTime > list->subList[best].subTime ) {
 				best = i;
 			}
 		}
@@ -1222,45 +1211,45 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 		return;
 	}
 
-	soundSub_t &sub = subs[best];
-	int subChannel = sub.subChannel;
-	int slot = subtitleLast[ch];
-	if ( slot == -1 ) {
-		slot = subChannel;
+	int slot = list->subList[best].subChannel;
+	if ( subtitleLast[ch] != -1 ) {
+		slot = subtitleLast[ch];
 	}
 
-	if ( !inRange ) {
+	if ( inRange ) {
+		float alpha;
+		if ( chan->parms.maxDistance == 0.0f || global ) {
+			alpha = 1.0f;
+		} else {
+			dist /= chan->parms.maxDistance;
+			alpha = ( 1.0f - dist ) * 2.0f;
+			if ( alpha > 1.0f ) {
+				alpha = 1.0f;
+			} else if ( alpha < 0.0f ) {
+				alpha = 0.0f;
+			}
+		}
+
+		session->subtitles[slot].alpha = alpha;
+		session->subtitles[slot].text = list->subList[best].subText;
+
+		int numChannels = 1;
+		if ( chan->leadinSample->objectInfo.nChannels == 2 ) {
+			numChannels = 2;
+		}
+		float length = chan->leadinSample->LengthIn44kHzSamples() / (float)numChannels;
+		current44kHz -= chan->trigger44kHzTime;
+		float remaining = ( length - current44kHz ) / 44100.0f;
+		if ( remaining <= 0.0f ) {
+			remaining = 0.02f;
+		}
+		session->subtitles[slot].endTime = com_frameTime + (int)( remaining * 1000.0f );
+		session->subtitles[slot].unknown00 = listenerId;
+	} else {
 		session->subtitles[slot].endTime = 0;
 		session->subtitles[slot].unknown00 = 0;
 		subtitleActive[ch] = false;
-		return;
 	}
-
-	float alpha;
-	if ( chan->parms.maxDistance == 0.0f || global ) {
-		alpha = 1.0f;
-	} else {
-		dist /= chan->parms.maxDistance;
-		alpha = ( 1.0f - dist ) * 2.0f;
-		if ( alpha > 1.0f ) {
-			alpha = 1.0f;
-		} else if ( alpha < 0.0f ) {
-			alpha = 0.0f;
-		}
-	}
-
-	session->subtitles[slot].alpha = alpha;
-	session->subtitles[slot].text = list->subList[best].subText;
-
-	float channels = ( chan->leadinSample->objectInfo.nChannels == 2 ) ? 2.0f : 1.0f;
-	float length = chan->leadinSample->LengthIn44kHzSamples() / channels;
-	current44kHz -= chan->trigger44kHzTime;
-	float remaining = ( length - current44kHz ) / 44100.0f;
-	if ( remaining <= 0.0f ) {
-		remaining = 0.02f;
-	}
-	session->subtitles[slot].endTime = com_frameTime + (int)( remaining * 1000.0f );
-	session->subtitles[slot].unknown00 = listenerId;
 }
 
 /*
@@ -1282,12 +1271,7 @@ void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDela
 	int	delay44kHz = soundSystemLocal.MillisecondsToSamples( startDelay * 1000 );
 	int	length44kHz = soundSystemLocal.MillisecondsToSamples( over * 1000 );
 
-	int	start44kHz;
-	if ( soundWorld->fpa[0] ) {
-		start44kHz = soundWorld->lastAVI44kHz + MIXBUFFER_SAMPLES;
-	} else {
-		start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
-	}
+	int	start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
 	start44kHz += delay44kHz;
 
 	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {

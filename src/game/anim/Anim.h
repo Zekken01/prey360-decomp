@@ -236,7 +236,8 @@ protected:
 	idVec3					totaldelta;
 	mutable int				ref_count;
 #ifdef _XENON
-	int						xenonUnknown0;	// XENON: retail hhMD5Anim::start is at 0x8C. UNKNOWN.
+	friend class			idAnimManager;
+	bool					xenonKeep;		// XENON, 0x88: VenomFlushAnims leaves it alone. Nothing sets it. Name UNVERIFIED
 #endif
 
 public:
@@ -701,6 +702,9 @@ public:
 
 	void						ClearAnimsInUse( void );
 	void						FlushUnusedAnims( void );
+#ifdef _XENON
+	void						VenomFlushAnims( void );	// 0x8261EBD0: frees every animation at a map change. Name UNVERIFIED
+#endif
 	void						PrintMemInfo( MemInfo_t *mi );	// HUMANHEAD pdm
 
 private:

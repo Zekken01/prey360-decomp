@@ -525,11 +525,14 @@ void vxSoundWorld::ResolveOrigin( const int stackDepth, const soundPortalTrace_t
 	for( int p = 0; p < numPortals; p++ ) {
 		exitPortal_t re = rw->GetSoundPortal( soundArea, p );
 
-		// air blocking windows will block sound like closed doors
 		if ( re.blockingBits & PS_BLOCK_SOUND ) {
 			continue;
 		}
+		float	occlusionDistance = 0;
+
+		// air blocking windows will block sound like closed doors
 		if ( (re.blockingBits & ( PS_BLOCK_VIEW | PS_BLOCK_AIR ) ) ) {
+			occlusionDistance = vxSoundSystem::s_doorDistanceAdd.GetFloat();
 			occlusions++;
 		}
 
@@ -556,10 +559,11 @@ void vxSoundWorld::ResolveOrigin( const int stackDepth, const soundPortalTrace_t
 			if ( !def->ShouldFlowThroughGamePortals() ) {
 				continue;
 			}
+			occlusionDistance += vxSoundSystem::s_doorDistanceAdd.GetFloat();
 			occlusions++;
 			idVec3 portalSrc = rw->GetGamePortalSrc( re.portalHandle );
 			idVec3 portalDst = rw->GetGamePortalDst( re.portalHandle );
-			ResolveOrigin( stackDepth+1, &newStack, otherArea, dist+(portalSrc-soundOrigin).LengthFast(), occlusions, portalDst, def );
+			ResolveOrigin( stackDepth+1, &newStack, otherArea, dist+(portalSrc-soundOrigin).LengthFast()+occlusionDistance, occlusions, portalDst, def );
 			continue;
 		}
 
@@ -598,7 +602,7 @@ void vxSoundWorld::ResolveOrigin( const int stackDepth, const soundPortalTrace_t
 		idVec3 tlen = source - soundOrigin;
 		float tlenLength = tlen.LengthFast();
 
-		ResolveOrigin( stackDepth+1, &newStack, otherArea, dist+tlenLength, occlusions, source, def );
+		ResolveOrigin( stackDepth+1, &newStack, otherArea, dist+tlenLength+occlusionDistance, occlusions, source, def );
 	}
 }
 
@@ -1290,14 +1294,14 @@ vxSoundWorld::GetLocalRefSoundVolume
 ===============
 */
 float vxSoundWorld::GetLocalRefSoundVolume() {
-	if ( !localSound ) {
+	if ( localSound == NULL ) {
 		return -60.0f;
 	}
-	soundShaderParms_t *parms = localSound->GetSoundParms( NULL, SCHANNEL_ONE );
-	if ( parms ) {
-		return parms->volume;
+	const soundShaderParms_t *parms = localSound->GetSoundParms( NULL, SCHANNEL_ONE );
+	if ( parms == NULL ) {
+		return -60.0f;
 	}
-	return -60.0f;
+	return parms->volume;
 }
 
 /*

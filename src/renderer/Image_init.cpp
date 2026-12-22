@@ -1303,18 +1303,20 @@ void R_ListImages_f( const idCmdArgs &args ) {
 	for ( i = 0 ; i < globalImages->images.Num() ; i++ ) {
 		image = globalImages->images[ i ];
 
+#ifndef _XENON	// XENON: uncompressedOnly is parsed but not used
 		if ( uncompressedOnly ) {
 			if ( ( image->internalFormat >= GL_COMPRESSED_RGB_S3TC_DXT1_EXT && image->internalFormat <= GL_COMPRESSED_RGBA_S3TC_DXT5_EXT )
 				|| image->internalFormat == GL_COLOR_INDEX8_EXT ) {
 				continue;
 			}
 		}
+#endif
 
 		if ( matchTag && image->classification != matchTag ) {
 			continue;
 		}
 #ifdef _XENON
-		if ( unloaded && image->loaded ) {
+		if ( unloaded && image->d3dLoaded ) {
 #else
 		if ( unloaded && image->texnum != idImage::TEXTURE_NOT_LOADED ) {
 #endif
@@ -1324,14 +1326,14 @@ void R_ListImages_f( const idCmdArgs &args ) {
 			continue;
 		}
 #ifdef _XENON
-		if ( cached && ( !image->partialImage || !image->loaded ) ) {
+		if ( cached && ( !image->partialImage || !image->d3dLoaded ) ) {
 #else
 		if ( cached && ( !image->partialImage || image->texnum == idImage::TEXTURE_NOT_LOADED ) ) {
 #endif
 			continue;
 		}
 #ifdef _XENON
-		if ( uncached && ( !image->partialImage || image->loaded ) ) {
+		if ( uncached && ( !image->partialImage || image->d3dLoaded ) ) {
 #else
 		if ( uncached && ( !image->partialImage || image->texnum != idImage::TEXTURE_NOT_LOADED ) ) {
 #endif
@@ -1546,8 +1548,20 @@ idImage *idImageManager::AllocImage( const char *name ) {
 	image = new idImage;
 	images.Append( image );
 
+#ifdef _XENON	// XENON: new images go to the end of the hash chain
+	idImage *last = imageHashTable[hash];
+	if ( last ) {
+		while ( last->hashNext ) {
+			last = last->hashNext;
+		}
+		last->hashNext = image;
+	} else {
+		imageHashTable[hash] = image;
+	}
+#else
 	image->hashNext = imageHashTable[hash];
 	imageHashTable[hash] = image;
+#endif
 
 	image->imgName = name;
 
@@ -1602,6 +1616,38 @@ idImage *idImageManager::ImageFromFunction( const char *_name, void (*generatorF
 	return image;
 }
 
+#ifdef _XENON
+/*
+===============
+idImageManager::FindTextureSource
+
+XENON: finds the image that has, or can load, the textures of a file, so that
+images which only differ in their sampler states can share them. Name UNVERIFIED,
+and the first parameter is always zero and never read.
+===============
+*/
+idImage *idImageManager::FindTextureSource( idImage *unused, const char *_name ) {
+	idStr	name = _name;
+	idImage	*image;
+	idImage	*source = NULL;
+
+	int hash = name.FileNameHash();
+
+	image = globalImages->GetImage( _name );
+	for ( image = imageHashTable[hash]; image; image = image->hashNext ) {
+		if ( name.Icmp( image->imgName ) == 0 ) {
+			if ( image->shareMode == 0 ) {
+				return image;
+			}
+			if ( image->shareMode == 2 && !image->defaulted ) {
+				source = image;
+			}
+		}
+	}
+	return source;
+}
+#endif
+
 /*
 ===============
 ImageFromFile
@@ -1630,9 +1676,19 @@ idImage	*idImageManager::ImageFromFile( const char *_name, textureFilter_t filte
 	// see if the image is already loaded, unless we
 	// are in a reloadImages call
 	//
+#ifdef _XENON
+	idImage	*source = NULL;
+	bool newFile = true;
+#endif
 	hash = name.FileNameHash();
 	for ( image = imageHashTable[hash]; image; image = image->hashNext ) {
 		if ( name.Icmp( image->imgName ) == 0 ) {
+#ifdef _XENON
+			if ( newFile ) {
+				source = FindTextureSource( NULL, name );
+				newFile = false;
+			}
+#endif
 			// the built in's, like _white and _flat always match the other options
 			if ( name[0] == '_' ) {
 				return image;
@@ -1682,7 +1738,11 @@ idImage	*idImageManager::ImageFromFile( const char *_name, textureFilter_t filte
 			if ( image_preload.GetBool() && !insideLevelLoad ) {
 				image->referencedOutsideLevelLoad = true;
 				image->ActuallyLoadImage( true, false );	// check for precompressed, load is from front end
+#ifdef _XENON
+				declManager->MediaPrint( "%ix%i %s (reload for mixed references)\n", image->uploadWidth, image->uploadHeight, image->imgName.c_str() );
+#else
 				declManager->MediaPrint( "%ix%i %s (reload for mixed referneces)\n", image->uploadWidth, image->uploadHeight, image->imgName.c_str() );
+#endif
 			}
 			return image;
 		}
@@ -1691,10 +1751,24 @@ idImage	*idImageManager::ImageFromFile( const char *_name, textureFilter_t filte
 	//
 	// create a new image
 	//
+#ifdef _XENON
+	if ( newFile ) {
+#endif
 	image = AllocImage( name );
+#ifdef _XENON
+	image->shareMode = 0;
+	if ( !insideLevelLoad ) {
+		AddToPrecacheList( name );
+	}
+#endif
 
 	// HACK: to allow keep fonts from being mip'd, as new ones will be introduced with localization
 	// this keeps us from having to make a material for each font tga
+#ifdef _XENON
+	if ( name.Find( "fontImage_") >= 0 ) {
+		allowDownSize = false;
+	}
+#else
 	// HUMANHEAD: menu, help, shuttle and tip art and fonts are never shrunk either
 	if ( name.Find( "fontImage_") != -1 || name.Find( "guis/assets/menu" ) != -1 || name.Find( "guis/assets/help" ) != -1 ||
 		name.Find( "guis/assets/shuttle" ) != -1 || name.Find( "textures/interface/tips" ) != -1 || name.Find( "fonts/" ) != -1 ) {
@@ -1705,6 +1779,7 @@ idImage	*idImageManager::ImageFromFile( const char *_name, textureFilter_t filte
 		allowDownSize = false;
 		depth = TD_HIGH_QUALITY;
 	}
+#endif
 
 	image->allowDownSize = allowDownSize;
 	image->repeat = repeat;
@@ -1759,6 +1834,28 @@ idImage	*idImageManager::ImageFromFile( const char *_name, textureFilter_t filte
 	}
 
 	return image;
+#ifdef _XENON
+	}
+
+	// the same file with other sampler states shares the textures
+	image = AllocImage( name );
+	image->allowDownSize = allowDownSize;
+	image->repeat = repeat;
+	image->depth = depth;
+	image->type = TT_2D;
+	image->cubeFiles = cubeMap;
+	image->filter = filter;
+	image->highRes = highRes;
+	image->SetImageFilterAndRepeat();
+
+	if ( image_preload.GetBool() && !insideLevelLoad ) {
+		source->referencedOutsideLevelLoad = true;
+		source->ActuallyLoadImage( true, false );
+		declManager->MediaPrint( "%ix%i %s (reload for mixed references)\n", source->uploadWidth, source->uploadHeight, source->imgName.c_str() );
+	}
+	image->ShareTextures( source );
+	return image;
+#endif
 }
 
 /*
@@ -2483,15 +2580,15 @@ void idImageManager::PrintMemInfo( MemInfo_t *mi ) {
 	}
 
 	// sort first
-	sortIndex = new int[images.Num()];
+	sortIndex = new int[globalImages->images.Num()];
 
-	for ( i = 0; i < images.Num(); i++ ) {
+	for ( i = 0; i < globalImages->images.Num(); i++ ) {
 		sortIndex[i] = i;
 	}
 
-	for ( i = 0; i < images.Num() - 1; i++ ) {
-		for ( j = i + 1; j < images.Num(); j++ ) {
-			if ( images[sortIndex[i]]->StorageSize() < images[sortIndex[j]]->StorageSize() ) {
+	for ( i = 0; i < globalImages->images.Num() - 1; i++ ) {
+		for ( j = i + 1; j < globalImages->images.Num(); j++ ) {
+			if ( globalImages->images[sortIndex[i]]->StorageSize() < globalImages->images[sortIndex[j]]->StorageSize() ) {
 				int temp = sortIndex[i];
 				sortIndex[i] = sortIndex[j];
 				sortIndex[j] = temp;
@@ -2500,8 +2597,8 @@ void idImageManager::PrintMemInfo( MemInfo_t *mi ) {
 	}
 
 	// print next
-	for ( i = 0; i < images.Num(); i++ ) {
-		idImage *im = images[sortIndex[i]];
+	for ( i = 0; i < globalImages->images.Num(); i++ ) {
+		idImage *im = globalImages->images[sortIndex[i]];
 		int size;
 
 		size = im->StorageSize();
@@ -2540,8 +2637,8 @@ Run before the first map: everything loaded for the menus stays, except the cred
 ===============
 */
 void idImageManager::VenomMarkImages( void ) {
-	for ( int i = images.Num() - 1; i >= 0; i-- ) {
-		idImage *image = images[i];
+	for ( int i = globalImages->images.Num() - 1; i >= 0; i-- ) {
+		idImage *image = globalImages->images[i];
 		if ( image && image->imgName.Find( "guis/assets/hawk4/credits/", false ) == -1 ) {
 			image->loaded = true;
 		}
