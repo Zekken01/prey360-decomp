@@ -120,7 +120,17 @@ void hhFuncParmAccessor::ParseFunctionKeyValue( idList<idStr>& valueList ) {
 	} else {
 		gameLocal.Warning("hhFuncParmAccessor: Function %s did not exist", (const char*)valueList[0]);
 		SetReturnKey( valueList[0] );
+#ifdef _XENON
+		if ( valueList.Num() == 0 ) {
+			return;
+		}
+#endif
 		valueList.RemoveIndex( 0 );//Remove return key
+#ifdef _XENON
+		if ( valueList.Num() == 0 ) {
+			return;
+		}
+#endif
 		SetFunction( FindFunction(valueList[0]) );
 		valueList.RemoveIndex( 0 );//Remove function name
 	}

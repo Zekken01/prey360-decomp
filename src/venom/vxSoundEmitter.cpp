@@ -12,6 +12,7 @@
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#include "../framework/Session_local.h"
 #include "vxSound.h"
 #include <CWavebankStream.h>
 
@@ -295,7 +296,6 @@ void vxSoundChannel::Stop( void ) {
 	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
 }
 
-static bool noMeters;				// 0x82F568D8: never set. UNKNOWN.
 
 /*
 ===============
@@ -329,11 +329,11 @@ void vxSoundChannel::Update( void ) {
 					}
 				}
 			} else {
-				XAUDIOFXPARAM param;
+				XAUDIOFXPARAM param = { 0 };
 				param.Data.pBuffer = &meterData;
 				param.Data.BufferSize = sizeof( meterData );
 				memset( &meterData, 0, sizeof( meterData ) );
-				if ( !noMeters ) {
+				if ( !sessLocal.insideExecuteMapChange ) {
 					HRESULT hr = sourceVoice->GetEffectParam( 0, PEAKMETEREFFECT_GETDATA_PARAMID, XAUDIOFXPARAMTYPE_DATA, &param );
 					if ( FAILED( hr ) ) {
 						common->Error( "Error %#X calling GetEffectParam\n", hr );

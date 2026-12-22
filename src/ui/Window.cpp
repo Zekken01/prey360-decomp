@@ -142,6 +142,7 @@ const char *idWindow::ScriptNames[] = {
 };
 
 #ifdef _XENON
+int xenonTipWindowSave;			// XENON: 1 while the TipWindowShow window saves or restores its time line (0x82E8202C). Name UNVERIFIED
 int xenonPadState[10];		// XENON: per gamepad control, used by HandleEvent (0x82E7CB80). Name UNVERIFIED
 #endif
 
@@ -3956,6 +3957,12 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 		}
 	}
 
+#ifdef _XENON
+	if ( name.Icmp( "TipWindowShow" ) == 0 ) {
+		xenonTipWindowSave = 1;
+	}
+#endif
+
 	// TimeLine Events
 	for ( int i = 0; i < timeLineEvents.Num(); i++ ) {
 		if ( timeLineEvents[i] ) {
@@ -3966,6 +3973,9 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 			}
 		}
 	}
+#ifdef _XENON
+	xenonTipWindowSave = 0;
+#endif
 
 	// Transitions
 	int num = transitions.Num();
@@ -4115,6 +4125,12 @@ void idWindow::ReadFromSaveGame( idFile *savefile ) {
 		}
 	}
 
+#ifdef _XENON
+	if ( name.Icmp( "TipWindowShow" ) == 0 ) {
+		xenonTipWindowSave = 1;
+	}
+#endif
+
 	// TimeLine Events
 	for ( i = 0; i < timeLineEvents.Num(); i++ ) {
 		if ( timeLineEvents[i] ) {
@@ -4125,6 +4141,9 @@ void idWindow::ReadFromSaveGame( idFile *savefile ) {
 			}
 		}
 	}
+#ifdef _XENON
+	xenonTipWindowSave = 0;
+#endif
 
 
 	// Transitions

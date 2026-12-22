@@ -364,7 +364,7 @@ void vxSoundWorld::AVIUpdate() {
 			} else if ( s > 32767.0f ) {
 				outD[j] = 32767;
 			} else {
-				outD[j] = (short)s;
+				outD[j] = idMath::FtoiFast( s );
 			}
 		}
 		// write to file
@@ -618,7 +618,7 @@ void vxSoundWorld::PlaceListener( const idVec3& origin, const idMat3& axis,
 		for ( int i = 1; i < emitters.Num(); i++ ) {
 			vxSoundEmitter *def = emitters[i];
 
-			if ( def->removeStatus <= REMOVE_STATUS_WAITSAMPLEFINISHED ) {
+			if ( def->removeStatus < REMOVE_STATUS_SAMPLEFINISHED ) {
 				def->playing = false;
 				def->removeStatus = REMOVE_STATUS_SAMPLEFINISHED;
 			}

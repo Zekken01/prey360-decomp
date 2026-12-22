@@ -375,7 +375,7 @@ void idAsyncNetwork::SpawnServer_f( const idCmdArgs &args ) {
 			break;
 	}
 #ifdef _XENON
-	cvarSystem->SetCVarBool( "si_pure", false );
+	cvarSystem->SetCVarInteger( "si_pure", 0 );
 	if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 		vxLive::GetInstance()->HostGame();
 	}

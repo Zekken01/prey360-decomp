@@ -950,23 +950,38 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 	globalImages->CompleteBackgroundImageLoads();
 
 	// HUMANHEAD: draw the glow views and build the glow images before anything else
+#ifdef _XENON
+	const emptyCommand_t *firstCmd = cmds;
+	for ( ; cmds ; cmds = (const emptyCommand_t *)cmds->next ) {
+		switch ( cmds->commandId ) {
+		case RC_DRAW_GLOW_VIEW:
+			if ( !renderDevice.unknown40 ) {
+				renderDevice.SetBuffer( 0 );
+			}
+			RB_RenderGlow( cmds );
+			break;
+		case RC_RENDER_GLOW_IMAGE:
+			if ( !renderDevice.unknown40 ) {
+				renderDevice.SetBuffer( 0 );
+			}
+			RB_RenderGlowImage( cmds );
+			break;
+		case RC_SET_BUFFER:
+			RB_SetBuffer( cmds );
+			break;
+		default:
+			break;
+		}
+	}
+	cmds = firstCmd;
+#else
 	const emptyCommand_t *glowCmds;
 	for ( glowCmds = cmds ; glowCmds ; glowCmds = (const emptyCommand_t *)glowCmds->next ) {
 		switch ( glowCmds->commandId ) {
 		case RC_DRAW_GLOW_VIEW:
-#ifdef _XENON
-			if ( !renderDevice.unknown40 ) {
-				renderDevice.SetBuffer( 0 );
-			}
-#endif
 			RB_RenderGlow( glowCmds );
 			break;
 		case RC_RENDER_GLOW_IMAGE:
-#ifdef _XENON
-			if ( !renderDevice.unknown40 ) {
-				renderDevice.SetBuffer( 0 );
-			}
-#endif
 			RB_RenderGlowImage( glowCmds );
 			break;
 		case RC_SET_BUFFER:
@@ -976,6 +991,7 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 			break;
 		}
 	}
+#endif
 	// HUMANHEAD END
 #ifdef _XENON
 	backEndCommandsRun = true;

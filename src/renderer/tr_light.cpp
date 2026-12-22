@@ -502,7 +502,7 @@ viewLight_t *R_SetLightDefViewLight( idRenderLightLocal *light ) {
 	vLight->fogPlane = light->frustum[5];
 	vLight->frustumTris = light->frustumTris;
 #ifdef _XENON
-	light->frustumTris->bufferUsage = 0x2000;
+	const_cast<srfTriangles_t *>( vLight->frustumTris )->bufferUsage = 0x2000;
 #endif
 	vLight->falloffImage = light->falloffImage;
 	vLight->lightShader = light->lightShader;

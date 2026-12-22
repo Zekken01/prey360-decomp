@@ -1644,7 +1644,7 @@ void idRenderWorldLocal::SoundPortalFlow_r( int depth, const soundPortalTrace_t 
 
 	float meters = dist * 0.0254f;
 	float &areaDist = soundAreaDistances[areaNum];
-	if ( areaDist == 0.0f || areaDist > meters ) {
+	if ( areaDist == 0.0f || meters < areaDist ) {
 		areaDist = meters;
 	}
 
@@ -1664,14 +1664,11 @@ void idRenderWorldLocal::SoundPortalFlow_r( int depth, const soundPortalTrace_t 
 			continue;
 		}
 
-		int occlusion;
-		float portalDist;
+		int occlusion = 0;
+		float portalDist = 0.0f;
 		if ( re.blockingBits & ( PS_BLOCK_VIEW | PS_BLOCK_AIR ) ) {
 			occlusion = 1;
 			portalDist = 150.0f;
-		} else {
-			occlusion = 0;
-			portalDist = 0.0f;
 		}
 
 		int otherArea = re.areas[0];
@@ -1700,6 +1697,6 @@ void idRenderWorldLocal::SoundPortalFlow_r( int depth, const soundPortalTrace_t 
 			exit = enter;
 		}
 
-		SoundPortalFlow_r( depth + 1, &newStack, otherArea, dist + ( enter - origin ).LengthFast() + portalDist, occlusions + occlusion, exit );
+		SoundPortalFlow_r( depth + 1, &newStack, otherArea, dist + ( enter - origin ).Length() + portalDist, occlusions + occlusion, exit );
 	}
 }

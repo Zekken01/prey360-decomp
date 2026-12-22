@@ -688,7 +688,11 @@ void hhPlayerView::SpiritVision( idUserInterface *hud, const renderView_t *view 
 	}
 
 	renderSystem->SetColor4( 1, 1, 1, 1 );
+#ifdef _XENON
+	renderSystem->DrawStretchPic(0, 0, 640, 480, 0, 0, 1, 1, spiritMaterial );
+#else
 	renderSystem->DrawStretchPic(0, 0, 640, 480, 0, 1, 1, 0, spiritMaterial );
+#endif
 
 	voTotalTime = oldTime;
 	viewOverlayMaterial = oldMaterial;

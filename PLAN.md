@@ -401,6 +401,9 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   (tools/commuted.py): the order follows the numbers LTCG gives a function's locals, so where a variable
   is declared decides it: one `DWORD result;` shared by two calls, `vxPakFile *file;` at the top with
   `for ( int i` in each loop. Unused locals change nothing. tools/localorder.py searches such changes.
+  Member accesses the compiler removes do count: LTCG numbers their addresses before dropping them.
+  Where no declaration order gives retail's code, `XENON_REMOVED( member )` (sys_public.h) stands for such
+  a statement; `tools/localorder.py -r` searches the place and number. What the original said is UNKNOWN.
   Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.

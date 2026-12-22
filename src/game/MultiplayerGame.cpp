@@ -3293,7 +3293,11 @@ void idMultiplayerGame::CheckRespawns( idPlayer *spectator ) {
 		}
 		idPlayer *p = static_cast<idPlayer *>(ent);
 		// once we hit sudden death, nobody respawns till game has ended
+#ifdef _XENON
+		if ( WantRespawn( p ) ) {
+#else
 		if ( WantRespawn( p ) || p == spectator ) {
+#endif
 			if ( gameState == SUDDENDEATH && gameLocal.gameType != GAME_LASTMAN ) {
 				// respawn rules while sudden death are different
 				// sudden death may trigger while a player is dead, so there are still cases where we need to respawn
@@ -3387,6 +3391,9 @@ void idMultiplayerGame::CheckRespawns( idPlayer *spectator ) {
 			}
 		} else if ( p->wantSpectate && !p->spectating ) {
 			playerState[ i ].fragCount = 0; // whenever you willingly go spectate during game, your score resets
+#ifdef _XENON
+			playerState[ i ].wins = 0;
+#endif
 			p->ServerSpectate( true );
 			UpdateTourneyLine();
 			CheckAbortGame();

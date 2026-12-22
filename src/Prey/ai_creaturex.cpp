@@ -259,14 +259,14 @@ void hhCreatureX::Event_LaserOn() {
 	idVec3 toEnemy = GetEnemy()->GetOrigin() - GetOrigin();
 	targetStart_L = GetOrigin() + spawnArgs.GetFloat( "test_1", "0.5" ) * toEnemy;
 	targetStart_L.z = GetOrigin().z;
-	float distToStart = (targetStart_L - GetOrigin()).LengthFast();
+	float distToStart = (targetStart_L - GetOrigin()).Length();
 	if ( distToStart < 200 ) {
 		targetStart_L = GetOrigin() + toEnemy;
 		targetStart_L.z = GetOrigin().z;		
 	}
 	targetStart_R = GetOrigin() + spawnArgs.GetFloat( "test_1", "0.5" ) * toEnemy;
 	targetStart_R.z = GetOrigin().z;
-	distToStart = (targetStart_R - GetOrigin()).LengthFast();
+	distToStart = (targetStart_R - GetOrigin()).Length();
 	if ( distToStart < 200 ) {
 		targetStart_R = GetOrigin() + toEnemy;
 		targetStart_R.z = GetOrigin().z;		

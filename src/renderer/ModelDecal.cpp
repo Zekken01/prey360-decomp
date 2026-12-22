@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 #include "Model_local.h"
 
 // decalFade	filter 5 0.1
@@ -522,8 +525,13 @@ void idRenderModelDecal::AddDecalDrawSurf( viewEntity_t *space ) {
 	srfTriangles_t *newTri = (srfTriangles_t *)R_FrameAlloc( sizeof( *newTri ) );
 	*newTri = tri;
 
+#ifdef _XENON
+	newTri->bufferUsage = 0x100;
+	renderDevice.CopyToDynamicBuffers( newTri );
+#else
 	// copy the current vertexes to temp vertex cache
 	newTri->ambientCache = vertexCache.AllocFrameTemp( tri.verts, tri.numVerts * sizeof( idDrawVert ) );
+#endif
 
 	// create the drawsurf
 	R_AddDrawSurf( newTri, space, &space->entityDef->parms, material, space->scissorRect );

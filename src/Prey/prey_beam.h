@@ -139,7 +139,11 @@ public:
 	virtual void	InitSystem( const char* modelName );
 	virtual float	GetBeamTime( void ) { return beamTime; }
 	virtual void	SetTargetLocation(idVec3 newLoc);
+#ifdef _XENON
+	virtual void	SetTargetEntity( idEntity *ent, int traceId=0, idVec3 &offset=vec3_origin );
+#else
 	virtual void	SetTargetEntity( idEntity *ent, int traceId=0, idVec3 offset=vec3_origin );	// MACPORT: by value, as in the Mac binary's symbol
+#endif
 	virtual void	SetTargetEntity( idEntity *ent, const char *boneName, idVec3 &offset=vec3_origin );
 
 	virtual bool	IsActivated() const { return bActive; }

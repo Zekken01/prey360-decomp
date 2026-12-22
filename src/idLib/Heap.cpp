@@ -1087,6 +1087,7 @@ static void Mem_SetAttributes( void ) {
 	if ( mem_attributesSet ) {
 		return;
 	}
+	mem_attributesSet = true;
 	mem_attributes.dwObjectType = 0;
 	mem_attributes.dwHeapTracksAttributes = 0;
 	mem_attributes.dwMustSucceed = 0;
@@ -1096,6 +1097,7 @@ static void Mem_SetAttributes( void ) {
 	mem_attributes.dwMemoryProtect = XALLOC_MEMPROTECT_READWRITE;
 	mem_attributes.dwZeroInitialize = 0;
 	mem_attributes.dwMemoryType = XALLOC_MEMTYPE_HEAP;
+	mem_xallocAttributes = *(DWORD *)&mem_attributes;
 
 	mem_attributes16.dwObjectType = 0;
 	mem_attributes16.dwHeapTracksAttributes = 0;
@@ -1107,8 +1109,6 @@ static void Mem_SetAttributes( void ) {
 	mem_attributes16.dwZeroInitialize = 0;
 	mem_attributes16.dwMemoryType = XALLOC_MEMTYPE_HEAP;
 
-	mem_attributesSet = true;
-	mem_xallocAttributes = *(DWORD *)&mem_attributes;
 	mem_xallocAttributes16 = *(DWORD *)&mem_attributes16;
 }
 

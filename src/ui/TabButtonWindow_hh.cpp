@@ -143,9 +143,14 @@ void hhTabButtonWindow::DrawBackground( const idRectangle &drawRect ) {
 		return;
 	}
 
+#ifdef _XENON
+	if ( GetController() ) {
+		color = GetController()->sepColor;
+#else
 	hhTabControlWindow *controller = GetController();
 	if ( controller ) {
 		color = controller->sepColor;
+#endif
 	} else {
 		color = colorWhite;
 	}

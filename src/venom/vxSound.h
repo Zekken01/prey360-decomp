@@ -557,7 +557,7 @@ public:
 	virtual soundSubtitleList_t *GetSubtitleList( int subIndex );				// 0x824157B0
 	virtual const char *	GetSubNameFromIndex( int subIndex );				// 0x824157A0
 
-	int						GetCurrent44kHzTime( void ) const;					// 0x82415F10
+	static int				GetCurrent44kHzTime( void );					// 0x82415F10
 	// the time the sound hardware is at (name UNVERIFIED)
 	int						GetHardwareTime( void ) const { return snd_audio_hw ? CurrentSoundTime : GetCurrent44kHzTime(); }
 	float					dB2Scale( const float val ) const;					// 0x82415E50

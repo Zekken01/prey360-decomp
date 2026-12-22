@@ -259,10 +259,15 @@ void idAsyncClient::ConnectToServer( const char *address ) {
 		adr = serverList[ serverNum ].adr;
 #endif
 	} else {
+#ifdef _XENON
+		session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06734" ), address ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
+		return;
+#else
 		if ( !Sys_StringToNetAdr( address, &adr, true ) ) {
 			session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06734" ), address ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
 			return;
 		}
+#endif
 	}
 	if ( !adr.port ) {
 		adr.port = PORT_SERVER;

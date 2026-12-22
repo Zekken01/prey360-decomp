@@ -278,6 +278,9 @@ vxPakFile::SetName
 ===========
 */
 void vxPakFile::SetName( const idStr &file, bool unused ) {
+	XENON_REMOVED( category );
+	XENON_REMOVED( offset );
+	XENON_REMOVED( size );
 	name = file;
 	name.ToLower();
 	if ( name.Find( "/" ) != -1 ) {
@@ -358,7 +361,8 @@ vxPakMap::AddFile
 */
 bool vxPakMap::AddFile( const char *file, unsigned int cat ) {
 	if ( cat < VX_PAK_CATEGORIES && numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
-		files[cat][numFiles[cat]] = idStr( file );
+		idStr name = file;
+		files[cat][numFiles[cat]] = name;
 		numFiles[cat]++;
 		return true;
 	}

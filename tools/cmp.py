@@ -35,7 +35,7 @@ def retail_len(img, va, default):
 
 def main():
     name, sub = sys.argv[1], sys.argv[2]
-    link = os.path.join(ROOT, "build", "link")
+    link = os.environ.get("LINKDIR") or os.path.join(ROOT, "build", "link")
     img = pe.Image(os.path.join(link, name + ".pe"))
     mp = open(os.path.join(link, name + ".map"), encoding="latin1").read()
     cands = [f for f in map_functions(mp, img) if sub in f[2]]

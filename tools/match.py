@@ -96,7 +96,7 @@ def _link_plain(name, objs):
 
 def link_names(name):
     """The links of <name> that exist: dead code removed, plain, every function exported."""
-    d = os.path.join(ROOT, "build", "link")
+    d = os.environ.get("LINKDIR") or os.path.join(ROOT, "build", "link")
     return [n for n in (name + "_ref", name + "_plain", name) if os.path.exists(os.path.join(d, n + ".pe"))]
 
 
@@ -104,7 +104,7 @@ def best_link(name, sym, rva, size):
     """(link name, image, va, size) of the link whose sym is closest to the retail function at rva."""
     import difflib
     from findcode import map_functions as mf
-    d = os.path.join(ROOT, "build", "link")
+    d = os.environ.get("LINKDIR") or os.path.join(ROOT, "build", "link")
     b = ppcmask.mask_words(pe.Image(ORIG).read(rva, size)).rstrip(b"\0")
     b = [b[i:i + 4] for i in range(0, len(b) - 3, 4)]
     best = None

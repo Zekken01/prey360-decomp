@@ -8,18 +8,18 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 **About 50% of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is more than two thirds of
-the code there is to write (73%).
+the code there is to write (74%).
 
-![done](https://img.shields.io/badge/done-49.8%25-brightgreen) ![close](https://img.shields.io/badge/close-13.0%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.0%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-5.2%25-red)
+![done](https://img.shields.io/badge/done-50.2%25-brightgreen) ![close](https://img.shields.io/badge/close-12.7%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.0%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-5.1%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 49.8% | 13,553 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,844 are already byte-identical). |
-| **Close** | 13.0% | 758 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 50.2% | 13,580 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,841 are already byte-identical). |
+| **Close** | 12.7% | 734 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.0% | 5,865 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 5.2% | 4,121 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Not started** | 5.1% | 4,118 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.

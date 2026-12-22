@@ -1421,8 +1421,8 @@ bool hhHunterSimple::CanSee( idEntity *ent, bool useFov ) {
 
 		//if enemy is close to where the trace hit, he is shootable
 		if ( tr.fraction < 1.0f && enemy.IsValid() ) {
-			float hitDist = (GetEyePosition() - tr.endpos).LengthFast();
-			float fullDist = (enemy->GetEyePosition() - GetEyePosition()).LengthFast();
+			float hitDist = (GetEyePosition() - tr.endpos).Length();
+			float fullDist = (enemy->GetEyePosition() - GetEyePosition()).Length();
 			if ( fullDist > 0.0 ) {
 				if ( hitDist / fullDist > 0.75f ) {
 					AI_ENEMY_SHOOTABLE = true;

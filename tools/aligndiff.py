@@ -25,7 +25,7 @@ def main():
             raise SystemExit("no %s" % sym)
         name = b[0]
         print("(%s)" % name, end=" ")
-    p = os.path.join(ROOT, "build", "link", name)
+    p = os.path.join(os.environ.get("LINKDIR") or os.path.join(ROOT, "build", "link"), name)
     img = pe.Image(p + ".pe")
     funcs = map_functions(open(p + ".map", encoding="latin1").read(), img)
     hit = [x for x in funcs if x[2] == sym]

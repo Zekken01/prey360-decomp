@@ -74,8 +74,12 @@ void hhDeck::Restore( idRestoreGame *savefile ) {
 	savefile->ReadInt( num );
 	cards.SetNum( num );
 	for (i=0; i<num; i++) {
+#ifdef _XENON
+		savefile->Read( &card, sizeof( card ) );
+#else
 		savefile->ReadInt( card.value );	// MACOS_X: endian-safe
 		savefile->ReadInt( card.suit );
+#endif
 		cards[i] = card;
 	}
 }
