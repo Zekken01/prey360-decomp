@@ -602,7 +602,10 @@ XENON: the server is named after the player
 ==============
 */
 static __forceinline void XenonSetServerName( char *name ) {
-	int controller = XenonActiveController();
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
 	if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
 		XUserGetName( controller, name, 32 );
 		if ( !name[0] ) {
@@ -685,7 +688,10 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			int row = guiActive->State().GetInt( "lobbyList_sel_0" );
 			int player = xenonPlayerList.GetRow( row );
-			DWORD user = XenonActiveController();
+			DWORD user = g_VenomInputControllerID.GetInteger();
+			if ( user == -1 ) {
+				user = 0;
+			}
 			XShowGamerCardUI( user, xenonPlayerList.GetXuid( player ) );
 		}
 	}
@@ -693,7 +699,10 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 	if ( !idStr::Icmp( cmd, "venom_showGamerCard2" ) ) {
 		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			int row = guiActive->State().GetInt( "scoreList_sel_0" );
-			DWORD user = XenonActiveController();
+			DWORD user = g_VenomInputControllerID.GetInteger();
+			if ( user == -1 ) {
+				user = 0;
+			}
 			XShowGamerCardUI( user, xenonPlayerList.GetDisplayXuid( row ) );
 		}
 	}
@@ -701,20 +710,29 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 	if ( !idStr::Icmp( cmd, "venom_showGamerCard3" ) ) {
 		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			int row = guiActive->State().GetInt( "feedbackList_sel_0" );
-			DWORD user = XenonActiveController();
+			DWORD user = g_VenomInputControllerID.GetInteger();
+			if ( user == -1 ) {
+				user = 0;
+			}
 			XShowGamerCardUI( user, xenonPlayerList.GetFeedbackXuid( row ) );
 		}
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_submitPlayerReview" ) ) {
 		int row = guiActive->State().GetInt( "feedbackList_sel_0" );
-		DWORD user = XenonActiveController();
+		DWORD user = g_VenomInputControllerID.GetInteger();
+		if ( user == -1 ) {
+			user = 0;
+		}
 		XShowPlayerReviewUI( user, xenonPlayerList.GetFeedbackXuid( row ) );
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_showLeaderboardGamerCard" ) ) {
 		int row = guiActive->State().GetInt( "statsList1a_sel_0" );
-		DWORD user = XenonActiveController();
+		DWORD user = g_VenomInputControllerID.GetInteger();
+		if ( user == -1 ) {
+			user = 0;
+		}
 		XShowGamerCardUI( user, xenonSaveGame.GetRow( row )->xuid );
 	}
 
@@ -931,7 +949,10 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 			}
 			xenonUserState.signinToggled = 0;
 			if ( state != lastState ) {
-				DWORD user = XenonActiveController();
+				DWORD user = g_VenomInputControllerID.GetInteger();
+				if ( user == -1 ) {
+					user = 0;
+				}
 				BOOL allowed = FALSE;
 				XUserCheckPrivilege( user, XPRIVILEGE_MULTIPLAYER_SESSIONS, &allowed );
 				xenonUserState.unknown70 = allowed;
@@ -1222,8 +1243,8 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 				if ( xenonSaveSize != -1 && xenonSaveSize != 0 ) {
 					int size = xenonSaveSize;
 					sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
-					if ( !isCreator && !xenonStats.suspended ) {
-						xenonStats.suspended = true;	// no achievements from somebody else's save
+					if ( !isCreator && !vxStats::GetInstance()->suspended ) {
+						vxStats::GetInstance()->suspended = true;	// no achievements from somebody else's save
 					}
 				} else if ( !xenonSaveGame.DeviceRemoved() ) {
 					guiMainMenu->HandleNamedEvent( "venom_DamagedSave" );
@@ -1746,9 +1767,9 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		}
 
 		if ( !idStr::Icmp( cmd, "startGame" ) ) {
-			xenonStats.suspended = false;
-			xenonStats.unknownC0D = false;
-			xenonStats.unknownC0E = false;
+			vxStats::GetInstance()->suspended = false;
+			vxStats::GetInstance()->unknownC0D = false;
+			vxStats::GetInstance()->unknownC0E = false;
 			// HUMANHEAD: the menu picks which roadhouse branch the new game starts on;
 			// the casino needs the roadhouse finished first
 			bool wicked = guiMainMenu->State().GetBool( "wicked" );
@@ -1774,7 +1795,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		// HUMANHEAD: continue from the most recent save
 		if ( !idStr::Icmp( cmd, "resumegame" ) ) {
 			idStr lastSave = GetLastSave();
-			if ( !( lastSave == "" ) ) {
+			if ( !lastSave.IsEmpty() ) {
 				LoadGame( lastSave.c_str() );
 			}
 			return;
@@ -1912,7 +1933,10 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				guiMainMenu->SetStateString( "mp_currentmodelportrait", guiMainMenu->GetStateString( va( "mp_modelportrait%d", modelNum ), "" ) );
 				guiMainMenu->SetStateString( "mp_currentmodelname", guiMainMenu->GetStateString( va( "mp_modelname%d", modelNum ), "" ) );
 				guiMainMenu->SetStateString( "mp_currentprofilename", "No Profile" );
-				int controller = XenonActiveController();
+				int controller = g_VenomInputControllerID.GetInteger();
+				if ( controller == -1 ) {
+					controller = 0;
+				}
 				if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
 					char profileName[32];
 					XUserGetName( controller, profileName, sizeof( profileName ) );
@@ -1946,7 +1970,10 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				guiMainMenu->SetStateString( "mp_currentmodelportrait", portrait );
 				guiMainMenu->SetStateString( "mp_currentmodelname", guiMainMenu->GetStateString( va( "mp_modelname%d", num ), "" ) );
 				guiMainMenu->SetStateString( "mp_currentprofilename", "No Profile" );
-				int controller = XenonActiveController();
+				int controller = g_VenomInputControllerID.GetInteger();
+				if ( controller == -1 ) {
+					controller = 0;
+				}
 				if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
 					char profileName[32];
 					XUserGetName( controller, profileName, sizeof( profileName ) );
@@ -1974,7 +2001,19 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			cvarSystem->SetCVarBool( "com_precache", false );
 
 			char name[32];
-			XenonSetServerName( name );
+			int controller = g_VenomInputControllerID.GetInteger();
+			if ( controller == -1 ) {
+				controller = 0;
+			}
+			if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+				XUserGetName( controller, name, 32 );
+				if ( !name[0] ) {
+					strcpy( name, "No Profile" );
+				}
+				cvarSystem->SetCVarString( "si_name", name );
+			} else {
+				cvarSystem->SetCVarString( "si_name", "No Profile" );
+			}
 			xenonNumMaps = 0;
 			if ( !idStr::Icmp( args.Argv( icmd++ ), "1" ) ) {
 				cvarSystem->SetCVarInteger( "si_mapNumber", 0 );
@@ -2078,14 +2117,14 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		if ( !idStr::Icmp( cmd, "venom_cycleStats" ) ) {
 			int flags = xenonSaveGame.ToggleFilter( atoi( args.Argv( icmd++ ) ) );
 			switch ( flags & VX_LB_VIEW_MASK ) {
-				case 4:
-					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16325" ) );
+				case 1:
+					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16326" ) );
 					break;
 				case 2:
 					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16327" ) );
 					break;
-				case 1:
-					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16326" ) );
+				case 4:
+					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16325" ) );
 					break;
 			}
 			if ( flags & VX_LB_BOARD_A ) {
@@ -2212,12 +2251,18 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_displayMarketplace" ) ) {
-			DWORD user = XenonActiveController();
+			DWORD user = g_VenomInputControllerID.GetInteger();
+			if ( user == -1 ) {
+				user = 0;
+			}
 			XShowMarketplaceUI( user, 0, 0, (DWORD)-1 );
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_permitStorage" ) ) {
-			int controller = XenonActiveController();
+			int controller = g_VenomInputControllerID.GetInteger();
+			if ( controller == -1 ) {
+				controller = 0;
+			}
 			BOOL allowed = FALSE;
 			XUserCheckPrivilege( controller, XPRIVILEGE_MULTIPLAYER_SESSIONS, &allowed );
 			xenonUserState.unknown70 = allowed;
@@ -2597,7 +2642,10 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		if ( !idStr::Icmp( cmd, "venom_showHostGamercard" ) ) {
 			if ( !cvarSystem->GetCVarBool( "net_LANServer" ) && idAsyncNetwork::client.serverList.GetListGUI()->Num() ) {
 				int result = vxLive::GetInstance()->SelectedResult();
-				int controller = XenonActiveController();
+				int controller = g_VenomInputControllerID.GetInteger();
+				if ( controller == -1 ) {
+					controller = 0;
+				}
 				XShowGamerCardUI( controller, xenonSearchHosts.FindHost( result ) );
 			}
 		}
@@ -2715,8 +2763,8 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 					int size = xenonSaveSize;
 					if ( size != 0 && size != -1 ) {
 						sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
-						if ( !isCreator && !xenonStats.suspended ) {
-							xenonStats.suspended = true;	// no achievements from somebody else's save
+						if ( !isCreator && !vxStats::GetInstance()->suspended ) {
+							vxStats::GetInstance()->suspended = true;	// no achievements from somebody else's save
 						}
 					} else {
 						guiActive->HandleNamedEvent( "StorageRemoved" );

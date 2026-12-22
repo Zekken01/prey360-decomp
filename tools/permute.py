@@ -17,6 +17,8 @@ order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
 -k ref reads a value through a reference or an inline call instead of by name (PermRef, PermVal in the result
 stand for a reference variable, a const T & bound to a temporary, or an inline accessor in the original).
 -x exports the function, so its callers in the file do not specialise it; -X exports all that the full link exports.
+-w a-b,a-b scores only these ranges of retail addresses, without register numbers: for very large functions.
+-l "text|text" rewrites only the top-level statements that contain one of the texts.
 -o keeps functions out of line that retail calls and the small link would inline.
 """
 import difflib
@@ -36,6 +38,7 @@ sys.path.insert(0, HERE)
 import cc
 import pe
 import ppcmask
+from cmp import dis
 import xdk
 from findcode import map_functions
 from match import ORIG, ROOT
@@ -704,6 +707,7 @@ class Search:
         os.makedirs(self.dir)
         self.objs = [cc.obj_path(s) for s in comp]
         self.export, self.linked, self.orig = export, "", pe.Image(ORIG)
+        self.windows = []
         self.tables()
         img, n = self.orig, None
         for l in open(os.path.join(ROOT, "config", "coverage_all.txt")):
@@ -857,6 +861,35 @@ class Search:
         with open(memo, "a") as f:
             f.write("%s\t%s\t%s\n" % (self.sym, ",".join(chosen), export))
 
+    @staticmethod
+    def plain(code, a):
+        """Instructions without register numbers, addresses and stack offsets."""
+        out = []
+        for x in dis(code, a):
+            x = re.sub(r"0x8[0-9a-f]{7}", "L", x.split("#")[0].strip())
+            m = re.match(r"(\w+) [rf]\d+, (-?\w+)\((r\d+)\)$", x)
+            i = re.match(r"(addi|ori) r\d+, (r\d+), (-?\w+)$", x)
+            if re.match(r"lis r\d+, -0x", x):
+                x = "lis H"
+            elif m and (m[3] == "r1" or m[2].startswith("-") or len(m[2]) > 5):
+                x = m[1] + (" S" if m[3] == "r1" else " A")
+            elif i and (i[2] == "r1" or i[3].startswith("-") or len(i[3]) > 5):
+                x = i[1] + (" S" if i[2] == "r1" else " A")
+            out.append(re.sub(r"\b([rf])\d+\b", r"\1", x))
+        return out
+
+    def set_windows(self, spec):
+        for w in spec.split(","):
+            a, b = (int(x, 16) for x in w.split("-"))
+            self.windows.append(self.plain(self.orig.read(a, b - a), a))
+
+    def window_score(self, code, a):
+        ours, k = self.plain(code, a), 0
+        for w in self.windows:
+            n = len(w)
+            k += min(sum(x != y for x, y in zip(ours[i:i + n], w)) for i in range(len(ours) - n + 1))
+        return k
+
     def score(self, tree, objs=None, export=None):
         """Masked differences (None: does not compile)."""
         d = getattr(self.local, "dir", None)
@@ -892,6 +925,8 @@ class Search:
         img = pe.Image(os.path.join(d, "t.pe"))
         for a, n, s in map_functions(open(os.path.join(d, "t.map"), encoding="latin1").read(), img):
             if s == self.sym:
+                if self.windows:
+                    return self.window_score(img.read(a, n), a)
                 w = self.words(img.read(a, n))
                 k = 0
                 for o in difflib.SequenceMatcher(None, w, self.theirs, False).get_opcodes():
@@ -918,9 +953,12 @@ def main():
     n, jobs = int(opt("-n", "2000")), int(opt("-j", str(max(1, (os.cpu_count() or 4) - 3))))
     rng = random.Random(int(opt("-s", "1")))
     export = "one" if "-x" in a else "all" if "-X" in a else ""
+    windows, near = opt("-w"), opt("-l")
     outline = "-o" in a
     a = [x for x in a if x not in ("-x", "-X", "-o")]
     s = Search(a[0], a[1], a[2], int(a[3], 16), comp, export)
+    if windows:
+        s.set_windows(windows)
     if auto:
         with ThreadPoolExecutor(jobs) as ex:
             s.companions(s.tree, ex)
@@ -960,7 +998,10 @@ def main():
         t = copy(tree)
         did = []
         for _ in range(r.choice((1, 1, 1, 2, 2, 3, 4))):
-            m = mutate(t, r)
+            u = t
+            if near:  # one of the statements that contain a given text
+                u = ["block", [x for x in t[1] if r.choice(near.split("|")) in show(x)]]
+            m = mutate(u, r) if u[1] else None
             if m:
                 did.append(m)
         h = hashlib.md5(show(t).encode("latin1")).digest()

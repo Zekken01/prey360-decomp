@@ -182,9 +182,9 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   idImageManager: five more image pointers before images (0x6C), no HUMANHEAD TGA lists, a D3D mip
   filter after the min/mag filters and a block from 0x4B8 (EndLevelLoad's loaded count).
 - **"this" folded to the global:** where retail addresses the device (or the image manager) through
-  a register loaded with the global's address while ignoring `this`, the source matches with a local
-  pointer (`vxRenderDevice *dev = &renderDevice;`), not with `this` and not with `renderDevice.` on
-  every access: the compiler then indexes arrays off that pointer the way retail does (SetSamplerStates,
+  a register loaded with the global's address while ignoring `this`, the source names the global
+  (`renderDevice.member`) in some of the members (see "Direct member access decides" below); a local pointer
+  to it is not needed (SetSamplerStates,
   EnableTexGen, SetTexCoord). idImage::Bind binds through the device cache, keeps the image pointer in
   the tmu fields and sets the image's sampler states (11 per sampler, cached from device+0x2E0).
 - **Square root:** idMath::Sqrt is the `__fsqrts` intrinsic, not `sqrtf`: both emit fsqrts, but only
@@ -725,14 +725,28 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   `tools/ppcmask.py`). A call does not end an address: link-time code generation keeps addresses in volatile
   registers that the callee leaves alone.
 
+- `x += y` and `x = ( x + y )`, `cond ? 1 : 0` and `cond` as an argument, `abs()` and `idMath::Abs()`, `v.Normalize()` and `v.ToNormal()`, and a vector copied by component or by assignment all give different code.
+- `const bool &found = ( a == b );` and `const int &size = file->size;` keep one more temporary than a plain local. `vxPak::FindMap` and `vxPak::CloseFile` needed that.
+- `if ( file->index == choice )` and `if ( choice == file->index )` give a swapped compare.
+- Copying several parameters into plain `float` locals fixed the operand order of three products in `HH_DeformFatten`; references did not. `idVec3 v; v = a + b;` differs from `idVec3 v = a + b;`.
+- The order in which zeroed locals are declared is the order of their `mr` instructions. One `int i;` at the top of a function differs from `for ( int i`.
+- An early return after an error message gives a second copy of the string clean-up.
+- Registers shifted by one before a call can mean an argument is missing; retail's callers also load arguments the function never uses.
+- Neighbouring static variables share one base register, so their order in the file matters.
+- Filling a list through `Ptr()` tells the compiler that it is allocated, and the null check in the destructor goes away.
+- An array of six windings gives a loop in the destructor; six members give six calls.
+- An unaligned vector load is `lvrx( p, 12 )`, `vsldoi 4`, `vor` with `lvlx( p, 0 )`.
+
 ### Tried without success
 
 - `idRenderWorldLocal::CullLightByPortals`: retail computes the plane distance in double precision; double constants and a double variable still give single-precision code.
 - `idCollisionModelManagerLocal::ChopWindingListWithBrush`: retail steps pointers in the first loop.
-- The base and index order of `peers[i]` in `vxLive::SendPeerInfo`, `ReadPeerState`, `ToggleReady` and `RemovePeer`.
-- `Session_DevMap_f` and `Session_Map_f`: retail duplicates the string destructors after the add-on return.
+- The base and index order of `peers[i]` in `vxLive::SendPeerInfo`, `ToggleReady` and `RemovePeer`.
+- `vxVideoTexture::Draw`: about 27 variants and field orders; only registers differ.
+- `HH_DeformRipple`, `HH_DeformMelt`, `HH_DeformPinchPoint`: about 140 forms; one or two swapped operands are left in each.
+- `R_DeriveLightData`: four forms of the direction set-up for parallel lights.
+- `R_BeamNormalize` is not 0x82869C80.
 - `vxPak::Open`: retail keeps the constructor loop of a local array of four strings; ours is unrolled in every form tried.
-- `vxPak::FindMap`: only register numbers after the test differ, whatever the type of the test.
 - `PlaneSide`: array and variable forms, helper functions and shorter mask lifetimes.
 - `idAudioBufferXenon`'s constructor: about 15 store orders.
 
