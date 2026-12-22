@@ -47,8 +47,11 @@ public:
 	void				RemovePlayer( XUID xuid );						// 0x82809EE8
 	void				AddPlayer( const char *name, XUID xuid, int team );	// 0x8280A028
 
-	char				GetRow( int row ) const {
-							return row >= numRows ? VX_SCORE_NONE : rows[row];
+	int					GetRow( int row ) const {
+							if ( row >= numRows ) {
+								return VX_SCORE_NONE;
+							}
+							return rows[row];
 						}
 	int					GetNumRows( void ) const { return numRows; }
 	int					GetNumPlayers( void ) const { return numPlayers; }
@@ -59,8 +62,8 @@ public:
 	XUID				GetFeedbackXuid( int row ) const { return feedbackXuids[row]; }
 	int					GetTeamScore( int team ) const { return teamScores[team]; }
 	int					GetScoreboardValue( int player ) const { return scoreboardValues[player]; }
-	int					GetUnknown888( int player ) const { return unknown888[player]; }
-	int					IsReady( int player ) const { return ready[player]; }
+	int					GetUnknown888( char player ) const { return unknown888[player]; }
+	int					IsReady( char player ) const { return ready[player]; }
 	void				ClearFeedback( void ) { numFeedback = 0; numRecent = 0; }
 	void				SetTeamScores( int score0, int score1 ) { teamScores[0] = score0; teamScores[1] = score1; }
 

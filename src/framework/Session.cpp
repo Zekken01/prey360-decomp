@@ -2351,13 +2351,13 @@ idSessionLocal::Autosave
 XENON: name UNVERIFIED
 ===============
 */
-int idSessionLocal::Autosave( bool checkpoint ) {		// 0x828126D0: checkpoint is unused
+int idSessionLocal::Autosave( void ) {		// 0x828126D0
 	if ( ven_autosave.GetInteger() == 1 ) {
 		if ( !xenonSaveGame.UseAutosaveDevice() ) {
 			xenonUserState.unknown6C = 1;
 		} else {
 			int size = VX_SAVE_SIZE;
-			xenonAutosaveBuffer = Mem_Alloc( VX_SAVE_SIZE );
+			xenonAutosaveBuffer = Mem_Alloc( size );
 			WriteSaveGame( xenonAutosaveBuffer, &size );
 			const char *mapName = GetMapNameFromFilename( GetCurrentMapName() );
 			if ( xenonSaveGame.GetState() == -1 ) {
@@ -2386,8 +2386,8 @@ void idSessionLocal::MoveToNewMap( const char *mapName ) {
 
 #ifdef _XENON
 	if ( !mapSpawnData.serverInfo.GetBool( "devmap" ) ) {
-		GetAutoSaveName( mapName );
-		Autosave( false );
+		idStr saveName = GetAutoSaveName( mapName );
+		Autosave();
 	}
 	mapSpawnData.serverInfo.Delete( "devmap" );
 #else

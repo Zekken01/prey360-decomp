@@ -477,13 +477,14 @@ vxSaveGame::StartLoad
 =================
 */
 void vxSaveGame::StartLoad( int slot ) {
-	memset( &overlapped, 0, sizeof( overlapped ) );
+	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
 	int controller = ActiveController();
-	if ( wcscmp( content[slot].szDisplayName, L"damaged" ) ) {
-		XContentCreate( controller, "load", &content[slot], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &overlapped );
-		loadDevice = content[slot].DeviceID;
+	XCONTENT_DATA *data = &xenonSaveGame.content[slot];
+	if ( wcscmp( data->szDisplayName, L"damaged" ) ) {
+		XContentCreate( controller, "load", data, XCONTENTFLAG_OPENEXISTING, NULL, NULL, &xenonSaveGame.overlapped );
+		xenonSaveGame.loadDevice = data->DeviceID;
 	}
-	state = 1;
+	xenonSaveGame.state = 1;
 }
 
 /*

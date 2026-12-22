@@ -102,7 +102,7 @@ public:
 	int					PollAutosaveDevice( void );				// 0x82807640
 	int					ReadLeaderboard( int row, int numRows );	// 0x82808410: row -1 is the local player's
 	int					PollLoad( int slot, void *buffer, int *size, BOOL *isCreator );	// 0x82808740
-	void				StartLoad( int slot );					// 0x828089B0
+	static void			StartLoad( int slot );					// 0x828089B0
 	int					PollReadProfile( void *dest, int size, int *done );	// 0x82808A58
 	int					StartReadProfile( void );				// 0x82808B40
 	void				Write( void *buffer, int size );		// 0x82808C48: starts writing the buffer to the profile

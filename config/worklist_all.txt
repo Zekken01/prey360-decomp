@@ -231,6 +231,7 @@
   21    696    716 82548b10 ?Event_Touch@hhHealthSpore@@IAAXPAVidEntity@@PAUtrace_s@@@Z
   21    844    848 828cc520 ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
   21   1060   1068 82783f08 ?InstantiateDynamicModel@idRenderModelMD3@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
+  21   2548   2548 827cdd38 ?RemovePeer@vxLive@@QAAXH@Z
   22     68    132 82537a18 ??0hhViewedModel@@QAA@XZ
   22     96     68 8231bdd0 ??1idEditEntities@@QAA@XZ
   22     96     68 8231bdd0 ??1idModList@@QAA@XZ
@@ -249,7 +250,6 @@
   25    108     40 82908588 ??__EquickWeaponCVar2@@YAXXZ
   25    108     40 829085b0 ??__EquickWeaponCVar3@@YAXXZ
   25    200    140 827a5bf0 ?StorageSize@idImage@@QBAHXZ
-  25   2548   2548 827cdd38 ?RemovePeer@vxLive@@QAAXH@Z
   26    112     40 8290f8f0 ??__Er_debugDeformations@@YAXXZ
   26    276    272 8286beb0 ?TransformJoints@idSIMD_Xenon@@UAIXPAVidJointMat@@PBHHH@Z
   26    664    720 827b3ea0 ?RB_ARB2_CreateDrawInteractions@@YAXPBUdrawSurf_s@@@Z
@@ -283,5 +283,6 @@
   37     92    200 8250d468 ?CreateInstance@hhPoker@@SAPAVidClass@@XZ
   37    132    196 824eae48 ??0hhSpring@@QAA@XZ
   37   1396   1432 8283e708 ?Parse@idDeclEntityDef@@UAA_NPBDH@Z
+  38   3456   3456 827d5e58 ?MatchEnd@vxLive@@QAAXXZ
   39    692    700 8275d018 ?R_SetupProjection@@YAXXZ
   40    692    628 827637a0 ?RB_SetDefaultGLState@@YAXXZ

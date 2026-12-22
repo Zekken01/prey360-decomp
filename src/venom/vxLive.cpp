@@ -808,17 +808,17 @@ void vxLive::RemovePeer( int num ) {
 		statsTask->stats[4].dwPropertyId = 0x20000011;
 		statsTask->stats[4].value.type = XUSER_DATA_TYPE_INT64;
 		statsTask->stats[4].value.i64Data = 0;
-		statsTask->views[0].dwViewId = skillView;
 		statsTask->views[0].dwNumProperties = 2;
+		statsTask->views[0].dwViewId = skillView;
 		statsTask->views[0].pProperties = statsTask->skill;
-		statsTask->views[1].dwViewId = statsViews[0];
 		statsTask->views[1].dwNumProperties = 5;
+		statsTask->views[1].dwViewId = statsViews[0];
 		statsTask->views[1].pProperties = statsTask->stats;
-		statsTask->views[2].dwViewId = statsViews[1];
 		statsTask->views[2].dwNumProperties = 5;
+		statsTask->views[2].dwViewId = statsViews[1];
 		statsTask->views[2].pProperties = statsTask->stats;
-		statsTask->views[3].dwViewId = statsViews[2];
 		statsTask->views[3].dwNumProperties = 5;
+		statsTask->views[3].dwViewId = statsViews[2];
 		statsTask->views[3].pProperties = statsTask->stats;
 		XOVERLAPPED *overlapped = &statsTask->overlapped;
 		memset( overlapped, 0, sizeof( XOVERLAPPED ) );
@@ -1227,8 +1227,8 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 			byte buffer[MAX_MESSAGE_SIZE];
 			outMsg.Init( buffer, sizeof( buffer ) );
 			outMsg.WriteString( "SFULL" );
-			to.type = NA_IP;
 			to.port = VX_PORT_CLIENT;
+			to.type = NA_IP;
 			*(DWORD *)to.ip = *(DWORD *)from.ip;
 			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 			return;
@@ -1241,9 +1241,9 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		peer->unknown85 = false;
 		peer->unknown6C = 0;
 		peer->controllerID = 0;
+		peer->connectState = 2;
 		peer->heardTime = Sys_Milliseconds();
 		peer->inAddr.s_addr = clientAddr;
-		peer->connectState = 2;
 		peer->xuid = xuid;
 		peer->clientNum = -1;
 		peer->score[0] = -1;
@@ -1280,8 +1280,8 @@ reply:
 	outMsg.WriteChar( lobbyPrivateSlots );
 	outMsg.WriteChar( lobbyPublicSlots );
 	outMsg.WriteLong( gameType );
-	to.type = NA_IP;
 	to.port = VX_PORT_CLIENT;
+	to.type = NA_IP;
 	*(DWORD *)to.ip = clientAddr;
 	port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 }
@@ -1768,7 +1768,7 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 			peer->connectState = 0;
 			peer->missing = false;
 			peers.Append( peer );
-			common->Printf( "HB with new Player Info (%u)\n", (DWORD)xuid );
+			common->Printf( "HB with new Player Info (%u)\n", xuid );
 		}
 	}
 	for ( int i = 0; i < peers.Num(); i++ ) {
@@ -2261,7 +2261,11 @@ void vxLive::SplitAwards( vxAward_t *awards, int num ) {
 	}
 	float lowest = 0.0f;
 	for ( int i = 0; i < num; i++ ) {
-		shares[i] = ( awards[i].score * ( awards[i].score == best ? 2.5f : 2.0f ) - awards[i].deaths ) / total;
+		float weight = 2.0f;
+		if ( awards[i].score == best ) {
+			weight = 2.5f;
+		}
+		shares[i] = ( awards[i].score * weight - awards[i].deaths ) / total;
 		if ( shares[i] < lowest ) {
 			lowest = shares[i];
 		}
@@ -2953,17 +2957,17 @@ void vxLive::MatchEnd( void ) {
 		statsTask->stats[7].dwPropertyId = 0x20000014;
 		statsTask->stats[7].value.type = XUSER_DATA_TYPE_INT64;
 		statsTask->stats[7].value.i64Data = local.score[3];
-		statsTask->views[0].dwViewId = skillView;
 		statsTask->views[0].dwNumProperties = 2;
+		statsTask->views[0].dwViewId = skillView;
 		statsTask->views[0].pProperties = statsTask->skill;
-		statsTask->views[1].dwViewId = statsViews[0];
 		statsTask->views[1].dwNumProperties = 8;
+		statsTask->views[1].dwViewId = statsViews[0];
 		statsTask->views[1].pProperties = statsTask->stats;
-		statsTask->views[2].dwViewId = statsViews[1];
 		statsTask->views[2].dwNumProperties = 8;
+		statsTask->views[2].dwViewId = statsViews[1];
 		statsTask->views[2].pProperties = statsTask->stats;
-		statsTask->views[3].dwViewId = statsViews[2];
 		statsTask->views[3].dwNumProperties = 8;
+		statsTask->views[3].dwViewId = statsViews[2];
 		statsTask->views[3].pProperties = statsTask->stats;
 		memset( &statsTask->overlapped, 0, sizeof( statsTask->overlapped ) );
 		result = XSessionWriteStats( session130, statsTask->xuid, 4, statsTask->views, &statsTask->overlapped );
@@ -3023,17 +3027,17 @@ void vxLive::MatchEnd( void ) {
 				statsTask->stats[7].dwPropertyId = 0x20000014;
 				statsTask->stats[7].value.type = XUSER_DATA_TYPE_INT64;
 				statsTask->stats[7].value.i64Data = peers[i]->score[3];
-				statsTask->views[0].dwViewId = skillView;
 				statsTask->views[0].dwNumProperties = 2;
+				statsTask->views[0].dwViewId = skillView;
 				statsTask->views[0].pProperties = statsTask->skill;
-				statsTask->views[1].dwViewId = statsViews[0];
 				statsTask->views[1].dwNumProperties = 8;
+				statsTask->views[1].dwViewId = statsViews[0];
 				statsTask->views[1].pProperties = statsTask->stats;
-				statsTask->views[2].dwViewId = statsViews[1];
 				statsTask->views[2].dwNumProperties = 8;
+				statsTask->views[2].dwViewId = statsViews[1];
 				statsTask->views[2].pProperties = statsTask->stats;
-				statsTask->views[3].dwViewId = statsViews[2];
 				statsTask->views[3].dwNumProperties = 8;
+				statsTask->views[3].dwViewId = statsViews[2];
 				statsTask->views[3].pProperties = statsTask->stats;
 				memset( &statsTask->overlapped, 0, sizeof( statsTask->overlapped ) );
 				result = XSessionWriteStats( session130, statsTask->xuid, 4, statsTask->views, &statsTask->overlapped );

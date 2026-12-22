@@ -472,7 +472,7 @@ private:
 public:
 	void				ReadProfileSettings( const void *buffer );	// XENON: 0x827F43A0. Names of these six UNVERIFIED
 	void				LoadTestGui( int map, int string, int category );	// XENON: 0x82810A60: shows a loading screen in guiTest
-	int					Autosave( bool checkpoint );			// XENON: 0x828126D0
+	int					Autosave( void );				// XENON: 0x828126D0
 	int					UpdateProfile( void );				// XENON: 0x8280D538: one step of loading the signed-in player's settings; true when done
 	bool				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
 	bool				ReadSaveGame( void *buffer, int *size );	// XENON: 0x82815F38
@@ -500,6 +500,17 @@ struct xenonMenuReason_t {
 
 	const char *		GetString( void );	// 0x8280C1B0: the message the menu shows for param
 };
+extern idCVar			g_VenomInputControllerID;	// Common.cpp
+
+// the controller that plays; 0 while none is chosen
+static __forceinline int XenonActiveController( void ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	return controller;
+}
+
 extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
 extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal
 extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
