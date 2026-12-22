@@ -104,6 +104,7 @@
    5    532    532 82776240 ?BeginFrame@idRenderSystemLocal@@UAAXHH@Z
    5    552    552 8274a0b0 ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
    5    664    664 82763dd0 ?RB_ExecuteBackEndCommands@@YAXPBUemptyCommand_t@@@Z
+   5   1120   1112 826c1d90 ?InitFromNewMap@idGameLocal@@UAAXPBDPAVidRenderWorld@@PAVidSoundWorld@@_N3H@Z
    5   3904   3904 827c7818 ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    6     36     56 8257e350 ?Tan@idMath@@SAMM@Z
    6     44     56 826ab070 ?WriteFloat@idBitMsgDelta@@QAAXM@Z
@@ -141,6 +142,7 @@
    8   2648   2656 828b08d0 ?Delete@idDict@@QAAXPBD@Z
    8   2996   2988 828b6000 ??4idDict@@QAAAAV0@ABV0@@Z
    8   3264   3256 828b3d58 ?SetDefaults@idDict@@QAAXPBV1@@Z
+   8   3868   3860 826c45b0 ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    9     64     68 8277dec8 ?SetAngles@idEntity@@QAAXABVidAngles@@@Z
    9     72     84 82477530 ??0hhSunbeamFireController@@QAA@XZ
    9     80     92 8215b808 ?InsertParm_Int@hhFuncParmAccessor@@QAAXHH@Z

@@ -3,6 +3,16 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../framework/Session_local.h"
+#endif
+
+#ifdef _XENON
+idCVar AA_MinDist( "AA_MinDist", "90.0", CVAR_FLOAT, "Aim Assist Min Distance" );
+idCVar AA_MaxDist( "AA_MaxDist", "680.0", CVAR_FLOAT, "Aim Assist Max Distance" );
+idCVar AA_MinDot( "AA_MinDot", "0.98", CVAR_FLOAT, "Aim Assist Min Dot" );
+idCVar AA_Width( "AA_Width", "75.0", CVAR_FLOAT, "Aim Assist Corridor Width" );
+#endif
 
 CLASS_DECLARATION( hhFireController, hhWeaponFireController )
 END_CLASS
@@ -220,6 +230,59 @@ idMat3 hhWeaponFireController::DetermineAimAxis( const idVec3& muzzlePos, const 
 	} //HUMANHEAD END
 
 	idVec3		aimVector( aimTrace.endpos - muzzlePos );
+#ifdef _XENON	// XENON: aim assist, turns the shot to the enemy closest to the aim direction
+	{
+		idVec3		viewDir = aimVector;
+		viewDir.Normalize();
+		if ( cvarSystem->GetCVarBool( "ui_aimAssist" ) && !gameLocal.isMultiplayer && !IsType( hhSunbeamFireController::Type )
+			&& sessLocal.currentMapName.Find( "spherebrain", false ) == -1 ) {
+			float		bestDot = 0.0f;
+			idActor *	best = NULL;
+			idActor *	enemy;
+
+			for ( enemy = owner->enemyList.Next(); enemy; enemy = enemy->enemyNode.Next() ) {
+				if ( enemy->IsType( idActor::Type ) && enemy->IsActive() && !enemy->IsHidden() && !enemy->IsType( hhCrawler::Type ) && enemy->GetRenderEntity() ) {
+					idVec3 dir = enemy->GetEyePosition() - muzzlePos;
+					dir.Normalize();
+					float dot = dir * viewDir;
+					float dist = ( enemy->GetPhysics()->GetOrigin() - muzzlePos ).LengthFast();
+					if ( dot > bestDot && dist < AA_MaxDist.GetFloat() && dist > AA_MinDist.GetFloat() && dot > AA_MinDot.GetFloat()
+						&& dist * sin( (float)acos( dot ) ) < AA_Width.GetFloat() ) {
+						bestDot = dot;
+						best = enemy;
+						aimVector = enemy->GetEyePosition() - muzzlePos;
+					}
+				}
+			}
+
+			// aim at the joint closest to the aim direction
+			if ( best && best->GetPhysics() ) {
+				renderEntity_t *renderEntity = best->GetRenderEntity();
+				int				numJoints;
+				idJointMat *	joints;
+				best->GetAnimator()->GetJoints( &numJoints, &joints );
+				best->GetAnimator();		// the result is not used
+				idMat3			axis = renderEntity->axis;
+				idVec3			origin = renderEntity->origin;
+				idMat4			modelMatrix( axis, origin );
+
+				for ( int i = 0; i < numJoints; i++ ) {
+					best->GetAnimator()->GetJoints( &numJoints, &joints );
+					idMat4 mat = modelMatrix * idMat4( joints[ i ].ToMat3(), joints[ i ].ToVec3() );
+					idVec3 jointPos( mat[0][3], mat[1][3], mat[2][3] );
+					idVec3 dir = jointPos - muzzlePos;
+					dir.Normalize();
+					float dot = dir * viewDir;
+					if ( dot > bestDot && dot <= 1.0f ) {
+						aimVector = jointPos - muzzlePos;
+						bestDot = dot;
+					}
+				}
+			}
+		}
+	}
+#endif
+	{
 	idVec3		aimDir = aimVector;
 	
 	aimDir.Normalize();
@@ -229,6 +292,7 @@ idMat3 hhWeaponFireController::DetermineAimAxis( const idVec3& muzzlePos, const 
 
 	aimAngles.roll = weaponAxis.ToAngles().roll;
 	return aimAngles.ToMat3();
+	}
 }
 
 /*
