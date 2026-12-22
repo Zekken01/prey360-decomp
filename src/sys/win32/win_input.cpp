@@ -285,6 +285,39 @@ unsigned char Sys_MapCharForKey( int key ) {
 
 /*
 ===========
+Sys_JoystickAxisAccel
+
+XENON: extra turn speed for a stick axis. Name UNKNOWN.
+===========
+*/
+float Sys_JoystickAxisAccel( int axis ) {
+	return win32.gamepad->GetAxisAccel( axis );
+}
+
+/*
+===========
+Sys_JoystickAxis
+
+XENON: position of a stick axis, -127 to 127. Name UNKNOWN.
+===========
+*/
+short Sys_JoystickAxis( int axis ) {
+	return win32.gamepad->GetAxis( axis );
+}
+
+/*
+===========
+Sys_ReturnGamepadEvent
+
+XENON: a button change from the last poll. Name UNKNOWN.
+===========
+*/
+int Sys_ReturnGamepadEvent( const int n, int &key, int &value ) {
+	return win32.gamepad->ReturnEvent( n, key, value );
+}
+
+/*
+===========
 Sys_ShutdownInput
 ===========
 */
@@ -360,15 +393,6 @@ Sys_ReturnMouseInputEvent
 */
 int Sys_ReturnMouseInputEvent( const int n, int &action, int &value ) {
 	return 0;
-}
-
-/*
-====================
-Sys_SetGamePadRumble
-====================
-*/
-void Sys_SetGamePadRumble( int effect, int priority ) {
-	win32.gamepad->SetRumble( effect, priority );
 }
 
 /*

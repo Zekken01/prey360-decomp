@@ -379,8 +379,23 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   - `HRESULT r = f(); if ( r != S_OK )` compares signed (`cmpwi`), not unsigned.
   - `if ( c ) f( x, 0 ); else f( x, 1 );` merges the calls after a branch; a ternary argument gives
     `cntlzw` instead.
-- **vxGamepad::SetRumble is never inlined in retail** (all eight callers use `bl 0x82744D70`), but our
-  link inlines it into the player functions.
+  - `(bool)( ( buttons & mask ) != 0 )` gives retail's two instructions (`rlwinm`, `clrlwi 0x1f`);
+    without the cast the compiler folds them into one.
+  - Scaling a value in place (`length *= 32767.0f;`) lets two float-to-short conversions share one
+    stack temporary; repeating the product in each expression uses two.
+  - `memset( &word, 0, sizeof( word ) )` keeps the store and reloads the value.
+  - File statics of one module are addressed from one base register; plain globals get their own
+    `lis`/`addi`.
+  - `cntlzw`/`xori`/`cmplwi` in a condition is `idCVar::GetBool`; a plain `cmpwi x, 0` is `GetInteger`.
+  - `a * ( b * c * d )` and `b * c * d * a` order the multiplies differently: AdjustAngles needs
+    `in_yawSpeed.GetFloat() * ( speed * gameSensitivityFactor * ButtonState( UB_RIGHT ) )`.
+  - Code written out in the caller, sharing its loop variable, can match where a `__forceinline`
+    helper does not.
+- **vxGamepad::SetRumble** is inlined at some retail call sites (MapShutdown, session Shutdown,
+  MotionBlurVision, the wrench's DamageEntityHit) and called at eight others (`bl 0x82744D70`).
+- **Sticks and quick weapons:** the usercmd generator is Venom's: the sticks are read at the end of
+  Keyboard, look and move curves come from the `ven_AxisLook*`/`ven_AxisMove*` cvars, and the D-pad picks
+  or stores (held half a second) the four quick weapons in `QuickWeaponCVar0`-`3` inside MakeCurrent.
 - config/files_*.txt must have LF endings; cc.py now strips stray carriage returns and stops
   on a missing source.
 - Functions that differ only in the operand order of indexed loads, stores and adds
@@ -428,6 +443,20 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   still creates one. Mem_ClearedAlloc clears with memset (XMemSet) instead of SIMDProcessor->Memset.
 - **Sound** is Venom's `vxSoundSystem`/`vxSoundWorld`/`vxSoundEmitter` (RTTI names), built from id's
   snd_world/snd_emitter logic with XAudio voices (channel struct 0x1C8 bytes, 8 per emitter).
+- **Xbox Live lobby (src/venom/vxLive.cpp, names mostly ours):** the host listens on two UDP ports and
+  the client on a third. Messages start with a text tag: `LC` join request, `LCR` join answer, `HB` the
+  host's once-a-second state (settings, players, game session), `HBR` a client's answer, `GETI` asks for a
+  player's address, `SLQ` system link search, and `QUIT`, `SQUIT` (build mismatch), `RSQUIT` (ranked match
+  running), `SFULL`. Two XSessions exist: the lobby's (0x180) and the game's (0x130).
+- **Player lists:** vxPlayerList (0x836D7528, 20 players for the gamer-card list) and the hosts of the
+  matches found (0x836D7E20) are separate globals. vxVoice wraps XHV. vxContent mounts downloaded maps.
+- **LTCG source-form lessons:** extra parentheses change the order of float multiplies; the order of case
+  labels is the order of the blocks; a signed counter gives an end-pointer loop and an unsigned one a
+  count-down loop; `return x == 2` has no trailing `clrlwi` when the function returns int; a condition
+  stored in a bool before use is computed at the store; a message local declared after an early return
+  merges its constructor with Init.
+- **Mini links mislead** when a callee is missing (nothing is known about memory after the call), when a
+  global is constant in the linked set, or when a switch only sees some of its callers' constants.
 
 ## Target
 

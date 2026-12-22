@@ -159,6 +159,22 @@ bool idAsyncNetwork::GetMasterAddress( int index, netadr_t &adr ) {
 	return true;
 }
 
+#ifdef _XENON
+/*
+==================
+idAsyncNetwork::Stop
+==================
+*/
+void idAsyncNetwork::Stop( void ) {
+	Sys_EnterCriticalSection( CRITICAL_SECTION_TWO );
+	client.DisconnectFromServer();
+	client.ClosePort();
+	server.Kill();
+	server.ClosePort();
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_TWO );
+}
+#endif
+
 /*
 ==================
 idAsyncNetwork::Shutdown

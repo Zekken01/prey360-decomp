@@ -373,14 +373,14 @@ unsigned char	Sys_GetConsoleKey( bool shifted );
 // on other OSes, consider the keyboard mapping
 unsigned char	Sys_MapCharForKey( int key );
 
-#ifdef _XENON
-// XENON: starts or stops a rumble effect; a lower priority than the current effect's is ignored
-void			Sys_SetGamePadRumble( int effect, int priority );
-#endif
-
 // keyboard input polling
 int				Sys_PollKeyboardInputEvents( void );
 int				Sys_ReturnKeyboardInputEvent( const int n, int &ch, bool &state );
+#ifdef _XENON	// XENON: Venom's gamepad object, for the usercmd generator (win_input.cpp); names UNKNOWN
+float			Sys_JoystickAxisAccel( int axis );
+short			Sys_JoystickAxis( int axis );
+int				Sys_ReturnGamepadEvent( const int n, int &key, int &value );
+#endif
 void			Sys_EndKeyboardInputEvents( void );
 
 // mouse input polling

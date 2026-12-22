@@ -41,6 +41,8 @@ If you have questions concerning this license or the applicable additional terms
 #ifdef _XENON
 #include "Session_local.h"
 #include "../venom/vxRenderDevice.h"
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
 #ifdef _XENON
 #include "../venom/vxLive.h"
 #include "../venom/vxUserState.h"
@@ -154,6 +156,9 @@ idGameEdit *	gameEdit = NULL;
 //#define ID_WRITE_VERSION
 
 class idCommonLocal : public idCommon {
+#ifdef _XENON
+	friend bool					Com_FinishLanguageLoad( void );
+#endif
 public:
 								idCommonLocal( void );
 
@@ -208,7 +213,7 @@ public:
 	// XENON: retail (0x8284F588) forwards the effect to a member of a global object (0xA8 into the
 	// object at 0x82E3C8D0) with a tail call to 0x82744D70. Not yet identified.
 #ifdef _XENON
-	virtual void				SetGamePadRumble( int effect, int priority ) { Sys_SetGamePadRumble( effect, priority ); }
+	virtual void				SetGamePadRumble( int effect, int priority ) { win32.gamepad->SetRumble( effect, priority ); }
 #else
 	virtual void				SetGamePadRumble( int effect ) {}
 #endif
@@ -1779,6 +1784,55 @@ void idCommonLocal::InitLanguageDict( void ) {
 	Sys_InitScanTable();
 }
 
+#ifdef _XENON
+static OVERLAPPED *		langOverlapped;		// 0x829D26FC
+static HANDLE			langFile;			// 0x829D2700
+static char *			langBuffer;			// 0x829D2704
+
+/*
+===============
+Com_StartLanguageLoad
+
+XENON: loads a string table from a downloaded content package in the background. Name UNVERIFIED.
+===============
+*/
+void Com_StartLanguageLoad( const char *path ) {
+	langBuffer = new char[2048];
+	langOverlapped = new OVERLAPPED;
+	memset( langOverlapped, 0, sizeof( OVERLAPPED ) );
+	langFile = CreateFile( path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+	if ( langFile != INVALID_HANDLE_VALUE ) {
+		ReadFile( langFile, langBuffer, 2048, NULL, langOverlapped );
+	}
+}
+
+/*
+===============
+Com_FinishLanguageLoad
+
+False while the file is still loading.
+===============
+*/
+bool Com_FinishLanguageLoad( void ) {
+	if ( langFile != INVALID_HANDLE_VALUE ) {
+		DWORD length;
+		if ( GetOverlappedResult( langFile, langOverlapped, &length, FALSE ) ) {
+			CloseHandle( langFile );
+			langBuffer[length] = '\0';
+			commonLocal.languageDict.LoadBuffer( langBuffer );
+			delete[] langBuffer;
+			delete langOverlapped;
+		} else {
+			return false;
+		}
+	} else {
+		delete[] langBuffer;
+		delete langOverlapped;
+	}
+	return true;
+}
+#endif
+
 /*
 ===============
 idCommonLocal::LocalizeSpecificMapData
@@ -2873,7 +2927,7 @@ static __forceinline void XenonFrame( void ) {
 		}
 		if ( xenonUserState.inviteAccepted ) {
 			if ( idAsyncNetwork::IsActive() ) {
-				vxLive::GetInstance()->unknown1C68 = 0;
+				vxLive::GetInstance()->local.state = 0;
 				xenonMenuReason.reason = -1;
 				xenonMenuReason.param = 0;
 				sessLocal.StartWipe( "wipeMaterial", true );

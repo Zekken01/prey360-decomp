@@ -456,6 +456,9 @@ idUserInterfaceLocal::idUserInterfaceLocal() {
 	interactive = false;
 	uniqued = false;
 	bindHandler = NULL;
+#ifdef _XENON
+	xenonMarked = false;
+#endif
 	//so the reg eval in gui parsing doesn't get bogus values
 	time = 0;
 	refs = 1;

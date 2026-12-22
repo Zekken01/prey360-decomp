@@ -83,6 +83,46 @@ bool idLangDict::Load( const char *fileName, bool clear /* _D3XP */ ) {
 	return true;
 }
 
+#ifdef _XENON
+/*
+============
+idLangDict::LoadBuffer
+
+XENON: adds the strings of a file that is already in memory. Name UNVERIFIED.
+============
+*/
+bool idLangDict::LoadBuffer( const char *buffer ) {
+	int count = 0;
+	idLexer src( LEXFL_NOFATALERRORS | LEXFL_NOSTRINGCONCAT | LEXFL_ALLOWMULTICHARLITERALS | LEXFL_ALLOWBACKSLASHSTRINGCONCAT );
+
+	src.LoadMemory( buffer, strlen( buffer ), "memory" );
+	if ( !src.IsLoaded() ) {
+		return false;
+	}
+
+	idToken tok, tok2;
+	src.ExpectTokenString( "{" );
+	while ( src.ReadToken( &tok ) ) {
+		if ( tok == "}" ) {
+			break;
+		}
+		if ( src.ReadToken( &tok2 ) ) {
+			if ( tok2 == "}" ) {
+				break;
+			}
+			idLangKeyValue kv;
+			kv.key = tok;
+			kv.value = tok2;
+			assert( kv.key.Cmpn( STRTABLE_ID, STRTABLE_ID_LENGTH ) == 0 );
+			hash.Add( GetHashKey( kv.key ), args.Append( kv ) );
+			count++;
+		}
+	}
+	idLib::common->Printf( "%i strings read from %s\n", count, "memory" );
+	return true;
+}
+#endif
+
 /*
 ============
 idLangDict::Save

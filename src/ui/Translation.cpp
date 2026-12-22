@@ -65,7 +65,7 @@ ValidCharacter
 ===============
 */
 bool ValidCharacter( char c ) {
-	return ( c != '\\' && ( c == '\t' || c == '\n' || c >= 32 ) );
+	return ( c != '\\' && ( c == '\n' || c == '\t' || c >= 32 ) );
 }
 
 // character ranges that alien text shifts within

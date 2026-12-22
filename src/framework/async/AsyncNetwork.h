@@ -150,6 +150,9 @@ public:
 
 	static void				Init( void );
 	static void				Shutdown( void );
+#ifdef _XENON
+	static void				Stop( void );			// 0x827E56E8: Shutdown without the server list. Name UNVERIFIED
+#endif
 	static bool				IsActive( void ) { return ( server.IsActive() || client.IsActive() ); }
 	static void				RunFrame( void );
 

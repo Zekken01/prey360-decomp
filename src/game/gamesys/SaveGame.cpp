@@ -1623,7 +1623,11 @@ void idSaveGame::WriteEventDef( const idEventDef *event ) {
 
 void idRestoreGame::ReadEventDef( const idEventDef *&event ) {
 	int value;
+#ifdef _XENON
+	file->Read( &value, sizeof( value ) );
+#else
 	file->ReadInt( value );
+#endif
 	if (value == -1) {
 		event = NULL;
 	}

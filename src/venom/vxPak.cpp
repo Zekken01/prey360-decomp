@@ -12,11 +12,13 @@
 #include "vxPak.h"
 #include "../renderer/tr_local.h"
 #include "vxRenderDevice.h"
+#include "vxLive.h"
 
 extern idImageManager	imageManager;
 
 idList<idStr>			xenonContentNames;
 bool					xenonContentEnabled[32];
+vxContent *				xenonCurrentContent;
 
 static bool				firstOpen = true;				// 0x8298C596. Name UNVERIFIED
 
@@ -35,8 +37,8 @@ vxPak::vxPak( void ) {
 		sets[i].bytes = 0;
 	}
 	unknown60 = 0;
-	unknown78 = 0;
-	unknown80 = 0;
+	lastContentMask = 0;
+	contentMask = 0;
 	openCount = 0;
 	totalBytes = 0;
 	unknown90 = 0;
@@ -47,7 +49,7 @@ vxPak::vxPak( void ) {
 		sets[i].files.Clear();
 	}
 	maps.Clear();
-	unknownF4 = false;
+	contentState = CONTENT_IDLE;
 }
 
 /*
@@ -74,13 +76,13 @@ bool vxPak::EnumerateContent( DWORD userIndex ) {
 	DWORD bufferSize;
 
 	if ( ven_UseBinPaks.GetBool() ) {
-		unknown78 = unknown80;
-		unknown80 = 0;
-		for ( i = table.Num() - 1; i >= 0; i-- ) {
-			vxPakEntry *p = table[i];
+		lastContentMask = contentMask;
+		contentMask = 0;
+		for ( i = contentPacks.Num() - 1; i >= 0; i-- ) {
+			vxContent *p = contentPacks[i];
 			if ( p != NULL ) {
 				delete p;
-				table.RemoveIndex( i );
+				contentPacks.RemoveIndex( i );
 			}
 		}
 	}
@@ -89,8 +91,8 @@ bool vxPak::EnumerateContent( DWORD userIndex ) {
 	bufferSize = 0;
 	enumerator = INVALID_HANDLE_VALUE;
 	if ( XContentCreateEnumerator( userIndex, XCONTENTDEVICE_ANY, XCONTENTTYPE_MARKETPLACE, 0, 64, &bufferSize, &enumerator ) == ERROR_SUCCESS ) {
-		unknown4E34 = 0;
-		unknown4E50 = 0;
+		contentText = NULL;
+		contentRoot = NULL;
 		for ( i = 0; i < 32; i++ ) {
 			xenonContentEnabled[i] = true;
 		}
@@ -98,7 +100,7 @@ bool vxPak::EnumerateContent( DWORD userIndex ) {
 			contentCount = 0;
 			memset( &enumOverlapped, 0, sizeof( enumOverlapped ) );
 			XEnumerate( enumerator, contents, sizeof( contents ), NULL, &enumOverlapped );
-			unknownF4 = true;
+			contentState = CONTENT_LISTING;
 			return true;
 		}
 		common->Error( "Unable to enumerate content packs - not enough memory to create buffer\n" );
@@ -386,11 +388,11 @@ vxPak::~vxPak( void ) {
 	int i;
 
 	CloseFiles( true );
-	for ( i = table.Num() - 1; i >= 0; i-- ) {
-		vxPakEntry *p = table[i];
+	for ( i = contentPacks.Num() - 1; i >= 0; i-- ) {
+		vxContent *p = contentPacks[i];
 		if ( p != NULL ) {
 			delete p;
-			table.RemoveIndex( i );
+			contentPacks.RemoveIndex( i );
 		}
 	}
 	for ( i = maps.Num() - 1; i >= 0; i-- ) {
@@ -400,6 +402,236 @@ vxPak::~vxPak( void ) {
 			maps.RemoveIndex( i );
 		}
 	}
+}
+
+/*
+===========
+vxPak::MountContent
+
+Called every frame while the game looks for downloaded content. content.txt in a package has
+"*3" on its first line, then the package's bit (hexadecimal), the .def file, the string table and
+the rest, which depends on the kind of package.
+===========
+*/
+bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
+	char rootName[16];
+	char file[256];
+
+	if ( contentState == CONTENT_IDLE ) {
+		*mask = contentMask;
+		return true;
+	} else if ( contentState == CONTENT_LISTING ) {
+		if ( XHasOverlappedIoCompleted( &enumOverlapped ) ) {
+			XGetOverlappedResult( &enumOverlapped, &contentCount, FALSE );
+			if ( contentCount == 0 ) {
+				CloseHandle( enumerator );
+				*mask = 0;
+				contentState = CONTENT_IDLE;
+				return true;
+			}
+			currentContent = 0;
+			contentState = CONTENT_OPEN;
+		}
+	} else if ( contentState == CONTENT_OPEN ) {
+		memset( &enumOverlapped, 0, sizeof( enumOverlapped ) );
+		contentRoot = new idStr;
+		if ( ven_UseBinPaks.GetBool() ) {
+			vxContent *content = new vxContent;
+			content->name = WideToStr( contents[currentContent].szDisplayName );
+			memcpy( &content->data, &contents[currentContent], sizeof( content->data ) );
+			content->root = va( "content%02d", currentContent );
+			content->userIndex = userIndex;
+			content->Open( &enumOverlapped );
+			contentPacks.Append( content );
+			*contentRoot = content->root;
+			xenonCurrentContent = content;
+		} else {
+			sprintf( rootName, "content%02d", currentContent );
+			XContentCreate( userIndex, rootName, &contents[currentContent], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &enumOverlapped );
+			*contentRoot = rootName;
+		}
+		contentState = CONTENT_OPENING;
+	} else if ( contentState == CONTENT_OPENING ) {
+		if ( XHasOverlappedIoCompleted( &enumOverlapped ) ) {
+			DWORD result;
+			XGetOverlappedResult( &enumOverlapped, &result, FALSE );
+			contentFile = CreateFile( va( "%s:\\content.txt", contentRoot->c_str() ), GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+			if ( contentFile != INVALID_HANDLE_VALUE ) {
+				contentText = new char[1024];
+				memset( &contentOverlapped, 0, sizeof( contentOverlapped ) );
+				ReadFile( contentFile, contentText, 1024, &contentSize, &contentOverlapped );
+				contentState = CONTENT_READING;
+			} else {
+				contentState = CONTENT_CLOSE;
+			}
+		}
+	} else if ( contentState == CONTENT_READING ) {
+		if ( GetOverlappedResult( contentFile, &contentOverlapped, &contentSize, FALSE ) ) {
+			idStr path;
+			CloseHandle( contentFile );
+			contentPos = contentText;
+			GetLine( &contentLine, &contentPos );
+			if ( contentLine[0] == '*' && contentLine[1] == '3' ) {
+				GetLine( &contentLine, &contentPos );
+				sscanf( contentLine, "%I64x", &packMask );
+				if ( packMask & contentMask ) {
+					contentState = CONTENT_CLOSE;
+				} else {
+					contentMask |= packMask;
+					GetLine( &contentLine, &contentPos );
+					path = contentRoot->c_str();
+					path += ":\\";
+					path += contentLine;
+					path.Replace( "/", "\\" );
+					declManager->StartFileLoad( path.c_str() );
+					contentState = CONTENT_DEFS;
+				}
+			} else {
+				contentState = CONTENT_CLOSE;
+			}
+		}
+	} else if ( contentState == CONTENT_DEFS ) {
+		if ( declManager->FinishFileLoad( DECL_ENTITYDEF ) ) {
+			idStr path;
+			path = contentRoot->c_str();
+			path += ":\\";
+			path += contentLine;
+			path.Replace( "/", "\\" );
+			path.Replace( ".def", ".mtr" );
+			declManager->StartFileLoad( path.c_str() );
+			contentState = CONTENT_MATERIALS;
+		}
+	} else if ( contentState == CONTENT_MATERIALS ) {
+		if ( declManager->FinishFileLoad( DECL_MATERIAL ) ) {
+			idStr path;
+			GetLine( &contentLine, &contentPos );
+			path = contentRoot->c_str();
+			path += ":\\";
+			path += contentLine;
+			path.Replace( "/", "\\" );
+			path.ToUpper();
+			path.Replace( "ENGLISH", cvarSystem->GetCVarString( "sys_lang" ) );
+			Com_StartLanguageLoad( path.c_str() );
+			contentState = CONTENT_STRINGS;
+		}
+	} else if ( contentState == CONTENT_STRINGS ) {
+		if ( Com_FinishLanguageLoad() ) {
+			if ( packMask & 0xFFFFFFFF ) {
+				contentState = CONTENT_CHARACTERS;
+			} else {
+				contentState = CONTENT_MAP;
+			}
+		}
+	} else if ( contentState == CONTENT_CHARACTERS ) {
+		GetLine( &contentLine, &contentPos );
+		unsigned int count = atoi( contentLine );
+		for ( unsigned int i = 0; i < count; i++ ) {
+			GetLine( &contentLine, &contentPos );
+			xenonContentNames.Insert( contentLine );
+		}
+		GetLine( &contentLine, &contentPos );
+		idStr path;
+		if ( ven_UseBinPaks.GetBool() ) {
+			vxPakMap *map = FindMap( "ContentChars" );
+			sprintf( file, "%s:\\%s.bPak1", contentRoot->c_str(), contentLine );
+			map->AddFile( file, 1 );
+			sprintf( file, "%s:\\%s.bPak2", contentRoot->c_str(), contentLine );
+			map->AddFile( file, 2 );
+			map = FindMap( "FrontEnd" );
+			sprintf( file, "%s:\\%sFE.bPak1", contentRoot->c_str(), contentLine );
+			path = file;
+			path.Replace( "/", "\\" );
+			map->AddFile( path, 1 );
+			LoadPak1( path.c_str(), false );
+		}
+		GetLine( &contentLine, &contentPos );
+		path = contentLine;
+		path.Replace( "/", "\\" );
+		globalImages->ImageFromFile( path.c_str(), TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+		GetLine( &contentLine, &contentPos );
+		idStr name;
+		idStr number;
+		ParseQuoted( &contentLine, name );
+		ParseQuoted( &contentLine, number );
+		vxLive::GetInstance()->AddMapEntry( name.c_str(), packMask, atoi( number.c_str() ) );
+		if ( ven_UseBinPaks.GetBool() && atoi( number.c_str() ) > -1 ) {
+			DWORD license = xenonCurrentContent->licenseMask;
+			if ( !license ) {
+				license = 0xFF;
+			}
+			xenonContentEnabled[atoi( number.c_str() )] = ( license & 2 ) != 0;
+		}
+		contentState = CONTENT_CLOSE;
+	} else if ( contentState == CONTENT_MAP ) {
+		GetLine( &contentLine, &contentPos );
+		idStr path;
+		if ( ven_UseBinPaks.GetBool() ) {
+			vxPakMap *map = new vxPakMap;
+			map->name = contentLine;
+			sprintf( file, "%s:\\%s.bPak0", contentRoot->c_str(), contentLine );
+			map->AddFile( file, 0 );
+			sprintf( file, "%s:\\%s.bPak1", contentRoot->c_str(), contentLine );
+			map->AddFile( file, 1 );
+			sprintf( file, "%s:\\%s.bPak2", contentRoot->c_str(), contentLine );
+			map->AddFile( file, 2 );
+			sprintf( file, "%s:\\%s.bPak3", contentRoot->c_str(), contentLine );
+			map->AddFile( file, 3 );
+			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak0", 0 );
+			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak1", 1 );
+			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak2", 2 );
+			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak3", 3 );
+			maps.Append( map );
+			map = FindMap( "Loading" );
+			sprintf( file, "%s:\\%sLD.bPak1", contentRoot->c_str(), contentLine );
+			path = file;
+			path.Replace( "/", "\\" );
+			map->AddFile( path, 1 );
+			map = FindMap( "FrontEnd" );
+			sprintf( file, "%s:\\%sFE.bPak1", contentRoot->c_str(), contentLine );
+			path = file;
+			path.Replace( "/", "\\" );
+			map->AddFile( path, 1 );
+			LoadPak1( path.c_str(), false );
+		}
+		GetLine( &contentLine, &contentPos );
+		path = contentLine;
+		path.Replace( "/", "\\" );
+		globalImages->ImageFromFile( path.c_str(), TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+		GetLine( &contentLine, &contentPos );
+		idStr name;
+		idStr number;
+		ParseQuoted( &contentLine, name );
+		ParseQuoted( &contentLine, number );
+		vxLive::GetInstance()->AddMapEntry( name.c_str(), packMask, atoi( number.c_str() ) );
+		contentState = CONTENT_CLOSE;
+	} else if ( contentState == CONTENT_CLOSE ) {
+		if ( contentText ) {
+			delete[] contentText;
+			contentText = NULL;
+		}
+		if ( contentRoot ) {
+			delete contentRoot;
+			contentRoot = NULL;
+		}
+		if ( !ven_UseBinPaks.GetBool() ) {
+			sprintf( rootName, "content%02d", currentContent );
+			XContentClose( rootName, NULL );
+		}
+		currentContent++;
+		if ( currentContent < contentCount ) {
+			contentState = CONTENT_OPEN;
+		} else {
+			*mask = contentMask;
+			contentState = CONTENT_IDLE;
+			return true;
+		}
+	} else {
+		common->Error( "*** Content enumeration has entered non-enumerated state. Memory bork?\n" );
+		*mask = 0;
+		contentState = CONTENT_IDLE;
+		return true;
+	}
+	return false;
 }
 
 /*
@@ -513,7 +745,10 @@ vxPak::ReadInt
 ===========
 */
 int vxPak::ReadInt( char **text ) {
-	return *( *(int **)text )++;
+	int value;
+	memcpy( &value, *text, sizeof( value ) );
+	*text += sizeof( value );
+	return value;
 }
 
 /*
@@ -936,7 +1171,7 @@ bool vxPak::LoadPak3( const char *path, bool unused ) {
 	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
 		byte *fileData = data + ReadInt( &text );
 		int count = ReadInt( &text );
-		text += 4;
+		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
 			vxPakFile *file = new vxPakFile;
 			file->category = 3;
@@ -980,7 +1215,7 @@ bool vxPak::LoadPak1( const char *path, bool unused ) {
 	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
 		byte *fileData = data + ReadInt( &text );
 		int count = ReadInt( &text );
-		text += 4;
+		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
 			vxPakFile *file = new vxPakFile;
 			file->category = 1;
@@ -1025,7 +1260,7 @@ bool vxPak::LoadPak0( const char *path, bool unused ) {
 		idStr unused3;
 		byte *fileData = data + ReadInt( &text );
 		int count = ReadInt( &text );
-		text += 4;
+		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
 			vxPakFile *file = new vxPakFile;
 			file->category = 0;
@@ -1069,7 +1304,7 @@ bool vxPak::LoadPak2( const char *path, bool unused ) {
 	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
 		byte *fileData = data + ReadInt( &text );
 		int count = ReadInt( &text );
-		text += 4;
+		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
 			vxPakFile *file = new vxPakFile;
 			file->category = 2;

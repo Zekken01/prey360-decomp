@@ -30,6 +30,10 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "Session_local.h"
+#ifdef _XENON
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
+#endif
 
 #ifdef _XENON
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
@@ -176,6 +180,9 @@ void idSessionLocal::ExitMenu( void ) {
 	if ( sw != NULL && sw->IsPaused() ) {
 		sw->UnPause();
 	}
+#ifdef _XENON
+	win32.gamepad->SetMenuActive( false );
+#endif
 }
 
 /*

@@ -25,6 +25,9 @@ public:
 
 	void					Clear( void );
 	bool					Load( const char *fileName, bool clear = true );
+#ifdef _XENON
+	bool					LoadBuffer( const char *buffer );	// 0x828AE7F8
+#endif
 	void					Save( const char *fileName );
 
 	const char *			AddString( const char *str );

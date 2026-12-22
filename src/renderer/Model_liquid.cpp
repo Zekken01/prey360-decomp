@@ -508,6 +508,9 @@ idRenderModel *idRenderModelLiquid::InstantiateDynamicModel( const struct render
 	staticModel = new idRenderModelStatic;
 	staticModel->AddSurface( surf );
 	staticModel->bounds = surf.geometry->bounds;
+#ifdef _XENON
+	surf.geometry->bufferUsage = 0x200;
+#endif
 
 	return staticModel;
 }

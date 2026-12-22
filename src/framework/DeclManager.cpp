@@ -161,6 +161,9 @@ public:
 
 	void						Reload( bool force );
 	int							LoadAndParse();
+#ifdef _XENON
+	int							ParseBuffer( const char *buffer, unsigned int length );	// 0x8283AAA0
+#endif
 
 public:
 	idStr						fileName;
@@ -230,9 +233,6 @@ public:
 	const idDeclFile *			GetImplicitDeclFile( void ) const { return &implicitDecls; }
 
 private:
-#ifdef _XENON
-	int							xenonUnknown[3];	// XENON: retail declTypes is at 0x10. UNKNOWN.
-#endif
 	idList<idDeclType *>		declTypes;
 	idList<idDeclFolder *>		declFolders;
 
@@ -783,6 +783,217 @@ int idDeclFile::LoadAndParse() {
 
 	return checksum;
 }
+
+#ifdef _XENON
+/*
+================
+idDeclFile::ParseBuffer
+
+XENON: LoadAndParse for a file that is already in memory. Name UNVERIFIED.
+================
+*/
+int idDeclFile::ParseBuffer( const char *buffer, unsigned int length ) {
+	int			i, numTypes;
+	idLexer		src;
+	idToken		token;
+	int			startMarker;
+	int			size;
+	int			sourceLine;
+	idStr		name;
+	idDeclLocal *newDecl;
+	bool		reparse;
+
+	if ( !src.LoadMemory( buffer, length, fileName ) ) {
+		common->Error( "Couldn't parse %s", fileName.c_str() );
+		return 0;
+	}
+
+	// mark all the defs that were from the last reload of this file
+	for ( idDeclLocal *decl = decls; decl; decl = decl->nextInFile ) {
+		decl->redefinedInReload = false;
+	}
+
+	src.SetFlags( DECL_LEXER_FLAGS );
+
+	checksum = MD5_BlockChecksum( buffer, length );
+
+	fileSize = length;
+
+	// scan through, identifying each individual declaration
+	while( 1 ) {
+
+		startMarker = src.GetFileOffset();
+		sourceLine = src.GetLineNum();
+
+		// parse the decl type name
+		if ( !src.ReadToken( &token ) ) {
+			break;
+		}
+
+		declType_t identifiedType = DECL_MAX_TYPES;
+
+		// get the decl type from the type name
+		numTypes = declManagerLocal.GetNumDeclTypes();
+		for ( i = 0; i < numTypes; i++ ) {
+			idDeclType *typeInfo = declManagerLocal.GetDeclType( i );
+			if ( typeInfo && typeInfo->typeName.Icmp( token ) == 0 ) {
+				identifiedType = (declType_t) typeInfo->type;
+				break;
+			}
+		}
+
+		if ( i >= numTypes ) {
+
+			if ( token.Icmp( "{" ) == 0 ) {
+
+				// if we ever see an open brace, we somehow missed the [type] <name> prefix
+				src.Warning( "Missing decl name" );
+				src.SkipBracedSection( false );
+				continue;
+
+			} else {
+
+				if ( defaultType == DECL_MAX_TYPES ) {
+					src.Warning( "No type" );
+					continue;
+				}
+				src.UnreadToken( &token );
+				// use the default type
+				identifiedType = defaultType;
+			}
+		}
+
+		// now parse the name
+		if ( !src.ReadToken( &token ) ) {
+			src.Warning( "Type without definition at end of file" );
+			break;
+		}
+
+		if ( !token.Icmp( "{" ) ) {
+			// if we ever see an open brace, we somehow missed the [type] <name> prefix
+			src.Warning( "Missing decl name" );
+			src.SkipBracedSection( false );
+			continue;
+		}
+
+		// FIXME: export decls are only used by the model exporter, they are skipped here for now
+		if ( identifiedType == DECL_MODELEXPORT ) {
+			src.SkipBracedSection();
+			continue;
+		}
+
+		name = token;
+
+		// make sure there's a '{'
+		if ( !src.ReadToken( &token ) ) {
+			src.Warning( "Type without definition at end of file" );
+			break;
+		}
+		if ( token != "{" ) {
+			src.Warning( "Expecting '{' but found '%s'", token.c_str() );
+			continue;
+		}
+		src.UnreadToken( &token );
+
+		// now take everything until a matched closing brace
+		src.SkipBracedSection();
+		size = src.GetFileOffset() - startMarker;
+
+		// look it up, possibly getting a newly created default decl
+		reparse = false;
+		newDecl = declManagerLocal.FindTypeWithoutParsing( identifiedType, name, false );
+		if ( newDecl ) {
+			// update the existing copy
+			if ( newDecl->sourceFile != this || newDecl->redefinedInReload ) {
+				src.Warning( "%s '%s' previously defined at %s:%i", declManagerLocal.GetDeclNameFromType( identifiedType ),
+								name.c_str(), newDecl->sourceFile->fileName.c_str(), newDecl->sourceLine );
+				continue;
+			}
+			if ( newDecl->declState != DS_UNPARSED ) {
+				reparse = true;
+			}
+		} else {
+			// allow it to be created as a default, then add it to the per-file list
+			newDecl = declManagerLocal.FindTypeWithoutParsing( identifiedType, name, true );
+			newDecl->nextInFile = this->decls;
+			this->decls = newDecl;
+		}
+
+		newDecl->redefinedInReload = true;
+
+		if ( newDecl->textSource ) {
+			Mem_Free( newDecl->textSource );
+			newDecl->textSource = NULL;
+		}
+
+		newDecl->SetTextLocal( buffer + startMarker, size );
+		newDecl->sourceFile = this;
+		newDecl->sourceTextOffset = startMarker;
+		newDecl->sourceTextLength = size;
+		newDecl->sourceLine = sourceLine;
+		newDecl->declState = DS_UNPARSED;
+
+		// if it is currently in use, reparse it immedaitely
+		if ( reparse ) {
+			newDecl->ParseLocal();
+		}
+	}
+
+	numLines = src.GetLineNum();
+
+	// any defs that weren't redefinedInReload should now be defaulted
+	for ( idDeclLocal *decl = decls ; decl ; decl = decl->nextInFile ) {
+		if ( decl->redefinedInReload == false ) {
+			decl->MakeDefault();
+			decl->sourceTextOffset = decl->sourceFile->fileSize;
+			decl->sourceTextLength = 0;
+			decl->sourceLine = decl->sourceFile->numLines;
+		}
+	}
+
+	return checksum;
+}
+
+/*
+================
+idDeclManager::StartFileLoad
+================
+*/
+void idDeclManager::StartFileLoad( const char *path ) {
+	loadBuffer = new char[0x4000];
+	loadOverlapped = new OVERLAPPED;
+	memset( loadOverlapped, 0, sizeof( OVERLAPPED ) );
+	loadFile = CreateFile( path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+	if ( loadFile != INVALID_HANDLE_VALUE ) {
+		ReadFile( loadFile, loadBuffer, 0x4000, NULL, loadOverlapped );
+	}
+}
+
+/*
+================
+idDeclManager::FinishFileLoad
+================
+*/
+bool idDeclManager::FinishFileLoad( declType_t defaultType ) {
+	if ( loadFile != INVALID_HANDLE_VALUE ) {
+		DWORD length;
+		if ( GetOverlappedResult( loadFile, loadOverlapped, &length, FALSE ) ) {
+			CloseHandle( loadFile );
+			loadBuffer[length] = '\0';
+			idDeclFile file( "memory", defaultType );
+			file.ParseBuffer( loadBuffer, length );
+			delete loadOverlapped;
+			delete[] loadBuffer;
+		} else {
+			return false;
+		}
+	} else {
+		delete loadOverlapped;
+		delete[] loadBuffer;
+	}
+	return true;
+}
+#endif
 
 /*
 ====================================================================================

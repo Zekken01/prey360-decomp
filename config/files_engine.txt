@@ -136,6 +136,9 @@ src/ui/Window.cpp
 src/ui/Winvar.cpp
 src/venom/vxGamepad.cpp
 src/venom/vxLive.cpp
+src/venom/vxVoice.cpp
+src/venom/vxPlayerList.cpp
+src/venom/vxContent.cpp
 src/venom/vxPak.cpp
 src/venom/vxRenderDevice.cpp
 src/venom/vxStats.cpp

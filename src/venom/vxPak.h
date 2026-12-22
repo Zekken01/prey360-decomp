@@ -12,11 +12,33 @@
 ===============================================================================
 */
 
+#include "vxContent.h"
+
 extern idCVar			ven_UseBinPaks;		// in FileSystem.cpp
 extern idCVar			ven_AllowPakSingleFileReads;
 
 extern idList<idStr>	xenonContentNames;				// cleared by EnumerateContent. UNVERIFIED
 extern bool				xenonContentEnabled[32];		// set by EnumerateContent. UNVERIFIED
+// Framework: a string table loaded in the background (Common.cpp)
+void					Com_StartLanguageLoad( const char *path );	// 0x8284F1E8
+bool					Com_FinishLanguageLoad( void );				// 0x82855828
+
+extern vxContent *		xenonCurrentContent;			// 0x829D5074: the package mounted last. UNVERIFIED
+
+// The steps of MountContent, in retail's order of values. Names UNVERIFIED.
+typedef enum {
+	CONTENT_IDLE,
+	CONTENT_LISTING,				// XEnumerate is running
+	CONTENT_OPEN,					// open package number currentContent
+	CONTENT_OPENING,
+	CONTENT_READING,				// reading content.txt
+	CONTENT_STRINGS,				// loading its string table
+	CONTENT_DEFS,					// loading its .def file
+	CONTENT_MATERIALS,				// loading its .mtr file
+	CONTENT_MAP,					// a map package
+	CONTENT_CHARACTERS,				// a player model package
+	CONTENT_CLOSE
+} vxContentState_t;
 
 // One open pak file. Fields UNVERIFIED.
 class vxPakFile {
@@ -38,11 +60,6 @@ public:
 	byte *				buffer;							// 0x34
 	unsigned int		unknown38;						// 0x38: summed when the same file is added twice
 	bool				keep;							// 0x3C: CloseFiles( false ) leaves the file open. UNVERIFIED
-};
-
-class vxPakEntry {			// 0x64 list element. UNKNOWN
-public:
-						~vxPakEntry( void );			// 0x828DB070
 };
 
 // Image parameters PrecacheImage reads right after a texture's vxPakFile (0x40).
@@ -94,7 +111,7 @@ public:
 	void				CloseFiles( bool all );			// 0x827BE5B0: all, or only files without the keep flag. UNVERIFIED
 	int					OpenLoadingPak( void );			// 0x827CB070: opens "game/Loading"
 	bool				EnumerateContent( DWORD userIndex );	// 0x827C7628: starts listing the user's marketplace content
-	void				Unknown8A00( void );			// 0x827C8A00
+	bool				MountContent( DWORD userIndex, ULONGLONG *mask );	// 0x827C8A00: one step of mounting the listed packages; true when done
 	void				Init( void );					// 0x827CAFF0: map list, the always-loaded paks, then FrontEnd
 	bool				ContentDevicesConnected( void );	// 0x827BDFD0
 	bool				BuildMapList( void );			// 0x827C0F98
@@ -125,10 +142,10 @@ public:
 	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3
 	idList<vxPakFile *>	unknown50;						// 0x50: element type UNKNOWN
 	int					unknown60;
-	idList<vxPakEntry *>	table;						// 0x64: read through the file system (slots 66, 67)
+	idList<vxContent *>	contentPacks;					// 0x64: read through the file system (slots 66, 67)
 	int					unknown74;						// UNKNOWN
-	ULONGLONG			unknown78;
-	ULONGLONG			unknown80;
+	ULONGLONG			lastContentMask;				// 0x78
+	ULONGLONG			contentMask;					// 0x80: a bit for each mounted package
 	int					openCount;						// 0x88
 	int					totalBytes;						// 0x8C
 	int					unknown90;
@@ -139,17 +156,20 @@ public:
 	DWORD				fileAttributes;					// 0xDC: passed to CreateFile
 	int					unknownE0;						// 0xE0: BuildMapList sets 100
 	idList<vxPakMap *>	maps;							// 0xE4: filled by BuildMapList
-	bool				unknownF4;
+	char				contentState;					// 0xF4: vxContentState_t
 	byte				currentContent;					// 0xF5: index into contents. UNVERIFIED
 	XCONTENT_DATA		contents[64];					// 0xF8: filled by XEnumerate
 	HANDLE				enumerator;						// 0x4DF8
-	int					unknown4DFC;
+	HANDLE				contentFile;					// 0x4DFC: the package's content.txt
 	XOVERLAPPED			enumOverlapped;					// 0x4E00
-	byte				unknown4E1C[0x4E30 - 0x4E1C];	// UNKNOWN
+	OVERLAPPED			contentOverlapped;				// 0x4E1C
 	DWORD				contentCount;					// 0x4E30
-	int					unknown4E34;
-	byte				unknown4E38[0x4E50 - 0x4E38];	// UNKNOWN
-	int					unknown4E50;
+	char *				contentText;					// 0x4E34: content.txt
+	char *				contentLine;					// 0x4E38: the current line
+	char *				contentPos;						// 0x4E3C: the rest of the text
+	DWORD				contentSize;					// 0x4E40
+	ULONGLONG			packMask;						// 0x4E48: the package's bit, from content.txt
+	idStr *				contentRoot;					// 0x4E50: the package's drive name
 	int					unknown4E54;
 };
 

@@ -7,6 +7,8 @@
 #include "Game_local.h"
 #ifdef _XENON
 #include "../venom/vxStats.h"
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
 #endif
 
 #if INGAME_DEBUGGER_ENABLED //HUMANHEAD rww - make debugger work in mp too
@@ -1921,6 +1923,10 @@ idUserInterface* idMultiplayerGame::StartMenu( void ) {
 		return NULL;
 	}
 
+#ifdef _XENON
+	win32.gamepad->SetMenuActive( true );
+#endif
+
 	int i, j;
 	if ( currentMenu ) {
 		currentMenu = 0;
@@ -2000,6 +2006,9 @@ void idMultiplayerGame::DisableMenu( void ) {
 	currentMenu = 0;
 	nextMenu = 0;
 	cvarSystem->SetCVarBool( "ui_chat", false );
+#ifdef _XENON
+	win32.gamepad->SetMenuActive( false );
+#endif
 }
 
 /*
@@ -3036,7 +3045,7 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		idStr victim = gameLocal.userInfo[ parm1 ].GetString( "ui_name" );
 		idStr killer;
 		if ( parm1 == gameLocal.localClientNum ) {
-			Sys_SetGamePadRumble( 0, 99 );	// stop any rumble
+			win32.gamepad->SetRumble( 0, 99 );	// stop any rumble
 		}
 		if ( evt != MSG_SUICIDE && evt != MSG_DIED ) {
 			killer = gameLocal.userInfo[ parm2 ].GetString( "ui_name" );

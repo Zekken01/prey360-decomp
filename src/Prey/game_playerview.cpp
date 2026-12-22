@@ -3,6 +3,10 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
+#endif
 
 #define LETTERBOX_HEIGHT_TOP	50
 #define LETTERBOX_HEIGHT_BOTTOM	50
@@ -658,6 +662,10 @@ void hhPlayerView::MotionBlurVision(idUserInterface *hud, const renderView_t *vi
 		renderSystem->DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
 			CLIP(xshift), CLIP(1+yshift), CLIP(1+xshift), CLIP(yshift), scratchMaterial ); // clipped
 	}
+
+#ifdef _XENON
+	win32.gamepad->SetRumble( 1, 1 );
+#endif
 }
 
 //------------------------------------------------------

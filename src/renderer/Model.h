@@ -106,7 +106,7 @@ typedef struct srfTriangles_s {
 #ifdef _XENON
 	// XENON: retail has 0x40 more bytes before numIndexes (numIndexes at 0x6C). Venom D3D data. UNKNOWN.
 	vxGeometry_t				xenonGeometry;			// 0x2C
-	int							xenonUnknown68;			// UNKNOWN: R_AllocStaticTriSurf sets it to 1
+	int							bufferUsage;			// 1 for static geometry, D3DUSAGE_DYNAMIC (0x200) for liquids. Name UNVERIFIED
 #endif
 
 	int							numIndexes;				// for shadows, this has both front and rear end caps and silhouette planes

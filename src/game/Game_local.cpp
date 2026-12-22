@@ -7,6 +7,8 @@
 #include "Game_local.h"
 #ifdef _XENON
 #include "../venom/vxStats.h"
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
 #endif
 //HUMANHEAD: aob
 #include "../prey/prey_local.h"
@@ -1716,6 +1718,10 @@ idGameLocal::MapShutdown
 void idGameLocal::MapShutdown( void ) {
 	Printf( "--------- Game Map Shutdown ----------\n" );
 	
+#ifdef _XENON
+	win32.gamepad->SetRumble( 0, 9999 );	// stop any rumble
+#endif
+
 	gamestate = GAMESTATE_SHUTDOWN;
 
 	if ( gameRenderWorld ) {

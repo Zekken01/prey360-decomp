@@ -376,6 +376,9 @@ private:
 	void			DisableMenu( void );
 	void			SetMapShot( void );
 	// scores in TDM
+#ifdef _XENON	// XENON: vxLive reads the team scores
+	friend class	vxLive;
+#endif
 	int				GetTeamScore(int team);
 	void			TeamScore( int entityNumber, int team, int delta );
 	void			VoiceChat( const idCmdArgs &args, bool team );

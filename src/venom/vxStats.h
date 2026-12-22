@@ -55,6 +55,7 @@ public:
 						vxStats( void );						// 0x827F1488
 
 	void				ClearPlayerName( void );				// 0x827F1018
+	void				SetPlayerName( const char *name ) { strncpy( playerName, name, sizeof( playerName ) ); }
 	int					SaveStats( void *data );				// 0x827F1030: returns the size
 	int					LoadStats( const void *data );			// 0x827F1060
 	bool				Suspended( void );						// 0x827F1098

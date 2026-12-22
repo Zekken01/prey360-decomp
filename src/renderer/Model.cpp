@@ -2467,7 +2467,7 @@ void idRenderModelStatic::VenomRenderModel1( void ) {
 			surf->geometry->xenonGeometry.indexes.numIndexes = surf->geometry->numIndexes;
 			surf->geometry->xenonGeometry.indexes.primitiveCount = surf->geometry->numIndexes / 3;
 			surf->geometry->xenonGeometry.indexes.indexSize = xenonGeometry.indexes.indexSize;
-			surf->geometry->xenonUnknown68 = xenonUnknown50;
+			surf->geometry->bufferUsage = xenonUnknown50;
 			xenonVertexOffset += surf->geometry->numVerts;
 			xenonIndexOffset += surf->geometry->numIndexes;
 			vertexData += surf->geometry->numVerts * sizeof( idDrawVert );
@@ -2541,7 +2541,7 @@ void idRenderModelStatic::VenomRenderModel3( void ) {
 		srfTriangles_t *tri = surfaces[i].geometry;
 		if ( tri ) {
 			renderDevice.CopyToDynamicBuffers( tri );
-			tri->xenonUnknown68 = xenonUnknown50;
+			tri->bufferUsage = xenonUnknown50;
 		}
 	}
 

@@ -165,6 +165,9 @@ public:
 	int					GetLocalClientNum();
 
 	void				MoveToNewMap( const char *mapName );
+#ifdef _XENON
+	const char *		GetMapNameFromFilename( const char *mapName );	// 0x827F4B68
+#endif
 
 	// loads a map and starts a new game on it
 	void				StartNewGame( const char *mapName, bool devmap = false );

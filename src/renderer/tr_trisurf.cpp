@@ -524,7 +524,7 @@ srfTriangles_t *R_AllocStaticTriSurf( void ) {
 	srfTriangles_t *tris = srfTrianglesAllocator.Alloc();
 	memset( tris, 0, sizeof( srfTriangles_t ) );
 #ifdef _XENON
-	tris->xenonUnknown68 = 1;
+	tris->bufferUsage = 1;
 #endif
 	return tris;
 }
@@ -546,6 +546,9 @@ srfTriangles_t *R_CopyStaticTriSurf( const srfTriangles_t *tri ) {
 	newTri->numIndexes = tri->numIndexes;
 	memcpy( newTri->verts, tri->verts, tri->numVerts * sizeof( newTri->verts[0] ) );
 	memcpy( newTri->indexes, tri->indexes, tri->numIndexes * sizeof( newTri->indexes[0] ) );
+#ifdef _XENON
+	newTri->bufferUsage = tri->bufferUsage;
+#endif
 
 	return newTri;
 }

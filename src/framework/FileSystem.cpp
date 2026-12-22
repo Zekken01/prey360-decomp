@@ -395,10 +395,10 @@ public:
 	virtual int				VenomFileSystem61( bool arg ) { pak.CloseFiles( arg ); return 1; }
 	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
 	virtual bool			VenomFileSystem63( DWORD userIndex ) { return pak.EnumerateContent( userIndex ); }
-	virtual void			VenomFileSystem64( void ) { pak.Unknown8A00(); }
+	virtual bool			VenomFileSystem64( DWORD userIndex, ULONGLONG *mask ) { return pak.MountContent( userIndex, mask ); }
 	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
-	virtual int				VenomFileSystem66( void ) { return pak.table.Num(); }
-	virtual int				VenomFileSystem67( int index ) { return (int)pak.table[index]; }
+	virtual int				VenomFileSystem66( void ) { return pak.contentPacks.Num(); }
+	virtual int				VenomFileSystem67( int index ) { return (int)pak.contentPacks[index]; }
 	virtual void			StartBackgroundDownloadThread( void );	// slot 68: empty, no background downloads
 #endif
 	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );

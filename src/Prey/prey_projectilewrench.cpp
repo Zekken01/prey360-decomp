@@ -2,6 +2,10 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
+#endif
 
 CLASS_DECLARATION( hhProjectile, hhProjectileWrench )
 	EVENT( EV_Collision_Flesh,				hhProjectileWrench::Event_Collision_Impact )
@@ -36,6 +40,9 @@ void hhProjectileWrench::DamageEntityHit( const trace_t* collision, const idVec3
 		if ( entHit && entHit->IsType( idActor::Type ) ) {
 			//pOwner->weapon->SetSkinByName( "skins/weapons/wrench_bloody" );
 			pOwner->weapon->SetShaderParm( 7, -MS2SEC(gameLocal.time) );
+#ifdef _XENON
+			win32.gamepad->SetRumble( 1, 1 );
+#endif
 		}
 	}
 	hhProjectile::DamageEntityHit( collision, velocity, entHit );

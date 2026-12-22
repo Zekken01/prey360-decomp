@@ -237,6 +237,13 @@ class idDeclManager {
 public:
 	virtual					~idDeclManager( void ) {}
 
+#ifdef _XENON
+	// XENON: loads a decl file from a downloaded content package in the background, past the file
+	// system. Names UNVERIFIED.
+	void					StartFileLoad( const char *path );				// 0x82836CD0
+	bool					FinishFileLoad( declType_t defaultType );		// 0x8283B840: false while it is still loading
+#endif
+
 	virtual void			Init( void ) = 0;
 	virtual void			Shutdown( void ) = 0;
 	virtual void			Reload( bool force ) = 0;
@@ -320,6 +327,13 @@ public:
 	virtual void					SetInsideLevelLoad(bool b) = 0;
 	virtual bool					GetInsideLevelLoad(void) = 0;
 	//HUMANHEAD END
+
+#ifdef _XENON
+protected:
+	char *					loadBuffer;			// 0x04
+	OVERLAPPED *			loadOverlapped;		// 0x08
+	HANDLE					loadFile;			// 0x0C
+#endif
 };
 
 extern idDeclManager *		declManager;

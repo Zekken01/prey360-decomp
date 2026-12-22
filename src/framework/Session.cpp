@@ -34,7 +34,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "Session_local.h"
 #ifdef _XENON
 #include "../venom/vxUserState.h"
+#include "../venom/vxPlayerList.h"
 #include "../venom/vxLive.h"
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
 #endif
 #include "../renderer/tr_local.h"	// HUMANHEAD: LoadLoadingGui purges the save-game screenshot image
 #ifdef _XENON
@@ -76,6 +79,7 @@ idSessionLocal		sessLocal;
 #ifdef _XENON
 extern idCVar		g_VenomInputControllerID;
 vxUserState			xenonUserState;		// XENON: see vxUserState.h
+vxPlayerList		xenonPlayerList;	// XENON: see vxPlayerList.h
 
 /*
 ===============
@@ -793,6 +797,8 @@ void idSessionLocal::Shutdown() {
 	if ( aviCaptureMode ) {
 		EndAVICapture();
 	}
+#else
+	win32.gamepad->SetRumble( 0, 99999 );
 #endif
 
 	Stop();
@@ -1864,6 +1870,43 @@ void idSessionLocal::StartNewGame( const char *mapName, bool devmap ) {
 #endif
 }
 
+#ifdef _XENON
+/*
+===============
+idSessionLocal::GetMapNameFromFilename
+
+XENON: the translated name of a map file.
+===============
+*/
+const char *idSessionLocal::GetMapNameFromFilename( const char *mapName ) {
+	if ( mapName != NULL && mapName != "" ) {
+		idStr path = "";
+		if ( !idStr::Cmpn( mapName, "maps", 4 ) ) {
+			mapName += 5;
+		}
+		if ( idStr::Cmpn( mapName, "game", 4 ) ) {
+			path += "game/";
+		}
+		path += mapName;
+		path.BackSlashesToSlashes();
+		int numMaps = fileSystem->GetNumMaps();
+		for ( int i = 0; i < numMaps; i++ ) {
+			const idDict *dict = fileSystem->GetMapDecl( i );
+			idStr mapPath = dict->GetString( "path" );
+			if ( !path.Icmp( mapPath ) ) {
+				const char *name = dict->GetString( "name" );
+				if ( !name[0] ) {
+					name = dict->GetString( "path" );
+				}
+				return common->GetLanguageDict()->GetString( name );
+			}
+		}
+	}
+	common->Printf( "idSessionLocal::GetMapNameFromFilename -> UnknownMap: %s\n", mapName );
+	return common->GetLanguageDict()->GetString( "#str_07186" );
+}
+#endif
+
 /*
 ===============
 idSessionLocal::MoveToNewMap
@@ -2437,6 +2480,9 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	Sys_ClearEvents();
 
 	common->Printf( "*--- Map Loaded Successfully ---*\n" );	// HUMANHEAD
+#ifdef _XENON
+	win32.gamepad->SetMenuActive( false );
+#endif
 }
 
 /*

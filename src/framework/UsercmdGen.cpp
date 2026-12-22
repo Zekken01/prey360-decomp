@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "Session_local.h"
+#ifdef _XENON
+#include "../game/Game_local.h"	// XENON: the quick weapons read the local player
+#endif
 
 /*
 ================
@@ -387,7 +390,7 @@ private:
 	int				joystickAxis[MAX_JOYSTICK_AXIS];	// set by joystick events
 
 #ifdef _XENON
-	int				xenonUnknown[6];	// XENON: retail gameSensitivityFactor is at 0xB08 (Init). UNKNOWN.
+	float			joystickAccel[MAX_JOYSTICK_AXIS];	// XENON: extra turn speed of a stick held at its end. Name UNKNOWN.
 #endif
 	float			gameSensitivityFactor;	// HUMANHEAD: set by the game (SetGameSensitivityFactor)
 
@@ -414,8 +417,29 @@ void idUsercmdGenLocal::SetGameSensitivityFactor( float factor ) {
 	gameSensitivityFactor = factor;
 }
 
-idCVar idUsercmdGenLocal::in_yawSpeed( "in_yawspeed", "140", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_FLOAT, "yaw change speed when holding down _left or _right button" );
-idCVar idUsercmdGenLocal::in_pitchSpeed( "in_pitchspeed", "140", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_FLOAT, "pitch change speed when holding down look _lookUp or _lookDown button" );
+#ifdef _XENON
+// XENON: the weapon on each D-pad button. Tap to switch to it, hold to store the current weapon.
+// Variable names UNKNOWN.
+idCVar quickWeaponCVar0( "QuickWeaponCVar0", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD UP" );
+idCVar quickWeaponCVar1( "QuickWeaponCVar1", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD DOWN" );
+idCVar quickWeaponCVar2( "QuickWeaponCVar2", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD LEFT" );
+idCVar quickWeaponCVar3( "QuickWeaponCVar3", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD RIGHT" );
+
+#define NUM_QUICK_WEAPONS		4
+#define QUICK_WEAPON_STORE_MSEC	500
+
+static idCVar *	quickWeaponCVars[NUM_QUICK_WEAPONS] = { &quickWeaponCVar0, &quickWeaponCVar1, &quickWeaponCVar2, &quickWeaponCVar3 };
+byte			quickWeaponButtons;						// 0x82E81D2F: bits 4-7 are the D-pad, the low bits count them
+int				quickWeaponHeld[NUM_QUICK_WEAPONS];		// 0x82E81D94
+int				quickWeaponStoreTime[NUM_QUICK_WEAPONS];	// 0x82E81DA4
+
+#define IN_TURN_SPEED		"0.75"						// scales the right stick, not degrees per second
+#else
+#define IN_TURN_SPEED		"140"
+#endif
+
+idCVar idUsercmdGenLocal::in_yawSpeed( "in_yawspeed", IN_TURN_SPEED, CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_FLOAT, "yaw change speed when holding down _left or _right button" );
+idCVar idUsercmdGenLocal::in_pitchSpeed( "in_pitchspeed", IN_TURN_SPEED, CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_FLOAT, "pitch change speed when holding down look _lookUp or _lookDown button" );
 idCVar idUsercmdGenLocal::in_freeLook( "in_freeLook", "1", CVAR_BOOL | CVAR_GAME | CVAR_ARCHIVE, "look around with mouse (reverse _mlook button)" );
 idCVar idUsercmdGenLocal::in_toggleCrouch( "in_toggleCrouch", "0", CVAR_BOOL | CVAR_GAME | CVAR_ARCHIVE, "pressing _movedown button toggles player crouching/standing" );
 idCVar idUsercmdGenLocal::in_toggleZoom( "in_toggleZoom", "0", CVAR_BOOL | CVAR_GAME | CVAR_ARCHIVE, "pressing _zoom button toggles zoom on/off" );
@@ -429,6 +453,25 @@ idCVar idUsercmdGenLocal::m_showMouseRate( "m_showMouseRate", "0", CVAR_SYSTEM |
 
 static idUsercmdGenLocal localUsercmdGen;
 idUsercmdGen	*usercmdGen = &localUsercmdGen;
+
+#ifdef _XENON
+// XENON: which stick axis (0-3: left X, left Y, right X, right Y) does what. Descriptions are retail's.
+idCVar ven_AxisLookPitch( "ven_AxisLookPitch", "3", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisLookPitchInvert( "ven_AxisLookPitchInvert", "1", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_AxisLookYaw( "ven_AxisLookYaw", "2", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisLookYawInvert( "ven_AxisLookYawInvert", "1", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_AxisMoveForward( "ven_AxisMoveForward", "1", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisMoveForwardInvert( "ven_AxisMoveForwardInvert", "0", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_AxisMoveSide( "ven_AxisMoveSide", "0", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisMoveSideInvert( "ven_AxisMoveSideInvert", "0", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_MoveAdjust( "ven_MoveAdjust", "1.2", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelThreshold( "ven_MoveAccelThreshold", "0.9", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelMax( "ven_MoveAccelMax", "2.0", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelIncrement( "ven_MoveAccelIncrement", "0.25", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelMinTime( "ven_MoveAccelMinTime", "50", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_YSensitivity( "ven_YSensitivity", "0.5", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_XSensitivity( "ven_XSensitivity", "0.5", CVAR_USERINFO | CVAR_FLOAT, "..." );
+#endif
 
 /*
 ================
@@ -523,12 +566,12 @@ void idUsercmdGenLocal::AdjustAngles( void ) {
 	speed = idMath::M_MS2SEC * USERCMD_MSEC;
 
 	if ( !ButtonState( UB_STRAFE ) ) {
-		viewangles[YAW] -= speed * gameSensitivityFactor * in_yawSpeed.GetFloat() * ButtonState( UB_RIGHT );
-		viewangles[YAW] += speed * gameSensitivityFactor * in_yawSpeed.GetFloat() * ButtonState( UB_LEFT );
+		viewangles[YAW] -= in_yawSpeed.GetFloat() * ( ( speed * gameSensitivityFactor ) * ButtonState( UB_RIGHT ) );
+		viewangles[YAW] += in_yawSpeed.GetFloat() * ( ( speed * gameSensitivityFactor ) * ButtonState( UB_LEFT ) );
 	}
 
-	viewangles[PITCH] -= speed * gameSensitivityFactor * in_pitchSpeed.GetFloat() * ButtonState( UB_LOOKUP );
-	viewangles[PITCH] += speed * gameSensitivityFactor * in_pitchSpeed.GetFloat() * ButtonState( UB_LOOKDOWN );
+	viewangles[PITCH] -= in_pitchSpeed.GetFloat() * ( ( speed * gameSensitivityFactor ) * ButtonState( UB_LOOKUP ) );
+	viewangles[PITCH] += in_pitchSpeed.GetFloat() * ( ( speed * gameSensitivityFactor ) * ButtonState( UB_LOOKDOWN ) );
 }
 
 /*
@@ -662,6 +705,16 @@ void idUsercmdGenLocal::MouseMove( void ) {
 idUsercmdGenLocal::JoystickMove
 =================
 */
+#ifdef _XENON
+void idUsercmdGenLocal::JoystickMove( void ) {
+	viewangles[PITCH] += idMath::M_MS2SEC * USERCMD_MSEC * ( joystickAxis[ven_AxisLookPitch.GetInteger()] * in_pitchSpeed.GetFloat() * gameSensitivityFactor * ( ven_AxisLookPitchInvert.GetInteger() ? -1.0f : 1.0f ) );
+	viewangles[YAW] += idMath::M_MS2SEC * USERCMD_MSEC * ( joystickAxis[ven_AxisLookYaw.GetInteger()] * in_yawSpeed.GetFloat() * gameSensitivityFactor * ( ven_AxisLookYawInvert.GetInteger() ? -1.0f : 1.0f ) );
+	viewangles[YAW] += ( ven_AxisLookYawInvert.GetInteger() ? -1.0f : 1.0f ) * _copysign( joystickAccel[ven_AxisLookYaw.GetInteger()], joystickAxis[ven_AxisLookYaw.GetInteger()] );
+
+	cmd.rightmove = idMath::ClampChar( (int)( cmd.rightmove + joystickAxis[ven_AxisMoveSide.GetInteger()] * ( ven_AxisMoveSideInvert.GetInteger() ? -1 : 1 ) * ven_MoveAdjust.GetFloat() ) );
+	cmd.forwardmove = idMath::ClampChar( (int)( cmd.forwardmove + joystickAxis[ven_AxisMoveForward.GetInteger()] * ( ven_AxisMoveForwardInvert.GetInteger() ? -1 : 1 ) * ven_MoveAdjust.GetFloat() ) );
+}
+#else
 void idUsercmdGenLocal::JoystickMove( void ) {
 	float	anglespeed;
 
@@ -677,6 +730,7 @@ void idUsercmdGenLocal::JoystickMove( void ) {
 
 	cmd.upmove = idMath::ClampChar( cmd.upmove + joystickAxis[AXIS_UP] );
 }
+#endif
 
 /*
 ==============
@@ -753,6 +807,11 @@ creates the current command for this frame
 void idUsercmdGenLocal::MakeCurrent( void ) {
 	idVec3		oldAngles;
 	int		i;
+#ifdef _XENON
+	int		j;
+	int		slots[NUM_QUICK_WEAPONS];
+	byte	buttons, count;
+#endif
 
 	oldAngles = viewangles;
 	
@@ -775,6 +834,71 @@ void idUsercmdGenLocal::MakeCurrent( void ) {
 
 		// get basic movement from joystick
 		JoystickMove();
+
+#ifdef _XENON
+		// XENON: the D-pad's weapon slots. Tapping a direction selects its weapon; holding it for half a
+		// second stores the current weapon there. The HUD shows the slots whose weapon the player holds.
+		buttons = 0;
+		count = 0;
+		if ( keyState[K_JOY9] ) {
+			buttons |= 0x10;
+			count++;
+		}
+		if ( keyState[K_JOY10] ) {
+			buttons |= 0x20;
+			count++;
+		}
+		if ( keyState[K_JOY11] ) {
+			buttons |= 0x40;
+			count++;
+		}
+		if ( keyState[K_JOY12] ) {
+			buttons |= 0x80;
+			count++;
+		}
+		quickWeaponButtons = buttons | count;
+
+		hhPlayer *player = static_cast<hhPlayer *>( gameLocal.GetLocalPlayer() );
+		if ( player ) {
+			for ( i = 0; i < NUM_QUICK_WEAPONS; i++ ) {
+				if ( quickWeaponHeld[i] ) {
+					if ( quickWeaponButtons & ( 0x10 << i ) ) {
+						if ( gameLocal.time >= quickWeaponStoreTime[i] ) {
+							if ( quickWeaponCVars[i]->GetInteger() != player->GetCurrentWeapon() && player->GetCurrentWeapon() != 0 ) {
+								quickWeaponCVars[i]->SetInteger( player->GetCurrentWeapon() );
+								gameLocal.GetLocalPlayer()->hud->SetStateString( va( "weaponStoreText" ), common->GetLanguageDict()->GetString( "#str_16377" ) );
+								gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "weaponStoreStart" );
+							}
+						}
+					} else {
+						quickWeaponHeld[i] = 0;
+						if ( quickWeaponCVars[i]->GetInteger() != player->GetCurrentWeapon() ) {
+							player->PerformImpulse( quickWeaponCVars[i]->GetInteger() );
+						}
+					}
+				} else if ( ( quickWeaponButtons & ( 0x10 << i ) ) && ( quickWeaponButtons & 0x0F ) == 1 ) {
+					quickWeaponStoreTime[i] = gameLocal.time + QUICK_WEAPON_STORE_MSEC;
+					quickWeaponHeld[i] = 1;
+				}
+
+				int weapon = quickWeaponCVars[i]->GetInteger();
+				slots[i] = ( weapon == -1 || gameLocal.GetLocalPlayer()->hud->GetStateBool( va( "weapon%d_held", weapon ), "0" ) ) && weapon > 0 ? weapon - 1 : -1;
+			}
+
+			// show a weapon only once
+			for ( i = 0; i < NUM_QUICK_WEAPONS - 1; i++ ) {
+				for ( j = i + 1; j < NUM_QUICK_WEAPONS; j++ ) {
+					if ( slots[i] == slots[j] ) {
+						slots[j] = -1;
+					}
+				}
+			}
+
+			for ( i = 0; i < NUM_QUICK_WEAPONS; i++ ) {
+				gameLocal.GetLocalPlayer()->hud->SetStateInt( va( "WeaponAssigned%d", i ), slots[i] );
+			}
+		}
+#endif
 
 		// check to make sure the angles haven't wrapped
 		if ( viewangles[PITCH] - oldAngles[PITCH] > 90 ) {
@@ -953,6 +1077,12 @@ void idUsercmdGenLocal::Key( int keyNum, bool down ) {
 idUsercmdGenLocal::Mouse
 ===================
 */
+#ifdef _XENON
+static int	xenonMouseEvents;	// 0x82E81E1C: only ever cleared. Name UNKNOWN.
+void idUsercmdGenLocal::Mouse( void ) {
+	xenonMouseEvents = 0;
+}
+#else
 void idUsercmdGenLocal::Mouse( void ) {
 	int i, numEvents;
 
@@ -997,12 +1127,32 @@ void idUsercmdGenLocal::Mouse( void ) {
 
 	Sys_EndMouseInputEvents();
 }
+#endif
 
 /*
 ===============
 idUsercmdGenLocal::Keyboard
 ===============
 */
+#ifdef _XENON
+void idUsercmdGenLocal::Keyboard( void ) {
+	int numEvents = Sys_PollKeyboardInputEvents();
+
+	for ( int i = 0; i < numEvents; i++ ) {
+		int key, value;
+		Sys_ReturnGamepadEvent( i, key, value );
+		Key( key, value != 0 );
+	}
+
+	Sys_EndKeyboardInputEvents();
+
+	// the sticks
+	for ( int axis = 0; axis < MAX_JOYSTICK_AXIS; axis++ ) {
+		joystickAxis[axis] = Sys_JoystickAxis( axis );
+		joystickAccel[axis] = Sys_JoystickAxisAccel( axis );
+	}
+}
+#else
 void idUsercmdGenLocal::Keyboard( void ) {
 
 	int numEvents = Sys_PollKeyboardInputEvents();
@@ -1022,6 +1172,7 @@ void idUsercmdGenLocal::Keyboard( void ) {
 
 	Sys_EndKeyboardInputEvents();
 }
+#endif
 
 /*
 ===============
@@ -1029,7 +1180,9 @@ idUsercmdGenLocal::Joystick
 ===============
 */
 void idUsercmdGenLocal::Joystick( void ) {
+#ifndef _XENON	// XENON: Keyboard reads the sticks
 	memset( joystickAxis, 0, sizeof( joystickAxis ) );
+#endif
 }
 
 /*

@@ -3,6 +3,10 @@
 #pragma hdrstop
 
 #include "prey_local.h"
+#ifdef _XENON
+#include "../sys/win32/win_local.h"
+#include "../venom/vxGamepad.h"
+#endif
 
 #define DAMAGE_INDICATOR_TIME		1100		// Update this in hud_damageindicator.guifragment too
 
@@ -179,7 +183,7 @@ void hhPlayer::Spawn( void ) {
 
 #ifdef _XENON
 	if ( !gameLocal.isMultiplayer ) {
-		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+		win32.gamepad->SetRumble( 0, 9999 );	// XENON: stop any rumble
 	}
 #endif
 
@@ -3481,7 +3485,7 @@ void hhPlayer::Killed( idEntity *inflictor, idEntity *attacker, int damage, cons
 	}
 
 #ifdef _XENON
-	Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+	win32.gamepad->SetRumble( 0, 9999 );	// XENON: stop any rumble
 #endif
 
 	CancelEvents(&EV_DamagePlayer); //rww - don't do any more posted damage events once dead
@@ -3678,7 +3682,7 @@ void hhPlayer::Kill( bool delayRespawn, bool nodamage ) {
 	}
 #ifdef _XENON
 	if ( !gameLocal.isMultiplayer ) {
-		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+		win32.gamepad->SetRumble( 0, 9999 );	// XENON: stop any rumble
 	}
 #endif
 }
@@ -3910,7 +3914,7 @@ void hhPlayer::StartSpiritWalk( const bool bThrust, bool force ) {
 			swTrig->PostEventMS( &EV_Activate, 0, this );
 		}
 #ifdef _XENON
-		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+		win32.gamepad->SetRumble( 0, 9999 );	// XENON: stop any rumble
 #endif
 	}
 }
@@ -3969,7 +3973,7 @@ void hhPlayer::StopSpiritWalk(bool forceAllowance) {
 		fxInfo.SetBindBone( "origin" );
 		BroadcastFxInfoPrefixed( "fx_spiritWalkFlash", origin, axis, &fxInfo );
 #ifdef _XENON
-		Sys_SetGamePadRumble( 0, 9999 );	// XENON: stop any rumble
+		win32.gamepad->SetRumble( 0, 9999 );	// XENON: stop any rumble
 #endif
 	}
 }
