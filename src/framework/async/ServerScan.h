@@ -118,6 +118,14 @@ public:
 	void				SetupLANScan( );
 
 	void				GUIConfig( idUserInterface *pGUI, const char *name );
+#ifdef _XENON
+						// after a GUI reload. Name UNVERIFIED
+	void				GUIReconfig( idUserInterface *pGUI, const char *name ) {
+							if ( listGUI ) {
+								listGUI->Config( pGUI, name );
+							}
+						}
+#endif
 						// update the GUI fields with information about the currently selected server
 	void				GUIUpdateSelected( void );
 	idListGUI *			GetListGUI( void ) const { return listGUI; }	// XENON. UNVERIFIED name

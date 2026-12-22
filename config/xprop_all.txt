@@ -2330,7 +2330,7 @@
 82700dd8  63 MULTI  RESOLVED ?Moved@idWindow@@UAAXXZ
 82701b20  60 MULTI  RESOLVED ?MouseExit@idWindow@@UAAXXZ
 82701b48  60 MULTI  RESOLVED ?MouseEnter@idWindow@@UAAXXZ
-82704060  12 NONE   CALLED   ?AddCommand@idWindow@@QAAXPBD@Z
+82704060  18 NONE   CALLED   ?AddCommand@idWindow@@QAAXPBD@Z
 82704d80   1 MULTI  RESOLVED ?GetMaxCharWidth@idWindow@@QAAMXZ
 82704e08   5 MULTI  RESOLVED ?GetMaxCharHeight@idWindow@@QAAMXZ
 82706938  60 NONE   CALLED   ?WriteToSaveGame@idWindow@@UAAXPAVidFile@@@Z
@@ -2452,6 +2452,7 @@
 82749880   6 NONE   CALLED   ?FormatForInternalFormat@vxRenderDevice@@QAA?AW4_D3DFORMAT@@IVidStr@@@Z
 82749d58   1 NONE   CALLED   ?FlushIndexBatches@vxRenderDevice@@QAAXXZ
 8274a0b0   1 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
+8274af58   2 NONE   CALLED   ?StopLoadingScreen@vxRenderDevice@@QAAXXZ
 8274b2a8   5 NONE   CALLED   ?Shutdown@vxRenderDevice@@QAAXXZ
 8274b4a8   2 NONE   CALLED   ??0vxRenderDevice@@QAA@XZ
 8274bf00   1 NONE   CALLED   ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ
@@ -2610,11 +2611,12 @@
 827a2640   0 NONE   PAIRED   ?R_CreateLightTris@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@PBVidMaterial@@AAUsrfCullInfo_t@@@Z
 827a2e98   3 NONE   CALLED   ?AddActiveInteraction@idInteraction@@QAAXXZ
 827a5bf0  12 NONE   CALLED   ?StorageSize@idImage@@QBAHXZ
-827a6750  10 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
+827a6750  13 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
 827a7660   6 NONE   CALLED   ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
 827a82c8  39 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
 827a88e0   9 NONE   CALLED   ?ActuallyLoadImage@idImage@@QAAX_N0@Z
 827a9120   2 NONE   CALLED   ?SumOfUsedImages@idImageManager@@QAAHXZ
+827a92d8   2 NONE   CALLED   ?VenomPurgeImages@idImageManager@@QAAXXZ
 827a9348   6 NONE   CALLED   ?ChangeTextureFilter@idImageManager@@QAAXXZ
 827aa6e8   2 NONE   CALLED   ?AllocImage@idImageManager@@QAAPAVidImage@@PBD@Z
 827aad18   2 NONE   CALLED   ?R_ListImages_f@@YAXABVidCmdArgs@@@Z
@@ -2705,9 +2707,9 @@
 827f1288   2 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
 827f3c28   3 NONE   RESOLVED ?LevelStarted@vxStats@@QAAXPBD_N@Z
 827f4000   0 NONE   PAIRED   ?UpdateSoundOptions@idSessionLocal@@QAAXXZ
+827f4718   2 NONE   CALLED   ?WriteProfileSettings@idSessionLocal@@QAAHPAX@Z
 827f6400   1 NONE   CALLED   ?HandleNoteCommands@idSessionLocal@@QAAXPBD@Z
 827f7fe0   3 NONE   CALLED   ?SetMainMenuGuiVars@idSessionLocal@@QAAXXZ
-827f8d40   9 NONE   CALLED   ?StartMenu@idSessionLocal@@UAAX_N@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 827fd7f0   7 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 82807918   3 NONE   CALLED   ?WriteCDKey@idSessionLocal@@UAAXXZ
@@ -2719,6 +2721,7 @@
 828095e4   1 MULTI  RESOLVED ??__FsessLocal@@YAXXZ
 82809708   3 MULTI  RESOLVED ?IsMultiplayer@idSessionLocal@@UAA_NXZ
 8280b540   3 NONE   CALLED   ??0vxSaveGame@@QAA@XZ
+8280c1b0   9 NONE   CALLED   ?GetString@xenonMenuReason_t@@QAAPBDXZ
 8280c3c0   5 NONE   CALLED   ?SigninChanged@vxUserState@@QAAXH@Z
 8280ca98   0 NONE   PAIRED   ?GetLastSave@idSessionLocal@@QAA?AVidStr@@XZ
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
@@ -5639,7 +5642,6 @@
 82935938   2 MULTI  RESOLVED ??__F?powerupPool@SSDPowerup@@1PAV1@A@@YAXXZ
 82935a30   3 MULTI  RESOLVED ??__F?gui_debug@idWindow@@1VidCVar@@A@@YAXXZ
 82935a60   3 MULTI  RESOLVED ??__Fr_skipDeformations@@YAXXZ
-82935ae0   0 NONE   PAIRED   ?Session_Disconnect_f@@YAXABVidCmdArgs@@@Z
 82935ae0   1 MULTI  RESOLVED ??__F?Type@idActor@@2VidTypeInfo@@A@@YAXXZ
 82935b20   3 MULTI  RESOLVED ??__F?Type@idMultiModelAF@@2VidTypeInfo@@A@@YAXXZ
 82935b60   3 MULTI  RESOLVED ??__F?Type@idChain@@2VidTypeInfo@@A@@YAXXZ

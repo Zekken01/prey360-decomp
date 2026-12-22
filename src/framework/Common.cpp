@@ -2926,7 +2926,7 @@ static __forceinline void XenonFrame( void ) {
 		}
 		if ( xenonUserState.signinChanged ) {
 			if ( xenonUserState.signinToggled ) {
-				xenonUnknown82E81DE7 = false;
+				xenonNoSaving = 0;
 				int controller = g_VenomInputControllerID.GetInteger();
 				if ( controller < 0 ) {
 					g_VenomInputControllerID.SetInteger( -2 - controller );
@@ -2989,7 +2989,7 @@ static __forceinline void XenonFrame( void ) {
 			xenonMenuReason.param = 0;
 			XenonDisconnect();
 		} else if ( xenonUserState.signinToggled ) {
-			xenonUnknown82E81DE7 = false;
+			xenonNoSaving = 0;
 			int controller = g_VenomInputControllerID.GetInteger();
 			if ( controller < 0 ) {
 				g_VenomInputControllerID.SetInteger( -2 - controller );

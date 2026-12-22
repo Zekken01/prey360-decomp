@@ -44,6 +44,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #ifdef _XENON
 extern int xenonPadState[10];	// Window.cpp
+extern class idWindow *xenonSavedFocus;	// GuiScript.cpp
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
 extern idCVar g_VenomInputLatched;	// Common.cpp
 #endif
@@ -76,6 +77,135 @@ idUserInterface *idSessionLocal::GetActiveMenu( void ) {
 idSessionLocal::StartMainMenu
 ==============
 */
+#ifdef _XENON
+void idSessionLocal::StartMenu( bool playIntro ) {
+	if ( guiActive == guiMainMenu ) {
+		return;
+	}
+
+	// pause the game sound world
+	if ( sw != NULL && !sw->IsPaused() ) {
+		sw->Pause();
+	}
+
+	// start playing the menu sounds
+	menuSoundWorld->StopAllSounds();
+	soundSystem->SetPlayingSoundWorld( menuSoundWorld );
+
+	SetGUI( guiMainMenu, NULL );
+	xenonSavedFocus = NULL;
+	guiMainMenu->SetStateString( "versionNumber", va( "Internal Version : %s", VX_LIVE_VERSION ) );
+	guiMainMenu->SetStateBool( "tommyIsDead", game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 || game->PlayerIsDeathwalking() );
+	guiMainMenu_ScoreList->Clear();
+
+	if ( xenonMenuReason.reason == 5 ) {
+		xenonUserState.inviteAccepted = 1;
+	}
+	if ( xenonUserState.inviteAccepted ) {
+		g_VenomInputLatched.SetBool( true );
+		DWORD controller = xenonUserState.inviteController;
+		g_VenomInputControllerID.SetInteger( controller );
+		xenonUserState.SetInvite( 0, controller );
+		xenonMenuReason.reason = 5;
+		xenonMenuReason.param = 0;
+	}
+
+	switch ( xenonMenuReason.reason ) {
+		case 6:
+			guiMainMenu->SetStateString( "errorString", xenonMenuReason.GetString() );
+			guiMainMenu->HandleNamedEvent( "handleError" );
+			xenonUserState.unknown5C = 1;
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 0 );
+			g_VenomInputLatched.SetBool( false );
+			break;
+		case 8:
+			guiMainMenu->SetStateString( "errorString", xenonMenuReason.GetString() );
+			guiMainMenu->SetStateBool( "errorBranchToMain", true );
+			guiMainMenu->HandleNamedEvent( "handleDisconnect" );
+			xenonUserState.unknown5C = 1;
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 0 );
+			break;
+		case 7:
+			guiMainMenu->SetStateString( "errorString", xenonMenuReason.GetString() );
+			guiMainMenu->SetStateBool( "lanSet", cvarSystem->GetCVarBool( "net_LANServer" ) );
+			guiMainMenu->HandleNamedEvent( "handleDisconnect" );
+			xenonUserState.unknown5C = 0;
+			vxLive::GetInstance()->EndSession( true, false );
+			break;
+		case 1:
+			guiMainMenu->HandleNamedEvent( "showScoreboard" );
+			guiMainMenu->SetStateBool( "isHost", false );
+			xenonUserState.unknown5C = 0;
+			guiMainMenu->SetStateBool( "lanSet", cvarSystem->GetCVarBool( "net_LANServer" ) );
+			guiMainMenu->SetStateBool( "rankedFilter", cvarSystem->GetCVarBool( "si_rankedMatch" ) );
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 3 );
+			xenonPlayerList.ListFeedback( guiMainMenu_FeedbackList );
+			break;
+		case 0:
+			guiMainMenu->HandleNamedEvent( "showScoreboard" );
+			guiMainMenu->SetStateBool( "isHost", true );
+			xenonUserState.unknown5C = 0;
+			guiMainMenu->SetStateBool( "lanSet", cvarSystem->GetCVarBool( "net_LANServer" ) );
+			guiMainMenu->SetStateBool( "rankedFilter", cvarSystem->GetCVarBool( "si_rankedMatch" ) );
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 3 );
+			xenonPlayerList.ListFeedback( guiMainMenu_FeedbackList );
+			break;
+		case 3:
+			guiMainMenu->HandleNamedEvent( "handleQuitLiveGame" );
+			xenonUserState.unknown5C = 0;
+			guiMainMenu->SetStateBool( "lanSet", false );
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 0 );
+			break;
+		case 4:
+			guiMainMenu->HandleNamedEvent( "handleQuitSysLinkGame" );
+			xenonUserState.unknown5C = 0;
+			guiMainMenu->SetStateBool( "lanSet", true );
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 0 );
+			break;
+		case 5:
+			guiMainMenu->HandleNamedEvent( "handleInvite" );
+			xenonUserState.unknown5C = 0;
+			guiMainMenu->SetStateBool( "lanSet", false );
+			guiMainMenu->SetStateBool( "rankedFilter", false );
+			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 0 );
+			break;
+		case 9:
+			guiMainMenu->HandleNamedEvent( "showAutosaveErrorBox" );
+			xenonUserState.unknown5C = 0;
+			break;
+		case 11:
+			guiMainMenu->HandleNamedEvent( "showInviteWarningBox" );
+			xenonUserState.unknown5C = 0;
+			break;
+		default:
+			guiMainMenu->HandleNamedEvent( playIntro ? "playIntro" : "noIntro" );
+			xenonUserState.unknown5C = playIntro;
+			if ( playIntro ) {
+				g_VenomInputLatched.SetBool( false );
+			} else {
+				win32.gamepad->SetMenuActive( true );
+			}
+			vxLive::GetInstance()->EndSession( true, false );
+			break;
+	}
+
+	for ( int i = 0; i < 10; i++ ) {
+		xenonPadState[i] = -1;
+	}
+	xenonMenuReason.reason = -1;
+	xenonMenuReason.param = 0;
+	xenonUnknownC0 = -1;
+	xenonUserState.asyncState = 3;
+
+	if ( fileSystem->HasD3XP() ) {
+		guiMainMenu->SetStateString( "game_list", common->GetLanguageDict()->GetString( "#str_07202" ) );
+	} else {
+		guiMainMenu->SetStateString( "game_list", common->GetLanguageDict()->GetString( "#str_07212" ) );
+	}
+
+	console->Close();
+}
+#else
 void idSessionLocal::StartMenu( bool playIntro ) {
 	if ( guiActive == guiMainMenu ) {
 		return;
@@ -134,6 +264,7 @@ void idSessionLocal::StartMenu( bool playIntro ) {
 	console->Close();
 
 }
+#endif
 
 /*
 =================
@@ -507,7 +638,7 @@ static __forceinline BOOL XenonLevelUnlocked( int level ) {
 		if ( g_wicked.GetBool() ) {
 			bit <<= 4;
 		}
-		if ( !( bit & xenonStats.chaptersUnlocked ) && !( bit & xenonUserState.unknown88 ) ) {
+		if ( !( bit & xenonStats.chaptersUnlocked ) && !( bit & xenonUserState.codeChapters ) ) {
 			return FALSE;
 		}
 	}
@@ -697,7 +828,7 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 
 	if ( !idStr::Icmp( cmd, "venom_CheckConceptArtLock" ) ) {
 		int gallery = atoi( args.Argv( icmd++ ) );
-		if ( gallery > xenonStats.difficultyUnlocked && gallery > xenonUserState.unknown84 ) {
+		if ( gallery > xenonStats.difficultyUnlocked && gallery > xenonUserState.codeDifficulty ) {
 			guiActive->HandleNamedEvent( va( "venom_DenyConcept%d", gallery ) );
 		} else {
 			guiActive->HandleNamedEvent( va( "venom_PermitConcept%d", gallery ) );

@@ -42,6 +42,10 @@ const int BLINK_DIVISOR = 200;
 const char BUTTON_ESCAPE = '\xA3';			// XENON: followed by the digit of a gamepad button icon
 #endif
 
+#ifdef _XENON
+class idWindow;
+struct idGSWinVar;
+#endif
 class idDeviceContext {
 public:
 	idDeviceContext();
@@ -148,6 +152,9 @@ private:
 // HUMANHEAD: 0x20 bytes before cursorImages (0x20) in the Mac binary.
 // idWindow::DrawAlienTranslation sets the first 0x18 bytes; names UNVERIFIED
 	friend class idWindow;
+#ifdef _XENON
+	friend void Script_RegisterButton( idWindow *window, idList<idGSWinVar> *src );
+#endif
 	friend class idSimpleWindow;
 	friend class hhSplineWindow;
 	idVec3				alienOffset;

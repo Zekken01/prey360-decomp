@@ -370,10 +370,7 @@ vxLive::OnInviteAccepted
 ===========
 */
 void vxLive::OnInviteAccepted( DWORD controller ) {
-	xenonUserState.inviteAccepted = 1;
-	if ( controller != 99 ) {
-		xenonUserState.inviteController = controller;
-	}
+	xenonUserState.SetInvite( 1, controller );
 }
 
 /*

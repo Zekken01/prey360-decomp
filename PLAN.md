@@ -678,3 +678,21 @@ Small forms that decided a match in this code:
 - `vxPlayerList::CheckTalking` returns `BOOL`.
 - Still open: how the player list's row bounds check is written, `vxSaveGame::ToggleFilter` (retail stores in each
   case, like a `switch`), `StartNewest` and `PollNewest`.
+
+### Menus, GUI scripts and gamepad input
+
+- **`idWindow::HandleEvent`** takes the gamepad buttons `K_JOY1`-`K_JOY20` and the stick axes (`SE_JOYSTICK_AXIS`) and
+  repeats a held direction (`xenonPadState`, one timer per direction). `RunPadScript` runs the window's `onPad...`
+  script. Both have retail's instructions; `HandleEvent` differs only in the distance between two float constants.
+- **Cheat codes:** `vxUserState::CodeButton` compares the pressed directions with three sequences of six and unlocks
+  the difficulty, the chapters or the concept art.
+- **Five Venom GUI script commands:** `pushFocus` and `popFocus` (remember the focused window), `flushImage` (frees a
+  window's background), `registerButton` (makes a background a button icon for text) and `venom_noSaving`.
+- **`StartMenu`** reads why the menu opens from `xenonMenuReason`: an error, the end of a match, a left game, an
+  accepted invitation, a failed autosave.
+- **`disconnect`** shows the map loading screen while it saves the profile, frees the level's images, opens the
+  `frontend` pak and reloads the GUIs.
+- **`XHasOverlappedIoCompleted`** is how Venom tests for a finished background operation. The macro reads through a
+  volatile pointer, so the value is loaded where the test stands. A plain comparison lets the load move.
+- `if ( c ) { F( x, 1 ); } else { F( x, 0 ); }` becomes one call with a branch around the argument; `F( x, c ? 1 : 0 )`
+  becomes `cntlzw` arithmetic.

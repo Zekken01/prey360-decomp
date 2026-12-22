@@ -64,6 +64,7 @@
    3     88     96 82158590 ??_GidRegister@@QAAPAXI@Z
    3     92     80 82155a28 ??_GidRoutingCache@@QAAPAXI@Z
    3    380    388 824146e8 ?PlayShaderDirectly@vxSoundWorld@@UAAXPBDH@Z
+   3    516    524 8280c1b0 ?GetString@xenonMenuReason_t@@QAAPBDXZ
    3    520    520 824f8d88 ?Event_PostSpawn@hhShuttle@@IAAXXZ
    3   1160   1160 82898158 ?ClipInPlace@idWinding@@QAA_NABVidPlane@@M_N@Z
    3   1184   1184 825e4c08 ?TranslationEntities@idClip@@QAAXAAUtrace_s@@ABVidVec3@@1PBVidClipModel@@ABVidMat3@@HPBVidEntity@@@Z
@@ -137,6 +138,7 @@
    8     84     72 8231bef0 ?GetUnsignedLongValue@idToken@@QAAKXZ
    8    100    104 824cc648 ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
    8    112     80 8257e3b0 ?SetReturnType@idTypeDef@@QAAXPAV1@@Z
+   8    152    156 8274af58 ?StopLoadingScreen@vxRenderDevice@@QAAXXZ
    8    272    268 82718218 ?VenomFindShuttleGui@idUserInterfaceManagerLocal@@UAAPAVidUserInterface@@PBD@Z
    8    452    432 8282aa90 ?GetRealEvent@idEventLoop@@AAA?AUsysEvent_s@@XZ
    8    540    564 827511c0 ?StartLoadingScreen@vxRenderDevice@@QAAXPAVidSessionLocal@@@Z
@@ -170,7 +172,7 @@
   11     76     72 8229c940 ??0idToken@@QAA@PBV0@@Z
   11     84    120 82160190 ??1hhTractorBeam@@UAA@XZ
   11     96    112 828a67c8 ?AddDefine@idParser@@QAAHPBD@Z
-  11    100     60 82935ae0 ?Session_Disconnect_f@@YAXABVidCmdArgs@@@Z
+  11    104    108 827a92d8 ?VenomPurgeImages@idImageManager@@QAAXXZ
   11    108    104 8213f9c0 ?ParseBracedExpression@idWindow@@IAAXPAVidParser@@@Z
   11    604    604 828c26d8 ?HH_HandleDeformations@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@PAUmodelSurface_s@@@Z
   11    620    624 828d1d40 ?R_SetLightDefViewLight@@YAPAUviewLight_s@@PAVidRenderLightLocal@@@Z
@@ -204,6 +206,7 @@
   16    480    480 827cb2b8 ?SetPath@vxPakFile@@QAAXPBD_N@Z
   16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
   16   3432   3428 82853df0 ?LocalizeGui@idCommonLocal@@QAAHPBDAAVidLangDict@@_N@Z
+  16   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
   17     72     52 8215f2e8 ??0SpeechTokens@hhAISpeechHandler@@QAA@XZ
   17     72     60 8248db38 ??0block_s@?$idBlockAlloc@UentityState_s@@$0BAA@@@QAA@XZ
   17     76     68 8231bdd0 ??1signalList_t@@QAA@XZ

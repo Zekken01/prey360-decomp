@@ -103,11 +103,11 @@ vxUserState::vxUserState( void ) {
 	signinChanged = 0;
 	unknown78 = false;
 	for ( int i = 0; i < 6; i++ ) {
-		unknown2C[i] = -2;
+		codeButtons[i] = -2;
 	}
 	asyncState = 3;
-	unknown88 = 0;
-	unknown84 = 0;
+	codeChapters = 0;
+	codeDifficulty = 0;
 	unknown70 = 1;
 }
 
@@ -154,6 +154,70 @@ void vxUserState::SetLiveConnected( int connected ) {
 	if ( liveConnected != connected ) {
 		liveConnectionChanged = 1;
 		liveConnected = connected;
+	}
+}
+
+// 0x82994AD0: hold the left shoulder in the main menu, press five directions, then the right shoulder
+static int xenonButtonCodes[3][6] = {
+	{ 0, 0, 2, 1, 2, -1 },		// everything
+	{ 3, 2, 2, 0, 3, -1 },		// everything
+	{ 2, 1, 3, 0, 1, -1 }		// all chapters
+};
+
+/*
+===========
+vxUserState::CodeButton
+
+-2 starts a new code, -1 checks it.
+===========
+*/
+void vxUserState::CodeButton( int button, idSessionLocal *session ) {
+	if ( button == -2 ) {
+		for ( int i = 0; i < 6; i++ ) {
+			codeButtons[i] = -2;
+		}
+		return;
+	}
+	for ( int i = 0; i < 5; i++ ) {
+		codeButtons[i] = codeButtons[i + 1];
+	}
+	codeButtons[5] = button;
+	if ( button != -1 ) {
+		return;
+	}
+	for ( int i = 0; i < 3; i++ ) {
+		int j;
+		for ( j = 0; j < 6; j++ ) {
+			if ( codeButtons[j] != xenonButtonCodes[i][j] ) {
+				break;
+			}
+		}
+		if ( j == 6 ) {
+			int accepted = 0;
+			switch ( i ) {
+				case 0:
+					xenonStats.Suspend();
+				case 1:
+					codeDifficulty = 2;
+					codeChapters = 0xFF;
+					xenonStats.Suspend();
+					accepted = 1;
+					break;
+				case 2:
+					codeChapters = 0xFF;
+					xenonStats.Suspend();
+					accepted = 1;
+					break;
+			}
+			if ( session ) {
+				if ( accepted ) {
+					session->menuSoundWorld->PlayShaderDirectly( "Venom_TalonAtk", -1 );
+				} else {
+					session->menuSoundWorld->PlayShaderDirectly( "Venom_Back", -1 );
+				}
+			}
+			return;
+		}
 	}
 }
 
@@ -287,7 +351,7 @@ extern idCVar			ven_UseBinPaks;
 extern idCVar			ven_CreateBinPaks;
 extern void			Cmd_God_f( const idCmdArgs &args );
 
-bool				xenonUnknown82E81DE7;
+char				xenonNoSaving;
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 #endif
@@ -1417,6 +1481,60 @@ static void Session_TimeCmdDemo_f( const idCmdArgs &args ) {
 Session_Disconnect_f
 ================
 */
+#ifdef _XENON
+static void Session_Disconnect_f( const idCmdArgs &args ) {
+	if ( loadingThreadActive ) {
+		return;
+	}
+	renderDevice.StartMapLoadingScreen();
+	bool inMenu = false;
+	if ( sessLocal.guiActive == sessLocal.guiMainMenu && !sessLocal.mapSpawned ) {
+		inMenu = true;
+	}
+	if ( !inMenu ) {
+		sessLocal.Stop();
+	} else {
+		sessLocal.SetGUI( NULL, NULL );
+		sessLocal.ClearWipe();
+		if ( sessLocal.sw ) {
+			sessLocal.sw->StopAllSounds();
+		}
+	}
+
+	xenonSaveGame.Write( xenonProfileData, sessLocal.WriteProfileSettings( xenonProfileData ) );
+	while ( !xenonSaveGame.Poll() ) {
+	}
+	xenonSaveGame.SetUnknown3C11( false );
+
+	if ( xenonMenuReason.reason == -1 ) {
+		const char *gameType = cvarSystem->GetCVarString( "si_gameType" );
+		if ( gameType && gameType[0] && idStr::Icmp( gameType, "singleplayer" ) ) {
+			if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+				xenonMenuReason.reason = 3;
+				xenonMenuReason.param = 0;
+			} else {
+				xenonMenuReason.reason = 4;
+				xenonMenuReason.param = 0;
+			}
+		}
+	}
+
+	if ( !inMenu ) {
+		globalImages->VenomPurgeImages();
+		fileSystem->VenomFileSystem60( "frontend" );
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "exec VenomReloadGUITextures.cfg\n" );
+	}
+	uiManager->Reload( true );
+	if ( !inMenu ) {
+		idAsyncNetwork::client.serverList.GUIReconfig( sessLocal.guiMainMenu, "serverlist" );
+	}
+	sessLocal.StartMenu( true );
+	renderDevice.StopLoadingScreen();
+	if ( soundSystem ) {
+		soundSystem->SetMute( false );
+	}
+}
+#else
 static void Session_Disconnect_f( const idCmdArgs &args ) {
 	sessLocal.Stop();
 	sessLocal.StartMenu();
@@ -1424,6 +1542,7 @@ static void Session_Disconnect_f( const idCmdArgs &args ) {
 		soundSystem->SetMute( false );
 	}
 }
+#endif
 
 #ifdef ID_DEMO_BUILD
 #ifndef _XENON	// XENON: no demo commands
@@ -1993,7 +2112,7 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 		xenonUnknownC0 = 2;
 		return false;
 	} else if ( xenonUnknownC0 == 4 ) {
-		if ( xenonProfileOverlapped.InternalLow == ERROR_IO_PENDING ) {
+		if ( !XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
 			return false;
 		}
 		float speed;
@@ -2171,7 +2290,7 @@ bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
 	savegameFile->ReadInt( value );
 	if ( value ) {
 		xenonStats.Suspend();
-	} else if ( ( xenonUserState.unknown88 & 0xFFFF ) || xenonUserState.unknown84 ) {
+	} else if ( ( xenonUserState.codeChapters & 0xFFFF ) || xenonUserState.codeDifficulty ) {
 		xenonStats.Suspend();
 	} else {
 		xenonStats.Resume();

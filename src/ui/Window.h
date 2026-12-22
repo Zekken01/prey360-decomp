@@ -165,6 +165,7 @@ struct idTransitionData {
 
 
 class idUserInterfaceLocal;
+struct idGSWinVar;
 class idWindow {
 public:
 	idWindow(idUserInterfaceLocal *gui);
@@ -343,6 +344,9 @@ public:
 
 	bool ParseScript(idParser *src, idGuiScriptList &list, int *timeParm = NULL, bool allowIf = false);
 	virtual bool RunScript(int n);	// HUMANHEAD: virtual, slot from the Mac binary
+#ifdef _XENON
+	bool RunPadScript( int n );		// 0x82704740. Name UNVERIFIED
+#endif
 	bool RunScriptList(idGuiScriptList *src);
 	void SetRegs(const char *key, const char *val);
 	int ParseExpression( idParser *src, idWinVar *var = NULL, int component = 0 );
@@ -384,6 +388,10 @@ protected:
 	virtual void	SetDefaults		( void );	// HUMANHEAD: virtual, slot from the Mac binary
 
 	friend class idSimpleWindow;
+#ifdef _XENON
+	friend void Script_FlushImage( idWindow *window, idList<idGSWinVar> *src );
+	friend void Script_RegisterButton( idWindow *window, idList<idGSWinVar> *src );
+#endif
 	friend class hhDemoState;	// HUMANHEAD
 	friend class idUserInterfaceLocal;
 	bool IsSimple();

@@ -45,7 +45,7 @@ vxStats::RetryAchievements
 */
 void vxStats::RetryAchievements( void ) {
 	for ( int i = 0; i < VX_NUM_ACHIEVEMENTS; i++ ) {
-		if ( achievementStates[i].state == 1 && achievementOverlapped[i].InternalLow != ERROR_IO_PENDING ) {
+		if ( achievementStates[i].state == 1 && XHasOverlappedIoCompleted( &achievementOverlapped[i] ) ) {
 			XGetOverlappedExtendedError( &achievementOverlapped[i] );
 			if ( suspended ) {
 				achievementStates[i].state = 0;
@@ -254,7 +254,7 @@ void vxStats::ReadAchievements( void ) {
 		StartReadAchievements();
 		return;
 	}
-	if ( readOverlapped.InternalLow == ERROR_IO_PENDING || XGetOverlappedExtendedError( &readOverlapped ) != ERROR_SUCCESS ) {
+	if ( !XHasOverlappedIoCompleted( &readOverlapped ) || XGetOverlappedExtendedError( &readOverlapped ) != ERROR_SUCCESS ) {
 		return;
 	}
 	achievementsRead = true;

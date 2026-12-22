@@ -18,6 +18,7 @@ public:
 						vxUserState( void );								// 0x82809778
 
 	void				SigninChanged( BOOL notify );						// 0x8280C3C0
+	void				CodeButton( int button, class idSessionLocal *session = NULL );	// 0x828069F8
 	void				SetLiveConnected( int connected );					// 0x828069D0
 	void				SetAsyncState( int state, int code );				// 0x82806BD8
 
@@ -26,11 +27,18 @@ public:
 							gamertag = name;
 						}
 
+	void				SetInvite( int accepted, DWORD controller = 99 ) {	// 99 keeps the controller. Name UNVERIFIED
+							inviteAccepted = accepted;
+							if ( controller != 99 ) {
+								inviteController = controller;
+							}
+						}
+
 	idStr				gamertag;				// 0x00
 	int					unknown20;				// 0x20: UNKNOWN
 	int					unknown24;				// 0x24: -1 at start; 1 once the system UI first closes
 	int					signinState;			// 0x28: XUSER_SIGNIN_STATE of the active controller
-	int					unknown2C[6];			// 0x2C: UNKNOWN, -2 each at start
+	int					codeButtons[6];			// 0x2C: last menu buttons, 0 up, 1 down, 2 left, 3 right, -1 right shoulder; -2 empty
 	int					inviteController;		// 0x44: from an accepted invite. UNVERIFIED
 	int					liveConnected;			// 0x48
 	int					signinChanged;			// 0x4C
@@ -47,8 +55,8 @@ public:
 	bool				unknown78;				// 0x78: UNKNOWN
 	int					asyncState;				// 0x7C: 3 at start, 2 when an async task stopped
 	int					asyncCode;				// 0x80
-	int					unknown84;				// 0x84: UNKNOWN
-	int					unknown88;				// 0x88: UNKNOWN
+	int					codeDifficulty;			// 0x84: 2 when a button code unlocked the concept art of every difficulty
+	int					codeChapters;			// 0x88: chapters a button code unlocked, one bit each
 	bool				unknown8C;				// 0x8C: UNKNOWN
 	bool				unknown8D;				// 0x8D: UNKNOWN
 	bool				controllerRemoved;		// 0x8E: UNVERIFIED

@@ -38,8 +38,13 @@ typedef struct {
 	idSimpleWindow *simp;
 } drawWin_t;
 
+struct idGSWinVar;
 class idSimpleWindow {
 	friend class idWindow;
+#ifdef _XENON
+	friend void Script_FlushImage( idWindow *window, idList<idGSWinVar> *src );
+	friend void Script_RegisterButton( idWindow *window, idList<idGSWinVar> *src );
+#endif
 	friend class hhDemoState;	// HUMANHEAD
 public:
 					idSimpleWindow(idWindow* win);

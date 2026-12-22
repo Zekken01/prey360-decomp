@@ -506,7 +506,7 @@ extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
 
 // XENON: xenonStats, the achievement and multiplayer stats tracker, is in vxStats.h
 extern bool				loadingThreadActive;	// 0x82E81DE6: skips the wipe when the sign-in changes
-extern bool				xenonUnknown82E81DE7;	// 0x82E81DE7: cleared when the sign-in changes
+extern char				xenonNoSaving;	// 0x82E81DE7: 1 the player chose to play without saving, 2 that is suspended. UNVERIFIED
 
 #endif
 

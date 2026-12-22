@@ -44,6 +44,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "RenderWindow.h"
 #include "MarkerWindow.h"
 #include "FieldWindow.h"
+#ifdef _XENON
+#include "../framework/Session_local.h"
+#include "../venom/vxUserState.h"
+#endif
 // HUMANHEAD
 #include "SplineWindow_hh.h"
 #include "CreditWindow_hh.h"
@@ -147,6 +151,8 @@ const char *idWindow::ScriptNames[] = {
 #ifdef _XENON
 int xenonTipWindowSave;			// XENON: 1 while the TipWindowShow window saves or restores its time line (0x82E8202C). Name UNVERIFIED
 int xenonPadState[10];		// XENON: per gamepad control, used by HandleEvent (0x82E7CB80). Name UNVERIFIED
+static int xenonCodeArmed = 0;		// XENON: the left shoulder button is held (0x82E82030). Name UNVERIFIED
+static int xenonEventDepth = 0;	// XENON: nesting of HandleEvent (0x82E82034). Name UNVERIFIED
 #endif
 
 /*
@@ -792,11 +798,621 @@ void idWindow::AddCommand(const char *_cmd) {
 	cmd = str;
 }
 
+#ifdef _XENON
+/*
+================
+idWindow::RunPadScript
+
+XENON (0x82704740): runs a script of the focused window, then moves the hover to whatever has the
+focus afterwards. Name UNVERIFIED
+================
+*/
+bool idWindow::RunPadScript( int n ) {
+	bool ran = false;
+	idWindow *child = GetFocusedChild();
+	if ( child ) {
+		if ( child->noEvents ) {
+			return false;
+		}
+		idStr str;
+		if ( child->RunScript( n ) ) {
+			ran = true;
+			idWindow *focus = GetFocusedChild();
+			if ( focus ) {
+				dc->SetCursor( focus->cursor );
+				focus->hover = true;
+				child->MouseExit();
+				str = child->cmd;
+				if ( str.Length() ) {
+					gui->GetDesktop()->AddCommand( str );
+					child->cmd = "";
+				}
+				focus->MouseEnter();
+				str = focus->cmd;
+				if ( str.Length() ) {
+					gui->GetDesktop()->AddCommand( str );
+					focus->cmd = "";
+				}
+				overChild = focus;
+				if ( focus->parent ) {
+					focus->parent->overChild = focus;
+				}
+			}
+		} else {
+			return false;
+		}
+	}
+	return ran;
+}
+
 /*
 ================
 idWindow::HandleEvent
 ================
 */
+const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) {
+	static bool actionDownRun;
+	static bool actionUpRun;
+
+	cmd = "";
+
+	// the two menus collect the commands of every event of a frame
+	bool collect = false;
+	idStr name = gui->Name();
+	if ( name.Find( "widemenu.gui", false ) != -1 ) {
+		collect = true;
+	}
+	if ( name.Find( "mainmenu.gui", false ) != -1 ) {
+		collect = true;
+	}
+	if ( xenonEventDepth == 0 && collect ) {
+		gui->GetReturnCmd().Clear();
+	}
+	xenonEventDepth++;
+
+	int lastTime = lastTimeRun;
+
+	if ( flags & WIN_DESKTOP ) {
+		actionDownRun = false;
+		actionUpRun = false;
+		if (expressionRegisters.Num() && ops.Num()) {
+			EvalRegs();
+		}
+		RunTimeEvents(gui->GetTime());
+		CalcRects(0,0);
+		// HUMANHEAD: menu guis use the menu cursor
+		if ( flags & WIN_MENUGUI ) {
+			dc->SetCursor( idDeviceContext::CURSOR_MENU );
+		} else {
+			dc->SetCursor( idDeviceContext::CURSOR_ARROW );
+		}
+	}
+
+	// HUMANHEAD: a noninteractive desktop takes no events
+	if (visible && !noEvents && !gui->GetDesktop()->noninteractive) {
+
+		if (event->evType == SE_KEY) {
+			EvalRegs(-1, true);
+			if (updateVisuals) {
+				*updateVisuals = true;
+			}
+
+			if (event->evValue == K_MOUSE1) {
+
+				if (!event->evValue2 && GetCaptureChild()) {
+					GetCaptureChild()->LoseCapture();
+					gui->GetDesktop()->captureChild = NULL;
+					xenonEventDepth--;
+					return "";
+				} 
+
+				int c = children.Num();
+				while (--c >= 0) {
+					if (children[c]->visible && children[c]->Contains(children[c]->drawRect, gui->CursorX(), gui->CursorY()) && !(children[c]->noEvents)) {
+						idWindow *child = children[c];
+						if (event->evValue2) {
+							BringToTop(child);
+							SetFocus(child);
+							if (child->flags & WIN_HOLDCAPTURE) {
+								SetCapture(child);
+							}
+						}
+						if (child->Contains(child->clientRect, gui->CursorX(), gui->CursorY())) {
+							//if ((gui_edit.GetBool() && (child->flags & WIN_SELECTED)) || (!gui_edit.GetBool() && (child->flags & WIN_MOVABLE))) {
+							//	SetCapture(child);
+							//}
+							SetFocus(child);
+							const char *childRet = child->HandleEvent(event, updateVisuals);
+							if (childRet && *childRet) {
+								xenonEventDepth--;
+								return childRet;
+							} 
+							if (child->flags & WIN_MODAL) {
+								xenonEventDepth--;
+								return "";
+							}
+						} else {
+							if (event->evValue2) {
+								SetFocus(child);
+								bool capture = true;
+								if (capture && ((child->flags & WIN_MOVABLE) || gui_edit.GetBool())) {
+									SetCapture(child);
+								}
+								xenonEventDepth--;
+								return "";
+							} else {
+							}
+						}
+					}
+				}
+				if (event->evValue2 && !actionDownRun) {
+					actionDownRun = RunScript( ON_ACTION );
+				} else if (!actionUpRun) {
+					actionUpRun = RunScript( ON_ACTIONRELEASE );
+				}
+			} else if (event->evValue == K_MOUSE2) {
+
+				if (!event->evValue2 && GetCaptureChild()) {
+					GetCaptureChild()->LoseCapture();
+					gui->GetDesktop()->captureChild = NULL;
+					xenonEventDepth--;
+					return "";
+				}
+
+				int c = children.Num();
+				while (--c >= 0) {
+					if (children[c]->visible && children[c]->Contains(children[c]->drawRect, gui->CursorX(), gui->CursorY()) && !(children[c]->noEvents)) {
+						idWindow *child = children[c];
+						if (event->evValue2) {
+							BringToTop(child);
+							SetFocus(child);
+						}
+						if (child->Contains(child->clientRect,gui->CursorX(), gui->CursorY()) || GetCaptureChild() == child) {
+							if ((gui_edit.GetBool() && (child->flags & WIN_SELECTED)) || (!gui_edit.GetBool() && (child->flags & WIN_MOVABLE))) {
+								SetCapture(child);
+							}
+							const char *childRet = child->HandleEvent(event, updateVisuals);
+							if (childRet && *childRet) {
+								xenonEventDepth--;
+								return childRet;
+							} 
+							if (child->flags & WIN_MODAL) {
+								xenonEventDepth--;
+								return "";
+							}
+						}
+					}
+				}
+			} else if (event->evValue == K_MOUSE3) {
+				if (gui_edit.GetBool()) {
+					int c = children.Num();
+					for (int i = 0; i < c; i++) {
+						if (children[i]->drawRect.Contains(gui->CursorX(), gui->CursorY())) {
+							if (event->evValue2) {
+								children[i]->flags ^= WIN_SELECTED;
+								if (children[i]->flags & WIN_SELECTED) {
+									flags &= ~WIN_SELECTED;
+									xenonEventDepth--;
+									return "childsel";
+								}
+							}
+						}
+					}
+				}
+			} else if (event->evValue == K_TAB && event->evValue2) {
+				if (GetFocusedChild()) {
+					const char *childRet = GetFocusedChild()->HandleEvent(event, updateVisuals);
+					if (childRet && *childRet) {
+						xenonEventDepth--;
+						return childRet;
+					}
+
+					// If the window didn't handle the tab, then move the focus to the next window
+					// or the previous window if shift is held down
+
+					int direction = 1;
+					if ( idKeyInput::IsDown( K_SHIFT ) ) {
+						direction = -1;
+					}
+
+					idWindow *currentFocus = GetFocusedChild();
+					idWindow *child = GetFocusedChild();
+					idWindow *parent = child->GetParent();
+					while ( parent ) {
+						bool foundFocus = false;
+						bool recurse = false;
+						int index = 0;
+						if ( child ) {
+							index = parent->GetChildIndex( child ) + direction;
+						} else if ( direction < 0 ) {
+							index = parent->GetChildCount() - 1;
+						}
+						while ( index < parent->GetChildCount() && index >= 0) {
+							idWindow *testWindow = parent->GetChild( index );
+							if ( testWindow == currentFocus ) {
+								// we managed to wrap around and get back to our starting window
+								foundFocus = true;
+								break;
+							}
+							if ( testWindow && !testWindow->noEvents && testWindow->visible ) {
+								if ( testWindow->flags & WIN_CANFOCUS ) {
+									SetFocus( testWindow );
+									foundFocus = true;
+									break;
+								} else if ( testWindow->GetChildCount() > 0 ) {
+									parent = testWindow;
+									child = NULL;
+									recurse = true;
+									break;
+								}
+							}
+							index += direction;
+						}
+						if ( foundFocus ) {
+							// We found a child to focus on
+							break;
+						} else if ( recurse ) {
+							// We found a child with children
+							continue;
+						} else {
+							// We didn't find anything, so go back up to our parent
+							child = parent;
+							parent = child->GetParent();
+							if ( parent == gui->GetDesktop() ) {
+								// We got back to the desktop, so wrap around but don't actually go to the desktop
+								parent = NULL;
+								child = NULL;
+							}
+						}
+					}
+				}
+			} else if (event->evValue == K_ESCAPE && event->evValue2) {
+				if (GetFocusedChild()) {
+					const char *childRet = GetFocusedChild()->HandleEvent(event, updateVisuals);
+					if (childRet && *childRet) {
+						xenonEventDepth--;
+						return childRet;
+					}
+				}
+				RunScript( ON_ESC );
+			} else if (event->evValue == K_ENTER ) {
+				if (GetFocusedChild()) {
+					const char *childRet = GetFocusedChild()->HandleEvent(event, updateVisuals);
+					if (childRet && *childRet) {
+						xenonEventDepth--;
+						return childRet;
+					}
+				}
+				if ( flags & WIN_WANTENTER ) {
+					if ( event->evValue2 ) {
+						RunScript( ON_ACTION );
+					} else {
+						RunScript( ON_ACTIONRELEASE );
+					}
+				}
+			} else if ( event->evValue == K_JOY1 || event->evValue == K_JOY13 ) {
+				if ( !event->evValue2 ) {
+					xenonPadState[1] = -1;
+				} else if ( (float)xenonPadState[0] == -1.0f ) {
+					if ( event->evValue2 != 2 ) {
+						xenonPadState[0] = 500;
+					}
+					RunPadScript( ON_ACTION );
+					if ( GetFocusedChild() ) {
+						GetFocusedChild()->HandleEvent( event, updateVisuals );
+					}
+					xenonPadState[0] = 100;
+				}
+			} else if ( event->evValue == K_JOY2 || event->evValue == K_JOY14 ) {
+				if ( !event->evValue2 ) {
+					xenonPadState[1] = -1;
+				} else if ( (float)xenonPadState[0] == -1.0f ) {
+					RunPadScript( ON_PAD_CANCEL );
+					if ( GetFocusedChild() ) {
+						GetFocusedChild()->HandleEvent( event, updateVisuals );
+					}
+					xenonPadState[0] = 100;
+				}
+			} else if ( event->evValue == K_JOY3 ) {
+				if ( event->evValue2 ) {
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_OPT1 );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY4 ) {
+				if ( event->evValue2 ) {
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_OPT2 );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY6 ) {
+				if ( event->evValue2 ) {
+					xenonCodeArmed = 1;
+					xenonUserState.CodeButton( -2 );
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_SHOULDERL );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				} else {
+					xenonCodeArmed = 0;
+				}
+			} else if ( event->evValue == K_JOY5 ) {
+				if ( event->evValue2 ) {
+					if ( xenonCodeArmed && parent && !idStr::Icmp( parent->name, "MainMenu" ) ) {
+						xenonUserState.CodeButton( -1, &sessLocal );
+					}
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_SHOULDERR );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY7 ) {
+				if ( event->evValue2 ) {
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_TRIGGERL );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY8 ) {
+				if ( event->evValue2 ) {
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_TRIGGERR );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY9 || event->evValue == K_JOY17 ) {
+				if ( !event->evValue2 ) {
+					xenonPadState[2] = -1;
+				} else {
+					if ( xenonCodeArmed && parent && !idStr::Icmp( parent->name, "MainMenu" ) ) {
+						xenonUserState.CodeButton( 0 );
+					}
+					if ( event->evValue2 != 2 ) {
+						xenonPadState[2] = 500;
+					}
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_UP );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY10 || event->evValue == K_JOY18 ) {
+				if ( xenonCodeArmed && parent && !idStr::Icmp( parent->name, "MainMenu" ) ) {
+					xenonUserState.CodeButton( 1 );
+				}
+				if ( !event->evValue2 ) {
+					xenonPadState[3] = -1;
+				} else {
+					if ( event->evValue2 != 2 ) {
+						xenonPadState[3] = 500;
+					}
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_DOWN );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY11 || event->evValue == K_JOY19 ) {
+				if ( !event->evValue2 ) {
+					xenonPadState[4] = -1;
+				} else {
+					if ( xenonCodeArmed && parent && !idStr::Icmp( parent->name, "MainMenu" ) ) {
+						xenonUserState.CodeButton( 2 );
+					}
+					if ( event->evValue2 != 2 ) {
+						xenonPadState[4] = 500;
+					}
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_LEFT );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else if ( event->evValue == K_JOY12 || event->evValue == K_JOY20 ) {
+				if ( !event->evValue2 ) {
+					xenonPadState[5] = -1;
+				} else {
+					if ( xenonCodeArmed && parent && !idStr::Icmp( parent->name, "MainMenu" ) ) {
+						xenonUserState.CodeButton( 3 );
+					}
+					if ( event->evValue2 != 2 ) {
+						xenonPadState[5] = 500;
+					}
+					if ( (float)xenonPadState[0] == -1.0f ) {
+						RunPadScript( ON_PAD_RIGHT );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+						xenonPadState[0] = 100;
+					}
+				}
+			} else {
+				if (GetFocusedChild()) {
+					const char *childRet = GetFocusedChild()->HandleEvent(event, updateVisuals);
+					if (childRet && *childRet) {
+						xenonEventDepth--;
+						return childRet;
+					}
+				}
+			}
+
+		} else if (event->evType == SE_MOUSE) {
+			if (updateVisuals) {
+				*updateVisuals = true;
+			}
+			const char *mouseRet = RouteMouseCoords(event->evValue, event->evValue2);
+			if (mouseRet && *mouseRet) {
+				xenonEventDepth--;
+				return mouseRet;
+			}
+		} else if (event->evType == SE_NONE) {
+		} else if (event->evType == SE_JOYSTICK_AXIS) {
+			if ( event->evValue == 0 ) {
+				if ( event->evValue2 < -60 ) {
+					xenonPadState[9] = -1;
+					if ( (float)xenonPadState[8] < 350.0f ) {
+						xenonPadState[8] = 500;
+						RunPadScript( ON_PAD_LEFT );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+					}
+				} else if ( event->evValue2 > 60 ) {
+					xenonPadState[8] = -1;
+					if ( (float)xenonPadState[9] < 350.0f ) {
+						xenonPadState[9] = 500;
+						RunPadScript( ON_PAD_RIGHT );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+					}
+				} else {
+					xenonPadState[8] = -1;
+					xenonPadState[9] = -1;
+				}
+			} else if ( event->evValue == 1 ) {
+				if ( event->evValue2 < -60 ) {
+					xenonPadState[6] = -1;
+					if ( xenonPadState[7] < 200 ) {
+						xenonPadState[7] = 500;
+						RunPadScript( ON_PAD_DOWN );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+					}
+				} else if ( event->evValue2 > 60 ) {
+					xenonPadState[7] = -1;
+					if ( xenonPadState[6] < 200 ) {
+						xenonPadState[6] = 500;
+						RunPadScript( ON_PAD_UP );
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( event, updateVisuals );
+						}
+					}
+				} else {
+					xenonPadState[6] = -1;
+					xenonPadState[7] = -1;
+				}
+			}
+		} else if (event->evType == SE_CHAR) {
+			if (GetFocusedChild()) {
+				const char *childRet = GetFocusedChild()->HandleEvent(event, updateVisuals);
+				if (childRet && *childRet) {
+					xenonEventDepth--;
+					return childRet;
+				}
+			}
+		}
+	}
+
+	// held directions repeat
+	if ( flags & WIN_DESKTOP ) {
+		int time = gui->GetTime();
+		for ( int i = 0; i < 10; i++ ) {
+			if ( xenonPadState[i] > 0 ) {
+				if ( time > lastTime ) {
+					xenonPadState[i] -= time - lastTime;
+				}
+				if ( xenonPadState[i] <= 0 ) {
+					if ( i < 2 ) {
+						xenonPadState[i] = -1;
+					} else {
+						if ( i == 4 || i == 5 || i == 8 || i == 9 ) {
+							xenonPadState[i] += 150.0f;
+						} else {
+							xenonPadState[i] += 300;
+						}
+						sysEvent_t repeat;
+						repeat.evType = SE_KEY;
+						repeat.evValue2 = 2;
+						repeat.evPtrLength = 0;
+						repeat.evPtr = NULL;
+						switch ( i ) {
+							case 0:
+								RunPadScript( ON_ACTION );
+								repeat.evValue = K_JOY1;
+								break;
+							case 1:
+								RunPadScript( ON_PAD_CANCEL );
+								repeat.evValue = K_JOY2;
+								break;
+							case 2:
+							case 6:
+								RunPadScript( ON_PAD_UP );
+								repeat.evValue = K_JOY9;
+								break;
+							case 3:
+							case 7:
+								RunPadScript( ON_PAD_DOWN );
+								repeat.evValue = K_JOY10;
+								break;
+							case 4:
+							case 8:
+								RunPadScript( ON_PAD_LEFT );
+								repeat.evValue = K_JOY11;
+								break;
+							case 5:
+							case 9:
+								RunPadScript( ON_PAD_RIGHT );
+								repeat.evValue = K_JOY12;
+								break;
+						}
+						if ( GetFocusedChild() ) {
+							GetFocusedChild()->HandleEvent( &repeat, NULL );
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if ( collect ) {
+		gui->GetReturnCmd() += cmd;
+		if ( gui->GetPendingCmd().Length() ) {
+			gui->GetReturnCmd() += " ; ";
+			gui->GetReturnCmd() += gui->GetPendingCmd();
+			gui->GetPendingCmd().Clear();
+		}
+		gui->GetReturnCmd() += " ; ";
+	} else {
+		gui->GetReturnCmd() = cmd;
+		if ( gui->GetPendingCmd().Length() ) {
+			gui->GetReturnCmd() += " ; ";
+			gui->GetReturnCmd() += gui->GetPendingCmd();
+			gui->GetPendingCmd().Clear();
+		}
+	}
+	cmd = "";
+	xenonEventDepth--;
+	return gui->GetReturnCmd();
+}
+#else
 const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) {
 	static bool actionDownRun;
 	static bool actionUpRun;
@@ -1047,6 +1663,7 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 	cmd = "";
 	return gui->GetReturnCmd();
 }
+#endif
 
 /*
 ================

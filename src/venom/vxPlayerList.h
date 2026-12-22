@@ -42,6 +42,7 @@ public:
 	void				SetTalking( XUID xuid, int isTalking );			// 0x828081F0
 	void				AddRecentPlayer( const char *name, XUID xuid );	// 0x82809858: keeps the last 16
 	void				AddFeedbackPlayer( const char *name, XUID xuid );	// 0x82809998
+	void				ListFeedback( idListGUI *list );				// 0x8280C498: fills the list of players to review
 	void				SetScoreboardOrder( int teamGame );				// 0x82809A58: by score, then deaths
 	void				RemovePlayer( XUID xuid );						// 0x82809EE8
 	void				AddPlayer( const char *name, XUID xuid, int team );	// 0x8280A028

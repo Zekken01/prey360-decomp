@@ -33,6 +33,12 @@ If you have questions concerning this license or the applicable additional terms
 #include "Winvar.h"
 #include "GuiScript.h"
 #include "UserInterfaceLocal.h"
+#ifdef _XENON
+#include "../renderer/Image.h"
+
+extern char				xenonNoSaving;				// Session.cpp
+extern idCVar			g_VenomInputControllerID;	// Common.cpp
+#endif
 
 
 /*
@@ -81,6 +87,134 @@ void Script_SetFocus(idWindow *window, idList<idGSWinVar> *src) {
 		}
 	}
 }
+
+#ifdef _XENON
+idWindow *				xenonSavedFocus = NULL;		// 0x82E82028: see Script_PushFocus
+
+/*
+=========================
+SetNoSaving
+
+A controller ID below -1 is that of a player who plays without saving, stored as -2 - ID.
+=========================
+*/
+void SetNoSaving( int mode ) {		// 0x82725838. Name UNVERIFIED
+	int controller = g_VenomInputControllerID.GetInteger();
+
+	switch ( mode ) {
+		case 0:
+			xenonNoSaving = 0;
+			break;
+		case 1:
+			xenonNoSaving = 1;
+			break;
+		case 2:
+			if ( xenonNoSaving == 1 ) {
+				xenonNoSaving = 2;
+			}
+			break;
+		case 3:
+			if ( xenonNoSaving == 2 ) {
+				xenonNoSaving = 1;
+			}
+			break;
+	}
+	if ( xenonNoSaving == 1 ) {
+		if ( controller > -1 ) {
+			g_VenomInputControllerID.SetInteger( -2 - controller );
+		}
+	} else if ( controller < 0 ) {
+		g_VenomInputControllerID.SetInteger( -2 - controller );
+	}
+}
+
+/*
+=========================
+Script_PushFocus
+=========================
+*/
+void Script_PushFocus( idWindow *window, idList<idGSWinVar> *src ) {
+	xenonSavedFocus = window->GetGui()->GetDesktop()->GetFocusedChild();
+	Script_SetFocus( window, src );
+}
+
+/*
+=========================
+Script_PopFocus
+=========================
+*/
+void Script_PopFocus( idWindow *window, idList<idGSWinVar> *src ) {
+	if ( xenonSavedFocus ) {
+		if ( idStr::Icmp( xenonSavedFocus->GetName(), "nullWindow" ) ) {
+			window->SetFocus( xenonSavedFocus );
+		}
+		xenonSavedFocus = NULL;
+	}
+}
+
+/*
+=========================
+Script_FlushImage
+
+Frees the background image of a window.
+=========================
+*/
+void Script_FlushImage( idWindow *window, idList<idGSWinVar> *src ) {
+	idWinStr *parm = dynamic_cast<idWinStr*>( (*src)[0].var );
+	if ( parm ) {
+		drawWin_t *win = window->GetGui()->GetDesktop()->FindChildByName( *parm );
+		if ( win ) {
+			if ( win->win ) {
+				if ( win->win->background ) {
+					win->win->background->GetStage( 0 )->texture.image->PurgeImage();
+				}
+			} else if ( win->simp ) {
+				if ( win->simp->background ) {
+					win->simp->background->GetStage( 0 )->texture.image->PurgeImage();
+				}
+			}
+		}
+	}
+}
+
+/*
+=========================
+Script_RegisterButton
+
+Makes the background of a window one of the button icons DrawText can show.
+=========================
+*/
+void Script_RegisterButton( idWindow *window, idList<idGSWinVar> *src ) {
+	idWinStr *parm = dynamic_cast<idWinStr*>( (*src)[0].var );
+	idWinStr *button = dynamic_cast<idWinStr*>( (*src)[1].var );
+	int num = button->c_str()[0] - '0';
+	if ( parm ) {
+		drawWin_t *win = window->GetGui()->GetDesktop()->FindChildByName( *parm );
+		if ( win ) {
+			if ( win->win ) {
+				if ( win->win->background ) {
+					win->win->dc->buttonIcons[num] = win->win->background;
+				}
+			} else if ( win->simp ) {
+				idSimpleWindow *simp = win->simp;
+				if ( simp->background ) {
+					simp->dc->buttonIcons[num] = simp->background;
+				}
+			}
+		}
+	}
+}
+
+/*
+=========================
+Script_NoSaving
+=========================
+*/
+void Script_NoSaving( idWindow *window, idList<idGSWinVar> *src ) {
+	idWinStr *parm = dynamic_cast<idWinStr*>( (*src)[0].var );
+	SetNoSaving( parm->c_str()[0] - '0' );
+}
+#endif
 
 /*
 =========================
@@ -334,6 +468,13 @@ guiCommandDef_t commandList[] = {
 	{ "resetCapture", Script_ResetCapture, 1, 1 },		// HUMANHEAD
 	{ "inc", Script_Inc, 2, 2 },						// HUMANHEAD
 	{ "dec", Script_Dec, 2, 2 },						// HUMANHEAD
+#ifdef _XENON
+	{ "pushFocus", Script_PushFocus, 1, 1 },
+	{ "popFocus", Script_PopFocus, 0, 0 },
+	{ "flushImage", Script_FlushImage, 1, 1 },
+	{ "registerButton", Script_RegisterButton, 2, 2 },
+	{ "venom_noSaving", Script_NoSaving, 1, 1 },
+#endif
 	{ "endGame", Script_EndGame, 0, 0 },
 	{ "resetTime", Script_ResetTime, 0, 2 },
 	{ "showCursor", Script_ShowCursor, 1, 1 },

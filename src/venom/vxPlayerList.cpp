@@ -254,6 +254,23 @@ void vxPlayerList::AddFeedbackPlayer( const char *name, XUID xuid ) {
 
 /*
 ===========
+vxPlayerList::ListFeedback
+
+The players of the last match, then recent ones. Retail hands va the idStr itself instead of
+its text.
+===========
+*/
+void vxPlayerList::ListFeedback( idListGUI *list ) {
+	for ( int i = 0; numFeedback < VX_MAX_FEEDBACK - 1 && i < numRecent; i++ ) {
+		AddFeedbackPlayer( recentNames[i], recentXuids[i] );
+	}
+	for ( int i = 0; i < numFeedback; i++ ) {
+		list->Add( i, va( "%s\t", feedbackNames[i] ) );
+	}
+}
+
+/*
+===========
 vxPlayerList::SetScoreboardOrder
 ===========
 */

@@ -126,7 +126,7 @@ int vxSaveGame::Begin( int slot, void *unused, const char *mapName ) {
 	void *	buffer = xenonAutosaveBuffer;
 
 	if ( state == 1 ) {
-		if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 			return 0;
 		}
 		if ( XGetOverlappedResult( &overlapped, &written, FALSE ) == ERROR_FUNCTION_FAILED ) {
@@ -212,7 +212,7 @@ vxSaveGame::Poll
 */
 int vxSaveGame::Poll( void ) {
 	if ( state == 4 ) {
-		if ( overlapped.InternalLow != ERROR_IO_PENDING ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
 			autosaveWriting = false;
 			state = -1;
 			return 1;
@@ -255,7 +255,7 @@ vxSaveGame::PollDeviceSelector
 int vxSaveGame::PollDeviceSelector( void ) {
 	DWORD	result;
 
-	if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 		return 0;
 	}
 	DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
@@ -286,7 +286,7 @@ vxSaveGame::PollCreateAutosave
 =================
 */
 int vxSaveGame::PollCreateAutosave( void ) {
-	if ( state == 1 && overlapped.InternalLow != ERROR_IO_PENDING ) {
+	if ( state == 1 && XHasOverlappedIoCompleted( &overlapped ) ) {
 		XContentClose( "save", NULL );
 		state = -1;
 		return 1;
@@ -302,7 +302,7 @@ vxSaveGame::PollAutosaveDevice
 int vxSaveGame::PollAutosaveDevice( void ) {
 	DWORD	result;
 
-	if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 		return 0;
 	}
 	DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
@@ -423,7 +423,7 @@ int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
 			state = -1;
 			return 1;
 		}
-		if ( overlapped.InternalLow != ERROR_IO_PENDING ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
 			DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
 			if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
 				*size = -1;
@@ -459,7 +459,7 @@ int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
 		CloseHandle( file );
 		XContentClose( "load", NULL );
 	} else if ( state == 3 ) {
-		if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 			return 0;
 		}
 		XGetOverlappedResult( &overlapped, &read, FALSE );
@@ -498,7 +498,7 @@ int vxSaveGame::PollReadProfile( void *dest, int size, int *done ) {
 
 	*done = 0;
 	if ( state == 1 ) {
-		if ( xenonProfileOverlapped.InternalLow != ERROR_IO_PENDING ) {
+		if ( XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
 			XGetOverlappedResult( &overlapped, &result, FALSE );
 			XUSER_READ_PROFILE_SETTING_RESULT *profile = xenonProfileResult;
 			if ( !profile->pSettings[0].data.binary.pbData ) {
@@ -579,7 +579,7 @@ int vxSaveGame::PollNewest( int unused ) {
 	if ( numContent == 0 ) {
 		return -1;
 	}
-	if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 		return -2;
 	}
 	if ( XGetOverlappedResult( &overlapped, &result, FALSE ) == ERROR_SUCCESS ) {
@@ -714,7 +714,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 	char	name[32];
 
 	if ( state == 0 ) {
-		if ( overlapped.InternalLow == ERROR_IO_PENDING || GetTickCount() <= statsTime + 500 ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) || GetTickCount() <= statsTime + 500 ) {
 			return -1;
 		}
 		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
@@ -792,7 +792,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 	}
 
 	if ( state == 1 ) {
-		if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 			return -1;
 		}
 		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
@@ -823,7 +823,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 	}
 
 	if ( state == 2 ) {
-		if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 			return -1;
 		}
 		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
@@ -844,7 +844,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 
 	if ( state == 3 ) {
 		if ( enumerator ) {
-			if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 				return -1;
 			}
 			DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
@@ -894,7 +894,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 	}
 
 	if ( state == 4 ) {
-		if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 			return -1;
 		}
 		delete[] friends;
@@ -1078,7 +1078,7 @@ int vxSaveGame::PollSlotNames( void ) {
 			return 1;
 		}
 		if ( state > VX_MAX_SAVES + 1 ) {
-			if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 				return 0;
 			}
 			int i = state - 51;
@@ -1114,7 +1114,7 @@ int vxSaveGame::PollSlotNames( void ) {
 		}
 	}
 
-	if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
+	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 		return 0;
 	}
 	XGetOverlappedResult( &overlapped, &numContent, FALSE );
