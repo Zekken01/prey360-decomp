@@ -1385,7 +1385,8 @@ findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const ch
 						pakFile->size = ReadLineInt( &text );
 						pakFile->offset = ReadLineInt( &text );
 						pakFile->unknown38 = ReadLineInt( &text );
-						DWORD offset = pakFile->offset + indexSize;
+						int start = pakFile->offset;
+						DWORD offset = start + indexSize;
 						pakFile->offset = 0;
 						if ( SetFilePointer( handle, offset, NULL, FILE_BEGIN ) != offset ) {
 							CloseHandle( handle );

@@ -1,7 +1,7 @@
 """Search for the source form that reproduces retail's code: random small rewrites of one function.
 
 Usage: python tools/permute.py <src.cpp> '<start of the function definition>' '<symbol>' <retail va>
-                               [-c src,src,...] [-n trials] [-j jobs] [-k kinds] [-x] [-s seed]
+                               [-c src,src,...] [-n trials] [-j jobs] [-k kinds] [-x|-X] [-o] [-s seed]
 
 Each trial rewrites the function (operand order, statement order, declarations, loop and branch forms,
 temporaries), compiles only its file, links it with the -c companions and counts the masked differences
@@ -10,13 +10,14 @@ where noted as a risk by the search itself (swapped statements that share nothin
 printed diff before using it. The best body goes to build/perm/<tag>/best.txt; no source file is changed.
 
 Preprocessor conditions inside the function are resolved for the Xenon build first.
--c auto (the default) finds the companions: of the objects that define something the file refers to, those
-that bring the function closer to retail (inlined callees, argument registers).
+-c auto (the default) finds the context by itself: the companion objects and the exports that bring the
+function closest to retail.
 -k expr,swap restricts the rewrites to these kinds (see mutate); for a function that differs only in the
 order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
 -k ref reads a value through a reference or an inline call instead of by name (PermRef, PermVal in the result
 stand for a reference variable, a const T & bound to a temporary, or an inline accessor in the original).
--x exports the function, so its callers in the file do not specialise it.
+-x exports the function, so its callers in the file do not specialise it; -X exports all that the full link exports.
+-o keeps functions out of line that retail calls and the small link would inline.
 """
 import difflib
 import hashlib
@@ -702,14 +703,14 @@ class Search:
         shutil.rmtree(self.dir, ignore_errors=True)
         os.makedirs(self.dir)
         self.objs = [cc.obj_path(s) for s in comp]
-        self.extra = ["/EXPORT:" + sym] if export else []
-        img = pe.Image(ORIG)
-        n = None
+        self.export, self.linked, self.orig = export, "", pe.Image(ORIG)
+        self.tables()
+        img, n = self.orig, None
         for l in open(os.path.join(ROOT, "config", "coverage_all.txt")):
             p = l.split(None, 2)
             if int(p[0], 16) == va:
                 n = int(p[1])
-        self.theirs = self.words(img.read(va, n))
+        self.theirs, self.size = self.words(img.read(va, n)), n
         self.local = threading.local()
         self.count, self.lock = 0, threading.Lock()
 
@@ -725,72 +726,138 @@ class Search:
     def text(self, tree):
         return self.pre + (HELPERS if "ref" in KINDS else "") + self.sig + show(tree, 0).rstrip("\n") + self.post
 
-    def companions(self, tree, pool):
-        """Pick companion objects by forward selection; the choice is kept in build/perm/companions.txt."""
-        memo = os.path.join(ROOT, "build", "perm", "companions.txt")
-        base = self.score(tree)
-        if os.path.exists(memo):
-            for l in open(memo):
-                p = l.rstrip("\n").split("\t")
-                if p[0] == self.sym:
-                    self.objs = [o for o in p[1].split(",") if o]
-                    return
-        if base is None:
-            return
-        where = {}
+    def tables(self):
+        """Where every function of the last full link lives, and which of them that link exported."""
+        self.out, self.copies, self.names, self.sources = set(), {}, {}, {}
+        for l in open(os.path.join(ROOT, "config", "match_all.txt")):
+            p = l.split()
+            if len(p) > 3 and len(p[1]) == 8 and p[0] in ("EXACT", "MASKED"):
+                self.names[int(p[1], 16)] = p[3]
+        for f in ("idlib", "game", "engine"):
+            for l in open(os.path.join(ROOT, "config", "files_%s.txt" % f)):
+                if l.strip():
+                    self.sources.setdefault(os.path.splitext(os.path.basename(l.strip()))[0].lower() + ".obj", os.path.join(ROOT, l.strip()))
+        self.where, self.exported = {}, set()
         for l in open(os.path.join(ROOT, "build", "snap", "all.map"), encoding="latin1"):
             p = l.split()
             if len(p) >= 4 and p[-1].endswith(".obj") and ":" in p[0]:
-                where.setdefault(p[1], p[-1])
+                self.where.setdefault(p[1], p[-1].lower())
+        deff = os.path.join(ROOT, "build", "link", "all.def")
+        if os.path.exists(deff):
+            self.exported = {l.strip() for l in open(deff)} - {"EXPORTS"}
+
+    def calls(self, img, a, n, names):
+        code, out = img.read(a, n), []
+        for i in range(0, n - 3, 4):
+            w, = struct.unpack_from(">I", code, i)
+            if w >> 26 == 18 and w & 1:
+                t = w & 0x3FFFFFC
+                out.append(names.get(a + i + (t - 0x4000000 if t & 0x2000000 else t), "?"))
+        return out
+
+    def outline(self, tree, one=False):
+        """Functions retail calls and this link inlines get __declspec( noinline ), here and in copies of the
+        companions' sources. Returns their names."""
+        img = pe.Image(os.path.join(self.local.dir, "t.pe"))
+        funcs = map_functions(open(os.path.join(self.local.dir, "t.map"), encoding="latin1").read(), img)
+        me = [(a, n) for a, n, s in funcs if s == self.sym]
+        if not me:
+            return []
+        ours = set(self.calls(img, me[0][0], me[0][1], {a: s for a, _, s in funcs}))
+        want = [x for x in self.calls(self.orig, self.va, self.size, self.names) if x not in ours and x.startswith("?")]
+        done = []
+        for sym in dict.fromkeys(want):
+            q = re.match(r"\?(\w+)@(?:(\w+)@)?@", sym)
+            obj = self.where.get(sym)
+            if not q or sym in self.out or obj is None or (one and done):
+                continue
+            self.out.add(sym)
+            pat = re.compile(r"^(?=[A-Za-z_])(?!return\b|else\b)([^\n;(]*\b%s\s*\([^;{]*\)\s*(?:const\s*)?\{)" % ((q.group(2) + r"::" if q.group(2) else "") + q.group(1)), re.M)
+            if obj == os.path.splitext(os.path.basename(self.path))[0].lower() + ".obj":
+                a, k = pat.subn(r"__declspec( noinline ) \1", self.pre)
+                b, m = pat.subn(r"__declspec( noinline ) \1", self.post)
+                self.pre, self.post = a, b
+                if k + m:
+                    done.append(sym)
+                continue
+            src = self.sources.get(obj)
+            if not src:
+                continue
+            text = self.copies.get(src) or open(src, "rb").read().decode("latin1").replace("\r\n", "\n")
+            text, k = pat.subn(r"__declspec( noinline ) \1", text)
+            if k:
+                self.copies[src] = text
+                done.append(sym)
+        for src, text in self.copies.items():
+            d = os.path.join(self.dir, "copies")
+            os.makedirs(d, exist_ok=True)
+            c = os.path.join(d, os.path.basename(src))
+            open(c, "wb").write(text.encode("latin1"))
+            idl = ["/D__IDLIB__"] if os.sep + "idLib" + os.sep in os.path.abspath(src) else []
+            obj = os.path.splitext(c)[0] + ".obj"
+            rc, txt = xdk.run("cl", cc.FLAGS + idl + ["/I" + os.path.dirname(os.path.abspath(src)), "/Fo" + obj, c], cwd=ROOT, timeout=300)
+            if not rc:
+                old = os.path.basename(obj).lower()
+                self.objs = [o for o in self.objs if os.path.basename(o).lower() != old] + [obj]
+        return done
+
+    def companions(self, tree, pool):
+        """Find the context that comes closest to the full link: the companion objects (those that define
+        something the file refers to, then what those refer to) and what is exported (nothing, the function,
+        or all that the full link exports). The choice is kept in build/perm/companions.txt."""
+        memo = os.path.join(ROOT, "build", "perm", "companions.txt")
+        if os.path.exists(memo):
+            for l in open(memo):
+                p = l.rstrip("\n").split("\t")
+                if p[0] == self.sym and len(p) == 3:
+                    self.objs, self.export = [o for o in p[1].split(",") if o], p[2]
+                    return
         paths = {}
         for d, _, fs in os.walk(os.path.join(ROOT, "build", "obj")):
             for f in fs:
                 paths.setdefault(f.lower(), os.path.join(d, f))
         me = os.path.splitext(os.path.basename(self.path))[0].lower() + ".obj"
-        need = {where.get(x, "").lower() for x in re.findall(r"LNK2001.*\((\S+)\)\s*$", self.linked, re.M)}
-        cand = [paths[o] for o in sorted(need) if o in paths and o != me]
-        chosen, best = [], base
-        while cand and best:
-            def one(o):
-                return self.score(tree, chosen + [o])
-            res = sorted((v, o) for v, o in zip(pool.map(one, cand), cand) if v is not None and v < best)
-            if not res:
+        if self.score(tree, [], "") is None and not self.linked:
+            return
+        sets, objs = [[]], []
+        for depth in range(2):
+            need = {self.where.get(x, "") for x in re.findall(r"LNK2001.*\((\S+)\)\s*$", self.linked, re.M)}
+            more = [paths[o] for o in sorted(need) if o in paths and o != me and paths[o] not in objs]
+            if not more:
                 break
-            both = self.score(tree, chosen + [o for v, o in res]) if len(res) > 1 else None
-            if both is not None and both < res[0][0]:
-                chosen, best = chosen + [o for v, o in res], both
+            objs = objs + more
+            sets.append(objs)
+            self.score(tree, objs, "")
+        jobs = [(o, x) for o in sets for x in ("", "one", "all")]
+        res = [(v, len(o), k) for k, (v, (o, x)) in enumerate(zip(pool.map(lambda j: self.score(tree, *j), jobs), jobs)) if v is not None]
+        if not res:
+            return
+        best, _, k = min(res)
+        chosen, export = jobs[k]
+        print("context: %d with %d objects, exports: %s" % (best, len(chosen), export or "none"), flush=True)
+        n = 2
+        while len(chosen) > 1 and n <= 2 * len(chosen):  # leave out what does no good
+            size = max(1, len(chosen) // n)
+            parts = [chosen[a:a + size] for a in range(0, len(chosen), size)]
+            res = list(pool.map(lambda q: self.score(tree, [o for o in chosen if o not in q], export), parts))
+            drop = [q for v, q in zip(res, parts) if v is not None and v <= best]
+            for q in ([sum(drop, [])] if len(drop) > 1 else []) + drop[:1]:
+                rest = [o for o in chosen if o not in q]
+                v = self.score(tree, rest, export)
+                if v is not None and v <= best:
+                    chosen, best = rest, v
+                    break
             else:
-                chosen, best = chosen + [res[0][1]], res[0][0]
-            print("companions: %d  %s" % (best, " ".join(os.path.basename(o) for o in chosen)), flush=True)
-            cand = [o for o in cand if o not in chosen]
-        if best > 8:  # nothing helps alone: take everything, then leave out what does no good
-            rest = [paths[o] for o in sorted(need) if o in paths and o != me]
-            every = self.score(tree, rest)
-            print("companions: %s with all %d" % (every, len(rest)), flush=True)
-            if every is not None and every < best:
-                chosen, best = rest, every
-                while len(chosen) > 1:
-                    res = list(pool.map(lambda o: self.score(tree, [x for x in chosen if x != o]), chosen))
-                    drop = sorted((v, o) for v, o in zip(res, chosen) if v is not None and v <= best)
-                    if not drop:
-                        break
-                    both = [o for o in chosen if o not in {o for v, o in drop}]
-                    v = self.score(tree, both)
-                    if v is not None and v <= drop[0][0]:
-                        chosen, best = both, v
-                    else:
-                        half = {o for v, o in drop[:max(1, len(drop) // 3)]}
-                        v = self.score(tree, [o for o in chosen if o not in half])
-                        if v is not None and v <= best:
-                            chosen, best = [o for o in chosen if o not in half], v
-                        else:
-                            chosen, best = [o for o in chosen if o != drop[0][1]], drop[0][0]
-                    print("companions: %d  with %d" % (best, len(chosen)), flush=True)
-        self.objs = chosen
+                n *= 2
+                if size == 1:
+                    break
+        print("context: %d with %d objects" % (best, len(chosen)), flush=True)
+        self.objs, self.export = chosen, export
+        os.makedirs(os.path.dirname(memo), exist_ok=True)
         with open(memo, "a") as f:
-            f.write("%s\t%s\n" % (self.sym, ",".join(chosen)))
+            f.write("%s\t%s\t%s\n" % (self.sym, ",".join(chosen), export))
 
-    def score(self, tree, objs=None):
+    def score(self, tree, objs=None, export=None):
         """Masked differences (None: does not compile)."""
         d = getattr(self.local, "dir", None)
         if d is None:
@@ -810,9 +877,16 @@ class Search:
             self.error = txt
             return None
         rsp = os.path.join(d, "t.rsp")
-        open(rsp, "w").write("\n".join('"%s"' % o for o in [obj] + (self.objs if objs is None else objs)))
+        objs = self.objs if objs is None else objs
+        export = self.export if export is None else export
+        open(rsp, "w").write("\n".join('"%s"' % o for o in [obj] + objs))
+        extra = ["/EXPORT:" + self.sym] if export == "one" else []
+        if export == "all":
+            here = {os.path.basename(o).lower() for o in [obj] + objs}
+            open(os.path.join(d, "t.def"), "w").write("EXPORTS\n" + "".join("    %s\n" % x for x in sorted(self.exported) if self.where.get(x) in here))
+            extra = ["/DEF:t.def"]
         _, self.linked = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF",
-                         "/IGNORE:4006,4088,4102,4197"] + self.extra + ["/OUT:t.exe", "/MAP:t.map", "@" + rsp], cwd=d, timeout=900)
+                         "/IGNORE:4006,4088,4102,4197"] + extra + ["/OUT:t.exe", "/MAP:t.map", "@" + rsp], cwd=d, timeout=900)
         if not os.path.exists(os.path.join(d, "t.pe")):
             return None
         img = pe.Image(os.path.join(d, "t.pe"))
@@ -843,14 +917,31 @@ def main():
     comp = [] if auto else [c for c in comp.split(",") if c and c != "-"]
     n, jobs = int(opt("-n", "2000")), int(opt("-j", str(max(1, (os.cpu_count() or 4) - 3))))
     rng = random.Random(int(opt("-s", "1")))
-    export = "-x" in a
-    if export:
-        a.remove("-x")
+    export = "one" if "-x" in a else "all" if "-X" in a else ""
+    outline = "-o" in a
+    a = [x for x in a if x not in ("-x", "-X", "-o")]
     s = Search(a[0], a[1], a[2], int(a[3], 16), comp, export)
     if auto:
         with ThreadPoolExecutor(jobs) as ex:
             s.companions(s.tree, ex)
     base = s.score(copy(s.tree))
+    one, tries = False, 0
+    while base and outline and tries < 25:
+        tries += 1
+        keep = s.pre, s.post, list(s.objs), dict(s.copies), set(s.out)
+        s.score(copy(s.tree))
+        names = s.outline(s.tree, one)
+        if not names:
+            break
+        v = s.score(copy(s.tree))
+        print("out of line: %s: %s differences" % (" ".join(names), v), flush=True)
+        if v is None or v > base:
+            s.pre, s.post, s.objs, s.copies = keep[:4]
+            if not one:
+                s.out = keep[4]
+            one = True
+            continue
+        base = v
     if base is None:
         raise SystemExit("the rewritten source does not build:\n" + getattr(s, "error", "")[:2000])
     print("start: %d differences" % base, flush=True)

@@ -153,14 +153,13 @@ idDict::SetDefaults
 */
 void idDict::SetDefaults( const idDict *dict ) {
 	int i, n;
-	const idKeyValue *kv, *def;
+	const idKeyValue *def;
 	idKeyValue newkv;
 
 	n = dict->args.Num();
 	for( i = 0; i < n; i++ ) {
 		def = &dict->args[i];
-		kv = FindKey( def->GetKey() );
-		if ( !kv ) {
+		if ( !FindKey( def->GetKey() ) ) {
 			newkv.key = globalKeys.CopyString( def->key );
 			newkv.value = globalValues.CopyString( def->value );
 			argHash.Add( argHash.GenerateKey( newkv.GetKey(), false ), args.Append( newkv ) );
@@ -507,7 +506,8 @@ void idDict::Delete( const char *key ) {
 	int hash, i;
 
 	hash = argHash.GenerateKey( key, false );
-	for ( i = argHash.First( hash ); i != -1; i = argHash.Next( i ) ) {
+	i = argHash.First( hash );
+	while ( i != -1 ) {
 		if ( args[i].GetKey().Icmp( key ) == 0 ) {
 			globalKeys.FreeString( args[i].key );
 			globalValues.FreeString( args[i].value );
@@ -515,6 +515,7 @@ void idDict::Delete( const char *key ) {
 			argHash.RemoveIndex( hash, i );
 			break;
 		}
+		i = argHash.Next( i );
 	}
 
 #if 0

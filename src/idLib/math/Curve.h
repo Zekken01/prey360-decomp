@@ -75,6 +75,7 @@ idCurve::~idCurve
 */
 template< class type >
 ID_INLINE idCurve<type>::~idCurve( void ) {
+	Clear();
 }
 
 /*

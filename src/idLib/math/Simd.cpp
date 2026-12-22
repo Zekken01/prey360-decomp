@@ -44,6 +44,7 @@ void idSIMD::InitProcessor( const char *module, bool forceGeneric ) {
 
 	// XENON: no test of the processor or of com_forceGenericSIMD
 	processor = new idSIMD_Xenon;
+	static_cast<idSIMD_Xenon *>( processor )->InitTables();
 	processor->cpuid = CPUID_ALTIVEC;
 
 	newProcessor = processor;

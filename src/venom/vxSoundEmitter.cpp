@@ -872,7 +872,7 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 
 	// if the sample is onDemand (voice mails, etc), load it now
 	if ( chan->leadinSample->purged ) {
-		int		start = Sys_Milliseconds();
+		const int &start = Sys_Milliseconds();
 		chan->leadinSample->Load();
 		int		end = Sys_Milliseconds();
 		session->TimeHitch( end - start );

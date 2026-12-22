@@ -440,7 +440,7 @@ int vxVoice::BuildMessage( XUID xuid ) {
 	}
 
 	sendSize = 0;
-	int controller = g_VenomInputControllerID.GetInteger();
+	const int &controller = g_VenomInputControllerID.GetInteger();
 	WORD size = localSize[controller];
 	do {
 		if ( size ) {

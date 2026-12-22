@@ -38,62 +38,6 @@
 #endif
 
 
-/*
-============
-idSIMD_Xenon::idSIMD_Xenon
-============
-*/
-idSIMD_Xenon::idSIMD_Xenon( void ) {
-	for ( int i = 0; i < 4; i++ ) {
-		permLowBytes[i] = 0x03070B0F;
-		minShort[i] = -32768.0f;
-		maxShort[i] = 32767.0f;
-		one[i] = 1.0f;
-	}
-
-	permLowShorts[0] = 0x12131617;
-	permLowShorts[1] = 0x1A1B1E1F;
-	permLowShorts[2] = 0x02030607;
-	permLowShorts[3] = 0x0A0B0E0F;
-
-	permXYZ1[0] = 0x00010203;
-	permXYZ1[1] = 0x04050607;
-	permXYZ1[2] = 0x08090A0B;
-	permXYZ1[3] = 0x10111213;
-
-	infinity[0] = idMath::INFINITY;
-	infinity[1] = -idMath::INFINITY;
-
-	permYZX[0] = 0x04050607;
-	permYZX[1] = 0x08090A0B;
-	permYZX[2] = 0x00010203;
-	permYZX[3] = 0x0C0D0E0F;
-
-	permZXY[0] = 0x08090A0B;
-	permZXY[1] = 0x00010203;
-	permZXY[2] = 0x04050607;
-	permZXY[3] = 0x0C0D0E0F;
-
-	permXYXY[0] = 0x00010203;
-	permXYXY[1] = 0x04050607;
-	permXYXY[2] = 0x00010203;
-	permXYXY[3] = 0x04050607;
-
-	permZWZW[0] = 0x08090A0B;
-	permZWZW[1] = 0x0C0D0E0F;
-	permZWZW[2] = 0x08090A0B;
-	permZWZW[3] = 0x0C0D0E0F;
-
-	permXXYY[0] = 0x00010203;
-	permXXYY[1] = 0x00010203;
-	permXXYY[2] = 0x04050607;
-	permXXYY[3] = 0x04050607;
-
-	permZZWW[0] = 0x08090A0B;
-	permZZWW[1] = 0x08090A0B;
-	permZZWW[2] = 0x0C0D0E0F;
-	permZZWW[3] = 0x0C0D0E0F;
-}
 
 /*
 ============
@@ -441,18 +385,18 @@ idSIMD_Xenon::Dot
 ============
 */
 void VPCALL idSIMD_Xenon::Dot( float *dst, const idPlane &constant, const idDrawVert *src, const int count ) {
-	__declspec( align( 16 ) ) float normal[4];
-	__declspec( align( 16 ) ) float dist[4];
+	__vector4 vNormal;
+	__vector4 vDist;
 	int i;
 
-	normal[0] = constant[0];
-	normal[1] = constant[1];
-	normal[2] = constant[2];
-	normal[3] = 0.0f;
-	dist[0] = constant[3];
-	dist[1] = constant[3];
-	dist[2] = constant[3];
-	dist[3] = constant[3];
+	vNormal.v[0] = constant[0];
+	vNormal.v[1] = constant[1];
+	vNormal.v[2] = constant[2];
+	vNormal.v[3] = 0.0f;
+	vDist.v[0] = constant[3];
+	vDist.v[1] = constant[3];
+	vDist.v[2] = constant[3];
+	vDist.v[3] = constant[3];
 
 	if ( count > 8 ) {
 		const byte *cache = (const byte *)src;
@@ -461,8 +405,6 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idPlane &constant, const idDraw
 			cache += 128;
 		}
 
-		__vector4 vNormal = __lvx( normal, 0 );
-		__vector4 vDist = __lvx( dist, 0 );
 
 		for ( i = 0; i < count - 8; i += 8 ) {
 			__dcbt( 0, &src[i+8] );
@@ -513,8 +455,6 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idPlane &constant, const idDraw
 			__stvewx( v0, &dst[i], 0 );
 		}
 	} else {
-		__vector4 vNormal = __lvx( normal, 0 );
-		__vector4 vDist = __lvx( dist, 0 );
 		for ( i = 0; i < count; i++ ) {
 			__vector4 v0 = __lvx( &src[i], 0 );
 			v0 = __vaddfp( __vmsum3fp( vNormal, v0 ), vDist );
@@ -3121,13 +3061,17 @@ idSIMD_Xenon::TransformJoints
 ============
 */
 void VPCALL idSIMD_Xenon::TransformJoints( idJointMat *jointMats, const int *parents, const int firstJoint, const int lastJoint ) {
-	__declspec( align( 16 ) ) int maskW[4] = { 0, 0, 0, -1 };
+	__vector4 mask;
+
+	mask.u[0] = 0;
+	mask.u[1] = 0;
+	mask.u[2] = 0;
+	mask.u[3] = 0xffffffff;
 
 	for ( int i = firstJoint; i <= lastJoint; i++ ) {
 		const float *parent = jointMats[parents[i]].ToFloatPtr();
 		float *joint = jointMats[i].ToFloatPtr();
 
-		__vector4 mask = __lvx( maskW, 0 );
 		__vector4 j0 = __lvx( joint, 0 );
 		__vector4 j1 = __lvx( joint + 4, 0 );
 		__vector4 j2 = __lvx( joint + 8, 0 );

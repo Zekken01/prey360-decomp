@@ -302,7 +302,7 @@ void vxLive::ReadPeerState( netadr_t from, const idBitMsg &msg ) {
 	ULONGLONG contentMask;
 
 	msg.ReadData( &xuid, sizeof( xuid ) );
-	bool ready = msg.ReadByte() > 0;
+	bool ready = ( msg.ReadByte() > 0 ) ? true : false;
 	int team = msg.ReadByte();
 	int clientNum = msg.ReadLong();
 	msg.ReadData( &contentMask, sizeof( contentMask ) );
@@ -1731,7 +1731,7 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 	int num = msg.ReadLong();
 	XUID xuid = 0;
 	hostHeardTime = Sys_Milliseconds();
-	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	const bool &teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		peers[i]->missing = true;
 	}
@@ -2279,7 +2279,7 @@ void vxLive::SplitAwards( vxAward_t *awards, int num ) {
 	if ( sum == 0.0f ) {
 		return;
 	}
-	float scale = 1.0f / sum;
+	const float &scale = 1.0f / sum;
 	for ( int i = 0; i < num; i++ ) {
 		float award = scale * shares[i] * pot;
 		if ( awards[i].score == best ) {
@@ -3200,7 +3200,7 @@ bool vxLive::HostGame( void ) {
 	cvarSystem->GetCVarInteger( "si_timeLimit" );
 	int newGameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
 	int newMap = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
-	int numPublic = maxPlayers - numPrivate;
+	const int &numPublic = maxPlayers - numPrivate;
 	bool isRanked = cvarSystem->GetCVarBool( "si_RankedMatch" );
 	isHost = true;
 	hostXnaddr = xnaddr;

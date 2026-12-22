@@ -14,7 +14,7 @@
 
 class idSIMD_Xenon : public idSIMD_Generic {
 public:
-							idSIMD_Xenon( void );
+	void					InitTables( void );
 
 	virtual const char * VPCALL GetName( void ) const;
 
@@ -126,5 +126,36 @@ public:
 	virtual void VPCALL MixSoundSixSpeakerStereo( float *mixBuffer, const float *samples, const int numSamples, const float lastV[6], const float currentV[6] );
 	virtual void VPCALL MixedSoundToSamples( short *samples, const float *mixBuffer, const int numSamples );
 };
+
+/*
+============
+idSIMD_Xenon::InitTables
+
+XENON: idSIMD::InitProcessor has this inlined after its store to processor, so it is not part of
+the constructor (name UNVERIFIED)
+============
+*/
+ID_INLINE void idSIMD_Xenon::InitTables( void ) {
+	for ( int i = 0; i < 4; i++ ) {
+		permLowBytes[i] = 0x03070B0F;
+		minShort[i] = -32768.0f;
+		maxShort[i] = 32767.0f;
+		one[i] = 0x3F800000;
+	}
+
+	permLowShorts[0] = 0x12131617;
+	permLowShorts[1] = 0x1A1B1E1F;
+	permLowShorts[2] = 0x02030607;
+	permLowShorts[3] = 0x0A0B0E0F;
+
+	infinity[0] = 0x7149F2CA;
+	infinity[1] = 0xF149F2CA;
+
+	permXYZ1[0] = permYZX[2] = permZXY[1] = permXYXY[0] = permXYXY[2] = permXXYY[0] = permXXYY[1] = 0x00010203;
+	permXYZ1[1] = permYZX[0] = permZXY[2] = permXYXY[1] = permXYXY[3] = permXXYY[2] = permXXYY[3] = 0x04050607;
+	permXYZ1[2] = permYZX[1] = permZXY[0] = permZWZW[0] = permZWZW[2] = permZZWW[0] = permZZWW[1] = 0x08090A0B;
+	permYZX[3] = permZXY[3] = permZWZW[1] = permZWZW[3] = permZZWW[2] = permZZWW[3] = 0x0C0D0E0F;
+	permXYZ1[3] = 0x10111213;
+}
 
 #endif /* !__MATH_SIMD_XENON_H__ */

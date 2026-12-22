@@ -755,7 +755,6 @@ void idCommonLocal::Error( const char *fmt, ... ) {
 	va_list		argptr;
 	static int	lastErrorTime;
 	static int	errorCount;
-	int			currentTime;
 
 	int code = ERP_DROP;
 
@@ -787,7 +786,7 @@ void idCommonLocal::Error( const char *fmt, ... ) {
 	}
 
 	// if we are getting a solid stream of ERP_DROP, do an ERP_FATAL
-	currentTime = Sys_Milliseconds();
+	int currentTime = Sys_Milliseconds();
 	if ( currentTime - lastErrorTime < 100 ) {
 		if ( ++errorCount > 3 ) {
 			code = ERP_FATAL;

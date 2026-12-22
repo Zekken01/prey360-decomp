@@ -47,6 +47,8 @@ If you have questions concerning this license or the applicable additional terms
 #ifdef _XENON
 #include "../framework/Session_local.h"
 #include "../venom/vxUserState.h"
+
+extern idCVar r_aspectRatio;		// SysCvar.h is a game header
 #endif
 // HUMANHEAD
 #include "SplineWindow_hh.h"
@@ -1378,8 +1380,8 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 						sysEvent_t repeat;
 						repeat.evType = SE_KEY;
 						repeat.evValue2 = 2;
-						repeat.evPtrLength = 0;
 						repeat.evPtr = NULL;
+						repeat.evPtrLength = 0;
 						switch ( i ) {
 							case 0:
 								RunPadScript( ON_ACTION );
@@ -1903,10 +1905,29 @@ void idWindow::SetupTransforms(float x, float y) {
 	org.Set( origin.x + x, origin.y + y, 0 );
 
 	if ( rotate ) {
+#ifdef _XENON
+		// XENON: a wide desktop turns the window in 4:3 space, so that it keeps its shape
+		const int wide = r_aspectRatio.GetInteger() && gui->GetDesktop()->forceAspectWidth > 640.0f;
+		static idMat3 scale;
+		scale.Identity();
+		if ( wide ) {
+			org.x *= 0.75f;
+			scale[0][0] = 4.0f / 3.0f;
+			trans = scale;
+		}
+#endif
 		static idRotation rot;
 		static idVec3 vec(0, 0, 1);
 		rot.Set( org, vec, rotate );
+#ifdef _XENON
+		trans *= rot.ToMat3();
+		if ( wide ) {
+			scale[0][0] = 0.75f;
+			trans *= scale;
+		}
+#else
 		trans = rot.ToMat3();
+#endif
 	}
 
 	if ( shear.x() || shear.y() ) {
@@ -3549,7 +3570,7 @@ void idWindow::AddTransition(idWinVar *dest, idVec4 from, idVec4 to, int time, f
 		} else if ( val ) {
 			*val = from[0];
 		} else {
-			*r = from;
+			*r = data.interp.GetStartValue();
 		}
 	}
 #endif
@@ -4601,6 +4622,8 @@ idWindow::WriteToSaveGame
 ===============
 */
 void idWindow::WriteToSaveGame( idFile *savefile ) {
+	int i;
+
 
 	WriteSaveGameString( cmd, savefile );
 
@@ -4651,7 +4674,7 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 	// HUMANHEAD END
 
 	// Defined Vars
-	for ( int i = 0; i < definedVars.Num(); i++ ) {
+	for ( i = 0; i < definedVars.Num(); i++ ) {
 		definedVars[i]->WriteToSaveGame( savefile );
 	}
 
@@ -4671,7 +4694,7 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 
 
 	// Scripts
-	for ( int i = 0; i < SCRIPT_COUNT; i++ ) {
+	for ( i = 0; i < SCRIPT_COUNT; i++ ) {
 		if ( scripts[i] ) {
 			scripts[i]->WriteToSaveGame( savefile );
 		}
@@ -4684,7 +4707,7 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 #endif
 
 	// TimeLine Events
-	for ( int i = 0; i < timeLineEvents.Num(); i++ ) {
+	for ( i = 0; i < timeLineEvents.Num(); i++ ) {
 		if ( timeLineEvents[i] ) {
 			savefile->Write( &timeLineEvents[i]->pending, sizeof( timeLineEvents[i]->pending ) );
 			savefile->Write( &timeLineEvents[i]->time, sizeof( timeLineEvents[i]->time ) );
@@ -4701,13 +4724,13 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 	int num = transitions.Num();
 
 	savefile->Write( &num, sizeof( num ) );
-	for ( int i = 0; i < transitions.Num(); i++ ) {
+	for ( i = 0; i < transitions.Num(); i++ ) {
 		WriteSaveGameTransition( transitions[ i ], savefile );
 	}
 
 
 	// Named Events
-	for ( int i = 0; i < namedEvents.Num(); i++ ) {
+	for ( i = 0; i < namedEvents.Num(); i++ ) {
 		if ( namedEvents[i] ) {
 			WriteSaveGameString( namedEvents[i]->mName, savefile );
 			if ( namedEvents[i]->mEvent ) {
@@ -4721,7 +4744,7 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 
 
 	// Save children
-	for ( int i = 0; i < drawWindows.Num(); i++ ) {
+	for ( i = 0; i < drawWindows.Num(); i++ ) {
 		drawWin_t	window = drawWindows[i];
 
 		if ( window.simp ) {

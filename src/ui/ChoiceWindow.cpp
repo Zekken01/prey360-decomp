@@ -349,7 +349,7 @@ void idChoiceWindow::UpdateChoicesAndVals( void ) {
 		str.Clear();
 		while ( p && *p ) {
 			if ( *p == ';' ) {
-				str = common->GetLanguageDict()->GetString( str );
+				str = common->GetLanguageDict()->GetString( str.c_str() );
 				choices.Append( str );
 				str.Clear();
 			} else {
@@ -357,7 +357,7 @@ void idChoiceWindow::UpdateChoicesAndVals( void ) {
 			}
 			p++;
 		}
-		str = common->GetLanguageDict()->GetString( str );
+		str = common->GetLanguageDict()->GetString( str.c_str() );
 		choices.Append( str );
 		str.Clear();
 		// HUMANHEAD END

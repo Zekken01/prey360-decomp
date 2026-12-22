@@ -337,6 +337,36 @@ Lerp
 Linearly inperpolates one vector to another.
 =============
 */
+#ifdef _XENON
+// XENON: hand-written vector code, like idSIMD_Xenon's; l is clamped to 0..1
+#pragma warning( disable : 4725 )
+__declspec( naked ) void idVec4::Lerp( const idVec4 &v1, const idVec4 &v2, const float l ) {
+	__asm {
+		stfs	fr1, -16(r1)
+		lis	r11, 0x3f80
+		li	r7, 16
+		stw	r11, -12(r1)
+		addi	r10, r1, -16
+		lvlx128	vr2, r0, r4
+		lvrx128	vr3, r7, r4
+		lvlx128	vr5, r0, r5
+		lvrx128	vr6, r7, r5
+		vor128	vr4, vr3, vr2
+		vor128	vr7, vr6, vr5
+		vspltisw	vr2, 0
+		lvewx128	vr1, r0, r10
+		vspltw128	vr3, vr1, 1
+		vspltw128	vr1, vr1, 0
+		vminfp	vr1, vr1, vr3
+		vmaxfp	vr1, vr1, vr2
+		vsubfp128	vr6, vr7, vr4
+		vmaddfp	vr6, vr6, vr1, vr4
+		stvlx	vr6, r0, r3
+		stvrx	vr6, r7, r3
+		blr
+	}
+}
+#else
 void idVec4::Lerp( const idVec4 &v1, const idVec4 &v2, const float l ) {
 	if ( l <= 0.0f ) {
 		(*this) = v1;
@@ -346,6 +376,7 @@ void idVec4::Lerp( const idVec4 &v1, const idVec4 &v2, const float l ) {
 		(*this) = v1 + l * ( v2 - v1 );
 	}
 }
+#endif
 
 
 //===============================================================

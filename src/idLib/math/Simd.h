@@ -77,14 +77,14 @@ public:
 
 #ifdef _XENON
 	// XENON: constants for idSIMD_Xenon's assembly, which loads them by offset (names UNVERIFIED).
-	// idSIMD_Xenon's constructor sets them.
+	// idSIMD_Xenon::InitTables sets them.
 	__declspec( align( 16 ) ) int	permLowBytes[4];	// 0x10: the low byte of each word
 	int								permLowShorts[4];	// 0x20: the low halfword of each word, second argument first
 	float							minShort[4];		// 0x30
 	float							maxShort[4];		// 0x40
 	int								permXYZ1[4];		// 0x50: x, y, z and the second argument's x
-	float							one[4];				// 0x60
-	float							infinity[4];		// 0x70: only the first two are set
+	int								one[4];				// 0x60: 1.0f
+	int								infinity[4];		// 0x70: idMath::INFINITY and its negative; the rest is not set
 	int								permYZX[4];			// 0x80
 	int								permZXY[4];			// 0x90
 	int								permXYXY[4];		// 0xA0

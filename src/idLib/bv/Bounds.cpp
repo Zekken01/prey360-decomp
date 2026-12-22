@@ -304,6 +304,83 @@ BoundsForPointRotation
   only for rotations < 180 degrees
 ================
 */
+#ifdef _XENON
+// XENON: vector version
+idBounds BoundsForPointRotation( const idVec3 &start, const idRotation &rotation ) {
+	idBounds bounds;
+	idVec3 end;
+
+	__vector4 vStart = __lvrx( (void *)&start, 12 );
+	vStart = __vsldoi( vStart, vStart, 4 );
+	vStart = __vor( __lvlx( (void *)&start, 0 ), vStart );
+	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	__declspec( align( 16 ) ) float half[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
+	end = start * rotation;
+
+	__vector4 vOrigin = __lvrx( (void *)&rotation.GetOrigin(), 12 );
+	vOrigin = __vsldoi( vOrigin, vOrigin, 4 );
+	vOrigin = __vor( __lvlx( (void *)&rotation.GetOrigin(), 0 ), vOrigin );
+	__vector4 vEnd = __lvrx( (void *)&end, 12 );
+	vEnd = __vsldoi( vEnd, vEnd, 4 );
+	vEnd = __vor( __lvlx( (void *)&end, 0 ), vEnd );
+	__vector4 vAxis = __lvrx( (void *)&rotation.GetVec(), 12 );
+	vAxis = __vsldoi( vAxis, vAxis, 4 );
+	vAxis = __vor( __lvlx( (void *)&rotation.GetVec(), 0 ), vAxis );
+	// center of the circle around the axis, squared radius per component, and the cross products with the axis (derivatives) at both ends
+	__vector4 center = __vsubfp( vStart, vOrigin );
+	__vector4 mid = __vaddfp( vStart, vEnd );
+	__vector4 axis1 = __vpermwi( vAxis, 0x63 );
+	__vector4 radius = __vnmsubfp( vAxis, vAxis, __lvx( one, 0 ) );
+	__vector4 axis2 = __vpermwi( vAxis, 0x87 );
+	__vector4 mins = __vminfp( vStart, vEnd );
+	__vector4 maxs = __vmaxfp( vStart, vEnd );
+	center = __vmsum3fp( vAxis, center );
+	center = __vmaddfp( vAxis, center, vOrigin );
+	__vector4 v1 = __vsubfp( vStart, center );
+	__vector4 v2 = __vsubfp( vEnd, center );
+	__vector4 radiusSqr = __vmsum3fp( v1, v1 );
+	__vector4 p1 = __vpermwi( v1, 0x63 );
+	__vector4 p2 = __vpermwi( v2, 0x63 );
+	v2 = __vpermwi( v2, 0x87 );
+	v1 = __vpermwi( v1, 0x87 );
+	p1 = __vmulfp( p1, axis2 );
+	p2 = __vmulfp( p2, axis2 );
+	radius = __vmulfp( radiusSqr, radius );
+	__vector4 vHalf = __lvx( half, 0 );
+	v1 = __vnmsubfp( v1, axis1, p1 );
+	__vector4 vZero = __vspltisw( 0 );
+	v2 = __vnmsubfp( v2, axis1, p2 );
+	mid = __vmulfp( vHalf, mid );
+	// extremes of the circle, used for the components whose derivative changes sign
+	__vector4 rsqrt = __vrsqrtefp( radius );
+	__vector4 low = __vnmsubfp( rsqrt, radius, center );
+	__vector4 high = __vmaddfp( rsqrt, radius, center );
+	__vector4 greater = __vcmpgtfp( vStart, vEnd );
+	__vector4 above = __vcmpgtfp( mid, center );
+	__vector4 c1 = __vcmpgtfp( v1, vZero );
+	__vector4 c2 = __vcmpgtfp( vZero, v2 );
+	__vector4 c3 = __vcmpgtfp( vZero, v1 );
+	__vector4 c4 = __vcmpgtfp( v2, vZero );
+	c1 = __vand( c1, c2 );
+	c3 = __vand( c3, c4 );
+	__vector4 changes = __vor( c1, c3 );
+	__vector4 b0 = __vsel( vStart, vEnd, greater );
+	__vector4 b1 = __vsel( vEnd, vStart, greater );
+	low = __vsel( low, mins, above );
+	high = __vsel( maxs, high, above );
+	b0 = __vsel( b0, low, changes );
+	b1 = __vsel( b1, high, changes );
+	__vector4 x1 = __vspltw( b1, 1 );
+	__vector4 x2 = __vspltw( b1, 2 );
+	__stvewx( __vspltw( b0, 0 ), &bounds, 0 );
+	__stvewx( __vspltw( b0, 1 ), &bounds, 4 );
+	__stvewx( __vspltw( b0, 2 ), &bounds, 8 );
+	__stvewx( __vspltw( b1, 0 ), &bounds, 12 );
+	__stvewx( x1, &bounds, 16 );
+	__stvewx( x2, &bounds, 20 );
+	return bounds;
+}
+#else
 idBounds BoundsForPointRotation( const idVec3 &start, const idRotation &rotation ) {
 	int i;
 	float radiusSqr;
@@ -342,6 +419,7 @@ idBounds BoundsForPointRotation( const idVec3 &start, const idRotation &rotation
 
 	return bounds;
 }
+#endif
 
 /*
 ============
