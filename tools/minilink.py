@@ -5,6 +5,7 @@ Usage: python tools/minilink.py [-DNAME ...] <src.cpp,src.cpp,...> <obj sources,
   existing build/obj objects are linked in unchanged. Calls into files left out stay out of line, so a
   function can differ here for that reason alone: confirm with a full relink.
   -v prints the differing lines.
+  -x exports the compared functions, so none of them is merged into its callers or loses an argument.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +21,8 @@ def main():
     args = sys.argv[1:]
     defs = ["/" + a[1:] for a in args if a.startswith("-D")]
     verbose = "-v" in args
-    args = [a for a in args if not a.startswith("-D") and a != "-v"]
+    export = "-x" in args
+    args = [a for a in args if not a.startswith("-D") and a not in ("-v", "-x")]
     srcs, keep, pairs = args[0].split(","), args[1].split(",") if args[1] != "-" else [], args[2:]
     out = os.path.join(ROOT, "build", "mini")
     os.makedirs(out, exist_ok=True)
@@ -37,7 +39,7 @@ def main():
     objs += [cc.obj_path(s) for s in keep]
     rsp = os.path.join(out, "mini.rsp")
     open(rsp, "w").write("\n".join('"%s"' % o for o in objs))
-    img, mp = _link("mini", out, rsp, [])
+    img, mp = _link("mini", out, rsp, ["/EXPORT:" + s for s in pairs[::2] if s.startswith("?")] if export else [])
     funcs = {f[2]: f for f in map_functions(mp, img)}
     orig = pe.Image(ORIG)
     for sym, va in zip(pairs[::2], pairs[1::2]):

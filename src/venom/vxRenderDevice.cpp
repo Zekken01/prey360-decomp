@@ -14,6 +14,7 @@
 
 #include "vxRenderDevice.h"
 #include <xboxmath.h>
+#include <xmedia.h>
 #include "../renderer/tr_local.h"
 
 // the bits of a float, for exact compares. Name UNVERIFIED
@@ -1391,4 +1392,483 @@ XENON: true while the map being loaded is game/feedingtowerb. Name UNVERIFIED (0
 */
 bool vxRenderDevice::InFeedingTowerB( void ) {
 	return ( renderSettings.mapName.Find( "game/feedingtowerb", false ) != -1 ) ? true : false;
+}
+
+// every render state. 0x8298F380
+static D3DRENDERSTATETYPE allRenderStates[86] = {
+	D3DRS_ZENABLE, D3DRS_ZFUNC, D3DRS_ZWRITEENABLE, D3DRS_FILLMODE,
+	D3DRS_CULLMODE, D3DRS_ALPHABLENDENABLE, D3DRS_SEPARATEALPHABLENDENABLE, D3DRS_BLENDFACTOR,
+	D3DRS_SRCBLEND, D3DRS_DESTBLEND, D3DRS_BLENDOP, D3DRS_SRCBLENDALPHA,
+	D3DRS_DESTBLENDALPHA, D3DRS_BLENDOPALPHA, D3DRS_ALPHATESTENABLE, D3DRS_ALPHAREF,
+	D3DRS_ALPHAFUNC, D3DRS_STENCILENABLE, D3DRS_TWOSIDEDSTENCILMODE, D3DRS_STENCILFAIL,
+	D3DRS_STENCILZFAIL, D3DRS_STENCILPASS, D3DRS_STENCILFUNC, D3DRS_STENCILREF,
+	D3DRS_STENCILMASK, D3DRS_STENCILWRITEMASK, D3DRS_CCW_STENCILFAIL, D3DRS_CCW_STENCILZFAIL,
+	D3DRS_CCW_STENCILPASS, D3DRS_CCW_STENCILFUNC, D3DRS_CCW_STENCILREF, D3DRS_CCW_STENCILMASK,
+	D3DRS_CCW_STENCILWRITEMASK, D3DRS_CLIPPLANEENABLE, D3DRS_POINTSIZE, D3DRS_POINTSIZE_MIN,
+	D3DRS_POINTSPRITEENABLE, D3DRS_POINTSIZE_MAX, D3DRS_MULTISAMPLEANTIALIAS, D3DRS_MULTISAMPLEMASK,
+	D3DRS_SCISSORTESTENABLE, D3DRS_SLOPESCALEDEPTHBIAS, D3DRS_DEPTHBIAS, D3DRS_COLORWRITEENABLE,
+	D3DRS_COLORWRITEENABLE1, D3DRS_COLORWRITEENABLE2, D3DRS_COLORWRITEENABLE3, D3DRS_TESSELLATIONMODE,
+	D3DRS_MINTESSELLATIONLEVEL, D3DRS_MAXTESSELLATIONLEVEL, D3DRS_WRAP0, D3DRS_WRAP1,
+	D3DRS_WRAP2, D3DRS_WRAP3, D3DRS_WRAP4, D3DRS_WRAP5,
+	D3DRS_WRAP6, D3DRS_WRAP7, D3DRS_WRAP8, D3DRS_WRAP9,
+	D3DRS_WRAP10, D3DRS_WRAP11, D3DRS_WRAP12, D3DRS_WRAP13,
+	D3DRS_WRAP14, D3DRS_WRAP15, D3DRS_VIEWPORTENABLE, D3DRS_HIGHPRECISIONBLENDENABLE,
+	D3DRS_HIGHPRECISIONBLENDENABLE1, D3DRS_HIGHPRECISIONBLENDENABLE2, D3DRS_HIGHPRECISIONBLENDENABLE3, D3DRS_HALFPIXELOFFSET,
+	D3DRS_PRIMITIVERESETENABLE, D3DRS_PRIMITIVERESETINDEX, D3DRS_ALPHATOMASKENABLE, D3DRS_ALPHATOMASKOFFSETS,
+	D3DRS_GUARDBAND_X, D3DRS_GUARDBAND_Y, D3DRS_DISCARDBAND_X, D3DRS_DISCARDBAND_Y,
+	D3DRS_HISTENCILENABLE, D3DRS_HISTENCILWRITEENABLE, D3DRS_HISTENCILFUNC, D3DRS_HISTENCILREF,
+	D3DRS_PRESENTINTERVAL, D3DRS_PRESENTIMMEDIATETHRESHOLD,
+};
+
+// the video being played. Names UNVERIFIED
+float				videoTime;				// 0x82A3AC70: seconds
+DWORD					videoTicks;				// 0x82A3AC74
+DWORD				videoStartTime;			// 0x82A3AC78
+bool					videoMuted;				// 0x82A3AC7C
+IXAudioSourceVoice *	videoVoice;				// 0x82A3AC80
+float				videoSkipTime;			// 0x82E81E0C
+
+/*
+================
+vxRenderDevice::FileExists
+
+A path on the game disc.
+================
+*/
+bool vxRenderDevice::FileExists( const char *path ) {
+	char fullPath[512] = "D:\\";
+
+	strcat( fullPath, path );
+	HANDLE file = CreateFile( fullPath, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL );
+	if ( file == INVALID_HANDLE_VALUE ) {
+		return false;
+	}
+	CloseHandle( file );
+	return true;
+}
+
+/*
+================
+vxRenderDevice::StartPressed
+
+A or START on any gamepad: skips a video.
+================
+*/
+bool vxRenderDevice::StartPressed( void ) {
+	XINPUT_STATE state;
+	bool pressed = false;
+
+	for ( int i = 0; i < 4; i++ ) {
+		XInputGetState( i, &state );
+		if ( ( state.Gamepad.wButtons & XINPUT_GAMEPAD_A ) || ( state.Gamepad.wButtons & XINPUT_GAMEPAD_START ) ) {
+			pressed = true;
+		}
+	}
+	return pressed;
+}
+
+/*
+================
+vxRenderDevice::OpenVideo
+
+Returns NULL if the file is not there. videoMuted silences it: the user's own music is playing.
+================
+*/
+IXMediaXmvPlayer *vxRenderDevice::OpenVideo( const char *path ) {
+	if ( !renderDevice.FileExists( path ) ) {
+		return NULL;
+	}
+
+	char fullPath[512] = "D:\\";
+	strcat( fullPath, path );
+
+	IXMediaXmvPlayer *player = NULL;
+	XMediaCreateXmvPlayerFromFile( renderDevice.device, fullPath, &player );
+	player->GetSourceVoice( &videoVoice );
+	if ( videoMuted ) {
+		videoVoice->SetVolume( 0.0f );
+	}
+
+	XMEDIA_VIDEO_DESCRIPTOR desc;
+	player->GetVideoDescriptor( &desc );
+	videoStartTime = GetTickCount();
+	return player;
+}
+
+/*
+================
+vxRenderDevice::DrawVideoFrame
+
+Returns true once the video has finished.
+================
+*/
+bool vxRenderDevice::DrawVideoFrame( IXMediaXmvPlayer *player ) {
+	XMEDIA_PLAYBACK_STATUS status;
+
+	player->GetStatus( &status );
+	if ( status.Status == XMEDIA_PLAYER_STOPPED ) {
+		return true;
+	}
+	renderDevice.device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
+	player->RenderNextFrame( 0, NULL );
+	renderDevice.device->Present( NULL, NULL, NULL, NULL );
+	videoTicks = GetTickCount() - videoStartTime;
+	videoTime = videoTicks * 0.001f;
+	return false;
+}
+
+/*
+================
+vxRenderDevice::CloseVideo
+
+The player changes the device's state behind the caches, so everything is set again.
+================
+*/
+void vxRenderDevice::CloseVideo( IXMediaXmvPlayer *player ) {
+	int i;
+
+	player->Release();
+	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
+		renderDevice.device->SetRenderState( allRenderStates[i], renderDevice.renderStates[allRenderStates[i]] );
+	}
+	for ( i = 0; i < 8; i++ ) {
+		renderDevice.device->SetTexture( i, NULL );
+		backEndCache.boundTextures[i] = NULL;
+	}
+	backEndCache.vertexShader = (D3DVertexShader *)-1;
+	backEndCache.pixelShader = (D3DPixelShader *)-1;
+	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
+	renderDevice.currentVertexBuffer = NULL;
+	renderDevice.currentIndexBuffer = NULL;
+	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
+	renderDevice.device->SetIndices( NULL );
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	renderDevice.SetVertexDecl();
+}
+
+/*
+================
+vxRenderDevice::PlayVideo
+
+Plays a video to its end, until a button is pressed (once it has run for skipTime seconds). The
+guide can take over or give back the music meanwhile.
+================
+*/
+void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bool muted ) {
+	if ( renderDevice.presentDisabled ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	videoMuted = muted;
+	IXMediaXmvPlayer *player = renderDevice.OpenVideo( path );
+	if ( player ) {
+		videoSkipTime = skipTime;
+		HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
+		while ( !renderDevice.DrawVideoFrame( player ) ) {
+			if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
+				break;
+			}
+			DWORD id;
+			ULONG_PTR param;
+			while ( XNotifyGetNext( listener, 0, &id, &param ) ) {
+				if ( id == XN_XMP_PLAYBACKCONTROLLERCHANGED ) {
+					if ( param ) {
+						videoVoice->SetVolume( 1.0f );
+						cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 1.0f );
+					} else {
+						videoVoice->SetVolume( 0.0f );
+						cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 0.0f );
+					}
+				}
+			}
+		}
+		renderDevice.CloseVideo( player );
+		CloseHandle( listener );
+	}
+	if ( renderDevice.presentDisabled ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+
+/*
+================
+vxRenderDevice::ReleaseQuadBuffer
+================
+*/
+void vxRenderDevice::ReleaseQuadBuffer( void ) {
+	if ( renderDevice.quadBuffer ) {
+		renderDevice.quadBuffer->Release();
+		renderDevice.quadBuffer = NULL;
+	}
+}
+
+/*
+================
+vxRenderDevice::CreateQuadBuffer
+
+A quad over the whole back buffer, half a pixel up and left, as a triangle fan.
+================
+*/
+void vxRenderDevice::CreateQuadBuffer( void ) {
+	idDrawVert *v;
+
+	renderDevice.device->CreateVertexBuffer( 4 * sizeof( idDrawVert ), D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &renderDevice.quadBuffer, NULL );
+	renderDevice.numVertexStreams++;
+	renderDevice.vertexStreamMemory += 4 * sizeof( idDrawVert );
+	renderDevice.quadBuffer->Lock( 0, 0, (void **)&v, 0 );
+	v[0].xyz.Set( -0.5f, -0.5f, 0.0f );
+	v[0].st.Set( 0.0f, 0.0f );
+	*(int *)v[0].color = -1;
+	v[1].xyz.Set( renderDevice.width - 0.5f, -0.5f, 0.0f );
+	v[1].st.Set( 1.0f, 0.0f );
+	*(int *)v[1].color = -1;
+	v[2].xyz.Set( renderDevice.width - 0.5f, renderDevice.height - 0.5f, 0.0f );
+	v[2].st.Set( 1.0f, 1.0f );
+	*(int *)v[2].color = -1;
+	v[3].xyz.Set( -0.5f, renderDevice.height - 0.5f, 0.0f );
+	v[3].st.Set( 0.0f, 1.0f );
+	*(int *)v[3].color = -1;
+	renderDevice.quadBuffer->Unlock();
+}
+
+/*
+================
+vxRenderDevice::CreateRenderTargets
+================
+*/
+void vxRenderDevice::CreateRenderTargets( void ) {
+	if ( FAILED( renderDevice.device->CreateTexture( renderDevice.width, renderDevice.height, 1, 0, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.unknownTexture5D4, NULL ) ) ) {
+		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture failed" );
+	}
+	renderDevice.unknownTexture5D8 = renderDevice.unknownTexture5D4;
+	if ( FAILED( renderDevice.device->CreateRenderTarget( 256, 256, D3DFMT_X8R8G8B8, renderDevice.unknown5E8 ? D3DMULTISAMPLE_2_SAMPLES : D3DMULTISAMPLE_NONE, 0, FALSE, &renderDevice.unknownSurface5E0, NULL ) ) ) {
+		common->Warning( "--- Venom --- m_pD3DDevice->CreateRenderTarget failed" );
+	}
+	if ( FAILED( renderDevice.device->CreateTexture( 256, 256, 1, 0, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.unknownTexture5DC, NULL ) ) ) {
+		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture failed" );
+	}
+}
+
+/*
+================
+vxRenderDevice::IsCompressedFormat
+================
+*/
+BOOL vxRenderDevice::IsCompressedFormat( int format ) {
+	return format >= D3DFMT_DXT1 || ( format >= D3DFMT_LIN_DXT1 && format <= D3DFMT_LIN_DXT4 );
+}
+
+/*
+================
+vxRenderDevice::SetWorldViewProjection
+
+Vertex shader constants c28-c31.
+================
+*/
+void vxRenderDevice::SetWorldViewProjection( const float *m ) {
+	D3DVECTOR4 *constants;
+
+	device->GpuBeginVertexShaderConstantF4( 28, &constants, 4 );
+	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, XMLoadFloat4x4( (const XMFLOAT4X4 *)m ) );
+}
+
+/*
+================
+vxRenderDevice::SetUnknown3C / SetTextureEnabled / SetUnknown34 / EnableVertexColor
+
+Vertex shader bool constants 14, 13, 12 and 0.
+================
+*/
+void vxRenderDevice::SetUnknown3C( BOOL enable ) {
+	unknown3C = enable;
+	SetBoolConstant( 14, enable );
+}
+
+void vxRenderDevice::SetTextureEnabled( BOOL enable ) {
+	textureEnabled = enable;
+	SetBoolConstant( 13, enable );
+}
+
+void vxRenderDevice::SetUnknown34( BOOL enable ) {
+	unknown34 = enable;
+	SetBoolConstant( 12, enable );
+}
+
+void vxRenderDevice::EnableVertexColor( BOOL enable ) {
+	vertexColorEnabled = enable;
+	SetBoolConstant( 0, enable );
+}
+
+/*
+================
+vxRenderDevice::SetFixedPixelShader
+
+By whether a second texture is bound, and whether the first one is a real image (the names of the
+generated ones start with an underscore).
+================
+*/
+void vxRenderDevice::SetFixedPixelShader( void ) {
+	pixelShaderIndex = -1;
+	if ( backEndCache.boundImages[1] ) {
+		SetTextureEnabled( 0 );
+		if ( backEndCache.pixelShader != unknownPixelShader610 ) {
+			device->SetPixelShader( unknownPixelShader610 );
+		}
+		backEndCache.pixelShader = unknownPixelShader610;
+	} else if ( backEndCache.boundImages[0] && backEndCache.boundImages[0]->texture4 && backEndCache.boundImages[0]->imgName[0] != '_' ) {
+		SetTextureEnabled( 1 );
+		if ( backEndCache.pixelShader != unknownPixelShader614 ) {
+			device->SetPixelShader( unknownPixelShader614 );
+		}
+		backEndCache.pixelShader = unknownPixelShader614;
+	} else {
+		SetTextureEnabled( 0 );
+		if ( backEndCache.pixelShader != unknownPixelShader60C ) {
+			device->SetPixelShader( unknownPixelShader60C );
+		}
+		backEndCache.pixelShader = unknownPixelShader60C;
+	}
+}
+
+/*
+================
+vxRenderDevice::SetStencilOp / SetStencilOpSeparate
+================
+*/
+void vxRenderDevice::SetStencilOp( D3DSTENCILOP fail, D3DSTENCILOP zfail, D3DSTENCILOP pass ) {
+	renderDevice.SetRenderState( D3DRS_STENCILFAIL, fail );
+	renderDevice.SetRenderState( D3DRS_STENCILZFAIL, zfail );
+	renderDevice.SetRenderState( D3DRS_STENCILPASS, pass );
+}
+
+void vxRenderDevice::SetStencilOpSeparate( D3DSTENCILOP fail, D3DSTENCILOP zfail, D3DSTENCILOP pass, D3DSTENCILOP backFail, D3DSTENCILOP backZFail, D3DSTENCILOP backPass ) {
+	renderDevice.SetRenderState( D3DRS_STENCILFAIL, fail );
+	renderDevice.SetRenderState( D3DRS_STENCILZFAIL, zfail );
+	renderDevice.SetRenderState( D3DRS_STENCILPASS, pass );
+	renderDevice.SetRenderState( D3DRS_CCW_STENCILFAIL, backFail );
+	renderDevice.SetRenderState( D3DRS_CCW_STENCILZFAIL, backZFail );
+	renderDevice.SetRenderState( D3DRS_CCW_STENCILPASS, backPass );
+}
+
+/*
+================
+vxRenderDevice::EnablePolygonOffset
+================
+*/
+void vxRenderDevice::EnablePolygonOffset( BOOL enable ) {
+	renderDevice.polygonOffsetEnabled = enable;
+	if ( enable ) {
+		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( renderDevice.depthBias ) );
+		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( renderDevice.slopeScaleDepthBias ) );
+	} else {
+		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( 0.0f ) );
+		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( 0.0f ) );
+	}
+}
+
+/*
+================
+vxRenderDevice::ApplyRenderStates
+
+The states the draw code only notes down until something is drawn.
+================
+*/
+void vxRenderDevice::ApplyRenderStates( void ) {
+	if ( alphaTestEnable != renderStates[D3DRS_ALPHATESTENABLE] ) {
+		device->SetRenderState( D3DRS_ALPHATESTENABLE, alphaTestEnable );
+		renderStates[D3DRS_ALPHATESTENABLE] = alphaTestEnable;
+	}
+	if ( cullMode != renderStates[D3DRS_CULLMODE] ) {
+		device->SetRenderState( D3DRS_CULLMODE, cullMode );
+		renderStates[D3DRS_CULLMODE] = cullMode;
+	}
+	if ( stencilTestEnable != renderStates[D3DRS_STENCILENABLE] ) {
+		device->SetRenderState( D3DRS_STENCILENABLE, stencilTestEnable );
+		renderStates[D3DRS_STENCILENABLE] = stencilTestEnable;
+	}
+	if ( twoSidedStencilEnable != renderStates[D3DRS_TWOSIDEDSTENCILMODE] ) {
+		device->SetRenderState( D3DRS_TWOSIDEDSTENCILMODE, stencilTestEnable );
+		renderStates[D3DRS_TWOSIDEDSTENCILMODE] = stencilTestEnable;	// not twoSidedStencilEnable, as in retail
+	}
+}
+
+/*
+================
+vxRenderDevice::DrawQuad
+
+The quad buffer in back buffer coordinates.
+================
+*/
+void vxRenderDevice::DrawQuad( void ) {
+	D3DXMATRIX m;
+
+	XMemSet( &m, 0, sizeof( m ) );
+	m._33 = 1.0f;
+	m._44 = 1.0f;
+	m._24 = 1.0f;
+	m._14 = -1.0f;
+	m._11 = 2.0f / renderDevice.width;
+	m._22 = -2.0f / renderDevice.height;
+	renderDevice.SetWorldViewProjection( (const float *)&m );
+	renderDevice.currentVertexBuffer = renderDevice.quadBuffer;
+	renderDevice.ApplyRenderStates();
+	renderDevice.device->SetStreamSource( 0, renderDevice.quadBuffer, 0, sizeof( idDrawVert ) );
+	renderDevice.device->DrawPrimitive( D3DPT_TRIANGLEFAN, 0, 2 );
+}
+
+/*
+================
+vxRenderDevice::StopLoadingScreen
+
+Waits for the loading-screen thread and takes the device back.
+================
+*/
+void vxRenderDevice::StopLoadingScreen( void ) {
+	loadingThreadActive = false;
+	while ( renderDevice.unknown42 ) {
+		Sleep( 5 );
+	}
+	renderDevice.AcquireThreadOwnership( 0 );
+	renderDevice.CreateDynamicBuffers( 20000, 2, 40000, 2, 10000 );
+	renderDevice.CreateBatchIndexBuffers( 60000, 2 );
+}
+
+/*
+================
+vxRenderDevice::StartLoadingThread
+================
+*/
+void vxRenderDevice::StartLoadingThread( void *param ) {
+	HANDLE thread = CreateThread( NULL, 0, LoadingScreenThread, param, CREATE_SUSPENDED, NULL );
+	XSetThreadProcessor( thread, 0 );
+	renderDevice.FreeDynamicBuffers();
+	renderDevice.ReleaseThreadOwnership( 0 );
+	ResumeThread( thread );
+}
+
+/*
+================
+vxRenderDevice::SetViewOrigin
+================
+*/
+void vxRenderDevice::SetViewOrigin( const idVec3 &origin ) {
+	renderDevice.viewOrigin[0] = origin[0];
+	renderDevice.viewOrigin[1] = origin[1];
+	renderDevice.viewOrigin[2] = origin[2];
+	renderDevice.viewOrigin[3] = 0.0f;
+	renderDevice.device->SetVertexShaderConstantF( 59, renderDevice.viewOrigin, 1 );
+}
+
+/*
+================
+vxRenderDevice::ResetTexCoord
+================
+*/
+void vxRenderDevice::ResetTexCoord( void ) {
+	vxRenderDevice *dev = &renderDevice;
+	dev->texCoords[backEnd.glState.currenttmu][0] = 0.0f;
+	dev->texCoords[backEnd.glState.currenttmu][1] = 0.0f;
+	dev->texCoords[backEnd.glState.currenttmu][2] = 0.0f;
+	dev->texCoords[backEnd.glState.currenttmu][3] = 1.0f;
+	dev->device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, dev->texCoords[backEnd.glState.currenttmu], 1 );
 }

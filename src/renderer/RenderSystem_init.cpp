@@ -2689,7 +2689,7 @@ idRenderSystemLocal::SupportsFragmentPrograms
 */
 bool idRenderSystemLocal::SupportsFragmentPrograms( void ) {
 #ifdef _XENON
-	if ( r_skipPostProcess.GetBool() || !r_shaderLevel.GetBool() ) {
+	if ( r_skipPostProcess.GetBool() || r_skipNewAmbient.GetBool() ) {
 #else
 	if ( r_skipPostProcess.GetBool() || !r_shaderLevel.GetBool() || r_skipNewAmbient.GetBool() ) {
 #endif

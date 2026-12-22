@@ -628,3 +628,17 @@ Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect the
 - **BoundsInAreas_r** walks the area tree with a stack instead of recursion (written, not matching yet).
 - `build/triage.py` style check: align every paired function against all three links and sort by the number of
   differing instructions; more than 50 functions over 1 KB are within 10 instructions.
+
+## Venom changes recovered 2026-12-22
+
+- **Save games:** one global `vxSaveGame` (0x836D0258, 0x7CC0 bytes, `src/venom/vxSaveGame.cpp`) runs every storage
+  operation in the background: device selection, listing, creating, reading, deleting. Its methods return a step
+  code that the menus poll. Autosaves have their own device choice.
+- **Profile:** difficulty and chapter unlocks and the settings live in the gamer profile's title data
+  (`ReadProfileSettings`, `UpdateProfile`). A game is saved to and loaded from memory (`WriteSaveGame`, `ReadSaveGame`).
+- **Autosave:** `MoveToNewMap` saves at each map change, except for maps started with `devmap`.
+- **Aim assist:** `hhWeaponFireController::DetermineAimAxis` steers shots towards a target in a cone around the crosshair.
+- **Video:** `vxRenderDevice` plays WMV files with the XDK's XMV player and mutes them while the user's own music plays.
+  The player changes the device's state directly, so `CloseVideo` sends all 86 render states again.
+- **Partial inlining:** LTCG can move the start of a small function (a call, a test and an early return) into its only
+  caller. Compare such a function in a link that exports it (`tools/minilink.py -x`).

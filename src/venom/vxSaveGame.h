@@ -6,34 +6,140 @@
 /*
 ===============================================================================
 
-	Venom's save-game storage: "save:\savegame.dat" through XContent, and the autosave,
-	which goes to the profile's title-specific setting 1. One global (xenonSaveGame, 0x836D0258, 0x7CC0 bytes) sits after sessLocal. Retail has
-	no names for the class or its fields; all are UNVERIFIED. Only the parts
-	idCommonLocal::Frame uses are laid out so far.
+	Venom's saved games and leaderboards. Saves are XContent packages save1 to save8 (save8
+	is the autosave) that hold savegame.dat and mapdata.dat; the settings go to the profile's
+	title-specific setting 1. The leaderboard screens share the class because both use the
+	same overlapped structure and state. One global (xenonSaveGame, 0x836D0258, 0x7CC0 bytes)
+	sits after sessLocal. Retail has no names for the class, its methods or its fields; all
+	are UNVERIFIED.
 
 ===============================================================================
 */
 
+static const int VX_MAX_SAVE_CONTENT	= 36;
+static const int VX_MAX_SAVES			= 8;
+static const int VX_AUTOSAVE_SLOT		= 7;
+static const int VX_SAVE_SIZE			= 0x500000;
+static const int VX_LEADERBOARD_ROWS	= 10;
+
+// XENON: leaderboardFlags
+static const int VX_LB_VIEW_MASK		= 0x007;		// 1, 2 or 4: the game type
+static const int VX_LB_PERIOD_MASK		= 0x018;
+static const int VX_LB_UNRANKED			= 0x008;
+static const int VX_LB_RANKED			= 0x010;
+static const int VX_LB_BOARD_MASK		= 0x060;
+static const int VX_LB_BOARD_A			= 0x020;
+static const int VX_LB_BOARD_B			= 0x040;
+static const int VX_LB_WHO_MASK			= 0x180;
+static const int VX_LB_FRIENDS			= 0x100;
+static const int VX_LB_ALL_PLAYERS		= 0x080;
+
+struct vxLeaderboardRow_t {					// 0x50 bytes; the columns' meanings are UNKNOWN
+	XUID				xuid;					// 0x00
+	idStr				name;					// 0x08
+	int					rank;					// 0x28
+	int					rating;					// 0x2C
+	int					column7;				// 0x30
+	int					column2;				// 0x34
+	int					column4;				// 0x38
+	int					column3;				// 0x3C
+	int					column1;				// 0x40
+	int					column5;				// 0x44
+	int					skill;					// 0x48: column 61 of the skill view
+	int					column6;				// 0x4C
+};
+
 class vxSaveGame {
 public:
-	int					Begin( int contentType, void *buffer, const char *mapName );	// 0x82807050: 1 when ready to write, -1/-2 on failure
-	void				Write( void *buffer, int size );		// 0x82808C48: starts writing the buffer to the profile
-	int					Poll( void );							// 0x828073E8: nonzero once no write is pending
+						vxSaveGame( void );						// 0x8280B540
 
-	byte				unknown0000[0x3628];					// UNKNOWN
+	void				ToggleFilter( int flags );				// 0x82806F70
+	int					Begin( int slot, void *buffer, const char *mapName );	// 0x82807050: 1 when done, -1/-2 on failure
+	int					DeviceRemoved( void );					// 0x82807288
+	int					UseLoadDevice( void ) {					// 0x82807368: false if it was removed
+							device = loadDevice;
+							return !DeviceRemoved();
+						}
+	int					UseAutosaveDevice( void ) {				// 0x828073A0
+							device = autosaveDevice;
+							return !DeviceRemoved();
+						}
+	void				ScrollRows( int step ) {
+							firstRow += step;
+							if ( firstRow >= totalRows ) {
+								firstRow = totalRows - 1;
+							} else if ( firstRow < 0 ) {
+								firstRow = 0;
+							}
+						}
+	int					FindAutosave( void );					// 0x828072F0
+	int					Poll( void );							// 0x828073E8: nonzero once no write is pending
+	int					PollEnumerate( int *count );			// 0x82807438
+	int					PollDeviceSelector( void );				// 0x828074E0: 1 when a device was chosen, -1 if not
+	int					HasRoom( void );						// 0x82807560
+	int					PollCreateAutosave( void );				// 0x828075C8
+	int					PollAutosaveDevice( void );				// 0x82807640
+	int					ReadLeaderboard( int row, int numRows );	// 0x82808410: row -1 is the local player's
+	int					PollLoad( int slot, void *buffer, int *size, BOOL *isCreator );	// 0x82808740
+	void				StartLoad( int slot );					// 0x828089B0
+	int					PollReadProfile( void *dest, int size, int *done );	// 0x82808A58
+	int					StartReadProfile( void );				// 0x82808B40
+	void				Write( void *buffer, int size );		// 0x82808C48: starts writing the buffer to the profile
+	int					PollNewest( void );						// 0x82808D08: the slot of the newest save, -1 while busy
+	void				StartNewest( void );					// 0x82808ED8
+	void				StartEnumerate( void );					// 0x82808FD0
+	void				StartEnumerateDevice( void );			// 0x82809090
+	void				SelectDevice( void );					// 0x82809140
+	void				SelectAutosaveDevice( int unused );		// 0x828091F0
+	int					PollLeaderboard( void );				// 0x8280A0E8: -1 while busy, 0 done, 2 failed
+	int					PollSlotNames( void );					// 0x8280B190
+	void				StartSave( int slot, int size, const char *mapName );	// 0x8280C710
+	void				GetSlotDate( int slot, WCHAR *text );	// 0x8280C868
+	void				CreateAutosave( int size );				// 0x8280C980
+
+	XCONTENT_DATA		content[VX_MAX_SAVE_CONTENT];			// 0x0000: what the enumerator found, later by slot
+	XCONTENT_DATA		slots[VX_MAX_SAVES + 1];				// 0x2B50: save1 to save8; the last takes anything else
 	XUSER_PROFILE_SETTING	autosaveSetting;					// 0x3628: XPROFILE_TITLE_SPECIFIC1
-	byte				unknown3650[0x37A4 - 0x3650];			// UNKNOWN
+	idStr				mapNames[VX_MAX_SAVES];					// 0x3650
+	FILETIME			saveTimes[VX_MAX_SAVES];				// 0x3750: local time
+	FILETIME			newestTime;								// 0x3790
+	XCONTENTDEVICEID	device;									// 0x3798
+	XCONTENTDEVICEID	loadDevice;								// 0x379C
+	XCONTENTDEVICEID	autosaveDevice;							// 0x37A0
 	XOVERLAPPED			overlapped;								// 0x37A4
-	byte				unknown37C0[0x37D8 - 0x37C0];			// UNKNOWN
-	int					state;									// 0x37D8: -1 idle, 1 opening, 4 writing
-	byte				unknown37DC[0x37F0 - 0x37DC];			// UNKNOWN
+	OVERLAPPED			fileOverlapped;							// 0x37C0
+	int					slot;									// 0x37D4
+	int					state;									// 0x37D8: -1 idle; otherwise the step of whatever runs
+	int					newestSlot;								// 0x37DC
+	int					currentSlot;							// 0x37E0
+	DWORD				numContent;								// 0x37E4
+	DWORD				bufferSize;								// 0x37E8
+	HANDLE				enumerator;								// 0x37EC
 	HANDLE				file;									// 0x37F0
-	byte				unknown37F4[0x37F8 - 0x37F4];			// UNKNOWN
+	int					enumerating;							// 0x37F4
 	int					autosavePending;						// 0x37F8
 	bool				autosaveWriting;						// 0x37FC
-	byte				unknown37FD[0x3C11 - 0x37FD];			// UNKNOWN
+	XUSER_STATS_READ_RESULTS *	stats;							// 0x3800
+	XUSER_STATS_SPEC	statsSpec;								// 0x3804
+	vxLeaderboardRow_t	rows[VX_LEADERBOARD_ROWS];				// 0x3890
+	vxLeaderboardRow_t	localRow;								// 0x3BB0: the local player's
+	int					numRows;								// 0x3C00
+	int					leaderboardFlags;						// 0x3C04
+	int					firstRow;								// 0x3C08
+	int					totalRows;								// 0x3C0C
+	bool				readLocalRow;							// 0x3C10
 	bool				unknown3C11;							// 0x3C11: cleared by Frame once no write is pending
-	byte				unknown3C12[0x7CC0 - 0x3C12];			// UNKNOWN
+	DWORD				statsSize;								// 0x3C14
+	int					unknown3C18;							// 0x3C18: UNKNOWN
+	DWORD				statsTime;								// 0x3C1C
+	XUID *				friends;								// 0x3C20: with the local player
+	int					numFriends;								// 0x3C24
+	byte				unknown3C28[0x7CC0 - 0x3C28];			// UNKNOWN: the quick match maps and playlists
 };
+
+extern DWORD			xenonProfileSize;						// 0x829D4DC0
+extern XUSER_READ_PROFILE_SETTING_RESULT *	xenonProfileResult;	// 0x829D4D64
+extern XOVERLAPPED		xenonProfileOverlapped;					// 0x829D2734
+extern byte				xenonProfileData[];						// 0x829D4DC8: the settings in Venom's layout
 
 #endif /* !__VXSAVEGAME_H__ */

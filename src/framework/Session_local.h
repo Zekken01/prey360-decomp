@@ -467,6 +467,21 @@ private:
 	int					saveGuiEndTime;		// HUMANHEAD: 0x779a80; set by SaveGUI (name UNVERIFIED)
 #ifdef _XENON
 public:
+	void				ReadProfileSettings( const void *buffer );	// XENON: 0x827F43A0. Names of these six UNVERIFIED
+	int					Autosave( bool checkpoint );			// XENON: 0x828126D0
+	int					UpdateProfile( void );				// XENON: 0x8280D538: one step of loading the signed-in player's settings; true when done
+	void				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
+	bool				ReadSaveGame( void *buffer, int *size );	// XENON: 0x82815F38
+	__forceinline void	ClearStatsLists( void ) {
+							guiMainMenu_StatsList1a->Clear();
+							guiMainMenu_StatsList1b->Clear();
+							guiMainMenu_StatsList1c->Clear();
+							guiMainMenu_StatsList1d->Clear();
+							guiMainMenu_StatsList2a->Clear();
+							guiMainMenu_StatsList2b->Clear();
+							guiMainMenu_StatsList2c->Clear();
+							guiMainMenu_StatsList2d->Clear();
+						}
 	int					WriteProfileSettings( void *buffer );	// XENON: 0x827F4718: the options and stats Frame autosaves to the profile; returns the size
 #endif
 };
@@ -478,10 +493,13 @@ extern idSessionLocal	sessLocal;
 struct xenonMenuReason_t {
 	int					reason;				// why the start menu was opened: 6 sign-in change, 9 storage, 11 invite, -1 none
 	int					param;
+
+	const char *		GetString( void );	// 0x8280C1B0: the message the menu shows for param
 };
 extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
 extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal
 extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
+extern int				xenonSaveSize;			// 0x82E81D7C: of the save in xenonAutosaveBuffer
 
 // XENON: xenonStats, the achievement and multiplayer stats tracker, is in vxStats.h
 extern bool				xenonUnknown82E81DE6;	// 0x82E81DE6: skips the wipe when the sign-in changes

@@ -396,8 +396,8 @@ public:
 	virtual int				VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
 	virtual int				VenomFileSystem61( bool arg ) { pak.CloseFiles( arg ); return 1; }
 	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
-	virtual bool			VenomFileSystem63( DWORD userIndex ) { return pak.EnumerateContent( userIndex ); }
-	virtual bool			VenomFileSystem64( DWORD userIndex, ULONGLONG *mask ) { return pak.MountContent( userIndex, mask ); }
+	virtual bool			VenomStartContent( DWORD userIndex ) { return pak.EnumerateContent( userIndex ); }
+	virtual bool			VenomPollContent( DWORD userIndex, ULONGLONG *mask ) { return pak.MountContent( userIndex, mask ); }
 	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
 	virtual int				VenomFileSystem66( void ) { return pak.contentPacks.Num(); }
 	virtual int				VenomFileSystem67( int index ) { return (int)pak.contentPacks[index]; }

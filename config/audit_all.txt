@@ -4,18 +4,17 @@ call               8212b770    272 ?Resize@?$idDynamicBlockAlloc@UshadowCache_s@
 string             82164fe0    104 ?ArgCompletion_SoundName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z  +1c b'.ogg' retail b'.wav'
 call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z  +14 ??0logic_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z placed 821639e8, retail calls 822e3148
 field              82449068   3000 ?Event_FindReaction@hhHunterSimple@@UAAXPBD@Z  +c8 ?gameLocal@@3VhhGameLocal@@A+0x3ec: retail -1048
+field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?gameLocal@@3VhhGameLocal@@A+0x73e0: retail -21244
 call               82506fc8    256 ?Spawn@hhArtificialPortal@@QAAXXZ  +e8 ?SetPortalState@hhArtificialPortal@@QAAX_N0@Z placed 825070c8, retail calls 82506f78
 field              8251c218   1212 ?WriteToSnapshot@hhPlayer@@UBAXAAVidBitMsgDelta@@@Z  +324 ?Type@hhPlayer@@2VidTypeInfo@@A+0x44: retail -2956
 field              8252ad40   3840 ?ReadFromSnapshot@hhPlayer@@UAAXABVidBitMsgDelta@@@Z  +5e0 ?Type@hhPlayer@@2VidTypeInfo@@A+0x44: retail -2956
-field              8254df68   1084 ?LowerHandOrWeapon@hhHand@@QAAHPAVhhPlayer@@@Z  +2f8 ?gameLocal@@3VhhGameLocal@@A+0x41d7b0: retail +23752
-field              825c0010   1544 ?TestIfAtRest@idPhysics_AF@@AAA_NM@Z  +4c4 ?gameLocal@@3VhhGameLocal@@A+0x4a1c: retail -41784
-field              825ee928   1700 ?Cmd_NextGUI_f@@YAXABVidCmdArgs@@@Z  +474 ??_7idPhysics_AF@@6B@+0xc4: retail -65536
+field              8254df68   1084 ?LowerHandOrWeapon@hhHand@@QAAHPAVhhPlayer@@@Z  +2f8 ?gameLocal@@3VhhGameLocal@@A+0x41d198: retail +25312
+field              825c0010   1544 ?TestIfAtRest@idPhysics_AF@@AAA_NM@Z  +4c4 ?gameLocal@@3VhhGameLocal@@A+0x4404: retail -40224
 field              825f2800   1852 ?Cmd_KillMonsters_f@@YAXABVidCmdArgs@@@Z  +1ac ?gameLocal@@3VhhGameLocal@@A+0x420000: retail +65536
 call               825fc5d8    916 ?Alloc@idEvent@@SAPAV1@PBVidEventDef@@HPAD@Z  +e0 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
 call               825fc970   1132 ?Restore@idEvent@@SAXPAVidRestoreGame@@@Z  +224 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
-field              82630d38   1008 ?TravelDistance@idAI@@IBAMABVidVec3@@0@Z  +31c ?com_consoleLines@@3PAVidCmdArgs@@A+0x1094: retail -14176
 string             8267fbe0   1952 ?PrintDeathMessageEvent@idMultiplayerGame@@QAAXHW4msg_evt_t@1@HHH@Z  +310 b'^3%s^1%s^0' retail b'^3%s^0%s^0'
-field              82682f68    744 ?ExecuteVote@idMultiplayerGame@@QAAXXZ  +6c ?gameLocal@@3VhhGameLocal@@A+0x4ba0: retail -41784
+field              82682f68    744 ?ExecuteVote@idMultiplayerGame@@QAAXXZ  +6c ?gameLocal@@3VhhGameLocal@@A+0x4588: retail -40224
 field              826b75b8    588 ?SetPortalState@idGameLocal@@QAAXHH@Z  +1fc ?animationLib@@3VidAnimManager@@A+0x5c: retail -4349576
 field              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +80 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x140: retail -14296
 field              8272bff0    124 ?GetNewPowerup@SSDPowerup@@SAPAV1@PAVidGameSSDWindow@@MM@Z  +30 ?explosionPool@SSDExplosion@@1PAV1@A+0xa7: retail +42496
@@ -36,12 +35,12 @@ call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@
 call               82756188    312 ?R_MergeSurfaceList@@YAPAUsrfTriangles_s@@PAPBU1@H@Z  +68 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               827569c8    200 ?R_CopyStaticTriSurf@@YAPAUsrfTriangles_s@@PBU1@@Z  +48 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82756c70    736 ?R_BuildDeformInfo@@YAPAUdeformInfo_s@@HPBVidDrawVert@@HPBH_N@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
-field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +664 ?commonLocal@@3VidCommonLocal@@A+0xe89: retail -4929376
+field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +73c ?rb_debugLines@@3PAUdebugLine_s@@A+0x0: retail -16
 call               82776bd8   1948 ?AddOverlaySurfacesToModel@idRenderModelOverlay@@QAAXPAVidRenderModel@@@Z  +3f4 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8278c2a0    616 ?GenerateSurface@idRenderModelLiquid@@AAA?AUmodelSurface_s@@M@Z  +160 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82793508    116 ?AllocSurfaceTriangles@idRenderModelStatic@@UBAPAUsrfTriangles_s@@HH@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
-string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +3dc b'set the maximum texture anisotropy if available' retail b'SaveStorageScanComplete'
-field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z  +150 ?server@idAsyncNetwork@@2VidAsyncServer@@A+0xde88: retail -15116
+string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +350 b'edgeIndex' retail b'borted'
+field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z  +150 ?server@idAsyncNetwork@@2VidAsyncServer@@A+0xe4a0: retail -16676
 field              82809858    316 ?AddRecentPlayer@vxPlayerList@@QAAXPBD_K@Z  +d4 ?xenonPlayerList@@3VvxPlayerList@@A+0x664: retail +32
 call               828c2938    480 ?HH_UpdateSurface@idRenderModelStatic@@IAAXPBUviewDef_s@@PBUrenderEntity_s@@PAUmodelSurface_s@@H@Z  +140 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               828d1980    144 ?R_CreateVertexProgramShadowCache@@YAXPAUsrfTriangles_s@@@Z  +84 ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z placed 82752d60, retail calls 827532e0

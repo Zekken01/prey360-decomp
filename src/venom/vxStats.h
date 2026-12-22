@@ -129,6 +129,8 @@ public:
 	double				unknownC00;
 	byte				unknownC08[0xC0C - 0xC08];
 	bool				suspended;								// 0xC0C: finished achievement writes are dropped, not re-sent
+	bool				unknownC0D;								// 0xC0D: kept in save games, like the next and unknownC14
+	bool				unknownC0E;
 	int					unknownC10;								// 0 on feedingtowera and b, 1 on shuttlea, else -1
 	int					unknownC14;
 	int					difficultyUnlocked;						// 0xC18: 1 game finished, 2 on Cherokee. Kept in the profile settings

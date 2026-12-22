@@ -229,7 +229,11 @@ public:
 	void			ProcessChatMessage( int clientNum, bool team, const char *name, const char *text, const char *sound );
 	void			ProcessVoiceChat( int clientNum, bool team, int index );
 
+#ifdef _XENON
+	static void		Precache( void );
+#else
 	void			Precache( void );
+#endif
 	
 	// throttle UI switch rates
 	void			ThrottleUserInfo( void );

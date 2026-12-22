@@ -32,10 +32,17 @@ If you have questions concerning this license or the applicable additional terms
 #include "Session_local.h"
 #ifdef _XENON
 #include "../sys/win32/win_local.h"
+#include "../game/gamesys/SysCvar.h"
 #include "../venom/vxGamepad.h"
+#include "../venom/vxLive.h"
+#include "../venom/vxPlayerList.h"
+#include "../venom/vxRenderDevice.h"
+#include "../venom/vxStats.h"
+#include "../venom/vxUserState.h"
 #endif
 
 #ifdef _XENON
+extern int xenonPadState[10];	// Window.cpp
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
 #endif
 
@@ -367,6 +374,784 @@ void idSessionLocal::SetMainMenuGuiVars( void ) {
 	SetPbMenuGuiVars();
 }
 
+#ifdef _XENON
+// XENON: the start levels of the menu; the first is a new game. Name UNVERIFIED
+static char xenonStartLevels[5][32] = {		// 0x82994930
+	"base\\game\\roadhouse",
+	"base\\game\\salvage",
+	"base\\game\\biolabsa",
+	"base\\game\\harvestera",
+	"base\\game\\lotad",
+};
+static int			xenonConceptArt;		// 0x829D4DC4: which picture of the concept art gallery shows
+
+/*
+==============
+WideToChar
+
+XENON: name UNVERIFIED
+==============
+*/
+char *WideToChar( char *dest, const WCHAR *src ) {		// 0x827F4370
+	char *d = dest;
+	char c;
+	do {
+		c = (char)*src++;
+		*d++ = c;
+	} while ( c );
+	return dest;
+}
+
+/*
+==============
+xenonMenuReason_t::GetString
+
+XENON: name UNVERIFIED
+==============
+*/
+const char *xenonMenuReason_t::GetString( void ) {		// 0x8280C1B0
+	switch ( param ) {
+		case 0:
+			return common->GetLanguageDict()->GetString( "#str_16341" );
+		case 1:
+			return common->GetLanguageDict()->GetString( "#str_16340" );
+		case 2:
+			return common->GetLanguageDict()->GetString( "#str_16342" );
+		case 3:
+			return common->GetLanguageDict()->GetString( "#str_16346" );
+		case 4:
+			return common->GetLanguageDict()->GetString( "#str_16438" );
+		case 5:
+			return common->GetLanguageDict()->GetString( "#str_16448" );
+		case 6:
+			return common->GetLanguageDict()->GetString( "#str_16461" );
+		case 7:
+			return common->GetLanguageDict()->GetString( "#str_16462" );
+	}
+	return NULL;
+}
+
+/*
+==============
+XenonActiveController
+==============
+*/
+static __forceinline int XenonActiveController( void ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	return controller;
+}
+
+/*
+==============
+XenonLevelUnlocked
+
+XENON: 0 is a new game, 1 to 4 the chapters
+==============
+*/
+static __forceinline BOOL XenonLevelUnlocked( int level ) {
+	if ( level > 0 ) {
+		int bit = 1 << ( level - 1 );
+		if ( g_wicked.GetBool() ) {
+			bit <<= 4;
+		}
+		if ( !( bit & xenonStats.chaptersUnlocked ) && !( bit & xenonUserState.unknown88 ) ) {
+			return FALSE;
+		}
+	}
+	return TRUE;
+}
+
+/*
+==============
+XenonMapName
+
+XENON: the translated name of a map in base/game
+==============
+*/
+static __forceinline void XenonMapName( const idStr &map, idStr &name ) {
+	name = map;
+	if ( map != "" ) {
+		idStr path = "game/" + map;
+		int numMaps = fileSystem->GetNumMaps();
+		for ( int i = 0; i < numMaps; i++ ) {
+			const idDict *dict = fileSystem->GetMapDecl( i );
+			idStr mapPath = dict->GetString( "path" );
+			if ( !path.Icmp( mapPath ) ) {
+				const char *mapName = dict->GetString( "name" );
+				if ( !mapName[0] ) {
+					mapName = dict->GetString( "path" );
+				}
+				name = common->GetLanguageDict()->GetString( mapName );
+			}
+		}
+	}
+}
+
+/*
+==============
+idSessionLocal::HandleSaveGameMenuCommand
+
+XENON: also Venom's commands for the leaderboards, the pad setup, the storage devices, the start
+levels and the sign-in changes, which the main menu and the restart menu share
+==============
+*/
+bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		// 0x827F96A0
+	const char *cmd = args.Argv( icmd - 1 );
+
+	if ( !idStr::Icmp( cmd, "venom_capPrivateSlots" ) ) {
+		int maxSlots = cvarSystem->GetCVarInteger( "si_maxPlayers" ) - 1;
+		if ( si_privateSlots.GetInteger() > maxSlots ) {
+			si_privateSlots.SetInteger( maxSlots );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_capPrivateSlots2" ) ) {
+		int maxSlots = cvarSystem->GetCVarInteger( "si_maxPlayers" ) - 1;
+		if ( si_privateSlots.GetInteger() > maxSlots ) {
+			si_privateSlots.SetInteger( 0 );
+		} else if ( si_privateSlots.GetInteger() < 0 ) {
+			si_privateSlots.SetInteger( maxSlots );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_playAttractMode" ) ) {
+		float volume = cvarSystem->GetCVarFloat( "s_Musicvolume_dB" );
+		cvarSystem->SetCVarFloat( "s_Musicvolume_dB", -100.0f );
+		renderDevice.PlayVideo( "base\\video\\attract.wmv", 1, 0.0f, cvarSystem->GetCVarFloat( "s_XMPVolumeMod" ) == 0.0f );
+		cvarSystem->SetCVarFloat( "s_Musicvolume_dB", volume );
+		guiMainMenu->HandleNamedEvent( "ResetAttractTimer" );
+		xenonPadState[0] = 100;
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_handleProfileChange" ) ) {
+		xenonUserState.unknown5C = 0;
+		if ( UpdateProfile() ) {
+			if ( XUserGetSigninState( XenonActiveController() ) == eXUserSigninState_NotSignedIn ) {
+				guiActive->HandleNamedEvent( "ProfileWarning" );
+			} else {
+				guiActive->HandleNamedEvent( "ProfileOK" );
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_showGamerCard" ) ) {
+		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+			int row = guiActive->State().GetInt( "lobbyList_sel_0" );
+			int player = row < xenonPlayerList.numRows ? xenonPlayerList.rows[row] : VX_SCORE_NONE;
+			XShowGamerCardUI( XenonActiveController(), xenonPlayerList.xuids[player] );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_showGamerCard2" ) ) {
+		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+			int row = guiActive->State().GetInt( "scoreList_sel_0" );
+			XShowGamerCardUI( XenonActiveController(), xenonPlayerList.displayXuids[row] );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_showGamerCard3" ) ) {
+		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+			int row = guiActive->State().GetInt( "feedbackList_sel_0" );
+			XShowGamerCardUI( XenonActiveController(), xenonPlayerList.feedbackXuids[row] );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_submitPlayerReview" ) ) {
+		int row = guiActive->State().GetInt( "feedbackList_sel_0" );
+		XShowPlayerReviewUI( XenonActiveController(), xenonPlayerList.feedbackXuids[row] );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_showLeaderboardGamerCard" ) ) {
+		int row = guiActive->State().GetInt( "statsList1a_sel_0" );
+		XShowGamerCardUI( XenonActiveController(), xenonSaveGame.rows[row].xuid );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_leaderboardUp" ) ) {
+		int row = guiActive->State().GetInt( "statsList1a_sel_0" );
+		if ( row == 0 ) {
+			if ( xenonSaveGame.firstRow > 1 ) {
+				xenonSaveGame.ScrollRows( -VX_LEADERBOARD_ROWS );
+				ClearStatsLists();
+				xenonSaveGame.ReadLeaderboard( xenonSaveGame.firstRow, VX_LEADERBOARD_ROWS );
+				guiMainMenu->HandleNamedEvent( "venom_AsyncStart" );
+				guiMainMenu->SetStateString( "AsyncString", common->GetLanguageDict()->GetString( "#str_16431" ) );
+				guiMainMenu->SetStateBool( "AsyncCancel", true );
+				guiMainMenu->HandleNamedEvent( "forceStatsRefresh" );
+			}
+		} else {
+			guiMainMenu_StatsList1a->SetSelection( row - 1 );
+			guiMainMenu_StatsList1b->SetSelection( row - 1 );
+			guiMainMenu_StatsList1c->SetSelection( row - 1 );
+			guiMainMenu_StatsList1d->SetSelection( row - 1 );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_leaderboardDown" ) ) {
+		int row = guiActive->State().GetInt( "statsList1a_sel_0" );
+		if ( row == guiMainMenu_StatsList1a->VenomNumIds() - 1 ) {
+			if ( xenonSaveGame.firstRow + row + 1 < xenonSaveGame.totalRows ) {
+				xenonSaveGame.ScrollRows( VX_LEADERBOARD_ROWS );
+				ClearStatsLists();
+				xenonSaveGame.ReadLeaderboard( xenonSaveGame.firstRow, VX_LEADERBOARD_ROWS );
+				guiMainMenu->HandleNamedEvent( "venom_AsyncStart" );
+				guiMainMenu->SetStateString( "AsyncString", common->GetLanguageDict()->GetString( "#str_16431" ) );
+				guiMainMenu->SetStateBool( "AsyncCancel", true );
+				guiMainMenu->HandleNamedEvent( "forceStatsRefresh" );
+			}
+		} else {
+			guiMainMenu_StatsList1a->SetSelection( row + 1 );
+			guiMainMenu_StatsList1b->SetSelection( row + 1 );
+			guiMainMenu_StatsList1c->SetSelection( row + 1 );
+			guiMainMenu_StatsList1d->SetSelection( row + 1 );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_ScalePadAccel" ) ) {
+		float scale = ( cvarSystem->GetCVarFloat( "in_yawspeed" ) - 0.3f ) / 0.9f;
+		cvarSystem->SetCVarFloat( "ven_MoveAccelMax", scale * 3.0f + 1.0f );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_leaderboardFindMe" ) ) {
+		ClearStatsLists();
+		xenonSaveGame.numRows = 0;
+		xenonSaveGame.ReadLeaderboard( -1, VX_LEADERBOARD_ROWS );
+		guiMainMenu->HandleNamedEvent( "venom_AsyncStart" );
+		guiMainMenu->SetStateString( "AsyncString", common->GetLanguageDict()->GetString( "#str_16431" ) );
+		guiMainMenu->SetStateBool( "AsyncCancel", true );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_readyUp" ) ) {
+		bool ready = true;
+		if ( guiMainMenu->GetStateBool( "isHost" ) && cvarSystem->GetCVarBool( "si_rankedMatch" ) ) {
+			int minPlayers = idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" ) ? 2 : 4;
+			if ( xenonPlayerList.numPlayers < minPlayers ) {
+				if ( minPlayers == 4 ) {
+					guiMainMenu->HandleNamedEvent( "notEnoughPlayers2" );
+				} else {
+					guiMainMenu->HandleNamedEvent( "notEnoughPlayers1" );
+				}
+				ready = false;
+			}
+		}
+		if ( ready ) {
+			vxLive::GetInstance()->ToggleReady();
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_Wicked" ) ) {
+		g_wicked.SetBool( atoi( args.Argv( icmd++ ) ) == 1 );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_CheckConceptArtLock" ) ) {
+		int gallery = atoi( args.Argv( icmd++ ) );
+		if ( gallery > xenonStats.difficultyUnlocked && gallery > xenonUserState.unknown84 ) {
+			guiActive->HandleNamedEvent( va( "venom_DenyConcept%d", gallery ) );
+		} else {
+			guiActive->HandleNamedEvent( va( "venom_PermitConcept%d", gallery ) );
+		}
+		guiActive->SetStateInt( "venom_unlockGallery", gallery );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_ChangeConceptArt" ) ) {
+		int step = atoi( args.Argv( icmd++ ) );
+		if ( step == 0 ) {
+			xenonConceptArt = 0;
+		} else {
+			xenonConceptArt = ( xenonConceptArt + step + 12 ) % 12;
+		}
+		int gallery = guiActive->GetStateInt( "venom_unlockGallery" );
+		guiActive->SetStateString( "venom_conceptArt", va( "guis\\assets\\hawk4\\concept\\concept%d%c.tga", gallery, xenonConceptArt + 'A' ) );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_changePadConfig" ) ) {
+		int sticks = atoi( args.Argv( icmd++ ) );
+		int step = atoi( args.Argv( icmd++ ) );
+		if ( sticks == 0 ) {
+			ven_padButtons.SetInteger( ( ven_padButtons.GetInteger() + step + XENON_PAD_BUTTON_CONFIGS ) % XENON_PAD_BUTTON_CONFIGS );
+		} else {
+			ven_padSticks.SetInteger( ( ven_padSticks.GetInteger() + step + XENON_PAD_STICK_CONFIGS ) % XENON_PAD_STICK_CONFIGS );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_remapPad" ) ) {
+		int i;
+
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "unbindall" );
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"UPARROW\" \"_forward\"" );
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"DOWNARROW\" \"_back\"" );
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"LEFTARROW\" \"_left\"" );
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"RIGHTARROW\" \"_right\"" );
+
+		int config = ven_padButtons.GetInteger();
+		guiActive->SetStateInt( "venom_buttonNumber", config + 1 );
+		for ( i = 0; i < XENON_PAD_BUTTONS; i++ ) {
+			guiActive->SetStateString( va( "venom_Pad%d", i ), common->GetLanguageDict()->GetString( xenonPadActionNames[xenonPadButtonConfigs[config][i]] ) );
+			if ( xenonPadButtonConfigs[config][i] == 0 ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "unbind \"%s\"", xenonPadButtonKeys[i] ) );
+			} else {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "bind \"%s\" \"%s\"", xenonPadButtonKeys[i], xenonPadActions[xenonPadButtonConfigs[config][i]] ) );
+			}
+		}
+
+		config = ven_padSticks.GetInteger();
+		guiActive->SetStateInt( "venom_stickNumber", config + 1 );
+		for ( i = 0; i < XENON_PAD_STICKS; i++ ) {
+			if ( i == 0 || i == 1 ) {
+				if ( xenonPadStickConfigs[config][i] == 0 ) {
+					guiActive->SetStateString( va( "venom_Stick%d", i ), "" );
+				} else {
+					guiActive->SetStateString( va( "venom_Stick%d", i ), va( "%s %s", common->GetLanguageDict()->GetString( "#str_16299" ), common->GetLanguageDict()->GetString( xenonPadActionNames[xenonPadStickConfigs[config][i]] ) ) );
+				}
+			} else {
+				guiActive->SetStateString( va( "venom_Stick%d", i ), common->GetLanguageDict()->GetString( xenonPadActionNames[xenonPadStickConfigs[config][i]] ) );
+			}
+			if ( xenonPadStickConfigs[config][i] == 0 ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "unbind \"%s\"", xenonPadStickKeys[i] ) );
+			} else {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "bind \"%s\" \"%s\"", xenonPadStickKeys[i], xenonPadActions[xenonPadStickConfigs[config][i]] ) );
+			}
+		}
+		cvarSystem->SetCVarInteger( "ven_AxisLookPitch", xenonPadSwapSticks[config] ? 1 : 3 );
+		cvarSystem->SetCVarInteger( "ven_AxisLookYaw", xenonPadSwapSticks[config] ? 0 : 2 );
+		cvarSystem->SetCVarInteger( "ven_AxisMoveForward", xenonPadSwapSticks[config] ? 3 : 1 );
+		cvarSystem->SetCVarInteger( "ven_AxisMoveSide", xenonPadSwapSticks[config] ? 2 : 0 );
+		guiActive->SetStateString( "venom_AxisName0", common->GetLanguageDict()->GetString( xenonPadSwapSticks[config] ? "#str_16292" : "#str_16293" ) );
+		guiActive->SetStateString( "venom_AxisName1", common->GetLanguageDict()->GetString( xenonPadSwapSticks[config] ? "#str_16293" : "#str_16292" ) );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_fastWriteOptions" ) ) {
+		xenonSaveGame.Write( xenonProfileData, WriteProfileSettings( xenonProfileData ) );
+		xenonSaveGame.unknown3C11 = true;
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_checkForDeviceRemoval" ) ) {
+		if ( !xenonUserState.systemUIOpen && xenonUserState.unknown8D ) {
+			if ( xenonSaveGame.DeviceRemoved() ) {
+				if ( xenonAutosaveBuffer ) {
+					Mem_Free( xenonAutosaveBuffer );
+					xenonAutosaveBuffer = NULL;
+				}
+				xenonUserState.unknown8D = false;
+				guiActive->HandleNamedEvent( "ShowCardRemovedError" );
+				xenonSaveGame.loadDevice = -1;
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_Warden" ) && !xenonUserState.systemUIOpen ) {
+		if ( xenonUserState.signinChanged ) {
+			int lastState = guiMainMenu->GetStateInt( "storageLocked" );
+			int state = xenonUserState.signinState;
+			int newUser;
+			if ( lastState == 0 ) {
+				newUser = 1;
+			} else {
+				newUser = ( state == 0 ) | xenonUserState.gamertagChanged;
+				xenonUserState.gamertagChanged = 0;
+				if ( !newUser ) {
+					if ( lastState == 2 ) {
+						if ( state != 2 ) {
+							guiMainMenu->HandleNamedEvent( "connectionLost" );
+						}
+					} else if ( state == 2 ) {
+						guiMainMenu->HandleNamedEvent( "connectionRestored" );
+					}
+				}
+			}
+			guiMainMenu->SetStateInt( "storageLocked", state );
+			if ( state == 0 ) {
+				guiMainMenu->SetStateBool( "LANLocked", true );
+			} else {
+				guiMainMenu->SetStateBool( "LANLocked", false );
+			}
+			xenonUserState.SigninChanged( false );
+			if ( newUser && !xenonUserState.unknown5C ) {
+				StartWipe( "wipeMaterial", true );
+				CompleteWipe();
+				Stop();
+				uiManager->Reload( true );
+				xenonMenuReason.reason = 6;
+				xenonMenuReason.param = 6;
+				StartMenu( true );
+			}
+			xenonUserState.signinToggled = 0;
+			if ( state != lastState ) {
+				BOOL allowed = FALSE;
+				XUserCheckPrivilege( XenonActiveController(), XPRIVILEGE_MULTIPLAYER_SESSIONS, &allowed );
+				xenonUserState.unknown70 = allowed;
+				if ( allowed ) {
+					guiMainMenu->SetStateBool( "mpPrivilegeOverride", false );
+				} else {
+					guiMainMenu->SetStateBool( "mpPrivilegeOverride", true );
+				}
+			}
+		} else if ( xenonUserState.gamertagChanged ) {
+			xenonUserState.gamertagChanged = 0;
+		}
+
+		if ( xenonUserState.liveConnectionChanged ) {
+			int lastState = guiMainMenu->GetStateInt( "storageLocked" );
+			if ( xenonUserState.liveConnected ) {
+				if ( lastState == 3 ) {
+					guiMainMenu->HandleNamedEvent( "connectionRestored" );
+					guiMainMenu->SetStateInt( "storageLocked", 2 );
+				}
+			} else {
+				if ( lastState == 2 ) {
+					guiMainMenu->HandleNamedEvent( "connectionLost" );
+					guiMainMenu->SetStateInt( "storageLocked", 3 );
+				}
+			}
+			xenonUserState.liveConnectionChanged = 0;
+		}
+
+		if ( xenonUserState.inviteAccepted ) {
+			StartWipe( "wipeMaterial", true );
+			CompleteWipe();
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+			cmdSystem->ExecuteCommandBuffer();
+		}
+
+		if ( xenonMenuReason.reason != -1 ) {
+			if ( xenonMenuReason.reason == 8 ) {
+				guiMainMenu->SetStateBool( "errorBranchToMain", true );
+			} else {
+				guiMainMenu->SetStateBool( "errorBranchToMain", false );
+			}
+			guiMainMenu->SetStateString( "errorString", xenonMenuReason.GetString() );
+			vxLive::GetInstance()->EndSession( true, false );
+			guiMainMenu->HandleNamedEvent( "errorDetected" );
+			xenonMenuReason.reason = -1;
+			xenonMenuReason.param = 0;
+		}
+
+		if ( xenonUserState.asyncState == 0 ) {
+			guiMainMenu->HandleNamedEvent( "venom_AsyncStart" );
+			guiMainMenu->SetStateString( "AsyncString", common->GetLanguageDict()->GetString( va( "#str_%05d", xenonUserState.asyncCode ) ) );
+			guiMainMenu->SetStateBool( "AsyncCancel", xenonUserState.unknown8C );
+			xenonUserState.asyncState = 1;
+		} else if ( xenonUserState.asyncState == 2 ) {
+			guiMainMenu->HandleNamedEvent( "venom_AsyncEnd" );
+			xenonUserState.asyncState = 3;
+		} else if ( xenonUserState.asyncState == 4 ) {
+			guiMainMenu->HandleNamedEvent( "venom_AsyncEnd" );
+			guiMainMenu->HandleNamedEvent( "QuickJoin" );
+			xenonUserState.asyncState = 3;
+		} else if ( xenonUserState.asyncState == 5 ) {
+			guiMainMenu->HandleNamedEvent( "venom_AsyncEnd" );
+			guiMainMenu->HandleNamedEvent( "ServerBad" );
+			xenonUserState.asyncState = 3;
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_start" ) ) {
+		if ( !xenonSaveGame.UseLoadDevice() ) {
+			guiMainMenu->HandleNamedEvent( "ShowCardRemovedWarning" );
+			xenonSaveGame.loadDevice = -1;
+		} else {
+			xenonSaveGame.SelectDevice();
+			guiMainMenu->HandleNamedEvent( "ClearCardRemovedWarning" );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_check1" ) ) {
+		int mode = atoi( args.Argv( icmd++ ) );
+		if ( !xenonAutosaveBuffer ) {
+			int result = xenonSaveGame.PollDeviceSelector();
+			if ( result != 0 ) {
+				if ( result == -1 ) {
+					if ( mode == 1 ) {
+						guiActive->HandleNamedEvent( "SaveStorageScanAborted" );
+					} else {
+						guiActive->HandleNamedEvent( "LoadStorageScanAborted" );
+					}
+				} else {
+					xenonSaveGame.StartEnumerateDevice();
+					if ( mode == 1 ) {
+						guiActive->HandleNamedEvent( "SaveStorageScanComplete" );
+					} else {
+						guiActive->HandleNamedEvent( "LoadStorageScanComplete" );
+					}
+				}
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_check2" ) ) {
+		int mode = atoi( args.Argv( icmd++ ) );
+		if ( xenonSaveGame.PollSlotNames() ) {
+			for ( unsigned int i = 0; i < VX_MAX_SAVES; i++ ) {
+				WCHAR	wideDate[32];
+				char	date[32];
+
+				xenonSaveGame.GetSlotDate( i, wideDate );
+				WideToChar( date, wideDate );
+				if ( !date[0] ) {
+					guiActive->SetStateString( va( "venom_SlotName%d", i ), va( "%d: %s", i + 1, common->GetLanguageDict()->GetString( "#str_16300" ) ) );
+				} else if ( i == VX_AUTOSAVE_SLOT ) {
+					guiActive->SetStateString( va( "venom_SlotName%d", i ), va( "%s%s", common->GetLanguageDict()->GetString( "#str_16383" ), date ) );
+				} else {
+					guiActive->SetStateString( va( "venom_SlotName%d", i ), va( "%d: %s", i + 1, date ) );
+				}
+			}
+			if ( mode == 1 ) {
+				guiActive->HandleNamedEvent( "SaveStorageScanComplete2" );
+			} else {
+				guiActive->HandleNamedEvent( "LoadStorageScanComplete2" );
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_SelectLevel" ) ) {
+		int level = atoi( args.Argv( icmd++ ) );
+		if ( XenonLevelUnlocked( level ) ) {
+			cvarSystem->SetCVarString( "si_gameType", "singleplayer" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "devmap %s\n", &xenonStartLevels[level][5] ) );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_initLevelSelect" ) ) {
+		for ( int i = 0; i < 5; i++ ) {
+			if ( !XenonLevelUnlocked( i ) ) {
+				guiActive->SetStateString( va( "venom_SlotName%d", i ), common->GetLanguageDict()->GetString( "#str_16366" ) );
+			} else if ( i == 1 && XGetLanguage() == XC_LANGUAGE_FRENCH ) {
+				guiActive->SetStateString( va( "venom_SlotName%d", i ), "ATTERRISSAGE EN CATA." );
+			} else {
+				idStr map;
+				idStr name;
+
+				map = &xenonStartLevels[i][10];
+				name = map;
+				const char *mapName = GetMapNameFromFilename( map );
+				if ( mapName ) {
+					name = mapName;
+				}
+				name.ToUpper();
+				guiActive->SetStateString( va( "venom_SlotName%d", i ), name );
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_updateLevelSelect" ) ) {
+		idStr	map;
+		idStr	name;
+		idStr	screenshot;
+
+		int level = guiActive->GetStateInt( "saveSlot" );
+		map = xenonStartLevels[level];
+		if ( !XenonLevelUnlocked( level ) ) {
+			screenshot = va( "guis/assets/hawk4/levelshots/empty.tga" );
+		} else {
+			map = &xenonStartLevels[level][10];
+			screenshot = va( "guis/assets/hawk4/levelshots/%sload.tga", map );
+		}
+		declManager->FindMaterial( screenshot );
+		XenonMapName( map, name );
+		guiActive->SetStateString( "loadgame_shot", screenshot );
+		guiActive->SetStateString( "saveMapName", name );
+	}
+
+	if ( !idStr::Icmp( cmd, "venom_updateSaveInfo" ) ) {
+		idStr	map;
+		idStr	name;
+		idStr	screenshot;
+		WCHAR	wideDate[32];
+		char	date[32];
+
+		int slot = guiActive->GetStateInt( "saveSlot" );
+		xenonSaveGame.GetSlotDate( slot, wideDate );
+		WideToChar( date, wideDate );
+		map = date;
+		if ( map.Length() && !( map == common->GetLanguageDict()->GetString( "#str_16379" ) ) ) {
+			map = xenonSaveGame.mapNames[slot].c_str();
+			screenshot = va( "guis/assets/hawk4/levelshots/%sload.tga", map );
+		} else {
+			screenshot = va( "guis/assets/hawk4/levelshots/empty.tga" );
+			map = "";
+		}
+		declManager->FindMaterial( screenshot );
+		XenonMapName( map, name );
+		guiActive->SetStateString( "loadgame_shot", screenshot );
+		guiActive->SetStateString( "saveMapName", name );
+	}
+
+	if ( !idStr::Icmp( cmd, "updateSaveCycle" ) ) {
+		if ( xenonSaveGame.state > 0 ) {
+			int size = VX_SAVE_SIZE;
+			if ( xenonSaveGame.state == 4 ) {
+				if ( xenonSaveGame.Poll() ) {
+					xenonAutosaveBuffer = Mem_Alloc( VX_SAVE_SIZE );
+					if ( xenonAutosaveBuffer ) {
+						sessLocal.WriteSaveGame( xenonAutosaveBuffer, &size );
+						const char *mapName = GetMapNameFromFilename( sessLocal.currentMapName );
+						if ( xenonSaveGame.state == -1 ) {
+							xenonSaveGame.StartSave( xenonSaveGame.slot, size, mapName );
+						}
+					} else {
+						common->FatalError( "No memory to allocate save buffer.\n" );
+					}
+				}
+			} else {
+				int result = xenonSaveGame.Begin( xenonSaveGame.slot, xenonAutosaveBuffer, sessLocal.currentMapName );
+				if ( result == -1 ) {
+					if ( xenonAutosaveBuffer ) {
+						Mem_Free( xenonAutosaveBuffer );
+						xenonAutosaveBuffer = NULL;
+					}
+					if ( !xenonSaveGame.DeviceRemoved() ) {
+						guiActive->HandleNamedEvent( "CardFull" );
+					}
+				} else if ( result == -2 ) {
+					if ( xenonAutosaveBuffer ) {
+						Mem_Free( xenonAutosaveBuffer );
+						xenonAutosaveBuffer = NULL;
+					}
+				} else if ( result == 1 ) {
+					if ( xenonAutosaveBuffer ) {
+						Mem_Free( xenonAutosaveBuffer );
+						xenonAutosaveBuffer = NULL;
+					}
+					xenonSaveGame.StartEnumerateDevice();
+					guiActive->HandleNamedEvent( "SaveComplete" );
+				}
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "saveGame" ) ) {
+		xenonSaveGame.slot = guiActive->State().GetInt( "saveSlot" );
+		int confirmed = atoi( args.Argv( icmd++ ) );
+		if ( confirmed <= 0 && xenonSaveGame.content[xenonSaveGame.slot].szDisplayName[0] ) {
+			guiActive->HandleNamedEvent( "ConfirmationNeeded" );
+		} else {
+			xenonSaveGame.Write( xenonProfileData, WriteProfileSettings( xenonProfileData ) );
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "updateLoadCycle" ) ) {
+		if ( xenonSaveGame.state > 0 ) {
+			BOOL isCreator;
+			if ( xenonSaveGame.PollLoad( xenonSaveGame.slot, xenonAutosaveBuffer, &xenonSaveSize, &isCreator ) ) {
+				if ( xenonSaveSize != -1 && xenonSaveSize != 0 ) {
+					int size = xenonSaveSize;
+					sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
+					if ( !isCreator && !xenonStats.suspended ) {
+						xenonStats.suspended = true;	// no achievements from somebody else's save
+					}
+				} else if ( !xenonSaveGame.DeviceRemoved() ) {
+					guiMainMenu->HandleNamedEvent( "venom_DamagedSave" );
+				}
+				if ( xenonAutosaveBuffer ) {
+					Mem_Free( xenonAutosaveBuffer );
+					xenonAutosaveBuffer = NULL;
+				}
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "loadGame" ) ) {
+		cvarSystem->SetCVarString( "si_gameType", "singleplayer" );
+		if ( xenonSaveGame.state == -1 ) {
+			xenonSaveGame.slot = guiActive->State().GetInt( "saveSlot" );
+			int confirmed = atoi( args.Argv( icmd++ ) ) > 0 ? 1 : 0;
+			if ( !xenonSaveGame.content[xenonSaveGame.slot].szDisplayName[0] ) {
+				guiActive->HandleNamedEvent( "ActionFailed" );
+			} else if ( !confirmed ) {
+				guiActive->HandleNamedEvent( "ConfirmationNeeded" );
+			} else {
+				xenonAutosaveBuffer = Mem_Alloc( VX_SAVE_SIZE );
+				if ( xenonAutosaveBuffer ) {
+					if ( xenonSaveGame.content[xenonSaveGame.slot].szFileName[0] ) {
+						xenonSaveGame.StartLoad( xenonSaveGame.slot );
+					}
+				} else {
+					common->FatalError( "No memory to allocate save buffer.\n" );
+				}
+			}
+		}
+	}
+
+	if ( !idStr::Icmp( cmd, "deleteGame" ) ) {
+		int choice = guiActive->State().GetInt( "loadgame_sel_0" );
+		if ( choice >= 0 && choice < loadGameList.Num() ) {
+			fileSystem->RemoveFile( va("savegames/%s.save", loadGameList[choice].c_str()) );
+			fileSystem->RemoveFile( va("savegames/%s.tga", loadGameList[choice].c_str()) );
+			fileSystem->RemoveFile( va("savegames/%s.txt", loadGameList[choice].c_str()) );
+			SetSaveGameGuiVars( );
+			guiActive->StateChanged( com_frameTime );
+			guiActive->HandleNamedEvent( "SaveGameDeleted" );	// HUMANHEAD
+		}
+		return true;
+	}
+
+	if ( !idStr::Icmp( cmd, "updateSaveGameInfo" ) ) {
+		int choice = guiActive->State().GetInt( "loadgame_sel_0" );
+		if ( choice >= 0 && choice < loadGameList.Num() ) {
+			idStr saveName, description, screenshot;
+			int playTime;	// HUMANHEAD
+			idLexer src(LEXFL_NOERRORS|LEXFL_NOSTRINGCONCAT);
+			if ( src.LoadFile( va("savegames/%s.txt", loadGameList[choice].c_str()) ) ) {
+				idToken tok;
+
+				src.ReadToken( &tok );
+				saveName = tok;
+
+				src.ReadToken( &tok );
+				description = tok;
+
+				src.ReadToken( &tok );
+				screenshot = tok;
+
+				// HUMANHEAD: time played, in milliseconds
+				src.ReadToken( &tok );
+				playTime = atoi( tok );
+
+			} else {
+				saveName = loadGameList[choice];
+				description = loadGameList[choice];
+				screenshot = "";
+				playTime = 0;	// HUMANHEAD
+			}
+			if ( screenshot.Length() == 0 ) {
+				screenshot = va("savegames/%s.tga", loadGameList[choice].c_str());
+			}
+			declManager->FindMaterial( screenshot );
+			guiActive->SetStateString( "loadgame_shot",  screenshot );
+
+			saveName.RemoveColors();
+			guiActive->SetStateString( "saveGameName", saveName );
+			guiActive->SetStateString( "saveGameDescription", description );
+
+			ID_TIME_T timeStamp;
+			fileSystem->ReadFile( va("savegames/%s.save", loadGameList[choice].c_str()), NULL, &timeStamp );
+			idStr date;
+			// HUMANHEAD: only when the save file has a time stamp
+			if ( timeStamp != FILE_NOT_FOUND_TIMESTAMP ) {
+				date = Sys_TimeStampToStr(timeStamp);
+				int tab = date.Find( '\t' );
+				idStr time = date.Right( date.Length() - tab - 1);
+				guiActive->SetStateString( "saveGameDate", date.Left( tab ) );
+				guiActive->SetStateString( "saveGameTime", time );
+			} else {
+				date = "";
+			}
+
+			// HUMANHEAD: time played as h:mm:ss
+			int seconds = playTime / 1000;
+			int minutes = seconds / 60;
+			int hours = minutes / 60;
+			guiActive->SetStateString( "saveGameTimePlayed", va( "%i:%02i:%02i", hours, minutes - hours * 60, seconds - minutes * 60 ) );
+			// HUMANHEAD END
+		}
+		return true;
+	}
+
+	return false;
+}
+#else
 /*
 ==============
 idSessionLocal::HandleSaveGameMenuCommands
@@ -514,6 +1299,7 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {
 
 	return false;
 }
+#endif
 
 /*
 ==============

@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 #ifdef _XENON
 #include "../venom/vxUserState.h"
 #include "../venom/vxPlayerList.h"
+#include "../venom/vxStats.h"
 #include "../venom/vxLive.h"
 #include "../sys/win32/win_local.h"
 #include "../venom/vxGamepad.h"
@@ -172,6 +173,63 @@ void vxUserState::SetAsyncState( int state, int code ) {
 
 #ifdef _XENON
 /*
+===============
+idSessionLocal::ReadProfileSettings
+
+XENON: name UNVERIFIED
+===============
+*/
+void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
+	const int *data = (const int *)buffer;
+
+	if ( *data != 6 ) {
+		return;
+	}
+	data++;
+	cvarSystem->SetCVarInteger( "ui_modelNum", *data );
+	data++;
+	cvarSystem->SetCVarInteger( "ven_padSticks", *data );
+	data++;
+	cvarSystem->SetCVarInteger( "ven_padButtons", *data );
+	data++;
+	cvarSystem->SetCVarBool( "ui_padVibration", *data > 0 );
+	data++;
+	cvarSystem->SetCVarBool( "ui_autoSwitch", *data > 0 );
+	data++;
+	cvarSystem->SetCVarBool( "ui_autoCentre", *data > 0 );
+	data++;
+	cvarSystem->SetCVarBool( "ui_aimAssist", *data > 0 );
+	data++;
+	cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", *data > 0 );
+	data++;
+	cvarSystem->SetCVarBool( "in_toggleCrouch", *data > 0 );
+	data++;
+	cvarSystem->SetCVarBool( "pm_viewbob", *data > 0 );
+	data++;
+	cvarSystem->SetCVarFloat( "in_yawspeed", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarFloat( "in_pitchspeed", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarFloat( "s_volume_db", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarFloat( "s_Musicvolume_db", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarFloat( "s_Speechvolume_dB", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarFloat( "r_brightness", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarFloat( "r_gamma", *(const float *)data );
+	data++;
+	cvarSystem->SetCVarInteger( "g_subtitles", *data );
+	data++;
+	xenonStats.chaptersUnlocked = *data;
+	data++;
+	xenonStats.SetDifficultyUnlocked( *data );
+	data++;
+	memcpy( &xenonStats.savedStats, data, sizeof( xenonStats.savedStats ) );
+}
+
+/*
 =================
 idSessionLocal::WriteProfileSettings
 
@@ -227,51 +285,6 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 	return 0xAC;
 }
 
-/*
-=================
-vxSaveGame::Poll
-=================
-*/
-int vxSaveGame::Poll( void ) {
-	if ( state == 4 ) {
-		if ( overlapped.InternalLow != ERROR_IO_PENDING ) {
-			autosaveWriting = false;
-			state = -1;
-			return 1;
-		}
-	} else if ( state == -1 ) {
-		return 1;
-	}
-	return 0;
-}
-
-/*
-=================
-vxSaveGame::Write
-=================
-*/
-void vxSaveGame::Write( void *buffer, int size ) {
-	if ( state != -1 ) {
-		return;
-	}
-	int controller = g_VenomInputControllerID.GetInteger();
-	if ( controller == -1 ) {
-		controller = 0;
-	}
-	if ( XUserGetSigninState( controller ) == eXUserSigninState_NotSignedIn ) {
-		return;
-	}
-	memset( &overlapped, 0, sizeof( overlapped ) );
-	autosaveSetting.source = XSOURCE_TITLE;
-	autosaveSetting.dwSettingId = XPROFILE_TITLE_SPECIFIC1;
-	autosaveSetting.user.dwUserIndex = controller;
-	autosaveSetting.data.type = XUSER_DATA_TYPE_BINARY;
-	autosaveSetting.data.binary.cbData = size;
-	autosaveSetting.data.binary.pbData = (BYTE *)buffer;
-	XUserWriteProfileSettings( controller, 1, &autosaveSetting, &overlapped );
-	state = 4;
-}
-
 #endif
 int					g_rdRenderCrop[3];	// HUMANHEAD: crop width, height, power of two
 #ifndef _XENON
@@ -289,6 +302,7 @@ idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
 void *				xenonAutosaveBuffer;
+int					xenonSaveSize;
 bool				xenonUnknown82E81DE6;
 bool				xenonUnknown82E81DE7;
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
@@ -1923,6 +1937,334 @@ const char *idSessionLocal::GetMapNameFromFilename( const char *mapName ) {
 	common->Printf( "idSessionLocal::GetMapNameFromFilename -> UnknownMap: %s\n", mapName );
 	return common->GetLanguageDict()->GetString( "#str_07186" );
 }
+
+/*
+===============
+idSessionLocal::UpdateProfile
+
+XENON: one step of what follows a sign-in: read the profile's settings, or take the console's
+defaults, pick the autosave, and mount the downloaded content. Returns true once it is done.
+Name UNVERIFIED
+===============
+*/
+int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
+	static const DWORD settingIds[5] = {		// 0x8207EA74
+		XPROFILE_GAMER_CONTROL_SENSITIVITY,
+		XPROFILE_GAMER_ACTION_AUTO_AIM,
+		XPROFILE_GAMER_ACTION_AUTO_CENTER,
+		XPROFILE_GAMER_ACTION_MOVEMENT_CONTROL,
+		XPROFILE_GAMER_YAXIS_INVERSION,
+	};
+
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+
+	if ( xenonUnknownC0 == -1 ) {
+		xenonStats.Reset( true );
+		g_subtitles.SetBool( xenonUserState.unknown20 != XC_LANGUAGE_ENGLISH );
+		xenonStats.chaptersUnlocked = 0;
+		xenonStats.difficultyUnlocked = 0;
+		guiMainMenu->SetStateBool( "venomExistingSave", false );
+		if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+			cvarSystem->SetCVarInteger( "ven_autosave", 1 );
+			xenonUnknownC0 = 0;
+			xenonStats.unknownBA4 = false;
+			xenonStats.StartReadAchievements();
+			return false;
+		}
+		xenonStats.unknownBA4 = true;
+		if ( fileSystem->VenomStartContent( controller ) ) {
+			xenonUnknownC0 = 9;
+			return false;
+		}
+	} else if ( xenonUnknownC0 == 0 ) {
+		xenonUnknownC0 = xenonSaveGame.StartReadProfile() ? 1 : 3;
+		return false;
+	} else if ( xenonUnknownC0 == 1 ) {
+		BOOL done;
+		if ( xenonSaveGame.PollReadProfile( xenonProfileData, 256, &done ) ) {
+			if ( done ) {
+				ReadProfileSettings( xenonProfileData );
+				xenonSaveGame.StartEnumerate();
+				xenonUnknownC0 = 2;
+			}
+		} else {
+			xenonUnknownC0 = 3;
+		}
+		return false;
+	} else if ( xenonUnknownC0 == 3 ) {
+		xenonProfileSize = 0;
+		DWORD result = XUserReadProfileSettings( 0, controller, 5, settingIds, &xenonProfileSize, NULL, NULL );
+		if ( result == ERROR_INSUFFICIENT_BUFFER ) {
+			xenonProfileResult = (XUSER_READ_PROFILE_SETTING_RESULT *)::operator new( xenonProfileSize );
+			memset( &xenonProfileOverlapped, 0, sizeof( xenonProfileOverlapped ) );
+			result = XUserReadProfileSettings( 0, controller, 5, settingIds, &xenonProfileSize, xenonProfileResult, &xenonProfileOverlapped );
+		}
+		if ( result == ERROR_IO_PENDING ) {
+			xenonUnknownC0 = 4;
+			return false;
+		}
+		xenonSaveGame.StartEnumerate();
+		xenonUnknownC0 = 2;
+		return false;
+	} else if ( xenonUnknownC0 == 4 ) {
+		if ( xenonProfileOverlapped.InternalLow == ERROR_IO_PENDING ) {
+			return false;
+		}
+		float speed;
+		int sensitivity = xenonProfileResult->pSettings[0].data.nData;
+		if ( sensitivity == XPROFILE_CONTROL_SENSITIVITY_LOW ) {
+			speed = 0.45f;
+		} else if ( sensitivity == XPROFILE_CONTROL_SENSITIVITY_HIGH ) {
+			speed = 1.35f;
+		} else {
+			speed = 0.75f;
+		}
+		cvarSystem->SetCVarFloat( "in_yawspeed", speed );
+		cvarSystem->SetCVarFloat( "in_pitchspeed", speed );
+		cvarSystem->SetCVarBool( "ui_aimAssist", xenonProfileResult->pSettings[1].data.nData == XPROFILE_ACTION_AUTO_AIM_ON );
+		cvarSystem->SetCVarBool( "ui_autoCentre", xenonProfileResult->pSettings[2].data.nData == XPROFILE_ACTION_AUTO_CENTER_ON );
+		cvarSystem->SetCVarInteger( "ven_padSticks", xenonProfileResult->pSettings[3].data.nData != XPROFILE_ACTION_MOVEMENT_CONTROL_L_THUMBSTICK );
+		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", xenonProfileResult->pSettings[4].data.nData == XPROFILE_YAXIS_INVERSION_OFF );
+		::operator delete( xenonProfileResult );
+		xenonSaveGame.StartEnumerate();
+		xenonUnknownC0 = 2;
+		return false;
+	} else if ( xenonUnknownC0 == 2 ) {
+		int found;
+		if ( !xenonSaveGame.PollEnumerate( &found ) ) {
+			return false;
+		}
+		guiMainMenu->SetStateBool( "venomExistingSave", found > 0 );
+		if ( found && xenonSaveGame.FindAutosave() ) {
+			if ( fileSystem->VenomStartContent( controller ) ) {
+				xenonUnknownC0 = 9;
+				return false;
+			}
+		} else {
+			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
+			xenonUnknownC0 = 5;
+			return false;
+		}
+	} else if ( xenonUnknownC0 == 5 ) {
+		int choice = guiMainMenu->GetStateInt( "autosaveChoice" );
+		if ( choice == 1 ) {
+			xenonSaveGame.SelectAutosaveDevice( 0 );
+			xenonUnknownC0 = 6;
+			return false;
+		}
+		if ( choice != 2 ) {
+			return false;
+		}
+		cvarSystem->SetCVarInteger( "ven_autosave", 2 );
+		if ( fileSystem->VenomStartContent( controller ) ) {
+			xenonUnknownC0 = 9;
+			return false;
+		}
+	} else if ( xenonUnknownC0 == 6 ) {
+		int result = xenonSaveGame.PollAutosaveDevice();
+		if ( result == -1 ) {
+			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
+			xenonUnknownC0 = 5;
+		} else if ( result == 1 ) {
+			if ( xenonSaveGame.HasRoom() ) {
+				xenonSaveGame.CreateAutosave( VX_SAVE_SIZE );
+				xenonUnknownC0 = 8;
+			} else {
+				guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+				guiMainMenu->HandleNamedEvent( "autosaveNoRoom" );
+				xenonUnknownC0 = 7;
+			}
+		}
+		return false;
+	} else if ( xenonUnknownC0 == 7 ) {
+		int choice = guiMainMenu->GetStateInt( "autosaveChoice" );
+		if ( choice == 1 ) {
+			XLaunchNewImage( NULL, 0 );		// back to the dashboard, to make room
+		}
+		if ( choice == 2 ) {
+			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
+			xenonUnknownC0 = 5;
+		}
+		return false;
+	} else if ( xenonUnknownC0 == 8 ) {
+		if ( !xenonSaveGame.PollCreateAutosave() ) {
+			return false;
+		}
+		if ( fileSystem->VenomStartContent( controller ) ) {
+			xenonUnknownC0 = 9;
+			return false;
+		}
+	} else if ( xenonUnknownC0 == 9 ) {
+		ULONGLONG mask;
+		if ( !fileSystem->VenomPollContent( controller, &mask ) ) {
+			return false;
+		}
+		xenonUserState.unknown74 = 1;
+	} else {
+		return false;
+	}
+
+	float scale = ( cvarSystem->GetCVarFloat( "in_yawspeed" ) - 0.3f ) / 0.9f;
+	cvarSystem->SetCVarFloat( "ven_MoveAccelMax", scale * 3.0f + 1.0f );
+	xenonStats.ReadAchievements();
+	xenonUnknownC0 = -1;
+	return true;
+}
+
+/*
+===============
+idSessionLocal::WriteSaveGame
+
+XENON: SaveGame into xenonAutosaveBuffer (buffer is unused). Name UNVERIFIED
+===============
+*/
+void idSessionLocal::WriteSaveGame( void *buffer, int *size ) {		// 0x82811BE0
+	idFile *memory = new idFile_Memory( "save", (char *)xenonAutosaveBuffer, *size );
+	idCompressor *file = idCompressor::AllocLZW();
+	file->Init( memory, true, 4 );
+
+	file->WriteString( GAME_NAME );
+	file->WriteInt( SAVEGAME_VERSION );
+	file->WriteInt( xenonStats.suspended != false );
+	file->WriteInt( xenonStats.unknownC14 );
+	file->WriteInt( xenonStats.unknownC0D != false );
+	file->WriteInt( xenonStats.unknownC0E != false );
+
+	idStr mapName;
+	mapName = mapSpawnData.serverInfo.GetString( "si_map" );
+	file->WriteString( mapName );
+
+	for ( int i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
+		mapSpawnData.persistentPlayerInfo[i] = game->GetPersistentPlayerInfo( i );
+		mapSpawnData.persistentPlayerInfo[i].WriteToFileHandle( file );
+	}
+
+	game->SaveGame( file );
+
+	file->FinishCompress();
+	*size = file->Length();
+	fileSystem->CloseFile( file );
+	fileSystem->CloseFile( memory );
+}
+
+/*
+===============
+idSessionLocal::ReadSaveGame
+
+XENON: LoadGame from xenonAutosaveBuffer (buffer is unused). Name UNVERIFIED
+===============
+*/
+bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
+	idStr in, saveMap, gamename;
+	int value;
+
+	idFile *memory = new idFile_Memory( "save", (const char *)xenonAutosaveBuffer, *size );
+	idCompressor *file = idCompressor::AllocLZW();
+	savegameFile = file;
+	file->Init( memory, false, 4 );
+
+	loadingSaveGame = true;
+
+	savegameFile->ReadString( gamename );
+	if ( gamename != GAME_NAME ) {
+		common->Warning( "Attempted to load an invalid savegame: %s" );
+		loadingSaveGame = false;
+		fileSystem->CloseFile( savegameFile );
+		fileSystem->CloseFile( memory );
+		savegameFile = NULL;
+		return false;
+	}
+
+	savegameFile->ReadInt( savegameVersion );
+
+	// once achievements are off, or anything was unlocked by cheating, they stay off
+	savegameFile->ReadInt( value );
+	if ( value ) {
+		xenonStats.Suspend();
+	} else if ( (unsigned short)xenonUserState.unknown88 || xenonUserState.unknown84 ) {
+		xenonStats.Suspend();
+	} else {
+		xenonStats.Resume();
+	}
+	savegameFile->ReadInt( value );
+	xenonStats.unknownC14 = value;
+	savegameFile->ReadInt( value );
+	xenonStats.unknownC0D = value > 0;
+	savegameFile->ReadInt( value );
+	xenonStats.unknownC0E = value > 0;
+
+	savegameFile->ReadString( saveMap );
+
+	for ( int i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
+		mapSpawnData.persistentPlayerInfo[i].ReadFromFileHandle( savegameFile );
+	}
+
+	if ( savegameVersion != SAVEGAME_VERSION ) {
+		common->Warning( "Savegame Version mismatch: aborting loadgame and starting level with persistent data" );
+		loadingSaveGame = false;
+		fileSystem->CloseFile( savegameFile );
+		savegameFile = NULL;
+	}
+
+	common->DPrintf( "loading a v%d savegame\n", savegameVersion );
+
+	if ( saveMap.Length() > 0 ) {
+		mapSpawnData.serverInfo.Clear();
+		mapSpawnData.serverInfo = *cvarSystem->MoveCVarsToDict( CVAR_SERVERINFO );
+		mapSpawnData.serverInfo.Set( "si_gameType", "singleplayer" );
+		mapSpawnData.serverInfo.Set( "si_map", saveMap );
+
+		mapSpawnData.syncedCVars.Clear();
+		mapSpawnData.syncedCVars = *cvarSystem->MoveCVarsToDict( CVAR_NETWORKSYNC );
+
+		mapSpawnData.mapSpawnUsercmd[0] = usercmdGen->TicCmd( latchedTicNumber );
+		mapSpawnData.mapSpawnUsercmd[0].buttons = 0;
+
+		ExecuteMapChange();
+		SetGUI( NULL, NULL );
+	}
+
+	if ( loadingSaveGame ) {
+		fileSystem->CloseFile( savegameFile );
+		fileSystem->CloseFile( memory );
+		loadingSaveGame = false;
+		savegameFile = NULL;
+	}
+
+	gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "ClearAllMessages" );
+	return true;
+}
+
+/*
+===============
+idSessionLocal::Autosave
+
+XENON: name UNVERIFIED
+===============
+*/
+int idSessionLocal::Autosave( bool checkpoint ) {		// 0x828126D0: checkpoint is unused
+	if ( ven_autosave.GetInteger() == 1 ) {
+		if ( !xenonSaveGame.UseAutosaveDevice() ) {
+			xenonUserState.unknown6C = 1;
+		} else {
+			int size = VX_SAVE_SIZE;
+			xenonAutosaveBuffer = Mem_Alloc( VX_SAVE_SIZE );
+			WriteSaveGame( xenonAutosaveBuffer, &size );
+			const char *mapName = GetMapNameFromFilename( GetCurrentMapName() );
+			if ( xenonSaveGame.state == -1 ) {
+				xenonSaveGame.StartSave( VX_AUTOSAVE_SLOT, size, mapName );
+			}
+			gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "AutosaveStarted" );
+		}
+	}
+	return true;
+}
 #endif
 
 /*
@@ -1939,8 +2281,16 @@ void idSessionLocal::MoveToNewMap( const char *mapName ) {
 
 	ExecuteMapChange();
 
+#ifdef _XENON
+	if ( !mapSpawnData.serverInfo.GetBool( "devmap" ) ) {
+		GetAutoSaveName( mapName );
+		Autosave( false );
+	}
+	mapSpawnData.serverInfo.Delete( "devmap" );
+#else
 	// HUMANHEAD: always autosave at the beginning of the level
 	SaveGame( GetAutoSaveName( mapName ), true );
+#endif
 
 	SetGUI( NULL, NULL );
 }

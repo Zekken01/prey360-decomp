@@ -123,6 +123,8 @@ typedef struct {
 } vxDynamicIndexBuffer_t;
 
 
+struct IXMediaXmvPlayer;
+
 class vxRenderDevice {
 public:
 	bool				IsPresentBlocked( void ) const { return ( presentDisabled || loadingThreadActive ) ? true : false; }
@@ -181,10 +183,36 @@ public:
 	void				DepthRangeModel( void );		// 0 to 1, RB_EnterModelDepthHack
 	void				DepthRangeWeapon( void );		// 0 to 0.5, RB_EnterWeaponDepthHack
 						// vertex colors come from the color array (bool constant 0)
-	void				EnableVertexColor( bool enable ) { vertexColorEnabled = enable; SetBoolConstant( 0, enable ); }
+	void				EnableVertexColor( BOOL enable );	// 0x82748F88
 
 	void				Init( void );						// 0x82750728: creates the device, compiles the shaders
 	void				Shutdown( void );					// 0x8274B2A8
+	void				PlayVideo( const char *path, int unused, float skipTime, bool muted );	// 0x8274E928: parameter names UNVERIFIED
+						// names of everything down to ResetTexCoord UNVERIFIED
+	bool				FileExists( const char *path );		// 0x827466C0
+	bool				StartPressed( void );				// 0x82746780
+	IXMediaXmvPlayer *	OpenVideo( const char *path );		// 0x82748B58
+	bool				DrawVideoFrame( IXMediaXmvPlayer *player );	// 0x82748A78
+	void				CloseVideo( IXMediaXmvPlayer *player );	// 0x8274BAF0
+	void				ReleaseQuadBuffer( void );			// 0x827467F0
+	void				CreateQuadBuffer( void );			// 0x82748C68
+	void				CreateRenderTargets( void );		// 0x82746DF8
+	static BOOL			IsCompressedFormat( int format );	// 0x827470F8
+	void				SetWorldViewProjection( const float *m );	// 0x82746850
+	void				SetFixedPixelShader( void );		// 0x827491F0
+	void				SetTextureEnabled( BOOL enable );	// 0x82748F28
+	void				SetUnknown34( BOOL enable );		// 0x82748F58
+	void				SetUnknown3C( BOOL enable );		// 0x82748EF8
+	void				SetStencilOp( D3DSTENCILOP fail, D3DSTENCILOP zfail, D3DSTENCILOP pass );	// 0x8274ABC8
+	void				SetStencilOpSeparate( D3DSTENCILOP fail, D3DSTENCILOP zfail, D3DSTENCILOP pass, D3DSTENCILOP backFail, D3DSTENCILOP backZFail, D3DSTENCILOP backPass );	// 0x8274AAE8
+	void				EnablePolygonOffset( BOOL enable );	// 0x8274AD78
+	void				ApplyRenderStates( void );			// 0x8274B078
+	void				DrawQuad( void );					// 0x8274BA00
+	void				StopLoadingScreen( void );			// 0x8274AF58
+	void				StartLoadingThread( void *param );	// 0x8274AFF8
+	static DWORD WINAPI	LoadingScreenThread( void *param );	// 0x82751BE0
+	void				SetViewOrigin( const idVec3 &origin );	// 0x8274BC10
+	void				ResetTexCoord( void );				// 0x8274BD20
 	void				Present( void );					// 0x8274EB78
 	void				StartLoadingScreen( class idSessionLocal *session );	// 0x827511C0: loads the legal and loading images for sys_lang, starts the loading-screen thread
 	void				Clear( DWORD flags, D3DCOLOR color, float z, DWORD stencil );	// 0x8274AA50: UNVERIFIED name
@@ -243,7 +271,9 @@ public:
 	byte				unknown14[0x20 - 0x14];				// UNKNOWN
 	int					vertexColorEnabled;					// 0x20
 	float				vertexColor[4];						// 0x24: SetColor's color, vertex shader constant c52
-	byte				unknown34[0x40 - 0x34];				// UNKNOWN
+	int					unknown34;							// 0x34: UNKNOWN, vertex shader bool constant 12
+	int					textureEnabled;						// 0x38: bool constant 13
+	int					unknown3C;							// 0x3C: UNKNOWN, bool constant 14
 	bool				unknown40;							// 0x40: UNKNOWN, RB_SetBuffer clears instead of setting the buffer while set
 	bool				presentDisabled;					// 0x41: GLimp_SwapBuffers does nothing while set
 	bool				unknown42;							// 0x42: cleared by the loading-screen thread when it stops
@@ -336,9 +366,10 @@ public:
 	D3DTexture *		unknownTexture5D4;					// 0x5D4: UNKNOWN
 	D3DTexture *		unknownTexture5D8;					// 0x5D8: UNKNOWN, a resolve target
 	D3DTexture *		unknownTexture5DC;					// 0x5DC: UNKNOWN
-	int					unknown5E0;							// UNKNOWN
+	D3DSurface *		unknownSurface5E0;					// 0x5E0: UNKNOWN, a 256x256 render target
 	D3DTexture *		resolveTexture;						// 0x5E4: RB_CopyRender resolves the frame into it
-	int					unknown5E8;							// UNKNOWN
+	bool				unknown5E8;							// 0x5E8: UNVERIFIED, multisampled render targets
+	byte				unknown5E9[3];
 	D3DVIEWPORT9		viewport;							// 0x5EC: depth range for the depth hacks
 	D3DVertexShader *	unknownVertexShader604;				// 0x604: UNKNOWN, bound with no second texture
 	D3DVertexShader *	unknownVertexShader608;				// 0x608: UNKNOWN, bound with a second texture
@@ -347,7 +378,7 @@ public:
 	D3DPixelShader *	unknownPixelShader614;				// 0x614: UNKNOWN
 	D3DVertexShader *	defaultVertexShader;				// 0x618: UNVERIFIED, bound when no program is
 	D3DPixelShader *	defaultPixelShader;					// 0x61C: UNVERIFIED
-	int					unknown620;							// UNKNOWN
+	D3DVertexBuffer *	quadBuffer;							// 0x620: a quad over the whole back buffer
 	int					projectionChanged;					// 0x624
 	int					polygonOffsetEnabled;				// 0x628
 	float				depthBias;							// 0x62C: SetPolygonOffset's units scaled to D3D
@@ -356,7 +387,8 @@ public:
 	int					alphaTestEnable;					// 0xC34: GL_State's alpha test; SetAlphaFunc applies it
 	D3DCULL				cullMode;							// 0xC38: GL_Cull writes it, the draw code applies it
 	int					stencilTestEnable;					// 0xC3C: UNVERIFIED, cleared where Doom 3 disables GL_STENCIL_TEST
-	byte				unknownC40[0xC48 - 0xC40];			// UNKNOWN
+	int					twoSidedStencilEnable;				// 0xC40: UNVERIFIED
+	byte				unknownC44[0xC48 - 0xC44];			// UNKNOWN
 	int					numShaders;							// 0xC48: counted by the shader loaders
 	int					vertexShaderIndex;					// 0xC4C: the stage's vertex program, -1 for the default
 	int					pixelShaderIndex;					// 0xC50: the stage's fragment program, -1 for the default
@@ -365,7 +397,8 @@ public:
 	idStr				shaderNames[MAX_XENON_SHADERS];		// 0x1294: the file each program index was loaded from
 	byte				unknown2B94[0x2BE0 - 0x2B94];		// UNKNOWN
 	float				projectionMatrix[16];				// 0x2BE0: the last projection, with z flipped
-	byte				unknown2C20[0x2C70 - 0x2C20];		// UNKNOWN
+	byte				unknown2C20[0x2C60 - 0x2C20];		// UNKNOWN
+	float				viewOrigin[4];						// 0x2C60: vertex shader constant c59
 	int					viewportWidth;						// 0x2C70: RB_SetGL2D sets it to the back buffer size
 	int					viewportHeight;						// 0x2C74
 	byte				unknown2C78[0x3E80 - 0x2C78];		// UNKNOWN

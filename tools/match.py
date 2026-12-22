@@ -42,7 +42,7 @@ def collect(paths):
 # Within a folder files are in alphabetical order; Venom's own files (names are ours) sit where given.
 LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/compilers/aas", "renderer", "sys",
              "sys/win32", "ui", "game", "prey", "sound", "xdksamples"]
-LINK_AS = {"venom/vxplayerlist": ("framework", "keyinput2"), "venom/vxstats": ("framework", "session_stats"),
+LINK_AS = {"venom/vxplayerlist": ("framework", "keyinput2"), "venom/vxsavegame": ("framework", "session0"), "venom/vxstats": ("framework", "session_stats"),
            "venom/vxlive": ("venom", "1"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
            "venom/vxpak": ("venom", "4"), "venom/vxrenderdevice": ("renderer", "vx"),
            "venom/vxgamepad": ("sys", "a"), "xdksamples/cwavebankstream": ("sound", "0"),
