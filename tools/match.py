@@ -268,6 +268,37 @@ def _match_link(link_name):
     return match(pe.Image(p + ".pe"), open(p + ".map", encoding="latin1").read())
 
 
+def pin(names, best):
+    """Functions whose retail address the class registration gives (config/pins.txt, tools/typeinfo.py):
+    placed there when any link's code is the same."""
+    p = os.path.join(ROOT, "config", "pins.txt")
+    if not os.path.exists(p):
+        return
+    pins = {}
+    for l in open(p):
+        va, sym = l.split(None, 1)
+        pins[sym.strip()] = int(va, 16)
+    raw, _, base = retail()
+    placed = set()
+    for link_name in names:
+        b = os.path.join(ROOT, "build", "link", link_name)
+        img = pe.Image(b + ".pe")
+        for va, n, sym in map_functions(open(b + ".map", encoding="latin1").read(), img):
+            at = pins.get(sym)
+            if at is None or sym in placed:
+                continue
+            code = img.read(va, n)
+            while code.endswith(b"\0\0\0\0"):
+                code = code[:-4]
+            theirs = raw[at - base:at - base + len(code)]
+            if code == theirs or ppcmask.equal_relaxed(code, theirs):
+                best[sym] = ("EXACT" if code == theirs else "MASKED", at, len(code), sym)
+                placed.add(sym)
+    for sym, at in pins.items():  # placed elsewhere by identical code: not this function
+        if sym in best and sym not in placed and best[sym][0] in ("EXACT", "MASKED") and best[sym][1] != at:
+            best[sym] = ("NONE", None, best[sym][2], sym)
+
+
 RANK = {"EXACT": 0, "MASKED": 1, "MULTI": 2, "NONE": 3}
 
 
@@ -301,6 +332,7 @@ def main():
             old = best.get(row[3])
             if old is None or RANK[row[0]] < RANK[old[0]]:
                 best[row[3]] = row
+    pin(names, best)
     rows = sorted(best.values(), key=lambda r: (RANK[r[0]], r[1] or 0, r[3]))
     os.makedirs(os.path.join(ROOT, "config"), exist_ok=True)
     with open(os.path.join(ROOT, "config", "match_%s.txt" % name), "w", newline="\n") as f:

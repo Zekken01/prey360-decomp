@@ -632,8 +632,8 @@
 8215caa0     92 OURS    ??_GidAFEntity_Generic@@UAAPAXI@Z
 8215cb00     80 OURS    ??_GidLight@@UAAPAXI@Z
 8215cb50      8 OURS    ?GetCombatModel@hhAnimatedEntity@@UBAPAVidClipModel@@XZ
-8215cb58     48 PAIRED  ?GetSuperclass@idClass@@QBAPBDXZ
-8215cb88     48 OURS    ?Event_CheckAnimatorThaw@hhAnimatedEntity@@IAAXXZ (a copy)
+8215cb58     48 OURS    ?Event_CheckAnimatorCycleRotate@hhAnimatedEntity@@IAAXXZ
+8215cb88     48 OURS    ?Event_CheckAnimatorThaw@hhAnimatedEntity@@IAAXXZ
 8215cbb8     92 OURS    ??_GhhAnimatedGui@@UAAPAXI@Z
 8215cc18     16 OURS    ??_9hhAnimated@@$BCFA@AA
 8215cc28     92 OURS    ??_GhhAnimDriven@@UAAPAXI@Z
@@ -1305,7 +1305,7 @@
 82171938    124 LIB     d3d9.lib:shader.obj
 821719b8    220 LIB     d3d9.lib:shader.obj
 82171a98   1396 LIB     d3d9.lib:shader.obj
-82172010     24 OURS    ?Event_BecomeNonSolid@idMoveable@@IAAXXZ
+82172010     24 LIB     d3d9.lib:shader.obj
 82172028     72 LIB     d3d9.lib:shader.obj
 82172070      8 LIB     d3d9.lib:shader.obj
 82172078     96 LIB     d3d9.lib:shader.obj
@@ -5101,7 +5101,7 @@
 822e2d58    152 LIB     libcMT.lib:rtti.obj
 822e2df0     60 LIB     libcMT.lib:new.obj
 822e2e30    192 LIB     libcMT.lib:new.obj
-822e2ef0      8 OURS    ?Event_PlayAnimMoveEnd@hhWraith@@IAAXXZ (a copy)
+822e2ef0      8 UNKNOWN -
 822e2ef8    140 LIB     libcpMT.lib:stdthrow.obj
 822e2f88     60 LIB     libcpMT.lib:stdthrow.obj
 822e2fc8    144 LIB     libcMT.lib:rtti.obj
@@ -7793,7 +7793,7 @@
 8241bb40     96 OURS    ?GetSlowChannel@vxSoundEmitter@@QAA?AVidSlowChannel@@PBVvxSoundChannel@@@Z
 8241bba0    160 OURS    ?Stop@vxSoundChannel@@QAAXXZ
 8241bc40    172 OURS    ?Clear@vxSoundChannel@@QAAXXZ
-8241bcf0      8 OURS    ?Event_UnErupt@hhVomiter@@IAAXXZ (a copy)
+8241bcf0      8 UNKNOWN -
 8241bcf8     60 OURS    ??0vxSoundChannel@@QAA@XZ
 8241bd38    256 OURS    ?StopSound@vxSoundEmitter@@UAAXH@Z
 8241be38    756 PAIRED  ?CheckForCompletion@vxSoundEmitter@@QAAXH@Z
@@ -8001,7 +8001,7 @@
 82432bb8    492 OURS    ?FlyTurn@hhSphereBoss@@UAAXXZ
 82432da8    384 OURS    ?Restore@hhSphereBoss@@QAAXPAVidRestoreGame@@@Z
 82432f28    580 OURS    ?ReachedPos@hhSphereBoss@@UBA_NABVidVec3@@W4moveCommand_t@@@Z
-82433170     72 OURS    ?Event_DirectMoveToPosition@hhSphereBoss@@QAAXABVidVec3@@@Z (a copy)
+82433170     72 OURS    ?Event_DirectMoveToPosition@hhSphereBoss@@QAAXABVidVec3@@@Z
 824331b8     32 OURS    ?AddLocalMatterWound@hhSphereBoss@@UAAXW4jointHandle_t@@ABVidVec3@@11HPBVidMaterial@@@Z
 824331d8    536 OURS    ?Event_SpinClouds@hhSphereBoss@@QAAXM@Z
 824333f0    396 OURS    ?AdjustFlySpeed@hhSphereBoss@@UAAXAAVidVec3@@@Z
@@ -8059,7 +8059,7 @@
 8243ad60     76 OURS    ?Spawn@hhPossessedTommy@@QAAXXZ
 8243adb0     12 OURS    ?GetType@hhPossessedTommy@@UBAPAVidTypeInfo@@XZ
 8243adc0     72 OURS    ?Restore@hhPossessedTommy@@QAAXPAVidRestoreGame@@@Z
-8243ae08     32 PAIRED  ?Save@?$idEntityPtr@VidAI@@@@QBAXPAVidSaveGame@@@Z
+8243ae08     32 OURS    ?Save@hhPossessedTommy@@QBAXPAVidSaveGame@@@Z
 8243ae28    280 OURS    ?Damage@hhPossessedTommy@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 8243af40    408 OURS    ?Event_Remove@hhPossessedTommy@@UAAXXZ
 8243b0d8    924 OURS    ?Think@hhPossessedTommy@@UAAXXZ
@@ -8097,11 +8097,11 @@
 8243e5f8     12 OURS    ?GetType@hhMutate@@UBAPAVidTypeInfo@@XZ
 8243e608    100 OURS    ?LinkScriptVariables@hhMutate@@MAAXXZ
 8243e670   1216 OURS    ?Event_OnProjectileLaunch@hhMutate@@IAAXPAVhhProjectile@@@Z
-8243eb30      8 OURS    ?CreateInstance@hhAIInspector@@SAPAVidClass@@XZ
-8243eb38    132 OURS    ?CreateInstance@hhAIInspector@@SAPAVidClass@@XZ
+8243eb30      8 OURS    ?CreateInstance@hhMutate@@SAPAVidClass@@XZ
+8243eb38    132 OURS    ?CreateInstance@hhMutate@@SAPAVidClass@@XZ
 8243ebbc      8 OURS    __catch$2538282 (a copy)
 8243ebc4     20 OURS    __catch$2538282 (a copy)
-8243ebd8     28 UNKNOWN -
+8243ebd8     28 OURS    ?Event_StartTeleport@hhKeeperSimple@@IAAXXZ
 8243ebf8     64 OURS    ?Event_AssignHeadFx@hhKeeperSimple@@IAAXPAVhhEntityFx@@@Z
 8243ec38     64 OURS    ?Event_AssignShieldFx@hhKeeperSimple@@IAAXPAVhhEntityFx@@@Z
 8243ec78     36 OURS    ?Event_ForceDisableShield@hhKeeperSimple@@IAAXXZ
@@ -8144,7 +8144,7 @@
 824426f8     12 OURS    ?GetType@hhJetpackHarvesterSimple@@UBAPAVidTypeInfo@@XZ
 82442708    612 OURS    ?Restore@hhJetpackHarvesterSimple@@IAAXPAVidRestoreGame@@@Z
 82442970    244 OURS    ?Save@hhJetpackHarvesterSimple@@IBAXPAVidSaveGame@@@Z
-82442a68     40 OURS    ?Event_IsEnemySniping@hhJetpackHarvesterSimple@@IAAXXZ (a copy)
+82442a68     40 OURS    ?Event_IsEnemySniping@hhJetpackHarvesterSimple@@IAAXXZ
 82442a90    380 OURS    ?Event_NumMines@hhJetpackHarvesterSimple@@IAAXXZ
 82442c10    136 OURS    ?Event_AppendHoverFx@hhJetpackHarvesterSimple@@IAAXPAVhhEntityFx@@@Z
 82442c98     36 OURS    ?Event_AppendHoverFx@hhJetpackHarvesterSimple@@IAAXPAVhhEntityFx@@@Z
@@ -8176,8 +8176,8 @@
 82446418     76 OURS    ?CheckReactions@hhAIInspector@@QAAXPAVidEntity@@@Z
 82446468    776 OURS    ?RestartInspector@hhAIInspector@@SAXPAVidEntity@@PAVidPlayer@@@Z
 82446770   1024 OURS    ?RestartInspector@hhAIInspector@@SAXPBDPAVidEntity@@PAVidPlayer@@@Z
-82446b70      8 OURS    ?CreateInstance@hhMutate@@SAPAVidClass@@XZ
-82446b78    132 OURS    ?CreateInstance@hhMutate@@SAPAVidClass@@XZ
+82446b70      8 OURS    ?CreateInstance@hhAIInspector@@SAPAVidClass@@XZ
+82446b78    132 OURS    ?CreateInstance@hhAIInspector@@SAPAVidClass@@XZ
 82446bfc      8 OURS    __catch$2538773 (a copy)
 82446c04     20 OURS    __catch$2538773 (a copy)
 82446c18      8 OURS    ?SetNextVoiceTime@hhHunterSimple@@QAAXH@Z
@@ -8192,7 +8192,7 @@
 82446f98    376 OURS    ?BlockedFailSafe@hhHunterSimple@@UAAXXZ
 82447110    244 OURS    ?Event_OnProjectileHit@hhHunterSimple@@QAAXPAVhhProjectile@@@Z
 82447208    132 OURS    ?Event_GetEnemyPortal@hhHunterSimple@@QAAXXZ
-82447290      8 OURS    ?Event_PrintAction@hhHunterSimple@@QAAXPBD@Z (a copy)
+82447290      8 OURS    ?Event_PrintAction@hhHunterSimple@@QAAXPBD@Z
 82447298    600 OURS    ?Save@hhHunterSimple@@QBAXPAVidSaveGame@@@Z
 824474f0    596 OURS    ?ReachedPos@hhHunterSimple@@UBA_NABVidVec3@@W4moveCommand_t@@@Z
 82447748    328 OURS    ?Event_SaySound@hhHunterSimple@@QAAXPBD@Z
@@ -8274,7 +8274,7 @@
 82457d50    352 OURS    ?Ticker@hhGasbagSimple@@MAAXXZ
 82457eb0    256 OURS    ?ReactionTo@hhGasbagSimple@@UAAHPBVidEntity@@@Z
 82457fb0    476 OURS    ?Event_ChargeEnemy@hhGasbagSimple@@IAAXXZ
-82458190     72 OURS    ?Event_DirectMoveToPosition@hhGasbagSimple@@IAAXABVidVec3@@@Z (a copy)
+82458190     72 OURS    ?Event_DirectMoveToPosition@hhGasbagSimple@@IAAXABVidVec3@@@Z
 824581d8    768 OURS    ?Event_LaunchPod@hhGasbagSimple@@IAAXXZ
 824584d8    652 OURS    ?Event_CheckRange@hhGasbagSimple@@IAAXXZ
 82458768    348 OURS    ?Event_MoveToGrabPosition@hhGasbagSimple@@IAAXXZ
@@ -8302,7 +8302,7 @@
 8245ba10    172 OURS    ?CreateInstance@hhGasbagSimple@@SAPAVidClass@@XZ
 8245babc      8 OURS    __catch$2539425 (a copy)
 8245bac4     20 OURS    __catch$2539425 (a copy)
-8245bad8     16 OURS    ?Event_HealerReset@hhDroid@@IAAXXZ (a copy)
+8245bad8     16 OURS    ?Event_HealerReset@hhDroid@@IAAXXZ
 8245bae8     12 OURS    ?GetType@hhDroid@@UBAPAVidTypeInfo@@XZ
 8245baf8    124 OURS    ?Event_EndZipBeams@hhDroid@@IAAXXZ
 8245bb78     36 OURS    ?Event_EndPathing@hhDroid@@IAAXXZ
@@ -8472,7 +8472,7 @@
 82476830    304 OURS    ?AmmoRequired@hhSpiritBowFireController@@UBAHXZ
 82476960    464 OURS    ?Event_StartSeeThroughWalls@hhWeaponSpiritBow@@IAAXXZ
 82476b30    584 OURS    ?StopBowVision@hhWeaponSpiritBow@@QAAXXZ
-82476d78     16 OURS    ?Event_StopSeeThroughWalls@hhWeaponSpiritBow@@IAAXXZ (a copy)
+82476d78     16 OURS    ?Event_StopSeeThroughWalls@hhWeaponSpiritBow@@IAAXXZ
 82476d88    156 OURS    ?ProxyShouldBeVisible@hhWeaponSpiritBow@@IAA_NPBVidEntity@@@Z
 82476e28    192 OURS    ?WriteToSnapshot@hhWeaponSpiritBow@@UBAXAAVidBitMsgDelta@@@Z
 82476ee8    564 OURS    ?Event_FadeOutSeeThroughWalls@hhWeaponSpiritBow@@IAAXXZ
@@ -8505,8 +8505,8 @@
 82477ea0    676 OURS    ?LaunchProjectiles@hhPlasmaFireController@@UAA_NABVidVec3@@@Z
 82478148    488 OURS    ?Event_LightFadeOut@hhWeaponSoulStripper@@IAAXM@Z
 82478330    408 OURS    ?Event_LightFadeIn@hhWeaponSoulStripper@@IAAXM@Z
-824784c8      8 OURS    ?CreateInstance@hhSniperRifleFireController@@SAPAVidClass@@XZ
-824784d0    124 OURS    ?CreateInstance@hhSniperRifleFireController@@SAPAVidClass@@XZ
+824784c8      8 OURS    ?CreateInstance@hhPlasmaFireController@@SAPAVidClass@@XZ
+824784d0    124 OURS    ?CreateInstance@hhPlasmaFireController@@SAPAVidClass@@XZ
 8247854c      8 OURS    __catch$2516809 (a copy)
 82478554     20 OURS    __catch$2516809 (a copy)
 82478568      8 OURS    ?CreateInstance@hhBeamBasedFireController@@SAPAVidClass@@XZ
@@ -8592,8 +8592,8 @@
 824804e8    144 OURS    ?WriteToSnapshot@hhWeaponZoomable@@UBAXAAVidBitMsgDelta@@@Z
 82480578    180 OURS    ?WriteToSnapshot@hhWeaponRifle@@UBAXAAVidBitMsgDelta@@@Z
 82480630     92 OURS    ?Save@hhWeaponRifle@@QBAXPAVidSaveGame@@@Z
-82480690      8 UNKNOWN -
-82480698    124 UNKNOWN -
+82480690      8 OURS    ?CreateInstance@hhSniperRifleFireController@@SAPAVidClass@@XZ
+82480698    124 OURS    ?CreateInstance@hhSniperRifleFireController@@SAPAVidClass@@XZ
 82480714      8 OURS    __catch$2072218 (a copy)
 8248071c     20 OURS    __catch$2072218 (a copy)
 82480730    788 OURS    ?ZoomOut@hhWeaponRifle@@UAAXXZ
@@ -8617,8 +8617,8 @@
 824817c8    604 OURS    ?ClientPredictionThink@hhWeaponHider@@MAAXXZ
 82481a28    384 OURS    ?GetProjectileDict@hhHiderWeaponAltFireController@@UBAPBVidDict@@XZ
 82481ba8    104 OURS    ?WriteToSnapshot@hhWeaponHider@@MBAXAAVidBitMsgDelta@@@Z
-82481c10      8 UNKNOWN -
-82481c18    124 UNKNOWN -
+82481c10      8 OURS    ?CreateInstance@hhHiderWeaponAltFireController@@SAPAVidClass@@XZ
+82481c18    124 OURS    ?CreateInstance@hhHiderWeaponAltFireController@@SAPAVidClass@@XZ
 82481c94      8 OURS    __catch$2516915 (a copy)
 82481c9c     20 OURS    __catch$2516915 (a copy)
 82481cb0     84 OURS    ??0hhWeaponHider@@QAA@XZ
@@ -8729,7 +8729,7 @@
 8248788c     20 OURS    __catch$2348698 (a copy)
 824878a0     12 OURS    ?GetType@hhPossessedProxy@@UBAPAVidTypeInfo@@XZ
 824878b0     12 OURS    ?GetType@hhMPDeathProxy@@UBAPAVidTypeInfo@@XZ
-824878c0      4 OURS    ?SetLocalRefSoundVolume@idSoundWorld@@UAAXM@Z (a copy)
+824878c0      4 OURS    ?Event_SpawnEffect@hhDeathProxy@@IAAXXZ
 824878c8      4 OURS    ?Damage@hhDeathProxy@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 824878d0     12 OURS    ?GetType@hhDeathProxy@@UBAPAVidTypeInfo@@XZ
 824878e0     12 OURS    ?GetType@hhDeathWalkProxy@@UBAPAVidTypeInfo@@XZ
@@ -8739,7 +8739,7 @@
 82487998    124 OURS    ?Restore@hhDeathWalkProxy@@QAAXPAVidRestoreGame@@@Z
 82487a18    124 OURS    ?Save@hhDeathWalkProxy@@QBAXPAVidSaveGame@@@Z
 82487a98    136 OURS    ?AllowCollision@hhSpiritProxy@@UAA_NABUtrace_s@@@Z
-82487b20     24 OURS    ?Event_OrientToGravity@hhSpiritProxy@@QAAX_N@Z (a copy)
+82487b20     24 OURS    ?Event_OrientToGravity@hhSpiritProxy@@QAAX_N@Z
 82487b38    328 OURS    ?NeedsIcon@hhSpiritProxy@@QAA_NXZ
 82487c80    108 OURS    ?DrawPlayerIcons@hhSpiritProxy@@QAAXXZ
 82487cf0    228 OURS    ?ClientPredictionThink@hhMPDeathProxy@@UAAXXZ
@@ -8848,7 +8848,7 @@
 8248d938    108 OURS    ?PushParm@hhThread@@IAAXH@Z
 8248d9a8     16 UNKNOWN -
 8248d9b8    120 OURS    ?PushVector@hhThread@@QAAXABVidVec3@@@Z
-8248da30      8 OURS    ?Spawn@hhHarvesterMine@@QAAXXZ
+8248da30      8 UNKNOWN -
 8248da38     40 OURS    ?PushFloat@hhThread@@QAAXM@Z
 8248da60    216 OURS    ?PushString@hhThread@@QAAXPBD@Z
 8248db38     60 OURS    ??0hhThread@@QAA@XZ
@@ -8859,14 +8859,14 @@
 8248dc18     12 OURS    ?GetType@hhProjectileWrench@@UBAPAVidTypeInfo@@XZ
 8248dc28    200 OURS    ?Event_Collision_Impact_AlertAI@hhProjectileWrench@@QAAXPBUtrace_s@@ABVidVec3@@@Z
 8248dcf0    504 OURS    ?DamageEntityHit@hhProjectileWrench@@MAAXPBUtrace_s@@ABVidVec3@@PAVidEntity@@@Z
-8248dee8      8 UNKNOWN -
-8248def0    160 UNKNOWN -
+8248dee8      8 OURS    ?CreateInstance@hhProjectileWrench@@SAPAVidClass@@XZ
+8248def0    160 OURS    ?CreateInstance@hhProjectileWrench@@SAPAVidClass@@XZ
 8248df90      8 OURS    __catch$2469011 (a copy)
 8248df98     20 OURS    __catch$2469011 (a copy)
 8248dfb0     12 OURS    ?GetType@hhProjectileTrigger@@UBAPAVidTypeInfo@@XZ
 8248dfc0   1224 OURS    ?Event_Collision_Explode@hhProjectileTrigger@@QAAXPBUtrace_s@@ABVidVec3@@@Z
-8248e488      8 UNKNOWN -
-8248e490    160 UNKNOWN -
+8248e488      8 OURS    ?CreateInstance@hhProjectileTrigger@@SAPAVidClass@@XZ
+8248e490    160 OURS    ?CreateInstance@hhProjectileTrigger@@SAPAVidClass@@XZ
 8248e530      8 OURS    __catch$2469170 (a copy)
 8248e538     20 OURS    __catch$2469170 (a copy)
 8248e550     96 OURS    ?DetermineEnemyPosition@hhProjectileTracking@@IBA?AVidVec3@@PBVidEntity@@@Z
@@ -8884,7 +8884,7 @@
 8248eea8   1936 OURS    ?Event_TrackTarget@hhProjectileTracking@@MAAXXZ
 8248f638    352 OURS    ?Event_StartTracking@hhProjectileTracking@@IAAXXZ
 8248f798    516 OURS    ?DetermineEnemy@hhProjectileTracking@@MAAPAVidEntity@@XZ
-8248f9a0      8 OURS    ?Event_Erupt@hhVomiter@@IAAXH@Z (a copy)
+8248f9a0      8 UNKNOWN -
 8248f9a8    816 OURS    ?Launch@hhProjectileTracking@@UAAXABVidVec3@@ABVidMat3@@0MMM@Z
 8248fcd8     96 OURS    ??0hhProjectileTracking@@QAA@XZ
 8248fd38      8 OURS    ?CreateInstance@hhProjectileTracking@@SAPAVidClass@@XZ
@@ -8894,8 +8894,8 @@
 8248fdb8     12 OURS    ?DetermineClipmask@hhProjectileSpiritArrow@@MAAHXZ
 8248fdc8     12 OURS    ?GetType@hhProjectileSpiritArrow@@UBAPAVidTypeInfo@@XZ
 8248fdd8    484 OURS    ?BindToCollisionObject@hhProjectileSpiritArrow@@IAAXPBUtrace_s@@@Z
-8248ffc0      8 UNKNOWN -
-8248ffc8    160 UNKNOWN -
+8248ffc0      8 OURS    ?CreateInstance@hhProjectileSpiritArrow@@SAPAVidClass@@XZ
+8248ffc8    160 OURS    ?CreateInstance@hhProjectileSpiritArrow@@SAPAVidClass@@XZ
 82490068      8 OURS    __catch$2469634 (a copy)
 82490070     20 OURS    __catch$2469634 (a copy)
 82490088    464 OURS    ?Event_Collision_Stick@hhProjectileSpiritArrow@@IAAXPBUtrace_s@@ABVidVec3@@@Z
@@ -8910,11 +8910,11 @@
 82490a98      8 OURS    __catch$2469796 (a copy)
 82490aa0     20 OURS    __catch$2469796 (a copy)
 82490ab8     12 OURS    ?GetType@hhProjectileShuttle@@UBAPAVidTypeInfo@@XZ
-82490ac8      8 UNKNOWN -
-82490ad0    160 UNKNOWN -
+82490ac8      8 OURS    ?CreateInstance@hhProjectileShuttle@@SAPAVidClass@@XZ
+82490ad0    160 OURS    ?CreateInstance@hhProjectileShuttle@@SAPAVidClass@@XZ
 82490b70      8 OURS    __catch$2469960 (a copy)
 82490b78     20 OURS    __catch$2469960 (a copy)
-82490b90      4 OURS    ?StopShaderDirectly@idSoundWorld@@UAAXXZ (a copy)
+82490b90      4 OURS    ?Event_Touch@hhProjectileChaff@@IAAXPAVidEntity@@PAUtrace_s@@@Z
 82490b98     12 OURS    ?DetermineClipmask@hhProjectileChaff@@MAAHXZ
 82490ba8      8 OURS    ?DetermineContents@hhProjectileChaff@@MAAHXZ
 82490bb0     12 OURS    ?GetType@hhProjectileChaff@@UBAPAVidTypeInfo@@XZ
@@ -8923,7 +8923,7 @@
 82490bd8    124 OURS    ?Restore@hhProjectileChaff@@QAAXPAVidRestoreGame@@@Z
 82490c58    124 OURS    ?Save@hhProjectileChaff@@QBAXPAVidSaveGame@@@Z
 82490cd8    360 OURS    ?Ticker@hhProjectileChaff@@MAAXXZ
-82490e40     40 OURS    ?Event_AllowCollision_PassThru@hhProjectile@@IAAXPBUtrace_s@@@Z (a copy)
+82490e40     40 UNKNOWN -
 82490e68     64 OURS    ?Restore@hhProjectileRocketLauncher@@QAAXPAVidRestoreGame@@@Z
 82490ea8    252 OURS    ?Spawn@hhProjectileChaff@@QAAXXZ
 82490fa8    184 OURS    ?Collide@hhProjectileChaff@@UAA_NABUtrace_s@@ABVidVec3@@@Z
@@ -8983,7 +8983,7 @@
 82494b14      8 OURS    __catch$2517911 (a copy)
 82494b1c     20 OURS    __catch$2517911 (a copy)
 82494b30   1024 OURS    ?SpawnTriggers@hhHarvesterMine@@IAAXXZ
-82494f30     20 UNKNOWN -
+82494f30     20 OURS    ?Spawn@hhHarvesterMine@@QAAXXZ
 82494f48     12 OURS    ?GetType@hhProjectileHider@@UBAPAVidTypeInfo@@XZ
 82494f58    136 OURS    ?Save@hhProjectileHiderCanister@@QBAXPAVidSaveGame@@@Z
 82494fe0     80 OURS    ?Event_Collision_ExplodeChaff@hhProjectileHiderCanister@@IAAXPBUtrace_s@@ABVidVec3@@@Z
@@ -8994,8 +8994,8 @@
 82495448    192 OURS    ?Restore@hhProjectileHiderCanister@@QAAXPAVidRestoreGame@@@Z
 82495508   1184 PAIRED  ?SpawnRicochetSpray@hhProjectileHiderCanister@@MAAXABVidVec3@@@Z
 824959a8    320 OURS    ?SpawnDebris@hhProjectileHiderCanister@@MAAXABVidVec3@@0@Z
-82495ae8      8 UNKNOWN -
-82495af0    160 UNKNOWN -
+82495ae8      8 OURS    ?CreateInstance@hhProjectileHider@@SAPAVidClass@@XZ
+82495af0    160 OURS    ?CreateInstance@hhProjectileHider@@SAPAVidClass@@XZ
 82495b90      8 OURS    __catch$2471506 (a copy)
 82495b98     20 OURS    __catch$2471506 (a copy)
 82495bb0      8 OURS    ?CreateInstance@hhProjectileHiderCanister@@SAPAVidClass@@XZ
@@ -9006,8 +9006,8 @@
 82495c58     52 OURS    ?Ticker@hhProjectileGasbagPod@@UAAXXZ
 82495c90    728 OURS    ?Event_Collision_SpawnPod@hhProjectileGasbagPod@@IAAXPBUtrace_s@@ABVidVec3@@@Z
 82495f68    216 OURS    ?Event_Collision_Proj@hhProjectileGasbagPod@@IAAXPBUtrace_s@@ABVidVec3@@@Z
-82496040      8 UNKNOWN -
-82496048    160 UNKNOWN -
+82496040      8 OURS    ?CreateInstance@hhProjectileGasbagPod@@SAPAVidClass@@XZ
+82496048    160 OURS    ?CreateInstance@hhProjectileGasbagPod@@SAPAVidClass@@XZ
 824960e8      8 OURS    __catch$2471827 (a copy)
 824960f0     20 OURS    __catch$2471827 (a copy)
 82496108     12 OURS    ?GetType@hhProjectileFreezer@@UBAPAVidTypeInfo@@XZ
@@ -9074,8 +9074,8 @@
 824996c0     12 OURS    ?GetType@hhProjectileBugTrigger@@UBAPAVidTypeInfo@@XZ
 824996d0    336 OURS    ?Event_Touch@hhProjectileBugTrigger@@QAAXPAVidEntity@@PAUtrace_s@@@Z
 82499820    192 OURS    ?Event_Collision_Impact@hhProjectileBugTrigger@@QAAXPBUtrace_s@@ABVidVec3@@@Z
-824998e0      8 UNKNOWN -
-824998e8    160 UNKNOWN -
+824998e0      8 OURS    ?CreateInstance@hhProjectileBugTrigger@@SAPAVidClass@@XZ
+824998e8    160 OURS    ?CreateInstance@hhProjectileBugTrigger@@SAPAVidClass@@XZ
 82499988      8 OURS    __catch$2473195 (a copy)
 82499990     20 OURS    __catch$2473195 (a copy)
 824999a8     12 OURS    ?GetType@hhProjectileBug@@UBAPAVidTypeInfo@@XZ
@@ -9090,13 +9090,13 @@
 8249a4b4     20 OURS    __catch$2473289 (a copy)
 8249a4c8     12 OURS    ?GetType@hhProjectileBounce@@UBAPAVidTypeInfo@@XZ
 8249a4d8    432 PAIRED  ?Event_Collision_Bounce@hhProjectileBounce@@QAAXPBUtrace_s@@ABVidVec3@@@Z
-8249a688      8 UNKNOWN -
-8249a690    160 UNKNOWN -
+8249a688      8 OURS    ?CreateInstance@hhProjectileBounce@@SAPAVidClass@@XZ
+8249a690    160 OURS    ?CreateInstance@hhProjectileBounce@@SAPAVidClass@@XZ
 8249a730      8 OURS    __catch$2473448 (a copy)
 8249a738     20 OURS    __catch$2473448 (a copy)
 8249a750     12 OURS    ?GetType@hhProjectileAutoCannonGrenade@@UBAPAVidTypeInfo@@XZ
-8249a760      8 UNKNOWN -
-8249a768    160 UNKNOWN -
+8249a760      8 OURS    ?CreateInstance@hhProjectileAutoCannonGrenade@@SAPAVidClass@@XZ
+8249a768    160 OURS    ?CreateInstance@hhProjectileAutoCannonGrenade@@SAPAVidClass@@XZ
 8249a808      8 OURS    __catch$2415724 (a copy)
 8249a810     20 OURS    __catch$2415724 (a copy)
 8249a828     28 OURS    ?AllowCollision@hhProjectile@@UAA_NABUtrace_s@@@Z
@@ -9108,8 +9108,8 @@
 8249a988     12 OURS    ?GetType@hhProjectile@@UBAPAVidTypeInfo@@XZ
 8249a998    208 OURS    ?SetCollidedPortal@hhProjectile@@QAAXPAVhhPortal@@VidVec3@@1@Z
 8249aa68    340 OURS    ?Save@hhProjectile@@QBAXPAVidSaveGame@@@Z
-8249abc0     40 OURS    ?Event_AllowCollision_Collide@hhProjectile@@IAAXPBUtrace_s@@@Z (a copy)
-8249abe8     40 UNKNOWN -
+8249abc0     40 OURS    ?Event_AllowCollision_PassThru@hhProjectile@@IAAXPBUtrace_s@@@Z
+8249abe8     40 OURS    ?Event_AllowCollision_Collide@hhProjectile@@IAAXPBUtrace_s@@@Z
 8249ac10    476 OURS    ?Event_AllowCollision_CollideNoProj@hhProjectile@@IAAXPBUtrace_s@@@Z
 8249adf0     84 OURS    ?Event_Collision_Remove@hhProjectile@@IAAXPBUtrace_s@@ABVidVec3@@@Z
 8249ae48    116 OURS    ?Event_Collision_Explode@hhProjectile@@IAAXPBUtrace_s@@ABVidVec3@@@Z
@@ -9154,8 +9154,8 @@
 8249fce0   1372 OURS    ?SpawnDebris@hhProjectile@@MAAXABVidVec3@@0@Z
 824a0240    112 OURS    ?RemoveProjectile@hhProjectile@@UAAXH@Z
 824a02b0    216 OURS    ??1hhProjectile@@UAA@XZ
-824a0388      8 OURS    ?CreateInstance@hhProjectileWrench@@SAPAVidClass@@XZ
-824a0390     92 OURS    ?CreateInstance@hhProjectileWrench@@SAPAVidClass@@XZ
+824a0388      8 OURS    ?CreateInstance@hhProjectile@@SAPAVidClass@@XZ
+824a0390     92 OURS    ?CreateInstance@hhProjectile@@SAPAVidClass@@XZ
 824a03ec      8 OURS    __catch$2415771 (a copy)
 824a03f4     20 OURS    __catch$2415771 (a copy)
 824a0408   1168 OURS    ?Think@hhProjectile@@UAAXXZ
@@ -9175,7 +9175,7 @@
 824a12ec     20 OURS    __catch$2473860 (a copy)
 824a1300     28 OURS    ?ClientPredictionThink@hhItemSoul@@UAAXXZ
 824a1320     12 OURS    ?GetType@hhItem@@UBAPAVidTypeInfo@@XZ
-824a1330     80 OURS    ?Event_SetPickupState@hhItem@@IAAXH_N@Z (a copy)
+824a1330     80 UNKNOWN -
 824a1380     96 OURS    ?DisablePickup@hhItem@@QAAXXZ
 824a13e0    244 OURS    ?Restore@hhItemSoul@@QAAXPAVidRestoreGame@@@Z
 824a14d8    244 OURS    ?Save@hhItemSoul@@QBAXPAVidSaveGame@@@Z
@@ -9183,7 +9183,7 @@
 824a1678     84 OURS    ?Event_TalonAction@hhItemSoul@@QAAXPAVidEntity@@_N@Z
 824a16d0     64 OURS    ?Event_AssignFxSoul_Physical@hhItemSoul@@QAAXPAVhhEntityFx@@@Z
 824a1710     64 OURS    ?Event_AssignFxSoul_Spirit@hhItemSoul@@QAAXPAVhhEntityFx@@@Z
-824a1750     80 UNKNOWN -
+824a1750     80 OURS    ?Event_SetPickupState@hhItem@@IAAXH_N@Z
 824a17a0    400 OURS    ?ReadFromSnapshot@hhItemSoul@@UAAXABVidBitMsgDelta@@@Z
 824a1930    224 OURS    ?WriteToSnapshot@hhItemSoul@@UBAXAAVidBitMsgDelta@@@Z
 824a1a10    712 OURS    ?Event_PostSpawn@hhItemSoul@@QAAXXZ
@@ -9312,7 +9312,7 @@
 824ac518    404 OURS    ??0hhCameraInterpolator@@QAA@XZ
 824ac6b0    376 OURS    ?Restore@hhCameraInterpolator@@QAAXPAVidRestoreGame@@@Z
 824ac828     12 UNKNOWN -
-824ac838     32 UNKNOWN -
+824ac838     32 OURS    ?Event_SetBeamOffsetScale@hhBeamSystem@@IAAXM@Z
 824ac858     92 OURS    ?Event_Activate@hhBeamSystem@@MAAXPAVidEntity@@@Z
 824ac8b8     12 OURS    ?GetType@hhBeamSystem@@UBAPAVidTypeInfo@@XZ
 824ac8c8     80 OURS    ?Restore@hhBeam@@QAAXPAVidRestoreGame@@PAVhhBeamSystem@@PAUhhBeamNodes_s@@@Z
@@ -9357,22 +9357,22 @@
 824b03f8     92 OURS    ?CreateInstance@hhBeamSystem@@SAPAVidClass@@XZ
 824b0454      8 OURS    __catch$2474340 (a copy)
 824b045c     20 OURS    __catch$2474340 (a copy)
-824b0470     60 UNKNOWN -
+824b0470     60 OURS    ?Event_HideWeapon@hhWeapon@@IAAXXZ
 824b04b0     36 PAIRED  ?AmmoRequired@hhWeapon@@QBAHXZ
 824b04d8     40 OURS    ?AltAmmoAvailable@hhWeapon@@QBAHXZ
 824b0500     40 OURS    ?AmmoAvailable@hhWeapon@@QBAHXZ
-824b0528      4 OURS    ?AmmoAvailable@hhWeapon@@QBAHXZ
+824b0528      4 OURS    ?Event_PlayAnimWhenReady@hhWeapon@@IAAXPBD@Z
 824b0530     36 OURS    ?Event_EjectAltBrass@hhWeapon@@IAAXXZ
 824b0558     36 OURS    ?Event_EjectBrass@hhWeapon@@IAAXXZ
-824b0580     36 PAIRED  ?AltAmmoRequired@hhWeapon@@QBAHXZ
-824b05a8     36 OURS    ?Event_UseAmmo@hhWeapon@@IAAXH@Z (a copy)
-824b05d0      4 OURS    ?VoicePacketDone@@YAXPBUXAUDIOVOICEPACKETCALLBACK@@@Z (a copy)
+824b0580     36 OURS    ?Event_UseAltAmmo@hhWeapon@@IAAXH@Z
+824b05a8     36 OURS    ?Event_UseAmmo@hhWeapon@@IAAXH@Z
+824b05d0      4 OURS    ?Event_Flashlight@hhWeapon@@IAAXH@Z
 824b05d8     20 OURS    ?Event_AddToClip@hhWeapon@@IAAXH@Z
 824b05f0     12 OURS    ?Event_Weapon_Uprighting@hhWeapon@@IAAXXZ
 824b0600     12 OURS    ?Event_Weapon_PuttingAside@hhWeapon@@IAAXXZ
 824b0610     12 OURS    ?Event_Weapon_Aside@hhWeapon@@IAAXXZ
 824b0620     12 OURS    ?Event_WeaponReloading@hhWeapon@@IAAXXZ
-824b0630     52 UNKNOWN -
+824b0630     52 OURS    ?Event_Raise@hhWeapon@@IAAXXZ
 824b0668     28 OURS    ?GetWeaponAngleOffsets@hhWeapon@@QAAXPAHPAM1@Z
 824b0688      8 OURS    ?GetZoomFov@hhWeapon@@QAAHXZ
 824b0690      8 OURS    ?GetClipBits@hhWeapon@@UBAHXZ
@@ -9388,7 +9388,7 @@
 824b0980    176 OURS    ?HideWeapon@hhWeapon@@UAAXXZ
 824b0a30      8 OURS    ?ShouldConstructScriptObjectAtSpawn@hhWeapon@@UBA_NXZ
 824b0a38     12 OURS    ?GetType@hhWeapon@@UBAPAVidTypeInfo@@XZ
-824b0a48     68 UNKNOWN -
+824b0a48     68 OURS    ?Event_ShowWeapon@hhWeapon@@IAAXXZ
 824b0a90     28 OURS    ?LowAltAmmo@hhWeapon@@QAAHXZ
 824b0ab0     28 OURS    ?AltAmmoInClip@hhWeapon@@QBAHXZ
 824b0ad0     28 OURS    ?GetAltAmmoType@hhWeapon@@QBAHXZ
@@ -9425,14 +9425,14 @@
 824b1350    420 OURS    ?GetPhysicsToVisualTransform@hhWeapon@@MAA_NAAVidVec3@@AAVidMat3@@@Z
 824b14f8     88 OURS    ?Event_GetOwner@hhWeapon@@IAAXXZ
 824b1550     28 OURS    ?Event_GetOwner@hhWeapon@@IAAXXZ
-824b1570    204 UNKNOWN -
+824b1570    204 OURS    ?Event_Next@hhWeapon@@IAAXXZ
 824b1640     76 OURS    ?Event_ClipSize@hhWeapon@@IAAXXZ
 824b1690    116 OURS    ?Event_AmmoAvailable@hhWeapon@@IAAXXZ
 824b1708     76 OURS    ?Event_AmmoInClip@hhWeapon@@IAAXXZ
 824b1758    868 OURS    ?ShowCrosshair@hhWeapon@@QBA_NXZ
 824b1ac0    200 OURS    ?GetJointHandle@hhWeapon@@QAAXPBDAAUweaponJointHandle_t@@@Z
 824b1b88    340 OURS    ?SetOwner@hhWeapon@@UAAXPAVidPlayer@@@Z
-824b1ce0      8 OURS    ?Event_Attach@hhRailRide@@IAAXPAVidEntity@@_N@Z (a copy)
+824b1ce0      8 OURS    ?Event_SetViewAnglesSensitivity@hhWeapon@@IAAXM@Z
 824b1ce8     72 OURS    ?CheckDeferredProjectiles@hhWeapon@@QAAXXZ
 824b1d30    236 OURS    ?GetMasterDefaultPosition@hhWeapon@@UBAXAAVidVec3@@AAVidMat3@@@Z
 824b1e20     88 OURS    ?MuzzleRise@hhWeapon@@QAAXAAVidVec3@@AAVidMat3@@@Z
@@ -9728,7 +9728,7 @@
 824c3470    208 OURS    ?FlyAway@hhWraith@@MAAXXZ
 824c3540   1576 OURS    ?FlyToEnemy@hhWraith@@MAAXXZ
 824c3b68   2848 OURS    ?Spawn@hhWraith@@QAAXXZ
-824c4688      8 OURS    ?Event_Stay@hhBlackJack@@IAAXXZ
+824c4688      8 OURS    ?Event_PlayAnimMoveEnd@hhWraith@@IAAXXZ
 824c4690     52 OURS    ?Damage@hhWraith@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 824c46c8    260 OURS    ?FlyUp@hhWraith@@MAAXXZ
 824c47d0    648 OURS    ?Killed@hhWraith@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
@@ -9780,7 +9780,7 @@
 824c8f90    512 OURS    ?Erupt@hhVomiter@@QAAXH@Z
 824c9190    472 OURS    ?Restore@hhVomiter@@QAAXPAVidRestoreGame@@@Z
 824c9368    864 OURS    ?Event_MovablePulse@hhVomiter@@IAAXXZ
-824c96c8     24 UNKNOWN -
+824c96c8     24 OURS    ?Event_UnErupt@hhVomiter@@IAAXXZ
 824c96e0    572 OURS    ?Killed@hhVomiter@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 824c9920    512 OURS    ?SpawnTrigger@hhVomiter@@IAAXXZ
 824c9b20   1056 OURS    ?Spawn@hhVomiter@@QAAXXZ
@@ -9915,8 +9915,8 @@
 824d21f8    384 OURS    ?RetrievePilotInput@hhPlayerVehicleInterface@@UAAXAAVusercmd_t@@AAVidAngles@@@Z
 824d2378     72 OURS    ?RemoveHand@hhPlayerVehicleInterface@@IAAXXZ
 824d23c0     76 OURS    ??0hhVehicleThruster@@QAA@XZ
-824d2410      8 OURS    ?CreateInstance@idStaticEntity@@SAPAVidClass@@XZ
-824d2418     92 OURS    ?CreateInstance@idStaticEntity@@SAPAVidClass@@XZ
+824d2410      8 OURS    ?CreateInstance@hhVehicleThruster@@SAPAVidClass@@XZ
+824d2418     92 OURS    ?CreateInstance@hhVehicleThruster@@SAPAVidClass@@XZ
 824d2474      8 OURS    __catch$2417338 (a copy)
 824d247c     20 OURS    __catch$2417338 (a copy)
 824d2490    848 OURS    ?Explode@hhVehicle@@MAAXPAVidEntity@@VidVec3@@@Z
@@ -9933,7 +9933,7 @@
 824d4320      8 OURS    ?SetOwner@hhTriggerTripwire@@QAAXPAVidEntity@@@Z
 824d4328     12 OURS    ?GetType@hhTriggerTripwire@@UBAPAVidTypeInfo@@XZ
 824d4338    212 OURS    ?ToggleBeam@hhTriggerTripwire@@QAAX_N@Z
-824d4410     32 UNKNOWN -
+824d4410     32 OURS    ?Event_Deactivate@hhTriggerTripwire@@IAAXXZ
 824d4430   1080 OURS    ?CheckTriggerClass@hhTriggerTripwire@@MAA_NPAVidEntity@@@Z
 824d4868    312 OURS    ?Save@hhTriggerTripwire@@QBAXPAVidSaveGame@@@Z
 824d49a0  10972 OURS    ?GetTriggerClasses@hhTriggerTripwire@@IAAXAAVidDict@@@Z
@@ -9956,7 +9956,7 @@
 824d81e8     12 OURS    ?GetType@hhTriggerPain@@UBAPAVidTypeInfo@@XZ
 824d81f8    160 OURS    ?Killed@hhDamageTrigger@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 824d8298     12 OURS    ?GetType@hhDamageTrigger@@UBAPAVidTypeInfo@@XZ
-824d82a8     92 UNKNOWN -
+824d82a8     92 OURS    ?Event_Activate@hhTrigger@@IAAXPAVidEntity@@@Z
 824d8308      8 UNKNOWN -
 824d8310      8 UNKNOWN -
 824d8318      8 UNKNOWN -
@@ -10016,8 +10016,8 @@
 824dd4e8   1100 OURS    ?Restore@hhFuncParmAccessor@@QAAXPAVidRestoreGame@@@Z
 824dd938    580 OURS    ?Restore@hhTrigger@@QAAXPAVidRestoreGame@@@Z
 824ddb80    376 OURS    ?CallFunction@hhFuncParmAccessor@@QAAXAAVidDict@@@Z
-824ddcf8      8 OURS    ?CreateInstance@hhTriggerEnabler@@SAPAVidClass@@XZ
-824ddd00    124 OURS    ?CreateInstance@hhTriggerEnabler@@SAPAVidClass@@XZ
+824ddcf8      8 OURS    ?CreateInstance@hhMineTrigger@@SAPAVidClass@@XZ
+824ddd00    124 OURS    ?CreateInstance@hhMineTrigger@@SAPAVidClass@@XZ
 824ddd7c      8 OURS    __catch$2417432 (a copy)
 824ddd84     20 OURS    __catch$2417432 (a copy)
 824ddd98      8 OURS    ?CreateInstance@hhTrigger_Event@@SAPAVidClass@@XZ
@@ -10032,8 +10032,8 @@
 824ddee0    124 OURS    ?CreateInstance@hhTriggerSight@@SAPAVidClass@@XZ
 824ddf5c      8 OURS    __catch$2417573 (a copy)
 824ddf64     20 OURS    __catch$2417573 (a copy)
-824ddf78      8 OURS    ?CreateInstance@hhMineTrigger@@SAPAVidClass@@XZ
-824ddf80    124 OURS    ?CreateInstance@hhMineTrigger@@SAPAVidClass@@XZ
+824ddf78      8 OURS    ?CreateInstance@hhTriggerEnabler@@SAPAVidClass@@XZ
+824ddf80    124 OURS    ?CreateInstance@hhTriggerEnabler@@SAPAVidClass@@XZ
 824ddffc      8 OURS    __catch$2417820 (a copy)
 824de004     20 OURS    __catch$2417820 (a copy)
 824de018      8 OURS    ?CreateInstance@hhTriggerPain@@SAPAVidClass@@XZ
@@ -10108,8 +10108,8 @@
 824df708     12 OURS    ?GetType@hhTarget_SetSkin@@UBAPAVidTypeInfo@@XZ
 824df718    140 OURS    ?Event_Activate@hhTarget_Hide@@IAAXPAVidEntity@@@Z
 824df7a8    140 OURS    ?Event_Activate@hhTarget_Show@@IAAXPAVidEntity@@@Z
-824df838      4 OURS    ?Event_SpawnEffect@hhDeathProxy@@IAAXXZ (a copy)
-824df840      4 OURS    ?Event_Touch@hhProjectileChaff@@IAAXPAVidEntity@@PAUtrace_s@@@Z (a copy)
+824df838      4 OURS    ?SetLocalRefSoundVolume@idSoundWorld@@UAAXM@Z (a copy)
+824df840      4 OURS    ?StopShaderDirectly@idSoundWorld@@UAAXXZ (a copy)
 824df848    116 OURS    ?Event_Activate@hhTarget_DisableReactions@@IAAXPAVidEntity@@@Z
 824df8c0    116 OURS    ?Event_Activate@hhTarget_EnableReactions@@IAAXPAVidEntity@@@Z
 824df938    176 OURS    ?Event_Trigger@hhTarget_SetSkin@@IAAXPAVidEntity@@@Z
@@ -10228,7 +10228,7 @@
 824e29d0    156 OURS    ?CreateInstance@hhTarget_EndLevel@@SAPAVidClass@@XZ
 824e2a6c      8 OURS    __catch$2477301 (a copy)
 824e2a74     20 OURS    __catch$2477301 (a copy)
-824e2a88     28 UNKNOWN -
+824e2a88     28 OURS    ?Event_FadeOut@hhTargetProxy@@IAAXXZ
 824e2aa8     28 OURS    ?ClientPredictionThink@hhModelProxy@@UAAXXZ
 824e2ac8    180 OURS    ?Restore@hhTargetProxy@@QAAXPAVidRestoreGame@@@Z
 824e2b80    148 OURS    ?Save@hhTargetProxy@@QBAXPAVidSaveGame@@@Z
@@ -10331,7 +10331,7 @@
 824ea0f8     92 OURS    ?CreateInstance@hhTalon@@SAPAVidClass@@XZ
 824ea154      8 OURS    __catch$2356705 (a copy)
 824ea15c     20 OURS    __catch$2356705 (a copy)
-824ea170      4 OURS    ?Event_PlayAnimWhenReady@hhWeapon@@IAAXPBD@Z (a copy)
+824ea170      4 OURS    ?VoicePacketDone@@YAXPBUXAUDIOVOICEPACKETCALLBACK@@@Z (a copy)
 824ea178     12 OURS    ?GetType@hhSunCorona@@UBAPAVidTypeInfo@@XZ
 824ea188    136 OURS    ?Save@hhSunCorona@@QBAXPAVidSaveGame@@@Z
 824ea210    524 OURS    ?Spawn@hhSunCorona@@QAAXXZ
@@ -10341,12 +10341,12 @@
 824ea544      8 OURS    __catch$2478038 (a copy)
 824ea54c     20 OURS    __catch$2478038 (a copy)
 824ea560     12 OURS    ?GetType@hhSpring@@UBAPAVidTypeInfo@@XZ
-824ea570      8 OURS    ?Event_Activate@hhTriggerTripwire@@IAAXPAVidEntity@@@Z (a copy)
+824ea570      8 UNKNOWN -
 824ea578    260 OURS    ?LinkSpringAll@hhSpring@@QAAXPAVidEntity@@HAAVidVec3@@0H1@Z
 824ea680     24 OURS    ?LinkSpring@hhSpring@@QAAXPAVidEntity@@0@Z
 824ea698    832 OURS    ?Think@hhSpring@@UAAXXZ
 824ea9d8    232 OURS    ?Save@hhSpring@@QBAXPAVidSaveGame@@@Z
-824eaac0      8 OURS    ?Event_Enable@hhTriggerTripwire@@IAAXXZ (a copy)
+824eaac0      8 OURS    ?Event_UnlinkSpring@hhSpring@@IAAXXZ
 824eaac8    120 OURS    ?Event_LinkSpring@hhSpring@@IAAXXZ
 824eab40    232 OURS    ?Restore@hhSpring@@QAAXPAVidRestoreGame@@@Z
 824eac28    536 OURS    ?Spawn@hhSpring@@QAAXXZ
@@ -10405,7 +10405,7 @@
 824ed228     12 OURS    ?GetType@hhSlots@@UBAPAVidTypeInfo@@XZ
 824ed238    300 OURS    ?Spin@hhSlots@@QAAXXZ
 824ed368    624 OURS    ?Save@hhSlots@@QBAXPAVidSaveGame@@@Z
-824ed5d8      8 OURS    ?PostSpawn@hhPortal@@QAAXXZ (a copy)
+824ed5d8      8 OURS    ?Event_Spin@hhSlots@@IAAXXZ
 824ed5e0    724 OURS    ?CheckVictory@hhSlots@@QAAXXZ
 824ed8b8    544 OURS    ?Restore@hhSlots@@QAAXPAVidRestoreGame@@@Z
 824edad8   1752 OURS    ?UpdateView@hhSlots@@QAAXXZ
@@ -10573,8 +10573,8 @@
 824fb818     36 OURS    ?Event_Enable@hhSecurityEye@@IAAXXZ
 824fb840     88 OURS    ?Killed@hhSecurityEye@@MAAXPAVidEntity@@0HABVidVec3@@H@Z
 824fb898    136 OURS    ??1hhSecurityEye@@UAA@XZ
-824fb920      8 OURS    ?CreateInstance@idVacuumSeparatorEntity@@SAPAVidClass@@XZ
-824fb928    132 OURS    ?CreateInstance@idVacuumSeparatorEntity@@SAPAVidClass@@XZ
+824fb920      8 OURS    ?CreateInstance@hhSecurityEyeBase@@SAPAVidClass@@XZ
+824fb928    132 OURS    ?CreateInstance@hhSecurityEyeBase@@SAPAVidClass@@XZ
 824fb9ac      8 OURS    __catch$2358328 (a copy)
 824fb9b4     20 OURS    __catch$2358328 (a copy)
 824fb9c8      8 OURS    ?CreateInstance@hhSecurityEye@@SAPAVidClass@@XZ
@@ -10613,8 +10613,8 @@
 824fcfb0    176 OURS    ?Restore@hhRenderEntity@@IAAXPAVidRestoreGame@@@Z
 824fd060     88 OURS    ??1hhRenderEntity@@MAA@XZ
 824fd0b8     68 OURS    ??0hhRenderEntity@@IAA@XZ
-824fd100      8 UNKNOWN -
-824fd108     92 UNKNOWN -
+824fd100      8 OURS    ?CreateInstance@hhRenderEntity@@SAPAVidClass@@XZ
+824fd108     92 OURS    ?CreateInstance@hhRenderEntity@@SAPAVidClass@@XZ
 824fd164      8 OURS    __catch$2421245 (a copy)
 824fd16c     20 OURS    __catch$2421245 (a copy)
 824fd180     12 OURS    ?Event_Disengage@hhRailShuttle@@IAAXXZ
@@ -10656,10 +10656,10 @@
 82500c48     56 OURS    ?ReadFromSnapshot@hhRailShuttle@@UAAXABVidBitMsgDelta@@@Z
 82500c80     52 OURS    ?Pain@hhRailRide@@UAA_NPAVidEntity@@0HABVidVec3@@H@Z
 82500cb8     12 OURS    ?GetType@hhRailRide@@UBAPAVidTypeInfo@@XZ
-82500cc8     40 UNKNOWN -
+82500cc8     40 OURS    ?Event_Detach@hhRailRide@@IAAXXZ
 82500cf0    104 OURS    ?ValidRider@hhRailRide@@QAA_NPAVidEntity@@@Z
 82500d58    108 OURS    ?Attach@hhRailRide@@QAAXPAVidEntity@@_N@Z
-82500dc8     24 UNKNOWN -
+82500dc8     24 OURS    ?Event_Attach@hhRailRide@@IAAXPAVidEntity@@_N@Z
 82500de0     72 OURS    ?Event_Activate@hhRailRide@@MAAXPAVidEntity@@@Z
 82500e28    612 OURS    ?Spawn@hhRailRide@@QAAXXZ
 82501090      8 OURS    ?CreateInstance@hhRailRide@@SAPAVidClass@@XZ
@@ -10759,7 +10759,7 @@
 82507118    672 OURS    ?Event_PortalSpark@hhPortal@@IAAXXZ
 825073b8    328 OURS    ?TriggerTargets@hhPortal@@IAAXXZ
 82507500    492 OURS    ?CheckForBuddy@hhPortal@@IAAXXZ
-825076f0      8 OURS    ?Event_Draw@hhPoker@@IAAXXZ
+825076f0      8 OURS    ?PostSpawn@hhPortal@@QAAXXZ
 825076f8   1516 OURS    ?Spawn@hhPortal@@QAAXXZ
 82507ce8    304 OURS    ?Event_Closed@hhPortal@@IAAXXZ
 82507e18    580 OURS    ?Event_Opened@hhPortal@@IAAXXZ
@@ -10870,8 +10870,8 @@
 82510710   1268 OURS    ?ReadFromSnapshot@hhPlayerView@@UAAXABVidBitMsgDelta@@@Z
 82510c08    844 OURS    ?WriteToSnapshot@hhPlayerView@@UBAXAAVidBitMsgDelta@@@Z
 82510f58    452 OURS    ?Restore@hhPlayerView@@QAAXPAVidRestoreGame@@@Z
-82511120     16 OURS    ?Event_IgnoreDamage@hhPlayer@@IAAXXZ (a copy)
-82511130     16 OURS    ?Event_AllowDamage@hhPlayer@@IAAXXZ (a copy)
+82511120     16 OURS    ?Event_IgnoreDamage@hhPlayer@@IAAXXZ
+82511130     16 OURS    ?Event_AllowDamage@hhPlayer@@IAAXXZ
 82511140     12 OURS    ?Event_EnableSpirit@hhPlayer@@IAAXXZ
 82511150     52 OURS    ?Event_DamagePlayer@hhPlayer@@IAAXPAVidEntity@@0ABVidVec3@@PADMH@Z
 82511188      8 OURS    ?Event_LotaTunnelMode@hhPlayer@@IAAX_N@Z
@@ -10906,13 +10906,13 @@
 82511c90     28 OURS    ?DrawHUDVehicle@hhPlayer@@UAAXPAVidUserInterface@@@Z
 82511cb0     20 OURS    ?SetupWeaponEntity@hhPlayer@@UAAXXZ
 82511cc8    360 OURS    ?Event_CanAnimateTorso@hhPlayer@@IAAXXZ
-82511e30     68 OURS    ?Event_GetDDAValue@hhPlayer@@IAAXXZ (a copy)
+82511e30     68 OURS    ?Event_GetDDAValue@hhPlayer@@IAAXXZ
 82511e78    108 OURS    ?Event_IsDeathWalking@hhPlayer@@IAAXXZ
 82511ee8    108 OURS    ?Event_IsSpiritWalking@hhPlayer@@IAAXXZ
 82511f58    132 OURS    ?Event_GetSpiritProxy@hhPlayer@@IAAXXZ
 82511fe0   1524 OURS    ?Event_SetCinematicFOV@hhPlayer@@IAAXMMMM@Z
 825125d8     96 OURS    ?Event_OnGround@hhPlayer@@IAAXXZ
-82512638    148 UNKNOWN -
+82512638    148 OURS    ?Event_DialogStop@hhPlayer@@IAAXXZ
 825126d0    140 OURS    ?BecameBound@hhPlayer@@UAAXPAVhhBindController@@@Z
 82512760    456 OURS    ?UpdateModelTransform@hhPlayer@@UAAXXZ
 82512928    220 OURS    ?CanBePossessed@hhPlayer@@UAA_NXZ
@@ -10967,7 +10967,7 @@
 82519290    384 OURS    ?RestorePlayerLocationFromDeathwalk@hhPlayer@@UAAXABVidVec3@@ABVidMat3@@0ABVidAngles@@@Z
 82519410    448 OURS    ?ThrowGrenade@hhPlayer@@QAAXXZ
 825195d0    836 OURS    ?SetupWeaponInfo@hhPlayer@@QAAXXZ
-82519918     16 UNKNOWN -
+82519918     16 OURS    ?Event_UnlockWeapon@hhPlayer@@IAAXH@Z
 82519928     92 OURS    ?SetSpiritPower@hhPlayer@@QAAXH@Z
 82519988     64 OURS    ?GetSpiritPower@hhPlayer@@QAAHXZ
 825199c8   2472 OURS    ?Save@hhPlayer@@QBAXPAVidSaveGame@@@Z
@@ -11064,7 +11064,7 @@
 8252acbc      8 OURS    __catch$2487362 (a copy)
 8252acc4     20 OURS    __catch$2487362 (a copy)
 8252acd8     96 OURS    ??0hhArtificialPlayer@@QAA@XZ
-8252ad38      8 OURS    ?Event_Deal@hhPoker@@IAAXXZ (a copy)
+8252ad38      8 OURS    ?Event_Resurrect@hhPlayer@@IAAXXZ
 8252ad40   3840 OURS    ?ReadFromSnapshot@hhPlayer@@UAAXABVidBitMsgDelta@@@Z
 8252bc40    848 OURS    ?Event_EnterDeathWorld@hhPlayer@@IAAXXZ
 8252bf90   1436 OURS    ?StartSpiritWalk@hhPlayer@@QAAX_N_N@Z
@@ -11077,7 +11077,7 @@
 8252c900    232 OURS    ?ToggleSpiritWalk@hhPlayer@@QAAXXZ
 8252c9e8   1544 OURS    ?PerformImpulse@hhPlayer@@UAAXH@Z
 8252cff0    212 OURS    ?Spawn@hhArtificialPlayer@@QAAXXZ
-8252d0c8    164 UNKNOWN -
+8252d0c8    164 OURS    ?Event_Disable@hhOrganTrigger@@IAAXXZ
 8252d170    132 OURS    ?Enable@hhOrganTrigger@@MAAXXZ
 8252d1f8     12 OURS    ?GetType@hhOrganTrigger@@UBAPAVidTypeInfo@@XZ
 8252d208    172 OURS    ?Restore@hhOrganTrigger@@QAAXPAVidRestoreGame@@@Z
@@ -11187,7 +11187,7 @@
 825323c0    100 OURS    ?Event_Activate@hhMountedGun@@IAAXPAVidEntity@@@Z
 82532428    148 OURS    ?PlayCycle@hhMountedGun@@IAAXHHH@Z
 825324c0    128 OURS    ?NextCycleAnim@hhMountedGun@@IAAXHPBD@Z
-82532540     96 UNKNOWN -
+82532540     96 OURS    ?PlayCycle@hhMountedGun@@IAAXHPBDH@Z
 825325a0   1040 OURS    ?ScanForClosestTarget@hhMountedGun@@IAAPAVidActor@@XZ
 825329b0    572 OURS    ?UpdateMuzzleFlashPosition@hhMountedGun@@IAAXXZ
 82532bf0     96 OURS    ?UpdateMuzzleFlash@hhMountedGun@@IAAXXZ
@@ -11197,7 +11197,7 @@
 82532f20    428 OURS    ?Sleep@hhMountedGun@@IAAXXZ
 825330d0    488 OURS    ?Event_Deactivate@hhMountedGun@@IAAXXZ
 825332b8    320 OURS    ?Awaken@hhMountedGun@@IAAXXZ
-825333f8      8 OURS    ?Event_NextCycleAnim@hhMountedGun@@IAAXHPBD@Z (a copy)
+825333f8      8 OURS    ?Event_NextCycleAnim@hhMountedGun@@IAAXHPBD@Z
 82533400    300 OURS    ?MuzzleFlash@hhMountedGun@@IAAXXZ
 82533530    328 OURS    ?Ticker@hhMountedGun@@MAAXXZ
 82533678   1056 OURS    ?Killed@hhMountedGun@@MAAXPAVidEntity@@0HABVidVec3@@H@Z
@@ -11252,7 +11252,7 @@
 82537c90    140 OURS    ?Event_SetCallback@hhModelDoor@@IAAXXZ
 82537d20    356 OURS    ?DetermineTeamMaster@hhModelDoor@@IAAPAVidEntity@@PBD@Z
 82537e88    148 OURS    ?SetBuddiesShaderParm@hhModelDoor@@IAAXHM@Z
-82537f20      8 OURS    ?Event_UnlockWeapon@hhPlayer@@IAAXH@Z (a copy)
+82537f20      8 OURS    ?Event_SetBuddiesShaderParm@hhModelDoor@@IAAXHM@Z
 82537f28     88 OURS    ?Save@hhDoorTrigger@@IBAXPAVidSaveGame@@@Z
 82537f80     32 OURS    ?OpenPortal@hhModelDoor@@IAAXXZ
 82537fa0     32 OURS    ?ClosePortal@hhModelDoor@@IAAXXZ
@@ -11273,13 +11273,13 @@
 82539448     88 OURS    ?Restore@hhDoorTrigger@@IAAXPAVidRestoreGame@@@Z
 825394a0    128 OURS    ?Event_TriggerDoor@hhDoorTrigger@@IAAXPAVidEntity@@PAUtrace_s@@@Z
 82539520    156 OURS    ?Event_CloseDoor@hhModelDoor@@IAAXXZ
-825395c0      8 OURS    ?Event_LockWeapon@hhPlayer@@IAAXH@Z (a copy)
+825395c0      8 OURS    ?Event_OpenDoor@hhModelDoor@@IAAXXZ
 825395c8    212 OURS    ?ForceAirLockTeamClosed@hhModelDoor@@QAAXXZ
-825396a0     24 OURS    ?Event_TeamBlocked@hhModelDoor@@IAAXPAVidEntity@@0@Z (a copy)
+825396a0     24 UNKNOWN -
 825396b8    100 OURS    ?Killed@hhModelDoor@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 82539720    736 OURS    ?TryOpen@hhModelDoor@@IAAXPAVidEntity@@@Z
 82539a00    192 OURS    ?Event_Activate@hhModelDoor@@IAAXPAVidEntity@@@Z
-82539ac0     24 UNKNOWN -
+82539ac0     24 OURS    ?Event_TeamBlocked@hhModelDoor@@IAAXPAVidEntity@@0@Z
 82539ad8   1208 OURS    ?Event_STATE_OpeningBegin@hhModelDoor@@IAAXXZ
 82539f90     60 OURS    ?InformDone@hhModelDoor@@IAAXXZ
 82539fd0    784 OURS    ?Restore@hhModelDoor@@QAAXPAVidRestoreGame@@@Z
@@ -11347,7 +11347,7 @@
 8253de68    172 PAIRED  ?CreateInstance@hhDeathWraithEnergy@@SAPAVidClass@@XZ
 8253df14      8 OURS    __catch$2492101 (a copy)
 8253df1c     20 OURS    __catch$2492101 (a copy)
-8253df30     28 UNKNOWN -
+8253df30     28 OURS    ?Event_SpawnMine@hhMineSpawner@@IAAXXZ
 8253df50     24 OURS    ?WasSpawnedBy@hhMine@@QAA_NPAVidEntity@@@Z
 8253df68     12 OURS    ?GetType@hhMine@@UBAPAVidTypeInfo@@XZ
 8253df78    292 OURS    ?Restore@hhMineSpawner@@QAAXPAVidRestoreGame@@@Z
@@ -11375,7 +11375,7 @@
 8253f4c8   1096 OURS    ?Spawn@hhMine@@QAAXXZ
 8253f910    932 OURS    ?Explode@hhMine@@QAAXPAVidEntity@@@Z
 8253fcb8    392 OURS    ?Event_Remove@hhMineSpawner@@MAAXXZ
-8253fe40     24 UNKNOWN -
+8253fe40     24 OURS    ?Event_ExplodedBy@hhMine@@IAAXPAVidEntity@@@Z
 8253fe58    168 OURS    ?CreateInstance@hhMine@@SAPAVidClass@@XZ
 8253ff00      8 OURS    __catch$2364166 (a copy)
 8253ff08     20 OURS    __catch$2364166 (a copy)
@@ -11393,7 +11393,7 @@
 82540210    160 OURS    ?Event_Show@hhLightFixture@@IAAXXZ
 825402b0    160 OURS    ?Event_Hide@hhLightFixture@@IAAXXZ
 82540350    416 OURS    ?GetBoundLight@hhLightFixture@@IAAXXZ
-825404f0      8 OURS    ?Event_Resurrect@hhPlayer@@IAAXXZ (a copy)
+825404f0      8 OURS    ?Event_PostSpawn@hhLightFixture@@IAAXXZ
 825404f8    300 OURS    ?Present@hhLightFixture@@UAAXXZ
 82540628     36 OURS    ?Damage@hhLightFixture@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 82540650    196 OURS    ?RemoveLight@hhLightFixture@@IAAXXZ
@@ -11463,7 +11463,7 @@
 82543178    612 OURS    ?Restore@hhItemCabinet@@QAAXPAVidRestoreGame@@@Z
 825433e0    184 OURS    ?Spawn@hhItemCabinet@@QAAXXZ
 82543498    512 OURS    ?SpawnIdleFX@hhItemCabinet@@IAAXXZ
-82543698      8 OURS    ?Event_RemoveHand@hhHand@@IAAXXZ
+82543698      8 UNKNOWN -
 825436a0   1288 OURS    ?AddItem@hhItemCabinet@@IAAXVidStr@@H@Z
 82543ba8   1832 OURS    ?SpawnItems@hhItemCabinet@@IAAXXZ
 825442d0    508 OURS    ?SpawnDefaultItems@hhItemCabinet@@IAA_NXZ
@@ -11551,7 +11551,7 @@
 8254add4      8 OURS    __catch$2367367 (a copy)
 8254addc     20 OURS    __catch$2367367 (a copy)
 8254adf0    120 OURS    ?ReadFromSnapshot@hhControlHand@@UAAXABVidBitMsgDelta@@@Z
-8254ae68     40 UNKNOWN -
+8254ae68     40 OURS    ?Event_Raise@hhHand@@QAAXXZ
 8254ae90     76 OURS    ?Event_Ready@hhHand@@QAAXXZ
 8254aee0     12 OURS    ?GetType@hhHand@@UBAPAVidTypeInfo@@XZ
 8254aef0    452 OURS    ?ForceRemove@hhHand@@QAAXXZ
@@ -11575,14 +11575,14 @@
 8254d140    448 OURS    ?Reraise@hhHand@@QAAXXZ
 8254d300    180 OURS    ?RaiseHandOrWeapon@hhHand@@QAAXPAVhhPlayer@@@Z
 8254d3b8    956 OURS    ?DoHandRemove@hhHand@@IAA_NXZ
-8254d778      8 OURS    ?Event_DialogStop@hhPlayer@@IAAXXZ (a copy)
+8254d778      8 OURS    ?Event_DoHandRemove@hhHand@@IAAXXZ
 8254d780    532 OURS    ?DoHandAttach@hhHand@@IAA_NPAVidEntity@@@Z
-8254d998     16 UNKNOWN -
+8254d998     16 OURS    ?Event_DoHandAttach@hhHand@@QAAXPAVidEntity@@@Z
 8254d9a8    692 OURS    ?ReplaceHand@hhHand@@QAAXPAVhhPlayer@@@Z
 8254dc60    776 OURS    ?RemoveHand@hhHand@@QAA_NXZ
 8254df68   1084 OURS    ?LowerHandOrWeapon@hhHand@@QAAHPAVhhPlayer@@@Z
 8254e3a8     64 OURS    ?ClientReceiveEvent@hhHand@@UAA_NHHABVidBitMsg@@@Z
-8254e3e8      8 PAIRED  ?Event_SpawnDebris@hhFixedPod@@IAAXXZ
+8254e3e8      8 OURS    ?Event_RemoveHand@hhHand@@IAAXXZ
 8254e3f0    100 OURS    ?ClientPredictionThink@hhHand@@UAAXXZ
 8254e458    284 OURS    ?AttachHand@hhHand@@QAA_NPAVhhPlayer@@_N@Z
 8254e578    928 OURS    ??1hhHand@@UAA@XZ
@@ -11598,7 +11598,7 @@
 8254f578    128 OURS    ?ValidEnemy@hhGun@@QAA_NXZ
 8254f5f8    308 OURS    ?SetEnemy@hhGun@@QAAXPAVidEntity@@@Z
 8254f730    184 OURS    ?AngleBetweenVectors@@YAMABVidVec3@@0@Z
-8254f7e8      8 OURS    ?Event_Activate@hhEntitySpawner@@IAAXPAVidEntity@@@Z
+8254f7e8      8 OURS    ?Event_SetEnemy@hhGun@@IAAXPAVidEntity@@@Z
 8254f7f0    608 OURS    ?Spawn@hhGun@@QAAXXZ
 8254fa50    864 OURS    ?GetAimAxis@hhGun@@QAA?AVidMat3@@XZ
 8254fdb0    512 OURS    ?FindEnemy@hhGun@@QAAXXZ
@@ -11621,7 +11621,7 @@
 825508a4      8 OURS    __catch$2423096 (a copy)
 825508ac     20 OURS    __catch$2423096 (a copy)
 825508c0     72 OURS    ?ReadFromSnapshot@hhGuiHand@@UAAXABVidBitMsgDelta@@@Z
-82550908     36 UNKNOWN -
+82550908     36 OURS    ?Event_CheckAgain@hhGravitySwitch@@QAAXXZ
 82550930    280 OURS    ?Event_Enable@hhGravitySwitch@@UAAXXZ
 82550a48     64 OURS    ?Restore@hhGravitySwitch@@QAAXPAVidRestoreGame@@@Z
 82550a88    300 OURS    ?Event_Disable@hhGravitySwitch@@UAAXXZ
@@ -11650,7 +11650,7 @@
 82552390    852 OURS    ?Explode@hhGibbable@@QAAXPAVidEntity@@@Z
 825526e8      8 OURS    ?Killed@hhGibbable@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 825526f0     60 OURS    ?SetModel@hhGibbable@@UAAXPBD@Z
-82552730     16 UNKNOWN -
+82552730     16 OURS    ?Event_Activate@hhGibbable@@IAAXPAVidEntity@@@Z
 82552740    124 OURS    ?CreateInstance@hhGibbable@@SAPAVidClass@@XZ
 825527bc      8 OURS    __catch$2494171 (a copy)
 825527c4     20 OURS    __catch$2494171 (a copy)
@@ -11689,7 +11689,7 @@
 82552aa0      8 OURS    ?SetLog@idDemoFile@@QAAX_NPBD@Z
 82552aa8    444 OURS    ?Assign@hhFxInfo@@QAAAAV1@PBV1@@Z
 82552c68    228 OURS    ?Save@hhFxInfo@@QBAXPAVidSaveGame@@@Z
-82552d50      8 OURS    ?Event_SetBuddiesShaderParm@hhModelDoor@@IAAXHM@Z (a copy)
+82552d50      8 UNKNOWN -
 82552d58     96 OURS    ??0hhFxInfo@@QAA@PBV0@@Z
 82552db8     96 OURS    ??0hhFxInfo@@QAA@XZ
 82552e18      8 OURS    ?CreateInstance@hhFxInfo@@SAPAVidClass@@XZ
@@ -11743,20 +11743,20 @@
 82555b88    140 OURS    ?Event_ExplodeDamage@hhFixedPod@@IAAXPAVidEntity@@@Z
 82555c18    608 OURS    ?Explode@hhFixedPod@@QAAXPAVidEntity@@@Z
 82555e78    160 OURS    ?Killed@hhFixedPod@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
-82555f18     16 UNKNOWN -
+82555f18     16 OURS    ?Event_Trigger@hhFixedPod@@IAAXPAVidEntity@@@Z
 82555f28    720 OURS    ?SpawnDebris@hhFixedPod@@QAAXXZ
 825561f8     72 OURS    ??0hhGun@@QAA@XZ
 82556240      8 OURS    ?CreateInstance@hhFixedPod@@SAPAVidClass@@XZ
 82556248     92 OURS    ?CreateInstance@hhFixedPod@@SAPAVidClass@@XZ
 825562a4      8 OURS    __catch$2368221 (a copy)
 825562ac     20 OURS    __catch$2368221 (a copy)
-825562c0      8 OURS    ?Event_OpenDoor@hhModelDoor@@IAAXXZ (a copy)
+825562c0      8 UNKNOWN -
 825562c8   1056 OURS    ?Spawn@hhFixedPod@@QAAXXZ
 825566e8     12 OURS    ?GetType@hhEntitySpawner@@UBAPAVidTypeInfo@@XZ
 825566f8    124 OURS    ?Save@hhEntitySpawner@@QBAXPAVidSaveGame@@@Z
 82556778    708 OURS    ?Spawn@hhEntitySpawner@@QAAXXZ
 82556a40   2024 OURS    ?Event_SpawnEntity@hhEntitySpawner@@IAAXXZ
-82557228      8 OURS    ?Event_ExplodedBy@hhMine@@IAAXPAVidEntity@@@Z (a copy)
+82557228      8 OURS    ?Event_Activate@hhEntitySpawner@@IAAXPAVidEntity@@@Z
 82557230    124 OURS    ?Restore@hhEntitySpawner@@QAAXPAVidRestoreGame@@@Z
 825572b0      8 OURS    ?CreateInstance@hhEntitySpawner@@SAPAVidClass@@XZ
 825572b8     92 OURS    ?CreateInstance@hhEntitySpawner@@SAPAVidClass@@XZ
@@ -11815,7 +11815,7 @@
 8255a7c0   1536 OURS    ?SpawnHatchling@hhEgg@@IAA_NPBDABVidVec3@@@Z
 8255adc0   1932 OURS    ?SpawnEgg@hhEggSpawner@@QAAXPAVidEntity@@@Z
 8255b550    928 OURS    ?Hatch@hhEgg@@QAAXXZ
-8255b8f0      8 OURS    ?Event_Trigger@hhMine@@IAAXPAVidEntity@@@Z (a copy)
+8255b8f0      8 UNKNOWN -
 8255b8f8    160 OURS    ?Collide@hhEgg@@UAA_NABUtrace_s@@ABVidVec3@@@Z
 8255b998    344 OURS    ?Ticker@hhEgg@@UAAXXZ
 8255baf0     24 UNKNOWN -
@@ -11840,7 +11840,7 @@
 8255be78    148 OURS    ?SetBuddiesShaderParm@hhDoor@@QAAXHM@Z
 8255bf10    356 OURS    ?DetermineTeamMaster@hhDoor@@IAAPAVidEntity@@PBD@Z
 8255c078    276 OURS    ?Use_BinaryMover@hhDoor@@UAAXPAVidEntity@@@Z
-8255c190      8 OURS    ?Event_PostSpawn@hhLightFixture@@IAAXXZ (a copy)
+8255c190      8 OURS    ?Event_SetBuddiesShaderParm@hhDoor@@IAAXHM@Z
 8255c198     88 OURS    ?CancelReturnToPos1@hhDoor@@QAAXXZ
 8255c1f0    236 OURS    ?ForceAirLockTeamClosed@hhDoor@@IAAXXZ
 8255c2e0    148 OURS    ?Save@hhDoor@@QBAXPAVidSaveGame@@@Z
@@ -11865,7 +11865,7 @@
 8255da30    124 OURS    ?CreateInstance@hhDockedGun@@SAPAVidClass@@XZ
 8255daac      8 OURS    __catch$2495769 (a copy)
 8255dab4     20 OURS    __catch$2495769 (a copy)
-8255dac8     60 UNKNOWN -
+8255dac8     60 OURS    ?Event_Activate@hhDock@@IAAXPAVidEntity@@@Z
 8255db08     64 OURS    ?Restore@hhDock@@QAAXPAVidRestoreGame@@@Z
 8255db48     60 OURS    ?CreateInstance@hhDock@@SAPAVidClass@@XZ
 8255db88     76 OURS    ?Spawn@hhDock@@QAAXXZ
@@ -11949,7 +11949,7 @@
 82566aa0     12 OURS    ?GetType@hhConsoleAlarm@@UBAPAVidTypeInfo@@XZ
 82566ab0     12 OURS    ?GetType@hhConsoleKeypad@@UBAPAVidTypeInfo@@XZ
 82566ac0     12 OURS    ?GetType@hhConsoleCountdown@@UBAPAVidTypeInfo@@XZ
-82566ad0      4 OURS    ?Event_Flashlight@hhWeapon@@IAAXH@Z (a copy)
+82566ad0      4 OURS    ?Event_Activate@hhConsole@@IAAXPAVidEntity@@@Z
 82566ad8    136 OURS    ?SetOnAllGuis@hhConsole@@QAAXPBD0@Z
 82566b60    136 OURS    ?SetOnAllGuis@hhConsole@@QAAXPBD_N@Z
 82566be8    144 OURS    ?SetOnAllGuis@hhConsole@@QAAXPBDM@Z
@@ -11962,7 +11962,7 @@
 82567130    144 OURS    ?Use@hhConsole@@UAAXPAVidAI@@@Z
 825671c0     24 OURS    ?ClearTalonTargetType@hhConsole@@UAAXXZ
 825671d8     88 OURS    ?Save@hhConsoleKeypad@@QBAXPAVidSaveGame@@@Z
-82567230     16 UNKNOWN -
+82567230     16 OURS    ?Event_StartCountdown@hhConsoleCountdown@@IAAXXZ
 82567240    540 OURS    ?UpdateUse@hhConsole@@QAAXXZ
 82567460    236 OURS    ?Present@hhConsole@@UAAXXZ
 82567550    140 OURS    ?Event_BecomeNonSolid@hhConsole@@IAAXXZ
@@ -11979,7 +11979,7 @@
 82568060    904 OURS    ?HandleSingleGuiCommand@hhConsoleKeypad@@UAA_NPAVidEntity@@PAVidLexer@@@Z
 825683e8    396 OURS    ?StopCountdown@hhConsoleCountdown@@QAAXXZ
 82568578    200 OURS    ?SetCountdown@hhConsoleCountdown@@QAAXH@Z
-82568640      8 OURS    ?Event_TalonAction@hhConsole@@IAAXPAVidEntity@@_N@Z (a copy)
+82568640      8 OURS    ?Event_TalonAction@hhConsole@@IAAXPAVidEntity@@_N@Z
 82568648    540 OURS    ?HandleSingleGuiCommand@hhConsole@@UAA_NPAVidEntity@@PAVidLexer@@@Z
 82568868     16 UNKNOWN -
 82568878    556 OURS    ?Ticker@hhConsoleAlarm@@UAAXXZ
@@ -11991,7 +11991,7 @@
 825699b0     40 OURS    ?OnTriggeredByAI@hhConsole@@UAAXPAVidAI@@@Z
 825699d8    660 OURS    ?Think@hhConsole@@UAAXXZ
 82569c70    168 OURS    ?Killed@hhConsole@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
-82569d18     16 UNKNOWN -
+82569d18     16 OURS    ?Event_CallGuiEvent@hhConsole@@IAAXPBD@Z
 82569d28    132 OURS    ?CreateInstance@hhConsoleAlarm@@SAPAVidClass@@XZ
 82569dac      8 OURS    __catch$2497148 (a copy)
 82569db4     20 OURS    __catch$2497148 (a copy)
@@ -12016,11 +12016,11 @@
 8256aa00     96 OURS    ?Event_Idle@hhSphereCilia@@IAAXXZ
 8256aa60    440 OURS    ?Event_StickOut@hhSphereCilia@@IAAXXZ
 8256ac18    480 OURS    ?Trigger@hhSphereCilia@@QAAXPAVidEntity@@@Z
-8256adf8      8 OURS    ?Event_DoHandRemove@hhHand@@IAAXXZ (a copy)
+8256adf8      8 OURS    ?Event_Touch@hhSphereCilia@@IAAXPAVidEntity@@PAUtrace_s@@@Z
 8256ae00    396 OURS    ?Damage@hhSphereCilia@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 8256af90    576 OURS    ?Spawn@hhSphereCilia@@QAAXXZ
 8256b1d0    304 OURS    ?Event_TriggerNearby@hhSphereCilia@@IAAXXZ
-8256b300     16 UNKNOWN -
+8256b300     16 OURS    ?Event_Trigger@hhSphereCilia@@IAAXPAVidEntity@@@Z
 8256b310    140 OURS    ?CreateInstance@hhSphereCilia@@SAPAVidClass@@XZ
 8256b39c      8 OURS    __catch$2547339 (a copy)
 8256b3a4     20 OURS    __catch$2547339 (a copy)
@@ -12064,7 +12064,7 @@
 8256dc48    660 OURS    ?Double@hhBlackJack@@QAAXXZ
 8256dee0    104 OURS    ?Stay@hhBlackJack@@QAAXXZ
 8256df48    680 OURS    ?Hit@hhBlackJack@@QAAXXZ
-8256e1f0     24 UNKNOWN -
+8256e1f0     24 OURS    ?Event_Double@hhBlackJack@@IAAXXZ
 8256e208    672 OURS    ?HandleSingleGuiCommand@hhBlackJack@@UAA_NPAVidEntity@@PAVidLexer@@@Z
 8256e4a8   1560 OURS    ?Event_UpdateView@hhBlackJack@@IAAXXZ
 8256eac0      8 OURS    ?CreateInstance@hhBlackJack@@SAPAVidClass@@XZ
@@ -12242,11 +12242,11 @@
 82577c30     12 OURS    ?GetType@hhAFEntity_WithAttachedHead@@UBAPAVidTypeInfo@@XZ
 82577c40     12 OURS    ?GetType@hhAFEntity@@UBAPAVidTypeInfo@@XZ
 82577c50     12 UNKNOWN -
-82577c60     12 OURS    ?Event_EnableRagdoll@hhAFEntity_WithAttachedHead@@QAAXXZ (a copy)
+82577c60     12 OURS    ?Event_EnableRagdoll@hhAFEntity_WithAttachedHead@@QAAXXZ
 82577c70     12 OURS    ?DormantEnd@hhAFEntity_WithAttachedHead@@UAAXXZ
 82577c80     12 OURS    ?DormantBegin@hhAFEntity_WithAttachedHead@@UAAXXZ
 82577c90     12 UNKNOWN -
-82577ca0     12 OURS    ?Event_EnableRagdoll@hhAFEntity@@QAAXXZ (a copy)
+82577ca0     12 OURS    ?Event_EnableRagdoll@hhAFEntity@@QAAXXZ
 82577cb0     12 OURS    ?DormantEnd@hhAFEntity@@UAAXXZ
 82577cc0     12 OURS    ?DormantBegin@hhAFEntity@@UAAXXZ
 82577cd0    120 OURS    ?Damage@hhAFEntity_WithAttachedHead@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
@@ -12281,7 +12281,7 @@
 82579138     32 OURS    ?SetLimits@hhMD5Anim@@UBAXMM@Z
 82579158    112 OURS    ?ConvertTimeToFrame@hhMD5Anim@@UBAXHHAAUframeBlend_t@@@Z
 825791c8     68 OURS    ??0hhMD5Anim@@QAA@XZ
-82579210    100 UNKNOWN -
+82579210    100 OURS    ?Event_CacheSoundShader@idThread@@IAAXPBD@Z
 82579278     60 OURS    ?Event_PrecacheDecl@idThread@@IAAXHPBD@Z
 825792b8     28 OURS    ?ClearWaitFor@idThread@@QAAXXZ
 825792d8     12 OURS    ?ManualDelete@idThread@@QAAXXZ
@@ -12291,7 +12291,7 @@
 82579388    120 OURS    ?Event_DebugArrow@idThread@@IAAXABVidVec3@@00HM@Z
 82579400    124 OURS    ?Event_DebugLine@idThread@@IAAXABVidVec3@@00M@Z
 82579480     72 OURS    ?Event_Say@idThread@@IAAXPBD@Z
-825794c8     36 OURS    ?Event_Pause@idThread@@IAAXXZ (a copy)
+825794c8     36 UNKNOWN -
 825794f0     48 OURS    ?ReturnEntity@idThread@@SAXPAVidEntity@@@Z
 82579520     28 OURS    ?ReturnEntity@idThread@@SAXPAVidEntity@@@Z
 82579540     52 OURS    ?ReturnInt@idThread@@SAXH@Z
@@ -12305,12 +12305,12 @@
 82579948     48 OURS    ?Event_GetEntitySpawnId@idThread@@IAAXPAVidEntity@@@Z
 82579978     80 OURS    ?Event_GetEntitySpawnId@idThread@@IAAXPAVidEntity@@@Z
 825799c8    180 OURS    ?Event_KillMonsters@idThread@@IAAXPBD@Z
-82579a80     68 OURS    ?Event_GetDDAValue@idThread@@IAAXXZ (a copy)
+82579a80     68 OURS    ?Event_GetDDAValue@idThread@@IAAXXZ
 82579ac8    188 OURS    ?Event_DebugBounds@idThread@@IAAXABVidVec3@@00M@Z
 82579b88     40 OURS    ?Event_GetTicsPerSecond@idThread@@IAAXXZ
 82579bb0     40 OURS    ?Event_GetFrameTime@idThread@@IAAXXZ
-82579bd8     60 OURS    ?Event_IsMultiplayer@idThread@@IAAXXZ (a copy)
-82579c18     60 OURS    ?Event_IsClient@idThread@@IAAXXZ (a copy)
+82579bd8     60 OURS    ?Event_IsMultiplayer@idThread@@IAAXXZ
+82579c18     60 OURS    ?Event_IsClient@idThread@@IAAXXZ
 82579c58     68 OURS    ?Event_StrToFloat@idThread@@IAAXPBD@Z
 82579ca0     80 OURS    ?Event_StrLen@idThread@@IAAXPBD@Z
 82579cf0     92 OURS    ?Event_GetTraceEntity@idThread@@IAAXXZ
@@ -12328,14 +12328,14 @@
 8257a200     52 OURS    ?Event_PrintLn@idThread@@IAAXPBD@Z
 8257a238     52 OURS    ?Event_Print@idThread@@IAAXPBD@Z
 8257a270    112 OURS    ?Event_ThreadIsValid@idThread@@IAAXH@Z
-8257a2e0     36 UNKNOWN -
+8257a2e0     36 OURS    ?Event_Pause@idThread@@IAAXXZ
 8257a308     76 OURS    ?WaitFrame@idThread@@QAAXXZ
 8257a358     64 OURS    ?WaitMS@idThread@@QAAXH@Z
 8257a398     52 OURS    ?ReturnVector@idThread@@SAXABVidVec3@@@Z
 8257a3d0     40 OURS    ?ReturnString@idThread@@SAXPBD@Z
 8257a3f8     76 OURS    ?KillThread@idThread@@SAXH@Z
 8257a448    196 OURS    ?KillThread@idThread@@SAXPBD@Z
-8257a510      8 OURS    ?Event_SetThreadName@idThread@@IAAXPBD@Z (a copy)
+8257a510      8 UNKNOWN -
 8257a518    152 OURS    ?Event_InfluenceActive@idThread@@IAAXXZ
 8257a5b0    208 OURS    ?Event_DrawText@idThread@@IAAXPBDABVidVec3@@M1HM@Z
 8257a680    424 OURS    ?Event_StrMid@idThread@@IAAXPBDHH@Z
@@ -12357,7 +12357,7 @@
 8257b158    108 OURS    ?Event_GetPersistantVector@idThread@@IAAXPBD@Z
 8257b1c8     92 OURS    ?Event_GetPersistantFloat@idThread@@IAAXPBD@Z
 8257b228    108 OURS    ?Event_GetPersistantString@idThread@@IAAXPBD@Z
-8257b298     48 UNKNOWN -
+8257b298     48 OURS    ?Event_SetPersistantArg@idThread@@IAAXPBD0@Z
 8257b2c8    168 OURS    ?Event_SpawnVector@idThread@@IAAXPBDAAVidVec3@@@Z
 8257b370    124 OURS    ?Event_SpawnFloat@idThread@@IAAXPBDM@Z
 8257b3f0    104 OURS    ?Event_SpawnString@idThread@@IAAXPBD0@Z
@@ -12367,22 +12367,22 @@
 8257b540     76 OURS    ?Event_WaitFrame@idThread@@IAAXXZ
 8257b590     80 OURS    ?Event_TerminateThread@idThread@@IAAXH@Z
 8257b5e0     92 OURS    ?WaitSec@idThread@@QAAXM@Z
-8257b640      8 UNKNOWN -
+8257b640      8 OURS    ?Event_SetThreadName@idThread@@IAAXPBD@Z
 8257b648    612 OURS    ??0idThread@@QAA@XZ
 8257b8b0      8 OURS    ?CreateInstance@idThread@@SAPAVidClass@@XZ
 8257b8b8     92 OURS    ?CreateInstance@idThread@@SAPAVidClass@@XZ
 8257b914      8 OURS    __catch$1586301 (a copy)
 8257b91c     20 OURS    __catch$1586301 (a copy)
-8257b930    108 UNKNOWN -
+8257b930    108 OURS    ?Event_CopySpawnArgs@idThread@@IAAXPAVidEntity@@@Z
 8257b9a0    100 OURS    ?Warning@idThread@@QBAXPBDZZ
 8257ba08    268 OURS    ?Save@idThread@@QBAXPAVidSaveGame@@@Z
-8257bb18     44 OURS    ?Event_Error@idThread@@IAAXPBD@Z (a copy)
+8257bb18     44 OURS    ?Event_Warning@idThread@@IAAXPBD@Z
 8257bb48    196 OURS    ?Event_TableLookup@idThread@@IAAXPBDM@Z
 8257bc10    296 OURS    ?Event_SetProgressState@idThread@@IAAXH@Z
 8257bd38    152 OURS    ?Event_WaitForThread@idThread@@IAAXH@Z
 8257bdd0    100 OURS    ?Error@idThread@@QBAXPBDZZ
 8257be38    256 OURS    ?ListThreads_f@idThread@@SAXABVidCmdArgs@@@Z
-8257bf38     44 OURS    ?Event_Warning@idThread@@IAAXPBD@Z (a copy)
+8257bf38     44 OURS    ?Event_Error@idThread@@IAAXPBD@Z
 8257bf68    108 OURS    ?Event_SetShaderParm@idThread@@IAAXHM@Z
 8257bfd8    100 OURS    ?Event_ClearSignalThread@idThread@@IAAXHPAVidEntity@@@Z
 8257c040    164 OURS    ?Event_OnSignal@idThread@@IAAXHPAVidEntity@@PBD@Z
@@ -12408,7 +12408,7 @@
 8257d308    336 OURS    ?Event_SpawnProjectile@idThread@@IAAXPBDABVidVec3@@1@Z
 8257d458    180 OURS    ?Event_Spawn@idThread@@IAAXPBD@Z
 8257d510    128 OURS    ?Event_Trigger@idThread@@IAAXPAVidEntity@@@Z
-8257d590     64 UNKNOWN -
+8257d590     64 OURS    ?Event_Execute@idThread@@IAAXXZ
 8257d5d0     64 OURS    ?ObjectMoveDone@idThread@@QAAXPAVidEntity@@@Z
 8257d610    108 OURS    ?ObjectMoveDone@idThread@@SAXHPAVidEntity@@@Z
 8257d680    268 OURS    ?Restore@idThread@@QAAXPAVidRestoreGame@@@Z
@@ -12451,7 +12451,7 @@
 8257e0c0     56 OURS    ?Allocated@function_t@@QBAIXZ
 8257e0f8    192 OURS    ?AllocStatement@idProgram@@QAAPAUstatement_s@@XZ
 8257e1b8     96 OURS    ?Free@idScriptObject@@QAAXXZ
-8257e218      8 OURS    ?Event_DoHandAttach@hhHand@@QAAXPAVidEntity@@@Z (a copy)
+8257e218      8 UNKNOWN -
 8257e220    304 OURS    ?VerifyData@idTypeDefBool@@UBA_NPBD@Z
 8257e350     56 OURS    ?VerifyData@idTypeDefEntity@@UBA_NPBD@Z
 8257e388      8 OURS    ?GetReturnValueAsString@idTypeDefEntity@@UBAPBDAAVidProgram@@@Z
@@ -12467,7 +12467,7 @@
 8257e598      8 UNKNOWN -
 8257e5a0    148 OURS    ?Clear@function_t@@QAAXXZ
 8257e638      8 UNKNOWN -
-8257e640      8 OURS    ?Event_SetEnemy@hhGun@@IAAXPAVidEntity@@@Z (a copy)
+8257e640      8 UNKNOWN -
 8257e648     96 OURS    ??0function_t@@QAA@XZ
 8257e6a8    708 OURS    ?CompileStats@idProgram@@AAAXXZ
 8257e970    936 OURS    ?AddDefToNameList@idProgram@@QAAXPAVidVarDef@@PBD@Z
@@ -13180,7 +13180,7 @@
 825b8a10     44 OURS    ?SetSuspendSpeed@idPhysics_AF@@QAAXABVidVec2@@0@Z
 825b8a40     68 OURS    ?SwapStates@idPhysics_AF@@AAAXXZ
 825b8a88    116 OURS    ?ClearExternalForce@idPhysics_AF@@AAAXXZ
-825b8b00      4 OURS    ?Event_Activate@hhConsole@@IAAXPAVidEntity@@@Z (a copy)
+825b8b00      4 OURS    ?Stop@idCamera@@UAAXXZ (a copy)
 825b8b08    124 OURS    ?DebugDraw@idAFTree@@QBAXABVidVec4@@@Z
 825b8b88    120 OURS    ?SetMaxSubTreeAuxiliaryIndex@idAFTree@@QAAXXZ
 825b8c00      4 OURS    ?Rotate@idAFConstraint_Suspension@@UAAXABVidRotation@@@Z
@@ -13202,12 +13202,12 @@
 825b8c90      4 OURS    ?ApplyFriction@idAFConstraint_Spring@@MAAXM@Z
 825b8c98     12 OURS    ?SetLimit@idAFConstraint_Spring@@QAAXMM@Z
 825b8ca8     20 OURS    ?SetSpring@idAFConstraint_Spring@@QAAXMMMM@Z
-825b8cc0      4 OURS    ?Event_Assert@idThread@@IAAXM@Z (a copy)
-825b8cc8      4 OURS    ?Event_Touch@idProjectile@@AAAXPAVidEntity@@PAUtrace_s@@@Z (a copy)
-825b8cd0      4 OURS    ?Event_Explode@idProjectile@@AAAXXZ (a copy)
-825b8cd8      4 OURS    ?Event_Gibbed@idPlayer@@IAAXXZ (a copy)
-825b8ce0      4 OURS    ?Event_TeamBlocked@idMover_Periodic@@IAAXPAVidEntity@@0@Z (a copy)
-825b8ce8      4 OURS    ?Event_SetMoveSound@idMover@@IAAXPBD@Z (a copy)
+825b8cc0      4 OURS    ?PurgePrecompressed@idRenderModel@@UAAXXZ (a copy)
+825b8cc8      4 OURS    ?ListMPStats_f@@YAXABVidCmdArgs@@@Z (a copy)
+825b8cd0      4 OURS    ?TriggerAllAchievements_f@@YAXABVidCmdArgs@@@Z (a copy)
+825b8cd8      4 UNKNOWN -
+825b8ce0      4 UNKNOWN -
+825b8ce8      4 UNKNOWN -
 825b8cf0      4 OURS    ?ApplyFriction@idAFConstraint_Slider@@MAAXM@Z
 825b8cf8      4 OURS    ?Rotate@idAFConstraint_HingeSteering@@UAAXABVidRotation@@@Z
 825b8d00      4 OURS    ?Translate@idAFConstraint_HingeSteering@@UAAXABVidVec3@@@Z
@@ -13219,10 +13219,10 @@
 825b8d30      4 OURS    ?Evaluate@idAFConstraint_HingeFriction@@MAAXM@Z
 825b8d38     80 OURS    ?SetNoLimit@idAFConstraint_Hinge@@QAAXXZ
 825b8d88      4 OURS    ?SetNoLimit@idAFConstraint_Hinge@@QAAXXZ
-825b8d90      4 OURS    ?Event_SetDecelSound@idMover@@IAAXPBD@Z (a copy)
-825b8d98      4 OURS    ?Event_SetAccelSound@idMover@@IAAXPBD@Z (a copy)
-825b8da0      4 OURS    ?Event_DropToFloor@idMoveableItem@@AAAXXZ (a copy)
-825b8da8      4 OURS    ?Stop@idCamera@@UAAXXZ (a copy)
+825b8d90      4 UNKNOWN -
+825b8d98      4 UNKNOWN -
+825b8da0      4 UNKNOWN -
+825b8da8      4 UNKNOWN -
 825b8db0      4 OURS    ?Rotate@idAFConstraint_UniversalJointFriction@@UAAXABVidRotation@@@Z
 825b8db8      4 OURS    ?Translate@idAFConstraint_UniversalJointFriction@@UAAXABVidVec3@@@Z
 825b8dc0      4 OURS    ?ApplyFriction@idAFConstraint_UniversalJointFriction@@MAAXM@Z
@@ -13628,7 +13628,7 @@
 825e1ca8    300 OURS    ?GetTraceClipModels@idClip@@ABAHABVidBounds@@HPBVidEntity@@PAPAVidClipModel@@@Z
 825e1dd8   1020 OURS    ?Link@idClipModel@@QAAXAAVidClip@@@Z
 825e21d8    424 OURS    ?Save@idClipModel@@QBAXPAVidSaveGame@@@Z
-825e2380      8 OURS    ?Event_Activate@hhGibbable@@IAAXPAVidEntity@@@Z (a copy)
+825e2380      8 UNKNOWN -
 825e2388    188 OURS    ?SaveTraceModels@idClipModel@@SAXPAVidSaveGame@@@Z
 825e2448    356 OURS    ?GetClipSectorsStaticContents@idClip@@AAAXXZ
 825e25b0    272 OURS    ?Link@idClipModel@@QAAXAAVidClip@@PAVidEntity@@HABVidVec3@@ABVidMat3@@H@Z
@@ -13854,7 +13854,7 @@
 825fcde0     32 OURS    ?Event_Remove@idClass@@UAAXXZ
 825fce00     48 OURS    ?GetClassname@idClass@@QBAPBDXZ
 825fce30      4 OURS    ?Spawn@idClass@@QAAXXZ
-825fce38      4 OURS    ?PurgePrecompressed@idRenderModel@@UAAXXZ (a copy)
+825fce38      4 UNKNOWN -
 825fce40    100 OURS    ?CallSpawnFunc@idClass@@IAAP81@AAXXZPAVidTypeInfo@@@Z
 825fcea8     68 OURS    ?CallSpawn@idClass@@QAAXXZ
 825fcef0     12 OURS    ?GetType@idClass@@UBAPAVidTypeInfo@@XZ
@@ -13867,7 +13867,7 @@
 825fd1f8    460 OURS    ?Init@idTypeInfo@@QAAXXZ
 825fd3c8     52 OURS    ??1idTypeInfo@@QAA@XZ
 825fd400    460 OURS    ??0idTypeInfo@@QAA@PBD0PAU?$idEventFunc@VidClass@@@@P6APAVidClass@@XZP82@AAXXZP82@BAXPAVidSaveGame@@@ZP82@AAXPAVidRestoreGame@@@Z@Z
-825fd5d0      8 OURS    ?Event_Trigger@hhFixedPod@@IAAXPAVidEntity@@@Z (a copy)
+825fd5d0      8 UNKNOWN -
 825fd5d8     92 OURS    ??3idClass@@SAXPAXHHPADH@Z
 825fd638    120 OURS    ??2idClass@@SAPAXIHHPADH@Z
 825fd6b0   1196 OURS    ?Init@idClass@@SAXXZ
@@ -13894,9 +13894,9 @@
 82605778     52 OURS    ?PostEventMS@idClass@@QAA_NPBVidEventDef@@HVidEventArg@@1@Z
 826057b0     44 OURS    ?PostEventMS@idClass@@QAA_NPBVidEventDef@@HVidEventArg@@@Z
 826057e0     36 OURS    ?PostEventMS@idClass@@QAA_NPBVidEventDef@@H@Z
-82605808     48 OURS    ?Event_SafeRemove@idClass@@IAAXXZ (a copy)
+82605808     48 OURS    ?Event_SafeRemove@idClass@@IAAXXZ
 82605838      8 OURS    ?ShouldConstructScriptObjectAtSpawn@idTestModel@@UBA_NXZ
-82605840     72 UNKNOWN -
+82605840     72 OURS    ?Event_Footstep@idTestModel@@AAAXXZ
 82605888      4 OURS    ?Save@idTestModel@@QAAXPAVidSaveGame@@@Z
 82605890     12 OURS    ?GetType@idTestModel@@UBAPAVidTypeInfo@@XZ
 826058a0    132 OURS    ?KeepTestModel_f@idTestModel@@SAXABVidCmdArgs@@@Z
@@ -14038,7 +14038,7 @@
 8260d828    436 OURS    ?SetAnim@idAnim@@QAAXPBVidDeclModelDef@@PBD1HQAPBVidMD5Anim@@@Z
 8260d9e0    104 OURS    ?ANIM_GetModelOffsetFromEntityDef@idGameEdit@@UAAABVidVec3@@PBD@Z
 8260da48     16 UNKNOWN -
-8260da58      8 OURS    ?Event_SetBuddiesShaderParm@hhDoor@@IAAXHM@Z (a copy)
+8260da58      8 UNKNOWN -
 8260da60    400 OURS    ?GetAnim@idDeclModelDef@@QBAHPBD@Z
 8260dbf0    284 OURS    ?FreeData@idDeclModelDef@@UAAXXZ
 8260dd10    252 OURS    ??1idDeclModelDef@@UAA@XZ
@@ -14051,7 +14051,7 @@
 8260ec68    252 OURS    ?ANIM_GetAnimFromEntityDef@idGameEdit@@UAAPBVidMD5Anim@@PBD0@Z
 8260ed68    988 OURS    ?GetBounds@idAnimator@@QAA_NHAAVidBounds@@@Z
 8260f148     16 UNKNOWN -
-8260f158      8 OURS    ?Event_StartCountdown@hhConsoleCountdown@@IAAXXZ (a copy)
+8260f158      8 UNKNOWN -
 8260f160   1848 OURS    ?GetJointList@idDeclModelDef@@QBAXPBDAAV?$idList@W4jointHandle_t@@@@@Z
 8260f898   1032 OURS    ?CopyDecl@idDeclModelDef@@AAAXPBV1@@Z
 8260fca0    784 OURS    ?BlendDeltaRotation@idAnimBlend@@IBAXHHAAVidQuat@@AAM@Z
@@ -14162,7 +14162,7 @@
 82625f90     40 OURS    ?Event_AllowMovement@idAI@@IAAXM@Z
 82625fb8     12 OURS    ?Event_PreBurn@idAI@@IAAXXZ
 82625fc8     48 OURS    ?Event_TurnToPos@idAI@@IAAXABVidVec3@@@Z
-82625ff8     16 OURS    ?Event_AllowDamage@idAI@@IAAXXZ (a copy)
+82625ff8     16 OURS    ?Event_AllowDamage@idAI@@IAAXXZ
 82626008    112 OURS    ?Event_BecomeNonSolid@idAI@@IAAXXZ
 82626078     28 OURS    ?Event_Activate@idAI@@MAAXPAVidEntity@@@Z
 82626098     36 OURS    ?Event_GetTurnRate@idAI@@IAAXXZ
@@ -14187,7 +14187,7 @@
 826267a8     92 OURS    ?Event_AttackMelee@idAI@@IAAXPBD@Z
 82626808    200 OURS    ?Event_AttackMissile@idAI@@MAAXPBDPBVidDict@@H@Z
 826268d0    204 OURS    ?Event_Touch@idAI@@MAAXPAVidEntity@@PAUtrace_s@@@Z
-826269a0     60 UNKNOWN -
+826269a0     60 OURS    ?Event_TriggerParticles@idAI@@IAAXPBD@Z
 826269e0    444 OURS    ?Event_GetRandomTarget@idAI@@IAAXPBD@Z
 82626ba0     16 OURS    ?Event_SaveMove@idAI@@IAAXXZ
 82626bb0     60 OURS    ?Event_StopThinking@idAI@@IAAXXZ
@@ -14196,7 +14196,7 @@
 82626c78    224 OURS    ?Event_EnemyRange2D@idAI@@IAAXXZ
 82626d58    240 OURS    ?Event_EnemyRange@idAI@@IAAXXZ
 82626e48     88 OURS    ?Event_MoveToPosition@idAI@@IAAXABVidVec3@@@Z
-82626ea0      8 OURS    ?Event_Deactivate@hhTriggerTripwire@@IAAXXZ (a copy)
+82626ea0      8 OURS    ?Event_StopMove@idAI@@IAAXXZ
 82626ea8    104 OURS    ?Event_StopRagdoll@idAI@@IAAXXZ
 82626f10    300 OURS    ?Event_CanBecomeSolid@idAI@@MAAXXZ
 82627040    532 OURS    ?Event_CanReachEnemy@idAI@@IAAXXZ
@@ -14207,11 +14207,11 @@
 826274f8    208 OURS    ?Event_GetTurnDelta@idAI@@IAAXXZ
 826275c8    384 OURS    ?Event_ChargeAttack@idAI@@IAAXPBD@Z
 82627748    360 OURS    ?Event_EnemyInCombatCone@idAI@@IAAXPAVidEntity@@H@Z
-826278b0     32 UNKNOWN -
+826278b0     32 OURS    ?Event_FaceEntity@idAI@@IAAXPAVidEntity@@@Z
 826278d0     56 OURS    ?Event_MoveToEnemyHeight@idAI@@IAAXXZ
-82627908     16 OURS    ?Event_EndAttack@idAI@@IAAXXZ (a copy)
-82627918     72 OURS    ?Event_BeginAttack@idAI@@IAAXPBD@Z (a copy)
-82627960    120 OURS    ?Event_RandomPath@idAI@@IAAXXZ (a copy)
+82627908     16 OURS    ?Event_EndAttack@idAI@@IAAXXZ
+82627918     72 OURS    ?Event_BeginAttack@idAI@@IAAXPBD@Z
+82627960    120 OURS    ?Event_RandomPath@idAI@@IAAXXZ
 826279d8    484 OURS    ?Event_GetReachableEntityPosition@idAI@@IAAXPAVidEntity@@@Z
 82627bc0    636 OURS    ?Event_CanReachEntity@idAI@@IAAXPAVidEntity@@@Z
 82627e40    388 OURS    ?Event_KickObstacles@idAI@@IAAXPAVidEntity@@M@Z
@@ -14228,7 +14228,7 @@
 82628728    320 OURS    ?Event_FindActorsInBounds@idAI@@IAAXABVidVec3@@0@Z
 82628868     80 OURS    ?Event_MoveToEntity@idAI@@IAAXPAVidEntity@@@Z
 826288b8    188 OURS    ?Event_FireMissileAtTarget@idAI@@IAAXPBD0@Z
-82628978      8 OURS    ??1idPhysics_Monster@@UAA@XZ
+82628978      8 OURS    ?Event_ClearEnemy@idAI@@IAAXXZ
 82628980    288 OURS    ?Event_AnimTurn@idAI@@IAAXM@Z
 82628aa0    132 OURS    ?Event_SetMoveType@idAI@@IAAXH@Z
 82628b28    336 OURS    ?Event_Shrivel@idAI@@IAAXM@Z
@@ -14527,7 +14527,7 @@
 8264b258    636 OURS    ?Event_PlayCycle@idWeapon@@IAAXHPBD@Z
 8264b4d8     60 OURS    ?Event_NetEndReload@idWeapon@@IAAXXZ
 8264b518     60 OURS    ?Event_NetReload@idWeapon@@IAAXXZ
-8264b558      8 OURS    ??1idTrigger_Touch@@UAA@XZ
+8264b558      8 OURS    ?Event_Clear@idWeapon@@IAAXXZ
 8264b560    212 OURS    ?DeconstructScriptObject@idWeapon@@UAAXXZ
 8264b638    236 OURS    ?ConstructScriptObject@idWeapon@@UAAPAVidThread@@XZ
 8264b728   1308 OURS    ?GetGlobalJointTransform@idWeapon@@QAA_N_NW4jointHandle_t@@AAVidVec3@@AAVidMat3@@@Z
@@ -14560,7 +14560,7 @@
 8264ef90     12 OURS    ?GetType@idTrigger_Timer@@UBAPAVidTypeInfo@@XZ
 8264efa0     12 OURS    ?GetType@idTrigger_EntityName@@UBAPAVidTypeInfo@@XZ
 8264efb0     12 OURS    ?GetType@idTrigger_Multi@@UBAPAVidTypeInfo@@XZ
-8264efc0     40 UNKNOWN -
+8264efc0     40 OURS    ?Event_Disable@idTrigger@@AAAXXZ
 8264efe8     12 OURS    ?GetType@idTrigger@@UBAPAVidTypeInfo@@XZ
 8264eff8     88 OURS    ?Disable@idTrigger@@UAAXXZ
 8264f050     88 OURS    ?Enable@idTrigger@@UAAXXZ
@@ -14597,13 +14597,13 @@
 826516d0     68 OURS    ?Think@idTrigger_Touch@@UAAXXZ
 82651718    452 OURS    ?Event_Touch@idTrigger_EntityName@@AAAXPAVidEntity@@PAUtrace_s@@@Z
 826518e0    464 OURS    ?Event_Trigger@idTrigger_EntityName@@AAAXPAVidEntity@@@Z
-82651ab0      8 OURS    ?Event_Activate@hhConsoleCountdown@@IAAXPAVidEntity@@@Z (a copy)
+82651ab0      8 OURS    ?Event_TriggerAction@idTrigger_EntityName@@AAAXPAVidEntity@@@Z
 82651ab8    600 OURS    ?Event_Touch@idTrigger_Multi@@AAAXPAVidEntity@@PAUtrace_s@@@Z
 82651d10    428 OURS    ?Event_Trigger@idTrigger_Multi@@AAAXPAVidEntity@@@Z
-82651ec0      8 OURS    ?Event_CallGuiEvent@hhConsole@@IAAXPBD@Z (a copy)
+82651ec0      8 OURS    ?Event_TriggerAction@idTrigger_Multi@@AAAXPAVidEntity@@@Z
 82651ec8     68 OURS    ??0idTrigger@@QAA@XZ
-82651f10      8 UNKNOWN -
-82651f18     92 UNKNOWN -
+82651f10      8 OURS    ?CreateInstance@idTrigger@@SAPAVidClass@@XZ
+82651f18     92 OURS    ?CreateInstance@idTrigger@@SAPAVidClass@@XZ
 82651f74      8 OURS    __catch$2430941 (a copy)
 82651f7c     20 OURS    __catch$2430941 (a copy)
 82651f90     72 OURS    ??0idTrigger_Touch@@QAA@XZ
@@ -14874,8 +14874,8 @@
 8265d5c0     12 OURS    ?GetType@idGuidedProjectile@@UBAPAVidTypeInfo@@XZ
 8265d5d0      4 OURS    ?ClientHideProjectile@idProjectile@@UAAXXZ
 8265d5d8      8 UNKNOWN -
-8265d5e0      4 OURS    ?ListMPStats_f@@YAXABVidCmdArgs@@@Z (a copy)
-8265d5e8     20 UNKNOWN -
+8265d5e0      4 OURS    ?Event_Touch@idProjectile@@AAAXPAVidEntity@@PAUtrace_s@@@Z
+8265d5e8     20 OURS    ?Event_Fizzle@idProjectile@@AAAXXZ
 8265d600      4 OURS    ?Explode@idProjectile@@UAAXABUtrace_s@@PAVidEntity@@@Z
 8265d608      8 OURS    ?Collide@idProjectile@@UAA_NABUtrace_s@@ABVidVec3@@@Z
 8265d610      4 OURS    ?Think@idProjectile@@UAAXXZ
@@ -14906,7 +14906,7 @@
 8265efc8    140 OURS    ?Killed@idDebris@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 8265f058    428 OURS    ?Fizzle@idProjectile@@UAAXXZ
 8265f208    236 OURS    ?Spawn@idProjectile@@QAAXXZ
-8265f2f8     16 UNKNOWN -
+8265f2f8     16 OURS    ?Event_Fizzle@idDebris@@AAAXXZ
 8265f308    200 OURS    ?Restore@idDebris@@QAAXPAVidRestoreGame@@@Z
 8265f3d0   1572 OURS    ?Launch@idGuidedProjectile@@UAAXABVidVec3@@00MMM@Z
 8265f9f8    200 OURS    ?Event_RadiusDamage@idProjectile@@AAAXPAVidEntity@@@Z
@@ -14960,7 +14960,7 @@
 82663738     32 OURS    ??0idPlayerIcon@@QAA@XZ
 82663758    544 OURS    ?Draw@hhPlayerTeamIcon@@UAAXPAVidActor@@ABVidVec3@@@Z
 82663978     56 OURS    ?HidePlayerIcons@idPlayer@@UAAXXZ
-826639b0      4 OURS    ?HidePlayerIcons@idPlayer@@UAAXXZ
+826639b0      4 OURS    ?Event_Gibbed@idPlayer@@IAAXXZ
 826639b8      8 OURS    ?CanShowWeaponViewmodel@idPlayer@@QBA_NXZ
 826639c0     76 OURS    ?HideTip@idPlayer@@QAAXXZ
 82663a10    376 OURS    ?ShowTip@idPlayer@@QAAXPBD000_NHH@Z
@@ -15156,7 +15156,7 @@
 82675c88    628 OURS    ?UpdatePlayerRanks@idMultiplayerGame@@AAAXXZ
 82675f00    488 OURS    ?Clear@idMultiplayerGame@@AAAXXZ
 826760e8    504 OURS    ?Reset@idMultiplayerGame@@QAAXXZ
-826762e0      8 OURS    ?Event_Trigger@hhSphereCilia@@IAAXPAVidEntity@@@Z (a copy)
+826762e0      8 UNKNOWN -
 826762e8    868 OURS    ?VoiceChat@idMultiplayerGame@@AAAXABVidCmdArgs@@_N@Z
 82676650     64 OURS    ?VoiceChatTeam_f@idMultiplayerGame@@SAXABVidCmdArgs@@@Z
 82676690    660 OURS    ?Precache@idMultiplayerGame@@SAXXZ
@@ -15219,18 +15219,18 @@
 82683cd0     12 OURS    ?GetType@idBobber@@UBAPAVidTypeInfo@@XZ
 82683ce0     12 OURS    ?GetType@idRotater@@UBAPAVidTypeInfo@@XZ
 82683cf0    144 OURS    ?Event_PartBlocked@idMover_Periodic@@IAAXPAVidEntity@@@Z
-82683d80      4 OURS    ?Event_PartBlocked@idMover_Periodic@@IAAXPAVidEntity@@@Z
+82683d80      4 OURS    ?Event_TeamBlocked@idMover_Periodic@@IAAXPAVidEntity@@0@Z
 82683d88     12 OURS    ?GetType@idMover_Periodic@@UBAPAVidTypeInfo@@XZ
-82683d98    144 OURS    ?Event_PartBlocked@idPlat@@AAAXPAVidEntity@@@Z (a copy)
+82683d98    144 OURS    ?Event_PartBlocked@idPlat@@AAAXPAVidEntity@@@Z
 82683e28     12 OURS    ?GetType@idPlat@@UBAPAVidTypeInfo@@XZ
-82683e38     32 UNKNOWN -
-82683e58    144 OURS    ?Event_PartBlocked@idDoor@@IAAXPAVidEntity@@@Z (a copy)
+82683e38     32 OURS    ?Event_Close@idDoor@@IAAXXZ
+82683e58    144 OURS    ?Event_PartBlocked@idDoor@@IAAXPAVidEntity@@@Z
 82683ee8      8 OURS    ?SetCompanion@idDoor@@QAAXPAV1@@Z
 82683ef0      8 OURS    ?IsNoTouch@idDoor@@QAA_NXZ
 82683ef8     24 OURS    ?IsOpen@idDoor@@QAA_NXZ
 82683f10     44 OURS    ?Close@idDoor@@UAAXXZ
 82683f40      8 OURS    ?IsBlocked@idMover_Binary@@QAA_NXZ
-82683f48     20 UNKNOWN -
+82683f48     20 OURS    ?Event_Use_BinaryMover@idMover_Binary@@IAAXPAVidEntity@@@Z
 82683f60     16 OURS    ?JoinActivateTeam@idMover_Binary@@IAAXPAV1@@Z
 82683f70      8 OURS    ?Enable@idMover_Binary@@QAAX_N@Z
 82683f78    224 OURS    ?UpdateMoverSound@idMover_Binary@@IAAXW4moverState_t@@@Z
@@ -15241,9 +15241,9 @@
 82684158     76 OURS    ?Restore@idSplinePath@@QAAXPAVidRestoreGame@@@Z
 826841a8     12 OURS    ?Event_DisableSplineAngles@idMover@@IAAXXZ
 826841b8     12 OURS    ?Event_EnableSplineAngles@idMover@@IAAXXZ
-826841c8      4 OURS    ?TriggerAllAchievements_f@@YAXABVidCmdArgs@@@Z (a copy)
-826841d0      4 UNKNOWN -
-826841d8      4 UNKNOWN -
+826841c8      4 OURS    ?Event_SetMoveSound@idMover@@IAAXPBD@Z
+826841d0      4 OURS    ?Event_SetDecelSound@idMover@@IAAXPBD@Z
+826841d8      4 OURS    ?Event_SetAccelSound@idMover@@IAAXPBD@Z
 826841e0    424 OURS    ?UpdateRotationSound@idMover@@IAAXW4moveStage_t@1@@Z
 82684388    424 OURS    ?UpdateMoveSound@idMover@@IAAXW4moveStage_t@1@@Z
 82684530     44 OURS    ?Killed@idMover@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
@@ -15298,7 +15298,7 @@
 82686978     92 OURS    ?IsLocked@idDoor@@QAAHXZ
 826869d8     32 OURS    ?SetPortalState@idMover_Binary@@QAAX_N@Z
 826869f8    100 OURS    ?WriteToSnapshot@idMover_Binary@@UBAXAAVidBitMsgDelta@@@Z
-82686a60     32 OURS    ?Event_FindGuiTargets@idMover_Binary@@IAAXXZ (a copy)
+82686a60     32 UNKNOWN -
 82686a80    116 OURS    ?Event_ClosePortal@idMover_Binary@@IAAXXZ
 82686af8    100 OURS    ?Event_OpenPortal@idMover_Binary@@IAAXXZ
 82686b60     32 UNKNOWN -
@@ -15309,7 +15309,7 @@
 82686c28    216 OURS    ?Event_ClosePortal@idDoor@@IAAXXZ
 82686d00    204 OURS    ?Event_OpenPortal@idDoor@@IAAXXZ
 82686dd0    260 OURS    ?Use@idDoor@@QAAXPAVidEntity@@0@Z
-82686ed8     32 UNKNOWN -
+82686ed8     32 OURS    ?Event_FindGuiTargets@idMover_Binary@@IAAXXZ
 82686ef8    128 OURS    ?WriteToSnapshot@idMover@@UBAXAAVidBitMsgDelta@@@Z
 82686f78     32 OURS    ?FindGuiTargets@idMover@@IAAXXZ
 82686f98    372 OURS    ?Event_Touch@idDoor@@MAAXPAVidEntity@@PAUtrace_s@@@Z
@@ -15341,7 +15341,7 @@
 8268ab70   1344 OURS    ?Spawn@idMover@@QAAXXZ
 8268b0b0   1544 OURS    ?Restore@idMover@@QAAXPAVidRestoreGame@@@Z
 8268b6b8     96 OURS    ?Think@idMover_Periodic@@UAAXXZ
-8268b718      8 OURS    ?Event_Touch@hhSphereCilia@@IAAXPAVidEntity@@PAUtrace_s@@@Z (a copy)
+8268b718      8 OURS    ?Event_Lock@idDoor@@IAAXH@Z
 8268b720    380 OURS    ?Event_Activate@idDoor@@IAAXPAVidEntity@@@Z
 8268b8a0    204 OURS    ?Event_TeamBlocked@idDoor@@IAAXPAVidEntity@@0@Z
 8268b970    368 OURS    ?Show@idDoor@@UAAXXZ
@@ -15390,7 +15390,7 @@
 8268f9a8    648 OURS    ?Think@idDoor@@UAAXXZ
 8268fc30   1976 OURS    ?Spawn@idDoor@@QAAXXZ
 826903e8    692 OURS    ?Event_Reached_BinaryMover@idMover_Binary@@IAAXXZ
-826906a0     68 OURS    ?Event_MatchActivateTeam@idMover_Binary@@IAAXW4moverState_t@@H@Z (a copy)
+826906a0     68 UNKNOWN -
 826906e8    248 OURS    ??1idMover_Binary@@UAA@XZ
 826907e0    336 OURS    ??0idMover_Binary@@QAA@XZ
 82690930      8 OURS    ?CreateInstance@idMover_Binary@@SAPAVidClass@@XZ
@@ -15406,7 +15406,7 @@
 8269133c      8 OURS    __catch$2382907 (a copy)
 82691344     20 OURS    __catch$2382907 (a copy)
 82691358    156 OURS    ?Event_MoveDir@idMover@@IAAXMM@Z
-826913f8     24 UNKNOWN -
+826913f8     24 OURS    ?Event_MoveToPos@idMover@@IAAXAAVidVec3@@@Z
 82691410    260 OURS    ??0idMover@@QAA@XZ
 82691518      8 OURS    ?CreateInstance@idMover@@SAPAVidClass@@XZ
 82691520     92 OURS    ?CreateInstance@idMover@@SAPAVidClass@@XZ
@@ -15450,7 +15450,7 @@
 826923e8    340 OURS    ?GotoPosition2@idMover_Binary@@UAAXXZ
 82692540    388 OURS    ?GotoPosition1@idMover_Binary@@UAAXXZ
 826926c8    104 OURS    ?Event_ReturnToPos1@idMover_Binary@@IAAXXZ
-82692730     68 UNKNOWN -
+82692730     68 OURS    ?Event_MatchActivateTeam@idMover_Binary@@IAAXW4moverState_t@@H@Z
 82692778    564 OURS    ?DoneMoving@idElevator@@MAAXXZ
 826929b0    144 OURS    ??0idElevator@@QAA@XZ
 82692a40      8 OURS    ?CreateInstance@idElevator@@SAPAVidClass@@XZ
@@ -15469,7 +15469,7 @@
 82693050      4 OURS    ?Killed@idMoveable@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 82693058     12 OURS    ?GetType@idMoveable@@UBAPAVidTypeInfo@@XZ
 82693068     96 OURS    ?Event_IsAtRest@idMoveable@@IAAXXZ
-826930c8      8 OURS    ?Event_Hit@hhBlackJack@@IAAXXZ (a copy)
+826930c8      8 OURS    ?Event_BecomeNonSolid@idMoveable@@IAAXXZ
 826930d0    916 PAIRED  ?FollowInitialSplinePath@idMoveable@@IAA_NXZ
 82693468    372 OURS    ?Save@idMoveable@@QBAXPAVidSaveGame@@@Z
 826935e0    272 OURS    ?Event_SetOwnerFromSpawnArgs@idMoveable@@IAAXXZ
@@ -15523,7 +15523,7 @@
 82695320    220 OURS    ?Restore@idStaticEntity@@QAAXPAVidRestoreGame@@@Z
 82695400    220 OURS    ?Save@idStaticEntity@@QBAXPAVidSaveGame@@@Z
 826954e0     12 OURS    ?GetType@idStaticEntity@@UBAPAVidTypeInfo@@XZ
-826954f0     68 UNKNOWN -
+826954f0     68 OURS    ?Event_Footstep@idAnimated@@IAAXXZ
 82695538    116 OURS    ?Think@idForceField@@UAAXXZ
 826955b0     12 OURS    ?GetType@idForceField@@UBAPAVidTypeInfo@@XZ
 826955c0     12 OURS    ?GetType@idSpring@@UBAPAVidTypeInfo@@XZ
@@ -15555,17 +15555,17 @@
 82695fa8      8 UNKNOWN -
 82695fb0     88 OURS    ?Save@idTextEntity@@QBAXPAVidSaveGame@@@Z
 82696008    112 OURS    ?Save@idFuncSmoke@@QBAXPAVidSaveGame@@@Z
-82696078     40 OURS    ?Event_Trigger@idTrigger_Touch@@AAAXPAVidEntity@@@Z (a copy)
+82696078     40 UNKNOWN -
 826960a0    928 OURS    ?Think@idSpring@@UAAXXZ
 82696440    352 OURS    ?RandomPath@idPathCorner@@SAPAV1@PBVidEntity@@0@Z
 826965a0    364 OURS    ?DrawDebugInfo@idPathCorner@@SAXXZ
-82696710     40 OURS    ?Event_Toggle@idForceField@@IAAXXZ (a copy)
+82696710     40 UNKNOWN -
 82696738   1292 OURS    ?Restore@idPhantomObjects@@QAAXPAVidRestoreGame@@@Z
 82696c48    200 OURS    ?Event_ResetRadioHud@idFuncRadioChatter@@AAAXPAVidEntity@@@Z
 82696d10    548 OURS    ?Think@idTextEntity@@UAAXXZ
 82696f38    332 OURS    ?Think@idFuncSmoke@@UAAXXZ
-82697088     40 UNKNOWN -
-826970b0    120 OURS    ?Event_RandomPath@idPathCorner@@AAAXXZ (a copy)
+82697088     40 OURS    ?Event_Toggle@idForceField@@IAAXXZ
+826970b0    120 OURS    ?Event_RandomPath@idPathCorner@@AAAXXZ
 82697128    256 OURS    ?Spawn@idActivator@@QAAXXZ
 82697228   1316 OURS    ?Event_Activate@idPhantomObjects@@AAAXPAVidEntity@@@Z
 82697750    476 OURS    ?Spawn@idPhantomObjects@@QAAXXZ
@@ -15622,7 +15622,7 @@
 8269c280    160 OURS    ?GetPhysicsToSoundTransform@idAnimated@@UAA_NAAVidVec3@@AAVidMat3@@@Z
 8269c320   1444 OURS    ?Spawn@idAnimated@@QAAXXZ
 8269c8c8    368 OURS    ?Event_Explode@idExplodable@@AAAXPAVidEntity@@@Z
-8269ca38     56 UNKNOWN -
+8269ca38     56 OURS    ?Event_BecomeBroken@idDamagable@@AAAXPAVidEntity@@@Z
 8269ca70      8 UNKNOWN -
 8269ca78    268 OURS    ?Event_TeleportPlayer@idPlayerStart@@AAAXPAVidEntity@@@Z
 8269cb88    136 OURS    ?Show@idBeam@@UAAXXZ
@@ -15672,25 +15672,25 @@
 8269ddcc      8 OURS    __catch$2529997 (a copy)
 8269ddd4     20 OURS    __catch$2529997 (a copy)
 8269dde8     80 OURS    ??0idBeam@@QAA@XZ
-8269de38      8 UNKNOWN -
-8269de40     92 UNKNOWN -
+8269de38      8 OURS    ?CreateInstance@idBeam@@SAPAVidClass@@XZ
+8269de40     92 OURS    ?CreateInstance@idBeam@@SAPAVidClass@@XZ
 8269de9c      8 OURS    __catch$2383970 (a copy)
 8269dea4     20 OURS    __catch$2383970 (a copy)
-8269deb8      8 OURS    ?CreateInstance@idVacuumEntity@@SAPAVidClass@@XZ
-8269dec0    124 OURS    ?CreateInstance@idVacuumEntity@@SAPAVidClass@@XZ
+8269deb8      8 OURS    ?CreateInstance@idLocationEntity@@SAPAVidClass@@XZ
+8269dec0    124 OURS    ?CreateInstance@idLocationEntity@@SAPAVidClass@@XZ
 8269df3c      8 OURS    __catch$2384045 (a copy)
 8269df44     20 OURS    __catch$2384045 (a copy)
-8269df58      8 UNKNOWN -
-8269df60    124 UNKNOWN -
+8269df58      8 OURS    ?CreateInstance@idVacuumEntity@@SAPAVidClass@@XZ
+8269df60    124 OURS    ?CreateInstance@idVacuumEntity@@SAPAVidClass@@XZ
 8269dfdc      8 OURS    __catch$2384114 (a copy)
 8269dfe4     20 OURS    __catch$2384114 (a copy)
 8269dff8      8 OURS    ?CreateInstance@idLocationSeparatorEntity@@SAPAVidClass@@XZ
 8269e000    124 OURS    ?CreateInstance@idLocationSeparatorEntity@@SAPAVidClass@@XZ
 8269e07c      8 OURS    __catch$2384161 (a copy)
 8269e084     20 OURS    __catch$2384161 (a copy)
-8269e098     68 UNKNOWN -
-8269e0e0      8 UNKNOWN -
-8269e0e8     92 UNKNOWN -
+8269e098     68 OURS    ??0idVacuumSeparatorEntity@@QAA@XZ
+8269e0e0      8 OURS    ?CreateInstance@idVacuumSeparatorEntity@@SAPAVidClass@@XZ
+8269e0e8     92 OURS    ?CreateInstance@idVacuumSeparatorEntity@@SAPAVidClass@@XZ
 8269e144      8 OURS    __catch$2384208 (a copy)
 8269e14c     20 OURS    __catch$2384208 (a copy)
 8269e160      8 OURS    ?CreateInstance@idTextEntity@@SAPAVidClass@@XZ
@@ -15704,8 +15704,8 @@
 8269e2dc     20 OURS    __catch$2384307 (a copy)
 8269e2f0    432 OURS    ?Think@idStaticEntity@@UAAXXZ
 8269e4a0    124 OURS    ??0idStaticEntity@@QAA@XZ
-8269e520      8 UNKNOWN -
-8269e528     92 UNKNOWN -
+8269e520      8 OURS    ?CreateInstance@idStaticEntity@@SAPAVidClass@@XZ
+8269e528     92 OURS    ?CreateInstance@idStaticEntity@@SAPAVidClass@@XZ
 8269e584      8 OURS    __catch$2384354 (a copy)
 8269e58c     20 OURS    __catch$2384354 (a copy)
 8269e5a0    200 OURS    ?StartRagdoll@idAnimated@@UAA_NXZ
@@ -15736,9 +15736,9 @@
 8269eb90    124 OURS    ?CreateInstance@idActivator@@SAPAVidClass@@XZ
 8269ec0c      8 OURS    __catch$2434260 (a copy)
 8269ec14     20 OURS    __catch$2434260 (a copy)
-8269ec28     68 UNKNOWN -
-8269ec70      8 UNKNOWN -
-8269ec78     92 UNKNOWN -
+8269ec28     68 OURS    ??0idPlayerStart@@QAA@XZ
+8269ec70      8 OURS    ?CreateInstance@idPlayerStart@@SAPAVidClass@@XZ
+8269ec78     92 OURS    ?CreateInstance@idPlayerStart@@SAPAVidClass@@XZ
 8269ecd4      8 OURS    __catch$2385500 (a copy)
 8269ecdc     20 OURS    __catch$2385500 (a copy)
 8269ecf0      8 OURS    ?CreateInstance@idSpawnableEntity@@SAPAVidClass@@XZ
@@ -15773,15 +15773,15 @@
 8269f450    152 OURS    ?PresentModelDefChange@idLight@@IAAXXZ
 8269f4e8    220 OURS    ?Fade@idLight@@QAAXABVidVec4@@M@Z
 8269f5c8     32 UNKNOWN -
-8269f5e8     84 OURS    ?Event_SetLightParms@idLight@@IAAXMMMM@Z (a copy)
+8269f5e8     84 UNKNOWN -
 8269f640     36 OURS    ?GetColor@idLight@@UBAXAAVidVec4@@@Z
 8269f668     28 OURS    ?GetColor@idLight@@UBAXAAVidVec3@@@Z
-8269f688     32 UNKNOWN -
-8269f6a8     84 UNKNOWN -
+8269f688     32 OURS    ?Event_SetRadius@idLight@@IAAXM@Z
+8269f6a8     84 OURS    ?Event_SetLightParms@idLight@@IAAXMMMM@Z
 8269f700    296 OURS    ?Think@idLight@@UAAXXZ
-8269f828     16 OURS    ?Event_FadeOut@idLight@@IAAXM@Z (a copy)
+8269f828     16 UNKNOWN -
 8269f838    152 OURS    ?SetLightLevel@idLight@@QAAXXZ
-8269f8d0     16 UNKNOWN -
+8269f8d0     16 OURS    ?Event_FadeOut@idLight@@IAAXM@Z
 8269f8e0    212 OURS    ?SaveState@idLight@@QAAXPAVidDict@@@Z
 8269f9b8    344 OURS    ?GetPhysicsToSoundTransform@idLight@@UAA_NAAVidVec3@@AAVidMat3@@@Z
 8269fb10    140 OURS    ?FadeIn@idLight@@QAAXM@Z
@@ -15791,12 +15791,12 @@
 8269fd60    436 OURS    ?Save@idLight@@QBAXPAVidSaveGame@@@Z
 8269ff18   2384 OURS    ?ParseSpawnArgsToRenderLight@idGameEdit@@UAAXPBVidDict@@PAUrenderLight_s@@@Z
 826a0868    384 OURS    ?WriteToSnapshot@idLight@@UBAXAAVidBitMsgDelta@@@Z
-826a09e8     24 UNKNOWN -
+826a09e8     24 OURS    ?Event_FadeIn@idLight@@IAAXM@Z
 826a0a00     72 OURS    ?Event_Show@idLight@@IAAXXZ
 826a0a48     72 OURS    ?Event_Hide@idLight@@IAAXXZ
 826a0a90    104 OURS    ?Event_GetLightParm@idLight@@IAAXH@Z
 826a0af8    124 OURS    ?SetLightParm@idLight@@QAAXHM@Z
-826a0b78      8 OURS    ?Event_Deal@hhBlackJack@@IAAXXZ (a copy)
+826a0b78      8 OURS    ?Event_SetLightParm@idLight@@IAAXHM@Z
 826a0b80    556 OURS    ?Present@idLight@@UAAXXZ
 826a0db0    300 OURS    ?Event_SetSoundHandles@idLight@@IAAXXZ
 826a0ee0   1176 OURS    ?BecomeBroken@idLight@@QAAXPAVidEntity@@@Z
@@ -15815,7 +15815,7 @@
 826a2038    944 OURS    ?ReadFromSnapshot@idLight@@UAAXABVidBitMsgDelta@@@Z
 826a23e8      4 OURS    ?Spawn@idItemRemover@@QAAXXZ
 826a23f0     12 OURS    ?GetType@idItemRemover@@UBAPAVidTypeInfo@@XZ
-826a2400      4 UNKNOWN -
+826a2400      4 OURS    ?Event_DropToFloor@idMoveableItem@@AAAXXZ
 826a2408     76 OURS    ?WriteToSnapshot@idMoveableItem@@UBAXAAVidBitMsgDelta@@@Z
 826a2458     48 OURS    ?ClientPredictionThink@idItem@@UAAXXZ
 826a2488     12 OURS    ?GetType@idItem@@UBAPAVidTypeInfo@@XZ
@@ -16225,15 +16225,15 @@
 826cb330    136 OURS    ?BroadcastEventDef@idEntity@@UAAXABVidEventDef@@@Z
 826cb3b8     84 OURS    ?Event_SetDeformation@idEntity@@QAAXHMM@Z
 826cb410    940 OURS    ?MoveJointToJointOffset@idEntity@@QAAXPBDPAV1@0AAVidVec3@@@Z
-826cb7c0     16 OURS    ?Event_MoveJointToJoint@idEntity@@QAAXPBDPAV1@0@Z (a copy)
+826cb7c0     16 UNKNOWN -
 826cb7d0    688 OURS    ?MoveToJointWeighted@idEntity@@QAAXPAV1@PBDAAVidVec3@@@Z
-826cba80     56 OURS    ?Event_MoveToJoint@idEntity@@QAAXPAV1@PBD@Z (a copy)
+826cba80     56 UNKNOWN -
 826cbab8    176 OURS    ?CallNamedEvent@idEntity@@QAAXPBD@Z
 826cbb68    776 OURS    ?Event_Dispose@idEntity@@UAAXXZ
 826cbe70    580 OURS    ?Event_SpawnDebris@idEntity@@QAAXPBD@Z
 826cc0b8    384 OURS    ?SwapBindInfo@idEntity@@QAA_NPAV1@@Z
 826cc238   1196 OURS    ?SpawnFxLocal@idEntity@@UAAPAVhhEntityFx@@PBDABVidVec3@@ABVidMat3@@QBVhhFxInfo@@_N@Z
-826cc6e8     16 UNKNOWN -
+826cc6e8     16 OURS    ?Event_ClearAllJoints@idAnimatedEntity@@AAAXXZ
 826cc6f8      8 OURS    ?GetAnimator@idAnimatedEntity@@UAAPAVhhAnimator@@XZ
 826cc700     12 OURS    ?GetType@idAnimatedEntity@@UBAPAVidTypeInfo@@XZ
 826cc710      8 OURS    ?ServerReceiveEvent@idEntity@@UAA_NHHABVidBitMsg@@@Z
@@ -16331,7 +16331,7 @@
 826ce3d8    168 OURS    ?UpdatePVSAreas@idEntity@@QAAXABVidVec3@@@Z
 826ce480    448 OURS    ?BecomeActive@idEntity@@UAAXH@Z
 826ce640    156 OURS    ?Event_SetJointAngle@idAnimatedEntity@@AAAXW4jointHandle_t@@W4jointModTransform_t@@ABVidAngles@@@Z
-826ce6e0      8 OURS    ?Event_SetJointPos@idAnimatedEntity@@AAAXW4jointHandle_t@@W4jointModTransform_t@@ABVidVec3@@@Z (a copy)
+826ce6e0      8 OURS    ?Event_SetJointPos@idAnimatedEntity@@AAAXW4jointHandle_t@@W4jointModTransform_t@@ABVidVec3@@@Z
 826ce6e8    420 OURS    ?GetJointTransformForAnim@idAnimatedEntity@@QBA_NW4jointHandle_t@@HHAAVidVec3@@AAVidMat3@@@Z
 826ce890     84 OURS    ?Save@idAnimatedEntity@@QBAXPAVidSaveGame@@@Z
 826ce8e8    920 OURS    ?ClientSendEvent@idEntity@@QBAXHPBVidBitMsg@@@Z
@@ -16343,11 +16343,11 @@
 826ceee8     80 OURS    ?Event_GetFloatKey@idEntity@@IAAXPBD@Z
 826cef38    100 OURS    ?Event_GetIntKey@idEntity@@IAAXPBD@Z
 826cefa0     96 OURS    ?Event_GetKey@idEntity@@IAAXPBD@Z
-826cf000      8 OURS    ?Event_SetKey@idEntity@@IAAXPBD0@Z (a copy)
+826cf000      8 OURS    ?Event_SetKey@idEntity@@IAAXPBD0@Z
 826cf008    188 OURS    ?Event_SetGuiParm@idEntity@@IAAXPBD0@Z
 826cf0c8    600 OURS    ?Event_RandomTarget@idEntity@@IAAXPBD@Z
 826cf320    344 OURS    ?GetFloorPos@idEntity@@QBA_NMAAVidVec3@@@Z
-826cf478     64 OURS    ?Event_SetAngles@idEntity@@IAAXABVidAngles@@@Z (a copy)
+826cf478     64 UNKNOWN -
 826cf4b8    508 OURS    ?GetRenderView@idEntity@@UAAPAUrenderView_s@@XZ
 826cf6b8    620 OURS    ?UpdateModelTransform@idEntity@@UAAXXZ
 826cf928    256 OURS    ?FixupLocalizedStrings@idEntity@@IAAXXZ
@@ -16356,7 +16356,7 @@
 826cfb60    148 OURS    ?WriteGUIToSnapshot@idEntity@@QBAXAAVidBitMsgDelta@@@Z
 826cfbf8    504 OURS    ?Event_RestorePosition@idEntity@@IAAXXZ
 826cfdf0    184 OURS    ?Event_GetEntityKey@idEntity@@IAAXPBD@Z
-826cfea8     64 UNKNOWN -
+826cfea8     64 OURS    ?Event_SetAngles@idEntity@@IAAXABVidAngles@@@Z
 826cfee8    520 OURS    ?StartSound@idEntity@@UAA_NPBDHH_NPAH@Z
 826d00f0    652 OURS    ?UpdatePVSAreas@idEntity@@IAAXXZ
 826d0380    940 OURS    ?ParseSpawnArgsToRefSound@idGameEdit@@UAAXPBVidDict@@PAUrefSound_t@@@Z
@@ -16376,7 +16376,7 @@
 826d1388     60 OURS    ?CreateInstance@idEntity@@SAPAVidClass@@XZ
 826d13c8   1452 OURS    ?ServerSendPVSEvent@idEntity@@QBAXHPBVidBitMsg@@ABVidVec3@@@Z
 826d1978    344 OURS    ?Event_CallFunction@idEntity@@IAAXPBD@Z
-826d1ad0      8 OURS    ?Event_FaceEntity@idAI@@IAAXPAVidEntity@@@Z (a copy)
+826d1ad0      8 OURS    ?Event_FindTargets@idEntity@@IAAXXZ
 826d1ad8   1312 OURS    ?AddDamageEffect@idEntity@@UAAXABUtrace_s@@ABVidVec3@@PBD_N@Z
 826d1ff8    256 OURS    ?Present@idEntity@@UAAXXZ
 826d20f8    232 OURS    ?PhysicsTeamInPVS@idEntity@@QAA_NUpvsHandle_s@@@Z
@@ -16386,7 +16386,7 @@
 826d3000   1384 OURS    ?AddLocalDamageEffect@idAnimatedEntity@@QAAXW4jointHandle_t@@ABVidVec3@@11PBVidDeclEntityDef@@PBVidMaterial@@@Z
 826d3568    120 OURS    ?AddDamageEffect@idAnimatedEntity@@UAAXABUtrace_s@@ABVidVec3@@PBD_N@Z
 826d35e0   1524 OURS    ?ServerSendEvent@idEntity@@QBAXHPBVidBitMsg@@_NHH1@Z
-826d3bd8      8 OURS    ?Event_FaceEnemy@idAI@@IAAXXZ (a copy)
+826d3bd8      8 OURS    ?Event_SetName@idEntity@@IAAXPBD@Z
 826d3be0   1064 OURS    ?GetSpline@idEntity@@QBAPAV?$idCurve_Spline@VidVec3@@@@XZ
 826d4008   1212 OURS    ?InitDefaultPhysics@idEntity@@IAAXABVidVec3@@ABVidMat3@@@Z
 826d44c8    252 OURS    ?StopSound@idEntity@@UAAXH_N@Z
@@ -16432,10 +16432,10 @@
 826d8c30    636 OURS    ?SetModel@idAnimatedEntity@@UAAXPBD@Z
 826d8eb0    188 OURS    ?Restore@idAnimatedEntity@@QAAXPAVidRestoreGame@@@Z
 826d8f70    128 OURS    ?Event_GetOrigin@idEntity@@IAAXXZ
-826d8ff0      8 OURS    ?Event_Wander@idAI@@IAAXXZ (a copy)
+826d8ff0      8 OURS    ?Event_SetOrigin@idEntity@@IAAXABVidVec3@@@Z
 826d8ff8     68 OURS    ?Event_SetWorldOrigin@idEntity@@IAAXABVidVec3@@@Z
-826d9040     40 UNKNOWN -
-826d9068     56 UNKNOWN -
+826d9040     40 OURS    ?Event_Unbind@idEntity@@IAAXXZ
+826d9068     56 OURS    ?Event_MoveToJoint@idEntity@@QAAXPAV1@PBD@Z
 826d90a0    708 OURS    ?TouchTriggers@idEntity@@QBA_NXZ
 826d9368    408 OURS    ?DeactivateTargetsType@idEntity@@UBAXABVidTypeInfo@@@Z
 826d9500    364 OURS    ?ActivateTargets@idEntity@@UBAXPAV1@@Z
@@ -16452,7 +16452,7 @@
 826db488     92 OURS    ?CreateInstance@idAnimatedEntity@@SAPAVidClass@@XZ
 826db4e4      8 OURS    __catch$2503001 (a copy)
 826db4ec     20 OURS    __catch$2503001 (a copy)
-826db500      8 OURS    ?Event_SlideTo@idAI@@IAAXABVidVec3@@M@Z (a copy)
+826db500      8 OURS    ?Event_RemoveBinds@idEntity@@IAAXXZ
 826db508    252 OURS    ?InitBind@idEntity@@IAA_NPAV1@@Z
 826db608    160 OURS    ?BindToBody@idEntity@@QAAXPAV1@H_N@Z
 826db6a8    128 OURS    ?BindToJoint@idEntity@@QAAXPAV1@W4jointHandle_t@@_N@Z
@@ -16461,7 +16461,7 @@
 826db898    180 OURS    ?ReadBindFromSnapshot@idEntity@@QAAXABVidBitMsgDelta@@@Z
 826db950     24 OURS    ?Event_StartFx@idEntity@@IAAXPBD@Z
 826db968   1204 OURS    ?Event_SpawnBind@idEntity@@IAAXXZ
-826dbe20     76 UNKNOWN -
+826dbe20     76 OURS    ?Event_BindPosition@idEntity@@IAAXPAV1@@Z
 826dbe70     12 OURS    ?GetType@idCameraView@@UBAPAVidTypeInfo@@XZ
 826dbe80      4 OURS    ?Spawn@idCamera@@QAAXXZ
 826dbe88     12 UNKNOWN -
@@ -16491,7 +16491,7 @@
 826de8a8     92 OURS    ?CreateInstance@idCameraView@@SAPAVidClass@@XZ
 826de904      8 PAIRED  __catch$2533844
 826de90c     20 PAIRED  __catch$2533844
-826de920    104 PAIRED  ?Event_Activate@idCameraAnim@@AAAXPAVidEntity@@@Z
+826de920    104 OURS    ?Event_Start@idCameraAnim@@AAAXXZ
 826de988    148 OURS    ??1idCameraAnim@@UAA@XZ
 826dea20    148 OURS    ??0idCameraAnim@@QAA@XZ
 826deab8      8 OURS    ?CreateInstance@idCameraAnim@@SAPAVidClass@@XZ
@@ -16558,10 +16558,10 @@
 826e4b88     12 OURS    ?GetType@idChain@@UBAPAVidTypeInfo@@XZ
 826e4b98     76 OURS    ?Think@idMultiModelAF@@UAAXXZ
 826e4be8     36 OURS    ?Spawn@idMultiModelAF@@QAAXXZ
-826e4c10     80 OURS    ?Event_Gib@idAFEntity_WithAttachedHead@@AAAXPBD@Z (a copy)
+826e4c10     80 OURS    ?Event_Gib@idAFEntity_WithAttachedHead@@AAAXPBD@Z
 826e4c60    128 OURS    ?UnlinkCombat@idAFEntity_WithAttachedHead@@UAAXXZ
 826e4ce0     64 OURS    ?Restore@idAFEntity_WithAttachedHead@@QAAXPAVidRestoreGame@@@Z
-826e4d20     80 OURS    ?Event_Gib@idAFEntity_Gibbable@@IAAXPBD@Z (a copy)
+826e4d20     80 OURS    ?Event_Gib@idAFEntity_Gibbable@@IAAXPBD@Z
 826e4d70    240 OURS    ?AddForce@idAFAttachment@@UAAXPAVidEntity@@HABVidVec3@@1@Z
 826e4e60    156 OURS    ?Event_SetCollision@idAFEntity_Base@@QAAXH@Z
 826e4f00    192 OURS    ?SetCombatContents@idAFEntity_Base@@QAAX_N@Z
@@ -16597,10 +16597,10 @@
 826e83c0   1504 PAIRED  ?Think@idAFEntity_VehicleSimple@@UAAXXZ
 826e89a0    220 OURS    ?Present@idAFEntity_Gibbable@@UAAXXZ
 826e8a80      8 UNKNOWN -
-826e8a88    484 OURS    ?Event_Activate@idAFEntity_WithAttachedHead@@AAAXPAVidEntity@@@Z (a copy)
+826e8a88    484 OURS    ?Event_Activate@idAFEntity_WithAttachedHead@@AAAXPAVidEntity@@@Z
 826e8c70    184 OURS    ?Show@idAFEntity_WithAttachedHead@@UAAXXZ
 826e8d28    184 OURS    ?Hide@idAFEntity_WithAttachedHead@@UAAXXZ
-826e8de0    484 OURS    ?Event_Activate@idAFEntity_Generic@@AAAXPAVidEntity@@@Z (a copy)
+826e8de0    484 OURS    ?Event_Activate@idAFEntity_Generic@@AAAXPAVidEntity@@@Z
 826e8fc8    532 OURS    ?Gib@idAFEntity_Gibbable@@MAAXABVidVec3@@PBD@Z
 826e91e0    132 OURS    ?SetCombatModel@idAFEntity_Base@@QAAXXZ
 826e9268      8 UNKNOWN -
@@ -16664,10 +16664,10 @@
 826ed864      8 OURS    ?CreateInstance@idAFAttachment@@SAPAVidClass@@XZ
 826ed86c     20 OURS    ?CreateInstance@idAFAttachment@@SAPAVidClass@@XZ
 826ed880     80 OURS    ??0idAFEntity_ClawFourFingers@@QAA@XZ
-826ed8d0      8 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
-826ed8d8     92 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
-826ed934      8 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
-826ed93c     20 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
+826ed8d0      8 OURS    ?CreateInstance@idAFEntity_ClawFourFingers@@SAPAVidClass@@XZ
+826ed8d8     92 OURS    ?CreateInstance@idAFEntity_ClawFourFingers@@SAPAVidClass@@XZ
+826ed934      8 OURS    ?CreateInstance@idAFEntity_ClawFourFingers@@SAPAVidClass@@XZ
+826ed93c     20 OURS    ?CreateInstance@idAFEntity_ClawFourFingers@@SAPAVidClass@@XZ
 826ed950    116 OURS    ??1idAFEntity_SteamPipe@@UAA@XZ
 826ed9c8    116 OURS    ??0idAFEntity_SteamPipe@@QAA@XZ
 826eda40      8 OURS    ?CreateInstance@idAFEntity_SteamPipe@@SAPAVidClass@@XZ
@@ -16681,10 +16681,10 @@
 826edb94     20 OURS    ?CreateInstance@idAFEntity_Vehicle@@SAPAVidClass@@XZ
 826edba8    104 OURS    ??1idAFEntity_Gibbable@@UAA@XZ
 826edc10     80 OURS    ??0idAFEntity_Gibbable@@QAA@XZ
-826edc60      8 UNKNOWN -
-826edc68     92 UNKNOWN -
-826edcc4      8 UNKNOWN -
-826edccc     20 UNKNOWN -
+826edc60      8 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
+826edc68     92 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
+826edcc4      8 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
+826edccc     20 OURS    ?CreateInstance@idAFEntity_Gibbable@@SAPAVidClass@@XZ
 826edce0    128 OURS    ??0idAFEntity_VehicleSixWheels@@QAA@XZ
 826edd60      8 OURS    ?CreateInstance@idAFEntity_VehicleSixWheels@@SAPAVidClass@@XZ
 826edd68     92 OURS    ?CreateInstance@idAFEntity_VehicleSixWheels@@SAPAVidClass@@XZ
@@ -16779,7 +16779,7 @@
 826f3ca8     36 OURS    ?InVehicle@idActor@@QBA_NXZ
 826f3cd0     88 OURS    ?Event_GetHead@idActor@@IAAXXZ
 826f3d28     28 OURS    ?Event_GetHead@idActor@@IAAXXZ
-826f3d48     80 UNKNOWN -
+826f3d48     80 OURS    ?Event_HasEnemies@idActor@@IAAXXZ
 826f3d98     60 OURS    ?Event_PreventPain@idActor@@IAAXM@Z
 826f3dd8    132 OURS    ?GetDamageForLocation@idActor@@QAAHHH@Z
 826f3e60     28 OURS    ?SetDeltaViewAngles@idActor@@QAAXABVidAngles@@@Z
@@ -16885,7 +16885,7 @@
 826fb7a0    336 OURS    ?FinishSetup@idActor@@IAAXXZ
 826fb8f0    132 OURS    ?UpdateState@idAnimState@@QAA_NXZ
 826fb978    156 OURS    ?CycleAnim@idAnimState@@QAAXH@Z
-826fba18      8 OURS    ?Event_ClearEnemy@idAI@@IAAXXZ (a copy)
+826fba18      8 OURS    ?Event_AnimState@idActor@@IAAXHPBDH@Z
 826fba20    436 OURS    ?Event_OverrideAnim@idActor@@IAAXH@Z
 826fbbd8   1328 OURS    ?Event_IdleAnim@idActor@@IAAXHPBD@Z
 826fc108    952 OURS    ?Event_PlayCycle@idActor@@IAAXHPBD@Z
@@ -17247,7 +17247,7 @@
 82727fc8    100 OURS    ?PlaySound@idGameSSDWindow@@QAAXPBD@Z
 82728030     80 OURS    ?StopSuperBlaster@idGameSSDWindow@@AAAXXZ
 82728080     88 OURS    ?StartSuperBlaster@idGameSSDWindow@@AAAXXZ
-827280d8      8 OURS    ?Event_Clear@idWeapon@@IAAXXZ (a copy)
+827280d8      8 UNKNOWN -
 827280e0    472 OURS    ?ZOrderEntities@idGameSSDWindow@@AAAXXZ
 827282b8     12 OURS    ?StopGame@idGameSSDWindow@@AAAXXZ
 827282c8     12 OURS    ?StartGame@idGameSSDWindow@@AAAXXZ
@@ -17444,7 +17444,7 @@
 827375c8    180 OURS    ?GetWinVarByName@idGameBearShootWindow@@UAAPAVidWinVar@@PBD_NPAPAUdrawWin_t@@@Z
 82737680   1480 OURS    ?ReadFromSaveGame@idGameBearShootWindow@@UAAXPAVidFile@@@Z
 82737c48    452 OURS    ?UpdateButtons@idGameBearShootWindow@@AAAXXZ
-82737e10      8 OURS    ?Event_TriggerAction@idTrigger_EntityName@@AAAXPAVidEntity@@@Z (a copy)
+82737e10      8 UNKNOWN -
 82737e18    208 OURS    ?ResetGameState@idGameBearShootWindow@@AAAXXZ
 82737ee8   1152 OURS    ?WriteToSaveGame@idGameBearShootWindow@@UAAXPAVidFile@@@Z
 82738368    972 OURS    ?UpdateGame@idGameBearShootWindow@@AAAXXZ
@@ -17935,7 +17935,7 @@
 8275a368    104 OURS    ?RB_LeaveDepthHack@@YAXXZ
 8275a3d0    144 OURS    ?RB_EnterModelDepthHack@@YAXM@Z
 8275a460    144 OURS    ?RB_EnterWeaponDepthHack@@YAXXZ
-8275a4f0      8 OURS    ?Event_TriggerAction@idTrigger_Multi@@AAAXPAVidEntity@@@Z (a copy)
+8275a4f0      8 UNKNOWN -
 8275a4f8     84 UNKNOWN -
 8275a550    512 OURS    ?RB_BeginDrawingView@@YAXXZ
 8275a750    524 OURS    ?RB_RenderDrawSurfChainWithFunction@@YAXPBUdrawSurf_s@@P6AX0@Z@Z
@@ -18834,7 +18834,7 @@
 827ce730   1100 OURS    ?CheckTimeouts@vxLive@@QAAXXZ
 827ceb80   1120 PAIRED  ?JoinMatch@vxLive@@QAA_NH_N@Z
 827cefe0    724 OURS    ?JoinSystemLink@vxLive@@QAA_NH@Z
-827cf2b8      8 OURS    ?Event_Explode@idDebris@@AAAXXZ (a copy)
+827cf2b8      8 UNKNOWN -
 827cf2c0    140 OURS    ?ReadQuit@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827cf350    948 OURS    ?ReadPeerInfo@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827cf708   3072 PAIRED  ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
@@ -18874,7 +18874,7 @@
 827d4228    612 OURS    ?AddMapEntry@vxLive@@QAAXPBD_KH@Z
 827d4490    120 OURS    ?GetInstance@vxLive@@SAPAV1@XZ
 827d4508    372 OURS    ?UpdateBandwidth@vxLive@@QAAXXZ
-827d4680      8 OURS    ?Event_MoveToPos@idMover@@IAAXAAVidVec3@@@Z (a copy)
+827d4680      8 UNKNOWN -
 827d4688    396 OURS    ?Init@vxLive@@QAA_NXZ
 827d4818     16 OURS    ?OnSigninChanged@vxLive@@QAAXXZ
 827d4828    420 OURS    ?MapIndex@vxLive@@QAAHPBD@Z
@@ -19370,7 +19370,7 @@
 82812948    160 OURS    ?PacifierUpdate@idSessionLocal@@UAAXXZ
 828129e8     76 OURS    ?Session_ReloadTexture_f@@YAXABVidCmdArgs@@@Z
 82812a38   6068 PAIRED  ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
-828141f0      8 OURS    ?Event_FadeIn@idLight@@IAAXM@Z (a copy)
+828141f0      8 UNKNOWN -
 828141f8    252 OURS    ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
 828142f8    540 OURS    ?StartNewGame@idSessionLocal@@QAAXPBD_N@Z
 82814518   1216 PAIRED  ?Session_DevMap_f@@YAXABVidCmdArgs@@@Z
@@ -20571,7 +20571,7 @@
 828a3c28    108 OURS    ?UnreadSourceToken@idParser@@AAAHPAVidToken@@@Z
 828a3c98    112 OURS    ?PushScript@idParser@@AAAXPAVidLexer@@@Z
 828a3d08    412 OURS    ?CopyDefine@idParser@@AAAPAUdefine_s@@PAU2@@Z
-828a3ea8      8 OURS    ?Event_Off@idLight@@IAAXXZ (a copy)
+828a3ea8      8 UNKNOWN -
 828a3eb0    280 OURS    ?CheckTokenString@idParser@@QAAHPBD@Z
 828a3fc8    168 OURS    ?UnreadSignToken@idParser@@AAAXXZ
 828a4070    104 OURS    ?AddGlobalDefinesToSource@idParser@@AAAXXZ
@@ -20776,7 +20776,7 @@
 828b7be0    152 OURS    ?Get@idMsgQueue@@QAA_NPAEAAH@Z
 828b7c78    284 OURS    ?Add@idMsgQueue@@QAA_NPBEH@Z
 828b7d98     92 OURS    ?ReadDeltaLongCounter@idBitMsg@@QBAHH@Z
-828b7df8      8 OURS    ?Event_SetLightParm@idLight@@IAAXHM@Z (a copy)
+828b7df8      8 UNKNOWN -
 828b7e00    136 OURS    ?ReadString@idBitMsg@@QBAHPADH@Z
 828b7e88    444 OURS    ?WriteBits@idBitMsg@@QAAXHH@Z
 828b8048    136 OURS    ?GetByteSpace@idBitMsg@@AAAPAEH@Z
