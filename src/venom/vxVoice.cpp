@@ -304,7 +304,7 @@ vxVoice::ReadMessages
 ===========
 */
 int vxVoice::ReadMessages( void ) {
-	int size;					// XENON: retail reuses it for the XUserAreUsersFriends result
+	int size;
 	BOOL privilege;
 	int received = 0;
 	talkingMask = 0;
@@ -335,8 +335,9 @@ int vxVoice::ReadMessages( void ) {
 		XUserCheckPrivilege( controller, XPRIVILEGE_COMMUNICATIONS_FRIENDS_ONLY, &privilege );
 		if ( privilege ) {
 			for ( i = 0; i < VX_MAX_TALKERS; i++ ) {
-				XUserAreUsersFriends( controller, &talkers[i], 1, &size, NULL );
-				allowed[i] = ( size != 0 );
+				BOOL friends;
+				XUserAreUsersFriends( controller, &talkers[i], 1, &friends, NULL );
+				allowed[i] = ( friends != 0 );
 			}
 		} else {
 			for ( i = 0; i < VX_MAX_TALKERS; i++ ) {

@@ -149,6 +149,46 @@ typedef struct {
 
 class vxRenderDevice {
 public:
+						// everything outside the class goes through these: the linker only finds out that every
+						// call is on the one device when no caller touches a member directly. Names UNVERIFIED
+	int					GetUnknown00( void ) const { return unknown00; }
+	D3DDevice *			GetDevice( void ) const { return device; }
+	bool				GetUnknown40( void ) const { return unknown40; }
+	bool				GetPresentDisabled( void ) const { return presentDisabled; }
+	void				SetPresentDisabled( bool value ) { presentDisabled = value; }
+	bool				GetUnknown42( void ) const { return unknown42; }
+	void				SetUnknown42( bool value ) { unknown42 = value; }
+	bool				GetUnknown43( void ) const { return unknown43; }
+	void				SetUnknown43( bool value ) { unknown43 = value; }
+	bool				GetLoadingScreenActive( void ) const { return loadingScreenActive; }
+	void				SetLoadingScreenActive( bool value ) { loadingScreenActive = value; }
+	bool				GetShadersDisabled( void ) const { return shadersDisabled; }
+	int					GetWidth( void ) const { return width; }
+	int					GetHeight( void ) const { return height; }
+	void				SetFrameNumber( int value ) { frameNumber = value; }
+	void				SetMaterial( const idMaterial *value ) { material = value; }
+	void				SetNumBatches( unsigned int value ) { numBatches = value; }
+	void				SetUnknown5D0( bool value ) { unknown5D0 = value; }
+	D3DTexture *		GetUnknownTexture5D4( void ) const { return unknownTexture5D4; }
+	D3DTexture *		GetUnknownTexture5D8( void ) const { return unknownTexture5D8; }
+	D3DTexture *		GetResolveTexture( void ) const { return resolveTexture; }
+	bool				GetUnknown5E8( void ) const { return unknown5E8; }
+	void				SetAlphaTestEnable( int value ) { alphaTestEnable = value; }
+	void				SetCullMode( D3DCULL value ) { cullMode = value; }
+	void				SetStencilTestEnable( int value ) { stencilTestEnable = value; }
+	void				SetTwoSidedStencilEnable( int value ) { twoSidedStencilEnable = value; }
+	int					GetVertexShaderIndex( void ) const { return vertexShaderIndex; }
+	void				SetVertexShaderIndex( int value ) { vertexShaderIndex = value; }
+	int					GetPixelShaderIndex( void ) const { return pixelShaderIndex; }
+	void				SetPixelShaderIndex( int value ) { pixelShaderIndex = value; }
+	D3DVertexShader * &	GetVertexShader( int index ) { return vertexShaders[index]; }
+	D3DPixelShader * &	GetPixelShader( int index ) { return pixelShaders[index]; }
+	idVec4 &			GetVertexConstant( int index ) { return vertexConstants[index]; }
+	idVec4 &			GetPixelConstant( int index ) { return pixelConstants[index]; }
+	D3DVertexShader *	GetVideoVertexShader( void ) const { return videoVertexShader; }
+	D3DPixelShader *	GetVideoPixelShader( void ) const { return videoPixelShader; }
+	class vxVideoTexture *	GetVideoTexture( void ) const { return videoTexture; }
+
 	bool				IsPresentBlocked( void ) const { return ( presentDisabled || loadingThreadActive ) ? true : false; }
 
 						// XENON: frees a model's vertex stream (inlined everywhere). Name UNVERIFIED
@@ -247,6 +287,7 @@ public:
 	int					BitsForFormat( D3DFORMAT format );	// 0x8274D6D0
 	void				UploadCubeTexture( idImage *image, unsigned int level, byte **data );	// 0x8274D828
 	void				UploadTexture( idImage *image, unsigned int level, byte *data );	// 0x8274F580
+	void				WriteTGA( idStr name, int width, int height, int bytesPerPixel, int pitch, const byte *data );	// 0x82749560: UNVERIFIED name
 	void				DumpTexture( idStr path, idImage *image );	// 0x8274F498
 	void				BeginShadowPass( float *unknown );			// 0x8274DA28
 	void				StartVideoTexture( const char *first, const char *second );			// 0x8274E330
@@ -508,26 +549,6 @@ public:
 
 extern vxRenderDevice	renderDevice;
 
-/*
-================
-vxRenderDevice::SetVertexShader / SetPixelShader
-
-Bind one of the material programs' shaders, skipping the call if it is bound already.
-================
-*/
-ID_INLINE void vxRenderDevice::SetVertexShader( int index ) {
-	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
-		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
-	}
-	backEndCache.vertexShader = renderDevice.vertexShaders[index];
-}
-
-ID_INLINE void vxRenderDevice::SetPixelShader( int index ) {
-	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
-		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
-	}
-	backEndCache.pixelShader = renderDevice.pixelShaders[index];
-}
 extern const float		vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
 // 0x82A3B3A0: Venom's timings, in milliseconds: [1] back end, [2] front end, [3] game frame (as of

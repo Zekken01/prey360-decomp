@@ -151,7 +151,11 @@ void R_CreatePrivateShadowCache( srfTriangles_t *tri ) {
 		return;
 	}
 
+#ifdef _XENON
+	vertexCache.AllocShadow( tri->shadowVertexes, tri->numVerts * sizeof( *tri->shadowVertexes ), &tri->shadowCache );
+#else
 	vertexCache.Alloc( tri->shadowVertexes, tri->numVerts * sizeof( *tri->shadowVertexes ), &tri->shadowCache );
+#endif
 }
 
 /*
@@ -191,7 +195,11 @@ void R_CreateVertexProgramShadowCache( srfTriangles_t *tri ) {
 
 #endif
 
+#ifdef _XENON
+	vertexCache.AllocShadow( temp, tri->numVerts * 2 * sizeof( shadowCache_t ), &tri->shadowCache );
+#else
 	vertexCache.Alloc( temp, tri->numVerts * 2 * sizeof( shadowCache_t ), &tri->shadowCache );
+#endif
 }
 
 /*

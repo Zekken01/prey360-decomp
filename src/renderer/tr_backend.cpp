@@ -73,15 +73,15 @@ void RB_SetDefaultGLState( void ) {
 	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
 	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
 	renderDevice.SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	renderDevice.stencilTestEnable = 0;
+	renderDevice.SetStencilTestEnable( 0 );
 
 	renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-	renderDevice.cullMode = D3DCULL_NONE;
+	renderDevice.SetCullMode( D3DCULL_NONE );
 	renderDevice.SetRenderState( D3DRS_ZWRITEENABLE, TRUE );
 	renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_ALWAYS );
 
 	if ( r_useScissor.GetBool() ) {
-		renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
+		renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
 	}
 
 	for ( i = glConfig.maxTextureUnits - 1 ; i >= 0 ; i-- ) {
@@ -217,23 +217,23 @@ void GL_Cull( int cullType ) {
 	// XENON: Venom's back end keeps the D3D cull mode in its device (D3D culls clockwise or
 	// counter-clockwise faces where OpenGL culls front or back)
 	if ( cullType == CT_TWO_SIDED ) {
-		renderDevice.cullMode = D3DCULL_NONE;
+		renderDevice.SetCullMode( D3DCULL_NONE );
 	} else  {
 		if ( backEnd.glState.faceCulling == CT_TWO_SIDED ) {
-			renderDevice.cullMode = D3DCULL_NONE;
+			renderDevice.SetCullMode( D3DCULL_NONE );
 		}
 
 		if ( cullType == CT_BACK_SIDED ) {
 			if ( backEnd.viewDef->isMirror ) {
-				renderDevice.cullMode = D3DCULL_CCW;
+				renderDevice.SetCullMode( D3DCULL_CCW );
 			} else {
-				renderDevice.cullMode = D3DCULL_CW;
+				renderDevice.SetCullMode( D3DCULL_CW );
 			}
 		} else {
 			if ( backEnd.viewDef->isMirror ) {
-				renderDevice.cullMode = D3DCULL_CW;
+				renderDevice.SetCullMode( D3DCULL_CW );
 			} else {
-				renderDevice.cullMode = D3DCULL_CCW;
+				renderDevice.SetCullMode( D3DCULL_CCW );
 			}
 		}
 	}
@@ -473,18 +473,18 @@ void GL_State( int stateBits ) {
 	if ( diff & GLS_ATEST_BITS ) {
 		switch ( stateBits & GLS_ATEST_BITS ) {
 		case 0:
-			renderDevice.alphaTestEnable = 0;
+			renderDevice.SetAlphaTestEnable( 0 );
 			break;
 		case GLS_ATEST_EQ_255:
-			renderDevice.alphaTestEnable = 1;
+			renderDevice.SetAlphaTestEnable( 1 );
 			renderDevice.SetAlphaFunc( D3DCMP_EQUAL, 1.0f );
 			break;
 		case GLS_ATEST_LT_128:
-			renderDevice.alphaTestEnable = 1;
+			renderDevice.SetAlphaTestEnable( 1 );
 			renderDevice.SetAlphaFunc( D3DCMP_LESS, 0.5f );
 			break;
 		case GLS_ATEST_GE_128:
-			renderDevice.alphaTestEnable = 1;
+			renderDevice.SetAlphaTestEnable( 1 );
 			renderDevice.SetAlphaFunc( D3DCMP_GREATEREQUAL, 0.5f );
 			break;
 		default:
@@ -684,9 +684,9 @@ This is not used by the normal game paths, just by some tools
 void RB_SetGL2D( void ) {
 #ifdef _XENON
 	// XENON: Venom's back end sets its 640x480 projection itself
-	renderDevice.SetViewport( 0, 0, renderDevice.width, renderDevice.height );
+	renderDevice.SetViewport( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
 	if ( r_useScissor.GetBool() ) {
-		renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
+		renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
 	}
 
 	GL_State( GLS_DEPTHFUNC_ALWAYS |
@@ -696,7 +696,7 @@ void RB_SetGL2D( void ) {
 	GL_Cull( CT_TWO_SIDED );
 
 	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-	renderDevice.stencilTestEnable = 0;
+	renderDevice.SetStencilTestEnable( 0 );
 #else
 	// set 2D virtual screen size
 	qglViewport( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
@@ -753,7 +753,7 @@ static void	RB_SetBuffer( const void *data ) {
 			color = D3DCOLOR_COLORVALUE( 0.4f, 0.0f, 0.25f, 1.0f );
 		}
 	}
-	if ( renderDevice.unknown40 ) {
+	if ( renderDevice.GetUnknown40() ) {
 		renderDevice.Clear( 0xF, color, 1.0f, 0 );
 	} else {
 		renderDevice.SetBuffer( cmd->buffer );
@@ -971,13 +971,13 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 	for ( ; glowCmds ; glowCmds = (const emptyCommand_t *)glowCmds->next ) {
 		switch ( glowCmds->commandId ) {
 		case RC_DRAW_GLOW_VIEW:
-			if ( !renderDevice.unknown40 ) {
+			if ( !renderDevice.GetUnknown40() ) {
 				renderDevice.SetBuffer( 0 );
 			}
 			RB_RenderGlow( glowCmds );
 			break;
 		case RC_RENDER_GLOW_IMAGE:
-			if ( !renderDevice.unknown40 ) {
+			if ( !renderDevice.GetUnknown40() ) {
 				renderDevice.SetBuffer( 0 );
 			}
 			RB_RenderGlowImage( glowCmds );
@@ -1021,7 +1021,7 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 			break;
 		case RC_DRAW_VIEW:
 #ifdef _XENON
-			if ( renderDevice.unknown40 ) {
+			if ( renderDevice.GetUnknown40() ) {
 				RB_DrawView( cmds );
 			}
 #else

@@ -447,6 +447,74 @@ vertCache_t	*idVertexCache::AllocFrameTemp( void *data, int size ) {
 	return block;
 }
 
+#ifdef _XENON
+/*
+===========
+idVertexCache::AllocShadow
+
+XENON: Alloc for the shadow caches, the only ones that keep their data here. 0x827532E0.
+Name UNVERIFIED (the error message still says Alloc)
+===========
+*/
+void idVertexCache::AllocShadow( void *data, int size, vertCache_t **buffer, bool indexBuffer ) {
+	vertCache_t	*block;
+
+	if ( size <= 0 ) {
+		common->Error( "idVertexCache::Alloc: size = %i\n", size );
+	}
+
+	// if we can't find anything, it will be NULL
+	*buffer = NULL;
+
+	// if we don't have any remaining unused headers, allocate some more
+	if ( freeStaticHeaders.next == &freeStaticHeaders ) {
+
+		for ( int i = 0; i < EXPAND_HEADERS; i++ ) {
+			block = headerAllocator.Alloc();
+			block->next = freeStaticHeaders.next;
+			block->prev = &freeStaticHeaders;
+			block->next->prev = block;
+			block->prev->next = block;
+
+		}
+	}
+
+	// move it from the freeStaticHeaders list to the staticHeaders list
+	block = freeStaticHeaders.next;
+	block->next->prev = block->prev;
+	block->prev->next = block->next;
+	block->next = staticHeaders.next;
+	block->prev = &staticHeaders;
+	block->next->prev = block;
+	block->prev->next = block;
+
+	block->size = size;
+	block->offset = 0;
+	block->tag = TAG_USED;
+
+	// save data for debugging
+	staticAllocThisFrame += block->size;
+	staticCountThisFrame++;
+	staticCountTotal++;
+	staticAllocTotal += block->size;
+
+	// this will be set to zero when it is purged
+	block->user = buffer;
+	*buffer = block;
+
+	// allocation doesn't imply used-for-drawing, because at level
+	// load time lots of things may be created, but they aren't
+	// referenced by the GPU yet, and can be purged if needed.
+	block->frameUsed = currentFrame - NUM_VERTEX_FRAMES;
+
+	block->indexBuffer = indexBuffer;
+
+// copy the data
+	block->virtMem = Mem_Alloc( size );
+	SIMDProcessor->Memcpy( block->virtMem, data, size );
+}
+#endif
+
 /*
 ===========
 idVertexCache::EndFrame

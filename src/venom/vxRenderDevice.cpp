@@ -2,9 +2,12 @@
 ===============================================================================
 
 	Venom's Direct3D device object: small state functions. See vxRenderDevice.h.
-	Function and member names are UNVERIFIED. Retail addresses the global renderDevice rather
-	than `this` in most of these. Where it reloads values after stores (EnableTexGen, SetTexCoord)
-	the code looks like `this` folded to the global by the linker, which our link does not do.
+	Function and member names are UNVERIFIED. Most of these address the global renderDevice in
+	retail although they are written with `this`: the linker folds `this` to the global when
+	every caller passes it as a plain address. A caller that also touches a member directly
+	(renderDevice.width) does not, so code outside the class has to use the inline accessors.
+	The loading screen threads and vxVideoTexture do touch the members, and what they call
+	(ApplyTransforms, SetBuffer, Present...) keeps `this` in a register in retail.
 
 ===============================================================================
 */
@@ -46,6 +49,27 @@ idCVar ven_currentImage( "ven_currentImage", "", CVAR_RENDERER, "" );
 
 /*
 ================
+vxRenderDevice::SetVertexShader / SetPixelShader
+
+Bind one of the material programs' shaders, skipping the call if it is bound already.
+================
+*/
+void vxRenderDevice::SetVertexShader( int index ) {
+	if ( backEndCache.vertexShader != renderDevice.GetVertexShader( index ) ) {
+		renderDevice.GetDevice()->SetVertexShader( renderDevice.GetVertexShader( index ) );
+	}
+	backEndCache.vertexShader = renderDevice.GetVertexShader( index );
+}
+
+void vxRenderDevice::SetPixelShader( int index ) {
+	if ( backEndCache.pixelShader != renderDevice.GetPixelShader( index ) ) {
+		renderDevice.GetDevice()->SetPixelShader( renderDevice.GetPixelShader( index ) );
+	}
+	backEndCache.pixelShader = renderDevice.GetPixelShader( index );
+}
+
+/*
+================
 vxRenderDevice::SetScissor
 
 Takes an OpenGL-style rectangle (origin at the bottom left), x == 32000 means none.
@@ -62,25 +86,24 @@ void vxRenderDevice::SetScissor( int x, int y, int w, int h ) {
 		return;
 	}
 
-	vxRenderDevice *dev = &renderDevice;
 	RECT rect;
 	rect.left = x;
 	rect.right = x + w;
-	rect.bottom = dev->height - y;
-	rect.top = dev->height - y - h;
+	rect.bottom = height - y;
+	rect.top = height - y - h;
 	if ( rect.left < 0 ) {
 		rect.left = 0;
 	}
-	if ( rect.right > dev->width ) {
-		rect.right = dev->width;
+	if ( rect.right > width ) {
+		rect.right = width;
 	}
 	if ( rect.top < 0 ) {
 		rect.top = 0;
 	}
-	if ( rect.bottom > dev->height ) {
-		rect.bottom = dev->height;
+	if ( rect.bottom > height ) {
+		rect.bottom = height;
 	}
-	dev->device->SetScissorRect( &rect );
+	device->SetScissorRect( &rect );
 }
 
 /*
@@ -132,11 +155,11 @@ vxRenderDevice::Clear
 void vxRenderDevice::Clear( DWORD flags, D3DCOLOR color, float z, DWORD stencil ) {
 	// z is not used: retail always clears depth to 1
 	if ( renderSettings.fillMode == D3DFILL_WIREFRAME ) {
-		renderDevice.device->Clear( 0, NULL, flags, D3DCOLOR_ARGB( 255, 64, 64, 64 ), 1.0f, stencil );
+		device->Clear( 0, NULL, flags, D3DCOLOR_ARGB( 255, 64, 64, 64 ), 1.0f, stencil );
 	} else if ( renderSettings.overrideClearColor ) {
-		renderDevice.device->Clear( 0, NULL, flags, renderSettings.clearColor, 1.0f, stencil );
+		device->Clear( 0, NULL, flags, renderSettings.clearColor, 1.0f, stencil );
 	} else {
-		renderDevice.device->Clear( 0, NULL, flags, color, 1.0f, stencil );
+		device->Clear( 0, NULL, flags, color, 1.0f, stencil );
 	}
 }
 
@@ -152,8 +175,8 @@ void vxRenderDevice::SetAlphaFunc( D3DCMPFUNC func, float ref ) {
 	} else if ( alphaRef > 255 ) {
 		alphaRef = 255;
 	}
-	renderDevice.SetRenderState( D3DRS_ALPHAFUNC, func );
-	renderDevice.SetRenderState( D3DRS_ALPHAREF, alphaRef );
+	SetRenderState( D3DRS_ALPHAFUNC, func );
+	SetRenderState( D3DRS_ALPHAREF, alphaRef );
 }
 
 /*
@@ -166,7 +189,7 @@ void vxRenderDevice::SetColorMask( bool r, bool g, bool b, bool a ) {
 	backEndCache.r = r;
 	backEndCache.g = g;
 	backEndCache.b = b;
-	renderDevice.SetRenderState( D3DRS_COLORWRITEENABLE, ( r ? D3DCOLORWRITEENABLE_RED : 0 ) | ( g ? D3DCOLORWRITEENABLE_GREEN : 0 ) |
+	SetRenderState( D3DRS_COLORWRITEENABLE, ( r ? D3DCOLORWRITEENABLE_RED : 0 ) | ( g ? D3DCOLORWRITEENABLE_GREEN : 0 ) |
 											( b ? D3DCOLORWRITEENABLE_BLUE : 0 ) | ( a ? D3DCOLORWRITEENABLE_ALPHA : 0 ) );
 }
 
@@ -178,15 +201,15 @@ The colors are compared bit for bit.
 ================
 */
 void vxRenderDevice::SetColor( float r, float g, float b, float a ) {
-	if ( FloatBits( r ) == *(int *)&renderDevice.vertexColor[0] && FloatBits( g ) == *(int *)&renderDevice.vertexColor[1] &&
-		 FloatBits( b ) == *(int *)&renderDevice.vertexColor[2] && FloatBits( a ) == *(int *)&renderDevice.vertexColor[3] ) {
+	if ( FloatBits( r ) == *(int *)&vertexColor[0] && FloatBits( g ) == *(int *)&vertexColor[1] &&
+		 FloatBits( b ) == *(int *)&vertexColor[2] && FloatBits( a ) == *(int *)&vertexColor[3] ) {
 		return;
 	}
-	renderDevice.vertexColor[0] = r;
-	renderDevice.vertexColor[1] = g;
-	renderDevice.vertexColor[2] = b;
-	renderDevice.vertexColor[3] = a;
-	renderDevice.device->SetVertexShaderConstantF( 52, renderDevice.vertexColor, 1 );
+	vertexColor[0] = r;
+	vertexColor[1] = g;
+	vertexColor[2] = b;
+	vertexColor[3] = a;
+	device->SetVertexShaderConstantF( 52, vertexColor, 1 );
 }
 
 /*
@@ -197,9 +220,9 @@ Retail sets the mask to 255 whatever is passed (every caller passes 255).
 ================
 */
 void vxRenderDevice::SetStencilFunc( D3DCMPFUNC func, DWORD ref, DWORD mask ) {
-	renderDevice.SetRenderState( D3DRS_STENCILFUNC, func );
-	renderDevice.SetRenderState( D3DRS_STENCILREF, ref );
-	renderDevice.SetRenderState( D3DRS_STENCILMASK, 255 );
+	SetRenderState( D3DRS_STENCILFUNC, func );
+	SetRenderState( D3DRS_STENCILREF, ref );
+	SetRenderState( D3DRS_STENCILMASK, 255 );
 }
 
 /*
@@ -209,7 +232,7 @@ vxRenderDevice::SetPixelShaderConstant
 ================
 */
 void vxRenderDevice::SetPixelShaderConstant( int index, const float *data, int count ) {
-	renderDevice.device->SetPixelShaderConstantF( index, data, count );
+	device->SetPixelShaderConstantF( index, data, count );
 }
 
 /*
@@ -228,10 +251,9 @@ vxRenderDevice::DisableTexGen
 ================
 */
 void vxRenderDevice::DisableTexGen( int coord ) {
-	vxRenderDevice *dev = &renderDevice;
-	dev->texGenDirty = TRUE;
-	dev->texGenEnabled[backEnd.glState.currenttmu][coord] = FALSE;
-	dev->SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, FALSE );
+	texGenDirty = TRUE;
+	texGenEnabled[backEnd.glState.currenttmu][coord] = FALSE;
+	SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, FALSE );
 }
 
 /*
@@ -240,10 +262,9 @@ vxRenderDevice::EnableTexGen
 ================
 */
 void vxRenderDevice::EnableTexGen( int coord ) {
-	vxRenderDevice *dev = &renderDevice;
-	dev->texGenDirty = TRUE;
-	dev->texGenEnabled[backEnd.glState.currenttmu][coord] = TRUE;
-	dev->SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, TRUE );
+	texGenDirty = TRUE;
+	texGenEnabled[backEnd.glState.currenttmu][coord] = TRUE;
+	SetBoolConstant( ( backEnd.glState.currenttmu + 1 ) * 4 + coord, TRUE );
 }
 
 /*
@@ -252,12 +273,12 @@ vxRenderDevice::SetPolygonOffset
 ================
 */
 void vxRenderDevice::SetPolygonOffset( float factor, float units ) {
-	renderDevice.depthBias = units * ( 1.0f / 16777216.0f );
-	backEndCache.depthBias = renderDevice.depthBias;
-	backEndCache.slopeScaleDepthBias = renderDevice.slopeScaleDepthBias;
-	if ( renderDevice.polygonOffsetEnabled ) {
-		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( renderDevice.depthBias ) );
-		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( renderDevice.slopeScaleDepthBias ) );
+	depthBias = units * ( 1.0f / 16777216.0f );
+	backEndCache.depthBias = depthBias;
+	backEndCache.slopeScaleDepthBias = slopeScaleDepthBias;
+	if ( polygonOffsetEnabled ) {
+		SetRenderState( D3DRS_DEPTHBIAS, FloatBits( depthBias ) );
+		SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( slopeScaleDepthBias ) );
 	}
 }
 
@@ -267,10 +288,9 @@ vxRenderDevice::SetTexCoord
 ================
 */
 void vxRenderDevice::SetTexCoord( float s, float t ) {
-	vxRenderDevice *dev = &renderDevice;
-	dev->texCoords[backEnd.glState.currenttmu][0] = s;
-	dev->texCoords[backEnd.glState.currenttmu][1] = t;
-	dev->device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, dev->texCoords[backEnd.glState.currenttmu], 1 );
+	texCoords[backEnd.glState.currenttmu][0] = s;
+	texCoords[backEnd.glState.currenttmu][1] = t;
+	device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, texCoords[backEnd.glState.currenttmu], 1 );
 }
 
 /*
@@ -284,12 +304,12 @@ vertex shader constants c36-c39.
 void vxRenderDevice::SetProjectionMatrix( const float *m ) {
 	D3DXMATRIX transposed;
 
-	renderDevice.projectionChanged = 1;
-	memcpy( renderDevice.projectionMatrix, m, sizeof( renderDevice.projectionMatrix ) );
-	renderDevice.projectionMatrix[10] *= -1.0f;
-	renderDevice.projectionMatrix[11] *= -1.0f;
+	projectionChanged = 1;
+	memcpy( projectionMatrix, m, sizeof( projectionMatrix ) );
+	projectionMatrix[10] *= -1.0f;
+	projectionMatrix[11] *= -1.0f;
 	D3DXMatrixTranspose( &transposed, (const D3DXMATRIX *)m );
-	renderDevice.device->SetVertexShaderConstantF( 36, (const float *)&transposed, 4 );
+	device->SetVertexShaderConstantF( 36, (const float *)&transposed, 4 );
 }
 
 const float vxIdentityMatrix[16] = {
@@ -311,7 +331,7 @@ void vxRenderDevice::SetTextureMatrix( const float *m ) {
 	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
 	D3DVECTOR4 *constants;
 
-	renderDevice.device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
+	device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
 }
 
@@ -321,19 +341,19 @@ vxRenderDevice::SetDefaultVertexShader / SetDefaultPixelShader
 ================
 */
 void vxRenderDevice::SetDefaultVertexShader( void ) {
-	renderDevice.vertexShaderIndex = -1;
-	if ( backEndCache.vertexShader != renderDevice.defaultVertexShader ) {
-		renderDevice.device->SetVertexShader( renderDevice.defaultVertexShader );
+	vertexShaderIndex = -1;
+	if ( backEndCache.vertexShader != defaultVertexShader ) {
+		device->SetVertexShader( defaultVertexShader );
 	}
-	backEndCache.vertexShader = renderDevice.defaultVertexShader;
+	backEndCache.vertexShader = defaultVertexShader;
 }
 
 void vxRenderDevice::SetDefaultPixelShader( void ) {
-	renderDevice.pixelShaderIndex = -1;
-	if ( backEndCache.pixelShader != renderDevice.defaultPixelShader ) {
-		renderDevice.device->SetPixelShader( renderDevice.defaultPixelShader );
+	pixelShaderIndex = -1;
+	if ( backEndCache.pixelShader != defaultPixelShader ) {
+		device->SetPixelShader( defaultPixelShader );
 	}
-	backEndCache.pixelShader = renderDevice.defaultPixelShader;
+	backEndCache.pixelShader = defaultPixelShader;
 }
 
 /*
@@ -402,23 +422,23 @@ vxRenderDevice::FreeVertexDecls / FreeFixedVertexShaders / FreeFixedPixelShaders
 ================
 */
 void vxRenderDevice::FreeVertexDecls( void ) {
-	RELEASE_D3D( renderDevice.unknownDecl5CC );
-	RELEASE_D3D( renderDevice.vertexDecl );
+	RELEASE_D3D( unknownDecl5CC );
+	RELEASE_D3D( vertexDecl );
 }
 
 void vxRenderDevice::FreeFixedVertexShaders( void ) {
-	RELEASE_D3D( renderDevice.unknownVertexShader604 );
-	RELEASE_D3D( renderDevice.unknownVertexShader608 );
-	RELEASE_D3D( renderDevice.defaultVertexShader );
-	RELEASE_D3D( renderDevice.videoVertexShader );
+	RELEASE_D3D( unknownVertexShader604 );
+	RELEASE_D3D( unknownVertexShader608 );
+	RELEASE_D3D( defaultVertexShader );
+	RELEASE_D3D( videoVertexShader );
 }
 
 void vxRenderDevice::FreeFixedPixelShaders( void ) {
-	RELEASE_D3D( renderDevice.unknownPixelShader3FBC );
-	RELEASE_D3D( renderDevice.unknownPixelShader60C );
-	RELEASE_D3D( renderDevice.unknownPixelShader610 );
-	RELEASE_D3D( renderDevice.unknownPixelShader614 );
-	RELEASE_D3D( renderDevice.defaultPixelShader );
+	RELEASE_D3D( unknownPixelShader3FBC );
+	RELEASE_D3D( unknownPixelShader60C );
+	RELEASE_D3D( unknownPixelShader610 );
+	RELEASE_D3D( unknownPixelShader614 );
+	RELEASE_D3D( defaultPixelShader );
 }
 
 /*
@@ -484,7 +504,7 @@ vxRenderDevice::CreateResolveTexture
 ================
 */
 void vxRenderDevice::CreateResolveTexture( void ) {
-	if ( FAILED( renderDevice.device->CreateTexture( renderDevice.width, renderDevice.height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.resolveTexture, NULL ) ) ) {
+	if ( FAILED( device->CreateTexture( width, height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &resolveTexture, NULL ) ) ) {
 		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture() render target failed" );
 	}
 }
@@ -495,8 +515,8 @@ vxRenderDevice::FreeUnknownTextures
 ================
 */
 void vxRenderDevice::FreeUnknownTextures( void ) {
-	RELEASE_D3D( renderDevice.unknownTexture5DC );
-	RELEASE_D3D( renderDevice.unknownTexture5D4 );
+	RELEASE_D3D( unknownTexture5DC );
+	RELEASE_D3D( unknownTexture5D4 );
 }
 
 /*
@@ -520,10 +540,10 @@ vxRenderDevice::SetPositionDecl
 ================
 */
 void vxRenderDevice::SetPositionDecl( void ) {
-	if ( backEndCache.vertexDecl != renderDevice.unknownDecl5CC ) {
-		renderDevice.device->SetVertexDeclaration( renderDevice.unknownDecl5CC );
+	if ( backEndCache.vertexDecl != unknownDecl5CC ) {
+		device->SetVertexDeclaration( unknownDecl5CC );
 	}
-	backEndCache.vertexDecl = renderDevice.unknownDecl5CC;
+	backEndCache.vertexDecl = unknownDecl5CC;
 }
 
 /*
@@ -550,10 +570,10 @@ static const D3DVERTEXELEMENT9 positionElements[] = {
 };
 
 void vxRenderDevice::CreateVertexDecls( void ) {
-	if ( FAILED( renderDevice.device->CreateVertexDeclaration( drawVertElements, &renderDevice.vertexDecl ) ) ) {
+	if ( FAILED( device->CreateVertexDeclaration( drawVertElements, &vertexDecl ) ) ) {
 		common->Warning( "--- Venom --- CreateVertexDeclaration failed\r\n" );
 	}
-	if ( FAILED( renderDevice.device->CreateVertexDeclaration( positionElements, &renderDevice.unknownDecl5CC ) ) ) {
+	if ( FAILED( device->CreateVertexDeclaration( positionElements, &unknownDecl5CC ) ) ) {
 		common->Warning( "--- Venom --- CreateVertexDeclaration failed\r\n" );
 	}
 }
@@ -566,40 +586,38 @@ Releases one of an image's two textures and takes it out of the totals.
 ================
 */
 void vxRenderDevice::ReleaseTexture( idImage *image ) {
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->device && image && image->texture ) {
+	if ( device && image && image->texture ) {
 		image->texture->Release();
 		image->texture = NULL;
-		dev->textureMemory -= image->d3dMemory;
-		dev->numTextures--;
+		textureMemory -= image->d3dMemory;
+		numTextures--;
 		if ( image->unknown49 ) {
-			dev->numTextures49--;
-			dev->textureMemory49 -= image->d3dMemory;
+			numTextures49--;
+			textureMemory49 -= image->d3dMemory;
 		}
 		if ( image->unknown4A ) {
-			dev->numTextures4A--;
+			numTextures4A--;
 		} else {
-			dev->numTexturesNot4A--;
+			numTexturesNot4A--;
 		}
 		image->d3dMemory = 0;
 	}
 }
 
 void vxRenderDevice::ReleaseTexture4( idImage *image ) {
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->device && image && image->texture4 ) {
+	if ( device && image && image->texture4 ) {
 		image->texture4->Release();
 		image->texture4 = NULL;
-		dev->textureMemory -= image->d3dMemory;
-		dev->numTextures--;
+		textureMemory -= image->d3dMemory;
+		numTextures--;
 		if ( image->unknown49 ) {
-			dev->numTextures49--;
-			dev->textureMemory49 -= image->d3dMemory;
+			numTextures49--;
+			textureMemory49 -= image->d3dMemory;
 		}
 		if ( image->unknown4A ) {
-			dev->numTextures4A--;
+			numTextures4A--;
 		} else {
-			dev->numTexturesNot4A--;
+			numTexturesNot4A--;
 		}
 		image->d3dMemory = 0;
 	}
@@ -611,9 +629,9 @@ vxRenderDevice::UnbindTexture
 ================
 */
 void vxRenderDevice::UnbindTexture( int unit ) {
-	if ( renderDevice.device ) {
+	if ( device ) {
 		if ( backEndCache.boundTextures[unit] ) {
-			renderDevice.device->SetTexture( unit, NULL );
+			device->SetTexture( unit, NULL );
 		}
 		backEndCache.boundImages[unit] = NULL;
 		backEndCache.boundTextures[unit] = NULL;
@@ -628,7 +646,7 @@ vxRenderDevice::UnbindTextures
 void vxRenderDevice::UnbindTextures( void ) {
 	for ( int i = 0; i < 8; i++ ) {
 		if ( backEndCache.boundTextures[i] ) {
-			renderDevice.device->SetTexture( i, NULL );
+			device->SetTexture( i, NULL );
 		}
 		backEndCache.boundImages[i] = NULL;
 		backEndCache.boundTextures[i] = NULL;
@@ -644,22 +662,22 @@ Create an image's texture (any previous one is released first) and count it in t
 */
 void vxRenderDevice::CreateTexture( int width, int height, int levels, idImage *image, D3DFORMAT format, BOOL flag ) {
 	if ( image->texture ) {
-		renderDevice.ReleaseTexture( image );
+		ReleaseTexture( image );
 	}
-	if ( SUCCEEDED( renderDevice.device->CreateTexture( width, height, levels, 0, format, D3DPOOL_MANAGED, (D3DTexture **)&image->texture, NULL ) ) ) {
+	if ( SUCCEEDED( device->CreateTexture( width, height, levels, 0, format, D3DPOOL_MANAGED, (D3DTexture **)&image->texture, NULL ) ) ) {
 		image->d3dWidth = width;
 		image->d3dHeight = height;
 		image->d3dMemory = 0;
 		image->d3dLevels = image->texture->GetLevelCount();
-		renderDevice.textureMemory += image->d3dMemory;
-		renderDevice.numTextures++;
+		textureMemory += image->d3dMemory;
+		numTextures++;
 		if ( image->unknown49 ) {
-			renderDevice.numTextures49++;
-			renderDevice.textureMemory49 += image->d3dMemory;
+			numTextures49++;
+			textureMemory49 += image->d3dMemory;
 		} else if ( flag ) {
-			renderDevice.numTexturesNot4A++;
+			numTexturesNot4A++;
 		} else {
-			renderDevice.numTextures4A++;
+			numTextures4A++;
 		}
 	} else {
 		common->Warning( "--- Venom --- Failed to Create Texture! - Check Available Memory with Shift & D...", "Error" );
@@ -668,21 +686,21 @@ void vxRenderDevice::CreateTexture( int width, int height, int levels, idImage *
 
 void vxRenderDevice::CreateCubeTexture( int size, int levels, idImage *image, D3DFORMAT format, BOOL flag ) {
 	if ( image->texture4 ) {
-		renderDevice.ReleaseTexture4( image );
+		ReleaseTexture4( image );
 	}
-	if ( SUCCEEDED( renderDevice.device->CreateCubeTexture( size, levels, 0, format, D3DPOOL_MANAGED, (D3DCubeTexture **)&image->texture4, NULL ) ) ) {
+	if ( SUCCEEDED( device->CreateCubeTexture( size, levels, 0, format, D3DPOOL_MANAGED, (D3DCubeTexture **)&image->texture4, NULL ) ) ) {
 		image->d3dLevels = levels;
 		image->d3dWidth = size;
 		image->d3dHeight = size;
 		image->d3dMemory = 0;
-		renderDevice.numTextures++;
+		numTextures++;
 		if ( image->unknown49 ) {
-			renderDevice.numTextures49++;
-			renderDevice.textureMemory49 += image->d3dMemory;
+			numTextures49++;
+			textureMemory49 += image->d3dMemory;
 		} else if ( flag ) {
-			renderDevice.numTexturesNot4A++;
+			numTexturesNot4A++;
 		} else {
-			renderDevice.numTextures4A++;
+			numTextures4A++;
 		}
 	} else {
 		common->Warning( "--- Venom --- Failed to Create Cube Texture! - Check Available Memory with Shift & D..." );
@@ -712,42 +730,41 @@ void vxRenderDevice::SetSamplerStates( int unit, idImage *image ) {
 	if ( unit > 7 || !image ) {
 		return;
 	}
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->samplerStates[unit][0] != image->minFilter ) {
-		dev->samplerStates[unit][0] = image->minFilter;
-		dev->device->SetSamplerState( unit, D3DSAMP_MINFILTER, image->minFilter );
+	if ( samplerStates[unit][0] != image->minFilter ) {
+		samplerStates[unit][0] = image->minFilter;
+		device->SetSamplerState( unit, D3DSAMP_MINFILTER, image->minFilter );
 	}
-	if ( dev->samplerStates[unit][1] != image->magFilter ) {
-		dev->samplerStates[unit][1] = image->magFilter;
-		dev->device->SetSamplerState( unit, D3DSAMP_MAGFILTER, image->magFilter );
+	if ( samplerStates[unit][1] != image->magFilter ) {
+		samplerStates[unit][1] = image->magFilter;
+		device->SetSamplerState( unit, D3DSAMP_MAGFILTER, image->magFilter );
 	}
-	if ( dev->samplerStates[unit][2] != image->mipFilter ) {
-		dev->samplerStates[unit][2] = image->mipFilter;
-		dev->device->SetSamplerState( unit, D3DSAMP_MIPFILTER, image->mipFilter );
+	if ( samplerStates[unit][2] != image->mipFilter ) {
+		samplerStates[unit][2] = image->mipFilter;
+		device->SetSamplerState( unit, D3DSAMP_MIPFILTER, image->mipFilter );
 	}
-	if ( dev->samplerStates[unit][3] != image->addressU ) {
-		dev->samplerStates[unit][3] = image->addressU;
-		dev->device->SetSamplerState( unit, D3DSAMP_ADDRESSU, image->addressU );
+	if ( samplerStates[unit][3] != image->addressU ) {
+		samplerStates[unit][3] = image->addressU;
+		device->SetSamplerState( unit, D3DSAMP_ADDRESSU, image->addressU );
 	}
-	if ( dev->samplerStates[unit][4] != image->addressV ) {
-		dev->samplerStates[unit][4] = image->addressV;
-		dev->device->SetSamplerState( unit, D3DSAMP_ADDRESSV, image->addressV );
+	if ( samplerStates[unit][4] != image->addressV ) {
+		samplerStates[unit][4] = image->addressV;
+		device->SetSamplerState( unit, D3DSAMP_ADDRESSV, image->addressV );
 	}
-	if ( dev->samplerStates[unit][5] != image->addressW ) {
-		dev->samplerStates[unit][5] = image->addressW;
-		dev->device->SetSamplerState( unit, D3DSAMP_ADDRESSW, image->addressW );
+	if ( samplerStates[unit][5] != image->addressW ) {
+		samplerStates[unit][5] = image->addressW;
+		device->SetSamplerState( unit, D3DSAMP_ADDRESSW, image->addressW );
 	}
-	if ( dev->samplerStates[unit][6] != image->borderColor ) {
-		dev->samplerStates[unit][6] = image->borderColor;
-		dev->device->SetSamplerState( unit, D3DSAMP_BORDERCOLOR, image->borderColor );
+	if ( samplerStates[unit][6] != image->borderColor ) {
+		samplerStates[unit][6] = image->borderColor;
+		device->SetSamplerState( unit, D3DSAMP_BORDERCOLOR, image->borderColor );
 	}
-	if ( dev->samplerStates[unit][7] != image->mipMapLodBias ) {
-		dev->samplerStates[unit][7] = image->mipMapLodBias;
-		dev->device->SetSamplerState( unit, D3DSAMP_MIPMAPLODBIAS, image->mipMapLodBias );
+	if ( samplerStates[unit][7] != image->mipMapLodBias ) {
+		samplerStates[unit][7] = image->mipMapLodBias;
+		device->SetSamplerState( unit, D3DSAMP_MIPMAPLODBIAS, image->mipMapLodBias );
 	}
-	if ( dev->samplerStates[unit][8] != image->maxAnisotropy ) {
-		dev->samplerStates[unit][8] = image->maxAnisotropy;
-		dev->device->SetSamplerState( unit, D3DSAMP_MAXANISOTROPY, image->maxAnisotropy );
+	if ( samplerStates[unit][8] != image->maxAnisotropy ) {
+		samplerStates[unit][8] = image->maxAnisotropy;
+		device->SetSamplerState( unit, D3DSAMP_MAXANISOTROPY, image->maxAnisotropy );
 	}
 }
 
@@ -757,21 +774,20 @@ vxRenderDevice::LockDynamicBuffers
 ================
 */
 void vxRenderDevice::LockDynamicBuffers( void ) {
-	vxRenderDevice *dev = &renderDevice;
 
-	dev->ResetStreams();
+	ResetStreams();
 
-	dev->vertexBuffers[dev->vertexCurrent].buffer->Lock( 0, 0, &dev->vertexMapped, 0 );
-	dev->vertexLocked = 1;
-	dev->vertexBuffers[dev->vertexCurrent].used = 0;
+	vertexBuffers[vertexCurrent].buffer->Lock( 0, 0, &vertexMapped, 0 );
+	vertexLocked = 1;
+	vertexBuffers[vertexCurrent].used = 0;
 
-	dev->shadowBuffers[dev->shadowCurrent].buffer->Lock( 0, 0, &dev->shadowMapped, 0 );
-	dev->shadowLocked = 1;
-	dev->shadowBuffers[dev->shadowCurrent].used = 0;
+	shadowBuffers[shadowCurrent].buffer->Lock( 0, 0, &shadowMapped, 0 );
+	shadowLocked = 1;
+	shadowBuffers[shadowCurrent].used = 0;
 
-	dev->indexBuffers[dev->indexCurrent].buffer->Lock( 0, 0, &dev->indexMapped, 0 );
-	dev->indexBuffers[dev->indexCurrent].used = 0;
-	dev->indexLocked = 1;
+	indexBuffers[indexCurrent].buffer->Lock( 0, 0, &indexMapped, 0 );
+	indexBuffers[indexCurrent].used = 0;
+	indexLocked = 1;
 }
 
 /*
@@ -780,38 +796,37 @@ vxRenderDevice::UnlockDynamicBuffers
 ================
 */
 void vxRenderDevice::UnlockDynamicBuffers( void ) {
-	vxRenderDevice *dev = &renderDevice;
 	int total;
 
-	dev->vertexLocked = 0;
-	dev->shadowLocked = 0;
-	dev->indexLocked = 0;
+	vertexLocked = 0;
+	shadowLocked = 0;
+	indexLocked = 0;
 
-	dev->vertexBuffers[dev->vertexCurrent].buffer->Unlock();
-	dev->vertexPercent = ( dev->vertexBuffers[dev->vertexCurrent].used * sizeof( idDrawVert ) ) * ( 100.0f / dev->vertexBufferSize );
-	total = dev->vertexBuffers[dev->vertexCurrent].used + dev->vertexUsedTotal;
-	if ( dev->vertexPeak < total ) {
-		dev->vertexPeak = total;
-		dev->vertexPeakReached = true;
+	vertexBuffers[vertexCurrent].buffer->Unlock();
+	vertexPercent = ( vertexBuffers[vertexCurrent].used * sizeof( idDrawVert ) ) * ( 100.0f / vertexBufferSize );
+	total = vertexBuffers[vertexCurrent].used + vertexUsedTotal;
+	if ( vertexPeak < total ) {
+		vertexPeak = total;
+		vertexPeakReached = true;
 	}
-	dev->vertexUsedTotal = 0;
+	vertexUsedTotal = 0;
 
-	dev->shadowBuffers[dev->shadowCurrent].buffer->Unlock();
-	dev->shadowPercent = ( dev->shadowBuffers[dev->shadowCurrent].used * sizeof( shadowCache_t ) ) * ( 100.0f / dev->shadowBufferSize );
-	total = dev->shadowBuffers[dev->shadowCurrent].used + dev->shadowUsedTotal;
-	if ( dev->shadowPeak < total ) {
-		dev->shadowPeak = total;
-		dev->shadowPeakReached = true;
+	shadowBuffers[shadowCurrent].buffer->Unlock();
+	shadowPercent = ( shadowBuffers[shadowCurrent].used * sizeof( shadowCache_t ) ) * ( 100.0f / shadowBufferSize );
+	total = shadowBuffers[shadowCurrent].used + shadowUsedTotal;
+	if ( shadowPeak < total ) {
+		shadowPeak = total;
+		shadowPeakReached = true;
 	}
-	dev->shadowUsedTotal = 0;
+	shadowUsedTotal = 0;
 
-	dev->indexBuffers[dev->indexCurrent].buffer->Unlock();
-	dev->indexPercent = ( dev->indexBuffers[dev->indexCurrent].used * 4 ) * ( 100.0f / dev->indexBufferSize );
-	if ( dev->indexPeak < dev->indexBuffers[dev->indexCurrent].used + dev->indexUsedTotal ) {
-		dev->indexPeakReached = true;
-		dev->indexPeak = dev->indexBuffers[dev->indexCurrent].used + dev->indexUsedTotal;
+	indexBuffers[indexCurrent].buffer->Unlock();
+	indexPercent = ( indexBuffers[indexCurrent].used * 4 ) * ( 100.0f / indexBufferSize );
+	if ( indexPeak < indexBuffers[indexCurrent].used + indexUsedTotal ) {
+		indexPeakReached = true;
+		indexPeak = indexBuffers[indexCurrent].used + indexUsedTotal;
 	}
-	dev->indexUsedTotal = 0;
+	indexUsedTotal = 0;
 }
 
 /*
@@ -823,47 +838,46 @@ every dynamic ring on to its next buffer.
 ================
 */
 void vxRenderDevice::FlushIndexBatches( void ) {
-	vxRenderDevice *dev = &renderDevice;
 
-	if ( !dev->batchIndexBuffers[dev->batchIndexCurrent].buffer ) {
+	if ( !batchIndexBuffers[batchIndexCurrent].buffer ) {
 		return;
 	}
-	if ( dev->batchIndexLocked != 0 ) {
+	if ( batchIndexLocked != 0 ) {
 		return;
 	}
-	if ( !dev->numBatches ) {
+	if ( !numBatches ) {
 		return;
 	}
 
-	if ( dev->currentIndexBuffer == dev->batchIndexBuffers[dev->batchIndexCurrent].buffer ) {
-		dev->device->SetIndices( NULL );
-		dev->currentIndexBuffer = NULL;
+	if ( currentIndexBuffer == batchIndexBuffers[batchIndexCurrent].buffer ) {
+		device->SetIndices( NULL );
+		currentIndexBuffer = NULL;
 	}
 
-	dev->batchIndexBuffers[dev->batchIndexCurrent].buffer->Lock( 0, 0, &dev->batchIndexMapped, 0 );
-	dev->batchIndexBuffers[dev->batchIndexCurrent].used = 0;
+	batchIndexBuffers[batchIndexCurrent].buffer->Lock( 0, 0, &batchIndexMapped, 0 );
+	batchIndexBuffers[batchIndexCurrent].used = 0;
 
 	int offset = 0;
-	for ( int i = dev->numBatches - 1; i >= 0; i-- ) {
-		srfTriangles_t *tri = dev->batches[i];
+	for ( int i = numBatches - 1; i >= 0; i-- ) {
+		srfTriangles_t *tri = batches[i];
 		if ( renderSettings.useIndexBatches ) {
-			if ( tri->ambientSurface && tri->numIndexes * 4 + offset < dev->batchIndexBufferSize ) {
+			if ( tri->ambientSurface && tri->numIndexes * 4 + offset < batchIndexBufferSize ) {
 				int num = tri->numIndexes;
-				memcpy( dev->batchIndexMapped, tri->indexes, num * 4 );
-				tri->xenonGeometry.indexes.buffer = dev->batchIndexBuffers[dev->batchIndexCurrent].buffer;
+				memcpy( batchIndexMapped, tri->indexes, num * 4 );
+				tri->xenonGeometry.indexes.buffer = batchIndexBuffers[batchIndexCurrent].buffer;
 				tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
 				tri->xenonGeometry.indexes.unknown08 = 0;
 				tri->xenonGeometry.indexes.numIndexes = num;
 				tri->xenonGeometry.indexes.primitiveCount = num / 3;
-				tri->xenonGeometry.indexes.startIndex = dev->batchIndexBuffers[dev->batchIndexCurrent].used;
+				tri->xenonGeometry.indexes.startIndex = batchIndexBuffers[batchIndexCurrent].used;
 				tri->xenonGeometry.indexes.baseVertexIndex = tri->ambientSurface->xenonGeometry.indexes.baseVertexIndex;
 				tri->xenonGeometry.vertexes = tri->ambientSurface->xenonGeometry.vertexes;
 				tri->bufferUsage = 2;
-				dev->batchIndexBuffers[dev->batchIndexCurrent].used += num;
+				batchIndexBuffers[batchIndexCurrent].used += num;
 				offset += num * 4;
-				dev->batchIndexMapped = (byte *)dev->batchIndexMapped + num * 4;
+				batchIndexMapped = (byte *)batchIndexMapped + num * 4;
 			} else if ( tri->ambientSurface ) {
-				dev->batchIndexUsedTotal += tri->numIndexes;
+				batchIndexUsedTotal += tri->numIndexes;
 			}
 		} else {
 			tri->xenonGeometry.vertexes.buffer = NULL;
@@ -871,25 +885,25 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 		}
 	}
 
-	dev->batchIndexPercent = ( dev->batchIndexBuffers[dev->batchIndexCurrent].used * 4 ) * ( 100.0f / dev->batchIndexBufferSize );
-	if ( dev->batchIndexPeak < dev->batchIndexBuffers[dev->batchIndexCurrent].used + dev->batchIndexUsedTotal ) {
-		dev->batchIndexPeak = dev->batchIndexBuffers[dev->batchIndexCurrent].used + dev->batchIndexUsedTotal;
-		dev->batchIndexPeakReached = true;
+	batchIndexPercent = ( batchIndexBuffers[batchIndexCurrent].used * 4 ) * ( 100.0f / batchIndexBufferSize );
+	if ( batchIndexPeak < batchIndexBuffers[batchIndexCurrent].used + batchIndexUsedTotal ) {
+		batchIndexPeak = batchIndexBuffers[batchIndexCurrent].used + batchIndexUsedTotal;
+		batchIndexPeakReached = true;
 	}
-	dev->batchIndexUsedTotal = 0;
-	dev->batchIndexBuffers[dev->batchIndexCurrent].buffer->Unlock();
+	batchIndexUsedTotal = 0;
+	batchIndexBuffers[batchIndexCurrent].buffer->Unlock();
 
-	if ( ++dev->vertexCurrent >= dev->vertexCount ) {
-		dev->vertexCurrent = 0;
+	if ( ++vertexCurrent >= vertexCount ) {
+		vertexCurrent = 0;
 	}
-	if ( ++dev->indexCurrent >= dev->indexCount ) {
-		dev->indexCurrent = 0;
+	if ( ++indexCurrent >= indexCount ) {
+		indexCurrent = 0;
 	}
-	if ( ++dev->shadowCurrent >= dev->shadowCount ) {
-		dev->shadowCurrent = 0;
+	if ( ++shadowCurrent >= shadowCount ) {
+		shadowCurrent = 0;
 	}
-	if ( ++dev->batchIndexCurrent >= dev->batchIndexCount ) {
-		dev->batchIndexCurrent = 0;
+	if ( ++batchIndexCurrent >= batchIndexCount ) {
+		batchIndexCurrent = 0;
 	}
 }
 
@@ -901,14 +915,13 @@ XENON: creates a vertex buffer of 16-byte shadow vertexes. Name UNVERIFIED (0x82
 ================
 */
 bool vxRenderDevice::CreateShadowVertexStream( vxVertexStream_t *stream ) {
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->device && stream ) {
+	if ( device && stream ) {
 		int bytes = stream->numVertexes * sizeof( shadowCache_t );
 		stream->stride = sizeof( shadowCache_t );
-		dev->device->CreateVertexBuffer( bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &stream->buffer, NULL );
+		device->CreateVertexBuffer( bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &stream->buffer, NULL );
 		if ( stream->buffer ) {
-			dev->numVertexStreams++;
-			dev->vertexStreamMemory += bytes;
+			numVertexStreams++;
+			vertexStreamMemory += bytes;
 			stream->bytes = bytes;
 			stream->loaded = true;
 			return true;
@@ -925,14 +938,13 @@ XENON: creates the vertex buffer for a model's geometry. Name UNVERIFIED (0x8274
 ================
 */
 bool vxRenderDevice::CreateVertexStream( vxVertexStream_t *stream ) {
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->device && stream ) {
+	if ( device && stream ) {
 		int bytes = stream->numVertexes * sizeof( idDrawVert );
 		stream->stride = sizeof( idDrawVert );
-		dev->device->CreateVertexBuffer( bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &stream->buffer, NULL );
+		device->CreateVertexBuffer( bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &stream->buffer, NULL );
 		if ( stream->buffer ) {
-			dev->numVertexStreams++;
-			dev->vertexStreamMemory += bytes;
+			numVertexStreams++;
+			vertexStreamMemory += bytes;
 			stream->bytes = bytes;
 			stream->loaded = true;
 			return true;
@@ -950,15 +962,14 @@ indexes. Name UNVERIFIED (0x82747618).
 ================
 */
 bool vxRenderDevice::CreateIndexStream( vxIndexStream_t *stream ) {
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->device && stream ) {
+	if ( device && stream ) {
 		stream->indexSize = ( stream->numIndexes > 0x10000 ) ? 4 : 2;
 		D3DFORMAT format = ( stream->indexSize == 2 ) ? D3DFMT_INDEX16 : D3DFMT_INDEX32;
 		int bytes = stream->numIndexes * stream->indexSize;
-		dev->device->CreateIndexBuffer( bytes, D3DUSAGE_WRITEONLY, format, D3DPOOL_DEFAULT, &stream->buffer, NULL );
+		device->CreateIndexBuffer( bytes, D3DUSAGE_WRITEONLY, format, D3DPOOL_DEFAULT, &stream->buffer, NULL );
 		if ( stream->buffer ) {
-			dev->numIndexStreams++;
-			dev->indexStreamMemory += bytes;
+			numIndexStreams++;
+			indexStreamMemory += bytes;
 			stream->bytes = bytes;
 			stream->loaded = true;
 			return true;
@@ -1003,34 +1014,33 @@ geometry at them. Returns false when either ring is full. Name UNVERIFIED (0x827
 */
 bool vxRenderDevice::CopyToDynamicBuffers( srfTriangles_t *tri ) {
 	bool ok = true;
-	vxRenderDevice *dev = &renderDevice;
 
-	if ( dev->vertexLocked ) {
-		if ( dev->vertexBuffers[dev->vertexCurrent].used + tri->numVerts < dev->vertexCapacity ) {
-			tri->xenonGeometry.vertexes.firstVertex = dev->vertexBuffers[dev->vertexCurrent].used;
-			tri->xenonGeometry.vertexes.buffer = dev->vertexBuffers[dev->vertexCurrent].buffer;
+	if ( vertexLocked ) {
+		if ( vertexBuffers[vertexCurrent].used + tri->numVerts < vertexCapacity ) {
+			tri->xenonGeometry.vertexes.firstVertex = vertexBuffers[vertexCurrent].used;
+			tri->xenonGeometry.vertexes.buffer = vertexBuffers[vertexCurrent].buffer;
 			tri->xenonGeometry.vertexes.numVertexes = tri->numVerts;
-			tri->xenonGeometry.vertexes.stride = dev->vertexBuffers[dev->vertexCurrent].stride;
-			memcpy( dev->vertexMapped, tri->verts, tri->numVerts * sizeof( idDrawVert ) );
-			dev->vertexMapped = (byte *)dev->vertexMapped + tri->numVerts * sizeof( idDrawVert );
-			dev->vertexBuffers[dev->vertexCurrent].used += tri->numVerts;
+			tri->xenonGeometry.vertexes.stride = vertexBuffers[vertexCurrent].stride;
+			memcpy( vertexMapped, tri->verts, tri->numVerts * sizeof( idDrawVert ) );
+			vertexMapped = (byte *)vertexMapped + tri->numVerts * sizeof( idDrawVert );
+			vertexBuffers[vertexCurrent].used += tri->numVerts;
 		} else {
 			ok = false;
 			tri->xenonGeometry.vertexes.buffer = NULL;
 		}
 	}
 
-	if ( dev->indexLocked ) {
-		if ( dev->indexBuffers[dev->indexCurrent].used + tri->numIndexes < dev->indexCapacity ) {
-			tri->xenonGeometry.indexes.buffer = dev->indexBuffers[dev->indexCurrent].buffer;
+	if ( indexLocked ) {
+		if ( indexBuffers[indexCurrent].used + tri->numIndexes < indexCapacity ) {
+			tri->xenonGeometry.indexes.buffer = indexBuffers[indexCurrent].buffer;
 			tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
 			tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
 			tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
 			tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
-			tri->xenonGeometry.indexes.startIndex = dev->indexBuffers[dev->indexCurrent].used;
-			memcpy( dev->indexMapped, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
-			dev->indexBuffers[dev->indexCurrent].used += tri->numIndexes;
-			dev->indexMapped = (byte *)dev->indexMapped + tri->numIndexes * sizeof( glIndex_t );
+			tri->xenonGeometry.indexes.startIndex = indexBuffers[indexCurrent].used;
+			memcpy( indexMapped, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
+			indexBuffers[indexCurrent].used += tri->numIndexes;
+			indexMapped = (byte *)indexMapped + tri->numIndexes * sizeof( glIndex_t );
 		} else {
 			ok = false;
 			tri->xenonGeometry.indexes.buffer = NULL;
@@ -1049,25 +1059,24 @@ XENON: creates the ring of 32-bit index buffers the light batches are copied int
 ================
 */
 void vxRenderDevice::CreateBatchIndexBuffers( int numIndexes, int count ) {
-	vxRenderDevice *dev = &renderDevice;
-	dev->batchIndexCapacity = numIndexes;
-	if ( !dev->device ) {
+	batchIndexCapacity = numIndexes;
+	if ( !device ) {
 		return;
 	}
 	int bytes = numIndexes * sizeof( glIndex_t );
-	dev->batchIndexCount = 0;
+	batchIndexCount = 0;
 	if ( bytes <= 0 || count <= 0 ) {
 		return;
 	}
 	for ( int i = 0 ; i < count ; i++ ) {
-		if ( SUCCEEDED( dev->device->CreateIndexBuffer( bytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &dev->batchIndexBuffers[i].buffer, NULL ) ) ) {
-			dev->numIndexStreams++;
-			dev->indexStreamMemory += bytes;
-			dev->batchIndexBuffers[i].indexSize = sizeof( glIndex_t );
-			dev->batchIndexBuffers[i].used = 0;
-			dev->batchIndexBufferSize = bytes;
-			dev->batchIndexBuffers[i].bytes = bytes;
-			dev->batchIndexCount++;
+		if ( SUCCEEDED( device->CreateIndexBuffer( bytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &batchIndexBuffers[i].buffer, NULL ) ) ) {
+			numIndexStreams++;
+			indexStreamMemory += bytes;
+			batchIndexBuffers[i].indexSize = sizeof( glIndex_t );
+			batchIndexBuffers[i].used = 0;
+			batchIndexBufferSize = bytes;
+			batchIndexBuffers[i].bytes = bytes;
+			batchIndexCount++;
 		} else {
 			common->FatalError( "Unable to Create LightTri Buffers!\n" );
 		}
@@ -1082,16 +1091,15 @@ XENON: takes a batch off the queue, moving the last one into its place. Name UNV
 ================
 */
 void vxRenderDevice::RemoveBatch( srfTriangles_t *tri ) {
-	vxRenderDevice *dev = &renderDevice;
 	unsigned int i;
-	for ( i = 0 ; i < dev->numBatches ; i++ ) {
-		if ( tri == dev->batches[i] ) {
+	for ( i = 0 ; i < numBatches ; i++ ) {
+		if ( tri == batches[i] ) {
 			break;
 		}
 	}
-	if ( i < dev->numBatches ) {
-		dev->numBatches--;
-		dev->batches[i] = dev->batches[dev->numBatches];
+	if ( i < numBatches ) {
+		numBatches--;
+		batches[i] = batches[numBatches];
 	}
 }
 
@@ -1103,13 +1111,12 @@ XENON: queues a batch, growing the queue by doubling (32 to start). Name UNVERIF
 ================
 */
 void vxRenderDevice::AddBatch( srfTriangles_t *tri ) {
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->numBatches >= dev->maxBatches ) {
-		dev->maxBatches = dev->maxBatches ? dev->maxBatches * 2 : 32;
-		dev->batches = (srfTriangles_t **)realloc( dev->batches, dev->maxBatches * sizeof( srfTriangles_t * ) );
+	if ( numBatches >= maxBatches ) {
+		maxBatches = maxBatches ? maxBatches * 2 : 32;
+		batches = (srfTriangles_t **)realloc( batches, maxBatches * sizeof( srfTriangles_t * ) );
 	}
-	dev->batches[dev->numBatches] = tri;
-	dev->numBatches++;
+	batches[numBatches] = tri;
+	numBatches++;
 }
 
 /*
@@ -1123,70 +1130,67 @@ gets the locked pointer to write to. When the ring is not locked or is full, bot
 ================
 */
 void vxRenderDevice::AllocShadowVertexes( int numVerts, vxVertexStream_t *stream, void **mapped ) {
-	vxRenderDevice *dev = &renderDevice;
-	int used = dev->shadowBuffers[dev->shadowCurrent].used;
-	int full = ( used + numVerts ) * dev->shadowBuffers[dev->shadowCurrent].stride >= dev->shadowBuffers[dev->shadowCurrent].bytes;
-	if ( dev->shadowLocked ) {
+	int used = shadowBuffers[shadowCurrent].used;
+	int full = ( used + numVerts ) * shadowBuffers[shadowCurrent].stride >= shadowBuffers[shadowCurrent].bytes;
+	if ( shadowLocked ) {
 		if ( !full ) {
-			*mapped = dev->shadowMapped;
+			*mapped = shadowMapped;
 			stream->firstVertex = used;
-			stream->buffer = dev->shadowBuffers[dev->shadowCurrent].buffer;
+			stream->buffer = shadowBuffers[shadowCurrent].buffer;
 			stream->numVertexes = numVerts;
-			stream->stride = dev->shadowBuffers[dev->shadowCurrent].stride;
-			dev->shadowMapped = (byte *)dev->shadowMapped + numVerts * sizeof( shadowCache_t );
-			dev->shadowBuffers[dev->shadowCurrent].used += numVerts;
+			stream->stride = shadowBuffers[shadowCurrent].stride;
+			shadowMapped = (byte *)shadowMapped + numVerts * sizeof( shadowCache_t );
+			shadowBuffers[shadowCurrent].used += numVerts;
 			return;
 		}
 	}
 	if ( full ) {
-		dev->shadowUsedTotal += numVerts;
+		shadowUsedTotal += numVerts;
 	}
 	*mapped = NULL;
 	stream->buffer = NULL;
 }
 
 void vxRenderDevice::AllocIndexes( int numIndexes, vxIndexStream_t *stream, void **mapped ) {
-	vxRenderDevice *dev = &renderDevice;
-	int used = dev->indexBuffers[dev->indexCurrent].used;
-	int full = ( used + numIndexes ) * (int)sizeof( glIndex_t ) >= dev->indexBuffers[dev->indexCurrent].bytes;
-	if ( dev->indexLocked ) {
+	int used = indexBuffers[indexCurrent].used;
+	int full = ( used + numIndexes ) * (int)sizeof( glIndex_t ) >= indexBuffers[indexCurrent].bytes;
+	if ( indexLocked ) {
 		if ( !full ) {
-			*mapped = dev->indexMapped;
+			*mapped = indexMapped;
 			stream->indexSize = sizeof( glIndex_t );
-			stream->buffer = dev->indexBuffers[dev->indexCurrent].buffer;
+			stream->buffer = indexBuffers[indexCurrent].buffer;
 			stream->numIndexes = numIndexes;
-			stream->startIndex = dev->indexBuffers[dev->indexCurrent].used;
+			stream->startIndex = indexBuffers[indexCurrent].used;
 			stream->primitiveCount = numIndexes / 3;
-			dev->indexBuffers[dev->indexCurrent].used += numIndexes;
-			dev->indexMapped = (byte *)dev->indexMapped + numIndexes * sizeof( glIndex_t );
+			indexBuffers[indexCurrent].used += numIndexes;
+			indexMapped = (byte *)indexMapped + numIndexes * sizeof( glIndex_t );
 			return;
 		}
 	}
 	if ( full ) {
-		dev->indexUsedTotal += numIndexes;
+		indexUsedTotal += numIndexes;
 	}
 	*mapped = NULL;
 	stream->buffer = NULL;
 }
 
 void vxRenderDevice::AllocVertexes( int numVerts, vxVertexStream_t *stream, void **mapped ) {
-	vxRenderDevice *dev = &renderDevice;
-	int used = dev->vertexBuffers[dev->vertexCurrent].used;
-	int full = ( used + numVerts ) * dev->vertexBuffers[dev->vertexCurrent].stride >= dev->vertexBuffers[dev->vertexCurrent].bytes;
-	if ( dev->vertexLocked ) {
+	int used = vertexBuffers[vertexCurrent].used;
+	int full = ( used + numVerts ) * vertexBuffers[vertexCurrent].stride >= vertexBuffers[vertexCurrent].bytes;
+	if ( vertexLocked ) {
 		if ( !full ) {
-			*mapped = dev->vertexMapped;
+			*mapped = vertexMapped;
 			stream->firstVertex = used;
-			stream->buffer = dev->vertexBuffers[dev->vertexCurrent].buffer;
+			stream->buffer = vertexBuffers[vertexCurrent].buffer;
 			stream->numVertexes = numVerts;
-			stream->stride = dev->vertexBuffers[dev->vertexCurrent].stride;
-			dev->vertexMapped = (byte *)dev->vertexMapped + numVerts * sizeof( idDrawVert );
-			dev->vertexBuffers[dev->vertexCurrent].used += numVerts;
+			stream->stride = vertexBuffers[vertexCurrent].stride;
+			vertexMapped = (byte *)vertexMapped + numVerts * sizeof( idDrawVert );
+			vertexBuffers[vertexCurrent].used += numVerts;
 			return;
 		}
 	}
 	if ( full ) {
-		dev->vertexUsedTotal += numVerts;
+		vertexUsedTotal += numVerts;
 	}
 	*mapped = NULL;
 	stream->buffer = NULL;
@@ -1201,66 +1205,65 @@ the same number of buffers. Name UNVERIFIED (0x82747D70).
 ================
 */
 void vxRenderDevice::CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numBuffers, int numShadowVerts ) {
-	vxRenderDevice *dev = &renderDevice;
 	int vertexBytes = numVerts * sizeof( idDrawVert );
 	int indexBytes = numIndexes * sizeof( glIndex_t );
 	int shadowBytes = numShadowVerts * sizeof( shadowCache_t );
 	int i;
 
-	dev->vertexRingSize = numVerts;
-	dev->indexRingSize = numIndexes;
-	dev->shadowRingSize = numShadowVerts;
-	dev->vertexCount = dev->indexCount = dev->shadowCount = 0;
-	dev->vertexCurrent = dev->indexCurrent = dev->shadowCurrent = dev->batchIndexCurrent = 0;
-	memset( dev->vertexBuffers, 0, sizeof( dev->vertexBuffers ) );
-	memset( dev->indexBuffers, 0, sizeof( dev->indexBuffers ) );
-	memset( dev->shadowBuffers, 0, sizeof( dev->shadowBuffers ) );
-	memset( dev->batchIndexBuffers, 0, sizeof( dev->batchIndexBuffers ) );
+	vertexRingSize = numVerts;
+	indexRingSize = numIndexes;
+	shadowRingSize = numShadowVerts;
+	vertexCount = indexCount = shadowCount = 0;
+	vertexCurrent = indexCurrent = shadowCurrent = batchIndexCurrent = 0;
+	memset( vertexBuffers, 0, sizeof( vertexBuffers ) );
+	memset( indexBuffers, 0, sizeof( indexBuffers ) );
+	memset( shadowBuffers, 0, sizeof( shadowBuffers ) );
+	memset( batchIndexBuffers, 0, sizeof( batchIndexBuffers ) );
 
 	for ( i = 0 ; i < numVertexBuffers ; i++ ) {
-		if ( SUCCEEDED( dev->device->CreateVertexBuffer( vertexBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &dev->vertexBuffers[i].buffer, NULL ) ) ) {
-			dev->numVertexStreams++;
-			dev->vertexStreamMemory += vertexBytes;
-			dev->vertexMapped = NULL;
-			dev->vertexBuffers[i].unknown04 = 0;
-			dev->vertexBuffers[i].used = 0;
-			dev->vertexBufferSize = vertexBytes;
-			dev->vertexCapacity = numVerts;
-			dev->vertexBuffers[i].bytes = vertexBytes;
-			dev->vertexBuffers[i].stride = sizeof( idDrawVert );
-			dev->vertexCount++;
+		if ( SUCCEEDED( device->CreateVertexBuffer( vertexBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &vertexBuffers[i].buffer, NULL ) ) ) {
+			numVertexStreams++;
+			vertexStreamMemory += vertexBytes;
+			vertexMapped = NULL;
+			vertexBuffers[i].unknown04 = 0;
+			vertexBuffers[i].used = 0;
+			vertexBufferSize = vertexBytes;
+			vertexCapacity = numVerts;
+			vertexBuffers[i].bytes = vertexBytes;
+			vertexBuffers[i].stride = sizeof( idDrawVert );
+			vertexCount++;
 		} else {
 			common->FatalError( "Unable to Create Dynamic Vertex Buffers, Check Memory Status\n" );
 		}
 	}
 
 	for ( i = 0 ; i < numBuffers ; i++ ) {
-		if ( SUCCEEDED( dev->device->CreateIndexBuffer( indexBytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &dev->indexBuffers[i].buffer, NULL ) ) ) {
-			dev->numIndexStreams++;
-			dev->indexStreamMemory += indexBytes;
-			dev->indexBuffers[i].indexSize = sizeof( glIndex_t );
-			dev->indexBuffers[i].used = 0;
-			dev->indexBufferSize = indexBytes;
-			dev->indexCapacity = numIndexes;
-			dev->indexBuffers[i].bytes = indexBytes;
-			dev->indexCount++;
+		if ( SUCCEEDED( device->CreateIndexBuffer( indexBytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &indexBuffers[i].buffer, NULL ) ) ) {
+			numIndexStreams++;
+			indexStreamMemory += indexBytes;
+			indexBuffers[i].indexSize = sizeof( glIndex_t );
+			indexBuffers[i].used = 0;
+			indexBufferSize = indexBytes;
+			indexCapacity = numIndexes;
+			indexBuffers[i].bytes = indexBytes;
+			indexCount++;
 		} else {
 			common->FatalError( "Unable to Create Dynamic Index Buffers, Check Memory Status\n" );
 		}
 	}
 
 	for ( i = 0 ; i < numBuffers ; i++ ) {
-		if ( SUCCEEDED( dev->device->CreateVertexBuffer( shadowBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &dev->shadowBuffers[i].buffer, NULL ) ) ) {
-			dev->numVertexStreams++;
-			dev->vertexStreamMemory += shadowBytes;
-			dev->shadowMapped = NULL;
-			dev->shadowBuffers[i].unknown04 = 0;
-			dev->shadowBuffers[i].used = 0;
-			dev->shadowBufferSize = shadowBytes;
-			dev->shadowCapacity = numShadowVerts;
-			dev->shadowBuffers[i].bytes = shadowBytes;
-			dev->shadowBuffers[i].stride = sizeof( shadowCache_t );
-			dev->shadowCount++;
+		if ( SUCCEEDED( device->CreateVertexBuffer( shadowBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &shadowBuffers[i].buffer, NULL ) ) ) {
+			numVertexStreams++;
+			vertexStreamMemory += shadowBytes;
+			shadowMapped = NULL;
+			shadowBuffers[i].unknown04 = 0;
+			shadowBuffers[i].used = 0;
+			shadowBufferSize = shadowBytes;
+			shadowCapacity = numShadowVerts;
+			shadowBuffers[i].bytes = shadowBytes;
+			shadowBuffers[i].stride = sizeof( shadowCache_t );
+			shadowCount++;
 		} else {
 			common->FatalError( "Unable to Create Dynamic Shadow Buffers, Check Memory Status\n" );
 		}
@@ -1275,8 +1278,8 @@ XENON: keeps the viewport size; the origin is not used. (0x827482C8)
 ================
 */
 void vxRenderDevice::SetViewport( int x, int y, int w, int h ) {
-	renderDevice.viewportWidth = w;
-	renderDevice.viewportHeight = h;
+	viewportWidth = w;
+	viewportHeight = h;
 }
 
 /*
@@ -1287,21 +1290,21 @@ XENON: the depth ranges qglDepthRange set for the depth hacks. (0x827482E0, 0x82
 ================
 */
 void vxRenderDevice::DepthRangeNormal( void ) {
-	renderDevice.viewport.MinZ = 0.0f;
-	renderDevice.viewport.MaxZ = 1.0f;
-	renderDevice.device->SetViewport( &renderDevice.viewport );
+	viewport.MinZ = 0.0f;
+	viewport.MaxZ = 1.0f;
+	device->SetViewport( &viewport );
 }
 
 void vxRenderDevice::DepthRangeModel( void ) {
-	renderDevice.viewport.MinZ = 0.0f;
-	renderDevice.viewport.MaxZ = 1.0f;
-	renderDevice.device->SetViewport( &renderDevice.viewport );
+	viewport.MinZ = 0.0f;
+	viewport.MaxZ = 1.0f;
+	device->SetViewport( &viewport );
 }
 
 void vxRenderDevice::DepthRangeWeapon( void ) {
-	renderDevice.viewport.MinZ = 0.0f;
-	renderDevice.viewport.MaxZ = 0.5f;
-	renderDevice.device->SetViewport( &renderDevice.viewport );
+	viewport.MinZ = 0.0f;
+	viewport.MaxZ = 0.5f;
+	device->SetViewport( &viewport );
 }
 
 /*
@@ -1315,16 +1318,15 @@ void vxRenderDevice::DrawGeometry( const srfTriangles_t *tri, D3DPRIMITIVETYPE t
 	if ( !tri->xenonGeometry.vertexes.buffer || !tri->xenonGeometry.indexes.buffer ) {
 		return;
 	}
-	vxRenderDevice *dev = &renderDevice;
-	if ( dev->currentVertexBuffer != tri->xenonGeometry.vertexes.buffer ) {
-		dev->device->SetStreamSource( 0, tri->xenonGeometry.vertexes.buffer, 0, tri->xenonGeometry.vertexes.stride );
-		dev->currentVertexBuffer = tri->xenonGeometry.vertexes.buffer;
+	if ( currentVertexBuffer != tri->xenonGeometry.vertexes.buffer ) {
+		device->SetStreamSource( 0, tri->xenonGeometry.vertexes.buffer, 0, tri->xenonGeometry.vertexes.stride );
+		currentVertexBuffer = tri->xenonGeometry.vertexes.buffer;
 	}
-	if ( dev->currentIndexBuffer != tri->xenonGeometry.indexes.buffer ) {
-		dev->device->SetIndices( tri->xenonGeometry.indexes.buffer );
-		dev->currentIndexBuffer = tri->xenonGeometry.indexes.buffer;
+	if ( currentIndexBuffer != tri->xenonGeometry.indexes.buffer ) {
+		device->SetIndices( tri->xenonGeometry.indexes.buffer );
+		currentIndexBuffer = tri->xenonGeometry.indexes.buffer;
 	}
-	dev->device->DrawIndexedPrimitive( type, tri->xenonGeometry.indexes.baseVertexIndex, 0, 0,
+	device->DrawIndexedPrimitive( type, tri->xenonGeometry.indexes.baseVertexIndex, 0, 0,
 										tri->xenonGeometry.indexes.startIndex, tri->xenonGeometry.indexes.primitiveCount );
 }
 
@@ -1474,7 +1476,7 @@ Returns NULL if the file is not there. videoMuted silences it: the user's own mu
 ================
 */
 IXMediaXmvPlayer *vxRenderDevice::OpenVideo( const char *path ) {
-	if ( !renderDevice.FileExists( path ) ) {
+	if ( !FileExists( path ) ) {
 		return NULL;
 	}
 
@@ -1482,7 +1484,7 @@ IXMediaXmvPlayer *vxRenderDevice::OpenVideo( const char *path ) {
 	strcat( fullPath, path );
 
 	IXMediaXmvPlayer *player = NULL;
-	XMediaCreateXmvPlayerFromFile( renderDevice.device, fullPath, &player );
+	XMediaCreateXmvPlayerFromFile( device, fullPath, &player );
 	player->GetSourceVoice( &videoVoice );
 	if ( videoMuted ) {
 		videoVoice->SetVolume( 0.0f );
@@ -1508,9 +1510,9 @@ bool vxRenderDevice::DrawVideoFrame( IXMediaXmvPlayer *player ) {
 	if ( status.Status == XMEDIA_PLAYER_STOPPED ) {
 		return true;
 	}
-	renderDevice.device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
+	device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
 	player->RenderNextFrame( 0, NULL );
-	renderDevice.device->Present( NULL, NULL, NULL, NULL );
+	device->Present( NULL, NULL, NULL, NULL );
 	videoTicks = GetTickCount() - videoStartTime;
 	videoTime = videoTicks * 0.001f;
 	return false;
@@ -1528,22 +1530,22 @@ void vxRenderDevice::CloseVideo( IXMediaXmvPlayer *player ) {
 
 	player->Release();
 	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
-		renderDevice.device->SetRenderState( allRenderStates[i], renderDevice.renderStates[allRenderStates[i]] );
+		device->SetRenderState( allRenderStates[i], renderStates[allRenderStates[i]] );
 	}
 	for ( i = 0; i < 8; i++ ) {
-		renderDevice.device->SetTexture( i, NULL );
+		device->SetTexture( i, NULL );
 		backEndCache.boundTextures[i] = NULL;
 	}
 	backEndCache.vertexShader = (D3DVertexShader *)-1;
 	backEndCache.pixelShader = (D3DPixelShader *)-1;
 	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
-	renderDevice.currentVertexBuffer = NULL;
-	renderDevice.currentIndexBuffer = NULL;
-	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
-	renderDevice.device->SetIndices( NULL );
-	renderDevice.SetFixedVertexShader();
-	renderDevice.SetFixedPixelShader();
-	renderDevice.SetVertexDecl();
+	currentVertexBuffer = NULL;
+	currentIndexBuffer = NULL;
+	device->SetStreamSource( 0, NULL, 0, 0 );
+	device->SetIndices( NULL );
+	SetFixedVertexShader();
+	SetFixedPixelShader();
+	SetVertexDecl();
 }
 
 /*
@@ -1555,21 +1557,21 @@ guide can take over or give back the music meanwhile.
 ================
 */
 void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bool muted ) {
-	if ( renderDevice.presentDisabled ) {
-		renderDevice.AcquireThreadOwnership( 0 );
+	if ( presentDisabled ) {
+		AcquireThreadOwnership( 0 );
 	}
 	videoMuted = muted;
-	IXMediaXmvPlayer *player = renderDevice.OpenVideo( path );
+	IXMediaXmvPlayer *player = OpenVideo( path );
 	if ( !player ) {
-		if ( renderDevice.presentDisabled ) {
-			renderDevice.ReleaseThreadOwnership( 0 );
+		if ( presentDisabled ) {
+			ReleaseThreadOwnership( 0 );
 		}
 		return;
 	}
 	videoSkipTime = skipTime;
 	HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
-	while ( !renderDevice.DrawVideoFrame( player ) ) {
-		if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
+	while ( !DrawVideoFrame( player ) ) {
+		if ( StartPressed() && videoTime > videoSkipTime ) {
 			break;
 		}
 		DWORD id;
@@ -1586,10 +1588,10 @@ void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bo
 			}
 		}
 	}
-	renderDevice.CloseVideo( player );
+	CloseVideo( player );
 	CloseHandle( listener );
-	if ( renderDevice.presentDisabled ) {
-		renderDevice.ReleaseThreadOwnership( 0 );
+	if ( presentDisabled ) {
+		ReleaseThreadOwnership( 0 );
 	}
 }
 
@@ -1599,9 +1601,9 @@ vxRenderDevice::ReleaseQuadBuffer
 ================
 */
 void vxRenderDevice::ReleaseQuadBuffer( void ) {
-	if ( renderDevice.quadBuffer ) {
-		renderDevice.quadBuffer->Release();
-		renderDevice.quadBuffer = NULL;
+	if ( quadBuffer ) {
+		quadBuffer->Release();
+		quadBuffer = NULL;
 	}
 }
 
@@ -1615,27 +1617,27 @@ A quad over the whole back buffer, half a pixel up and left, as a triangle fan.
 void vxRenderDevice::CreateQuadBuffer( void ) {
 	idDrawVert *v;
 
-	renderDevice.device->CreateVertexBuffer( 4 * sizeof( idDrawVert ), D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &renderDevice.quadBuffer, NULL );
-	renderDevice.numVertexStreams++;
-	renderDevice.vertexStreamMemory += 4 * sizeof( idDrawVert );
-	renderDevice.quadBuffer->Lock( 0, 0, (void **)&v, 0 );
+	device->CreateVertexBuffer( 4 * sizeof( idDrawVert ), D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &quadBuffer, NULL );
+	numVertexStreams++;
+	vertexStreamMemory += 4 * sizeof( idDrawVert );
+	quadBuffer->Lock( 0, 0, (void **)&v, 0 );
 	v[0].xyz = idVec3( -0.5f, -0.5f, 0.0f );
 	v[0].st[0] = 0.0f;
 	*(int *)v[0].color = -1;
 	v[0].st[1] = 0.0f;
-	v[1].xyz = idVec3( renderDevice.width - 0.5f, -0.5f, 0.0f );
+	v[1].xyz = idVec3( width - 0.5f, -0.5f, 0.0f );
 	v[1].st[0] = 1.0f;
 	*(int *)v[1].color = -1;
 	v[1].st[1] = 0.0f;
-	v[2].xyz = idVec3( renderDevice.width - 0.5f, renderDevice.height - 0.5f, 0.0f );
+	v[2].xyz = idVec3( width - 0.5f, height - 0.5f, 0.0f );
 	v[2].st[0] = 1.0f;
 	*(int *)v[2].color = -1;
 	v[2].st[1] = 1.0f;
-	v[3].xyz = idVec3( -0.5f, renderDevice.height - 0.5f, 0.0f );
+	v[3].xyz = idVec3( -0.5f, height - 0.5f, 0.0f );
 	v[3].st[0] = 0.0f;
 	*(int *)v[3].color = -1;
 	v[3].st[1] = 1.0f;
-	renderDevice.quadBuffer->Unlock();
+	quadBuffer->Unlock();
 }
 
 /*
@@ -1644,14 +1646,14 @@ vxRenderDevice::CreateRenderTargets
 ================
 */
 void vxRenderDevice::CreateRenderTargets( void ) {
-	if ( FAILED( renderDevice.device->CreateTexture( renderDevice.width, renderDevice.height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.unknownTexture5D4, NULL ) ) ) {
+	if ( FAILED( device->CreateTexture( width, height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &unknownTexture5D4, NULL ) ) ) {
 		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture failed" );
 	}
-	renderDevice.unknownTexture5D8 = renderDevice.unknownTexture5D4;
-	if ( FAILED( renderDevice.device->CreateRenderTarget( 256, 256, D3DFMT_X8R8G8B8, renderDevice.unknown5E8 ? D3DMULTISAMPLE_2_SAMPLES : D3DMULTISAMPLE_NONE, 0, FALSE, &renderDevice.unknownSurface5E0, NULL ) ) ) {
+	unknownTexture5D8 = unknownTexture5D4;
+	if ( FAILED( device->CreateRenderTarget( 256, 256, D3DFMT_X8R8G8B8, unknown5E8 ? D3DMULTISAMPLE_2_SAMPLES : D3DMULTISAMPLE_NONE, 0, FALSE, &unknownSurface5E0, NULL ) ) ) {
 		common->Warning( "--- Venom --- m_pD3DDevice->CreateRenderTarget failed" );
 	}
-	if ( FAILED( renderDevice.device->CreateTexture( 256, 256, 1, 0, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &renderDevice.unknownTexture5DC, NULL ) ) ) {
+	if ( FAILED( device->CreateTexture( 256, 256, 1, 0, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &unknownTexture5DC, NULL ) ) ) {
 		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture failed" );
 	}
 }
@@ -1743,18 +1745,18 @@ vxRenderDevice::SetStencilOp / SetStencilOpSeparate
 ================
 */
 void vxRenderDevice::SetStencilOp( D3DSTENCILOP fail, D3DSTENCILOP zfail, D3DSTENCILOP pass ) {
-	renderDevice.SetRenderState( D3DRS_STENCILFAIL, fail );
-	renderDevice.SetRenderState( D3DRS_STENCILZFAIL, zfail );
-	renderDevice.SetRenderState( D3DRS_STENCILPASS, pass );
+	SetRenderState( D3DRS_STENCILFAIL, fail );
+	SetRenderState( D3DRS_STENCILZFAIL, zfail );
+	SetRenderState( D3DRS_STENCILPASS, pass );
 }
 
 void vxRenderDevice::SetStencilOpSeparate( D3DSTENCILOP fail, D3DSTENCILOP zfail, D3DSTENCILOP pass, D3DSTENCILOP backFail, D3DSTENCILOP backZFail, D3DSTENCILOP backPass ) {
-	renderDevice.SetRenderState( D3DRS_STENCILFAIL, fail );
-	renderDevice.SetRenderState( D3DRS_STENCILZFAIL, zfail );
-	renderDevice.SetRenderState( D3DRS_STENCILPASS, pass );
-	renderDevice.SetRenderState( D3DRS_CCW_STENCILFAIL, backFail );
-	renderDevice.SetRenderState( D3DRS_CCW_STENCILZFAIL, backZFail );
-	renderDevice.SetRenderState( D3DRS_CCW_STENCILPASS, backPass );
+	SetRenderState( D3DRS_STENCILFAIL, fail );
+	SetRenderState( D3DRS_STENCILZFAIL, zfail );
+	SetRenderState( D3DRS_STENCILPASS, pass );
+	SetRenderState( D3DRS_CCW_STENCILFAIL, backFail );
+	SetRenderState( D3DRS_CCW_STENCILZFAIL, backZFail );
+	SetRenderState( D3DRS_CCW_STENCILPASS, backPass );
 }
 
 /*
@@ -1763,13 +1765,13 @@ vxRenderDevice::EnablePolygonOffset
 ================
 */
 void vxRenderDevice::EnablePolygonOffset( BOOL enable ) {
-	renderDevice.polygonOffsetEnabled = enable;
+	polygonOffsetEnabled = enable;
 	if ( enable ) {
-		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( renderDevice.depthBias ) );
-		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( renderDevice.slopeScaleDepthBias ) );
+		SetRenderState( D3DRS_DEPTHBIAS, FloatBits( depthBias ) );
+		SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( slopeScaleDepthBias ) );
 	} else {
-		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( 0.0f ) );
-		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( 0.0f ) );
+		SetRenderState( D3DRS_DEPTHBIAS, FloatBits( 0.0f ) );
+		SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( 0.0f ) );
 	}
 }
 
@@ -1814,13 +1816,13 @@ void vxRenderDevice::DrawQuad( void ) {
 	m._44 = 1.0f;
 	m._24 = 1.0f;
 	m._14 = -1.0f;
-	m._11 = 2.0f / renderDevice.width;
-	m._22 = -2.0f / renderDevice.height;
-	renderDevice.SetWorldViewProjection( (const float *)&m );
-	renderDevice.currentVertexBuffer = renderDevice.quadBuffer;
-	renderDevice.ApplyRenderStates();
-	renderDevice.device->SetStreamSource( 0, renderDevice.quadBuffer, 0, sizeof( idDrawVert ) );
-	renderDevice.device->DrawPrimitive( D3DPT_TRIANGLEFAN, 0, 2 );
+	m._11 = 2.0f / width;
+	m._22 = -2.0f / height;
+	SetWorldViewProjection( (const float *)&m );
+	currentVertexBuffer = quadBuffer;
+	ApplyRenderStates();
+	device->SetStreamSource( 0, quadBuffer, 0, sizeof( idDrawVert ) );
+	device->DrawPrimitive( D3DPT_TRIANGLEFAN, 0, 2 );
 }
 
 /*
@@ -1832,12 +1834,12 @@ Waits for the loading-screen thread and takes the device back.
 */
 void vxRenderDevice::StopLoadingScreen( void ) {
 	loadingThreadActive = false;
-	while ( renderDevice.unknown42 ) {
+	while ( unknown42 ) {
 		Sleep( 5 );
 	}
-	renderDevice.AcquireThreadOwnership( 0 );
-	renderDevice.CreateDynamicBuffers( 20000, 2, 40000, 2, 10000 );
-	renderDevice.CreateBatchIndexBuffers( 60000, 2 );
+	AcquireThreadOwnership( 0 );
+	CreateDynamicBuffers( 20000, 2, 40000, 2, 10000 );
+	CreateBatchIndexBuffers( 60000, 2 );
 }
 
 /*
@@ -1848,8 +1850,8 @@ vxRenderDevice::StartLoadingThread
 void vxRenderDevice::StartLoadingThread( void *param ) {
 	HANDLE thread = CreateThread( NULL, 0, LoadingScreenThread, param, CREATE_SUSPENDED, NULL );
 	XSetThreadProcessor( thread, 0 );
-	renderDevice.FreeDynamicBuffers();
-	renderDevice.ReleaseThreadOwnership( 0 );
+	FreeDynamicBuffers();
+	ReleaseThreadOwnership( 0 );
 	ResumeThread( thread );
 }
 
@@ -1859,11 +1861,11 @@ vxRenderDevice::SetViewOrigin
 ================
 */
 void vxRenderDevice::SetViewOrigin( const idVec3 &origin ) {
-	renderDevice.viewOrigin[0] = origin[0];
-	renderDevice.viewOrigin[1] = origin[1];
-	renderDevice.viewOrigin[2] = origin[2];
-	renderDevice.viewOrigin[3] = 0.0f;
-	renderDevice.device->SetVertexShaderConstantF( 59, renderDevice.viewOrigin, 1 );
+	viewOrigin[0] = origin[0];
+	viewOrigin[1] = origin[1];
+	viewOrigin[2] = origin[2];
+	viewOrigin[3] = 0.0f;
+	device->SetVertexShaderConstantF( 59, viewOrigin, 1 );
 }
 
 /*
@@ -1872,12 +1874,11 @@ vxRenderDevice::SetTexCoord
 ================
 */
 void vxRenderDevice::SetTexCoord( float s, float t, float r, float q ) {
-	vxRenderDevice *dev = &renderDevice;
-	dev->texCoords[backEnd.glState.currenttmu][0] = s;
-	dev->texCoords[backEnd.glState.currenttmu][1] = t;
-	dev->texCoords[backEnd.glState.currenttmu][2] = r;
-	dev->texCoords[backEnd.glState.currenttmu][3] = q;
-	dev->device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, dev->texCoords[backEnd.glState.currenttmu], 1 );
+	texCoords[backEnd.glState.currenttmu][0] = s;
+	texCoords[backEnd.glState.currenttmu][1] = t;
+	texCoords[backEnd.glState.currenttmu][2] = r;
+	texCoords[backEnd.glState.currenttmu][3] = q;
+	device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, texCoords[backEnd.glState.currenttmu], 1 );
 }
 
 /*
@@ -1917,14 +1918,14 @@ c32-c35.
 void vxRenderDevice::SetModelViewMatrix( const float *m ) {
 	D3DVECTOR4 *constants;
 
-	renderDevice.projectionChanged = 1;
-	XMemCpy( renderDevice.modelViewMatrix, m, sizeof( renderDevice.modelViewMatrix ) );
-	renderDevice.modelViewMatrix[2] *= -1.0f;
-	renderDevice.modelViewMatrix[6] *= -1.0f;
-	renderDevice.modelViewMatrix[10] *= -1.0f;
-	renderDevice.modelViewMatrix[14] *= -1.0f;
+	projectionChanged = 1;
+	XMemCpy( modelViewMatrix, m, sizeof( modelViewMatrix ) );
+	modelViewMatrix[2] *= -1.0f;
+	modelViewMatrix[6] *= -1.0f;
+	modelViewMatrix[10] *= -1.0f;
+	modelViewMatrix[14] *= -1.0f;
 	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
-	renderDevice.device->GpuBeginVertexShaderConstantF4( 32, &constants, 4 );
+	device->GpuBeginVertexShaderConstantF4( 32, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
 }
 
@@ -2040,12 +2041,11 @@ vxRenderDevice::SetTexGenPlane
 ================
 */
 void vxRenderDevice::SetTexGenPlane( int coord, const float *plane ) {
-	vxRenderDevice *dev = &renderDevice;
-	dev->texGenPlanes[backEnd.glState.currenttmu][coord][0] = plane[0];
-	dev->texGenPlanes[backEnd.glState.currenttmu][coord][1] = plane[1];
-	dev->texGenPlanes[backEnd.glState.currenttmu][coord][2] = plane[2];
-	dev->texGenPlanes[backEnd.glState.currenttmu][coord][3] = plane[3];
-	dev->device->SetVertexShaderConstantF( 44 + backEnd.glState.currenttmu * 4 + coord, dev->texGenPlanes[backEnd.glState.currenttmu][coord], 1 );
+	texGenPlanes[backEnd.glState.currenttmu][coord][0] = plane[0];
+	texGenPlanes[backEnd.glState.currenttmu][coord][1] = plane[1];
+	texGenPlanes[backEnd.glState.currenttmu][coord][2] = plane[2];
+	texGenPlanes[backEnd.glState.currenttmu][coord][3] = plane[3];
+	device->SetVertexShaderConstantF( 44 + backEnd.glState.currenttmu * 4 + coord, texGenPlanes[backEnd.glState.currenttmu][coord], 1 );
 }
 
 /*
@@ -2156,7 +2156,7 @@ void vxRenderDevice::LoadFixedPixelShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownPixelShader60C );
+		hr = device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &unknownPixelShader60C );
 		if ( FAILED( hr ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
 		}
@@ -2169,7 +2169,7 @@ void vxRenderDevice::LoadFixedPixelShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownPixelShader610 );
+		hr = device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &unknownPixelShader610 );
 		if ( FAILED( hr ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
 		}
@@ -2182,7 +2182,7 @@ void vxRenderDevice::LoadFixedPixelShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownPixelShader614 );
+		hr = device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &unknownPixelShader614 );
 		if ( FAILED( hr ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
 		}
@@ -2195,7 +2195,7 @@ void vxRenderDevice::LoadFixedPixelShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.defaultPixelShader );
+		hr = device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &defaultPixelShader );
 		if ( FAILED( hr ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
 		}
@@ -2208,7 +2208,7 @@ void vxRenderDevice::LoadFixedPixelShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.videoPixelShader );
+		hr = device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &videoPixelShader );
 		if ( FAILED( hr ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
 		}
@@ -2230,7 +2230,7 @@ void vxRenderDevice::LoadFixedVertexShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownVertexShader604 ) ) ) {
+		if ( FAILED( device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &unknownVertexShader604 ) ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
 		}
 		Mem_Free( buffer );
@@ -2242,7 +2242,7 @@ void vxRenderDevice::LoadFixedVertexShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownVertexShader608 ) ) ) {
+		if ( FAILED( device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &unknownVertexShader608 ) ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
 		}
 		Mem_Free( buffer );
@@ -2254,7 +2254,7 @@ void vxRenderDevice::LoadFixedVertexShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.defaultVertexShader ) ) ) {
+		if ( FAILED( device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &defaultVertexShader ) ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
 		}
 		Mem_Free( buffer );
@@ -2266,7 +2266,7 @@ void vxRenderDevice::LoadFixedVertexShaders( void ) {
 		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
 			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
 		}
-		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.videoVertexShader ) ) ) {
+		if ( FAILED( device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &videoVertexShader ) ) ) {
 			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
 		}
 		Mem_Free( buffer );
@@ -2322,7 +2322,7 @@ int vxRenderDevice::BitsForFormat( D3DFORMAT format ) {
 		case D3DFMT_LIN_DXT5:
 			return 8;
 		default:
-			common->Warning( "--- Venom --- Unknown D3D Format Pixel Size : %s", renderDevice.FormatName( format ).c_str() );
+			common->Warning( "--- Venom --- Unknown D3D Format Pixel Size : %s", FormatName( format ).c_str() );
 			return 0;
 		case D3DFMT_A8R8G8B8:
 		case D3DFMT_X8R8G8B8:
@@ -2347,7 +2347,7 @@ void vxRenderDevice::UploadCubeTexture( idImage *image, unsigned int level, byte
 
 	D3DSURFACE_DESC desc;
 	( (D3DCubeTexture *)image->texture4 )->GetLevelDesc( level, &desc );
-	int bits = renderDevice.BitsForFormat( desc.Format );
+	int bits = BitsForFormat( desc.Format );
 	int pitch;
 	int rows;
 	switch ( desc.Format ) {
@@ -2408,6 +2408,91 @@ void vxRenderDevice::UploadCubeTexture( idImage *image, unsigned int level, byte
 
 /*
 ================
+vxRenderDevice::WriteTGA
+
+Writes a 32-bit image as an uncompressed TGA file, top row first. Nothing calls it.
+================
+*/
+typedef struct {
+	byte			idLength;
+	byte			colorMapType;
+	byte			imageType;
+	unsigned short	colorMapFirst;
+	unsigned short	colorMapLength;
+	byte			colorMapSize;
+	unsigned short	xOrigin;
+	unsigned short	yOrigin;
+	unsigned short	width;
+	unsigned short	height;
+	byte			pixelSize;
+	byte			attributes;
+} vxTGAHeader_t;
+
+static ID_INLINE void SwapShort( unsigned short &s ) {
+	byte *b = (byte *)&s;
+	s = ( b[1] << 8 ) + b[0];
+}
+
+void vxRenderDevice::WriteTGA( idStr name, int width, int height, int bytesPerPixel, int pitch, const byte *data ) {
+	if ( data && width > 0 && height > 0 ) {
+		HANDLE file = CreateFile( name.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+		if ( file != INVALID_HANDLE_VALUE ) {
+			int rowBytes = width * bytesPerPixel;
+			int size = rowBytes * height;
+			int padding = pitch - rowBytes;
+			byte *pixels = new byte[size];
+			DWORD *out = (DWORD *)pixels;
+			for ( int y = 0; y < height; y++ ) {
+				for ( int x = 0; x < width; x++ ) {
+					byte swapped[4];
+					swapped[0] = data[3];
+					swapped[1] = data[2];
+					swapped[2] = data[1];
+					swapped[3] = data[0];
+					*out++ = *(DWORD *)swapped;
+					data += 4;
+				}
+				if ( rowBytes != pitch ) {
+					data += padding;
+				}
+			}
+
+			DWORD written = 0;
+			vxTGAHeader_t header;
+			memset( &header, 0, sizeof( header ) );
+			header.idLength = 0;
+			header.colorMapType = 0;
+			header.imageType = 2;
+			header.colorMapFirst = 0;
+			header.colorMapLength = 0;
+			header.colorMapSize = 0;
+			header.width = width;
+			header.height = height;
+			SwapShort( header.width );
+			SwapShort( header.height );
+			header.pixelSize = bytesPerPixel * 8;
+			header.attributes = 0x20;
+			WriteFile( file, &header.idLength, sizeof( header.idLength ), &written, NULL );
+			WriteFile( file, &header.colorMapType, sizeof( header.colorMapType ), &written, NULL );
+			WriteFile( file, &header.imageType, sizeof( header.imageType ), &written, NULL );
+			WriteFile( file, &header.colorMapFirst, sizeof( header.colorMapFirst ), &written, NULL );
+			WriteFile( file, &header.colorMapLength, sizeof( header.colorMapLength ), &written, NULL );
+			WriteFile( file, &header.colorMapSize, sizeof( header.colorMapSize ), &written, NULL );
+			WriteFile( file, &header.xOrigin, sizeof( header.xOrigin ), &written, NULL );
+			WriteFile( file, &header.yOrigin, sizeof( header.yOrigin ), &written, NULL );
+			WriteFile( file, &header.width, sizeof( header.width ), &written, NULL );
+			WriteFile( file, &header.height, sizeof( header.height ), &written, NULL );
+			WriteFile( file, &header.pixelSize, sizeof( header.pixelSize ), &written, NULL );
+			WriteFile( file, &header.attributes, sizeof( header.attributes ), &written, NULL );
+			WriteFile( file, pixels, size, &written, NULL );
+			CloseHandle( file );
+			delete[] pixels;
+		}
+	}
+}
+
+/*
+================
 vxRenderDevice::DumpTexture
 ================
 */
@@ -2438,7 +2523,7 @@ void vxRenderDevice::UploadTexture( idImage *image, unsigned int level, byte *da
 
 	D3DSURFACE_DESC desc;
 	( (D3DTexture *)image->texture )->GetLevelDesc( level, &desc );
-	int bits = renderDevice.BitsForFormat( desc.Format );
+	int bits = BitsForFormat( desc.Format );
 	int pitch;
 	switch ( desc.Format ) {
 		case D3DFMT_DXT1:
@@ -2502,12 +2587,12 @@ Positions only, and no pixel shader.
 ================
 */
 void vxRenderDevice::BeginShadowPass( float *unknown ) {
-	renderDevice.SetPositionDecl();
-	renderDevice.pixelShaderIndex = -1;
+	SetPositionDecl();
+	pixelShaderIndex = -1;
 	backEndCache.pixelShader = NULL;
-	renderDevice.device->SetPixelShader( NULL );
-	renderDevice.ApplyTransforms();
-	renderDevice.ApplyRenderStates();
+	device->SetPixelShader( NULL );
+	ApplyTransforms();
+	ApplyRenderStates();
 }
 
 /*
@@ -2680,29 +2765,29 @@ The texture takes the place of the cinematic image.
 ================
 */
 void vxRenderDevice::StartVideoTexture( const char *first, const char *second ) {
-	renderDevice.videoTexture = new vxVideoTexture( first, second );
-	renderDevice.videoTexture->stopped = true;
+	videoTexture = new vxVideoTexture( first, second );
+	videoTexture->stopped = true;
 	globalImages->cinematicImage->externalTexture = true;
-	globalImages->cinematicImage->texture = renderDevice.videoTexture->texture;
+	globalImages->cinematicImage->texture = videoTexture->texture;
 }
 
 void vxRenderDevice::StopVideoTexture( void ) {
-	if ( renderDevice.videoTexture ) {
-		delete renderDevice.videoTexture;
-		renderDevice.videoTexture = NULL;
+	if ( videoTexture ) {
+		delete videoTexture;
+		videoTexture = NULL;
 		backEndCache.vertexShader = NULL;
 		globalImages->cinematicImage->texture = NULL;
 		backEndCache.pixelShader = NULL;
-		renderDevice.SetFixedVertexShader();
-		renderDevice.SetFixedPixelShader();
+		SetFixedVertexShader();
+		SetFixedPixelShader();
 		backEndCache.vertexDecl = NULL;
-		renderDevice.SetVertexDecl();
+		SetVertexDecl();
 	}
 }
 
 void vxRenderDevice::SelectVideoTexture( int index ) {
-	renderDevice.videoTexture->current = index;
-	renderDevice.videoTexture->stopped = false;
+	videoTexture->current = index;
+	videoTexture->stopped = false;
 }
 
 /*
@@ -2715,30 +2800,30 @@ Copies the bound texture into the 256x256 target and binds the result; draw also
 void vxRenderDevice::DrawBlurred( int pass ) {
 	D3DSurface *backBuffer;
 
-	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
-	renderDevice.samplerStates[0][3] = D3DTADDRESS_CLAMP;
-	renderDevice.device->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );
-	renderDevice.samplerStates[0][4] = D3DTADDRESS_CLAMP;
-	renderDevice.device->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
-	renderDevice.SetFixedVertexShader();
-	renderDevice.SetFixedPixelShader();
-	renderDevice.SetVertexDecl();
-	renderDevice.ApplyTransforms();
-	renderDevice.ApplyRenderStates();
-	renderDevice.device->GetRenderTarget( 0, &backBuffer );
-	renderDevice.device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
-	renderDevice.device->SetRenderTarget( 0, renderDevice.unknownSurface5E0 );
-	renderDevice.DrawQuad();
-	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5DC, NULL, 0, 0, NULL, 0.0f, 0, NULL );
-	renderDevice.device->SetRenderTarget( 0, backBuffer );
+	SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+	samplerStates[0][3] = D3DTADDRESS_CLAMP;
+	device->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );
+	samplerStates[0][4] = D3DTADDRESS_CLAMP;
+	device->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
+	SetFixedVertexShader();
+	SetFixedPixelShader();
+	SetVertexDecl();
+	ApplyTransforms();
+	ApplyRenderStates();
+	device->GetRenderTarget( 0, &backBuffer );
+	device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
+	device->SetRenderTarget( 0, unknownSurface5E0 );
+	DrawQuad();
+	device->Resolve( 0, NULL, unknownTexture5DC, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	device->SetRenderTarget( 0, backBuffer );
 	backBuffer->Release();
-	renderDevice.device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
-	renderDevice.device->SetTexture( 0, renderDevice.unknownTexture5DC );
-	backEndCache.boundTextures[0] = renderDevice.unknownTexture5DC;
+	device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+	device->SetTexture( 0, unknownTexture5DC );
+	backEndCache.boundTextures[0] = unknownTexture5DC;
 	if ( pass == 1 ) {
-		renderDevice.DrawFullScreenQuad();
+		DrawFullScreenQuad();
 	}
-	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+	SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
 }
 
 /*
@@ -2837,7 +2922,7 @@ void vxRenderDevice::SetOrtho( float left, float right, float bottom, float top,
 	m._14 = -1.0f;
 	m._24 = 1.0f;
 	m._34 = -0.0f;
-	renderDevice.SetProjectionMatrix( (const float *)&m );
+	SetProjectionMatrix( (const float *)&m );
 }
 
 /*
@@ -2948,46 +3033,46 @@ vxRenderDevice::Shutdown
 ================
 */
 void vxRenderDevice::Shutdown( void ) {
-	renderDevice.device->SetVertexShader( NULL );
-	renderDevice.device->SetPixelShader( NULL );
-	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
-	renderDevice.device->SetIndices( NULL );
-	renderDevice.device->SetTexture( 0, NULL );
-	renderDevice.device->SetTexture( 1, NULL );
-	renderDevice.device->SetTexture( 2, NULL );
-	renderDevice.device->SetTexture( 3, NULL );
-	renderDevice.device->SetTexture( 4, NULL );
-	renderDevice.device->SetTexture( 5, NULL );
-	renderDevice.device->SetTexture( 6, NULL );
-	renderDevice.device->SetTexture( 7, NULL );
-	renderDevice.device->SetVertexDeclaration( NULL );
-	renderDevice.ReleaseQuadBuffer();
-	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.vertexBuffers[0] );
-	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.vertexBuffers[1] );
-	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.indexBuffers[0] );
-	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.indexBuffers[1] );
-	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.batchIndexBuffers[0] );
-	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.batchIndexBuffers[1] );
-	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.shadowBuffers[0] );
-	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.shadowBuffers[1] );
-	renderDevice.FreeVertexShaders();
-	renderDevice.FreePixelShaders();
-	renderDevice.FreeFixedPixelShaders();
-	renderDevice.FreeFixedVertexShaders();
-	if ( renderDevice.resolveTexture ) {
-		renderDevice.resolveTexture->Release();
+	device->SetVertexShader( NULL );
+	device->SetPixelShader( NULL );
+	device->SetStreamSource( 0, NULL, 0, 0 );
+	device->SetIndices( NULL );
+	device->SetTexture( 0, NULL );
+	device->SetTexture( 1, NULL );
+	device->SetTexture( 2, NULL );
+	device->SetTexture( 3, NULL );
+	device->SetTexture( 4, NULL );
+	device->SetTexture( 5, NULL );
+	device->SetTexture( 6, NULL );
+	device->SetTexture( 7, NULL );
+	device->SetVertexDeclaration( NULL );
+	ReleaseQuadBuffer();
+	ReleaseVertexStream( (vxVertexStream_t *)&vertexBuffers[0] );
+	ReleaseVertexStream( (vxVertexStream_t *)&vertexBuffers[1] );
+	ReleaseIndexStream( (vxIndexStream_t *)&indexBuffers[0] );
+	ReleaseIndexStream( (vxIndexStream_t *)&indexBuffers[1] );
+	ReleaseIndexStream( (vxIndexStream_t *)&batchIndexBuffers[0] );
+	ReleaseIndexStream( (vxIndexStream_t *)&batchIndexBuffers[1] );
+	ReleaseVertexStream( (vxVertexStream_t *)&shadowBuffers[0] );
+	ReleaseVertexStream( (vxVertexStream_t *)&shadowBuffers[1] );
+	FreeVertexShaders();
+	FreePixelShaders();
+	FreeFixedPixelShaders();
+	FreeFixedVertexShaders();
+	if ( resolveTexture ) {
+		resolveTexture->Release();
 	}
-	renderDevice.resolveTexture = NULL;
-	renderDevice.FreeUnknownTextures();
-	renderDevice.FreeVertexDecls();
-	if ( renderDevice.device ) {
-		renderDevice.device->Release();
+	resolveTexture = NULL;
+	FreeUnknownTextures();
+	FreeVertexDecls();
+	if ( device ) {
+		device->Release();
 	}
-	renderDevice.device = NULL;
-	renderDevice.unknown04 = 0;
-	renderDevice.unknown00 = 0;
+	device = NULL;
+	unknown04 = 0;
+	unknown00 = 0;
 	common->Printf( "----------------------------\nEngine Exit Memory Settings:\n----------------------------\nVertex Buffer Mem : %i\nIndex Buffer Mem : %i\nTexture Memory : %i",
-		renderDevice.vertexStreamMemory, renderDevice.indexStreamMemory, renderDevice.textureMemory );
+		vertexStreamMemory, indexStreamMemory, textureMemory );
 }
 
 /*
@@ -3017,7 +3102,7 @@ ID_INLINE void vxRenderDevice::SetScreenStates( bool loading ) {
 	cullMode = D3DCULL_NONE;
 	SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
 	if ( loading ) {
-		SetColorMask( true, true, true, true );
+		renderDevice.SetColorMask( true, true, true, true );
 	}
 	EnableTexCoordArray( TRUE );
 	EnableVertexColor( TRUE );
@@ -3051,18 +3136,18 @@ void vxRenderDevice::LegalScreen( void ) {
 	float elapsed;
 
 	do {
-		renderDevice.AcquireThreadOwnership( 0 );
-		renderDevice.SetBuffer( 0 );
+		AcquireThreadOwnership( 0 );
+		SetBuffer( 0 );
 		int now = Sys_Milliseconds();
 		int time = now - start;
 		elapsed = time;
 		if ( elapsed > 2900.0f ) {
 			fadeOut = true;
 		}
-		renderDevice.SetScreenStates( false );
+		SetScreenStates( false );
 		if ( legal && legal->texture ) {
-			renderDevice.BindTexture( legal );
-			renderDevice.DrawFullScreenQuad();
+			BindTexture( legal );
+			DrawFullScreenQuad();
 		}
 		if ( fadeIn || fadeOut ) {
 			DWORD color;
@@ -3084,15 +3169,15 @@ void vxRenderDevice::LegalScreen( void ) {
 				color = ( ( (byte)( fraction * 255.0f ) ) << 24 ) | 0x00FFFFFF;
 			}
 			if ( black && black->texture ) {
-				renderDevice.BindTexture( black );
-				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, color );
+				BindTexture( black );
+				DrawRotatedQuad( width, height, 0.0f, 0.0f, 0.0f, false, color );
 			}
 			if ( time >= 100 ) {
 				fadeIn = false;
 			}
 		}
-		renderDevice.Present();
-		renderDevice.ReleaseThreadOwnership( 0 );
+		Present();
+		ReleaseThreadOwnership( 0 );
 	} while ( elapsed < 3000.0f );
 }
 
@@ -3227,7 +3312,7 @@ void vxRenderDevice::StartLoadingScreen( idSessionLocal *session ) {
 	}
 	HANDLE thread = CreateThread( NULL, 0, StartupScreenThread, session, CREATE_SUSPENDED, NULL );
 	XSetThreadProcessor( thread, 0 );
-	renderDevice.ReleaseThreadOwnership( 0 );
+	ReleaseThreadOwnership( 0 );
 	ResumeThread( thread );
 }
 
@@ -3405,8 +3490,8 @@ void vxRenderDevice::StartMapLoadingScreen( void ) {
 	loadingThreadActive = true;
 	HANDLE thread = CreateThread( NULL, 0, MapLoadingScreenThread, NULL, CREATE_SUSPENDED, NULL );
 	XSetThreadProcessor( thread, 0 );
-	renderDevice.FreeDynamicBuffers();
-	renderDevice.ReleaseThreadOwnership( 0 );
+	FreeDynamicBuffers();
+	ReleaseThreadOwnership( 0 );
 	ResumeThread( thread );
 }
 
@@ -3451,10 +3536,10 @@ bool vxRenderDevice::LoadBufferSizes( const idStr &path ) {
 	int numBatchBuffers = 2;
 	char id[16];
 
-	renderDevice.vertexPeak = 0;
-	renderDevice.indexPeak = 0;
-	renderDevice.shadowPeak = 0;
-	renderDevice.batchIndexPeak = 0;
+	vertexPeak = 0;
+	indexPeak = 0;
+	shadowPeak = 0;
+	batchIndexPeak = 0;
 	if ( fileSystem->ReadFile( path.c_str(), &buffer, NULL ) != -1 ) {
 		const char *p = (const char *)buffer;
 		memcpy( id, p, 12 );
@@ -3462,35 +3547,35 @@ bool vxRenderDevice::LoadBufferSizes( const idStr &path ) {
 		if ( idStr::Cmp( id, "VENBUFFER1.2" ) == 0 ) {
 			p += 12;
 			ParseQuotedInt( p, &numVertexBuffers );
-			ParseQuotedInt( p, &renderDevice.vertexRingSize );
+			ParseQuotedInt( p, &vertexRingSize );
 			ParseQuotedInt( p, &numIndexBuffers );
-			ParseQuotedInt( p, &renderDevice.indexRingSize );
+			ParseQuotedInt( p, &indexRingSize );
 			ParseQuotedInt( p, &numShadowBuffers );
-			ParseQuotedInt( p, &renderDevice.shadowRingSize );
+			ParseQuotedInt( p, &shadowRingSize );
 			ParseQuotedInt( p, &numBatchBuffers );
-			ParseQuotedInt( p, &renderDevice.batchIndexCapacity );
+			ParseQuotedInt( p, &batchIndexCapacity );
 			while ( *p != '"' ) {
 				p++;
 			}
 			if ( *p != '\n' ) {
-				renderDevice.dynamicResizing = false;
+				dynamicResizing = false;
 			}
 		}
 		fileSystem->FreeFile( buffer );
 
-		renderDevice.AcquireThreadOwnership( 0 );
-		renderDevice.ResetStreams();
-		renderDevice.FreeDynamicBuffers();
-		idStr resizing = renderDevice.dynamicResizing ? "true" : "false";
+		AcquireThreadOwnership( 0 );
+		ResetStreams();
+		FreeDynamicBuffers();
+		idStr resizing = dynamicResizing ? "true" : "false";
 		common->Printf( "------------------------------\nCreating Dynamic Buffers\n\nVerts            : %i x %i\nIndices          : %i x %i\nShadowVerts      : %i x %i\nLightTri Indices : %i x %i\nDynamic Resizing : %s\n------------------------------\n",
-			numVertexBuffers, renderDevice.vertexRingSize, numIndexBuffers, renderDevice.indexRingSize,
-			numShadowBuffers, renderDevice.shadowRingSize, numBatchBuffers, renderDevice.batchIndexCapacity, resizing.c_str() );
-		renderDevice.CreateDynamicBuffers( renderDevice.vertexRingSize, numVertexBuffers, renderDevice.indexRingSize, numIndexBuffers, renderDevice.shadowRingSize );
-		renderDevice.CreateBatchIndexBuffers( renderDevice.batchIndexCapacity, numBatchBuffers );
-		renderDevice.vertexPeakReached = false;
-		renderDevice.indexPeakReached = false;
-		renderDevice.shadowPeakReached = false;
-		renderDevice.batchIndexPeakReached = false;
+			numVertexBuffers, vertexRingSize, numIndexBuffers, indexRingSize,
+			numShadowBuffers, shadowRingSize, numBatchBuffers, batchIndexCapacity, resizing.c_str() );
+		CreateDynamicBuffers( vertexRingSize, numVertexBuffers, indexRingSize, numIndexBuffers, shadowRingSize );
+		CreateBatchIndexBuffers( batchIndexCapacity, numBatchBuffers );
+		vertexPeakReached = false;
+		indexPeakReached = false;
+		shadowPeakReached = false;
+		batchIndexPeakReached = false;
 		return true;
 	}
 	return false;
@@ -3515,10 +3600,10 @@ void vxRenderDevice::LoadMapBuffers( void ) {
 	sprintf( path, "buffers/%s", name.c_str() );
 	sprintf( defaultPath, "buffers/Default.cfg" );
 	sprintf( fullPath, "%sBase\\Buffers\\%s", fileSystem->VenomBasePath(), name.c_str() );
-	if ( renderDevice.LoadBufferSizes( path ) ) {
+	if ( LoadBufferSizes( path ) ) {
 		return;
 	}
-	renderDevice.LoadBufferSizes( defaultPath );
+	LoadBufferSizes( defaultPath );
 }
 
 /*
@@ -3602,7 +3687,7 @@ bool vxRenderDevice::PrecacheMap( const idStr &map ) {
 		fileSystem->FreeFile( buffer );
 
 		int offset = 0;
-		renderDevice.ReadLine( text, offset, line );
+		ReadLine( text, offset, line );
 		if ( line.Find( "VNMCACHE1." ) != -1 ) {
 			int version;
 			if ( line.Find( "VNMCACHE1.0" ) != -1 ) {
@@ -3611,8 +3696,8 @@ bool vxRenderDevice::PrecacheMap( const idStr &map ) {
 			if ( line.Find( "VNMCACHE1.1" ) != -1 ) {
 				version = 2;
 			}
-			if ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
-				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+			if ( ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
 					globalImages->AddToPrecacheList( line );
 					idImage *image = globalImages->ImageFromFile( line.c_str(), TF_DEFAULT, false, TR_REPEAT, TD_DEFAULT );
 					if ( image ) {
@@ -3621,8 +3706,8 @@ bool vxRenderDevice::PrecacheMap( const idStr &map ) {
 					}
 				}
 			}
-			if ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
-				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+			if ( ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
 					if ( line.Find( ".md5anim", false ) != -1 ) {
 						renderModelManager->AddToPrecacheListStr( line );
 						animationLib.GetAnim( line.c_str() );
@@ -3635,14 +3720,14 @@ bool vxRenderDevice::PrecacheMap( const idStr &map ) {
 					}
 				}
 			}
-			if ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
-				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+			if ( ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
 					collisionModelManager->VenomAddName( line );
 					collisionModelManager->LoadModel( line.c_str(), false );
 				}
 			}
-			if ( version > 1 && renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
-				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+			if ( version > 1 && ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
 					uiManager->VenomAddName( line );
 					uiManager->VenomFindGui( line );
 				}
@@ -3666,99 +3751,99 @@ vxRenderDevice::CreateDevice
 ================
 */
 void vxRenderDevice::CreateDevice( void ) {
-	renderDevice.unknown00 = 1;
-	renderDevice.depthBias = 0.0f;
-	renderDevice.slopeScaleDepthBias = 0.0f;
-	renderDevice.unknown04 = 0;
-	renderDevice.device = NULL;
-	renderDevice.vertexDecl = NULL;
-	renderDevice.unknownDecl5CC = NULL;
-	renderDevice.unknown18 = 13;
-	renderDevice.unknown1C = 0;
-	renderDevice.frameNumber = 0;
-	renderDevice.vertexColorEnabled = 1;
-	renderDevice.unknown34 = 0;
-	renderDevice.textureEnabled = 0;
-	renderDevice.unknown3C = 0;
-	renderDevice.unknown5D0 = false;
-	renderDevice.unknownTexture5D4 = NULL;
-	renderDevice.unknownTexture5DC = NULL;
-	renderDevice.unknownSurface5E0 = NULL;
-	renderDevice.unknownTexture5D8 = NULL;
-	renderDevice.resolveTexture = NULL;
-	renderDevice.unknown40 = false;
-	renderDevice.unknownVertexShader604 = NULL;
-	renderDevice.unknownVertexShader608 = NULL;
-	renderDevice.unknownPixelShader60C = NULL;
-	renderDevice.unknownPixelShader610 = NULL;
-	renderDevice.unknownPixelShader614 = NULL;
-	renderDevice.videoVertexShader = NULL;
-	renderDevice.videoPixelShader = NULL;
-	renderDevice.unknownPixelShader3FBC = NULL;
-	renderDevice.numShaders = 0;
-	renderDevice.vertexShaderIndex = -1;
-	renderDevice.pixelShaderIndex = -1;
-	renderDevice.unknown50 = false;
-	renderDevice.width = 0;
-	renderDevice.height = 0;
-	renderDevice.numTextures = 0;
-	renderDevice.numTexturesNot4A = 0;
-	renderDevice.numTextures4A = 0;
-	renderDevice.unknown80 = 0;
-	renderDevice.numTextures49 = 0;
-	renderDevice.textureMemory = 0;
-	renderDevice.textureMemory49 = 0;
-	renderDevice.polygonOffsetEnabled = 0;
-	renderDevice.projectionChanged = 1;
-	renderDevice.vertexStreamMemory = 0;
-	renderDevice.numVertexStreams = 0;
-	renderDevice.indexStreamMemory = 0;
-	renderDevice.numIndexStreams = 0;
-	renderDevice.quadBuffer = NULL;
-	renderDevice.viewportWidth = 640;
-	renderDevice.viewportHeight = 480;
-	renderDevice.pixelCountFrames = 0;
-	renderDevice.pixelCount = 0;
-	renderDevice.shadersDisabled = false;
-	renderDevice.unknown43 = 1;
-	renderDevice.loadingScreenActive = false;
-	memset( renderDevice.vertexBuffers, 0, sizeof( renderDevice.vertexBuffers ) );
-	memset( renderDevice.indexBuffers, 0, sizeof( renderDevice.indexBuffers ) );
-	memset( renderDevice.shadowBuffers, 0, sizeof( renderDevice.shadowBuffers ) );
-	memset( renderDevice.batchIndexBuffers, 0, sizeof( renderDevice.batchIndexBuffers ) );
-	renderDevice.vertexCurrent = 0;
-	renderDevice.vertexCount = 0;
-	renderDevice.indexCurrent = 0;
-	renderDevice.indexCount = 0;
-	renderDevice.shadowCurrent = 0;
-	renderDevice.shadowCount = 0;
-	renderDevice.batchIndexCurrent = 0;
-	renderDevice.batchIndexCount = 0;
-	renderDevice.batchIndexPercent = 0.0f;
-	renderDevice.vertexPercent = 0.0f;
-	renderDevice.indexPercent = 0.0f;
-	renderDevice.shadowPercent = 0.0f;
-	renderDevice.dynamicResizing = true;
-	renderDevice.vertexPeakReached = false;
-	renderDevice.indexPeakReached = false;
-	renderDevice.shadowPeakReached = false;
-	renderDevice.batchIndexPeakReached = false;
-	renderDevice.batchIndexLocked = 0;
-	renderDevice.batchIndexBufferSize = 0;
-	renderDevice.vertexLocked = 0;
-	renderDevice.vertexBufferSize = 0;
-	renderDevice.vertexMapped = NULL;
-	renderDevice.vertexCapacity = 0;
-	renderDevice.indexLocked = 0;
-	renderDevice.indexBufferSize = 0;
-	renderDevice.indexMapped = NULL;
-	renderDevice.indexCapacity = 0;
-	renderDevice.shadowLocked = 0;
-	renderDevice.shadowBufferSize = 0;
-	renderDevice.shadowCapacity = 0;
-	renderDevice.shadowMapped = NULL;
-	renderDevice.material = NULL;
-	renderDevice.videoTexture = NULL;
+	unknown00 = 1;
+	depthBias = 0.0f;
+	slopeScaleDepthBias = 0.0f;
+	unknown04 = 0;
+	device = NULL;
+	vertexDecl = NULL;
+	unknownDecl5CC = NULL;
+	unknown18 = 13;
+	unknown1C = 0;
+	frameNumber = 0;
+	vertexColorEnabled = 1;
+	unknown34 = 0;
+	textureEnabled = 0;
+	unknown3C = 0;
+	unknown5D0 = false;
+	unknownTexture5D4 = NULL;
+	unknownTexture5DC = NULL;
+	unknownSurface5E0 = NULL;
+	unknownTexture5D8 = NULL;
+	resolveTexture = NULL;
+	unknown40 = false;
+	unknownVertexShader604 = NULL;
+	unknownVertexShader608 = NULL;
+	unknownPixelShader60C = NULL;
+	unknownPixelShader610 = NULL;
+	unknownPixelShader614 = NULL;
+	videoVertexShader = NULL;
+	videoPixelShader = NULL;
+	unknownPixelShader3FBC = NULL;
+	numShaders = 0;
+	vertexShaderIndex = -1;
+	pixelShaderIndex = -1;
+	unknown50 = false;
+	width = 0;
+	height = 0;
+	numTextures = 0;
+	numTexturesNot4A = 0;
+	numTextures4A = 0;
+	unknown80 = 0;
+	numTextures49 = 0;
+	textureMemory = 0;
+	textureMemory49 = 0;
+	polygonOffsetEnabled = 0;
+	projectionChanged = 1;
+	vertexStreamMemory = 0;
+	numVertexStreams = 0;
+	indexStreamMemory = 0;
+	numIndexStreams = 0;
+	quadBuffer = NULL;
+	viewportWidth = 640;
+	viewportHeight = 480;
+	pixelCountFrames = 0;
+	pixelCount = 0;
+	shadersDisabled = false;
+	unknown43 = 1;
+	loadingScreenActive = false;
+	memset( vertexBuffers, 0, sizeof( vertexBuffers ) );
+	memset( indexBuffers, 0, sizeof( indexBuffers ) );
+	memset( shadowBuffers, 0, sizeof( shadowBuffers ) );
+	memset( batchIndexBuffers, 0, sizeof( batchIndexBuffers ) );
+	vertexCurrent = 0;
+	vertexCount = 0;
+	indexCurrent = 0;
+	indexCount = 0;
+	shadowCurrent = 0;
+	shadowCount = 0;
+	batchIndexCurrent = 0;
+	batchIndexCount = 0;
+	batchIndexPercent = 0.0f;
+	vertexPercent = 0.0f;
+	indexPercent = 0.0f;
+	shadowPercent = 0.0f;
+	dynamicResizing = true;
+	vertexPeakReached = false;
+	indexPeakReached = false;
+	shadowPeakReached = false;
+	batchIndexPeakReached = false;
+	batchIndexLocked = 0;
+	batchIndexBufferSize = 0;
+	vertexLocked = 0;
+	vertexBufferSize = 0;
+	vertexMapped = NULL;
+	vertexCapacity = 0;
+	indexLocked = 0;
+	indexBufferSize = 0;
+	indexMapped = NULL;
+	indexCapacity = 0;
+	shadowLocked = 0;
+	shadowBufferSize = 0;
+	shadowCapacity = 0;
+	shadowMapped = NULL;
+	material = NULL;
+	videoTexture = NULL;
 
 	renderSettings.unknown0C = 1;
 	renderSettings.unknown10 = 1;
@@ -3813,16 +3898,16 @@ void vxRenderDevice::CreateDevice( void ) {
 	renderSettings.clearColor = 0;
 	renderSettings.unknown9C = 0;
 	renderSettings.multisample = true;
-	renderDevice.unknownStr84 = "";
-	renderDevice.vertexColor[2] = 0.0f;
-	renderDevice.vertexColor[1] = 0.0f;
-	renderDevice.vertexColor[0] = 0.0f;
-	renderDevice.vertexColor[3] = 1.0f;
+	unknownStr84 = "";
+	vertexColor[2] = 0.0f;
+	vertexColor[1] = 0.0f;
+	vertexColor[0] = 0.0f;
+	vertexColor[3] = 1.0f;
 	xenonFrameStats[0] = 0;
 	sprintf( renderSettings.description, "Render States:\nEngine Managed : %i\nStencil Testing : %i", !renderSettings.unmanagedStates, renderSettings.stencilTesting );
 	renderSettings.unknown38 = 1;
 	renderSettings.fillMode = D3DFILL_SOLID;
-	renderDevice.unknown04 = 1;
+	unknown04 = 1;
 
 	XVIDEO_MODE mode;
 	XGetVideoMode( &mode );
@@ -3837,7 +3922,7 @@ void vxRenderDevice::CreateDevice( void ) {
 		glConfig.vidHeight = mode.dwDisplayHeight;
 	}
 	r_aspectRatio.SetInteger( mode.fIsWideScreen );
-	renderDevice.aspectRatio = r_aspectRatio.GetInteger();
+	aspectRatio = r_aspectRatio.GetInteger();
 
 	D3DPRESENT_PARAMETERS parms;
 	memset( &parms, 0, sizeof( parms ) );
@@ -3845,10 +3930,10 @@ void vxRenderDevice::CreateDevice( void ) {
 	parms.BackBufferHeight = glConfig.vidHeight;
 	parms.BackBufferFormat = D3DFMT_X8R8G8B8;
 	parms.BackBufferCount = 1;
-	renderDevice.unknown5E8 = false;
+	unknown5E8 = false;
 	if ( glConfig.vidWidth <= 848 ) {
 		parms.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
-		renderDevice.unknown5E8 = true;
+		unknown5E8 = true;
 	} else {
 		parms.MultiSampleType = D3DMULTISAMPLE_NONE;
 	}
@@ -3858,18 +3943,18 @@ void vxRenderDevice::CreateDevice( void ) {
 	parms.EnableAutoDepthStencil = TRUE;
 	parms.AutoDepthStencilFormat = D3DFMT_D24S8;
 	parms.PresentationInterval = D3DPRESENT_INTERVAL_TWO;
-	if ( Direct3D_CreateDevice( 0, D3DDEVTYPE_HAL, (void *)renderDevice.unknown14, 0, &parms, &renderDevice.device ) != D3D_OK || !renderDevice.device ) {
+	if ( Direct3D_CreateDevice( 0, D3DDEVTYPE_HAL, (void *)unknown14, 0, &parms, &device ) != D3D_OK || !device ) {
 		common->Warning( "--- Venom --- D3DCreateDevice() failed" );
 	}
-	renderDevice.width = parms.BackBufferWidth;
-	renderDevice.height = parms.BackBufferHeight;
-	renderDevice.viewportWidth = parms.BackBufferWidth;
-	renderDevice.viewportHeight = parms.BackBufferHeight;
+	width = parms.BackBufferWidth;
+	height = parms.BackBufferHeight;
+	viewportWidth = parms.BackBufferWidth;
+	viewportHeight = parms.BackBufferHeight;
 	InitializeCriticalSection( &deviceOwnershipLock );
 	deviceThreadOwnership = true;
-	renderDevice.ownerThreadId = 0;
-	renderDevice.threadOwned = false;
-	renderDevice.AcquireThreadOwnership( 0 );
+	ownerThreadId = 0;
+	threadOwned = false;
+	AcquireThreadOwnership( 0 );
 }
 
 /*
@@ -3880,21 +3965,21 @@ vxRenderDevice::Init
 void vxRenderDevice::Init( void ) {
 	int i;
 
-	glConfig.vidWidth = renderDevice.width;
-	glConfig.vidHeight = renderDevice.height;
-	r_aspectRatio.SetInteger( renderDevice.aspectRatio );
+	glConfig.vidWidth = width;
+	glConfig.vidHeight = height;
+	r_aspectRatio.SetInteger( aspectRatio );
 
 	for ( i = 0; i < D3DRS_MAX; i++ ) {
-		renderDevice.renderStates[i] = 0;
+		renderStates[i] = 0;
 	}
 	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
-		renderDevice.device->GetRenderState( allRenderStates[i], &renderDevice.renderStates[allRenderStates[i]] );
+		device->GetRenderState( allRenderStates[i], &renderStates[allRenderStates[i]] );
 	}
-	renderDevice.alphaTestEnable = renderDevice.renderStates[D3DRS_ALPHATESTENABLE];
-	renderDevice.cullMode = (D3DCULL)renderDevice.renderStates[D3DRS_CULLMODE];
-	renderDevice.stencilTestEnable = renderDevice.renderStates[D3DRS_STENCILENABLE];
-	renderDevice.twoSidedStencilEnable = renderDevice.renderStates[D3DRS_TWOSIDEDSTENCILMODE];
-	renderDevice.device->SetRenderState( D3DRS_PRESENTIMMEDIATETHRESHOLD, 100 );
+	alphaTestEnable = renderStates[D3DRS_ALPHATESTENABLE];
+	cullMode = (D3DCULL)renderStates[D3DRS_CULLMODE];
+	stencilTestEnable = renderStates[D3DRS_STENCILENABLE];
+	twoSidedStencilEnable = renderStates[D3DRS_TWOSIDEDSTENCILMODE];
+	device->SetRenderState( D3DRS_PRESENTIMMEDIATETHRESHOLD, 100 );
 
 	for ( i = 0; i < 8; i++ ) {
 		backEndCache.boundTextures[i] = (D3DBaseTexture *)-1;
@@ -3902,195 +3987,223 @@ void vxRenderDevice::Init( void ) {
 	backEndCache.vertexShader = (D3DVertexShader *)-1;
 	backEndCache.pixelShader = (D3DPixelShader *)-1;
 	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
-	renderDevice.ResetStreams();
+	ResetStreams();
 
-	memset( renderDevice.vertexConstants, 0, sizeof( renderDevice.vertexConstants ) );
-	renderDevice.device->SetVertexShaderConstantF( 0, renderDevice.vertexConstants[0].ToFloatPtr(), 256 );
-	memset( renderDevice.boolConstants, 0, sizeof( renderDevice.boolConstants ) );
-	renderDevice.device->SetVertexShaderConstantB( 0, renderDevice.boolConstants, 16 );
-	renderDevice.texGenDirty = TRUE;
-	memset( renderDevice.pixelConstants, 0, sizeof( renderDevice.pixelConstants ) );
-	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0].ToFloatPtr(), 32 );
+	memset( vertexConstants, 0, sizeof( vertexConstants ) );
+	device->SetVertexShaderConstantF( 0, vertexConstants[0].ToFloatPtr(), 256 );
+	memset( boolConstants, 0, sizeof( boolConstants ) );
+	device->SetVertexShaderConstantB( 0, boolConstants, 16 );
+	texGenDirty = TRUE;
+	memset( pixelConstants, 0, sizeof( pixelConstants ) );
+	device->SetPixelShaderConstantF( 0, pixelConstants[0].ToFloatPtr(), 32 );
 
-	renderDevice.vertexShaderDefines[0].Name = "PROGRAM_ENV_BASE";
-	renderDevice.vertexShaderDefines[0].Definition = "0";
-	renderDevice.vertexShaderDefines[1].Name = "PROGRAM_LOCAL_BASE";
-	renderDevice.vertexShaderDefines[1].Definition = "18";
-	renderDevice.vertexShaderDefines[2].Name = "STATE_BASE";
-	renderDevice.vertexShaderDefines[2].Definition = "28";
-	renderDevice.vertexShaderDefines[3].Name = "CONSTANTS_BASE";
-	renderDevice.vertexShaderDefines[3].Definition = "60";
-	renderDevice.vertexShaderDefines[4].Name = "STATE_BASE_MVP";
-	renderDevice.vertexShaderDefines[4].Definition = "STATE_BASE + 0";
-	renderDevice.vertexShaderDefines[5].Name = "STATE_BASE_MV";
-	renderDevice.vertexShaderDefines[5].Definition = "STATE_BASE + 4";
-	renderDevice.vertexShaderDefines[6].Name = "STATE_BASE_P";
-	renderDevice.vertexShaderDefines[6].Definition = "STATE_BASE + 8";
-	renderDevice.vertexShaderDefines[7].Name = "RESULT_COLOR";
-	renderDevice.vertexShaderDefines[7].Definition = "oD0";
-	renderDevice.vertexShaderDefines[8].Name = "RESULT_COLOR_PRIMARY";
-	renderDevice.vertexShaderDefines[8].Definition = "oD0";
-	renderDevice.vertexShaderDefines[9].Name = "RESULT_COLOR_SECONDARY";
-	renderDevice.vertexShaderDefines[9].Definition = "oD1";
-	renderDevice.vertexShaderDefines[10].Name = "VERTEX_POSITION";
-	renderDevice.vertexShaderDefines[10].Definition = "v0";
-	renderDevice.vertexShaderDefines[11].Name = "VERTEX_TANGENT";
-	renderDevice.vertexShaderDefines[11].Definition = "v2";
-	renderDevice.vertexShaderDefines[12].Name = "VERTEX_BINORMAL";
-	renderDevice.vertexShaderDefines[12].Definition = "v3";
-	renderDevice.vertexShaderDefines[13].Name = "VERTEX_NORMAL";
-	renderDevice.vertexShaderDefines[13].Definition = "v4";
-	renderDevice.vertexShaderDefines[14].Name = "VERTEX_COLOR";
-	renderDevice.vertexShaderDefines[14].Definition = "v1";
-	renderDevice.vertexShaderDefines[15].Name = "VERTEX_TEXCOORD";
-	renderDevice.vertexShaderDefines[15].Definition = "v5";
-	renderDevice.vertexShaderDefines[16].Name = NULL;
-	renderDevice.vertexShaderDefines[16].Definition = NULL;
-	renderDevice.pixelShaderDefines[0].Name = "PROGRAM_ENV_BASE";
-	renderDevice.pixelShaderDefines[0].Definition = "0";
-	renderDevice.pixelShaderDefines[1].Name = "PROGRAM_LOCAL_BASE";
-	renderDevice.pixelShaderDefines[1].Definition = "8";
-	renderDevice.pixelShaderDefines[2].Name = "CONSTANTS_BASE_PLUS_0";
-	renderDevice.pixelShaderDefines[2].Definition = "c15";
-	renderDevice.pixelShaderDefines[3].Name = "CONSTANTS_BASE_PLUS_1";
-	renderDevice.pixelShaderDefines[3].Definition = "c16";
-	renderDevice.pixelShaderDefines[4].Name = "CONSTANTS_BASE_PLUS_2";
-	renderDevice.pixelShaderDefines[4].Definition = "c17";
-	renderDevice.pixelShaderDefines[5].Name = "CONSTANTS_BASE_PLUS_3";
-	renderDevice.pixelShaderDefines[5].Definition = "c18";
-	renderDevice.pixelShaderDefines[6].Name = "CONSTANTS_BASE_PLUS_4";
-	renderDevice.pixelShaderDefines[6].Definition = "c19";
-	renderDevice.pixelShaderDefines[7].Name = "CONSTANTS_BASE_PLUS_5";
-	renderDevice.pixelShaderDefines[7].Definition = "c20";
-	renderDevice.pixelShaderDefines[8].Name = "CONSTANTS_BASE_PLUS_6";
-	renderDevice.pixelShaderDefines[8].Definition = "c21";
-	renderDevice.pixelShaderDefines[9].Name = "CONSTANTS_BASE_PLUS_7";
-	renderDevice.pixelShaderDefines[9].Definition = "c22";
-	renderDevice.pixelShaderDefines[10].Name = "CONSTANTS_BASE_PLUS_8";
-	renderDevice.pixelShaderDefines[10].Definition = "c23";
-	renderDevice.pixelShaderDefines[11].Name = "CONSTANTS_BASE_PLUS_9";
-	renderDevice.pixelShaderDefines[11].Definition = "c24";
-	renderDevice.pixelShaderDefines[12].Name = "CONSTANTS_BASE_PLUS_10";
-	renderDevice.pixelShaderDefines[12].Definition = "c25";
-	renderDevice.pixelShaderDefines[13].Name = "CONSTANTS_BASE_PLUS_11";
-	renderDevice.pixelShaderDefines[13].Definition = "c26";
-	renderDevice.pixelShaderDefines[14].Name = "CONSTANTS_BASE_PLUS_12";
-	renderDevice.pixelShaderDefines[14].Definition = "c27";
-	renderDevice.pixelShaderDefines[15].Name = "CONSTANTS_BASE_PLUS_13";
-	renderDevice.pixelShaderDefines[15].Definition = "c28";
-	renderDevice.pixelShaderDefines[16].Name = "CONSTANTS_BASE_PLUS_14";
-	renderDevice.pixelShaderDefines[16].Definition = "c29";
-	renderDevice.pixelShaderDefines[17].Name = "CONSTANTS_BASE_PLUS_15";
-	renderDevice.pixelShaderDefines[17].Definition = "c30";
-	renderDevice.pixelShaderDefines[18].Name = "CONSTANTS_BASE_PLUS_16";
-	renderDevice.pixelShaderDefines[18].Definition = "c31";
-	renderDevice.pixelShaderDefines[19].Name = "PROGRAM_ENV_BASE_PLUS_0";
-	renderDevice.pixelShaderDefines[19].Definition = "c0";
-	renderDevice.pixelShaderDefines[20].Name = "PROGRAM_ENV_BASE_PLUS_1";
-	renderDevice.pixelShaderDefines[20].Definition = "c1";
-	renderDevice.pixelShaderDefines[21].Name = "PROGRAM_ENV_BASE_PLUS_2";
-	renderDevice.pixelShaderDefines[21].Definition = "c2";
-	renderDevice.pixelShaderDefines[22].Name = "PROGRAM_LOCAL_BASE_PLUS_0";
-	renderDevice.pixelShaderDefines[22].Definition = "c8";
-	renderDevice.pixelShaderDefines[23].Name = "PROGRAM_LOCAL_BASE_PLUS_1";
-	renderDevice.pixelShaderDefines[23].Definition = "c9";
-	renderDevice.pixelShaderDefines[24].Name = "PROGRAM_LOCAL_BASE_PLUS_2";
-	renderDevice.pixelShaderDefines[24].Definition = "c10";
-	renderDevice.pixelShaderDefines[25].Name = "PROGRAM_LOCAL_BASE_PLUS_3";
-	renderDevice.pixelShaderDefines[25].Definition = "c11";
-	renderDevice.pixelShaderDefines[26].Name = "PROGRAM_LOCAL_BASE_PLUS_4";
-	renderDevice.pixelShaderDefines[26].Definition = "c12";
-	renderDevice.pixelShaderDefines[27].Name = "PROGRAM_LOCAL_BASE_PLUS_5";
-	renderDevice.pixelShaderDefines[27].Definition = "c13";
-	renderDevice.pixelShaderDefines[28].Name = "PROGRAM_LOCAL_BASE_PLUS_6";
-	renderDevice.pixelShaderDefines[28].Definition = "c14";
-	renderDevice.pixelShaderDefines[29].Name = "FRAGMENT_COLOR";
-	renderDevice.pixelShaderDefines[29].Definition = "v0";
-	renderDevice.pixelShaderDefines[30].Name = "UNUSED";
-	renderDevice.pixelShaderDefines[30].Definition = "0";
-	renderDevice.pixelShaderDefines[31].Name = NULL;
-	renderDevice.pixelShaderDefines[31].Definition = NULL;
+	vertexShaderDefines[0].Name = "PROGRAM_ENV_BASE";
+	vertexShaderDefines[0].Definition = "0";
+	vertexShaderDefines[1].Name = "PROGRAM_LOCAL_BASE";
+	vertexShaderDefines[1].Definition = "18";
+	vertexShaderDefines[2].Name = "STATE_BASE";
+	vertexShaderDefines[2].Definition = "28";
+	vertexShaderDefines[3].Name = "CONSTANTS_BASE";
+	vertexShaderDefines[3].Definition = "60";
+	vertexShaderDefines[4].Name = "STATE_BASE_MVP";
+	vertexShaderDefines[4].Definition = "STATE_BASE + 0";
+	vertexShaderDefines[5].Name = "STATE_BASE_MV";
+	vertexShaderDefines[5].Definition = "STATE_BASE + 4";
+	vertexShaderDefines[6].Name = "STATE_BASE_P";
+	vertexShaderDefines[6].Definition = "STATE_BASE + 8";
+	vertexShaderDefines[7].Name = "RESULT_COLOR";
+	vertexShaderDefines[7].Definition = "oD0";
+	vertexShaderDefines[8].Name = "RESULT_COLOR_PRIMARY";
+	vertexShaderDefines[8].Definition = "oD0";
+	vertexShaderDefines[9].Name = "RESULT_COLOR_SECONDARY";
+	vertexShaderDefines[9].Definition = "oD1";
+	vertexShaderDefines[10].Name = "VERTEX_POSITION";
+	vertexShaderDefines[10].Definition = "v0";
+	vertexShaderDefines[11].Name = "VERTEX_TANGENT";
+	vertexShaderDefines[11].Definition = "v2";
+	vertexShaderDefines[12].Name = "VERTEX_BINORMAL";
+	vertexShaderDefines[12].Definition = "v3";
+	vertexShaderDefines[13].Name = "VERTEX_NORMAL";
+	vertexShaderDefines[13].Definition = "v4";
+	vertexShaderDefines[14].Name = "VERTEX_COLOR";
+	vertexShaderDefines[14].Definition = "v1";
+	vertexShaderDefines[15].Name = "VERTEX_TEXCOORD";
+	vertexShaderDefines[15].Definition = "v5";
+	vertexShaderDefines[16].Name = NULL;
+	vertexShaderDefines[16].Definition = NULL;
+	pixelShaderDefines[0].Name = "PROGRAM_ENV_BASE";
+	pixelShaderDefines[0].Definition = "0";
+	pixelShaderDefines[1].Name = "PROGRAM_LOCAL_BASE";
+	pixelShaderDefines[1].Definition = "8";
+	pixelShaderDefines[2].Name = "CONSTANTS_BASE_PLUS_0";
+	pixelShaderDefines[2].Definition = "c15";
+	pixelShaderDefines[3].Name = "CONSTANTS_BASE_PLUS_1";
+	pixelShaderDefines[3].Definition = "c16";
+	pixelShaderDefines[4].Name = "CONSTANTS_BASE_PLUS_2";
+	pixelShaderDefines[4].Definition = "c17";
+	pixelShaderDefines[5].Name = "CONSTANTS_BASE_PLUS_3";
+	pixelShaderDefines[5].Definition = "c18";
+	pixelShaderDefines[6].Name = "CONSTANTS_BASE_PLUS_4";
+	pixelShaderDefines[6].Definition = "c19";
+	pixelShaderDefines[7].Name = "CONSTANTS_BASE_PLUS_5";
+	pixelShaderDefines[7].Definition = "c20";
+	pixelShaderDefines[8].Name = "CONSTANTS_BASE_PLUS_6";
+	pixelShaderDefines[8].Definition = "c21";
+	pixelShaderDefines[9].Name = "CONSTANTS_BASE_PLUS_7";
+	pixelShaderDefines[9].Definition = "c22";
+	pixelShaderDefines[10].Name = "CONSTANTS_BASE_PLUS_8";
+	pixelShaderDefines[10].Definition = "c23";
+	pixelShaderDefines[11].Name = "CONSTANTS_BASE_PLUS_9";
+	pixelShaderDefines[11].Definition = "c24";
+	pixelShaderDefines[12].Name = "CONSTANTS_BASE_PLUS_10";
+	pixelShaderDefines[12].Definition = "c25";
+	pixelShaderDefines[13].Name = "CONSTANTS_BASE_PLUS_11";
+	pixelShaderDefines[13].Definition = "c26";
+	pixelShaderDefines[14].Name = "CONSTANTS_BASE_PLUS_12";
+	pixelShaderDefines[14].Definition = "c27";
+	pixelShaderDefines[15].Name = "CONSTANTS_BASE_PLUS_13";
+	pixelShaderDefines[15].Definition = "c28";
+	pixelShaderDefines[16].Name = "CONSTANTS_BASE_PLUS_14";
+	pixelShaderDefines[16].Definition = "c29";
+	pixelShaderDefines[17].Name = "CONSTANTS_BASE_PLUS_15";
+	pixelShaderDefines[17].Definition = "c30";
+	pixelShaderDefines[18].Name = "CONSTANTS_BASE_PLUS_16";
+	pixelShaderDefines[18].Definition = "c31";
+	pixelShaderDefines[19].Name = "PROGRAM_ENV_BASE_PLUS_0";
+	pixelShaderDefines[19].Definition = "c0";
+	pixelShaderDefines[20].Name = "PROGRAM_ENV_BASE_PLUS_1";
+	pixelShaderDefines[20].Definition = "c1";
+	pixelShaderDefines[21].Name = "PROGRAM_ENV_BASE_PLUS_2";
+	pixelShaderDefines[21].Definition = "c2";
+	pixelShaderDefines[22].Name = "PROGRAM_LOCAL_BASE_PLUS_0";
+	pixelShaderDefines[22].Definition = "c8";
+	pixelShaderDefines[23].Name = "PROGRAM_LOCAL_BASE_PLUS_1";
+	pixelShaderDefines[23].Definition = "c9";
+	pixelShaderDefines[24].Name = "PROGRAM_LOCAL_BASE_PLUS_2";
+	pixelShaderDefines[24].Definition = "c10";
+	pixelShaderDefines[25].Name = "PROGRAM_LOCAL_BASE_PLUS_3";
+	pixelShaderDefines[25].Definition = "c11";
+	pixelShaderDefines[26].Name = "PROGRAM_LOCAL_BASE_PLUS_4";
+	pixelShaderDefines[26].Definition = "c12";
+	pixelShaderDefines[27].Name = "PROGRAM_LOCAL_BASE_PLUS_5";
+	pixelShaderDefines[27].Definition = "c13";
+	pixelShaderDefines[28].Name = "PROGRAM_LOCAL_BASE_PLUS_6";
+	pixelShaderDefines[28].Definition = "c14";
+	pixelShaderDefines[29].Name = "FRAGMENT_COLOR";
+	pixelShaderDefines[29].Definition = "v0";
+	pixelShaderDefines[30].Name = "UNUSED";
+	pixelShaderDefines[30].Definition = "0";
+	pixelShaderDefines[31].Name = NULL;
+	pixelShaderDefines[31].Definition = NULL;
 
-	renderDevice.CreateVertexDecls();
-	renderDevice.CreateRenderTargets();
-	renderDevice.CreateResolveTexture();
-	renderDevice.LoadFixedVertexShaders();
-	renderDevice.LoadFixedPixelShaders();
+	CreateVertexDecls();
+	CreateRenderTargets();
+	CreateResolveTexture();
+	LoadFixedVertexShaders();
+	LoadFixedPixelShaders();
 	for ( i = 0; i < MAX_XENON_SHADERS; i++ ) {
-		renderDevice.vertexShaders[i] = NULL;
-		renderDevice.pixelShaders[i] = NULL;
+		vertexShaders[i] = NULL;
+		pixelShaders[i] = NULL;
 	}
 
-	renderDevice.viewport.X = 0;
-	renderDevice.viewport.Y = 0;
-	renderDevice.viewport.Width = renderDevice.width;
-	renderDevice.viewport.Height = renderDevice.height;
-	renderDevice.viewport.MinZ = 0.0f;
-	renderDevice.viewport.MaxZ = 1.0f;
-	renderDevice.scaleX = renderDevice.width * ( 1.0f / 640.0f );
-	renderDevice.scaleY = renderDevice.height * ( 1.0f / 480.0f );
+	viewport.X = 0;
+	viewport.Y = 0;
+	viewport.Width = width;
+	viewport.Height = height;
+	viewport.MinZ = 0.0f;
+	viewport.MaxZ = 1.0f;
+	scaleX = width * ( 1.0f / 640.0f );
+	scaleY = height * ( 1.0f / 480.0f );
 
-	renderDevice.IdentityMatrix( renderDevice.projectionMatrix );
-	renderDevice.SetProjectionMatrix( renderDevice.projectionMatrix );
-	renderDevice.IdentityMatrix( renderDevice.modelViewMatrix );
-	renderDevice.IdentityMatrix( renderDevice.texGenPlanes[0][0] );
-	renderDevice.IdentityMatrix( renderDevice.texGenPlanes[1][0] );
-	renderDevice.texGenPlanes[0][3][2] = 0.0f;
-	renderDevice.texGenPlanes[0][2][3] = 0.0f;
-	renderDevice.texGenPlanes[1][3][2] = 0.0f;
-	renderDevice.texGenPlanes[1][2][3] = 0.0f;
+	IdentityMatrix( projectionMatrix );
+	SetProjectionMatrix( projectionMatrix );
+	IdentityMatrix( modelViewMatrix );
+	IdentityMatrix( texGenPlanes[0][0] );
+	IdentityMatrix( texGenPlanes[1][0] );
+	texGenPlanes[0][3][2] = 0.0f;
+	texGenPlanes[0][2][3] = 0.0f;
+	texGenPlanes[1][3][2] = 0.0f;
+	texGenPlanes[1][2][3] = 0.0f;
 
 	for ( i = 0; i < 8; i++ ) {
-		renderDevice.samplerStates[i][6] = (DWORD)-1;
-		renderDevice.samplerStates[i][1] = D3DTEXF_NONE;
-		renderDevice.samplerStates[i][0] = D3DTEXF_NONE;
-		renderDevice.samplerStates[i][2] = D3DTEXF_NONE;
-		renderDevice.samplerStates[i][8] = (DWORD)-1;
-		renderDevice.samplerStates[i][7] = (DWORD)-1;
-		renderDevice.samplerStates[i][3] = 1;
-		renderDevice.samplerStates[i][4] = 1;
-		renderDevice.samplerStates[i][5] = 1;
-		renderDevice.samplerStates[i][10] = 13;
-		renderDevice.samplerStates[i][9] = 0;
+		samplerStates[i][6] = (DWORD)-1;
+		samplerStates[i][1] = D3DTEXF_NONE;
+		samplerStates[i][0] = D3DTEXF_NONE;
+		samplerStates[i][2] = D3DTEXF_NONE;
+		samplerStates[i][8] = (DWORD)-1;
+		samplerStates[i][7] = (DWORD)-1;
+		samplerStates[i][3] = 1;
+		samplerStates[i][4] = 1;
+		samplerStates[i][5] = 1;
+		samplerStates[i][10] = 13;
+		samplerStates[i][9] = 0;
 	}
-	renderDevice.SetFixedVertexShader();
-	renderDevice.SetFixedPixelShader();
+	SetFixedVertexShader();
+	SetFixedPixelShader();
 	for ( i = 0; i < 4; i++ ) {
-		renderDevice.texGenEnabled[0][i] = FALSE;
-		renderDevice.texGenEnabled[1][i] = FALSE;
-		renderDevice.unknown3F64[i] = 0;
+		texGenEnabled[0][i] = FALSE;
+		texGenEnabled[1][i] = FALSE;
+		unknown3F64[i] = 0;
 	}
 
 	int currenttmu = backEnd.glState.currenttmu;
 	for ( i = 0; i < 2; i++ ) {
 		backEnd.glState.currenttmu = i;
-		renderDevice.EnableTexCoordArray( TRUE );
-		renderDevice.SetTexCoord( 0.0f, 0.0f, 0.0f, 1.0f );
+		EnableTexCoordArray( TRUE );
+		SetTexCoord( 0.0f, 0.0f, 0.0f, 1.0f );
 	}
 	backEnd.glState.currenttmu = currenttmu;
-	renderDevice.SetUnknown34( FALSE );
-	renderDevice.SetTextureEnabled( FALSE );
-	renderDevice.SetUnknown3C( FALSE );
-	renderDevice.SetViewOrigin( idVec3( 0.0f, 0.0f, 0.0f ) );
+	SetUnknown34( FALSE );
+	SetTextureEnabled( FALSE );
+	SetUnknown3C( FALSE );
+	SetViewOrigin( idVec3( 0.0f, 0.0f, 0.0f ) );
 
-	renderDevice.vertexRingSize = 60000;
-	renderDevice.indexRingSize = 60000;
-	renderDevice.shadowRingSize = 60000;
-	renderDevice.batchIndexCapacity = 90000;
-	renderDevice.vertexPeak = 0;
-	renderDevice.vertexUsedTotal = 0;
-	renderDevice.indexPeak = 0;
-	renderDevice.indexUsedTotal = 0;
-	renderDevice.shadowPeak = 0;
-	renderDevice.shadowUsedTotal = 0;
-	renderDevice.batchIndexPeak = 0;
-	renderDevice.batchIndexUsedTotal = 0;
-	renderDevice.LoadMapBuffers();
-	renderDevice.CreateQuadBuffer();
+	vertexRingSize = 60000;
+	indexRingSize = 60000;
+	shadowRingSize = 60000;
+	batchIndexCapacity = 90000;
+	vertexPeak = 0;
+	vertexUsedTotal = 0;
+	indexPeak = 0;
+	indexUsedTotal = 0;
+	shadowPeak = 0;
+	shadowUsedTotal = 0;
+	batchIndexPeak = 0;
+	batchIndexUsedTotal = 0;
+	LoadMapBuffers();
+	CreateQuadBuffer();
 
 	renderSettings.overrideClearColor = 1;
 	renderSettings.clearColor = 0;
-	renderDevice.SetBuffer( 0 );
-	renderDevice.Present();
+	SetBuffer( 0 );
+	Present();
 	renderSettings.overrideClearColor = 0;
+}
+
+/*
+================
+SwapShort / SwapInt
+
+The value's bytes in the opposite order. Retail has the second one three times, once each for
+int, unsigned int and float by the look of it. Names UNVERIFIED.
+================
+*/
+short SwapShort( short s ) {
+	byte *b = (byte *)&s;
+	return ( b[1] << 8 ) + b[0];
+}
+
+void SwapInt( int &i ) {
+	byte *b = (byte *)&i;
+	i = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+}
+
+void SwapInt( unsigned int &i ) {
+	byte *b = (byte *)&i;
+	i = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+}
+
+void SwapInt( float &f ) {
+	byte *b = (byte *)&f;
+	*(int *)&f = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
 }

@@ -95,12 +95,12 @@ RB_ARB2_DrawInteraction
 #ifdef _XENON
 void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 	// load all the vertex program parameters
-	XenonCopyConstant( renderDevice.vertexConstants[PP_LIGHT_ORIGIN], din->localLightOrigin );
-	XenonCopyConstant( renderDevice.vertexConstants[PP_VIEW_ORIGIN], din->localViewOrigin );
-	memcpy( renderDevice.vertexConstants[PP_LIGHT_PROJECT_S].ToFloatPtr(), din->lightProjection[0].ToFloatPtr(), sizeof( din->lightProjection ) );
-	memcpy( renderDevice.vertexConstants[PP_BUMP_MATRIX_S].ToFloatPtr(), din->bumpMatrix[0].ToFloatPtr(), sizeof( din->bumpMatrix ) );
-	memcpy( renderDevice.vertexConstants[PP_DIFFUSE_MATRIX_S].ToFloatPtr(), din->diffuseMatrix[0].ToFloatPtr(), sizeof( din->diffuseMatrix ) );
-	memcpy( renderDevice.vertexConstants[PP_SPECULAR_MATRIX_S].ToFloatPtr(), din->specularMatrix[0].ToFloatPtr(), sizeof( din->specularMatrix ) );
+	XenonCopyConstant( renderDevice.GetVertexConstant( PP_LIGHT_ORIGIN ), din->localLightOrigin );
+	XenonCopyConstant( renderDevice.GetVertexConstant( PP_VIEW_ORIGIN ), din->localViewOrigin );
+	memcpy( renderDevice.GetVertexConstant( PP_LIGHT_PROJECT_S ).ToFloatPtr(), din->lightProjection[0].ToFloatPtr(), sizeof( din->lightProjection ) );
+	memcpy( renderDevice.GetVertexConstant( PP_BUMP_MATRIX_S ).ToFloatPtr(), din->bumpMatrix[0].ToFloatPtr(), sizeof( din->bumpMatrix ) );
+	memcpy( renderDevice.GetVertexConstant( PP_DIFFUSE_MATRIX_S ).ToFloatPtr(), din->diffuseMatrix[0].ToFloatPtr(), sizeof( din->diffuseMatrix ) );
+	memcpy( renderDevice.GetVertexConstant( PP_SPECULAR_MATRIX_S ).ToFloatPtr(), din->specularMatrix[0].ToFloatPtr(), sizeof( din->specularMatrix ) );
 
 	static const float zeroOne[4] = { 0, 1, 0, 0 };
 	static const float oneZero[4] = { 1, 0, 0, 0 };
@@ -117,13 +117,13 @@ void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, negOneOne );
 		break;
 	}
-	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, renderDevice.vertexConstants[PP_LIGHT_ORIGIN].ToFloatPtr(), 13 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, renderDevice.GetVertexConstant( PP_LIGHT_ORIGIN ).ToFloatPtr(), 13 );
 
 	// set the constant colors
-	XenonCopyConstant( renderDevice.pixelConstants[0], din->diffuseColor );
-	XenonCopyConstant( renderDevice.pixelConstants[1], din->specularColor );
-	XenonCopyConstant( renderDevice.pixelConstants[2], din->specularParms );
-	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0].ToFloatPtr(), 3 );
+	XenonCopyConstant( renderDevice.GetPixelConstant( 0 ), din->diffuseColor );
+	XenonCopyConstant( renderDevice.GetPixelConstant( 1 ), din->specularColor );
+	XenonCopyConstant( renderDevice.GetPixelConstant( 2 ), din->specularParms );
+	renderDevice.GetDevice()->SetPixelShaderConstantF( 0, renderDevice.GetPixelConstant( 0 ).ToFloatPtr(), 3 );
 
 	// set the textures
 
@@ -148,7 +148,7 @@ void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 	din->specularImage->Bind();
 
 	// draw it
-	renderDevice.material = din->surf->material;
+	renderDevice.SetMaterial( din->surf->material );
 	RB_DrawElementsWithCounters( din->surf->geo );
 }
 #else
@@ -239,12 +239,12 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	}
 
 	// load the vertex program parameters
-	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr(), 1 );
-	renderDevice.device->SetVertexShaderConstantF( PP_VIEW_ORIGIN, din->localViewOrigin.ToFloatPtr(), 1 );
-	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_PROJECT_S, din->lightProjection[0].ToFloatPtr(), 1 );
-	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_PROJECT_T, din->lightProjection[1].ToFloatPtr(), 1 );
-	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_PROJECT_Q, din->lightProjection[2].ToFloatPtr(), 1 );
-	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_FALLOFF_S, din->lightProjection[3].ToFloatPtr(), 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr(), 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_VIEW_ORIGIN, din->localViewOrigin.ToFloatPtr(), 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_PROJECT_S, din->lightProjection[0].ToFloatPtr(), 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_PROJECT_T, din->lightProjection[1].ToFloatPtr(), 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_PROJECT_Q, din->lightProjection[2].ToFloatPtr(), 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_FALLOFF_S, din->lightProjection[3].ToFloatPtr(), 1 );
 
 	static const float zeroOne[4] = { 0, 1, 0, 0 };
 	static const float oneZero[4] = { 1, 0, 0, 0 };
@@ -252,25 +252,25 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 
 	switch ( din->vertexColor ) {
 	case SVC_IGNORE:
-		renderDevice.device->SetVertexShaderConstantF( PP_COLOR_MODULATE, zeroOne, 1 );
+		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_COLOR_MODULATE, zeroOne, 1 );
 		break;
 	case SVC_MODULATE:
-		renderDevice.device->SetVertexShaderConstantF( PP_COLOR_MODULATE, oneZero, 1 );
+		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_COLOR_MODULATE, oneZero, 1 );
 		break;
 	case SVC_INVERSE_MODULATE:
-		renderDevice.device->SetVertexShaderConstantF( PP_COLOR_MODULATE, negOneOne, 1 );
+		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_COLOR_MODULATE, negOneOne, 1 );
 		break;
 	}
 
 	renderDevice.SetPixelShaderConstant( 0, din->diffuseColor.ToFloatPtr(), 1 );
 
-	renderDevice.vertexShaderIndex = din->customStage->vertexProgram;
-	if ( renderDevice.vertexShaderIndex > 0 ) {
-		vxRenderDevice::SetVertexShader( renderDevice.vertexShaderIndex );
+	renderDevice.SetVertexShaderIndex( din->customStage->vertexProgram );
+	if ( renderDevice.GetVertexShaderIndex() > 0 ) {
+		vxRenderDevice::SetVertexShader( renderDevice.GetVertexShaderIndex() );
 	}
-	renderDevice.pixelShaderIndex = din->customStage->fragmentProgram;
-	if ( renderDevice.pixelShaderIndex > 0 ) {
-		vxRenderDevice::SetPixelShader( renderDevice.pixelShaderIndex );
+	renderDevice.SetPixelShaderIndex( din->customStage->fragmentProgram );
+	if ( renderDevice.GetPixelShaderIndex() > 0 ) {
+		vxRenderDevice::SetPixelShader( renderDevice.GetPixelShaderIndex() );
 	}
 
 	for ( i = 0; i < din->customStage->numVertexParms; i++ ) {
@@ -279,7 +279,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		parm[1] = regs[ din->customStage->vertexParms[i][1] ];
 		parm[2] = regs[ din->customStage->vertexParms[i][2] ];
 		parm[3] = regs[ din->customStage->vertexParms[i][3] ];
-		renderDevice.device->SetVertexShaderConstantF( 18 + i, parm, 1 );
+		renderDevice.GetDevice()->SetVertexShaderConstantF( 18 + i, parm, 1 );
 	}
 	for ( i = 0; i < din->customStage->numFragmentParms; i++ ) {
 		const float *regs = din->surf->shaderRegisters;
@@ -287,7 +287,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		parm[1] = regs[ din->customStage->fragmentParms[i][1] ];
 		parm[2] = regs[ din->customStage->fragmentParms[i][2] ];
 		parm[3] = regs[ din->customStage->fragmentParms[i][3] ];
-		renderDevice.device->SetPixelShaderConstantF( 8 + i, parm, 1 );
+		renderDevice.GetDevice()->SetPixelShaderConstantF( 8 + i, parm, 1 );
 	}
 
 	GL_SelectTextureNoClient( 2 );
@@ -302,7 +302,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		}
 	}
 
-	renderDevice.material = din->surf->material;
+	renderDevice.SetMaterial( din->surf->material );
 	RB_DrawElementsWithCounters( din->surf->geo );
 
 	for ( i = 7; i < din->customStage->numFragmentProgramImages; i++ ) {
@@ -322,9 +322,9 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	GL_SelectTextureNoClient( 6 );
 	globalImages->specularTableImage->Bind();
 
-	renderDevice.vertexShaderIndex = VPROG_INTERACTION_NORMBUMPH;
+	renderDevice.SetVertexShaderIndex( VPROG_INTERACTION_NORMBUMPH );
 	vxRenderDevice::SetVertexShader( VPROG_INTERACTION_NORMBUMPH );
-	renderDevice.pixelShaderIndex = FPROG_INTERACTION_NORMBUMPH;
+	renderDevice.SetPixelShaderIndex( FPROG_INTERACTION_NORMBUMPH );
 	vxRenderDevice::SetPixelShader( FPROG_INTERACTION_NORMBUMPH );
 }
 #else
@@ -454,9 +454,9 @@ void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
 
 	// bind the vertex program
 	// XENON: always the normalizing program with the half angle specular
-	renderDevice.vertexShaderIndex = VPROG_INTERACTION_NORMBUMPH;
+	renderDevice.SetVertexShaderIndex( VPROG_INTERACTION_NORMBUMPH );
 	vxRenderDevice::SetVertexShader( VPROG_INTERACTION_NORMBUMPH );
-	renderDevice.pixelShaderIndex = FPROG_INTERACTION_NORMBUMPH;
+	renderDevice.SetPixelShaderIndex( FPROG_INTERACTION_NORMBUMPH );
 	vxRenderDevice::SetPixelShader( FPROG_INTERACTION_NORMBUMPH );
 	renderDevice.EnableVertexColor( TRUE );
 
@@ -507,8 +507,8 @@ void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
 	backEnd.glState.currenttmu = -1;
 	GL_SelectTexture( 0 );
 
-	renderDevice.vertexShaderIndex = -1;
-	renderDevice.pixelShaderIndex = -1;
+	renderDevice.SetVertexShaderIndex( -1 );
+	renderDevice.SetPixelShaderIndex( -1 );
 }
 #else
 void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
@@ -667,15 +667,15 @@ void RB_ARB2_DrawInteractions( void ) {
 		}
 
 		if ( r_useShadowVertexProgram.GetBool() ) {
-			renderDevice.vertexShaderIndex = VPROG_STENCIL_SHADOW;
+			renderDevice.SetVertexShaderIndex( VPROG_STENCIL_SHADOW );
 			vxRenderDevice::SetVertexShader( VPROG_STENCIL_SHADOW );
 			RB_StencilShadowPass( vLight->globalShadows );
 			RB_ARB2_CreateDrawInteractions( vLight->localInteractions );
-			renderDevice.vertexShaderIndex = VPROG_STENCIL_SHADOW;
+			renderDevice.SetVertexShaderIndex( VPROG_STENCIL_SHADOW );
 			vxRenderDevice::SetVertexShader( VPROG_STENCIL_SHADOW );
 			RB_StencilShadowPass( vLight->localShadows );
 			RB_ARB2_CreateDrawInteractions( vLight->globalInteractions );
-			renderDevice.vertexShaderIndex = -1;	// if there weren't any globalInteractions, it would have stayed on
+			renderDevice.SetVertexShaderIndex( -1 );	// if there weren't any globalInteractions, it would have stayed on
 		} else {
 			RB_StencilShadowPass( vLight->globalShadows );
 			RB_ARB2_CreateDrawInteractions( vLight->localInteractions );

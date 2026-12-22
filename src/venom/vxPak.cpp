@@ -164,7 +164,7 @@ int vxPak::Open( const char *name ) {
 			}
 		}
 		if ( firstOpen ) {
-			D3DDevice *device = renderDevice.device;
+			D3DDevice *device = renderDevice.GetDevice();
 			firstOpen = false;
 			device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0 );
 			device->Present( NULL, NULL, NULL, NULL );

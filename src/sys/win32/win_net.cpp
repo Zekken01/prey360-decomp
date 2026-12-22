@@ -156,10 +156,9 @@ Net_SockadrToNetadr
 ====================
 */
 void Net_SockadrToNetadr( struct sockaddr *s, netadr_t *a ) {
-	unsigned int ip;
+	unsigned int ip = ((struct sockaddr_in *)s)->sin_addr.s_addr;
+	*(unsigned int *)&a->ip = ip;
 	if (s->sa_family == AF_INET) {
-		ip = ((struct sockaddr_in *)s)->sin_addr.s_addr;
-		*(unsigned int *)&a->ip = ip;
 		a->port = htons( ((struct sockaddr_in *)s)->sin_port );
 		// we store in network order, that loopback test is host order..
 		ip = ntohl( ip );

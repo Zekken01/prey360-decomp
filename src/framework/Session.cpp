@@ -3050,19 +3050,19 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	// draw the loading gui once, then hand the device to the loading screen thread
 	bool showFPS = com_showFPS.GetBool();
 	com_showFPS.SetBool( false );
-	renderDevice.unknown5D0 = true;
+	renderDevice.SetUnknown5D0( true );
 	session->UpdateScreen( false );
 	com_showFPS.SetBool( showFPS );
 
 	fileSystem->VenomFileSystem26();
-	renderDevice.presentDisabled = true;
+	renderDevice.SetPresentDisabled( true );
 	renderDevice.StartLoadingThread( this );
 
-	if ( renderDevice.unknown43 ) {
+	if ( renderDevice.GetUnknown43() ) {
 		globalImages->VenomMarkImages();
 		renderModelManager->VenomModelManager27();
 		uiManager->VenomMarkGuis();
-		renderDevice.unknown43 = false;
+		renderDevice.SetUnknown43( false );
 	}
 	if ( precacheListsLoaded ) {
 		renderDevice.ClearPrecacheLists( renderSettings.mapName );
@@ -3128,7 +3128,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 		if ( !opened ) {
 			xenonMenuReason.reason = 6;
 			xenonMenuReason.param = 5;
-			renderDevice.presentDisabled = false;
+			renderDevice.SetPresentDisabled( false );
 			renderDevice.AcquireThreadOwnership( 0 );
 			vxLive::GetInstance()->EndSession( true, false );
 			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
@@ -3297,7 +3297,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	}
 
 	// take the device back from the loading screen thread
-	renderDevice.presentDisabled = false;
+	renderDevice.SetPresentDisabled( false );
 	renderDevice.AcquireThreadOwnership( 0 );
 	renderDevice.LoadMapBuffers();
 
@@ -4428,7 +4428,7 @@ void idSessionLocal::XenonSpinFrames( void ) {
 				break;
 			}
 		}
-		renderDevice.unknown5D0 = true;
+		renderDevice.SetUnknown5D0( true );
 		com_frameTime = com_ticNumber * USERCMD_MSEC;
 		session->Frame();
 		session->UpdateScreen( false );

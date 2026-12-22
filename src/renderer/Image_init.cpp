@@ -1513,6 +1513,7 @@ void idImageManager::SetNormalPalette( void ) {
 	temptable[255*3+1] =
 	temptable[255*3+2] = 128;
 
+#ifndef _XENON	// XENON: no shared palette upload
 	if ( !glConfig.sharedTexturePaletteAvailable ) {
 		return;
 	}
@@ -1525,6 +1526,7 @@ void idImageManager::SetNormalPalette( void ) {
 					   temptable );
 
 	qglEnable( GL_SHARED_TEXTURE_PALETTE_EXT );
+#endif
 }
 
 /*
@@ -1913,6 +1915,15 @@ ReloadAllImages
 */
 void idImageManager::ReloadAllImages() {
 	idCmdArgs args;
+
+#ifdef _XENON
+	// XENON: forget the borrowers of shared textures, they are counted again by the reload
+	for ( int i = 0; i < images.Num(); i++ ) {
+		if ( images[i]->shareMode == 0 ) {
+			images[i]->shareCount = 0;
+		}
+	}
+#endif
 
 	// build the compressed normal map palette
 	SetNormalPalette();

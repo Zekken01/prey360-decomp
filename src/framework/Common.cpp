@@ -2851,7 +2851,7 @@ void idCommonLocal::InitRenderSystem( void ) {
 	renderSystem->InitOpenGL();
 #ifdef _XENON
 	// XENON: Venom's loading screen thread shows the legal screen while the game loads
-	renderDevice.presentDisabled = true;
+	renderDevice.SetPresentDisabled( true );
 	renderDevice.StartLoadingScreen( &sessLocal );
 #else
 	PrintLoadingMessage( common->GetLanguageDict()->GetString( "#str_04343" ) );

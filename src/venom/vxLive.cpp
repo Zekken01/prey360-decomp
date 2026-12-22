@@ -3414,14 +3414,14 @@ Nothing but the second update runs while the loading-screen thread is up
 */
 void vxLive::RunFrame( void ) {
 	local.controllerID = g_VenomInputControllerID.GetInteger();
-	if ( !renderDevice.unknown42 ) {
+	if ( !renderDevice.GetUnknown42() ) {
 		UpdateBandwidth();
 		ProcessNotifications();
 		GameSessionFrame();
 		CreateAndSearchFrame();
 	}
 	LobbyFrame();
-	if ( !renderDevice.unknown42 ) {
+	if ( !renderDevice.GetUnknown42() ) {
 		TasksFrame();
 	}
 }

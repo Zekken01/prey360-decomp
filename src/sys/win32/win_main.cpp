@@ -1388,14 +1388,14 @@ void __cdecl main() {
 	Sys_StartAsyncThread();
 
 	// wait for the loading screen thread to let go of the device
-	renderDevice.presentDisabled = false;
-	while ( renderDevice.loadingScreenActive ) {
+	renderDevice.SetPresentDisabled( false );
+	while ( renderDevice.GetLoadingScreenActive() ) {
 		Sleep( 5 );
 	}
 	renderDevice.AcquireThreadOwnership( 0 );
 
 	// the startup screen is done with its image
-	renderDevice.device->SetTexture( 0, NULL );
+	renderDevice.GetDevice()->SetTexture( 0, NULL );
 	backEndCache.boundTextures[0] = NULL;
 	if ( globalImages->legalImage ) {
 		globalImages->legalImage->PurgeImage();

@@ -290,10 +290,15 @@ def pin(names, best):
             code = img.read(va, n)
             while code.endswith(b"\0\0\0\0"):
                 code = code[:-4]
-            theirs = raw[at - base:at - base + len(code)]
-            if code == theirs or ppcmask.equal_relaxed(code, theirs):
-                best[sym] = ("EXACT" if code == theirs else "MASKED", at, len(code), sym)
-                placed.add(sym)
+            cut = _last_terminator(code)  # leaf functions: the map size can include what follows them
+            for c in (code, code[:cut] if 4 <= cut < len(code) else None):
+                if not c:
+                    continue
+                theirs = raw[at - base:at - base + len(c)]
+                if c == theirs or ppcmask.equal_relaxed(c, theirs):
+                    best[sym] = ("EXACT" if c == theirs else "MASKED", at, len(c), sym)
+                    placed.add(sym)
+                    break
     for sym, at in pins.items():  # placed elsewhere by identical code: not this function
         if sym in best and sym not in placed and best[sym][0] in ("EXACT", "MASKED") and best[sym][1] != at:
             best[sym] = ("NONE", None, best[sym][2], sym)

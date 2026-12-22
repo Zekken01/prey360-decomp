@@ -713,12 +713,12 @@ void idRenderSystemLocal::BeginFrame( int windowWidth, int windowHeight ) {
 #ifdef _XENON
 	// XENON: start the device's frame and map its dynamic buffers
 	renderSettings.frameCountdown--;
-	renderDevice.frameNumber = frameCount + 1;
+	renderDevice.SetFrameNumber( frameCount + 1 );
 	if ( renderSettings.frameCountdown < 0 ) {
 		renderSettings.frameCountdown = 0;
 	}
 	renderDevice.LockDynamicBuffers();
-	renderDevice.numBatches = 0;
+	renderDevice.SetNumBatches( 0 );
 #endif
 
 	// for the larger-than-window tiled rendering screenshots
@@ -935,8 +935,8 @@ void	idRenderSystemLocal::CropRenderSize( int width, int height, bool makePowerO
 
 	rc->x = 0;
 	rc->y = 0;
-	rc->width = renderDevice.width;
-	rc->height = renderDevice.height;
+	rc->width = renderDevice.GetWidth();
+	rc->height = renderDevice.GetHeight();
 }
 #else
 	if ( session->writeDemo ) {

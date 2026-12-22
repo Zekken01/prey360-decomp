@@ -72,6 +72,9 @@ public:
 	// created at level load time even if a frame hasn't passed yet.
 	// These allocations can be purged, which will zero the pointer.
 	void			Alloc( void *data, int bytes, vertCache_t **buffer, bool indexBuffer = false );
+#ifdef _XENON
+	void			AllocShadow( void *data, int bytes, vertCache_t **buffer, bool indexBuffer = false );	// keeps a copy of the data
+#endif
 
 	// This will be a real pointer with virtual memory,
 	// but it will be an int offset cast to a pointer of ARB_vertex_buffer_object

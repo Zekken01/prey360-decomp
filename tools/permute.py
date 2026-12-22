@@ -1,0 +1,810 @@
+"""Search for the source form that reproduces retail's code: random small rewrites of one function.
+
+Usage: python tools/permute.py <src.cpp> '<start of the function definition>' '<symbol>' <retail va>
+                               [-c src,src,...] [-n trials] [-j jobs] [-x] [-s seed]
+
+Each trial rewrites the function (operand order, statement order, declarations, loop and branch forms,
+temporaries), compiles only its file, links it with the -c companions and counts the masked differences
+from retail. The best version so far is the start of the next trials. The rewrites keep the meaning except
+where noted as a risk by the search itself (swapped statements that share nothing by name), so read the
+printed diff before using it. The best body goes to build/perm/<tag>/best.txt; no source file is changed.
+
+Preprocessor conditions inside the function are resolved for the Xenon build first.
+-c auto (the default) finds the companions: of the objects that define something the file refers to, those
+that bring the function closer to retail (inlined callees, argument registers).
+-x exports the function, so its callers in the file do not specialise it.
+"""
+import difflib
+import hashlib
+import os
+import random
+import re
+import shutil
+import struct
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import cc
+import pe
+import ppcmask
+import xdk
+from findcode import map_functions
+from match import ORIG, ROOT
+
+DEFINED = {f[2:].split("=")[0] for f in cc.FLAGS if f.startswith("/D")} | {"_WIN32", "_MSC_VER"}
+TOKEN = re.compile(r"""\s+|//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d[\w.]*(?:[eE][+-]\d+f?)?|\.\d[\w]*|[A-Za-z_]\w*"""
+                   r"""|->\*|<<=|>>=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|%=|&=|\|=|\^=|::|.""", re.S)
+KEYWORDS = {"if", "else", "for", "while", "do", "switch", "case", "default", "return", "break", "continue", "goto"}
+TYPES = {"int", "float", "bool", "char", "short", "long", "unsigned", "signed", "double", "void", "const", "byte", "DWORD", "WORD", "BYTE",
+         "BOOL", "HRESULT", "size_t", "struct", "static", "XUID", "UINT", "ULONGLONG"}
+
+
+def tokens(s):
+    """Tokens without blanks and comments."""
+    return [t for t in TOKEN.findall(s) if not t.isspace() and not t.startswith(("//", "/*"))]
+
+
+def join(ts):
+    out = ""
+    for t in ts:
+        if out and (out[-1].isalnum() or out[-1] in "_\"'") and (t[0].isalnum() or t[0] in "_\"'"):
+            out += " "
+        elif out and out[-1] in "+-&|<>=*/!:%^" and t[0] in "+-&|<>=*/:!%^":
+            out += " "
+        out += t
+    return out
+
+
+def resolve(text):
+    """Drop the lines of #if branches the Xenon build does not take."""
+    out, stack = [], []
+    for line in text.split("\n"):
+        m = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", line)
+        if not m:
+            if all(s[0] for s in stack):
+                out.append(line)
+            continue
+        k, arg = m.group(1), re.sub(r"//.*|/\*.*?\*/", "", m.group(2)).strip()
+        if k == "endif":
+            stack.pop()
+        elif k == "else":
+            stack[-1] = [not stack[-1][1], True]
+        else:
+            if k == "ifdef":
+                v = arg.split()[0] in DEFINED
+            elif k == "ifndef":
+                v = arg.split()[0] not in DEFINED
+            else:
+                e = re.sub(r"defined\s*\(\s*(\w+)\s*\)|defined\s+(\w+)", lambda q: str(int((q.group(1) or q.group(2)) in DEFINED)), arg)
+                e = re.sub(r"[A-Za-z_]\w*", lambda q: str(int(q.group() in DEFINED)), e)
+                try:
+                    v = bool(eval(e.replace("&&", " and ").replace("||", " or ").replace("!", " not ").replace(" not =", "!=")))
+                except Exception:
+                    v = False
+            if k == "elif":
+                stack[-1] = [v and not stack[-1][1], stack[-1][1] or v]
+            else:
+                stack.append([v, v])
+    return "\n".join(out)
+
+
+# ---- statements -------------------------------------------------------------------------------------
+class Parser:
+    def __init__(self, ts):
+        self.t, self.i = ts, 0
+
+    def peek(self):
+        return self.t[self.i] if self.i < len(self.t) else None
+
+    def take(self, want=None):
+        t = self.t[self.i]
+        if want and t != want:
+            raise ValueError("expected %s, got %s near %s" % (want, t, " ".join(self.t[max(0, self.i - 8):self.i + 5])))
+        self.i += 1
+        return t
+
+    def parens(self):
+        """Token list inside a balanced ( )."""
+        self.take("(")
+        d, out = 1, []
+        while True:
+            t = self.take()
+            d += t in "([{" and len(t) == 1
+            d -= t in ")]}" and len(t) == 1
+            if not d:
+                return out
+            out.append(t)
+
+    def block(self):
+        self.take("{")
+        out = []
+        while self.peek() != "}":
+            out.append(self.statement())
+        self.take("}")
+        return ["block", out]
+
+    def statement(self):
+        t = self.peek()
+        if t == "{":
+            return self.block()
+        if t == "if":
+            self.take()
+            c = self.parens()
+            a, b = self.statement(), None
+            if self.peek() == "else":
+                self.take()
+                b = self.statement()
+            return ["if", c, a, b]
+        if t == "for":
+            self.take()
+            p, parts = self.parens(), [[]]
+            d = 0
+            for x in p:
+                d += x in "([{" and len(x) == 1
+                d -= x in ")]}" and len(x) == 1
+                if x == ";" and not d:
+                    parts.append([])
+                else:
+                    parts[-1].append(x)
+            return ["for", parts[0], parts[1], parts[2], self.statement()]
+        if t == "while":
+            self.take()
+            c = self.parens()
+            return ["while", c, self.statement()]
+        if t == "do":
+            self.take()
+            b = self.statement()
+            self.take("while")
+            c = self.parens()
+            self.take(";")
+            return ["do", c, b]
+        if t == "switch":
+            self.take()
+            c = self.parens()
+            return ["switch", c, self.statement()]
+        if t in ("case", "default"):
+            out = []
+            while True:
+                x = self.take()
+                out.append(x)
+                if x == ":":
+                    return ["label", out]
+        if self.i + 1 < len(self.t) and self.t[self.i + 1] == ":" and re.match(r"[A-Za-z_]\w*$", t):
+            return ["label", [self.take(), self.take()]]
+        out, d = [], 0
+        while True:
+            x = self.take()
+            d += x in "([{" and len(x) == 1
+            d -= x in ")]}" and len(x) == 1
+            if x == ";" and not d:
+                return ["s", out]
+            out.append(x)
+
+
+def show(n, ind=1):
+    p = "\t" * ind
+    k = n[0]
+    if k == "block":
+        return p + "{\n" + "".join(show(x, ind + 1) for x in n[1]) + p + "}\n"
+
+    def body(x):
+        return " {\n" + "".join(show(y, ind + 1) for y in (x[1] if x[0] == "block" else [x])) + p + "}"
+    if k == "s":
+        return p + join(n[1]) + ";\n"
+    if k == "label":
+        return "\t" * (ind - 1) + join(n[1]) + "\n"
+    if k == "if":
+        s = p + "if ( " + join(n[1]) + " )" + body(n[2])
+        if n[3]:
+            s += " else" + body(n[3])
+        return s + "\n"
+    if k == "for":
+        return p + "for ( " + join(n[1]) + "; " + join(n[2]) + "; " + join(n[3]) + " )" + body(n[4]) + "\n"
+    if k == "do":
+        return p + "do" + body(n[2]) + " while ( " + join(n[1]) + " );\n"
+    return p + k + " ( " + join(n[1]) + " )" + body(n[2]) + "\n"
+
+
+# ---- expressions: [op, left, right] trees over token lists --------------------------------------------
+PREC = [{"="}, {"?"}, {"||"}, {"&&"}, {"|"}, {"^"}, {"&"}, {"==", "!="}, {"<", ">", "<=", ">="}, {"<<", ">>"}, {"+", "-"}, {"*", "/", "%"}]
+MIRROR = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+OPEN, CLOSE = set("([{"), set(")]}")
+
+
+def split_binary(ts):
+    """Position of the last lowest-precedence binary operator outside brackets, or None."""
+    d, ops = 0, []
+    prev = None
+    for i, t in enumerate(ts):
+        if t in OPEN:
+            d += 1
+        elif t in CLOSE:
+            d -= 1
+        elif not d and i and prev is not None and re.match(r"[\w)\]\"']", prev[-1]) and prev not in ("return",) \
+                and not re.match(r"[\w(\"'.]|->|::|\+\+|--|!$|~", t):
+            ops.append((i, t))
+        prev = t
+    for i, t in ops:  # assignments and the conditional operator are not touched
+        if t in ("=", "?", ":", ",", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="):
+            return None
+    for lv in PREC[2:]:
+        for i, t in reversed(ops):
+            if t in lv:
+                return i
+    return None
+
+
+def is_cast(ts, i):
+    """ts[i] is ')' that ends a cast?"""
+    d, j = 0, i
+    while j >= 0:
+        d += ts[j] == ")"
+        d -= ts[j] == "("
+        if not d:
+            break
+        j -= 1
+    inner = ts[j + 1:i]
+    return bool(inner) and all(re.match(r"[A-Za-z_]\w*$|\*|&|::", t) for t in inner) and (inner[0] in TYPES or inner[-1] == "*") \
+        and not (j and re.match(r"[\w)\]]", ts[j - 1][-1]) and ts[j - 1] not in KEYWORDS)
+
+
+def mutate_expr(ts, rng, cond=False):
+    """One random rewrite somewhere in a token list, or None."""
+    spans = []  # candidate sub-ranges: whole, bracket contents, arguments, right-hand sides
+    def add(a, b):
+        if b - a >= 3:
+            spans.append((a, b))
+    st = []
+    seg = 0
+    for i, t in enumerate(ts):
+        if t in OPEN:
+            st.append((i, seg))
+            seg = i + 1
+        elif t in CLOSE:
+            add(seg, i)
+            seg = st.pop()[1]
+        elif t in (",", "=", "return", "?", ":", "+=", "-=", "*=", "/="):
+            add(seg, i)
+            seg = i + 1
+    add(seg, len(ts))
+    todo, all_ = list(spans), []
+    while todo:  # every operand of every binary operator is a span as well
+        a, b = todo.pop()
+        k = split_binary(ts[a:b])
+        if k is None:
+            continue
+        if any(x in "<>" for x in ts[a:b]) and any(x in TYPES or x.startswith("id") for x in ts[a:a + k + 1] if len(x) > 2) and ts[a + k] in "<>":
+            continue  # a template argument list
+        all_.append((a, a + k, b))
+        todo += [(a, a + k), (a + k + 1, b)]
+    choices = [("bin", x) for x in all_]
+    for i, t in enumerate(ts):
+        if t == "[" and i:
+            choices.append(("index", i))
+        if t in ("++", "--"):
+            choices.append(("inc", i))
+        if t in ("+=", "*=", "-=", "/=", "&=", "|=") and not any(x in OPEN for x in ts[:0]):
+            choices.append(("opassign", i))
+        if t == "&" and i + 1 < len(ts) and (not i or not re.match(r"[\w)\]]", ts[i - 1][-1])):
+            choices.append(("addr", i))
+        if t == "!" or t == "=" and i > 1:
+            choices.append(("not" if t == "!" else "assign", i))
+    rng.shuffle(choices)
+    for kind, x in choices:
+        if kind == "bin":
+            a, k, b = x
+            op, l, r = ts[k], ts[a:k], ts[k + 1:b]
+            if op in ("+", "*", "&", "|", "^", "==", "!="):
+                # a - b + c: the left side may bind weaker than the right
+                if op == "*" and split_binary(l) is not None and any(q in "/%" for q in l):
+                    continue
+                return ts[:a] + wrap(r, op, False) + [op] + wrap(l, op, True) + ts[b:]
+            if op in MIRROR:
+                return ts[:a] + r + [MIRROR[op]] + l + ts[b:]
+        elif kind == "index":
+            d, e = 0, x
+            while True:
+                d += ts[e] == "["
+                d -= ts[e] == "]"
+                if not d:
+                    break
+                e += 1
+            s = x  # start of the postfix expression
+            while s > 0:
+                p = ts[s - 1]
+                if p in ")]":
+                    c, d = s - 1, 0
+                    while True:
+                        d += ts[c] in ")]"
+                        d -= ts[c] in "(["
+                        if not d:
+                            break
+                        c -= 1
+                    s = c
+                elif re.match(r"[A-Za-z_]\w*$", p) and p not in KEYWORDS or p in (".", "->", "::"):
+                    s -= 1
+                else:
+                    break
+            if s == x or e + 1 < len(ts) and ts[e + 1] == "(":
+                continue
+            base, idx = ts[s:x], ts[x + 1:e]
+            pair = [base, wrap(idx, "+", False)]
+            if rng.random() < 0.5:
+                pair.reverse()
+            return ts[:s] + ["(", "*", "("] + pair[0] + ["+"] + pair[1] + [")", ")"] + ts[e + 1:]
+        elif kind == "inc":
+            if len(ts) == 2:
+                form = rng.choice((0, 1, 2))
+                v = [t for t in ts if t not in ("++", "--")]
+                op = "++" if "++" in ts else "--"
+                new = [v + [op], [op] + v, v + [op[0] + "=", "1"]][form]
+                if new != ts:
+                    return new
+        elif kind == "opassign":
+            l, r = ts[:x], ts[x + 1:]
+            if "," in l or any(t in TYPES for t in l) or "++" in l or "(" in l:
+                continue
+            op = ts[x][0]
+            if op in "+*&|" and rng.random() < 0.5:
+                return l + ["="] + wrap(r, op, False) + [op] + l
+            return l + ["="] + l + [op] + ["("] + r + [")"]
+        elif kind == "assign":
+            l, r = ts[:x], ts[x + 1:]
+            if len(r) > len(l) and r[:len(l)] == l and r[len(l)] in ("+", "-", "*", "&", "|") and split_binary(r) == len(l):
+                return l + [r[len(l)] + "="] + r[len(l) + 1:]
+        elif kind == "not" and cond:
+            if x == 0 and re.match(r"[A-Za-z_(]", ts[1]) and split_binary(ts[1:]) is None:
+                return ts[1:] + ["==", "0"]
+    return None
+
+
+def wrap(ts, op, right):
+    k = split_binary(ts)
+    if k is None:
+        return ts
+    lv = next(i for i, s in enumerate(PREC) if ts[k] in s)
+    mine = next(i for i, s in enumerate(PREC) if op in s)
+    if lv > mine:
+        return ts
+    return ["("] + ts + [")"]
+
+
+def negate(c, rng):
+    k = split_binary(c)
+    inv = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
+    if k is not None and c[k] in inv:
+        return c[:k] + [inv[c[k]]] + c[k + 1:]
+    if c[0] == "!" and split_binary(c[1:]) is None:
+        return c[1:]
+    return ["!", "("] + c + [")"]
+
+
+# ---- statement rewrites -------------------------------------------------------------------------------
+def names(ts):
+    return {t for t in ts if re.match(r"[A-Za-z_]\w*$", t) and t not in TYPES}
+
+
+def declared(s):
+    """(type tokens, name, init tokens or None) of a one-variable declaration."""
+    ts = s[1]
+    if s[0] != "s" or not ts or ts[0] in KEYWORDS or ts[0] == "static":
+        return None
+    e = ts.index("=") if "=" in ts else len(ts)
+    head = ts[:e]
+    if len(head) < 2 or any(t in "()[],.<" or t in ("->", "+", "-") for t in head) or not re.match(r"[A-Za-z_]\w*$", head[-1]):
+        return None
+    if not all(re.match(r"[A-Za-z_]\w*$|\*|&|::", t) for t in head) or not (head[-2] in "*&" or re.match(r"\w", head[-2])) or head[-2] == "::":
+        return None
+    return head[:-1], head[-1], ts[e + 1:] if e < len(ts) else None
+
+
+def written(ts):
+    """Names a simple statement may change (left of an assignment, ++/--, address taken)."""
+    w = set()
+    for i, t in enumerate(ts):
+        if t in ("=", "+=", "-=", "*=", "/=", "|=", "&=", "^=", "<<=", ">>=", "%="):
+            w |= names(ts[:i])
+        if t in ("++", "--"):
+            w |= names(ts[max(0, i - 4):i + 4])
+        if t == "&" and i and not re.match(r"[\w)\]]", ts[i - 1][-1]):
+            w |= names(ts[i:i + 4])
+    return w
+
+
+def independent(a, b):
+    """May two simple statements trade places? By name only; a call moves over nothing but a declaration."""
+    if a[0] != "s" or b[0] != "s" or not a[1] or not b[1] or a[1][0] in KEYWORDS or b[1][0] in KEYWORDS:
+        return False
+    if "(" in a[1] and "(" in b[1]:
+        return False
+    return not (written(a[1]) & names(b[1]) or written(b[1]) & names(a[1]))
+
+
+def blocks(n, out):
+    if n[0] == "block":
+        out.append(n)
+        for x in n[1]:
+            blocks(x, out)
+    else:
+        for x in n[1:]:
+            if isinstance(x, list) and x and isinstance(x[0], str) and x[0] in ("block", "s", "if", "for", "while", "do", "switch", "label"):
+                blocks(x, out)
+
+
+def exprs(n, out):
+    k = n[0]
+    if k == "s":
+        out.append((n, 1, False))
+    elif k == "block":
+        for x in n[1]:
+            exprs(x, out)
+    elif k == "if":
+        out.append((n, 1, True))
+        exprs(n[2], out)
+        if n[3]:
+            exprs(n[3], out)
+    elif k == "for":
+        out += [(n, 1, False), (n, 2, True), (n, 3, False)]
+        exprs(n[4], out)
+    elif k in ("while", "do", "switch"):
+        out.append((n, 1, k != "switch"))
+        exprs(n[2], out)
+
+
+def copy(n):
+    return [copy(x) if isinstance(x, list) else x for x in n]
+
+
+def mutate(root, rng):
+    """Apply one rewrite to root (in place). Returns its name, or None."""
+    kind = rng.choice(("expr",) * 6 + ("swap",) * 5 + ("split", "join", "hoist", "sink", "invert", "loop", "chain", "unchain", "nest", "inline", "elseif", "declmove", "declmove", "type"))
+    bl = []
+    blocks(root, bl)
+    if kind == "expr":
+        ex = []
+        exprs(root, ex)
+        rng.shuffle(ex)
+        for n, i, cond in ex[:12]:
+            if n[i]:
+                r = mutate_expr(n[i], rng, cond)
+                if r and r != n[i]:
+                    n[i] = r
+                    return kind
+        return None
+    rng.shuffle(bl)
+    for b in bl:
+        L = b[1]
+        if kind == "swap":
+            c = [i for i in range(len(L) - 1) if independent(L[i], L[i + 1])]
+            if c:
+                i = rng.choice(c)
+                L[i], L[i + 1] = L[i + 1], L[i]
+                while rng.random() < 0.4 and i + 2 < len(L) and independent(L[i + 1], L[i + 2]):
+                    i += 1
+                    L[i], L[i + 1] = L[i + 1], L[i]
+                return kind
+        elif kind == "split":  # T x = e;  ->  T x; x = e;
+            c = [(i, d) for i, d in ((i, declared(s)) for i, s in enumerate(L)) if d and d[2] and "&" not in d[0] and "const" not in d[0] and "{" not in d[2]]
+            if c:
+                i, (ty, nm, e) = rng.choice(c)
+                L[i:i + 1] = [["s", ty + [nm]], ["s", [nm, "="] + e]]
+                return kind
+        elif kind == "join":  # T x; ... x = e;  ->  T x = e;
+            for i, s in enumerate(L):
+                d = declared(s)
+                if d and d[2] is None:
+                    for j in range(i + 1, len(L)):
+                        if L[j][0] == "s" and L[j][1][:2] == [d[1], "="]:
+                            if d[1] not in L[j][1][2:]:
+                                L[j] = ["s", d[0] + [d[1]] + L[j][1][1:]]
+                                del L[i]
+                                return kind
+                            break
+                        if d[1] in show(L[j]):
+                            break
+        elif kind == "hoist":  # a loop's or inner block's variable declared outside
+            for i, s in enumerate(L):
+                if s[0] == "for" and declared(["s", s[1]]) and declared(["s", s[1]])[2]:
+                    ty, nm, e = declared(["s", s[1]])
+                    s[1] = [nm, "="] + e
+                    L.insert(rng.choice((0, i)), ["s", ty + [nm]])
+                    return kind
+        elif kind == "sink":
+            for i, s in enumerate(L):
+                d = declared(s)
+                if d and d[2] is None and i + 1 < len(L):
+                    u = [j for j in range(i + 1, len(L)) if re.search(r"\b%s\b" % d[1], show(L[j]))]
+                    if len(u) == 1 and L[u[0]][0] == "for" and L[u[0]][1][:2] == [d[1], "="]:
+                        L[u[0]][1] = d[0] + L[u[0]][1]
+                        del L[i]
+                        return kind
+        elif kind == "declmove":  # move a declaration without initialiser anywhere above its first use
+            c = [i for i, s in enumerate(L) if declared(s) and declared(s)[2] is None]
+            if c:
+                i = rng.choice(c)
+                nm = declared(L[i])[1]
+                last = i
+                while last + 1 < len(L) and not re.search(r"\b%s\b" % nm, show(L[last + 1])):
+                    last += 1
+                s = L.pop(i)
+                L.insert(rng.randint(0, last), s)
+                return kind
+        elif kind == "invert":
+            c = [s for s in L if s[0] == "if" and s[3]]
+            if c:
+                s = rng.choice(c)
+                s[1], s[2], s[3] = negate(s[1], rng), s[3], s[2]
+                return kind
+        elif kind == "loop":
+            c = [i for i, s in enumerate(L) if s[0] == "for" and s[2] and "continue" not in show(s)]
+            if c:
+                i = rng.choice(c)
+                f = L[i]
+                body = f[4][1] if f[4][0] == "block" else [f[4]]
+                w = ["while", f[2], ["block", body + ([["s", f[3]]] if f[3] else [])]]
+                L[i:i + 1] = [["block", ([["s", f[1]]] if f[1] else []) + [w]]]
+                return kind
+        elif kind == "chain":  # a = e; b = e;  ->  a = b = e;
+            for i in range(len(L) - 1):
+                x, y = L[i], L[i + 1]
+                if x[0] == y[0] == "s" and "=" in x[1] and "=" in y[1] and not declared(x) and not declared(y):
+                    a, c = x[1].index("="), y[1].index("=")
+                    if x[1][a + 1:] == y[1][c + 1:] and len(x[1]) - a < 6 and "(" not in x[1][a:] and rng.random() < 0.6:
+                        L[i:i + 2] = [["s", rng.choice((x[1][:a + 1] + y[1], y[1][:c + 1] + x[1]))]]
+                        return kind
+        elif kind == "unchain":
+            for i, s in enumerate(L):
+                if s[0] == "s" and s[1].count("=") >= 2 and not declared(s) and "(" not in s[1][:s[1].index("=")]:
+                    p = [k for k, t in enumerate(s[1]) if t == "="]
+                    e = s[1][p[-1] + 1:]
+                    parts = [s[1][(p[k - 1] + 1 if k else 0):p[k]] for k in range(len(p))]
+                    parts.reverse()
+                    if rng.random() < 0.5:
+                        parts.reverse()
+                    L[i:i + 1] = [["s", q + ["="] + e] for q in parts]
+                    return kind
+        elif kind == "nest":  # if ( a && b ) X  <->  if ( a ) if ( b ) X
+            for s in L:
+                if s[0] == "if" and not s[3]:
+                    k = split_binary(s[1])
+                    if k is not None and s[1][k] == "&&":
+                        s[2] = ["block", [["if", s[1][k + 1:], s[2], None]]]
+                        s[1] = s[1][:k]
+                        return kind
+                    b2 = s[2][1] if s[2][0] == "block" else [s[2]]
+                    if len(b2) == 1 and b2[0][0] == "if" and not b2[0][3]:
+                        s[1] = wrap(s[1], "&&", False) + ["&&"] + wrap(b2[0][1], "&&", True)
+                        s[2] = b2[0][2]
+                        return kind
+        elif kind == "elseif":  # if ( c ) { ...return/continue/break; } rest  <->  else { rest }
+            for i, s in enumerate(L):
+                if s[0] == "if" and not s[3] and i + 1 < len(L):
+                    b2 = s[2][1] if s[2][0] == "block" else [s[2]]
+                    if b2 and b2[-1][0] == "s" and b2[-1][1][:1] in (["return"], ["continue"], ["break"]) and not any(declared(q) or q[0] == "label" for q in L[i + 1:]) and rng.random() < 0.6:
+                        s[3] = ["block", L[i + 1:]]
+                        del L[i + 1:]
+                        return kind
+                if s[0] == "if" and s[3]:
+                    b2 = s[2][1] if s[2][0] == "block" else [s[2]]
+                    if b2 and b2[-1][0] == "s" and b2[-1][1][:1] in (["return"], ["continue"], ["break"]) and rng.random() < 0.6:
+                        r = s[3][1] if s[3][0] == "block" else [s[3]]
+                        s[3] = None
+                        L[i + 1:i + 1] = r
+                        return kind
+        elif kind == "inline":  # T x = e; used once in the next statement
+            for i, s in enumerate(L[:-1]):
+                d = declared(s)
+                if d and d[2] and L[i + 1][0] == "s" and L[i + 1][1].count(d[1]) == 1:
+                    if not any(re.search(r"\b%s\b" % d[1], show(q)) for q in L[i + 2:]) and rng.random() < 0.7:
+                        k = L[i + 1][1].index(d[1])
+                        L[i + 1][1][k:k + 1] = ["("] + d[2] + [")"]
+                        del L[i]
+                        return kind
+        elif kind == "type":
+            c = [s for s in L if declared(s) and declared(s)[0][0] in ("int", "unsigned", "bool")]
+            if c:
+                s = rng.choice(c)
+                s[1][0] = {"int": rng.choice(("unsigned", "const int", "const int")), "unsigned": "int", "bool": "int"}[s[1][0]]
+                return kind
+    return None
+
+
+# ---- trials -------------------------------------------------------------------------------------------
+class Search:
+    def __init__(self, path, head, sym, va, comp, export):
+        self.path, self.sym, self.va = path, sym, va
+        raw = open(path, "rb").read().decode("latin1").replace("\r\n", "\n")
+        if raw.count(head) != 1:
+            raise SystemExit("function start found %d times" % raw.count(head))
+        i = raw.index(head)
+        o = raw.index("{", i)
+        # end of the function: the first line that is just }
+        e = raw.index("\n}", o) + 2
+        self.pre, self.sig, self.post = raw[:i], raw[i:o], raw[e:]
+        self.tree = Parser(tokens(resolve(raw[o:e]))).block()
+        self.tag = hashlib.md5(sym.encode()).hexdigest()[:8]
+        self.dir = os.path.join(ROOT, "build", "perm", self.tag)
+        shutil.rmtree(self.dir, ignore_errors=True)
+        os.makedirs(self.dir)
+        self.objs = [cc.obj_path(s) for s in comp]
+        self.extra = ["/EXPORT:" + sym] if export else []
+        img = pe.Image(ORIG)
+        n = None
+        for l in open(os.path.join(ROOT, "config", "coverage_all.txt")):
+            p = l.split(None, 2)
+            if int(p[0], 16) == va:
+                n = int(p[1])
+        self.theirs = self.words(img.read(va, n))
+        self.local = threading.local()
+        self.count, self.lock = 0, threading.Lock()
+
+    @staticmethod
+    def words(code):
+        m = ppcmask.mask_flow(code)
+        w = [struct.unpack(">I", m[i:i + 4])[0] for i in range(0, len(m) - 3, 4)]
+        w = [x & 0xFFFF0003 if x >> 26 == 16 else x for x in w]
+        while w and not w[-1]:
+            w.pop()
+        return w
+
+    def text(self, tree):
+        return self.pre + self.sig + show(tree, 0).rstrip("\n") + self.post
+
+    def companions(self, tree, pool):
+        """Pick companion objects by forward selection; the choice is kept in build/perm/companions.txt."""
+        memo = os.path.join(ROOT, "build", "perm", "companions.txt")
+        base = self.score(tree)
+        if os.path.exists(memo):
+            for l in open(memo):
+                p = l.rstrip("\n").split("\t")
+                if p[0] == self.sym:
+                    self.objs = [o for o in p[1].split(",") if o]
+                    return
+        if base is None:
+            return
+        where = {}
+        for l in open(os.path.join(ROOT, "build", "snap", "all.map"), encoding="latin1"):
+            p = l.split()
+            if len(p) >= 4 and p[-1].endswith(".obj") and ":" in p[0]:
+                where.setdefault(p[1], p[-1])
+        paths = {}
+        for d, _, fs in os.walk(os.path.join(ROOT, "build", "obj")):
+            for f in fs:
+                paths.setdefault(f.lower(), os.path.join(d, f))
+        me = os.path.splitext(os.path.basename(self.path))[0].lower() + ".obj"
+        need = {where.get(x, "").lower() for x in re.findall(r"LNK2001.*\((\S+)\)\s*$", self.linked, re.M)}
+        cand = [paths[o] for o in sorted(need) if o in paths and o != me]
+        chosen, best = [], base
+        while cand and best:
+            def one(o):
+                return self.score(tree, chosen + [o])
+            res = sorted((v, o) for v, o in zip(pool.map(one, cand), cand) if v is not None and v < best)
+            if not res:
+                break
+            both = self.score(tree, chosen + [o for v, o in res]) if len(res) > 1 else None
+            if both is not None and both < res[0][0]:
+                chosen, best = chosen + [o for v, o in res], both
+            else:
+                chosen, best = chosen + [res[0][1]], res[0][0]
+            print("companions: %d  %s" % (best, " ".join(os.path.basename(o) for o in chosen)), flush=True)
+            cand = [o for o in cand if o not in chosen]
+        self.objs = chosen
+        with open(memo, "a") as f:
+            f.write("%s\t%s\n" % (self.sym, ",".join(chosen)))
+
+    def score(self, tree, objs=None):
+        """Masked differences (None: does not compile)."""
+        d = getattr(self.local, "dir", None)
+        if d is None:
+            with self.lock:
+                self.count += 1
+                d = self.local.dir = os.path.join(self.dir, "w%d" % self.count)
+            os.makedirs(d)
+        src = os.path.join(d, os.path.basename(self.path))
+        obj = os.path.splitext(src)[0] + ".obj"
+        open(src, "wb").write(self.text(tree).encode("latin1"))
+        idl = ["/D__IDLIB__"] if os.sep + "idLib" + os.sep in os.path.abspath(self.path) else []
+        for f in (obj, os.path.join(d, "t.pe"), os.path.join(d, "t.exe"), os.path.join(d, "t.map")):
+            if os.path.exists(f):
+                os.remove(f)
+        rc, txt = xdk.run("cl", cc.FLAGS + idl + ["/I" + os.path.dirname(os.path.abspath(self.path)), "/Fo" + obj, src], cwd=ROOT, timeout=300)
+        if rc:
+            self.error = txt
+            return None
+        rsp = os.path.join(d, "t.rsp")
+        open(rsp, "w").write("\n".join('"%s"' % o for o in [obj] + (self.objs if objs is None else objs)))
+        _, self.linked = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED", "/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF",
+                         "/IGNORE:4006,4088,4102,4197"] + self.extra + ["/OUT:t.exe", "/MAP:t.map", "@" + rsp], cwd=d, timeout=900)
+        if not os.path.exists(os.path.join(d, "t.pe")):
+            return None
+        img = pe.Image(os.path.join(d, "t.pe"))
+        for a, n, s in map_functions(open(os.path.join(d, "t.map"), encoding="latin1").read(), img):
+            if s == self.sym:
+                w = self.words(img.read(a, n))
+                k = 0
+                for o in difflib.SequenceMatcher(None, w, self.theirs, False).get_opcodes():
+                    if o[0] != "equal":
+                        k += max(o[2] - o[1], o[4] - o[3])
+                return k
+        return None
+
+
+def main():
+    a = sys.argv[1:]
+    def opt(f, d=None):
+        if f in a:
+            i = a.index(f)
+            v = a[i + 1]
+            del a[i:i + 2]
+            return v
+        return d
+    comp = opt("-c", "auto")
+    auto = comp == "auto"
+    comp = [] if auto else [c for c in comp.split(",") if c and c != "-"]
+    n, jobs = int(opt("-n", "2000")), int(opt("-j", str(max(1, (os.cpu_count() or 4) - 3))))
+    rng = random.Random(int(opt("-s", "1")))
+    export = "-x" in a
+    if export:
+        a.remove("-x")
+    s = Search(a[0], a[1], a[2], int(a[3], 16), comp, export)
+    if auto:
+        with ThreadPoolExecutor(jobs) as ex:
+            s.companions(s.tree, ex)
+    base = s.score(copy(s.tree))
+    if base is None:
+        raise SystemExit("the rewritten source does not build:\n" + getattr(s, "error", "")[:2000])
+    print("start: %d differences" % base, flush=True)
+    pool = [(base, s.tree, [])]  # versions at the best score
+    best, seen, lock = base, set(), threading.Lock()
+    stats = {}
+    t0 = time.time()
+
+    def trial(seed):
+        nonlocal best
+        r = random.Random(seed)
+        with lock:
+            if best == 0:
+                return
+            sc, tree, hist = r.choice(pool)
+        t = copy(tree)
+        did = []
+        for _ in range(r.choice((1, 1, 1, 2, 2, 3, 4))):
+            m = mutate(t, r)
+            if m:
+                did.append(m)
+        h = hashlib.md5(show(t).encode("latin1")).digest()
+        with lock:
+            if not did or h in seen:
+                return
+            seen.add(h)
+        try:
+            v = s.score(t)
+        except Exception as ex:
+            v = None
+        with lock:
+            stats[v] = stats.get(v, 0) + 1
+            if v is None or v > best:
+                return
+            if v < best:
+                best = v
+                pool.clear()
+                print("%6.0fs %5d trials: %d  %s" % (time.time() - t0, sum(stats.values()), v, "+".join(hist + did)), flush=True)
+                open(os.path.join(s.dir, "best.txt"), "w").write(show(t, 0))
+            if len(pool) < 200:
+                pool.append((v, t, hist + did))
+            else:
+                pool[r.randrange(200)] = (v, t, hist + did)
+    with ThreadPoolExecutor(jobs) as ex:
+        list(ex.map(trial, [rng.random() for _ in range(n)]))
+    print("%d trials in %.0fs, %d did not build; best %d (start %d)" % (sum(stats.values()), time.time() - t0, stats.get(None, 0), best, base))
+    if best < base:
+        d = difflib.unified_diff(show(s.tree, 0).split("\n"), show(min(pool, key=lambda p: len(p[2]))[1], 0).split("\n"), "before", "best", lineterm="", n=1)
+        print("\n".join(d))
+
+
+if __name__ == "__main__":
+    main()

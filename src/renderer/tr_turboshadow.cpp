@@ -52,7 +52,10 @@ srfTriangles_t *R_CreateVertexProgramTurboShadowVolume( const idRenderEntityLoca
 	const byte *facing;
 
 	R_CalcInteractionFacing( ent, tri, light, cullInfo );
-	if ( r_useShadowProjectedCull.GetBool() ) {
+#ifndef _XENON	// XENON: the projected cull is always used
+	if ( r_useShadowProjectedCull.GetBool() )
+#endif
+	{
 		R_CalcInteractionCullBits( ent, tri, light, cullInfo );
 	}
 
@@ -61,7 +64,11 @@ srfTriangles_t *R_CreateVertexProgramTurboShadowVolume( const idRenderEntityLoca
 	facing = cullInfo.facing;
 
 	// if all the triangles are inside the light frustum
+#ifdef _XENON
+	if ( cullInfo.cullBits == LIGHT_CULL_ALL_FRONT ) {
+#else
 	if ( cullInfo.cullBits == LIGHT_CULL_ALL_FRONT || !r_useShadowProjectedCull.GetBool() ) {
+#endif
 
 		// count the number of shadowing faces
 		for ( i = 0; i < numFaces; i++ ) {
@@ -176,6 +183,10 @@ srfTriangles_t *R_CreateVertexProgramTurboShadowVolume( const idRenderEntityLoca
 		shadowIndexes += 6;
 	}
 
+#ifdef _XENON
+	newTri->bufferUsage = 0x200000;
+#endif
+
 	return newTri;
 }
 
@@ -195,7 +206,10 @@ srfTriangles_t *R_CreateTurboShadowVolume( const idRenderEntityLocal *ent,
 	const byte *facing;
 
 	R_CalcInteractionFacing( ent, tri, light, cullInfo );
-	if ( r_useShadowProjectedCull.GetBool() ) {
+#ifndef _XENON	// XENON: the projected cull is always used
+	if ( r_useShadowProjectedCull.GetBool() )
+#endif
+	{
 		R_CalcInteractionCullBits( ent, tri, light, cullInfo );
 	}
 
@@ -204,7 +218,11 @@ srfTriangles_t *R_CreateTurboShadowVolume( const idRenderEntityLocal *ent,
 	facing = cullInfo.facing;
 
 	// if all the triangles are inside the light frustum
+#ifdef _XENON
+	if ( cullInfo.cullBits == LIGHT_CULL_ALL_FRONT ) {
+#else
 	if ( cullInfo.cullBits == LIGHT_CULL_ALL_FRONT || !r_useShadowProjectedCull.GetBool() ) {
+#endif
 
 		// count the number of shadowing faces
 		for ( i = 0; i < numFaces; i++ ) {
@@ -351,6 +369,10 @@ srfTriangles_t *R_CreateTurboShadowVolume( const idRenderEntityLocal *ent,
 
 		shadowIndexes += 6;
 	}
+
+#ifdef _XENON
+	newTri->bufferUsage = 0x100000;
+#endif
 
 	return newTri;
 }

@@ -99,10 +99,10 @@ RB_DrawElementsWithCounters
 #ifdef _XENON
 void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 	renderDevice.SetVertexDecl();
-	if ( renderDevice.vertexShaderIndex < 1 ) {
+	if ( renderDevice.GetVertexShaderIndex() < 1 ) {
 		renderDevice.SetFixedVertexShader();
 	}
-	if ( renderDevice.pixelShaderIndex < 1 ) {
+	if ( renderDevice.GetPixelShaderIndex() < 1 ) {
 		renderDevice.SetFixedPixelShader();
 	}
 	renderDevice.ApplyTransforms();
@@ -601,11 +601,12 @@ void RB_BindVariableStageImage( const textureStage_t *texture, const float *shad
 
 		// XENON: the two in-game videos play into one texture
 		if ( strstr( texture->cinematic->VenomGetFileName(), "picnic" ) ) {
-			renderDevice.videoTexture->current = 0;
+			renderDevice.GetVideoTexture()->current = 0;
+			renderDevice.GetVideoTexture()->stopped = false;
 		} else {
-			renderDevice.videoTexture->current = 1;
+			renderDevice.GetVideoTexture()->current = 1;
+			renderDevice.GetVideoTexture()->stopped = false;
 		}
-		renderDevice.videoTexture->stopped = false;
 
 		if ( cin.image ) {
 			globalImages->cinematicImage->UploadScratch( cin.image, cin.imageWidth, cin.imageHeight );
@@ -830,10 +831,10 @@ void RB_BeginDrawingView (void) {
 		// should be 128
 		renderDevice.Clear( D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, 0, 1.0f, 1<<(glConfig.stencilBits-1) );
 		renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
-		renderDevice.stencilTestEnable = 1;
+		renderDevice.SetStencilTestEnable( 1 );
 	} else {
 		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-		renderDevice.stencilTestEnable = 0;
+		renderDevice.SetStencilTestEnable( 0 );
 	}
 
 	backEnd.glState.faceCulling = -1;		// force face culling to set next time

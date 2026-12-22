@@ -628,7 +628,7 @@ HUMANHEAD: a spawnable entity whose portal target exists in the map
 ===================
 */
 bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
-	if ( args.GetInt( "noportal" ) ) {
+	if ( args.GetBool( "noportal" ) ) {
 		return false;
 	}
 	if ( !args.GetString( "spawnclass", NULL ) ) {
@@ -636,7 +636,7 @@ bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
 	}
 	const char *target = args.GetString( "cameratarget", NULL );
 	const char *buddy = args.GetString( "portal_buddy", NULL );
-	if ( args.GetInt( "portal" ) && buddy ) {
+	if ( args.GetBool( "portal" ) && buddy ) {
 		target = buddy;
 	}
 	target = args.GetString( "portalTarget", target );

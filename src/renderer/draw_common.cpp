@@ -150,7 +150,7 @@ void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *s
 
 	if ( pStage->texture.texgen == TG_GLASSWARP ) {
 		if ( tr.backEndRenderer == BE_ARB2 /*|| tr.backEndRenderer == BE_NV30*/ ) {
-			renderDevice.pixelShaderIndex = FPROG_GLASSWARP;
+			renderDevice.SetPixelShaderIndex( FPROG_GLASSWARP );
 			vxRenderDevice::SetPixelShader( FPROG_GLASSWARP );
 
 			GL_SelectTexture( 2 );
@@ -198,15 +198,15 @@ void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *s
 			GL_SelectTexture( 0 );
 
 			// Program env 5, 6, 7, 8 have been set in RB_SetProgramEnvironmentSpace
-			renderDevice.vertexShaderIndex = VPROG_BUMPY_ENVIRONMENT;
+			renderDevice.SetVertexShaderIndex( VPROG_BUMPY_ENVIRONMENT );
 			vxRenderDevice::SetVertexShader( VPROG_BUMPY_ENVIRONMENT );
-			renderDevice.pixelShaderIndex = FPROG_BUMPY_ENVIRONMENT;
+			renderDevice.SetPixelShaderIndex( FPROG_BUMPY_ENVIRONMENT );
 			vxRenderDevice::SetPixelShader( FPROG_BUMPY_ENVIRONMENT );
 		} else {
 			// per-pixel reflection mapping without a normal map
-			renderDevice.vertexShaderIndex = VPROG_ENVIRONMENT;
+			renderDevice.SetVertexShaderIndex( VPROG_ENVIRONMENT );
 			vxRenderDevice::SetVertexShader( VPROG_ENVIRONMENT );
-			renderDevice.pixelShaderIndex = FPROG_ENVIRONMENT;
+			renderDevice.SetPixelShaderIndex( FPROG_ENVIRONMENT );
 			vxRenderDevice::SetPixelShader( FPROG_ENVIRONMENT );
 		}
 	}
@@ -431,8 +431,8 @@ void RB_FinishStageTexturing( const shaderStage_t *pStage, const drawSurf_t *sur
 			GL_SelectTexture( 0 );
 		}
 
-		renderDevice.vertexShaderIndex = -1;
-		renderDevice.pixelShaderIndex = -1;
+		renderDevice.SetVertexShaderIndex( -1 );
+		renderDevice.SetPixelShaderIndex( -1 );
 	}
 
 	if ( pStage->texture.hasMatrix ) {
@@ -634,7 +634,7 @@ void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 		// draw a normal opaque surface
 		bool	didDraw = false;
 
-		renderDevice.alphaTestEnable = 1;
+		renderDevice.SetAlphaTestEnable( 1 );
 		// perforated surfaces may have multiple alpha tested stages
 		for ( stage = 0; stage < shader->GetNumStages() ; stage++ ) {		
 			pStage = shader->GetStage(stage);
@@ -669,12 +669,12 @@ void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 			RB_PrepareStageTexturing( pStage, surf, ac );
 
 			// draw it
-			renderDevice.material = surf->material;
+			renderDevice.SetMaterial( surf->material );
 			RB_DrawElementsWithCounters( tri );
 
 			RB_FinishStageTexturing( pStage, surf, ac );
 		}
-		renderDevice.alphaTestEnable = 0;
+		renderDevice.SetAlphaTestEnable( 0 );
 		if ( !didDraw ) {
 			drawSolid = true;
 		}
@@ -686,14 +686,14 @@ void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 		globalImages->whiteImage->Bind();
 
 		// HUMANHEAD: drawn with an alpha test
-		renderDevice.alphaTestEnable = 1;
+		renderDevice.SetAlphaTestEnable( 1 );
 		renderDevice.SetAlphaFunc( D3DCMP_GREATER, 0.5f );
 
 		// draw it
-		renderDevice.material = surf->material;
+		renderDevice.SetMaterial( surf->material );
 		RB_DrawElementsWithCounters( tri );
 
-		renderDevice.alphaTestEnable = 0;
+		renderDevice.SetAlphaTestEnable( 0 );
 		// HUMANHEAD END
 	}
 
@@ -989,13 +989,13 @@ void RB_T_DimSubviews( const drawSurf_t *surf ) {
 
 	renderDevice.SetColor( color[0], color[1], color[2], color[3] );
 	globalImages->whiteImage->Bind();
-	renderDevice.alphaTestEnable = 1;
+	renderDevice.SetAlphaTestEnable( 1 );
 	renderDevice.SetAlphaFunc( D3DCMP_GREATER, 0.5f );
 
 	// draw it
 	RB_DrawElementsWithCounters( tri );
 
-	renderDevice.alphaTestEnable = 0;
+	renderDevice.SetAlphaTestEnable( 0 );
 
 	// reset polygon offset
 	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
@@ -1139,7 +1139,7 @@ void RB_STD_FillDepthBuffer( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	GL_State( GLS_DEPTHFUNC_LESS );
 
 	// Enable stencil test if we are going to be using it for shadows.
-	renderDevice.stencilTestEnable = 1;
+	renderDevice.SetStencilTestEnable( 1 );
 	renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 1, 255 );
 #else
 	// enable the second texture for mirror plane clipping if needed
@@ -1228,7 +1228,7 @@ void RB_STD_LightScale( void ) {
 	GL_Cull( CT_TWO_SIDED );	// so mirror views also get it
 	globalImages->BindNull();
 	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-	renderDevice.stencilTestEnable = 0;
+	renderDevice.SetStencilTestEnable( 0 );
 
 	v = 1;
 	while ( idMath::Fabs( v - backEnd.overBright ) > 0.01 ) {	// a little extra slop
@@ -1335,8 +1335,8 @@ void RB_SetProgramEnvironment( void ) {
 	renderDevice.SetPixelShaderConstant( 0, parm, 1 );
 
 	// window coord to 0.0 to 1.0 conversion
-	parm[0] = 1.0f / renderDevice.width;
-	parm[1] = 1.0f / renderDevice.height;
+	parm[0] = 1.0f / renderDevice.GetWidth();
+	parm[1] = 1.0f / renderDevice.GetHeight();
 	parm[2] = 0;
 	parm[3] = 1;
 	renderDevice.SetPixelShaderConstant( 1, parm, 1 );
@@ -1349,7 +1349,7 @@ void RB_SetProgramEnvironment( void ) {
 	parm[2] = backEnd.viewDef->renderView.vieworg[2];
 	parm[3] = 1.0;
 	renderDevice.SetVertexConstant( 1, parm );
-	renderDevice.device->SetVertexShaderConstantF( 0, renderDevice.vertexConstants[0].ToFloatPtr(), 2 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 0, renderDevice.GetVertexConstant( 0 ).ToFloatPtr(), 2 );
 }
 #else
 void RB_SetProgramEnvironment( void ) {
@@ -1458,7 +1458,7 @@ void RB_SetProgramEnvironmentSpace( void ) {
 	parm[2] = space->modelMatrix[10];
 	parm[3] = space->modelMatrix[14];
 	renderDevice.SetVertexConstant( 8, parm );
-	renderDevice.device->SetVertexShaderConstantF( 5, renderDevice.vertexConstants[5].ToFloatPtr(), 4 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 5, renderDevice.GetVertexConstant( 5 ).ToFloatPtr(), 4 );
 }
 #else
 void RB_SetProgramEnvironmentSpace( void ) {
@@ -1711,9 +1711,9 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 			renderDevice.EnableVertexColor( TRUE );
 			renderDevice.SetUnknown34( FALSE );
 
-			renderDevice.vertexShaderIndex = newStage->vertexProgram;
-			if ( renderDevice.vertexShaderIndex > 0 ) {
-				vxRenderDevice::SetVertexShader( renderDevice.vertexShaderIndex );
+			renderDevice.SetVertexShaderIndex( newStage->vertexProgram );
+			if ( renderDevice.GetVertexShaderIndex() > 0 ) {
+				vxRenderDevice::SetVertexShader( renderDevice.GetVertexShaderIndex() );
 			}
 
 			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
@@ -1722,7 +1722,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 				parm[1] = regs[ newStage->vertexParms[i][1] ];
 				parm[2] = regs[ newStage->vertexParms[i][2] ];
 				parm[3] = regs[ newStage->vertexParms[i][3] ];
-				renderDevice.device->SetVertexShaderConstantF( 18 + i, parm, 1 );
+				renderDevice.GetDevice()->SetVertexShaderConstantF( 18 + i, parm, 1 );
 			}
 
 			for ( int i = 0 ; i < newStage->numFragmentProgramImages ; i++ ) {
@@ -1731,9 +1731,9 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 					newStage->fragmentProgramImages[i]->Bind();
 				}
 			}
-			renderDevice.pixelShaderIndex = newStage->fragmentProgram;
-			if ( renderDevice.pixelShaderIndex > 0 ) {
-				vxRenderDevice::SetPixelShader( renderDevice.pixelShaderIndex );
+			renderDevice.SetPixelShaderIndex( newStage->fragmentProgram );
+			if ( renderDevice.GetPixelShaderIndex() > 0 ) {
+				vxRenderDevice::SetPixelShader( renderDevice.GetPixelShaderIndex() );
 			}
 
 			// HUMANHEAD: fragment program parameters
@@ -1748,7 +1748,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 			// HUMANHEAD END
 
 			// draw it
-			renderDevice.material = surf->material;
+			renderDevice.SetMaterial( surf->material );
 			RB_DrawElementsWithCounters( tri );
 
 			for ( int i = 1 ; i < newStage->numFragmentProgramImages ; i++ ) {
@@ -1760,8 +1760,8 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 
 			GL_SelectTexture( 0 );
 
-			renderDevice.vertexShaderIndex = -1;
-			renderDevice.pixelShaderIndex = -1;
+			renderDevice.SetVertexShaderIndex( -1 );
+			renderDevice.SetPixelShaderIndex( -1 );
 			renderDevice.EnableVertexColor( FALSE );
 			renderDevice.SetUnknown34( FALSE );
 			continue;
@@ -1825,7 +1825,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 		RB_PrepareStageTexturing( pStage, surf, NULL );
 
 		// draw it
-		renderDevice.material = surf->material;
+		renderDevice.SetMaterial( surf->material );
 		RB_DrawElementsWithCounters( tri );
 
 		// HUMANHEAD: glow stages draw twice when the glow overlay is skipped
@@ -2282,7 +2282,7 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 
 		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
 		localLight.w = 0.0f;
-		renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
+		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
 	}
 
 	tri = surf->geo;
@@ -2349,11 +2349,11 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 		}
 
 		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP );
-		renderDevice.stencilTestEnable = 0;
+		renderDevice.SetStencilTestEnable( 0 );
 		GL_Cull( CT_TWO_SIDED );
 		RB_DrawShadowElementsWithCounters( tri, numIndexes );
 		GL_Cull( CT_FRONT_SIDED );
-		renderDevice.stencilTestEnable = 1;
+		renderDevice.SetStencilTestEnable( 1 );
 
 		return;
 	}
@@ -2375,11 +2375,11 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
 			}
 		}
-		renderDevice.twoSidedStencilEnable = 1;
+		renderDevice.SetTwoSidedStencilEnable( 1 );
 		GL_Cull( CT_TWO_SIDED );
 		RB_DrawShadowElementsWithCounters( tri, numIndexes );
 		GL_Cull( CT_FRONT_SIDED );
-		renderDevice.twoSidedStencilEnable = 0;
+		renderDevice.SetTwoSidedStencilEnable( 0 );
 		return;
 	}
 	if ( r_useTwoSidedStencil.GetBool() && glConfig.atiTwoSidedStencilAvailable ) {
@@ -2735,7 +2735,7 @@ static void RB_T_BlendLight( const drawSurf_t *surf ) {
 		renderDevice.SetTexGenPlane( 0, lightProject[3].ToFloatPtr() );
 	}
 
-	renderDevice.material = surf->material;
+	renderDevice.SetMaterial( surf->material );
 	RB_DrawElementsWithCounters( tri );
 }
 #else
@@ -3256,7 +3256,7 @@ void RB_STD_FogAllLights( void ) {
 	RB_LogComment( "---------- RB_STD_FogAllLights ----------\n" );
 
 #ifdef _XENON
-	renderDevice.stencilTestEnable = 0;
+	renderDevice.SetStencilTestEnable( 0 );
 #else
 	qglDisable( GL_STENCIL_TEST );
 #endif
@@ -3299,14 +3299,14 @@ void RB_STD_FogAllLights( void ) {
 			RB_BlendLight( vLight->globalInteractions, vLight->localInteractions );
 		}
 #ifdef _XENON
-		renderDevice.stencilTestEnable = 0;
+		renderDevice.SetStencilTestEnable( 0 );
 #else
 		qglDisable( GL_STENCIL_TEST );
 #endif
 	}
 
 #ifdef _XENON
-	renderDevice.stencilTestEnable = 1;
+	renderDevice.SetStencilTestEnable( 1 );
 #else
 	qglEnable( GL_STENCIL_TEST );
 #endif
@@ -3330,12 +3330,12 @@ void RB_RenderGlowImage( const void *data ) {
 		return;
 	}
 
-	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D4, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.GetDevice()->Resolve( 0, NULL, renderDevice.GetUnknownTexture5D4(), NULL, 0, 0, NULL, 0.0f, 0, NULL );
 	globalImages->glowScreenImage->CopyFramebuffer( 0, 0, cmd->width, cmd->height, false );
 	globalImages->glowScreenImage->Bind();
 
-	renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
-	renderDevice.stencilTestEnable = 0;
+	renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
+	renderDevice.SetStencilTestEnable( 0 );
 	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
 	renderDevice.DrawBlurred( 0 );
 
@@ -3359,26 +3359,26 @@ void RB_RenderGlowImage( const void *data ) {
 	float weights2[4] = { alpha5, alpha6, alpha6 * alpha, 1.0f };
 	float steps[2][4] = { { 1.0f, 2.0f, 3.0f, 4.0f }, { 5.0f, 6.0f, 7.0f, 8.0f } };
 
-	renderDevice.device->SetVertexShaderConstantF( 18, sideways, 1 );
-	renderDevice.device->SetVertexShaderConstantF( 19, steps[0], 1 );
-	renderDevice.device->SetVertexShaderConstantF( 20, steps[1], 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 18, sideways, 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps[0], 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps[1], 1 );
 	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();
 
-	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D8, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.GetDevice()->Resolve( 0, NULL, renderDevice.GetUnknownTexture5D8(), NULL, 0, 0, NULL, 0.0f, 0, NULL );
 	globalImages->glowCompositeImage->CopyFramebuffer( 0, 0, size, size, false );
 	globalImages->glowCompositeImage->Bind();
 	renderDevice.DrawBlurred( 1 );
 
-	renderDevice.device->SetVertexShaderConstantF( 18, upAndDown, 1 );
-	renderDevice.device->SetVertexShaderConstantF( 19, steps[0], 1 );
-	renderDevice.device->SetVertexShaderConstantF( 20, steps[1], 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 18, upAndDown, 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps[0], 1 );
+	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps[1], 1 );
 	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();
 
-	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D8, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.GetDevice()->Resolve( 0, NULL, renderDevice.GetUnknownTexture5D8(), NULL, 0, 0, NULL, 0.0f, 0, NULL );
 	GL_State( GLS_DEPTHFUNC_ALWAYS );
 }
 #else

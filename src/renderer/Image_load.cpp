@@ -773,22 +773,22 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 		// these are drawn to, so they use the device's own textures
 		if ( this == globalImages->currentRenderImage ) {
 			externalTexture = true;
-			texture = renderDevice.resolveTexture;
+			texture = renderDevice.GetResolveTexture();
 		} else if ( this == globalImages->glowScreenImage ) {
 			externalTexture = true;
-			texture = renderDevice.unknownTexture5D4;
+			texture = renderDevice.GetUnknownTexture5D4();
 			addressU = D3DTADDRESS_CLAMP;
 			addressV = D3DTADDRESS_CLAMP;
 			addressW = D3DTADDRESS_CLAMP;
 		} else if ( this == globalImages->glowCompositeImage ) {
 			externalTexture = true;
-			texture = renderDevice.unknownTexture5D8;
+			texture = renderDevice.GetUnknownTexture5D8();
 			addressU = D3DTADDRESS_CLAMP;
 			addressV = D3DTADDRESS_CLAMP;
 			addressW = D3DTADDRESS_CLAMP;
 		} else if ( this == globalImages->scratchImage ) {
 			externalTexture = true;
-			texture = renderDevice.resolveTexture;
+			texture = renderDevice.GetResolveTexture();
 		} else {
 			if ( !unknown49 ) {
 				levels = renderDevice.MipLevels( this, scaled_width, scaled_height );
@@ -1823,7 +1823,7 @@ bool idImage::CheckPrecompressedImage( bool fullLoad ) {
 
 	// upload all the levels
 #ifdef _XENON
-	if ( !renderDevice.shadersDisabled )
+	if ( !renderDevice.GetShadersDisabled() )
 #endif
 	UploadPrecompressedImage( data, len );
 
@@ -1898,7 +1898,7 @@ bool idImage::CheckPrecompressedCubeImage( bool fullLoad ) {
 		return false;
 	}
 
-	if ( !renderDevice.shadersDisabled ) {
+	if ( !renderDevice.GetShadersDisabled() ) {
 		UploadPrecompressedCubeImage( data, len );
 	}
 
@@ -2528,7 +2528,7 @@ void idImage::PurgeImage() {
 				d3dLoaded = false;
 				ReleaseSharedTextures();
 			} else {
-				if ( renderDevice.unknown00 ) {
+				if ( renderDevice.GetUnknown00() ) {
 					renderDevice.UnbindTextures();
 				}
 				if ( texture && !externalTexture ) {
@@ -2650,7 +2650,7 @@ void idImage::Bind() {
 		tmu->current2DMap = (GLuint)this;
 		backEndCache.boundImages[backEnd.glState.currenttmu] = this;
 		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] != texture ) {
-			renderDevice.device->SetTexture( backEnd.glState.currenttmu, texture );
+			renderDevice.GetDevice()->SetTexture( backEnd.glState.currenttmu, texture );
 			backEndCache.boundTextures[backEnd.glState.currenttmu] = texture;
 		}
 		renderDevice.SetSamplerStates( backEnd.glState.currenttmu, this );
@@ -2658,7 +2658,7 @@ void idImage::Bind() {
 	case TT_3D:
 		tmu->current3DMap = (GLuint)this;
 		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] != texture ) {
-			renderDevice.device->SetTexture( backEnd.glState.currenttmu, texture );
+			renderDevice.GetDevice()->SetTexture( backEnd.glState.currenttmu, texture );
 			backEndCache.boundTextures[backEnd.glState.currenttmu] = texture;
 		}
 		renderDevice.SetSamplerStates( backEnd.glState.currenttmu, this );
@@ -2667,7 +2667,7 @@ void idImage::Bind() {
 	case TT_CUBIC:
 		tmu->currentCubeMap = (GLuint)this;
 		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] != texture4 ) {
-			renderDevice.device->SetTexture( backEnd.glState.currenttmu, texture4 );
+			renderDevice.GetDevice()->SetTexture( backEnd.glState.currenttmu, texture4 );
 			backEndCache.boundTextures[backEnd.glState.currenttmu] = texture4;
 		}
 		renderDevice.SetSamplerStates( backEnd.glState.currenttmu, this );
@@ -2676,7 +2676,7 @@ void idImage::Bind() {
 	case TT_DISABLED:
 		tmu->current2DMap = 0;
 		if ( backEndCache.boundTextures[backEnd.glState.currenttmu] ) {
-			renderDevice.device->SetTexture( backEnd.glState.currenttmu, NULL );
+			renderDevice.GetDevice()->SetTexture( backEnd.glState.currenttmu, NULL );
 		}
 		backEndCache.boundTextures[backEnd.glState.currenttmu] = NULL;
 		backEndCache.boundImages[backEnd.glState.currenttmu] = NULL;

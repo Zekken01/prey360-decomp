@@ -584,10 +584,10 @@ static viewDef_t *R_SkyboxPortalViewBySurface( drawSurf_t *drawSurf, renderEntit
 =================
 R_PortalRender
 
-HUMANHEAD: renders a portal or skybox stage. Written from the Mac binary.
+HUMANHEAD: renders a portal stage. Written from the Mac binary.
 =================
 */
-static void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, bool skybox ) {
+void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor ) {
 	viewDef_t		*parms;
 
 	// remote views can be reused in a single frame
@@ -595,11 +595,50 @@ static void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, bool skybox
 		return;
 	}
 
-	if ( skybox ) {
-		parms = R_SkyboxPortalViewBySurface( surf, &surf->space->entityDef->parms );
-	} else {
-		parms = R_PortalViewBySurface( surf, &surf->space->entityDef->parms );
+	parms = R_PortalViewBySurface( surf, &surf->space->entityDef->parms );
+	if ( !parms ) {
+		return;
 	}
+
+	tr.CropRenderSize( stage->width, stage->height, true, false );
+
+	parms->renderView.x = 0;
+	parms->renderView.y = 0;
+	parms->renderView.width = SCREEN_WIDTH;
+	parms->renderView.height = SCREEN_HEIGHT;
+
+	tr.RenderViewToViewport( &parms->renderView, &parms->viewport );
+
+	parms->scissor.x1 = 0;
+	parms->scissor.y1 = 0;
+	parms->scissor.x2 = parms->viewport.x2 - parms->viewport.x1;
+	parms->scissor.y2 = parms->viewport.y2 - parms->viewport.y1;
+
+	parms->superView = tr.viewDef;
+	parms->subviewSurface = surf;
+
+	// generate render commands for it
+	R_RenderView( parms );
+
+	stage->dynamicFrameCount = tr.frameCount;
+}
+
+/*
+=================
+R_SkyboxRender
+
+HUMANHEAD: renders a skybox stage, a separate function in the 360 binary. Name UNVERIFIED.
+=================
+*/
+void R_SkyboxRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor ) {
+	viewDef_t		*parms;
+
+	// remote views can be reused in a single frame
+	if ( stage->dynamicFrameCount == tr.frameCount ) {
+		return;
+	}
+
+	parms = R_SkyboxPortalViewBySurface( surf, &surf->space->entityDef->parms );
 	if ( !parms ) {
 		return;
 	}
@@ -638,10 +677,7 @@ bool	R_GenerateSurfaceSubview( drawSurf_t *drawSurf ) {
 	const idMaterial		*shader;
 
 	// for testing the performance hit
-	if ( r_skipSubviews.GetBool() ) {
-		return false;
-	}
-	if ( r_showShadowCount.GetInteger() ) {
+	if ( r_skipSubviews.GetBool() || r_showShadowCount.GetBool() ) {
 		return false;
 	}
 
@@ -701,10 +737,10 @@ bool	R_GenerateSurfaceSubview( drawSurf_t *drawSurf ) {
 				R_XrayRender( drawSurf, const_cast<textureStage_t *>(&stage->texture), scissor );
 				break;
 			case DI_PORTAL_RENDER:
-				R_PortalRender( drawSurf, const_cast<textureStage_t *>(&stage->texture), false );
+				R_PortalRender( drawSurf, const_cast<textureStage_t *>(&stage->texture), scissor );
 				break;
 			case DI_SKYBOX_RENDER:
-				R_PortalRender( drawSurf, const_cast<textureStage_t *>(&stage->texture), true );
+				R_SkyboxRender( drawSurf, const_cast<textureStage_t *>(&stage->texture), scissor );
 				break;
 			}
 		}
@@ -722,14 +758,17 @@ bool	R_GenerateSurfaceSubview( drawSurf_t *drawSurf ) {
 		break;
 	default:
 		parms = R_MirrorViewBySurface( drawSurf );
+		if ( !parms ) {
+			return false;
+		}
+
+		// triangle culling order changes with mirroring
+		parms->isMirror = ( ( (int)parms->isMirror ^ (int)tr.viewDef->isMirror ) != 0 );
 		break;
 	}
 	if ( !parms ) {
 		return false;
 	}
-
-	// triangle culling order changes with mirroring
-	parms->isMirror = ( ( (int)parms->isMirror ^ (int)tr.viewDef->isMirror ) != 0 );
 
 	parms->scissor = scissor;
 	parms->superView = tr.viewDef;
