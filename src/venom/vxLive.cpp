@@ -1039,7 +1039,9 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 	hostHeardTime = Sys_Milliseconds();
 	local.team = 0;
 	cvarSystem->SetCVarString( "ui_team", "Red" );
-	delete searchResults;
+	if ( searchResults ) {
+		delete searchResults;
+	}
 	searchResults = NULL;
 	AsyncStopped( 3 );
 	if ( !xenonVoice.Init() ) {
@@ -1083,7 +1085,7 @@ bool vxLive::JoinSystemLink( int result ) {
 	memcpy( &hostXnaddr, &info194.hostAddress, sizeof( hostXnaddr ) );
 	local.ready = false;
 	xenonPlayerList.AddPlayer( local.name, local.xuid, false );
-	xenonPlayerList.SetReady( local.xuid, local.ready );
+	xenonPlayerList.SetReady( local.xuid, false );
 	if ( XNetXnAddrToInAddr( &hostXnaddr, &info194.sessionID, &hostAddr ) != 0 ) {
 		SessionFailed();
 		return false;
@@ -1094,7 +1096,8 @@ bool vxLive::JoinSystemLink( int result ) {
 	active = true;
 	local.state = 1;
 	hostHeardTime = Sys_Milliseconds();
-	if ( gameType == 3 ) {
+	bool teams = ( gameType == 3 );
+	if ( teams ) {
 		local.team = 0;
 		cvarSystem->SetCVarString( "ui_team", "Red" );
 	}
@@ -1318,11 +1321,11 @@ void vxLive::EnterLobby( void ) {
 	xenonPlayerList.SetReady( local.xuid, local.ready );
 	AsyncStopped( 4 );
 	XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 3 );
-	DWORD contextType = X_CONTEXT_GAME_TYPE_RANKED;
-	if ( !ranked ) {
-		contextType = X_CONTEXT_GAME_TYPE_STANDARD;
+	if ( ranked ) {
+		XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
+	} else {
+		XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
 	}
-	XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, contextType );
 }
 
 /*
@@ -1478,7 +1481,11 @@ bool vxLive::HostMatch( void ) {
 	}
 	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
 	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
-	XUserSetContext( local.controllerID, 3, ranked ? 1 : 0 );
+	if ( ranked ) {
+		XUserSetContext( local.controllerID, 3, 1 );
+	} else {
+		XUserSetContext( local.controllerID, 3, 0 );
+	}
 	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
 	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
 	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
@@ -1529,7 +1536,6 @@ message: the match settings, every player, and the game session once the host ha
 void vxLive::HostFrame( void ) {
 	idBitMsg msg;
 	int size;
-	netadr_t from;
 	char text[1024];
 	byte buffer[MAX_MESSAGE_SIZE];
 
@@ -1589,37 +1595,40 @@ void vxLive::HostFrame( void ) {
 			}
 		}
 	}
-	if ( port2.GetPort() ) {
-		while ( port2.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
+	{
+		netadr_t from;
+		if ( port2.GetPort() ) {
+			while ( port2.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
+				msg.Init( buffer, sizeof( buffer ) );
+				msg.SetSize( size );
+				msg.BeginReading();
+				msg.ReadString( text, sizeof( text ) );
+				if ( idStr::Icmp( text, "SLQ" ) == 0 ) {
+					AnswerSearch( from, msg );
+				} else {
+					common->Printf( "LobbyQuery : Unknown UDP Msg\n" );
+				}
+				msg.SetSize( 0 );
+			}
+		}
+		while ( port0.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
 			msg.Init( buffer, sizeof( buffer ) );
 			msg.SetSize( size );
 			msg.BeginReading();
 			msg.ReadString( text, sizeof( text ) );
-			if ( idStr::Icmp( text, "SLQ" ) == 0 ) {
-				AnswerSearch( from, msg );
+			if ( idStr::Icmp( text, "LC" ) == 0 ) {
+				ReadJoin( from, msg );
+			} else if ( idStr::Icmp( text, "HBR" ) == 0 ) {
+				ReadPeerState( from, msg );
+			} else if ( idStr::Icmp( text, "GETI" ) == 0 ) {
+				SendPeerInfo( from, msg );
+			} else if ( idStr::Icmp( text, "QUIT" ) == 0 ) {
+				ReadQuit( from, msg );
 			} else {
-				common->Printf( "LobbyQuery : Unknown UDP Msg\n" );
+				common->Printf( "LobbyServer : Unknown UDP Msg\n" );
 			}
 			msg.SetSize( 0 );
 		}
-	}
-	while ( port0.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
-		msg.Init( buffer, sizeof( buffer ) );
-		msg.SetSize( size );
-		msg.BeginReading();
-		msg.ReadString( text, sizeof( text ) );
-		if ( idStr::Icmp( text, "LC" ) == 0 ) {
-			ReadJoin( from, msg );
-		} else if ( idStr::Icmp( text, "HBR" ) == 0 ) {
-			ReadPeerState( from, msg );
-		} else if ( idStr::Icmp( text, "GETI" ) == 0 ) {
-			SendPeerInfo( from, msg );
-		} else if ( idStr::Icmp( text, "QUIT" ) == 0 ) {
-			ReadQuit( from, msg );
-		} else {
-			common->Printf( "LobbyServer : Unknown UDP Msg\n" );
-		}
-		msg.SetSize( 0 );
 	}
 	if ( Sys_Milliseconds() - hostHeardTime <= 1000 ) {
 		return;
@@ -1909,7 +1918,6 @@ vxLive::ClientFrame
 ===========
 */
 void vxLive::ClientFrame( void ) {
-	netadr_t from;
 	idBitMsg msg;
 	int size;
 	char text[1024];
@@ -1930,6 +1938,8 @@ void vxLive::ClientFrame( void ) {
 		local.ready = true;
 		xenonPlayerList.SetReady( local.xuid, true );
 	}
+	{
+	netadr_t from;
 	while ( port1.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
 		msg.Init( buffer, sizeof( buffer ) );
 		msg.SetSize( size );
@@ -1954,6 +1964,7 @@ void vxLive::ClientFrame( void ) {
 		}
 		msg.SetSize( 0 );
 	}
+	}
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		if ( peers[i]->xuid == local.xuid ) {
 			SessionFailed();
@@ -1966,8 +1977,8 @@ void vxLive::ClientFrame( void ) {
 			msg.Init( buffer, sizeof( buffer ) );
 			msg.WriteString( "GETI" );
 			msg.WriteData( &peers[i]->xuid, sizeof( peers[i]->xuid ) );
-			to.type = NA_IP;
 			to.port = VX_PORT_HOST;
+			to.type = NA_IP;
 			*(DWORD *)to.ip = hostAddr.s_addr;
 			port0.SendPacket( to, msg.GetData(), msg.GetSize() );
 		}
@@ -2000,17 +2011,18 @@ void vxLive::LobbyFrame( void ) {
 		xenonVoice.BuildMessage( local.xuid );
 		for ( int i = 0; i < peers.Num(); i++ ) {
 			if ( xenonVoice.IsAllowed( peers[i]->xuid ) ) {
+				XNADDR addr;
 				if ( teams && teamVoice ) {
 					vxPeer_t *peer = peers[i];
 					if ( peer->team == local.team ) {
-						XNADDR addr = peer->xnaddr;
+						addr = peer->xnaddr;
 						IN_ADDR to;
 						if ( XNetXnAddrToInAddr( &addr, &info194.sessionID, &to ) == 0 ) {
 							vxVoice::SendTo( to );
 						}
 					}
 				} else {
-					XNADDR addr = peers[i]->xnaddr;
+					addr = peers[i]->xnaddr;
 					IN_ADDR to;
 					if ( XNetXnAddrToInAddr( &addr, &info194.sessionID, &to ) == 0 ) {
 						vxVoice::SendTo( to );

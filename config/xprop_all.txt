@@ -774,7 +774,6 @@
 8231bdd0   1 NONE   CALLED   ??1idEditEntities@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1idModList@@QAA@XZ
 8231bdd0   1 NONE   CALLED   ??1signalList_t@@QAA@XZ
-8231bdd0   1 NONE   CALLED   ??1vxPakMap@@QAA@XZ
 8231bec8   0 ?      PAIRED   sinf
 8231bef0   0 NONE   PAIRED   ?GetUnsignedLongValue@idToken@@QAAKXZ
 8231c080   9 MULTI  RESOLVED ?SetOrder@?$idCurve_BSpline@VidVec3@@@@UAAXH@Z
@@ -2420,7 +2419,7 @@
 82740da0   0 NONE   PAIRED   ??1idTimeLineEvent@@QAA@XZ
 827416e0   1 MULTI  RESOLVED ??1idPort@@UAA@XZ
 82741838   3 NONE   CALLED   ?NET_IPSocket@@YAHPBDHPAUnetadr_t@@_N@Z
-82741d98  14 NONE   CALLED   ?GetPacket@idPort@@QAA_NAAUnetadr_t@@PAXAAHH@Z
+82741d98  18 NONE   CALLED   ?GetPacket@idPort@@QAA_NAAUnetadr_t@@PAXAAHH@Z
 82742e78   3 MULTI  RESOLVED ?StartProcess@idSysLocal@@UAAXPBD_N@Z
 827430d8   3 MULTI  RESOLVED ?Sys_Error@@YAXPBDZZ
 82743f50   3 MULTI  RESOLVED ?FPU_EnableExceptions@idSysLocal@@UAAXH@Z
@@ -2662,7 +2661,7 @@
 827ca8e8   7 NONE   CALLED   ?Open@vxPak@@QAAHPBD@Z
 827cb2b8   1 NONE   CALLED   ?SetPath@vxPakFile@@QAAXPBD_N@Z
 827cdd38   8 NONE   CALLED   ?RemovePeer@vxLive@@QAAXH@Z
-827d0308   3 NONE   CALLED   ?EnterLobby@vxLive@@QAAXXZ
+827d2178   2 NONE   CALLED   ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827d2fb8   3 NONE   CALLED   ?LobbyFrame@vxLive@@QAAXXZ
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ

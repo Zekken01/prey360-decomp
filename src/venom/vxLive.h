@@ -208,7 +208,7 @@ public:
 	bool				isHost;							// 0x7C
 	bool				active;							// 0x7D: in a session
 	byte				unknown7E[0x80 - 0x7E];			// UNKNOWN
-	int					hostHeardTime;					// 0x80: Sys_Milliseconds of the last message as a client. Names UNVERIFIED
+	DWORD				hostHeardTime;					// 0x80: Sys_Milliseconds of the last message as a client. Names UNVERIFIED
 	int					startTime;						// 0x84: when a ranked host began registering players
 	DWORD				statsViews[3];					// 0x88: the title's leaderboards for this kind of match
 	DWORD				skillView;						// 0x94: the game type's skill leaderboard, 0xFFFFxxxx ranked, 0xFFFExxxx standard

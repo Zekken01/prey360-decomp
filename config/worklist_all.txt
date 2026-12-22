@@ -93,6 +93,7 @@
    4     88     92 8260d700 ?NumSyncedAnims@idAnimBlend@@QBAHXZ
    4    120    136 829353c8 ??__FrenderDevice@@YAXXZ
    4    256    252 828141f8 ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
+   4   1580   1580 827d2fb8 ?LobbyFrame@vxLive@@QAAXXZ
    4   1880   1884 827d9c50 ?GUIUpdateSelected@idServerScan@@QAAXXZ
    4   5408   5408 82745078 ?Update@vxGamepad@@QAAXXZ
    5     52     36 8265dde8 ?WriteDeltaFloat@idBitMsgDelta@@QAAXMM@Z
@@ -117,6 +118,7 @@
    6     80     80 82172670 ?WriteDir@idBitMsg@@QAAXABVidVec3@@H@Z
    6    512    508 8274d828 ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
    6   1280   1288 8271aab0 ?DrawBackground@hhTabButtonWindow@@UAAXABVidRectangle@@@Z
+   6   2552   2552 827d2178 ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    7     36     56 82828990 fmodf
    7     64     72 82126408 ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
    7     72     72 82121a18 ?push_back@?$MyArray@Upoly@@$08@@QAAXABUpoly@@@Z
@@ -172,7 +174,6 @@
   11    108    104 8213f9c0 ?ParseBracedExpression@idWindow@@IAAXPAVidParser@@@Z
   11    604    604 828c26d8 ?HH_HandleDeformations@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@PAUmodelSurface_s@@@Z
   11    620    624 828d1d40 ?R_SetLightDefViewLight@@YAPAUviewLight_s@@PAVidRenderLightLocal@@@Z
-  11   1580   1580 827d2fb8 ?LobbyFrame@vxLive@@QAAXXZ
   11   1652   1652 82520c88 ?DetermineViewAngles@hhPlayer@@UAA?AVidAngles@@ABVusercmd_t@@AAV2@@Z
   12     68    104 82160230 ??1idSpring@@UAA@XZ
   12     76    104 82157bc8 ??1hhSpiritProxy@@UAA@XZ
@@ -216,7 +217,6 @@
   18   1388   1392 8274dd18 ?LoadBufferSizes@vxRenderDevice@@QAA_NABVidStr@@@Z
   18   5616   5616 828b4a10 ?Copy@idDict@@QAAXABV1@@Z
   19     64     84 827647f0 ?ValidSoundArea@idRenderWorldLocal@@UAA_NH@Z
-  19    372    392 827d0308 ?EnterLobby@vxLive@@QAAXXZ
   19    568    568 8286d2e8 ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
   19    672    676 827c8758 ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
   19    848    808 824add58 ?InitSystem@hhBeamSystem@@UAAXPBD@Z
@@ -272,7 +272,6 @@
   33    136     60 82775cf0 ??0hhAnim@@QAA@XZ
   33    228    212 82749348 ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   33    348    480 82126ee0 ??0idImageManager@@QAA@XZ
-  34    144     68 8231bdd0 ??1vxPakMap@@QAA@XZ
   34    380    380 8241ef10 ?Initialize@CStreamVoice@@QAAJPAVCWavebankStream@@HK@Z
   36    192    216 8280c3c0 ?SigninChanged@vxUserState@@QAAXH@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ

@@ -320,9 +320,7 @@ vxPakMap::~vxPakMap
 ===========
 */
 vxPakMap::~vxPakMap( void ) {
-	for ( int i = 0; i < VX_PAK_CATEGORIES + 1; i++ ) {
-		numFiles[i] = 0;
-	}
+	memset( numFiles, 0, sizeof( numFiles ) );
 }
 
 /*
@@ -365,7 +363,8 @@ vxPakMap::AddFile
 */
 bool vxPakMap::AddFile( const char *file, unsigned int cat ) {
 	if ( cat < VX_PAK_CATEGORIES && numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
-		files[cat][numFiles[cat]] = idStr( file );
+		idStr name = file;
+		files[cat][numFiles[cat]] = name;
 		numFiles[cat]++;
 		return true;
 	}
