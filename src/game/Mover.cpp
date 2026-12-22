@@ -1693,6 +1693,9 @@ void idSplinePath::Event_GetPositionForLength( float length ) {
 	position = spline->GetCurrentValue( time );
 
 	idThread::ReturnVector( position );
+#ifdef _XENON	// XENON: Venom frees the spline GetSpline made
+	delete spline;
+#endif
 }
 //HUMANHEAD END rdr
 

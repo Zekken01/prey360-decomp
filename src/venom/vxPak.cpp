@@ -379,7 +379,7 @@ vxPakMap::AddFile
 ===========
 */
 bool vxPakMap::AddFile( const idStr &file, unsigned int cat ) {
-	if ( cat < VX_PAK_CATEGORIES && numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
+	if ( numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
 		files[cat][numFiles[cat]] = file;
 		numFiles[cat]++;
 		return true;
@@ -403,7 +403,7 @@ vxPak::~vxPak( void ) {
 			contentPacks.RemoveIndex( i );
 		}
 	}
-	for ( i = maps.Num() - 1; i >= 0; i-- ) {
+	for ( i = maps.Num() - 1; 0 <= i; i-- ) {
 		vxPakMap *p = maps[i];
 		if ( p != NULL ) {
 			delete p;
@@ -1573,7 +1573,8 @@ Retail never closes the handle.
 ===========
 */
 int vxPak::OpenFileSize( vxPakFile *file ) {
-	HANDLE handle = CreateFile( file->name.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	const char *path = file->name.c_str();
+	HANDLE handle = CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
 	if ( handle != INVALID_HANDLE_VALUE ) {
 		file->size = GetFileSize( handle, NULL );
 		return file->size;

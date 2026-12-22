@@ -29,6 +29,8 @@ def compile(src, extra=()):
     os.makedirs(os.path.dirname(obj), exist_ok=True)
     defs = ["/D__IDLIB__"] if os.sep + "idLib" + os.sep in os.path.abspath(src) else []
     args = FLAGS + defs + list(extra) + os.environ.get("CCFLAGS", "").split() + ["/Fo" + obj, os.path.abspath(src)]
+    if os.path.exists(obj):  # working copies may share objects by hard link: replace, never write through
+        os.remove(obj)
     rc, out = xdk.run("cl", args, cwd=xdk.ROOT, timeout=300)
     return rc == 0, out
 

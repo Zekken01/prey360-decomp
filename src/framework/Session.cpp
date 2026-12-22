@@ -2754,7 +2754,11 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 	stripped.StripFileExtension();
 	stripped.StripPath();
 
-	guiLoading = uiManager->FindGui( r_aspectRatio.GetInteger() ? "guis/venom_map/wloading.gui" : "guis/venom_map/loading.gui", true, false, true );
+	if ( r_aspectRatio.GetInteger() ) {
+		guiLoading = uiManager->FindGui( "guis/venom_map/wloading.gui", true, false, true );
+	} else {
+		guiLoading = uiManager->FindGui( "guis/venom_map/loading.gui", true, false, true );
+	}
 	guiLoading->SetStateFloat( "map_loading", 0.0f );
 	guiLoading->SetStateString( "demo", common->GetLanguageDict()->GetString( "#str_02087" ) );
 	guiLoading->SetStateString( "venomLoadingBG", va( "guis/assets/hawk4/loading/%s.tga", stripped.c_str() ) );
@@ -3570,7 +3574,7 @@ void LoadGame_f( const idCmdArgs &args ) {
 	if ( console->Active() ) {
 		console->Close();
 	} else if ( sessLocal.mapSpawned ) {
-		if ( sessLocal.quickLoadKeyTime < com_frameTime ) {
+		if ( com_frameTime > sessLocal.quickLoadKeyTime ) {
 			// first press: show the key prompt; a second press within the window loads
 			char keyMaterial[256];
 			char key[256];
@@ -3587,7 +3591,7 @@ void LoadGame_f( const idCmdArgs &args ) {
 	}
 	if ( args.Argc() < 2 || idStr::Icmp(args.Argv(1), "quick" ) == 0 ) {
 		idStr saveName = sessLocal.GetLastQuickSave();
-		if ( idStr::Cmp( saveName, "" ) ) {
+		if ( !( saveName == "" ) ) {
 			sessLocal.LoadGame( saveName );
 		} else {
 			common->Warning( "Quick save file was not found." );

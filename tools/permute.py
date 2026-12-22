@@ -1,7 +1,7 @@
 """Search for the source form that reproduces retail's code: random small rewrites of one function.
 
 Usage: python tools/permute.py <src.cpp> '<start of the function definition>' '<symbol>' <retail va>
-                               [-c src,src,...] [-n trials] [-j jobs] [-x] [-s seed]
+                               [-c src,src,...] [-n trials] [-j jobs] [-k kinds] [-x] [-s seed]
 
 Each trial rewrites the function (operand order, statement order, declarations, loop and branch forms,
 temporaries), compiles only its file, links it with the -c companions and counts the masked differences
@@ -12,6 +12,8 @@ printed diff before using it. The best body goes to build/perm/<tag>/best.txt; n
 Preprocessor conditions inside the function are resolved for the Xenon build first.
 -c auto (the default) finds the companions: of the objects that define something the file refers to, those
 that bring the function closer to retail (inlined callees, argument registers).
+-k expr,swap restricts the rewrites to these kinds (see mutate); for a function that differs only in the
+order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
 -x exports the function, so its callers in the file do not specialise it.
 """
 import difflib
@@ -459,9 +461,12 @@ def copy(n):
     return [copy(x) if isinstance(x, list) else x for x in n]
 
 
+KINDS = ("expr",) * 6 + ("swap",) * 5 + ("split", "join", "hoist", "sink", "invert", "loop", "chain", "unchain", "nest", "inline", "elseif", "declmove", "declmove", "type")
+
+
 def mutate(root, rng):
     """Apply one rewrite to root (in place). Returns its name, or None."""
-    kind = rng.choice(("expr",) * 6 + ("swap",) * 5 + ("split", "join", "hoist", "sink", "invert", "loop", "chain", "unchain", "nest", "inline", "elseif", "declmove", "declmove", "type"))
+    kind = rng.choice(KINDS)
     bl = []
     blocks(root, bl)
     if kind == "expr":
@@ -734,6 +739,7 @@ class Search:
 
 
 def main():
+    global KINDS
     a = sys.argv[1:]
     def opt(f, d=None):
         if f in a:
@@ -743,6 +749,7 @@ def main():
             return v
         return d
     comp = opt("-c", "auto")
+    KINDS = tuple(opt("-k", ",".join(KINDS)).split(","))
     auto = comp == "auto"
     comp = [] if auto else [c for c in comp.split(",") if c and c != "-"]
     n, jobs = int(opt("-n", "2000")), int(opt("-j", str(max(1, (os.cpu_count() or 4) - 3))))
@@ -801,6 +808,9 @@ def main():
     with ThreadPoolExecutor(jobs) as ex:
         list(ex.map(trial, [rng.random() for _ in range(n)]))
     print("%d trials in %.0fs, %d did not build; best %d (start %d)" % (sum(stats.values()), time.time() - t0, stats.get(None, 0), best, base))
+    for x in os.listdir(s.dir):
+        if x != "best.txt":
+            shutil.rmtree(os.path.join(s.dir, x), ignore_errors=True)
     if best < base:
         d = difflib.unified_diff(show(s.tree, 0).split("\n"), show(min(pool, key=lambda p: len(p[2]))[1], 0).split("\n"), "before", "best", lineterm="", n=1)
         print("\n".join(d))

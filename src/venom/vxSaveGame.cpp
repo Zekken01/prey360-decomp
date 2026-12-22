@@ -1080,10 +1080,7 @@ int vxSaveGame::PollSlotNames( void ) {
 		return 0;
 	}
 	int controller = ActiveController();
-	while ( true ) {
-		if ( state == 0 ) {
-			break;
-		}
+	while ( state != 0 ) {
 		if ( state == VX_MAX_SAVES + 1 ) {
 			CloseHandle( enumerator );
 			enumerating = 0;

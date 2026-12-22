@@ -1695,8 +1695,7 @@ void idSessionLocal::UpdateSoundOptions() {
 	}
 #endif
 
-	bool canUseOpenAL = common->CanUseOpenAL();
-	bool oldAudioDriver = !canUseOpenAL;
+	bool oldAudioDriver = !common->CanUseOpenAL();
 
 	if ( useEAX && ( oldAudioDriver || !useOpenAL || !eaxAvailable ) ) {
 		cvarSystem->SetCVarBool( "s_useEaxReverb", false );
@@ -4365,8 +4364,10 @@ void idSessionLocal::HandleNoteCommands( const char *menuCommand ) {
 			workName = fileList[i];
 			workName += "/";
 			workName += p;
+#ifndef _XENON	// XENON: shotName stays empty
 			int workNote = noteNumber;
 			R_ScreenshotFilename( workNote, workName, shotName );
+#endif
 
 			noteNum = shotName;
 			noteNum.StripPath();

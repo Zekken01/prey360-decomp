@@ -81,10 +81,10 @@ bool hhDeclBeam::Parse( const char *text, const int textLength ) {
 				thickness[i] = token.GetFloatValue();
 			} else if ( !token.Icmp( "taperEnds" ) ) {
 				src.ReadToken( &token );
-				bTaperEndPoints[i] = token.GetIntValue();
+				bTaperEndPoints[i] = ( token.GetIntValue() != 0 );
 			} else if ( !token.Icmp( "flat" ) ) {
 				src.ReadToken( &token );
-				bFlat[i] = token.GetIntValue();
+				bFlat[i] = ( token.GetIntValue() != 0 );
 			} else if ( !token.Icmp( "quadOriginShader" ) ) {
 				src.ReadToken( &token );
 				quadShader[i][0] = declManager->FindMaterial( token );
