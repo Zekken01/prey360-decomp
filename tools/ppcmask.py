@@ -34,8 +34,8 @@ def mask_words(code):
     table = False
     for w in words:
         # Switch jump tables sit in the code right after their bctr: absolute code addresses
-        # (retail .text 0x821xxxxx-0x829xxxxx, our links 0x881xxxxx-0x88Axxxxx).
-        if table and (0x82100000 <= w < 0x82A00000 or 0x88100000 <= w < 0x88A00000):
+        # (retail .text 0x821xxxxx-0x829xxxxx; our links start their code near 0x82080000 or 0x88080000).
+        if table and (0x82080000 <= w < 0x82A00000 or 0x88080000 <= w < 0x88A80000):
             out.append(0)
             continue
         table = w == 0x4E800420  # bctr

@@ -6,20 +6,20 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 ## Progress
 
-**About 44% of the retail executable is decompiled and matching.** Leaving out Microsoft's
-XDK libraries, which are linked in as shipped and never need decompiling, that is about half of
-the code there is to write (64%).
+**About 47% of the retail executable is decompiled and matching.** Leaving out Microsoft's
+XDK libraries, which are linked in as shipped and never need decompiling, that is more than two thirds of
+the code there is to write (69%).
 
-![done](https://img.shields.io/badge/done-43.8%25-brightgreen) ![close](https://img.shields.io/badge/close-16.7%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.0%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-7.6%25-red)
+![done](https://img.shields.io/badge/done-47.1%25-brightgreen) ![close](https://img.shields.io/badge/close-15.4%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.0%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-5.5%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 43.8% | 12,569 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,716 are already byte-identical). |
-| **Close** | 16.7% | 1,029 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
-| **XDK libraries** | 32.0% | 5,866 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 7.6% | 4,833 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Done** | 47.1% | 13,322 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,844 are already byte-identical). |
+| **Close** | 15.4% | 931 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **XDK libraries** | 32.0% | 5,864 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
+| **Not started** | 5.5% | 4,180 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -28,11 +28,11 @@ function in retail.
 
 | Area | Source | State |
 |---|---|---|
-| idLib (math, strings, containers) | id's Doom 3 code, 52 of 53 files | Mostly done, including Venom's XMemAlloc-based heap. Missing: Venom's AltiVec SIMD file. |
+| idLib (math, strings, containers) | id's Doom 3 code, 54 files | Mostly done, including Venom's XMemAlloc-based heap and its vector-unit math class (`Simd_Xenon.cpp`: 27 functions hand-written in assembly, a few in vector intrinsics that still differ in instruction order). |
 | Game (Prey's game code) | Prey SDK, 231 of 231 files | Mostly done or close. |
 | Engine: collision, framework, GUIs, bot navigation files | Doom 3 code with Venom's changes, 75 files | Mostly done or close. |
 | Engine: renderer | Doom 3 code, 53 of 59 files | Front end done or close. Venom rewrote the drawing back end for D3D9: `tr_backend.cpp`'s state functions (GL_State, GL_Cull, RB_SetDefaultGLState, RB_SetBuffer, ...) are done against Venom's render-state cache; RB_BeginDrawingView, the depth hacks, RB_STD_DrawView and RB_STD_FillDepthBuffer are done too; the shader passes, fog, light scale and interaction code are not started. |
-| Engine: sound | Doom 3 code, 2 files | Sound shaders and wave files only. Venom replaced the OpenAL mixer with its own XAudio classes (`vxSoundSystem`, `vxSoundWorld`, `vxSoundEmitter`). |
+| Engine: sound | id's Doom 3 sound code, reworked to Venom's XAudio version (`src/venom/vxSound*.cpp`), and two XDK sample classes | Mostly done: the sound system, world, emitters, sample cache, wave files, voice meter and wave bank streaming. The largest mixing and streaming functions still differ. |
 | System layer | Doom 3's `win_main`, `win_net`, `win_shared`, `win_cpu`, `win_glimp`, `win_qgl`, `win_input`, as Venom adapted them | Threads, events, timers, networking, debug output, GLimp (through Venom's D3D device), the render log and controller key input done. Left: `main`'s loading-screen handoff. |
 | Venom's own code (D3D9, XAudio, pak files, Xbox Live, gamepad) | none | Started: the gamepad's rumble call and the D3D device's state functions (`src/venom/vxRenderDevice.cpp`: render-state cache, clears, scissor, color, projection, texgen, thread ownership, shader and vertex declaration management, texture creation, the dynamic vertex/index/shadow rings, model vertex and index buffers, the light batch queue, resolves, depth ranges), the render settings object, the static model's D3D geometry slots, and the shader loaders behind R_LoadARBProgram). Also the parser's six Venom directives (`#localise`, `#widescreenonly`, `#venom_demo` and their ends), and the start of Xbox Live (`src/venom/vxLive.cpp`: startup, the per-frame update, the bandwidth probe, the system notification handlers, hosting, searching for and joining matches, and most lobby messages), voice chat (`vxVoice.cpp`), the recent-player list (`vxPlayerList.cpp`), downloaded-map mounting (`vxContent.cpp`), with the signed-in user state they report to, the Xbox part of the main frame (autosave to the profile, sign-in changes, accepted invites, a removed controller), and the achievement and multiplayer stats tracker (`src/venom/vxStats.cpp`). The rest is not started. |
 
@@ -69,7 +69,9 @@ What is known about the build, and what has been fixed so far, is logged in [PLA
 
 2. **Original image.** Put the decrypted PE at `orig/default.pe`, or set `PREY360_ORIG`.
 
-3. **capstone.** `pip install --target ..\pylib capstone`, or set `PYLIB` to where it is installed.
+3. **XDK samples.** Prey links two small pieces of Microsoft sample code. Extract `XDK\Source\Samples` from the same installer to `..\xdk2732\samples\XDK\Source\Samples` (or set `PREY360_XDK_SAMPLES`) and run `python tools/xdksamples.py` once. It writes Venom's versions to `build/xdksamples`.
+
+4. **capstone.** `pip install --target ..\pylib capstone`, or set `PYLIB` to where it is installed.
 
 In Git Bash, set `MSYS2_ARG_CONV_EXCL='*'` first. Otherwise MSYS turns `/O2`-style options into paths.
 
@@ -115,6 +117,8 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/vtcmp.py` | Compares every retail vtable with ours slot by slot (through matched function names) to find interfaces whose virtuals moved. |
 | `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
 | `tools/commuted.py` | Lists functions that differ from retail only in commutative operand order. They still count as not matching. |
+| `tools/campaign.py` | Tries the declaration variants of `localorder.py` on every near-miss function at once, one variant each per full link. |
+| `tools/xdksamples.py` | Copies two sample classes from your XDK and applies Venom's changes to them. |
 | `tools/localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |
 | `tools/minilink.py` | Links only a few objects with LTCG and compares chosen functions. Tests a source change in about 30 seconds; confirm with a full `match.py` run. |
 | `tools/strdiff.py` | For every function paired with retail but not matching, lists the strings only our build or only retail references: where Venom removed code or added its own. |

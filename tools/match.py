@@ -32,7 +32,36 @@ def collect(paths):
                 objs += [os.path.join(dp, f) for f in sorted(fn, key=str.lower) if f.endswith(".obj")]
         else:
             objs.append(p)
+    objs.sort(key=link_key)  # stable
     return objs
+
+
+# Retail's link order, read off the addresses of matched functions: its code and its constants run through
+# the objects backwards. The order matters beyond layout: LTCG uses the last-linked file's `static const
+# float X = 1.0f` for every literal 1.0f, and addresses constants near one another through a shared base.
+# Within a folder files are in alphabetical order; Venom's own files (names are ours) sit where given.
+LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/compilers/aas", "renderer", "sys",
+             "sys/win32", "ui", "game", "prey", "sound", "xdksamples"]
+LINK_AS = {"venom/vxplayerlist": ("framework", "keyinput2"), "venom/vxstats": ("framework", "session_stats"),
+           "venom/vxlive": ("venom", "1"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
+           "venom/vxpak": ("venom", "4"), "venom/vxrenderdevice": ("renderer", "vx"),
+           "venom/vxgamepad": ("sys", "a"), "xdksamples/cwavebankstream": ("sound", "0"),
+           "xdksamples/peakmetereffect": ("sound", "1"), "venom/vxsoundcache": ("sound", "snd_cache"),
+           "venom/vxsoundemitter": ("sound", "snd_emitter"), "venom/vxsoundsystem": ("sound", "snd_system"),
+           "venom/vxsoundwavefile": ("sound", "snd_wavefile"), "venom/vxsoundworld": ("sound", "snd_world")}
+
+
+def link_key(obj):
+    rel = os.path.relpath(os.path.abspath(obj), os.path.join(ROOT, "build", "obj")).replace("\\", "/").lower()
+    rel = rel[:-4] if rel.endswith(".obj") else rel
+    d, f = LINK_AS.get(rel) or (os.path.dirname(rel), os.path.basename(rel))
+    top = d
+    while top and top not in LINK_DIRS:
+        top = os.path.dirname(top)
+    if top not in LINK_DIRS:
+        return (len(LINK_DIRS), "", 0, "")
+    late = top == "prey" and (f.startswith("ai_") or f.startswith("game_monster_ai"))  # after the rest of Prey
+    return (LINK_DIRS.index(top), d[len(top):], late, f)
 
 
 def _link(name, out, rsp, extra, ref=False):

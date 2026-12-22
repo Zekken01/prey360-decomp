@@ -11,6 +11,9 @@
 #include "Simd_SSE2.h"
 #include "Simd_SSE3.h"
 #include "Simd_AltiVec.h"
+#ifdef _XENON
+#include "Simd_Xenon.h"
+#endif
 
 
 idSIMDProcessor	*	processor = NULL;			// pointer to SIMD processor
@@ -35,6 +38,22 @@ void idSIMD::Init( void ) {
 idSIMD::InitProcessor
 ============
 */
+#ifdef _XENON
+void idSIMD::InitProcessor( const char *module, bool forceGeneric ) {
+	idSIMDProcessor *newProcessor;
+
+	// XENON: no test of the processor or of com_forceGenericSIMD
+	processor = new idSIMD_Xenon;
+	processor->cpuid = CPUID_ALTIVEC;
+
+	newProcessor = processor;
+
+	if ( newProcessor != SIMDProcessor ) {
+		SIMDProcessor = newProcessor;
+		idLib::common->Printf( "%s using %s for SIMD processing\n", module, SIMDProcessor->GetName() );
+	}
+}
+#else
 void idSIMD::InitProcessor( const char *module, bool forceGeneric ) {
 	cpuid_t cpuid;
 	idSIMDProcessor *newProcessor;
@@ -84,6 +103,7 @@ void idSIMD::InitProcessor( const char *module, bool forceGeneric ) {
 		idLib::common->Printf( "enabled Denormals-Are-Zero mode\n" );
 	}
 }
+#endif
 
 /*
 ================

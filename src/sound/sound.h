@@ -37,6 +37,10 @@ static const int	SSF_NOREVERB =			BIT(12);// HUMANHEAD pdm: reverb exclusion
 #if GAMEPORTAL_SOUND
 static const int	SSF_NOPORTALFLOW =		BIT(13);// don't allow sounds to flow through game portals
 #endif
+#ifdef _XENON
+static const int	SSF_STREAMING =			BIT(14);// "streaming": plays a wave bank from the disc (name UNVERIFIED)
+static const int	SSF_PERMANENT =			BIT(15);// "permanent": never purged (name UNVERIFIED)
+#endif
 
 //HUMANHEAD rww - subtitle functionality
 typedef struct soundSubtitle_s {
@@ -64,10 +68,9 @@ typedef struct {
 	float					profanityDelay;			// HUMANHEAD pdm
 	float					profanityDuration;		// HUMANHEAD pdm
 #ifdef _XENON
-	// XENON: retail refSound_t is 8 bytes longer (idEntity::physics at 0x2a8). Placement and
-	// names unknown; see PLAN.md.
-	int						xenonUnknown0;
-	int						xenonUnknown1;
+	// XENON: a random pitch for each start, in octaves ("pitchMin" and "pitchMax")
+	float					minPitch;
+	float					maxPitch;
 #endif
 } soundShaderParms_t;
 
@@ -185,6 +188,12 @@ private:
 	friend class idSoundEmitterLocal;
 	friend class idSoundChannel;
 	friend class idSoundCache;
+#ifdef _XENON
+	friend class vxSoundWorld;
+	friend class vxSoundEmitter;
+	friend class vxSoundChannel;
+	friend class vxSoundCache;
+#endif
 
 	// options from sound shader text
 	soundShaderParms_t		parms;						// can be overriden on a per-channel basis
@@ -200,9 +209,7 @@ private:
 	int						numLeadins;
 	idSoundSample *	entries[SOUND_MAX_LIST_WAVS];
 #ifdef _XENON
-	// XENON: 0x400 more bytes before numEntries (retail 0x570). Probably per-language sample lists
-	// (retail ParseShader reads sys_lang). UNKNOWN.
-	idSoundSample *			xenonEntries[8][SOUND_MAX_LIST_WAVS];
+	idStr					xenonNames[SOUND_MAX_LIST_WAVS];	// XENON: constructed and never used (name UNVERIFIED)
 #endif
 	int						numEntries;
 
@@ -268,8 +275,9 @@ public:
 	// for save games.  Index will always be > 0
 	virtual	int				Index( void ) const = 0;
 #ifdef _XENON
-	// XENON: one more slot ends the retail vtable (vxSoundEmitter slot 14, 72 bytes). Unknown.
-	virtual void			VenomSoundEmitter14( void ) = 0;
+	// XENON: one more slot ends the retail vtable (vxSoundEmitter slot 14, 0x82419E50): false when a
+	// playing channel's shader has SSF_NOPORTALFLOW, like ShouldFlowThroughGamePortals on the PC
+	virtual bool			ShouldFlowThroughGamePortals( void ) = 0;
 #endif
 };
 
@@ -366,11 +374,7 @@ public:
 	virtual void			SetSpiritWalkEffect( bool active ) = 0;	// HUMANHEAD pdm
 	virtual void			SetVoiceDucker( bool active ) = 0;		// HUMANHEAD pdm
 #ifdef _XENON
-	// XENON: four more slots end the retail vtable (Venom vxSoundWorld, 28-31). Names and signatures unknown.
-	virtual void			VenomSoundWorld28( void ) = 0;
-	virtual void			VenomSoundWorld29( void ) = 0;
-	virtual void			VenomSoundWorld30( void ) = 0;
-	virtual void			VenomSoundWorld31( void ) = 0;
+	// XENON: vxSoundWorld's own virtual functions, 28-31, end the retail vtable
 #endif
 };
 

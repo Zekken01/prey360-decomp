@@ -29,7 +29,12 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../venom/vxSound.h"
+#define idSoundSystemLocal	vxSoundSystem
+#else
 #include "snd_local.h"
+#endif
 
 
 /*
@@ -176,6 +181,10 @@ bool idSoundShader::ParseShader( idLexer &src ) {
 	parms.profanityDuration = 0;
 	parms.profanityIndex = -1;
 	// HUMANHEAD END
+#ifdef _XENON
+	parms.minPitch = 0;
+	parms.maxPitch = 0;
+#endif
 
 	speakerMask = 0;
 	altSound = NULL;
@@ -367,6 +376,23 @@ bool idSoundShader::ParseShader( idLexer &src ) {
 			//onDemand = true;
 		}
 
+#ifdef _XENON
+		// random pitch range, in octaves
+		else if ( !token.Icmp( "pitchMin" ) ) {
+			parms.minPitch = src.ParseFloat();
+		}
+		else if ( !token.Icmp( "pitchMax" ) ) {
+			parms.maxPitch = src.ParseFloat();
+		}
+		// plays from the disc
+		else if ( !token.Icmp( "streaming" ) ) {
+			parms.soundShaderFlags |= SSF_STREAMING;
+		}
+		// never purged
+		else if ( !token.Icmp( "permanent" ) ) {
+			parms.soundShaderFlags |= SSF_PERMANENT;
+		}
+#endif
 		// the wave files
 		else if ( !token.Icmp( "leadin" ) ) {
 			// add to the leadin list
@@ -375,7 +401,11 @@ bool idSoundShader::ParseShader( idLexer &src ) {
 				return false;
 			}
 			if ( soundSystemLocal.soundCache && numLeadins < maxSamples ) {
+#ifdef _XENON
+				leadins[ numLeadins ] = soundSystemLocal.soundCache->FindSound( token.c_str(), onDemand, false, false );
+#else
 				leadins[ numLeadins ] = soundSystemLocal.soundCache->FindSound( token.c_str(), onDemand );
+#endif
 				numLeadins++;
 			}
 		}
@@ -434,12 +464,21 @@ bool idSoundShader::ParseShader( idLexer &src ) {
 			soundSystemLocal.SetSubtitleData( parms.subIndex, subNum, token, subTime, subChannel );
 		}
 		// HUMANHEAD END
+#ifdef _XENON
+		else if ( token.Find( ".wav", false ) != -1 || token.Find( ".ogg", false ) != -1 || token.Find( ".xma", false ) != -1 || token.Find( ".xwb", false ) != -1 ) {
+#else
 		else if ( token.Find( ".wav", false ) != -1 || token.Find( ".ogg", false ) != -1 ) {
+#endif
 			// add to the wav list
 			if ( soundSystemLocal.soundCache && numEntries < maxSamples ) {
 				token.BackSlashesToSlashes();
 				idStr lang = cvarSystem->GetCVarString( "sys_lang" );	// HUMANHEAD: no per-language voice lookup
+#ifdef _XENON
+				entries[ numEntries ] = soundSystemLocal.soundCache->FindSound( token.c_str(), onDemand,
+					( parms.soundShaderFlags & SSF_STREAMING ) != 0, ( parms.soundShaderFlags & SSF_PERMANENT ) != 0 );
+#else
 				entries[ numEntries ] = soundSystemLocal.soundCache->FindSound( token.c_str(), onDemand );
+#endif
 				numEntries++;
 			}
 		} else {

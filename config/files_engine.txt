@@ -90,7 +90,6 @@ src/renderer/tr_trace.cpp
 src/renderer/tr_trisurf.cpp
 src/renderer/tr_turboshadow.cpp
 src/sound/snd_shader.cpp
-src/sound/snd_wavefile.cpp
 src/sys/sys_local.cpp
 src/sys/win32/win_cpu.cpp
 src/sys/win32/win_glimp.cpp
@@ -142,3 +141,10 @@ src/venom/vxContent.cpp
 src/venom/vxPak.cpp
 src/venom/vxRenderDevice.cpp
 src/venom/vxStats.cpp
+src/venom/vxSoundWorld.cpp
+src/venom/vxSoundEmitter.cpp
+src/venom/vxSoundWaveFile.cpp
+src/venom/vxSoundSystem.cpp
+src/venom/vxSoundCache.cpp
+build/xdksamples/PeakMeterEffect.cpp
+build/xdksamples/CWavebankStream.cpp

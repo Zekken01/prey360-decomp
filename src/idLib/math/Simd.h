@@ -75,6 +75,23 @@ class idSIMDProcessor {
 public:
 									idSIMDProcessor( void ) { cpuid = CPUID_NONE; }
 
+#ifdef _XENON
+	// XENON: constants for idSIMD_Xenon's assembly, which loads them by offset (names UNVERIFIED).
+	// idSIMD_Xenon's constructor sets them.
+	__declspec( align( 16 ) ) int	permLowBytes[4];	// 0x10: the low byte of each word
+	int								permLowShorts[4];	// 0x20: the low halfword of each word, second argument first
+	float							minShort[4];		// 0x30
+	float							maxShort[4];		// 0x40
+	int								permXYZ1[4];		// 0x50: x, y, z and the second argument's x
+	float							one[4];				// 0x60
+	float							infinity[4];		// 0x70: only the first two are set
+	int								permYZX[4];			// 0x80
+	int								permZXY[4];			// 0x90
+	int								permXYXY[4];		// 0xA0
+	int								permZWZW[4];		// 0xB0
+	int								permXXYY[4];		// 0xC0
+	int								permZZWW[4];		// 0xD0
+#endif
 	cpuid_t							cpuid;
 
 	virtual const char * VPCALL		GetName( void ) const = 0;

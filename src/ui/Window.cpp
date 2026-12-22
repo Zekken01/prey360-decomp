@@ -3868,7 +3868,6 @@ idWindow::WriteToSaveGame
 ===============
 */
 void idWindow::WriteToSaveGame( idFile *savefile ) {
-	int i;
 
 	WriteSaveGameString( cmd, savefile );
 
@@ -3919,7 +3918,7 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 	// HUMANHEAD END
 
 	// Defined Vars
-	for ( i = 0; i < definedVars.Num(); i++ ) {
+	for ( int i = 0; i < definedVars.Num(); i++ ) {
 		definedVars[i]->WriteToSaveGame( savefile );
 	}
 
@@ -3939,14 +3938,14 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 
 
 	// Scripts
-	for ( i = 0; i < SCRIPT_COUNT; i++ ) {
+	for ( int i = 0; i < SCRIPT_COUNT; i++ ) {
 		if ( scripts[i] ) {
 			scripts[i]->WriteToSaveGame( savefile );
 		}
 	}
 
 	// TimeLine Events
-	for ( i = 0; i < timeLineEvents.Num(); i++ ) {
+	for ( int i = 0; i < timeLineEvents.Num(); i++ ) {
 		if ( timeLineEvents[i] ) {
 			savefile->Write( &timeLineEvents[i]->pending, sizeof( timeLineEvents[i]->pending ) );
 			savefile->Write( &timeLineEvents[i]->time, sizeof( timeLineEvents[i]->time ) );
@@ -3960,13 +3959,13 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 	int num = transitions.Num();
 
 	savefile->Write( &num, sizeof( num ) );
-	for ( i = 0; i < transitions.Num(); i++ ) {
+	for ( int i = 0; i < transitions.Num(); i++ ) {
 		WriteSaveGameTransition( transitions[ i ], savefile );
 	}
 
 
 	// Named Events
-	for ( i = 0; i < namedEvents.Num(); i++ ) {
+	for ( int i = 0; i < namedEvents.Num(); i++ ) {
 		if ( namedEvents[i] ) {
 			WriteSaveGameString( namedEvents[i]->mName, savefile );
 			if ( namedEvents[i]->mEvent ) {
@@ -3980,7 +3979,7 @@ void idWindow::WriteToSaveGame( idFile *savefile ) {
 
 
 	// Save children
-	for ( i = 0; i < drawWindows.Num(); i++ ) {
+	for ( int i = 0; i < drawWindows.Num(); i++ ) {
 		drawWin_t	window = drawWindows[i];
 
 		if ( window.simp ) {

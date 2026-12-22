@@ -26,6 +26,8 @@ LOOP = re.compile(r'for \( (int|unsigned int) (\w+) = ')
 def function(text, sym):
     m = re.match(r'\?(\w+)@(?:(\w+)@)?', sym)
     c = re.match(r'\?\?([01])(\w+)@', sym)
+    if not m and not c:
+        return []
     pat = r'\b%s::%s%s\s*\(' % (c.group(2), '~' if c.group(1) == '1' else '', c.group(2)) if c else \
           (r'\b%s::%s\s*\(' % (m.group(2), m.group(1)) if m.group(2) else r'^[\w \*]*\b%s\s*\(' % m.group(1))
     out = []
@@ -69,6 +71,22 @@ def mutations(f):
     for typ, nm in sorted(set(loops)):
         g = body.replace('for ( %s %s = ' % (typ, nm), 'for ( %s = ' % nm)
         out.append(('hoist loop %s' % nm, head + '\t%s %s;\n' % (typ, nm) + g))
+    # the reverse: a loop variable declared at the top goes into each loop
+    for k, m in decls:
+        if m.group(2) in ('int', 'unsigned int') and not m.group(4) and m.group(1) == '\t':
+            nm = m.group(3)
+            L = lines[:k] + lines[k + 1:]
+            g, n = re.subn(r'for \( %s = ' % nm, 'for ( %s %s = ' % (m.group(2), nm), '\n'.join(L))
+            if n:
+                out.append(('loop %s in each for' % nm, head + g))
+                for (t2, n2), ks in names.items():      # with another variable shared at the top
+                    if n2 != nm and any(m2.group(4) for _, m2 in ks):
+                        G = g.split('\n')
+                        for q, l in enumerate(G):
+                            d = DECL.match(l)
+                            if d and d.group(3) == n2 and d.group(4):
+                                G[q] = '%s%s%s;' % (d.group(1), n2, d.group(4))
+                        out.append(('loop %s in each for, hoist %s' % (nm, n2), head + '\t%s %s;\n' % (t2, n2) + '\n'.join(G)))
     # neighbouring declarations the other way round
     for (k, m), (k2, m2) in zip(decls, decls[1:]):
         if k2 == k + 1 and not (m2.group(4) and re.search(r'\b%s\b' % m.group(3), m2.group(4))):

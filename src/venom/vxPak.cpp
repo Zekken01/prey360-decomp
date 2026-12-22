@@ -922,12 +922,12 @@ The cases fall through in retail, so the search goes on into the later sets.
 ===========
 */
 bool vxPak::CloseFile( vxPakFile *file ) {
-	int i;
+	vxPakFile * existing;
 
 	switch ( file->category ) {
 		case 0:
-			for ( i = sets[0].files.Num() - 1; i >= 0; i-- ) {
-				vxPakFile *existing = sets[0].files[i];
+			for ( int i = sets[0].files.Num() - 1; i >= 0; i-- ) {
+				existing = sets[0].files[i];
 				if ( existing->name == file->name ) {
 					sets[0].bytes -= file->size;
 					totalBytes -= file->size;
@@ -938,8 +938,8 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 				}
 			}
 		case 1:
-			for ( i = sets[1].files.Num() - 1; i >= 0; i-- ) {
-				vxPakFile *existing = sets[1].files[i];
+			for ( int i = sets[1].files.Num() - 1; i >= 0; i-- ) {
+				existing = sets[1].files[i];
 				if ( existing->name == file->name ) {
 					sets[1].bytes -= file->size;
 					totalBytes -= file->size;
@@ -950,8 +950,8 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 				}
 			}
 		case 2:
-			for ( i = sets[2].files.Num() - 1; i >= 0; i-- ) {
-				vxPakFile *existing = sets[2].files[i];
+			for ( int i = sets[2].files.Num() - 1; i >= 0; i-- ) {
+				existing = sets[2].files[i];
 				if ( existing->name == file->name ) {
 					sets[2].bytes -= file->size;
 					totalBytes -= file->size;
@@ -962,8 +962,8 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 				}
 			}
 		case 3:
-			for ( i = sets[3].files.Num() - 1; i >= 0; i-- ) {
-				vxPakFile *existing = sets[3].files[i];
+			for ( int i = sets[3].files.Num() - 1; i >= 0; i-- ) {
+				existing = sets[3].files[i];
 				if ( existing->name == file->name ) {
 					sets[3].bytes -= file->size;
 					totalBytes -= file->size;
@@ -1421,6 +1421,7 @@ vxPak::FindFile
 ===========
 */
 findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
+	vxPakFile * existing;
 	int i;
 	int category = GetFileCategory( file );
 	idStr path = GetFullPath( file );
@@ -1428,7 +1429,7 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 	switch ( category ) {
 		case 0:
 			for ( i = 0; i < sets[0].files.Num(); i++ ) {
-				vxPakFile *existing = sets[0].files[i];
+				existing = sets[0].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1442,7 +1443,7 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 			break;
 		case 1:
 			for ( i = 0; i < sets[1].files.Num(); i++ ) {
-				vxPakFile *existing = sets[1].files[i];
+				existing = sets[1].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1464,7 +1465,7 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 			break;
 		case 2:
 			for ( i = 0; i < sets[2].files.Num(); i++ ) {
-				vxPakFile *existing = sets[2].files[i];
+				existing = sets[2].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1473,7 +1474,7 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 			break;
 		case 3:
 			for ( i = 0; i < sets[3].files.Num(); i++ ) {
-				vxPakFile *existing = sets[3].files[i];
+				existing = sets[3].files[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1572,7 +1573,7 @@ vxPak::MarkAllFiles
 ===========
 */
 void vxPak::MarkAllFiles( bool keep ) {
-	vxPakFile *file;
+	vxPakFile * file;
 	for ( int i = 0; i < sets[0].files.Num(); i++ ) {
 		file = sets[0].files[i];
 		if ( file ) {

@@ -89,8 +89,8 @@ Retail passes the controller where the title id goes, so it always reads control
 ===========
 */
 void vxLive::ReadQuickWeapons( void ) {
-	DWORD setting = XPROFILE_TITLE_SPECIFIC2;
 	DWORD size = 0;
+	DWORD setting = XPROFILE_TITLE_SPECIFIC2;
 
 	if ( XUserReadProfileSettings( local.controllerID, 0, 1, &setting, &size, NULL, NULL ) != ERROR_INSUFFICIENT_BUFFER ) {
 		return;
@@ -1524,7 +1524,8 @@ void vxLive::HostFrame( void ) {
 		teamScores[1] = gameLocal.mpGame.GetTeamScore( 0 );
 	}
 	SetQosMap( cvarSystem->GetCVarString( "si_map" ) );
-	if ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ) {
+	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	if ( teams ) {
 		teamCounts[0] = 0;
 		teamCounts[1] = 0;
 		if ( local.team == 0 ) {
@@ -1699,8 +1700,8 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 			sessLocal.guiMainMenu->HandleNamedEvent( "updatemapname" );
 		}
 	}
-	XUID xuid = 0;
 	int num = msg.ReadLong();
+	XUID xuid = 0;
 	hostHeardTime = Sys_Milliseconds();
 	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
 	for ( int i = 0; i < peers.Num(); i++ ) {
@@ -3042,6 +3043,7 @@ Players whose leaderboard rows are written may then leave the sessions
 ===========
 */
 void vxLive::TasksFrame( void ) {
+	DWORD result;
 	for ( int i = 0; i < joinTasks.Num(); i++ ) {
 		if ( XHasOverlappedIoCompleted( &joinTasks[i]->overlapped ) ) {
 			if ( XGetOverlappedExtendedError( &joinTasks[i]->overlapped ) != ERROR_SUCCESS ) {
@@ -3057,7 +3059,6 @@ void vxLive::TasksFrame( void ) {
 	if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 		return;
 	}
-	DWORD result;
 	for ( int i = 0; i < statsTasks.Num(); i++ ) {
 		if ( XHasOverlappedIoCompleted( &statsTasks[i]->overlapped ) ) {
 			if ( XGetOverlappedExtendedError( &statsTasks[i]->overlapped ) != ERROR_SUCCESS ) {

@@ -230,10 +230,9 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   guis/assets/splash/ paths and guis/assets/splash/pdtempa as the fallback.
 - **Smaller:** renderSystem Init builds no gamma tables; image purging checks the D3D texture flag;
   idCommonLocal::VPrintf makes an unused copy of the format with the warning colours stripped.
-- **To do:** idSIMD::InitProcessor always creates a Venom VMX processor (vtable 0x820750FC, 0xF0
-  bytes, permute tables in the constructor) and reports the module as "prey". The sound shader
-  parser (permanent, streaming, pitchMin/Max, .xma/.xwb) belongs to the XAudio work.
-  idAsyncServer::BeginLocalClient first calls a method (0x827CD9E8) on a Venom Live singleton
+- idSIMD::InitProcessor always creates idSIMD_Xenon. Sound shaders have the extra keywords permanent,
+  streaming, pitchMin and pitchMax, and .xma/.xwb files.
+- **To do:** idAsyncServer::BeginLocalClient first calls a method (0x827CD9E8) on a Venom Live singleton
   (getter 0x827D4490).
 - **Frame timings:** Venom keeps an array of millisecond timings at 0x82A3B3A0: [1] back end,
   [2] front end, [3] game frame as of the last draw, [4] last game tic, [5] GenerateAllInteractions,
@@ -460,6 +459,23 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   count-down loop; `return x == 2` has no trailing `clrlwi` when the function returns int; a condition
   stored in a bool before use is computed at the store; a message local declared after an early return
   merges its constructor with Init.
+- **More source-form lessons:** in a loop that stores two arrays, writing the lower one first gives retail's
+  base register; `extsb` sits at the definition for a `char` local and at the call for an int cast to char;
+  `a == b[i]` and `b[i] == a` differ in the compare's operand order; struct assignment calls memcpy while
+  memcpy of an aligned type is an inline word loop. Vector code matches when each pass is separate (all
+  products, then all splats, then all sums) and when both lengths are computed before either is used.
+- **Link order decides code:** retail linked idLib, cm, framework, async, the AAS file code, renderer, sys,
+  ui, game, Prey and sound in that order, each folder alphabetical (tools/match.py, link_key). LTCG lays code
+  and constants out backwards from it and takes the first `static const float` equal to 1.0f it meets for
+  every literal 1.0f. In retail that is CLIPPED_RANGE in the XDK's PeakMeterEffect.h, which sits right before
+  the game's constants, so most functions reach 0.0f, 0.5f and 2.0f from the same base register. Linking in
+  retail's order gained about 950 functions.
+- **idSIMD_Xenon** (0x8286A0D8-0x8287B5E0, vtable 0x820750FC, GetName "Altivec (Xenon)") is Venom's copy of
+  id's generic SIMD code. 27 of its methods do arithmetic in `bdnz` loops, which the compiler emitted only for
+  plain copies and fills in every function matched so far, and one runs off its end into the next, so
+  they are taken to be hand-written assembly and are transcribed as `__declspec( naked )` functions. Others use
+  vector intrinsics. The base class holds 13 vector constants at 0x10-0xDF that the constructor sets.
+  Close: BlendJoints, NormalizeTangents (one register copy), TransformJoints, DeriveTangents.
 - **Mini links mislead** when a callee is missing (nothing is known about memory after the call), when a
   global is constant in the linked set, or when a switch only sees some of its callers' constants.
 
