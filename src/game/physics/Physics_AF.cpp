@@ -4326,7 +4326,11 @@ void idAFBody::SetDensity( float density, const idMat3 &inertiaScale ) {
 	clipModel->GetMassProperties( density, mass, centerOfMass, inertiaTensor );
 
 	// make sure we have a valid mass
+#ifdef _XENON	// XENON: no NaN test
+	if ( mass <= 0.0f ) {
+#else
 	if ( mass <= 0.0f || FLOAT_IS_NAN( mass ) ) {
+#endif
 		gameLocal.Warning( "idAFBody::SetDensity: invalid mass for body '%s'", name.c_str() );
 		mass = 1.0f;
 		centerOfMass.Zero();

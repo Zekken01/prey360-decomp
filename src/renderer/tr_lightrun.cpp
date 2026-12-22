@@ -335,7 +335,9 @@ void R_FreeLightDefFrustum( idRenderLightLocal *ldef ) {
 	// free frustum windings
 	for ( i = 0; i < 6; i++ ) {
 		if ( ldef->frustumWindings[i] ) {
+#ifndef _XENON	// XENON: only cleared
 			delete ldef->frustumWindings[i];
+#endif
 			ldef->frustumWindings[i] = NULL;
 		}
 	}

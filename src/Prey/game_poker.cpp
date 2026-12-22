@@ -41,17 +41,26 @@ hhPokerHand::hhPokerHand() {
 
 void hhPokerHand::Save(idSaveGame *savefile) const {
 	// MACOS_X: endian-safe; keeps the original's swapped counts
+#ifdef _XENON
+	savefile->Write( values, sizeof( suits ) );
+	savefile->Write( suits, sizeof( values ) );
+#else
 	for (int i=0; i<NUM_SUITS; i++) {
 		savefile->WriteInt(values[i].count);
 	}
 	for (int i=0; i<NUM_CARD_VALUES; i++) {
 		savefile->WriteInt(suits[i].count);
 	}
+#endif
 
 	savefile->WriteInt(cards.Num());			// idList<hhCard>
 	for (int i=0; i<cards.Num(); i++) {
+#ifdef _XENON
+		savefile->Write( &cards[i], sizeof( hhCard ) );
+#else
 		savefile->WriteInt(cards[i].value);	// MACOS_X: endian-safe
 		savefile->WriteInt(cards[i].suit);
+#endif
 	}
 }
 
@@ -60,19 +69,28 @@ void hhPokerHand::Restore( idRestoreGame *savefile ) {
 	hhCard card;
 
 	// MACOS_X: endian-safe; keeps the original's swapped counts
+#ifdef _XENON
+	savefile->Read( values, sizeof( suits ) );
+	savefile->Read( suits, sizeof( values ) );
+#else
 	for (i=0; i<NUM_SUITS; i++) {
 		savefile->ReadInt(values[i].count);
 	}
 	for (i=0; i<NUM_CARD_VALUES; i++) {
 		savefile->ReadInt(suits[i].count);
 	}
+#endif
 
 	cards.Clear();
 	savefile->ReadInt( num );
 	cards.SetNum( num );
 	for( i = 0; i < num; i++ ) {
+#ifdef _XENON
+		savefile->Read( &card, sizeof( card ) );
+#else
 		savefile->ReadInt(card.value);	// MACOS_X: endian-safe
 		savefile->ReadInt(card.suit);
+#endif
 		cards[i] = card;
 	}
 }

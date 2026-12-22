@@ -548,6 +548,35 @@ void hhArcadeGame::DoPlayerMove() {
 		return;
 	}
 
+#ifdef _XENON
+	// XENON: temporaries, as in the SDK
+	bool bValidXMove = playerMove.x && MoveIsValid(idVec2( playerMove.x, 0 ), player);
+	bool bValidYMove = playerMove.y && MoveIsValid(idVec2( 0, playerMove.y ), player);
+
+	// Allow move direction to alternate between X and Y
+	if (player.lastMove.x) {
+		if (bValidYMove) {
+			DoMove(idVec2( 0, playerMove.y ), player);
+		}
+		else if (bValidXMove) {
+			DoMove(idVec2( playerMove.x, 0 ), player);
+		}
+		else if (MoveIsValid(player.lastMove, player)) {
+			DoMove(player.lastMove, player);
+		}
+	}
+	else {
+		if (bValidXMove) {
+			DoMove(idVec2( playerMove.x, 0 ), player);
+		}
+		else if (bValidYMove) {
+			DoMove(idVec2( 0, playerMove.y ), player);
+		}
+		else if (MoveIsValid(player.lastMove, player)) {
+			DoMove(player.lastMove, player);
+		}
+	}
+#else
 	// MACPORT: the SDK passes idVec2 temporaries to non-const references,
 	// which GCC rejects. Two locals filled with Set() give the Mac build's
 	// emission order (the inline constructors they avoid would move
@@ -581,6 +610,7 @@ void hhArcadeGame::DoPlayerMove() {
 			DoMove(player.lastMove, player);
 		}
 	}
+#endif
 }
 
 void hhArcadeGame::DoMonsterAI(MovingGamePiece &monster, int index) {

@@ -61,8 +61,12 @@ void hhDeck::Save(idSaveGame *savefile) const {
 	int i;
 	savefile->WriteInt( cards.Num() );		// hhStack<hhCard>
 	for (i=0; i<cards.Num(); i++) {
+#ifdef _XENON
+		savefile->Write( &cards[i], sizeof( hhCard ) );
+#else
 		savefile->WriteInt( cards[i].value );	// MACOS_X: endian-safe
 		savefile->WriteInt( cards[i].suit );
+#endif
 	}
 }
 

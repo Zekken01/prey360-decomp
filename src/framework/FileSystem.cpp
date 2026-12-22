@@ -4440,7 +4440,11 @@ account for actual decls and for addon maps
 */
 int idFileSystemLocal::GetNumMaps() {
 	int				i;
+#ifdef _XENON	// XENON: not initialized
+	searchpath_t	*search;
+#else
 	searchpath_t	*search = NULL;
+#endif
 	int				ret = declManager->GetNumDecls( DECL_MAPDEF );
 	
 	// add to this all addon decls - coming from all addon packs ( searched or not )

@@ -896,7 +896,11 @@ bool hhHand::CheckHandRemove( hhPlayer *player ) {
 
 	// We aren't here!
 	if ( IsAttached() && ( player->hand != this ) ) {
+#ifdef _XENON
+		gameLocal.Warning( "ERROR: DoHandRemove: Tried to detach from an player we are not assigned to %d %p %p", IsAttached(), player->hand, this );
+#else
 		gameLocal.Warning( "ERROR: DoHandRemove: Tried to detach from an player we are not assigned" );	// MACOS_X: no detail arguments
+#endif
 		return( false );
 	}
 

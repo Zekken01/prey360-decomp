@@ -22,7 +22,16 @@ const int DECL_MAX_TYPES_NUM_BITS		= hhMath::BitsForInteger( DECL_MAX_TYPES );
 //	hhGameLocal::Init
 //
 //---------------------------------------------------
+#ifdef _XENON
+extern idCVar g_VenomInputLatched;
+extern idCVar g_VenomInputControllerID;
+#endif
+
 void hhGameLocal::Init( void ) {
+#ifdef _XENON	// XENON: no gamepad has been chosen yet
+	g_VenomInputLatched.SetBool( false );
+	g_VenomInputControllerID.SetInteger( -1 );
+#endif
 
 	//HUMANHEAD rww - moved into idGameLocal::Init, this should be done after the managed heap is initialized.
 	//ddaManager = new hhDDAManager;	//must be before calling idGameLocal::Init(), otherwise if the map can't load, will cause a crash.

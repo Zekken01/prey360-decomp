@@ -1182,6 +1182,11 @@ void idDeclManagerLocal::BeginLevelLoad() {
 		for ( int j = 0 ; j < num ; j++ ) {
 			idDeclLocal *decl = linearLists[i][j];
 			decl->Purge();
+#ifdef _XENON	// XENON: model definitions also give their data back
+			if ( i == DECL_MODELDEF && decl->self ) {
+				decl->self->FreeData();
+			}
+#endif
 		}
 	}
 }

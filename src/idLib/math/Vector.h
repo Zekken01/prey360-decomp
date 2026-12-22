@@ -161,9 +161,11 @@ ID_INLINE float idVec2::NormalizeFast( void ) {
 	float lengthSqr, invLength;
 
 	lengthSqr = x * x + y * y;
+#ifndef _XENON
 	if ( lengthSqr == 0.0f ) {
 		return 0.0f;
 	}
+#endif
 	invLength = idMath::RSqrt( lengthSqr );
 	x *= invLength;
 	y *= invLength;

@@ -1072,7 +1072,11 @@ idSessionLocal::ProcessEvent
 */
 bool idSessionLocal::ProcessEvent( const sysEvent_t *event ) {
 	// hitting escape anywhere brings up the menu
+#ifdef _XENON
+	if ( !guiActive && event->evType == SE_KEY && event->evValue2 == 1 && ( event->evValue == K_ESCAPE || event->evValue == 209 ) ) {	// 209: gamepad key. UNKNOWN name
+#else
 	if ( !guiActive && event->evType == SE_KEY && event->evValue2 == 1 && event->evValue == K_ESCAPE ) {
+#endif
 		console->Close();
 		if ( game ) {
 			idUserInterface	*gui = NULL;
@@ -1107,6 +1111,11 @@ bool idSessionLocal::ProcessEvent( const sysEvent_t *event ) {
 		if ( cmd && cmd[0] ) {
 			common->Printf( "testGui event returned: '%s'\n", cmd );
 		}
+#ifdef _XENON	// XENON: runs the command as the main menu would
+		if ( cmd[0] ) {
+			HandleMainMenuCommands( cmd );
+		}
+#endif
 		return true;
 	}
 
@@ -3312,12 +3321,22 @@ void idSessionLocal::DrawSubtitles( void ) {
 	if ( !g_subtitles.GetBool() || !guiSubtitles ) {
 		return;
 	}
+#ifdef _XENON
+	bool active = false;
+#endif
 	for ( i = 0; i < 4; i++ ) {
 		if ( subtitles[i].endTime > com_frameTime ) {
+#ifdef _XENON
+			active = true;
+#endif
 			break;
 		}
 	}
+#ifdef _XENON
+	if ( !active ) {
+#else
 	if ( i == 4 ) {
+#endif
 		return;
 	}
 	for ( i = 0; i < 4; i++ ) {

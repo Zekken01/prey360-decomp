@@ -324,7 +324,18 @@ static void R_BlackImage( idImage *image ) {
 	byte	data[DEFAULT_SIZE][DEFAULT_SIZE][4];
 
 	// solid black texture
+#ifdef _XENON	// XENON: opaque
+	for ( int y = 0; y < DEFAULT_SIZE; y++ ) {
+		for ( int x = 0; x < DEFAULT_SIZE; x++ ) {
+			data[y][x][0] = 0;
+			data[y][x][1] = 0;
+			data[y][x][2] = 0;
+			data[y][x][3] = 255;
+		}
+	}
+#else
 	memset( data, 0, sizeof( data ) );
+#endif
 	image->GenerateImage( (byte *)data, DEFAULT_SIZE, DEFAULT_SIZE, 
 		TF_DEFAULT, false, TR_REPEAT, TD_DEFAULT );
 }
@@ -1030,6 +1041,10 @@ void idImage::Reload( bool checkPrecompressed, bool force ) {
 		return;
 	}
 
+#ifdef _XENON	// XENON: always loads again, with the precompressed file
+	PurgeImage();
+	ActuallyLoadImage( true, false );
+#else
 	// check file times
 	if ( !force ) {
 		ID_TIME_T	current;
@@ -1053,6 +1068,7 @@ void idImage::Reload( bool checkPrecompressed, bool force ) {
 	// from source, and another precompressed file generated.
 	// Load is from the front end, so the back end must be synced
 	ActuallyLoadImage( checkPrecompressed, false );
+#endif
 }
 
 /*

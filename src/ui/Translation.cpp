@@ -277,6 +277,10 @@ idWindow::IsReallyVisible
 ===============
 */
 bool idWindow::IsReallyVisible( void ) {
+#ifdef _XENON
+	bool parentVisible = !parent || parent->IsReallyVisible();
+	return visible && parentVisible;
+#else
 	bool parentVisible = true;
 	if ( parent ) {
 		parentVisible = parent->IsReallyVisible();
@@ -285,6 +289,7 @@ bool idWindow::IsReallyVisible( void ) {
 		return true;
 	}
 	return false;
+#endif
 }
 
 /*

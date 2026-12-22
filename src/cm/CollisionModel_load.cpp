@@ -3750,6 +3750,11 @@ cmHandle_t idCollisionModelManagerLocal::LoadModel( const char *modelName, const
 		return 0;
 	}
 
+#ifdef _XENON
+	if ( !xenonFlag ) {
+		VenomAddName( modelName );
+	}
+#endif
 	// try to load a .cm file
 	if ( LoadCollisionModelFile( modelName, 0 ) ) {
 		handle = FindModel( modelName );

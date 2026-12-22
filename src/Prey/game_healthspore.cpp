@@ -90,7 +90,11 @@ void hhHealthSpore::Event_Touch( idEntity* pOther, trace_t* pTraceInfo ) {
 			return;
 		}
 
+#ifdef _XENON
+		if( !( pActor->health < pActor->GetMaxHealth() ) || pActor->health <= 0 ) {
+#else
 		if( !pActor->IsDamaged() || pActor->health <= 0 ) {
+#endif
 			return;
 		}
 	}

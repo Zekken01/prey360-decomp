@@ -724,12 +724,14 @@ static int *R_CreateSilRemap( const srfTriangles_t *tri ) {
 
 	remap = (int *)R_ClearedStaticAlloc( tri->numVerts * sizeof( remap[0] ) );
 
+#ifndef _XENON	// XENON: no r_useSilRemap test
 	if ( !r_useSilRemap.GetBool() ) {
 		for ( i = 0 ; i < tri->numVerts ; i++ ) {
 			remap[i] = i;
 		}
 		return remap;
 	}
+#endif
 
 	idHashIndex		hash( 1024, tri->numVerts );
 

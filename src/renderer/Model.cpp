@@ -2167,6 +2167,9 @@ void idRenderModelStatic::PurgeModel() {
 			R_FreeStaticTriSurf( surf->geometry );
 		}
 	}
+#ifdef _XENON
+	VenomRenderModel2();
+#endif
 	surfaces.Clear();
 
 	purged = true;

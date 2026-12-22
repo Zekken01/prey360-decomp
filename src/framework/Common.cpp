@@ -1701,14 +1701,18 @@ void Com_ReloadEngine_f( const idCmdArgs &args ) {
 	}
 
 	common->Printf( "============= ReloadEngine start =============\n" );
+#ifndef _XENON
 	if ( !menu ) {
 		Sys_ShowConsole( 1, false );
 	}
+#endif
 	commonLocal.ShutdownGame( true );
 	commonLocal.InitGame();
+#ifndef _XENON
 	if ( !menu && !idAsyncNetwork::serverDedicated.GetBool() ) {
 		Sys_ShowConsole( 0, false );
 	}
+#endif
 	common->Printf( "============= ReloadEngine end ===============\n" );
 
 	if ( !cmdSystem->PostReloadEngine() ) {

@@ -146,7 +146,7 @@ void idUserInterfaceManagerLocal::VenomPurgeGuis( void ) {
 			idStr::Icmp( gui->Name(), "guis/hud.gui" ) &&
 			idStr::Icmp( gui->Name(), "guis/subtitles.gui" ) &&
 			idStr::Icmp( gui->Name(), "guis/debugger.gui" ) ) {
-			guis.Remove( gui );
+			guis.Remove( guis[ i ] );
 			delete gui;
 		}
 	}

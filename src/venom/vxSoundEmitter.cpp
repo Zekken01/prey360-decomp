@@ -299,6 +299,38 @@ void vxSoundChannel::Stop( void ) {
 
 /*
 ===============
+vxSoundChannel::Pause
+===============
+*/
+void vxSoundChannel::Pause( void ) {
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	if ( sourceVoice ) {
+		sourceVoice->Stop( XAUDIOSTOP_IMMEDIATE );
+	}
+	if ( stream ) {
+		stream->Pause();
+	}
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+}
+
+/*
+===============
+vxSoundChannel::Resume
+===============
+*/
+void vxSoundChannel::Resume( void ) {
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	if ( sourceVoice ) {
+		sourceVoice->Start( 0 );
+	}
+	if ( stream ) {
+		stream->Resume();
+	}
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+}
+
+/*
+===============
 vxSoundChannel::Update
 
 Goes on from the lead-in to the looping sample when the voice runs dry, and otherwise reads the

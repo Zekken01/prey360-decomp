@@ -1349,7 +1349,11 @@ start a music track
 void vxSoundWorld::PlayShaderDirectly( const char *shaderName, int channel ) {
 
 	if ( localSound ) {
-		localSound->StopSound( SCHANNEL_ANY );
+		if ( channel == -1 ) {
+			localSound->StopSound( SCHANNEL_ANY );
+		} else if ( localSound ) {
+			localSound->StopSound( channel );
+		}
 	}
 
 	if ( !shaderName || !shaderName[0] ) {

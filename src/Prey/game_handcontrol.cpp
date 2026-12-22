@@ -27,22 +27,30 @@ void hhControlHand::Spawn() {
 
 void hhControlHand::Save(idSaveGame *savefile) const {
 	// MACOS_X: endian-safe
+#ifdef _XENON
+	savefile->Write( anims, sizeof( anims ) );
+#else
 	for ( int i = 0; i < HAND_MATRIX_WIDTH; i++ ) {
 		for ( int j = 0; j < HAND_MATRIX_HEIGHT; j++ ) {
 			savefile->WriteInt( anims[i][j] );
 		}
 	}
+#endif
 	savefile->WriteBool( bProcessControls );
 	savefile->WriteInt( oldStatus );
 }
 
 void hhControlHand::Restore( idRestoreGame *savefile ) {
 	// MACOS_X: endian-safe
+#ifdef _XENON
+	savefile->Read( anims, sizeof( anims ) );
+#else
 	for ( int i = 0; i < HAND_MATRIX_WIDTH; i++ ) {
 		for ( int j = 0; j < HAND_MATRIX_HEIGHT; j++ ) {
 			savefile->ReadInt( anims[i][j] );
 		}
 	}
+#endif
 	savefile->ReadBool( bProcessControls );
 	savefile->ReadInt( oldStatus );
 }

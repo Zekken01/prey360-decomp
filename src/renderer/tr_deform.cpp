@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 #include "../framework/Session.h"	// HUMANHEAD: R_CoronaDeform traces through session->rw
 
 
@@ -58,11 +61,25 @@ static void R_FinishDeform( drawSurf_t *drawSurf, srfTriangles_t *newTri, idDraw
 		newTri->verts = NULL;
 	}
 
+#ifdef _XENON
+	void *verts = NULL;
+	void *indexes = NULL;
+	renderDevice.AllocVertexes( newTri->numVerts, &newTri->xenonGeometry.vertexes, &verts );
+	renderDevice.AllocIndexes( newTri->numIndexes, &newTri->xenonGeometry.indexes, &indexes );
+	// if we are out of dynamic buffers, leave it the way it is
+	if ( verts && indexes ) {
+		memcpy( verts, ac, newTri->numVerts * sizeof( idDrawVert ) );
+		memcpy( indexes, newTri->indexes, newTri->numIndexes * sizeof( newTri->indexes[0] ) );
+		newTri->xenonGeometry.indexes.baseVertexIndex = newTri->xenonGeometry.vertexes.firstVertex;
+		drawSurf->geo = newTri;
+	}
+#else
 	newTri->ambientCache = vertexCache.AllocFrameTemp( ac, newTri->numVerts * sizeof( idDrawVert ) );
 	// if we are out of vertex cache, leave it the way it is
 	if ( newTri->ambientCache ) {
 		drawSurf->geo = newTri;
 	}
+#endif
 }
 
 /*

@@ -661,7 +661,12 @@ idCmdSystemLocal::BufferCommandText
 void idCmdSystemLocal::BufferCommandText( cmdExecution_t exec, const char *text ) {
 	switch( exec ) {
 		case CMD_EXEC_NOW: {
+#ifdef _XENON
+			idCmdArgs args( text, false );
+			ExecuteTokenizedString( args );
+#else
 			ExecuteCommandText( text );
+#endif
 			break;
 		}
 		case CMD_EXEC_INSERT: {

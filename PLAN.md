@@ -54,6 +54,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   hundreds of functions, so one wrong test here keeps all of them from matching.
 - **Vector-unit inlines:** `idBounds::GetRadius()` and `idBounds::PlaneSide()` use VMX intrinsics in retail. Ours have
   the same size and instructions but a different schedule, so their callers do not match yet.
+- **Venom GUI windows:** a time that did not advance restarts `RunTimeEvents`' interval, hidden windows still run
+  time events, `SetFocus` runs `onPadExit` and `onPadEnter`, and `delayLoad` windows purge their background image
+  after parsing.
+- **Saved games:** the card games and `hhControlHand` write whole arrays with `Write`, as the PC code does, not
+  field by field as on the Mac.
 - **Later patches:** code marked with an HH date after 2006-06-08 (for example the 09/15/06 female multiplayer
   sounds) is not in the 360 build.
 - **Branch point:** HH's dated `PCF`/`PATCH` markers newer than Venom's branch are absent. "PCF BG 5/30/06"

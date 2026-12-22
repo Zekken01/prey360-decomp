@@ -622,6 +622,9 @@ idSessionLocal::UpdateMPLevelShot
 void idSessionLocal::UpdateMPLevelShot( void ) {
 	char screenshot[ MAX_STRING_CHARS ];
 	fileSystem->FindMapScreenshot( cvarSystem->GetCVarString( "si_map" ), screenshot, MAX_STRING_CHARS );
+#ifdef _XENON	// XENON: skips the "maps/" of the map name
+	sprintf( screenshot, "guis\\assets\\hawk4\\levelshots\\%sload.tga", cvarSystem->GetCVarString( "si_map" ) + 5 );
+#endif
 	guiMainMenu->SetStateString( "current_levelshot", screenshot );
 }
 /*

@@ -29,6 +29,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../renderer/Image.h"
+#endif
 #include "DeviceContext.h"
 #include "Window.h"
 #include "DemoState.h"
@@ -191,17 +194,18 @@ void idWindow::CommonInit() {
 	textShadow = 0;
 	hover = false;
 	noninteractive = false;	// HUMANHEAD
+#ifdef _XENON
+	delayLoad = false;
+	for ( int j = 0; j < 10; j++ ) {
+		xenonPadState[j] = -1;
+	}
+#endif
 
 	for (int i = 0; i < SCRIPT_COUNT; i++) {
 		scripts[i] = NULL;
 	}
 
 	hideCursor = false;
-#ifdef _XENON
-	for ( int j = 0; j < 10; j++ ) {
-		xenonPadState[j] = -1;
-	}
-#endif
 }
 
 /*
@@ -657,7 +661,16 @@ idWindow::RunTimeEvents
 */
 bool idWindow::RunTimeEvents(int time) {
 
+#ifdef _XENON	// XENON: a time that did not advance restarts the interval
+	int elapsed = time - lastTimeRun;
+	if ( elapsed < 1 ) {
+		lastTimeRun = time;
+		return false;
+	}
+	if ( elapsed < USERCMD_MSEC ) {
+#else
 	if ( time - lastTimeRun < USERCMD_MSEC ) {
+#endif
 		//common->Printf("Skipping gui time events at %i\n", time);
 		return false;
 	}
@@ -679,10 +692,12 @@ bool idWindow::RunTimeEvents(int time) {
 	// renamed ON_EVENT to ON_FRAME
 	RunScript(ON_FRAME);
 
+#ifndef _XENON
 	// HUMANHEAD: a hidden window's children run no time events
 	if ( !visible ) {
 		return true;
 	}
+#endif
 
 	int c = children.Num();
 	for (int i = 0; i < c; i++) {
@@ -1493,6 +1508,11 @@ void idWindow::SetupFromState() {
 	background = NULL;
 
 	SetupBackground();
+#ifdef _XENON	// XENON: the image is loaded again when the window is drawn
+	if ( delayLoad ) {
+		background->GetStage( 0 )->texture.image->PurgeImage();
+	}
+#endif
 
 	if (borderSize) {
 		flags |= WIN_BORDER;
@@ -1630,12 +1650,21 @@ idWindow *idWindow::SetFocus(idWindow *w, bool scripts) {
 		if ( scripts && lastFocus ) {
 			// calling this broke all sorts of guis
 			// lastFocus->RunScript(ON_MOUSEEXIT);
+#ifdef _XENON
+			lastFocus->RunScript( ON_PAD_EXIT );
+#endif
 		}
 		//  call on gain focus
+#ifdef _XENON
+		if ( scripts ) {
+			w->RunScript( ON_PAD_ENTER );
+		}
+#else
 		if ( scripts && w ) {
 			// calling this broke all sorts of guis
 			// w->RunScript(ON_MOUSEENTER);
 		}
+#endif
 
 		w->flags |= WIN_FOCUS;
 		w->GainFocus();
@@ -2873,6 +2902,10 @@ void idWindow::ResetTime(int t) {
 	for ( i = 0; i < c; i++ ) {
 		if ( timeLineEvents[i]->time >= t ) {
 			timeLineEvents[i]->pending = true;
+#ifdef _XENON
+		} else {
+			timeLineEvents[i]->pending = false;
+#endif
 		}
 	}
 

@@ -1914,11 +1914,19 @@ void idRenderWorldLocal::PushVolumeIntoTree_r( idRenderEntityLocal *def, idRende
 		float d;
 
 		d = points[i] * node->plane.Normal() + node->plane[3];
+#ifdef _XENON
+		if ( d >= 0.0f ) {
+			front = true;
+		} else {
+			back = true;
+		}
+#else
 		if ( d >= 0.0f ) {
 		    front = true;
 		} else if ( d <= 0.0f ) {
 		    back = true;
 		}
+#endif
 		if ( back && front ) {
 		    break;
 		}
