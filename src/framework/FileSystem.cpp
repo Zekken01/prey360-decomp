@@ -888,7 +888,7 @@ search paths.
 // XENON: everything after "d:\\base\\"
 const char *idFileSystemLocal::OSPathToRelativePath( const char *OSPath ) {
 	static char relativePath[MAX_STRING_CHARS];
-	char path[256];
+	char path[MAX_PATH];
 
 	sprintf( path, "%s", OSPath );
 	char *s = strchr( path, ':' );

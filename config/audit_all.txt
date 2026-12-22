@@ -4,7 +4,7 @@ call               8212b770    272 ?Resize@?$idDynamicBlockAlloc@UshadowCache_s@
 string             82164fe0    104 ?ArgCompletion_SoundName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z  +1c b'.ogg' retail b'.wav'
 call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z  +14 ??0logic_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z placed 821639e8, retail calls 822e3148
 field              82449068   3000 ?Event_FindReaction@hhHunterSimple@@UAAXPBD@Z  +c8 ?gameLocal@@3VhhGameLocal@@A+0x3ec: retail -1048
-field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?explosionPool@SSDExplosion@@1PAV1@A+0x1f04: retail +55080
+field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?explosionPool@SSDExplosion@@1PAV1@A+0x1f00: retail +55084
 field              824e5fa0    464 ?Event_LandAnim@hhTalon@@QAAXXZ  +ec ?Type@hhDoor@@2VidTypeInfo@@A+0x10: retail +25264
 call               82506fc8    256 ?Spawn@hhArtificialPortal@@QAAXXZ  +e8 ?SetPortalState@hhArtificialPortal@@QAAX_N0@Z placed 825070c8, retail calls 82506f78
 field              8251c218   1212 ?WriteToSnapshot@hhPlayer@@UBAXAAVidBitMsgDelta@@@Z  +324 ?Type@hhPlayer@@2VidTypeInfo@@A+0x44: retail -2956
@@ -43,6 +43,7 @@ call               8276a2e0    928 ?ParseModel@idRenderWorldLocal@@QAAPAVidRende
 call               82776bd8   1948 ?AddOverlaySurfacesToModel@idRenderModelOverlay@@QAAXPAVidRenderModel@@@Z  +3f4 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8277cb08   1292 ?InstantiateDynamicModel@idRenderModelSprite@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +110 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8277d178   2140 ?InstantiateDynamicModel@idRenderModelPrt@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +548 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               8277df10    816 ?UpdateQuadSurface@hhRenderModelBeam@@AAAXPBUrenderEntity_s@@HHPBUhhBeamNodes_s@@PAUmodelSurface_s@@@Z  +180 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82780b20    784 ?UpdateSurface@idMD5Mesh@@QAAXPBUviewDef_s@@PBUrenderEntity_s@@PBVidJointMat@@PAUmodelSurface_s@@_N@Z  +15c ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82783f08   1068 ?InstantiateDynamicModel@idRenderModelMD3@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +11c ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8278c2a0    616 ?GenerateSurface@idRenderModelLiquid@@AAA?AUmodelSurface_s@@M@Z  +160 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
@@ -52,14 +53,13 @@ call               82792d10   2036 ?LoadFLT@idRenderModelStatic@@QAA_NPBD@Z  +54
 call               82793508    116 ?AllocSurfaceTriangles@idRenderModelStatic@@UBAPAUsrfTriangles_s@@HH@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82793580    948 ?MakeDefaultModel@idRenderModelStatic@@QAAXXZ  +6c ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               827a2640   1156 ?R_CreateLightTris@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@PBVidMaterial@@AAUsrfCullInfo_t@@@Z  +20c ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
-call               827af528    516 ?RB_SetProgramEnvironment@@YAXXZ  +134 ?SetPixelShaderConstant@vxRenderDevice@@QAAXHPBMH@Z placed 8274c358, retail calls 8274c2b0
 string             827cccc0   2152 ?ReadSearchAnswer@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z  +694 b'%i' retail b' '
 field              827d9130     16 ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ  +8 ?client@idAsyncNetwork@@2VidAsyncClient@@A+0x64: retail +60
 field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z  +150 ?server@idAsyncNetwork@@2VidAsyncServer@@A+0x124d0: retail -33108
 field              82809858    316 ?AddRecentPlayer@vxPlayerList@@QAAXPBD_K@Z  +d4 ?xenonPlayerList@@3VvxPlayerList@@A+0x664: retail +32
 call               828c2938    480 ?HH_UpdateSurface@idRenderModelStatic@@IAAXPBUviewDef_s@@PBUrenderEntity_s@@PAUmodelSurface_s@@H@Z  +140 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
-call               828d1980    144 ?R_CreateVertexProgramShadowCache@@YAXPAUsrfTriangles_s@@@Z  +84 ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z placed 82752d60, retail calls 827532e0
-call               828d2e58   1768 ?R_AddLightSurfaces@@YAXXZ  +5e8 ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z placed 82752d60, retail calls 827532e0
+call               82900f70   1216 ?R_CreateTurboShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@AAUsrfCullInfo_t@@@Z  +14c ?Alloc@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAPAUshadowCache_s@@H@Z placed 8212e008, retail calls 8212b6c0
+call               82901430    744 ?R_CreateVertexProgramTurboShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@AAUsrfCullInfo_t@@@Z  +15c ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
 call               8290b4d0     52 ??__Etr@@YAXXZ  +14 ?Clear@idRenderSystemLocal@@QAAXXZ placed 82772a68, retail calls 82775d50
 field              82926a30     28 ??__EEV_OnGround@@YAXXZ  +14 ?Type@hhPlayer@@2VidTypeInfo@@A+0x48: retail -1416
 field              8292c038     28 ??__EEV_Guide@@YAXXZ  +14 ?Type@hhProjectileSpiritArrow@@2VidTypeInfo@@A+0x50: retail -1960

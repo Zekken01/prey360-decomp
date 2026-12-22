@@ -178,6 +178,7 @@ void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
 	idRectangle rect = textRect;
 	int normalFont = dc->FindFont( "fonts" );
 	idVec4 color = foreColor;
+	color.w = alpha;
 	float time = gui->GetTime() * 0.0625f;
 
 	if ( translated ) {
@@ -208,7 +209,6 @@ void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
 	} else {
 		dc->SetFont( normalFont );
 		rect.y -= 6.0f;
-		color.w = alpha;
 	}
 #ifdef _XENON
 	int oldTextMode = xenonTextMode;
@@ -239,6 +239,7 @@ void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
 	idRectangle rect = textRect;
 	int normalFont = dc->FindFont( "fonts" );
 	idVec4 color = foreColor;
+	color.w = alpha;
 	float time = gui->GetTime() * 0.0625f;
 
 	if ( translated ) {
@@ -269,7 +270,6 @@ void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
 	} else {
 		dc->SetFont( normalFont );
 		rect.y -= 6.0f;
-		color.w = alpha;
 	}
 	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 	dc->alienPasses = 0;

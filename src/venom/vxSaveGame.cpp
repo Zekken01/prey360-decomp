@@ -390,7 +390,8 @@ int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
 		if ( row == -1 ) {
 			XUID xuid;
 			XUserGetXUID( controller, &xuid );
-			result = XUserCreateStatsEnumeratorByXuid( 0, xuid, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+			XUserCreateStatsEnumeratorByXuid( 0, xuid, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+			result = *(DWORD *)&xuid;	// XENON: retail tests the first half of the XUID, not what the call returned
 		} else {
 			result = XUserCreateStatsEnumeratorByRank( 0, row + 1, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
 		}
