@@ -697,6 +697,29 @@ class Search:
                 chosen, best = chosen + [res[0][1]], res[0][0]
             print("companions: %d  %s" % (best, " ".join(os.path.basename(o) for o in chosen)), flush=True)
             cand = [o for o in cand if o not in chosen]
+        if best > 8:  # nothing helps alone: take everything, then leave out what does no good
+            rest = [paths[o] for o in sorted(need) if o in paths and o != me]
+            every = self.score(tree, rest)
+            print("companions: %s with all %d" % (every, len(rest)), flush=True)
+            if every is not None and every < best:
+                chosen, best = rest, every
+                while len(chosen) > 1:
+                    res = list(pool.map(lambda o: self.score(tree, [x for x in chosen if x != o]), chosen))
+                    drop = sorted((v, o) for v, o in zip(res, chosen) if v is not None and v <= best)
+                    if not drop:
+                        break
+                    both = [o for o in chosen if o not in {o for v, o in drop}]
+                    v = self.score(tree, both)
+                    if v is not None and v <= drop[0][0]:
+                        chosen, best = both, v
+                    else:
+                        half = {o for v, o in drop[:max(1, len(drop) // 3)]}
+                        v = self.score(tree, [o for o in chosen if o not in half])
+                        if v is not None and v <= best:
+                            chosen, best = [o for o in chosen if o not in half], v
+                        else:
+                            chosen, best = [o for o in chosen if o != drop[0][1]], drop[0][0]
+                    print("companions: %d  with %d" % (best, len(chosen)), flush=True)
         self.objs = chosen
         with open(memo, "a") as f:
             f.write("%s\t%s\n" % (self.sym, ",".join(chosen)))
