@@ -80,6 +80,7 @@
 82124e28   3 MULTI  RESOLVED ?ArgCompletion_FileName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
+82125b40  12 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82125bc8   3 MULTI  RESOLVED ?ArgCompletion_MapName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82125c08   3 MULTI  RESOLVED ??_GidSession@@UAAPAXI@Z
@@ -2418,7 +2419,7 @@
 82740c40   0 NONE   PAIRED   ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
 82740da0   0 NONE   PAIRED   ??1idTimeLineEvent@@QAA@XZ
 827416e0   1 MULTI  RESOLVED ??1idPort@@UAA@XZ
-82741838   2 NONE   CALLED   ?NET_IPSocket@@YAHPBDHPAUnetadr_t@@_N@Z
+82741838   3 NONE   CALLED   ?NET_IPSocket@@YAHPBDHPAUnetadr_t@@_N@Z
 82741d98  14 NONE   CALLED   ?GetPacket@idPort@@QAA_NAAUnetadr_t@@PAXAAHH@Z
 82742e78   3 MULTI  RESOLVED ?StartProcess@idSysLocal@@UAAXPBD_N@Z
 827430d8   3 MULTI  RESOLVED ?Sys_Error@@YAXPBDZZ
@@ -2660,17 +2661,16 @@
 827c8a00   3 NONE   CALLED   ?MountContent@vxPak@@QAA_NKPA_K@Z
 827ca8e8   7 NONE   CALLED   ?Open@vxPak@@QAAHPBD@Z
 827cb2b8   1 NONE   CALLED   ?SetPath@vxPakFile@@QAAXPBD_N@Z
-827cc148   3 NONE   CALLED   ?SetTeam@vxLive@@QAAXD@Z
-827cccc0   3 NONE   CALLED   ?ReadSearchAnswer@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827cdd38   8 NONE   CALLED   ?RemovePeer@vxLive@@QAAXH@Z
 827d0308   3 NONE   CALLED   ?EnterLobby@vxLive@@QAAXXZ
 827d2fb8   3 NONE   CALLED   ?LobbyFrame@vxLive@@QAAXXZ
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
 827d5e58   2 NONE   CALLED   ?MatchEnd@vxLive@@QAAXXZ
-827d8000   3 NONE   CALLED   ?HostGame@vxLive@@QAA_NXZ
+827d8000   5 NONE   CALLED   ?HostGame@vxLive@@QAA_NXZ
+827d9130   1 MULTI  RESOLVED ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ
 827d95a8   3 NONE   CALLED   ?GUIAdd@idServerScan@@AAAXHUnetworkServer_t@@@Z
-827d9c50   4 NONE   CALLED   ?GUIUpdateSelected@idServerScan@@QAAXXZ
+827d9c50   5 NONE   CALLED   ?GUIUpdateSelected@idServerScan@@QAAXXZ
 827da3b0   0 NONE   RESOLVED ?EmitGetInfo@idServerScan@@AAAXAAUnetadr_t@@@Z
 827dbfb0  10 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
 827dd620   1 MULTI  RESOLVED ?GetClientTimeSinceLastInput@idAsyncServer@@QBAHH@Z
@@ -2709,8 +2709,8 @@
 827f6400   1 NONE   CALLED   ?HandleNoteCommands@idSessionLocal@@QAAXPBD@Z
 827f7fe0   3 NONE   CALLED   ?SetMainMenuGuiVars@idSessionLocal@@QAAXXZ
 827f8d40   9 NONE   CALLED   ?StartMenu@idSessionLocal@@UAAX_N@Z
-827fd7f0   4 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
-82805f90   1 NONE   CALLED   ?HandleRestartMenuCommands@idSessionLocal@@QAAXPBD@Z
+827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
+827fd7f0   7 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 82807918   3 NONE   CALLED   ?WriteCDKey@idSessionLocal@@UAAXXZ
 82807920   3 NONE   CALLED   ?ReadCDKey@idSessionLocal@@UAAXXZ
 82807ce0   0 ?      PAIRED   ?EmitClientAuth@idSessionLocal@@UAAXXZ
@@ -2732,7 +2732,7 @@
 82811618   0 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 82812948   3 NONE   CALLED   ?PacifierUpdate@idSessionLocal@@UAAXXZ
 82812a38   7 NONE   CALLED   ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
-828141f8   3 NONE   CALLED   ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
+828141f8  12 NONE   CALLED   ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
 82814518   0 NONE   PAIRED   ?Session_DevMap_f@@YAXABVidCmdArgs@@@Z
 828149d8   0 NONE   PAIRED   ?Session_Map_f@@YAXABVidCmdArgs@@@Z
 82814e28   3 NONE   CALLED   ?RunGameTic@idSessionLocal@@QAAXXZ
@@ -3030,7 +3030,7 @@
 828b08d0  54 NONE   CALLED   ?Delete@idDict@@QAAXPBD@Z
 828b1530 643 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  32 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
-828b17a8 1802 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
+828b17a8 1803 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
 828b3758   3 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   3 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3d58   6 NONE   CALLED   ?SetDefaults@idDict@@QAAXPBV1@@Z

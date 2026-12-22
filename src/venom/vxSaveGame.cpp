@@ -61,12 +61,10 @@ Steps the leaderboard filters named by the flags to their next value
 int vxSaveGame::ToggleFilter( int flags ) {
 	if ( flags & VX_LB_VIEW_MASK ) {
 		int view = leaderboardFlags & VX_LB_VIEW_MASK;
-		if ( view == 1 ) {
-			view = 2;
-		} else if ( view == 2 ) {
-			view = 4;
-		} else if ( view == 4 ) {
-			view = 1;
+		switch ( view ) {
+			case 4: view = 1; break;
+			case 2: view = 4; break;
+			case 1: view = 2; break;
 		}
 		leaderboardFlags = ( leaderboardFlags & ~VX_LB_VIEW_MASK ) | view;
 	}
@@ -182,7 +180,10 @@ vxSaveGame::DeviceRemoved
 =================
 */
 int vxSaveGame::DeviceRemoved( void ) {
-	if ( device == -1 || state != -1 ) {
+	if ( device == -1 ) {
+		return false;
+	}
+	if ( state != -1 ) {
 		return false;
 	}
 	return XContentGetDeviceState( device, NULL ) == ERROR_DEVICE_NOT_CONNECTED;
@@ -412,9 +413,8 @@ vxSaveGame::PollLoad
 The size is 0 when the save can't be read, -1 when it is damaged
 =================
 */
-int vxSaveGame::PollLoad( int slot, void *unused, int *size, BOOL *isCreator ) {
+int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
 	DWORD	read;
-	void *	buffer = xenonAutosaveBuffer;
 
 	if ( state == 1 ) {
 		*size = VX_SAVE_SIZE;
@@ -423,26 +423,26 @@ int vxSaveGame::PollLoad( int slot, void *unused, int *size, BOOL *isCreator ) {
 			state = -1;
 			return 1;
 		}
-		if ( overlapped.InternalLow == ERROR_IO_PENDING ) {
-			return 0;
+		if ( overlapped.InternalLow != ERROR_IO_PENDING ) {
+			DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
+			if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
+				*size = -1;
+				state = -1;
+				return 1;
+			}
+			file = CreateFile( "load:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
+			if ( file != INVALID_HANDLE_VALUE ) {
+				memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
+				ReadFile( file, buffer, *size, NULL, &fileOverlapped );
+				state = 2;
+			} else {
+				XContentClose( "load", NULL );
+				*size = 0;
+				state = -1;
+				return 1;
+			}
 		}
-		DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
-		if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
-			*size = -1;
-			state = -1;
-			return 1;
-		}
-		file = CreateFile( "load:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
-		if ( file != INVALID_HANDLE_VALUE ) {
-			memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
-			ReadFile( file, buffer, *size, NULL, &fileOverlapped );
-			state = 2;
-			return 0;
-		}
-		XContentClose( "load", NULL );
-		*size = 0;
-		state = -1;
-		return 1;
+		return 0;
 	} else if ( state == 2 ) {
 		if ( GetOverlappedResult( file, &fileOverlapped, &read, FALSE ) ) {
 			CloseHandle( file );
@@ -1145,23 +1145,23 @@ void vxSaveGame::StartSave( int slot, int size, const char *mapName ) {
 	XCONTENT_DATA	data;
 	ULARGE_INTEGER	contentSize;
 
+	xenonSaveGame.bufferSize = size;
 	int number = slot + 1;
-	bufferSize = size;
+	contentSize.HighPart = 0;
+	contentSize.LowPart = VX_SAVE_SIZE;
 	data.dwContentType = XCONTENTTYPE_SAVEDGAME;
-	data.DeviceID = device;
-	loadDevice = device;
-	if ( slot == VX_AUTOSAVE_SLOT ) {
+	xenonSaveGame.loadDevice = data.DeviceID = xenonSaveGame.device;
+	if ( number == VX_AUTOSAVE_SLOT + 1 ) {
 		swprintf( data.szDisplayName, L"%S - %S", common->GetLanguageDict()->GetString( "#str_16386" ), mapName );
-		autosavePending = 1;
+		xenonSaveGame.autosavePending = 1;
 	} else {
 		swprintf( data.szDisplayName, L"%S %d - %S", common->GetLanguageDict()->GetString( "#str_16388" ), number, mapName );
 	}
 	sprintf( data.szFileName, "save%d", number );
 	int controller = ActiveController();
-	memset( &overlapped, 0, sizeof( overlapped ) );
-	contentSize.QuadPart = VX_SAVE_SIZE;
-	XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &overlapped );
-	state = 1;
+	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
+	XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &xenonSaveGame.overlapped );
+	xenonSaveGame.state = 1;
 }
 
 /*
@@ -1171,8 +1171,6 @@ vxSaveGame::GetSlotDate
 */
 void vxSaveGame::GetSlotDate( int slot, WCHAR *text ) {
 	SYSTEMTIME	time;
-	int			first;
-	int			second;
 
 	if ( !content[slot].szDisplayName[0] ) {
 		text[0] = 0;
@@ -1184,13 +1182,10 @@ void vxSaveGame::GetSlotDate( int slot, WCHAR *text ) {
 	}
 	FileTimeToSystemTime( &saveTimes[slot], &time );
 	if ( XGetGameRegion() == XC_GAME_REGION_NA_ALL ) {
-		first = time.wMonth;
-		second = time.wDay;
+		swprintf( text, L"%d/%d/%02d - %d:%02d", time.wMonth, time.wDay, time.wYear % 100, time.wHour, time.wMinute );
 	} else {
-		second = time.wMonth;
-		first = time.wDay;
+		swprintf( text, L"%d/%d/%02d - %d:%02d", time.wDay, time.wMonth, time.wYear % 100, time.wHour, time.wMinute );
 	}
-	swprintf( text, L"%d/%d/%02d - %d:%02d", first, second, time.wYear % 100, time.wHour, time.wMinute );
 }
 
 /*
@@ -1251,7 +1246,7 @@ vxLoadScreen_t *vxLoadScreens::Find( const char *map, int which ) {
 		if ( screens[screen].firstMap <= index && screens[screen].lastMap >= index ) {
 			return &screens[screen];
 		}
-		screen = ( screen + 1 ) % numScreens;
+		screen = ( screen + 1u ) % numScreens;
 	}
 	return NULL;
 }

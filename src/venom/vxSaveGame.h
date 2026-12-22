@@ -61,6 +61,7 @@ struct vxLoadScreen_t {
 
 class vxLoadScreens {
 public:
+	const char *		GetMap( int num ) const { return maps[num].c_str(); }
 	vxLoadScreen_t *	Find( const char *map, int which );		// 0x82808258: which is -1 for a random one
 
 	int					numMaps;								// 0x000
@@ -114,9 +115,27 @@ public:
 	int					PollLeaderboard( void );				// 0x8280A0E8: -1 while busy, 0 done, 2 failed
 	int					PollSlotNames( void );					// 0x8280B190
 	const char *		SkillText( int skill );					// 0x8280C618: the name of a leaderboard skill
-	void				StartSave( int slot, int size, const char *mapName );	// 0x8280C710
+	static void			StartSave( int slot, int size, const char *mapName );	// 0x8280C710
 	void				GetSlotDate( int slot, WCHAR *text );	// 0x8280C868
 	void				CreateAutosave( int size );				// 0x8280C980
+
+	// XENON: callers go through these; a direct member access would keep the compiler from treating `this` as constant
+	int					GetState( void ) const { return state; }
+	int					GetSlot( void ) const { return slot; }
+	void				SetSlot( int newSlot ) { slot = newSlot; }
+	XCONTENT_DATA *		GetContent( int num ) { return &content[num]; }
+	const char *		GetMapName( int num ) const { return mapNames[num].c_str(); }
+	void				ClearLoadDevice( void ) { loadDevice = -1; }
+	void				SetUnknown3C11( bool value ) { unknown3C11 = value; }
+	void				SetLeaderboardFlags( int flags ) { leaderboardFlags = flags; }
+	void				SetLeaderboardView( int view ) { leaderboardFlags = ( leaderboardFlags & ~VX_LB_VIEW_MASK ) | view; }
+	int					GetFirstRow( void ) const { return firstRow; }
+	void				SetFirstRow( int row ) { firstRow = row; }
+	int					GetTotalRows( void ) const { return totalRows; }
+	int					GetNumRows( void ) const { return numRows; }
+	void				ClearRows( void ) { numRows = 0; }
+	vxLeaderboardRow_t *	GetRow( int row ) { return &rows[row]; }
+	vxLeaderboardRow_t *	GetLocalRow( void ) { return &localRow; }
 
 	XCONTENT_DATA		content[VX_MAX_SAVE_CONTENT];			// 0x0000: what the enumerator found, later by slot
 	XCONTENT_DATA		slots[VX_MAX_SAVES + 1];				// 0x2B50: save1 to save8; the last takes anything else
@@ -155,9 +174,9 @@ public:
 	DWORD				statsTime;								// 0x3C1C
 	XUID *				friends;								// 0x3C20: with the local player
 	int					numFriends;								// 0x3C24
-	vxLoadScreens		loadScreens;							// 0x3C28
-	byte				unknown72D0[0x7CC0 - 0x3C28 - sizeof( vxLoadScreens )];	// UNKNOWN
 };
+
+extern vxLoadScreens	xenonLoadScreens;						// 0x836D3E80
 
 extern DWORD			xenonProfileSize;						// 0x829D4DC0
 extern XUSER_READ_PROFILE_SETTING_RESULT *	xenonProfileResult;	// 0x829D4D64

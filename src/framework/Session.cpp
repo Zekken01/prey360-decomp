@@ -280,6 +280,7 @@ idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
+vxLoadScreens		xenonLoadScreens;
 void *				xenonAutosaveBuffer;
 bool				loadingThreadActive;
 extern idCVar			ven_UseBinPaks;
@@ -2240,7 +2241,7 @@ int idSessionLocal::Autosave( bool checkpoint ) {		// 0x828126D0: checkpoint is 
 			xenonAutosaveBuffer = Mem_Alloc( VX_SAVE_SIZE );
 			WriteSaveGame( xenonAutosaveBuffer, &size );
 			const char *mapName = GetMapNameFromFilename( GetCurrentMapName() );
-			if ( xenonSaveGame.state == -1 ) {
+			if ( xenonSaveGame.GetState() == -1 ) {
 				xenonSaveGame.StartSave( VX_AUTOSAVE_SLOT, size, mapName );
 			}
 			gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "AutosaveStarted" );
@@ -2464,7 +2465,7 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 	SYSTEMTIME time;
 	GetLocalTime( &time );
 	int random = time.wMilliseconds;
-	vxLoadScreen_t *screen = xenonSaveGame.loadScreens.Find( stripped, -1 );
+	vxLoadScreen_t *screen = xenonLoadScreens.Find( stripped, -1 );
 	guiLoading->SetStateString( "venomLoadingImage", screen->image );
 	guiLoading->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( screen->title ) );
 	char text[1024];
@@ -2489,7 +2490,7 @@ XENON: shows a map's loading screen with a picture and a text of the caller's ch
 ===============
 */
 void idSessionLocal::LoadTestGui( int map, int string, int category ) {
-	idStr stripped = xenonSaveGame.loadScreens.maps[ map ].c_str();
+	idStr stripped = xenonLoadScreens.GetMap( map );
 	stripped.StripFileExtension();
 	stripped.StripPath();
 
@@ -2497,7 +2498,7 @@ void idSessionLocal::LoadTestGui( int map, int string, int category ) {
 	guiTest->SetStateString( "demo", common->GetLanguageDict()->GetString( "#str_02087" ) );
 	guiTest->SetStateString( "venomLoadingBG", va( "guis/assets/hawk4/loading/%s.tga", stripped.c_str() ) );
 
-	vxLoadScreen_t *screen = xenonSaveGame.loadScreens.Find( stripped, category );
+	vxLoadScreen_t *screen = xenonLoadScreens.Find( stripped, category );
 	guiTest->SetStateString( "venomLoadingImage", screen->image );
 	guiTest->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( screen->title ) );
 	char text[1024];
@@ -2505,7 +2506,7 @@ void idSessionLocal::LoadTestGui( int map, int string, int category ) {
 	guiTest->SetStateString( "venomLoadingText", text );
 
 	stripped = "game\\";
-	stripped += xenonSaveGame.loadScreens.maps[ map ].c_str();
+	stripped += xenonLoadScreens.GetMap( map );
 	stripped.StripFileExtension();
 	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped, false );
 	if ( mapDecl ) {
@@ -2772,7 +2773,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	xenonSaveGame.Write( xenonProfileData, WriteProfileSettings( xenonProfileData ) );
 	while ( !xenonSaveGame.Poll() ) {
 	}
-	xenonSaveGame.unknown3C11 = false;
+	xenonSaveGame.SetUnknown3C11( false );
 
 	if ( IsMultiplayer() && !xenonUserState.unknown74 ) {
 		int controller = g_VenomInputControllerID.GetInteger();

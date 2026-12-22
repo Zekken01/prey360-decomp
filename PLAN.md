@@ -654,9 +654,24 @@ Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect the
 ### Main menu command handler (in progress)
 
 `idSessionLocal::HandleMainMenuCommands` (0x827FD7F0) is written in `Session_menu.cpp`: lobby, scoreboard,
-leaderboards, marketplace, loading screen viewer, quick match and resuming the newest save. In a small link of its
-own it is 34,956 bytes against retail's 34,716 and does not match yet. It has not been through a full relink, so the
-README numbers predate it.
+leaderboards, marketplace, loading screen viewer, quick match and resuming the newest save. In the full link it is
+35,040 bytes against retail's 34,716 and does not match yet.
+
+### Direct member access decides whether `this` becomes a constant
+
+When every caller passes the same global object, LTCG replaces `this` in the callee by the object's address. One caller
+that also reads or writes a member of that global directly (`xenonSaveGame.state == 5`) is enough to turn this off for
+every member function it calls. Going through an inline accessor (`xenonSaveGame.GetState()`) or a local pointer keeps
+it. Retail has the constant in nearly all members of `vxSaveGame`, `vxPlayerList` and `vxLoadScreens`, so their callers
+use accessors here. `vxStats` members take `this` in r3 in retail, so `xenonStats` members are accessed directly.
+`vxLoadScreens` is an object of its own (0x836D3E80), not a member of `vxSaveGame`: the constructor of the latter does
+not touch it.
+
+Small forms that decided a match in this code:
+
+- An inlined `memset` numbers its registers differently from a `for` loop that clears the same array.
+- `a = c ? x : y` gives one shared store at the end; `if`/`else` with a store in each branch gives two.
+- Address-taken locals in an inner block share stack slots with locals of a later block.
 
 - The save size and the loading screen viewer's variables are statics of `Session_menu.cpp`. `vxSaveGame::PollLoad`
   gets the size by pointer.

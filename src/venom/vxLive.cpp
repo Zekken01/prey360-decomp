@@ -565,7 +565,8 @@ void vxLive::ReadSearchAnswer( netadr_t from, const idBitMsg &msg ) {
 
 	msg.ReadData( &searchNonce, sizeof( searchNonce ) );
 	if ( searchNonce == nonce ) {
-		memset( results[numResults].hostName, 0, sizeof( results[numResults].hostName ) );
+		char *hostName = results[numResults].hostName;
+		memset( hostName, 0, sizeof( results[numResults].hostName ) );
 		int length = msg.ReadLong();
 		msg.ReadData( results[numResults].hostName, length );
 		results[numResults].numPlayers = msg.ReadLong();
@@ -949,7 +950,7 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 	};
 	int gameType;
 
-	xenonPlayerList.numPlayers = 0;
+	xenonPlayerList.Clear();
 	local.controllerID = g_VenomInputControllerID.GetInteger();
 	joinedByInvite = invited;
 	local.privateSlot = invited;
@@ -1353,7 +1354,7 @@ bool vxLive::HostSystemLink( void ) {
 	local.controllerID = g_VenomInputControllerID.GetInteger();
 	session130 = INVALID_HANDLE_VALUE;
 	session180 = INVALID_HANDLE_VALUE;
-	xenonPlayerList.numPlayers = 0;
+	xenonPlayerList.Clear();
 	isHost = true;
 	hostState = 1;
 	hostHeardTime = Sys_Milliseconds();
@@ -1428,7 +1429,7 @@ bool vxLive::HostMatch( void ) {
 	}
 	session130 = INVALID_HANDLE_VALUE;
 	session180 = INVALID_HANDLE_VALUE;
-	xenonPlayerList.numPlayers = 0;
+	xenonPlayerList.Clear();
 	isHost = true;
 	hostState = 1;
 	hostHeardTime = Sys_Milliseconds();
@@ -1991,10 +1992,7 @@ void vxLive::LobbyFrame( void ) {
 	xenonVoice.ReadMessages();
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		if ( xenonVoice.IsTalking( peers[i]->xuid ) ) {
-			char player = xenonPlayerList.FindPlayer( peers[i]->xuid );
-			if ( player != -1 ) {
-				xenonPlayerList.talking[player] = 1;
-			}
+			xenonPlayerList.SetTalking( peers[i]->xuid, 1 );
 		}
 	}
 	if ( xenonVoice.Update() == 1 ) {
@@ -2003,8 +2001,9 @@ void vxLive::LobbyFrame( void ) {
 		for ( int i = 0; i < peers.Num(); i++ ) {
 			if ( xenonVoice.IsAllowed( peers[i]->xuid ) ) {
 				if ( teams && teamVoice ) {
-					if ( peers[i]->team == local.team ) {
-						XNADDR addr = peers[i]->xnaddr;
+					vxPeer_t *peer = peers[i];
+					if ( peer->team == local.team ) {
+						XNADDR addr = peer->xnaddr;
 						IN_ADDR to;
 						if ( XNetXnAddrToInAddr( &addr, &info194.sessionID, &to ) == 0 ) {
 							vxVoice::SendTo( to );
@@ -2019,10 +2018,7 @@ void vxLive::LobbyFrame( void ) {
 				}
 			}
 		}
-		char player = xenonPlayerList.FindPlayer( local.xuid );
-		if ( player != -1 ) {
-			xenonPlayerList.talking[player] = 1;
-		}
+		xenonPlayerList.SetTalking( local.xuid, 1 );
 	}
 	if ( isHost ) {
 		HostFrame();
@@ -2080,8 +2076,8 @@ void vxLive::LobbyFrame( void ) {
 		msg.WriteData( &local.xnaddr, sizeof( local.xnaddr ) );
 		msg.WriteByte( local.privateSlot );
 		msg.WriteString( VX_LIVE_VERSION );
-		to.type = NA_IP;
 		to.port = VX_PORT_HOST;
+		to.type = NA_IP;
 		*(DWORD *)to.ip = hostAddr.s_addr;
 		port0.SendPacket( to, msg.GetData(), msg.GetSize() );
 		break;
@@ -2292,6 +2288,7 @@ void vxLive::ListResults( void ) {
 	networkServer_t server;
 	int mapID;
 	char hostName[16];
+	XUSER_CONTEXT context;
 
 	cvarSystem->GetCVarString( "si_GameType" );
 	idStr version;
@@ -2299,7 +2296,7 @@ void vxLive::ListResults( void ) {
 	if ( unknown202C ) {
 		XSESSION_SEARCHRESULT *best = NULL;
 		quickResult = -1;
-		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++, result++ ) {
+		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++ ) {
 			if ( resultsQos->axnqosinfo[i].pbData ) {
 				version = (const char *)resultsQos->axnqosinfo[i].pbData + 32;
 				if ( version == VX_LIVE_VERSION ) {
@@ -2319,12 +2316,13 @@ void vxLive::ListResults( void ) {
 					common->Printf( "Mismatched BuildVersion. Current: %s Server: %s\n", VX_LIVE_VERSION, version );
 				}
 			}
+			result++;
 		}
 		searchTask = 0;
 		AsyncStopped( 0 );
 		if ( best ) {
 			for ( unsigned int j = 0; j < best->cContexts; j++ ) {
-				XUSER_CONTEXT context = best->pContexts[j];
+				context = best->pContexts[j];
 				if ( context.dwContextId == 1 ) {
 					mapID = context.dwValue;
 				}
@@ -2359,11 +2357,11 @@ void vxLive::ListResults( void ) {
 			xenonUserState.asyncState = 5;
 		}
 	} else {
-		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++, result++ ) {
+		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++ ) {
 			XUID hostXuid = 0;
 			ULONGLONG contentMask = 0;
 			for ( unsigned int j = 0; j < result->cContexts; j++ ) {
-				XUSER_CONTEXT context = result->pContexts[j];
+				context = result->pContexts[j];
 				if ( context.dwContextId == 1 ) {
 					mapID = context.dwValue;
 				}
@@ -2424,6 +2422,7 @@ void vxLive::ListResults( void ) {
 					xenonSearchHosts.num++;
 				}
 			}
+			result++;
 		}
 		searchTask = 0;
 		AsyncStopped( 0 );
@@ -2920,11 +2919,7 @@ void vxLive::MatchEnd( void ) {
 		statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
 		statsTask->skill[1].dwPropertyId = X_PROPERTY_SESSION_TEAM;
 		statsTask->skill[1].value.type = XUSER_DATA_TYPE_INT32;
-		if ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ) {
-			statsTask->skill[1].value.nData = local.team;
-		} else {
-			statsTask->skill[1].value.nData = idStr::Hash( local.name );
-		}
+		statsTask->skill[1].value.nData = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ? local.team : idStr::Hash( local.name );
 		statsTask->stats[0].dwPropertyId = 0x2000000D;
 		statsTask->stats[0].value.type = XUSER_DATA_TYPE_INT64;
 		statsTask->stats[0].value.i64Data = 0 > stats->kills ? 0 : stats->kills;
@@ -2994,11 +2989,7 @@ void vxLive::MatchEnd( void ) {
 				statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
 				statsTask->skill[1].dwPropertyId = X_PROPERTY_SESSION_TEAM;
 				statsTask->skill[1].value.type = XUSER_DATA_TYPE_INT32;
-				if ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ) {
-					statsTask->skill[1].value.nData = peers[i]->team;
-				} else {
-					statsTask->skill[1].value.nData = idStr::Hash( peers[i]->name );
-				}
+				statsTask->skill[1].value.nData = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ? peers[i]->team : idStr::Hash( peers[i]->name );
 				statsTask->stats[0].dwPropertyId = 0x2000000D;
 				statsTask->stats[0].value.type = XUSER_DATA_TYPE_INT64;
 				statsTask->stats[0].value.i64Data = stats->kills;
