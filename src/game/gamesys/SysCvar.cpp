@@ -46,7 +46,11 @@ idCVar g_dormanttests(				"g_dormanttests",				"0",			CVAR_GAME | CVAR_BOOL,			"
 idCVar pm_wallwalkstepsize(			"pm_wallwalkstepsize",			"8",			CVAR_GAME | CVAR_FLOAT,			"Step size while wallwalking" );
 idCVar g_vehicleDebug(				"g_vehicleDebug",				"0",			CVAR_GAME | CVAR_INTEGER,		"print out vehicle physics debug info" );
 idCVar sys_SavedPosition(			"sys_savedPosition",			"",				CVAR_GAME | CVAR_ARCHIVE,		"saved position used by getpos/putpos" );
+#ifdef _XENON
+idCVar g_crosshair(					"g_crosshair",					"3",			CVAR_GAME | CVAR_INTEGER,	"Which crosshair to use (0=off)", 0, 8 );
+#else
 idCVar g_crosshair(					"g_crosshair",					"1",			CVAR_GAME | CVAR_INTEGER | CVAR_ARCHIVE,	"Which crosshair to use (0=off)", 0, 8 );
+#endif
 idCVar g_springConstant(			"g_springConstant",				"200000",		CVAR_GAME | CVAR_FLOAT,			"Modify factor for bind controller tension" );
 idCVar ai_debugBrain(				"ai_debugBrain",				"0",			CVAR_GAME | CVAR_INTEGER,		"" );
 idCVar ai_debugActions(				"ai_debugAction",				"0",			CVAR_GAME | CVAR_INTEGER,		"" );
@@ -95,6 +99,9 @@ const char *si_gameTypeArgs[]		= { "singleplayer", "deathmatch", "Team DM", NULL
 //HUMANHEAD END
 const char *si_readyArgs[]			= { "Not Ready", "Ready", NULL }; 
 const char *si_spectateArgs[]		= { "Play", "Spectate", NULL };
+#ifdef _XENON
+const char *si_filterGameTypeArgs[]	= { "any", "deathmatch", "Tourney", "Team DM", "Last Man", NULL };	// Name UNVERIFIED
+#endif
 
 // HUMANHEAD pdm: removed
 //const char *ui_skinArgs[]			= { "skins/characters/player/marine_mp", "skins/characters/player/marine_mp_red", "skins/characters/player/marine_mp_blue", "skins/characters/player/marine_mp_green", "skins/characters/player/marine_mp_yellow", NULL };
@@ -125,6 +132,19 @@ idCVar si_name(						"si_name",					"Prey Server",	CVAR_GAME | CVAR_SERVERINFO |
 //HUMANHEAD rww - removed unsupported game types from description
 idCVar si_gameType(					"si_gameType",				si_gameTypeArgs[ 0 ],	CVAR_GAME | CVAR_SERVERINFO | CVAR_ARCHIVE, "game type - singleplayer, deathmatch, or Team DM", si_gameTypeArgs, idCmdSystem::ArgCompletion_String<si_gameTypeArgs> );
 idCVar si_map(						"si_map",					"dmshuttle2",CVAR_GAME | CVAR_SERVERINFO | CVAR_ARCHIVE, "map to be played next on server", idCmdSystem::ArgCompletion_MapName );
+#ifdef _XENON	// XENON: controller layout, autosave and what the match lists filter on
+idCVar ven_padButtons(				"ven_padButtons",			"0",			CVAR_INTEGER | CVAR_ARCHIVE, "Current button mapping number" );
+idCVar ven_padSticks(				"ven_padSticks",			"0",			CVAR_INTEGER | CVAR_ARCHIVE, "Current stick mapping number" );
+idCVar ven_autosave(				"ven_autosave",				"0",			CVAR_INTEGER | CVAR_ARCHIVE, "Enable autosave" );
+idCVar si_mapName(					"si_mapName",				"Shuttle",		CVAR_GAME, "human-readable map name" );
+idCVar si_mapNumber(				"si_mapNumber",				"0",			CVAR_INTEGER, "Index of currently selected map", -1, 29 );
+idCVar si_rankedMatch(				"si_rankedMatch",			"0",			CVAR_GAME | CVAR_SERVERINFO | CVAR_BOOL, "standard/ranked match" );
+idCVar si_filter_mapNumber(			"si_filter_mapNumber",		"-1",			CVAR_INTEGER, "Index of currently selected map, filter version", -2, 29 );
+idCVar si_filter_maxPlayers(		"si_filter_maxPlayers",		"-1",			CVAR_GAME | CVAR_SERVERINFO | CVAR_INTEGER, "max players, filter version", -1, 8 );
+idCVar si_filter_gameType(			"si_filter_gameType",		si_filterGameTypeArgs[ 0 ],	CVAR_GAME | CVAR_SERVERINFO, "game type, filter version", si_filterGameTypeArgs, idCmdSystem::ArgCompletion_String<si_filterGameTypeArgs> );
+idCVar si_filter_teamDamage(		"si_filter_teamDamage",		"-1",			CVAR_GAME | CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_INTEGER, "team damage filter", -1, 1 );
+idCVar si_privateSlots(				"si_privateSlots",			"0",			CVAR_GAME | CVAR_SERVERINFO | CVAR_INTEGER, "number of client slots reserved for Friends List members" );
+#endif
 idCVar si_maxPlayers(				"si_maxPlayers",			"8",			CVAR_GAME | CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_INTEGER, "max number of players allowed on the server", 1, 8 );
 idCVar si_fragLimit(				"si_fragLimit",				"10",			CVAR_GAME | CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_INTEGER, "frag limit", 1, MP_PLAYER_MAXFRAGS );
 idCVar si_timeLimit(				"si_timeLimit",				"10",			CVAR_GAME | CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_INTEGER, "time limit in minutes", 0, 60 );
@@ -141,6 +161,12 @@ idCVar ui_name(						"ui_name",					"Tommy",		CVAR_GAME | CVAR_USERINFO | CVAR_A
 // HUMANHEAD pdm: removed
 //idCVar ui_skin(						"ui_skin",				ui_skinArgs[ 0 ],	CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE, "player skin", ui_skinArgs, idCmdSystem::ArgCompletion_String<ui_skinArgs> );
 idCVar ui_team(						"ui_team",				ui_teamArgs[ 0 ],	CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE, "player team", ui_teamArgs, idCmdSystem::ArgCompletion_String<ui_teamArgs> ); 
+#ifdef _XENON
+idCVar ui_aimAssist(				"ui_aimAssist",				"1",			CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE | CVAR_BOOL, "aim assist" );
+idCVar ui_padVibration(				"ui_padVibration",			"1",			CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE | CVAR_BOOL, "vibration on/off" );
+idCVar ui_autoCentre(				"ui_autoCentre",			"1",			CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE | CVAR_BOOL, "autocentre the look angle" );
+idCVar g_UseNVidiaCompressor(		"g_UseNVidiaCompressor",	"0",			CVAR_RENDERER | CVAR_ARCHIVE | CVAR_BOOL, "Use NVidia Library For DDS Compression" );
+#endif
 idCVar ui_autoSwitch(				"ui_autoSwitch",			"1",			CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE | CVAR_BOOL, "auto switch weapon" );
 idCVar ui_autoReload(				"ui_autoReload",			"1",			CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE | CVAR_BOOL, "auto reload weapon" );
 idCVar ui_showGun(					"ui_showGun",				"1",			CVAR_GAME | CVAR_USERINFO | CVAR_ARCHIVE | CVAR_BOOL, "show gun" );
@@ -318,6 +344,9 @@ idCVar pm_deadheight(				"pm_deadheight",			"20",			CVAR_GAME | CVAR_NETWORKSYNC
 idCVar pm_deadviewheight(			"pm_deadviewheight",		"10",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_FLOAT, "height of player's view while dead" );
 idCVar pm_crouchrate(				"pm_crouchrate",			"0.87",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_FLOAT, "time it takes for player's view to change from standing to crouching" );
 idCVar pm_bboxwidth(				"pm_bboxwidth",				"32",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_FLOAT, "x/y size of player's bounding box" );
+#ifdef _XENON
+idCVar pm_viewbob(					"pm_viewbob",				"1",			CVAR_GAME | CVAR_NOCHEAT | CVAR_BOOL, "view bob on or off" );
+#endif
 idCVar pm_crouchbob(				"pm_crouchbob",				"0.5",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_FLOAT, "bob much faster when crouched" );
 idCVar pm_walkbob(					"pm_walkbob",				"0.3",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_FLOAT, "bob slowly when walking" );
 idCVar pm_runbob(					"pm_runbob",				"0.4",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_FLOAT, "bob faster when running" );
@@ -384,9 +413,17 @@ idCVar g_password(					"g_password",				"",				CVAR_GAME | CVAR_ARCHIVE, "game p
 idCVar password(					"password",					"",				CVAR_GAME | CVAR_NOCHEAT, "client password used when connecting" );
 
 idCVar g_countDown(					"g_countDown",				"10",			CVAR_GAME | CVAR_INTEGER | CVAR_ARCHIVE, "pregame countdown in seconds", 4, 3600 );
+#ifdef _XENON
+idCVar g_gameReviewPause(			"g_gameReviewPause",		"2",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_INTEGER | CVAR_ARCHIVE, "scores review time in seconds (at end game)", 2, 3600 );
+#else
 idCVar g_gameReviewPause(			"g_gameReviewPause",		"10",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_INTEGER | CVAR_ARCHIVE, "scores review time in seconds (at end game)", 2, 3600 );
+#endif
 idCVar g_TDMArrows(					"g_TDMArrows",				"1",			CVAR_GAME | CVAR_NETWORKSYNC | CVAR_BOOL, "draw arrows over teammates in team deathmatch" );
+#ifdef _XENON
+idCVar g_balanceTDM(				"g_balanceTDM",				"0",			CVAR_GAME | CVAR_BOOL, "maintain even teams" );
+#else
 idCVar g_balanceTDM(				"g_balanceTDM",				"1",			CVAR_GAME | CVAR_BOOL, "maintain even teams" );
+#endif
 
 idCVar net_clientPredictGUI(		"net_clientPredictGUI",		"1",			CVAR_GAME | CVAR_BOOL, "test guis in networking without prediction" );
 

@@ -853,7 +853,7 @@ void hhPhysics_Player::CheckGround( void ) {
 			current.movementFlags |= PMF_TIME_LAND;
 			current.movementTime = 250;
 		}
-#if VENOM
+#if VENOM && !defined( _XENON )
 		//HUMANHEAD PCF rww 05/16/06 - negate velocity on the gravity normal,
 		//if the velocity is going against the ground normal
 		idVec3 gravVel = (current.velocity * gravityNormal) * gravityNormal;

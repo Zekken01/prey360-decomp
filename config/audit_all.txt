@@ -9,6 +9,7 @@ field              8251c218   1212 ?WriteToSnapshot@hhPlayer@@UBAXAAVidBitMsgDel
 field              8252ad40   3840 ?ReadFromSnapshot@hhPlayer@@UAAXABVidBitMsgDelta@@@Z  +5e0 ?Type@hhPlayer@@2VidTypeInfo@@A+0x44: retail -2956
 field              8254df68   1084 ?LowerHandOrWeapon@hhHand@@QAAHPAVhhPlayer@@@Z  +2f8 ?gameLocal@@3VhhGameLocal@@A+0x41dd00: retail +22392
 field              825c0010   1544 ?TestIfAtRest@idPhysics_AF@@AAA_NM@Z  +4c4 ?gameLocal@@3VhhGameLocal@@A+0x4f6c: retail -43144
+field              825ee928   1700 ?Cmd_NextGUI_f@@YAXABVidCmdArgs@@@Z  +474 ??_7hhPhysics_Player@@6B@+0xc4: retail -65536
 field              825f2800   1852 ?Cmd_KillMonsters_f@@YAXABVidCmdArgs@@@Z  +1ac ?gameLocal@@3VhhGameLocal@@A+0x420000: retail +65536
 call               825fc5d8    916 ?Alloc@idEvent@@SAPAV1@PBVidEventDef@@HPAD@Z  +e0 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
 call               825fc970   1132 ?Restore@idEvent@@SAXPAVidRestoreGame@@@Z  +224 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
@@ -35,7 +36,7 @@ call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@
 call               82756188    312 ?R_MergeSurfaceList@@YAPAUsrfTriangles_s@@PAPBU1@H@Z  +68 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               827569c8    200 ?R_CopyStaticTriSurf@@YAPAUsrfTriangles_s@@PBU1@@Z  +48 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82756c70    736 ?R_BuildDeformInfo@@YAPAUdeformInfo_s@@HPBVidDrawVert@@HPBH_N@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
-field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +444 ?s_voiceDuckFadeTimeOut@vxSoundSystem@@2VidCVar@@A+0x2c: retail +58984
+field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +444 ?s_voiceDuckFadeTimeOut@vxSoundSystem@@2VidCVar@@A+0x28: retail +58988
 call               82776bd8   1948 ?AddOverlaySurfacesToModel@idRenderModelOverlay@@QAAXPAVidRenderModel@@@Z  +3f4 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8278c2a0    616 ?GenerateSurface@idRenderModelLiquid@@AAA?AUmodelSurface_s@@M@Z  +160 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82793508    116 ?AllocSurfaceTriangles@idRenderModelStatic@@UBAPAUsrfTriangles_s@@HH@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390

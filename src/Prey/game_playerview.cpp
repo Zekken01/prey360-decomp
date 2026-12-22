@@ -660,7 +660,11 @@ void hhPlayerView::MotionBlurVision(idUserInterface *hud, const renderView_t *vi
 		#define CLIP(a) ((a)<0?0:(a)>1?1:(a))
 		renderSystem->SetColor4( 1,1,1, index==0 ? 1.0f : 0.2f );
 		renderSystem->DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+#ifdef _XENON	// XENON: the captured image is not upside down
+			CLIP(xshift), CLIP(yshift), CLIP(1+xshift), CLIP(1+yshift), scratchMaterial ); // clipped
+#else
 			CLIP(xshift), CLIP(1+yshift), CLIP(1+xshift), CLIP(yshift), scratchMaterial ); // clipped
+#endif
 	}
 
 #ifdef _XENON

@@ -1380,7 +1380,8 @@ void Com_WriteBindings_f( const idCmdArgs &args ) {
 	idFile *f = fileSystem->OpenFileWrite( filename, "fs_savepath" );
 	if ( !f ) {
 #ifdef _XENON
-		__debugbreak();	// XENON: UNVERIFIED, mirrors the Mac trap
+		commonLocal.Printf( "Couldn't write %s.\n", filename );	// XENON: passes the idStr itself, as retail does
+		return;
 #else
 		__builtin_trap();	// UNVERIFIED: the binary has int $5 here, which is what this GCC emits for a trap
 #endif

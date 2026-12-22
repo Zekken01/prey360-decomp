@@ -604,6 +604,21 @@ void vxRenderDevice::ReleaseTexture4( idImage *image ) {
 
 /*
 ================
+vxRenderDevice::UnbindTexture
+================
+*/
+void vxRenderDevice::UnbindTexture( int unit ) {
+	if ( renderDevice.device ) {
+		if ( backEndCache.boundTextures[unit] ) {
+			renderDevice.device->SetTexture( unit, NULL );
+		}
+		backEndCache.boundImages[unit] = NULL;
+		backEndCache.boundTextures[unit] = NULL;
+	}
+}
+
+/*
+================
 vxRenderDevice::UnbindTextures
 ================
 */

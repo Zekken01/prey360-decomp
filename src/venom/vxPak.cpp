@@ -26,6 +26,10 @@ idCVar ven_ReadCacheSize( "ven_ReadCacheSize", "64", CVAR_SYSTEM | CVAR_INTEGER,
 idCVar ven_UseReadBuffering( "ven_UseReadBuffering", "1", CVAR_SYSTEM | CVAR_BOOL, "Use Buffered Pak Reads" );
 idCVar ven_UseSequentialScan( "ven_UseSequentialScan", "1", CVAR_SYSTEM | CVAR_BOOL, "Use Sequential Buffered Pak Reads" );
 idCVar ven_AllowPakSingleFileReads( "ven_AllowPakSingleFileReads", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Allow Single File Reads From Pak Files" );
+idCVar ven_LogUnusedPakFiles( "ven_LogUnusedPakFiles", "0", CVAR_SYSTEM | CVAR_INTEGER | CVAR_ARCHIVE, "Logs Unused Files in Paks to Debugger 0 - None / 1 - Misc Files / 2 - Texture Files / 3 - Model Files / 4 - Sound Files / >= 5 - All Files" );
+idCVar ven_PakLogAccess( "ven_PakLogAccess", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Logs Pak File Hits to Debugger" );
+idCVar ven_PakLogDiscard( "ven_PakLogDiscard", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Logs Pak File Discards to Debugger" );
+idCVar ven_LogDuplicatePakFiles( "ven_LogDuplicatePakFiles", "0", CVAR_SYSTEM | CVAR_BOOL | CVAR_ARCHIVE, "Logs Duplicate Files in Paks" );
 
 /*
 ===========

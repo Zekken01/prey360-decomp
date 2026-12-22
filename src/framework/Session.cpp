@@ -44,6 +44,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../venom/vxRenderDevice.h"
 #endif
 
+#ifdef _XENON
+idCVar	ven_maxLogicUpdates( "ven_maxLogicUpdates", "0", CVAR_SYSTEM | CVAR_INTEGER, "Maximum number of logic updates" );
+#endif
 idCVar	idSessionLocal::com_showAngles( "com_showAngles", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
 idCVar	idSessionLocal::com_minTics( "com_minTics", "1", CVAR_SYSTEM, "" );
 idCVar	idSessionLocal::com_showTics( "com_showTics", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
@@ -114,7 +117,7 @@ vxUserState::SigninChanged
 Reads the active controller's sign-in state and gamertag; with notify set, a change raises the flags
 ===============
 */
-void vxUserState::SigninChanged( bool notify ) {
+void vxUserState::SigninChanged( BOOL notify ) {
 	char name[32];
 
 	int controller = g_VenomInputControllerID.GetInteger();
@@ -2193,6 +2196,10 @@ we toggled some key state to CDKEY_CHECKING. send a standalone auth packet to va
 void idSessionLocal::EmitGameAuth( void ) {
 	// make sure the auth reply is empty, we use it to indicate an auth reply
 	authMsg.Empty();
+#ifdef _XENON
+	authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;	// XENON: no keys to check
+	common->DPrintf( "authing with the master..\n" );
+#else
 	if ( idAsyncNetwork::client.SendAuthCheck( cdkey_state == CDKEY_CHECKING ? cdkey : NULL,
 #ifdef HUMANHEAD_XP
 		xpkey_state == CDKEY_CHECKING ? xpkey : NULL
@@ -2214,6 +2221,7 @@ void idSessionLocal::EmitGameAuth( void ) {
 		}
 #endif
 	}	
+#endif
 }
 
 /*
@@ -3664,11 +3672,15 @@ void idSessionLocal::Frame() {
 
 	// if the console is down, we don't need to hold
 	// the mouse cursor
+#ifdef _XENON	// XENON: there is no mouse cursor, only the call is left
+	console->Active();
+#else
 	if ( console->Active() || com_editorActive ) {
 		Sys_GrabMouseCursor( false );
 	} else {
 		Sys_GrabMouseCursor( true );
 	}
+#endif
 
 #ifndef _XENON	// XENON: no command demos or AVI capture
 	// save the screenshot and audio from the last draw if needed
@@ -3702,6 +3714,9 @@ void idSessionLocal::Frame() {
 		latchedTicNumber = com_ticNumber;
 	}
 
+#ifdef _XENON	// XENON: never waits for a tic here
+	latchedTicNumber = com_ticNumber;
+#else
 	// se how many tics we should have before continuing
 	int	minTic = latchedTicNumber + 1;
 	if ( com_minTics.GetInteger() > 1 ) {
@@ -3717,11 +3732,9 @@ void idSessionLocal::Frame() {
 			minTic = latchedTicNumber;
 		}
 	}
-#ifndef _XENON
 	else if ( writeDemo ) {
 		minTic = lastGameTic + USERCMD_PER_DEMO_FRAME;		// demos are recorded at 30 hz
 	}
-#endif
 	
 	// fixedTic lets us run a forced number of usercmd each frame without timing
 	if ( com_fixedTic.GetInteger() ) {
@@ -3748,6 +3761,7 @@ void idSessionLocal::Frame() {
 		}
 		Sys_WaitForEvent( TRIGGER_EVENT_ONE );
 	}
+#endif
 #endif
 
 	if ( authEmitTimeout ) {
@@ -3779,11 +3793,13 @@ void idSessionLocal::Frame() {
 	// send frame and mouse events to active guis
 	GuiFrameEvents();
 
+#ifndef _XENON	// XENON: no render demos
 	// advance demos
 	if ( readDemo ) {
 		AdvanceRenderDemo( false );
 		return;
 	}
+#endif
 
 	//------------ single player game tics --------------
 
@@ -3824,13 +3840,14 @@ void idSessionLocal::Frame() {
 #ifndef _XENON
 	if ( writeDemo ) {
 		timeHitch = 0;
-	} else if ( timeHitch ) {
+	} else
+#endif
+	if ( timeHitch ) {
 		int	skip = timeHitch / USERCMD_MSEC;
 		lastGameTic += skip;
 		numCmdsToRun -= skip;
 		timeHitch = 0;
 	}
-#endif
 
 	// don't get too far behind after a hitch
 	if ( numCmdsToRun > 10 ) {
@@ -3848,7 +3865,9 @@ void idSessionLocal::Frame() {
 		}
 		// we may need to dump older commands
 		lastGameTic = latchedTicNumber - fixedTic;
-	} else if ( com_fixedTic.GetInteger() > 0 ) {
+	} else
+#endif
+	if ( com_fixedTic.GetInteger() > 0 ) {
 		// this may cause commands run in a previous frame to
 		// be run again if we are going at above the real time rate
 		lastGameTic = latchedTicNumber - com_fixedTic.GetInteger();
@@ -3857,7 +3876,6 @@ void idSessionLocal::Frame() {
 		lastGameTic = latchedTicNumber - com_aviDemoTics.GetInteger();
 #endif
 	}
-#endif
 
 	// force only one game frame update this frame.  the game code requests this after skipping cinematics
 	// so we come back immediately after the cinematic is done instead of a few frames later which can
@@ -3874,6 +3892,11 @@ void idSessionLocal::Frame() {
 	}
 
 	int	gameTicsToRun = latchedTicNumber - lastGameTic;
+#ifdef _XENON
+	if ( ven_maxLogicUpdates.GetInteger() && gameTicsToRun > ven_maxLogicUpdates.GetInteger() ) {
+		gameTicsToRun = ven_maxLogicUpdates.GetInteger();
+	}
+#endif
 	int i;
 	for ( i = 0 ; i < gameTicsToRun ; i++ ) {
 		RunGameTic();

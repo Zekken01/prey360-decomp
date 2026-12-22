@@ -99,6 +99,11 @@ void idChoiceWindow::RunNamedEvent( const char* eventName ) {
 			UpdateVars( false, true );
 		}
 	}
+#ifdef _XENON
+	else if ( gui->GetDesktop()->GetFocusedChild() == this ) {
+		idWindow::RunNamedEvent( eventName );
+	}
+#endif
 }
 
 void idChoiceWindow::UpdateVars( bool read, bool force ) {

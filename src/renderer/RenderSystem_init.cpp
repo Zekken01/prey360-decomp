@@ -78,8 +78,16 @@ idCVar r_znear( "r_znear", "3", CVAR_FLOAT | CVAR_RENDERER, "near Z clip plane d
 idCVar r_ignoreGLErrors( "r_ignoreGLErrors", "1", CVAR_BOOL | CVAR_RENDERER, "ignore GL errors" );
 idCVar r_finish( "r_finish", "0", CVAR_BOOL | CVAR_RENDERER, "force a call to glFinish() every frame" );
 idCVar r_swapInterval( "r_swapInterval", "0", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "changes wglSwapIntarval" );
+#ifdef _XENON
+idCVar r_gamma( "r_gamma", "1.2", CVAR_FLOAT | CVAR_RENDERER | CVAR_ARCHIVE, "changes gamma tables", 0.5f, 3.0f );
+#else
 idCVar r_gamma( "r_gamma", "1", CVAR_FLOAT | CVAR_RENDERER | CVAR_ARCHIVE, "changes gamma tables", 0.5f, 3.0f );
+#endif
+#ifdef _XENON
+idCVar r_brightness( "r_brightness", "1.2", CVAR_FLOAT | CVAR_RENDERER | CVAR_ARCHIVE, "changes gamma tables", 0.5f, 2.0f );
+#else
 idCVar r_brightness( "r_brightness", "1", CVAR_FLOAT | CVAR_RENDERER | CVAR_ARCHIVE, "changes gamma tables", 0.5f, 2.0f );
+#endif
 idCVar r_renderer( "r_renderer", "best", CVAR_RENDERER | CVAR_ARCHIVE, "hardware specific renderer path to use", r_rendererArgs, idCmdSystem::ArgCompletion_String<r_rendererArgs> );
 idCVar r_jitter( "r_jitter", "0", CVAR_BOOL | CVAR_RENDERER, "randomly subpixel jitter the projection matrix" );
 idCVar r_skipSuppress( "r_skipSuppress", "0", CVAR_BOOL | CVAR_RENDERER, "ignore the per-view suppressions" );
@@ -100,7 +108,11 @@ idCVar r_skipDeforms( "r_skipDeforms", "0", CVAR_BOOL | CVAR_RENDERER, "leave al
 idCVar r_skipFrontEnd( "r_skipFrontEnd", "0", CVAR_BOOL | CVAR_RENDERER, "bypasses all front end work, but 2D gui rendering still draws" );
 idCVar r_skipUpdates( "r_skipUpdates", "0", CVAR_BOOL | CVAR_RENDERER, "1 = don't accept any entity or light updates, making everything static" );
 idCVar r_skipOverlays( "r_skipOverlays", "0", CVAR_BOOL | CVAR_RENDERER, "skip overlay surfaces" );
+#ifdef _XENON
+idCVar r_skipSpecular( "r_skipSpecular", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_CHEAT | CVAR_ARCHIVE, "use black for specular1" );
+#else
 idCVar r_skipSpecular( "r_skipSpecular", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "use black for specular1" );
+#endif
 idCVar r_skipBump( "r_skipBump", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "uses a flat surface instead of the bump map" );
 idCVar r_skipDiffuse( "r_skipDiffuse", "0", CVAR_BOOL | CVAR_RENDERER, "use black for diffuse" );
 idCVar r_skipROQ( "r_skipROQ", "0", CVAR_BOOL | CVAR_RENDERER, "skip ROQ decoding" );
@@ -120,7 +132,11 @@ idCVar r_useFrustumFarDistance( "r_useFrustumFarDistance", "0", CVAR_FLOAT | CVA
 idCVar r_logFile( "r_logFile", "0", CVAR_INTEGER | CVAR_RENDERER, "number of frames to emit GL logs" );
 idCVar r_clear( "r_clear", "2", CVAR_RENDERER, "force screen clear every frame, 1 = purple, 2 = black, 'r g b' = custom" );
 idCVar r_offsetFactor( "r_offsetfactor", "0", CVAR_FLOAT | CVAR_RENDERER, "polygon offset parameter" );
+#ifdef _XENON
+idCVar r_offsetUnits( "r_offsetunits", "-1800", CVAR_FLOAT | CVAR_RENDERER, "polygon offset parameter" );
+#else
 idCVar r_offsetUnits( "r_offsetunits", "-600", CVAR_FLOAT | CVAR_RENDERER, "polygon offset parameter" );
+#endif
 idCVar r_shadowPolygonOffset( "r_shadowPolygonOffset", "-1", CVAR_FLOAT | CVAR_RENDERER, "bias value added to depth test for stencil shadow drawing" );
 idCVar r_shadowPolygonFactor( "r_shadowPolygonFactor", "0", CVAR_FLOAT | CVAR_RENDERER, "scale value for stencil shadow drawing" );
 idCVar r_frontBuffer( "r_frontBuffer", "0", CVAR_BOOL | CVAR_RENDERER, "draw to front buffer for debugging" );
@@ -139,7 +155,11 @@ idCVar r_useExternalShadows( "r_useExternalShadows", "1", CVAR_INTEGER | CVAR_RE
 idCVar r_useOptimizedShadows( "r_useOptimizedShadows", "1", CVAR_BOOL | CVAR_RENDERER, "use the dmap generated static shadow volumes" );
 idCVar r_useScissor( "r_useScissor", "1", CVAR_BOOL | CVAR_RENDERER | CVAR_NOCHEAT, "scissor clip as portals and lights are processed" );
 idCVar r_useCombinerDisplayLists( "r_useCombinerDisplayLists", "1", CVAR_BOOL | CVAR_RENDERER | CVAR_NOCHEAT, "put all nvidia register combiner programming in display lists" );
+#ifdef _XENON
+idCVar r_useDepthBoundsTest( "r_useDepthBoundsTest", "0", CVAR_BOOL | CVAR_RENDERER, "use depth bounds test to reduce shadow fill" );
+#else
 idCVar r_useDepthBoundsTest( "r_useDepthBoundsTest", "1", CVAR_BOOL | CVAR_RENDERER, "use depth bounds test to reduce shadow fill" );
+#endif
 idCVar r_screenFraction( "r_screenFraction", "100", CVAR_INTEGER | CVAR_RENDERER, "for testing fill rate, the resolution of the entire screen can be changed" );
 idCVar r_demonstrateBug( "r_demonstrateBug", "0", CVAR_BOOL | CVAR_RENDERER, "used during development to show IHV's their problems" );
 idCVar r_usePortals( "r_usePortals", "1", CVAR_BOOL | CVAR_RENDERER, " 1 = use portals to perform area culling, otherwise draw everything" );

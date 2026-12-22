@@ -79,7 +79,11 @@ typedef enum {
 } snd_evt_t;
 
 //HUMANHEAD PCF rww 05/17/06 - terrible lastminute hackjob for localized vote text
+#ifdef _XENON
+#define _HH_LOCALIZE_VOTESTRINGS 0
+#else
 #define _HH_LOCALIZE_VOTESTRINGS 1
+#endif
 //HUMANHEAD END
 
 class idMultiplayerGame {
@@ -127,6 +131,9 @@ public:
 		GAMEON,								// game is on
 		SUDDENDEATH,						// game is on but in sudden death, first frag wins
 		GAMEREVIEW,							// game is over, scoreboard is up. we wait si_gameReviewPause seconds (which has a min value)
+#ifdef _XENON
+		WAITLOBBY,							// XENON: disconnected, back to the lobby. UNVERIFIED name
+#endif
 		NEXTGAME,
 		STATE_COUNT
 	} gameState_t;

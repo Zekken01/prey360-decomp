@@ -214,6 +214,7 @@ public:
 	void				SetSamplerStates( int unit, idImage *image );	// 0x8274A400: filter and repeat for a bound image. UNVERIFIED name
 	void				ReleaseTexture( idImage *image );	// 0x82747328: UNVERIFIED names for these three
 	void				ReleaseTexture4( idImage *image );	// 0x82747138
+	void				UnbindTexture( int unit );			// 0x8274A988: UNVERIFIED name
 	void				UnbindTextures( void );				// 0x8274A9E8
 	void				CreateResolveTexture( void );		// 0x82746D18: UNVERIFIED names for these five
 	void				FreeUnknownTextures( void );		// 0x82746D98

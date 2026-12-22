@@ -2294,6 +2294,15 @@ idVec3 hhPlayer::ApplyBobCycle( const idVec3& pos, const idVec3& velocity ) {
 	idVec3			localViewBob( pos );
 	const float		maxBob = 6.0f;
 
+#ifdef _XENON	// XENON: view bob can be turned off
+	if ( !pm_viewbob.GetBool() ) {
+		viewBobAngles.Zero();
+		viewBob.Zero();
+		localViewBob -= cameraInterpolator.GetCurrentUpVector() * bob;
+		return localViewBob;
+	}
+#endif
+
 	if( bob > 0.0f && !usercmd.forwardmove && !usercmd.rightmove ) {//smoothly goto bob of zero if not already there
 		delta = gameLocal.time - lastAppliedBobCycle;
 		bob *= ( 1.0f - (delta / BOB_TO_NOBOB_RETURN_TIME) );

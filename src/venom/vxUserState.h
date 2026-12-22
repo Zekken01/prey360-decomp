@@ -17,7 +17,7 @@ class vxUserState {
 public:
 						vxUserState( void );								// 0x82809778
 
-	void				SigninChanged( bool notify );						// 0x8280C3C0
+	void				SigninChanged( BOOL notify );						// 0x8280C3C0
 	void				SetLiveConnected( int connected );					// 0x828069D0
 	void				SetAsyncState( int state, int code );				// 0x82806BD8
 

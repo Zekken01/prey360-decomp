@@ -1110,7 +1110,7 @@ Written from the Mac binary.
 ================
 */
 void R_RenderSceneGlow( viewDef_t *parms ) {
-	if ( r_skipGlowOverlay.GetBool() || parms->isEditor ) {
+	if ( r_skipGlowOverlay.GetInteger() || parms->isEditor ) {
 		return;
 	}
 
@@ -1124,8 +1124,10 @@ void R_RenderSceneGlow( viewDef_t *parms ) {
 
 	tr.CropRenderSize( 256, 256, true, false );
 	renderCrop_t *crop = &tr.renderCrops[tr.currentRenderCrop];
+#ifndef _XENON
 	crop->width = 256;
 	crop->height = 256;
+#endif
 
 	glowView->renderView.x = 0;
 	glowView->renderView.y = 0;

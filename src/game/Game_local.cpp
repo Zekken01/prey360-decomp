@@ -1375,7 +1375,13 @@ void idGameLocal::InitFromNewMap( const char *mapName, idRenderWorld *renderWorl
 
 	mpGame.Reset();
 
+#ifdef _XENON	// XENON: the test moved here from Precache
+	if ( gameLocal.isMultiplayer ) {
+		mpGame.Precache();
+	}
+#else
 	mpGame.Precache();
+#endif
 
 	// free up any unused animations
 	animationLib.FlushUnusedAnims();
@@ -1644,7 +1650,13 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 
 	mpGame.Reset();
 
+#ifdef _XENON	// XENON: the test moved here from Precache
+	if ( gameLocal.isMultiplayer ) {
+		mpGame.Precache();
+	}
+#else
 	mpGame.Precache();
+#endif
 
 	// free up any unused animations
 	animationLib.FlushUnusedAnims();

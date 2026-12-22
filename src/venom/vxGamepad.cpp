@@ -14,6 +14,25 @@
 #include "../sys/win32/win_local.h"
 #include "vxGamepad.h"
 
+const char	xenonPadButtonKeys[XENON_PAD_BUTTONS][16] = { "JOY7", "JOY6", "JOY8", "JOY5", "JOY1", "JOY2", "JOY3", "JOY4" };
+const char	xenonPadStickKeys[XENON_PAD_STICKS][16] = { "JOY15", "JOY16" };
+const char	xenonPadActions[][16] = {
+	" ", "_moveup", "_movedown", "_impulse54", "_attack", "_attackalt", "_impulse15", "_impulse14", "_impulse16", "_zoom", "_impulse25"
+};
+const char	xenonPadActionNames[][16] = {
+	" ", "#str_16283", "#str_16284", "#str_16285", "#str_16286", "#str_16287", "#str_16288", "#str_16289", "#str_16290", "#str_16291", "#str_16437"
+};
+int			xenonPadStickConfigs[XENON_PAD_STICK_CONFIGS][XENON_PAD_STICKS] = { { 2, 8 }, { 8, 2 }, { 8, 2 }, { 2, 8 } };
+int			xenonPadSwapSticks[XENON_PAD_STICK_CONFIGS] = { 0, 1, 0, 1 };
+int			xenonPadButtonConfigs[XENON_PAD_BUTTON_CONFIGS][XENON_PAD_BUTTONS] = {
+	{ 5, 6, 4, 7, 1, 2, 10, 3 },
+	{ 4, 6, 5, 7, 1, 2, 10, 3 },
+	{ 5, 10, 4, 3, 1, 2, 6, 7 },
+	{ 4, 10, 5, 3, 1, 2, 6, 7 },
+	{ 2, 1, 4, 5, 7, 6, 10, 3 },
+	{ 4, 5, 2, 1, 7, 6, 10, 3 },
+};
+
 extern idCVar		g_VenomInputLatched;
 extern idCVar		g_VenomInputControllerID;
 

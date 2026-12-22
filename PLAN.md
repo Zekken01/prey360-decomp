@@ -62,7 +62,8 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - **Later patches:** code marked with an HH date after 2006-06-08 (for example the 09/15/06 female multiplayer
   sounds) is not in the 360 build.
 - **Branch point:** HH's dated `PCF`/`PATCH` markers newer than Venom's branch are absent. "PCF BG 5/30/06"
-  is absent, so the branch predates 5/30/06. 103 files carry dated markers (most 4/26-5/26); each needs
+  is absent, so the branch predates 5/30/06. The 05/16, 05/17, 05/26 and 05/27
+  patches are absent too and the 05/09 to 05/11 ones are there, which puts it in mid May. 103 files carry dated markers (most 4/26-5/26); each needs
   checking against retail (`grep -rnE '(PCF|PATCH)' src`).
 - **idStr** has no string block allocator (`FreeData` calls `delete[]`).
 - **hhPlayer** has no `lastAccelTime`/`lastAccelFactor` (retail lastAutoLevelTime at 0x298C) and 4 unknown
@@ -234,8 +235,19 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   id's "Non-portable" warning; memStats prints physical and virtual memory (repeating the physical
   total); devmap switches developer back off and sets si_gameType to singleplayer; hhPlayer save
   games end with the four QuickWeaponCVar values.
-- **To do:** idMultiplayerGame::Precache walks a string list (0x829BDE80) and precaches each model_mp
-  and skin_mp entry: helpers 0x827BFBF0 and 0x828B17A8 are not identified yet.
+- **Multiplayer:** Precache also loads the player models and skins that downloaded content names
+  (0x829BDE80), and its callers test isMultiplayer. Vote strings are not localized. The `wins` count
+  holds deaths ("%s_deaths"). Players join the team the lobby gave them. A new game state after the
+  scores (WAITLOBBY) hands them to the Live class, ends the match and returns to the lobby.
+- **Cvars:** `tools/cvdiff.py` compared every static idCVar of both images. Venom added 25 (pad
+  layouts, autosave, aim assist, match filters, pak logging) and changed about 20 defaults (network
+  rates and timeouts, r_gamma and r_brightness 1.2, r_offsetunits -1800, g_balanceTDM 0). About 30 PC
+  renderer cvars and the five net_master cvars are gone; their users still need checking.
+- **Pad menu commands:** HandleGuiCommands has nine Venom commands (venom_changePadConfig,
+  venom_remapPad, venom_ScalePadAccel, ...). The pad layout tables at 0x829949D0 are shared with
+  HandleMainMenuCommands.
+- **idSessionLocal::Frame** never waits for a tic and draws no mouse cursor; ven_maxLogicUpdates caps
+  the game tics of one frame.
 - **Venom texture names:** compressed images are .gbg files under gbg/. An addnormals program with
   a heightmap is named after its first image under gbg/addnormals/; other programs lose a leading
   base/ and keep up to 16 directory levels (a test meant to add levels before digits can never pass).
@@ -389,6 +401,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
     `a || b || c` puts the shared block at the end of the function.
   - Nested `if ( n >= 50 ) { if ( n >= 125 ) {` differs from an else-if chain.
   - `HRESULT r = f(); if ( r != S_OK )` compares signed (`cmpwi`), not unsigned.
+  - An early `if ( !c ) { ...; continue; }` in a loop lets the compiler merge identical call tails.
   - `if ( c ) f( x, 0 ); else f( x, 1 );` merges the calls after a branch; a ternary argument gives
     `cntlzw` instead.
   - `(bool)( ( buttons & mask ) != 0 )` gives retail's two instructions (`rlwinm`, `clrlwi 0x1f`);

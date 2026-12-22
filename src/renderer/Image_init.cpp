@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 const char *imageFilter[] = {
 	"GL_LINEAR_MIPMAP_NEAREST",
@@ -58,8 +61,16 @@ idCVar idImageManager::image_writeNormalTGA( "image_writeNormalTGA", "0", CVAR_R
 idCVar idImageManager::image_writeNormalTGAPalletized( "image_writeNormalTGAPalletized", "0", CVAR_RENDERER | CVAR_BOOL, "write .tgas of the final palletized normal maps for debugging" );
 idCVar idImageManager::image_writeTGA( "image_writeTGA", "0", CVAR_RENDERER | CVAR_BOOL, "write .tgas of the non normal maps for debugging" );
 idCVar idImageManager::image_useOffLineCompression( "image_useOfflineCompression", "0", CVAR_RENDERER | CVAR_BOOL, "write a batch file for offline compression of DDS files" );
+#ifdef _XENON
+idCVar idImageManager::image_cacheMinK( "image_cacheMinK", "200", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "maximum KB of precompressed files to read at specification time" );
+#else
 idCVar idImageManager::image_cacheMinK( "image_cacheMinK", "2048", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "maximum KB of precompressed files to read at specification time" );
+#endif
+#ifdef _XENON
+idCVar idImageManager::image_cacheMegs( "image_cacheMegs", "20", CVAR_RENDERER | CVAR_ARCHIVE, "maximum MB set aside for temporary loading of full-sized precompressed images" );
+#else
 idCVar idImageManager::image_cacheMegs( "image_cacheMegs", "96", CVAR_RENDERER | CVAR_ARCHIVE, "maximum MB set aside for temporary loading of full-sized precompressed images" );
+#endif
 idCVar idImageManager::image_useCache( "image_useCache", "0", CVAR_RENDERER | CVAR_ARCHIVE | CVAR_BOOL, "1 = do background load image caching" );
 idCVar idImageManager::image_showBackgroundLoads( "image_showBackgroundLoads", "0", CVAR_RENDERER | CVAR_BOOL, "1 = print number of outstanding background loads" );
 idCVar idImageManager::image_downSizeSpecular( "image_downSizeSpecular", "0", CVAR_RENDERER | CVAR_ARCHIVE, "controls specular downsampling" );
@@ -378,9 +389,13 @@ static void R_BorderClampImage( idImage *image ) {
 		return;
 	}
 	// explicit zero border
+#ifdef _XENON
+	image->borderColor = 0;
+#else
 	float	color[4];
 	color[0] = color[1] = color[2] = color[3] = 0;
 	qglTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, color );
+#endif
 }
 
 static void R_RGBA8Image( idImage *image ) {
@@ -2001,6 +2016,11 @@ void idImageManager::BindNull() {
 	tmu = &backEnd.glState.tmu[backEnd.glState.currenttmu];
 
 	RB_LogComment( "BindNull()\n" );
+#ifdef _XENON
+	renderDevice.UnbindTexture( backEnd.glState.currenttmu );
+	tmu->current2DMap = tmu->current3DMap = tmu->currentCubeMap = 0;
+	tmu->xenonUnknown14 = 0;
+#else
 	if ( tmu->textureType == TT_CUBIC ) {
 		qglDisable( GL_TEXTURE_CUBE_MAP_EXT );
 	} else if ( tmu->textureType == TT_3D ) {
@@ -2009,6 +2029,7 @@ void idImageManager::BindNull() {
 		qglDisable( GL_TEXTURE_2D );
 	}
 	tmu->textureType = TT_DISABLED;
+#endif
 }
 
 /*

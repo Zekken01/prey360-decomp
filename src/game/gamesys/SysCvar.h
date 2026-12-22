@@ -284,6 +284,13 @@ extern idCVar	si_gameType;
 extern idCVar	si_map;
 extern idCVar	si_spectators;
 
+#ifdef _XENON
+extern idCVar	ven_padButtons;
+extern idCVar	ven_padSticks;
+extern idCVar	ven_autosave;
+extern idCVar	pm_viewbob;
+#endif
+
 extern idCVar	net_clientSelfSmoothing;
 extern idCVar	net_clientLagOMeter;
 

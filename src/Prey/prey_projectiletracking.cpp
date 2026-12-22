@@ -192,10 +192,12 @@ hhProjectileTracking::DetermineEnemyPosition
 ================
 */
 idVec3 hhProjectileTracking::DetermineEnemyPosition( const idEntity* ent ) const {
+#ifndef _XENON
 	if ( ent && ent->IsType( idActor::Type ) ) {
 		const idActor *entActor = static_cast<const idActor*>(ent);
 		return entActor->GetEyePosition();
 	}
+#endif
 
 	return ent->GetOrigin();
 }

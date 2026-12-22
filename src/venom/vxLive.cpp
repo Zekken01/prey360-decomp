@@ -2155,10 +2155,13 @@ ULONGLONG vxLive::ResultContent( int result ) {
 vxLive::WaitingForPlayers
 ===========
 */
-int vxLive::WaitingForPlayers( void ) {
+bool vxLive::WaitingForPlayers( void ) {
 	if ( ranked ) {
 		if ( isHost ) {
-			return hostState == 8;
+			if ( hostState == 8 ) {
+				return true;
+			}
+			return false;
 		}
 	} else {
 		for ( int i = 0; i < peers.Num(); i++ ) {

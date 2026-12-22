@@ -32,6 +32,22 @@ typedef struct {
 	int					value;							// 1 down, 0 up
 } vxPadEvent_t;
 
+#define XENON_PAD_BUTTONS			8
+#define XENON_PAD_STICKS			2
+#define XENON_PAD_BUTTON_CONFIGS	6
+#define XENON_PAD_STICK_CONFIGS		4
+
+// the controller layouts of the menus; ven_padButtons and ven_padSticks pick the row. Names UNVERIFIED
+extern idCVar	g_VenomInputControllerID;	// Common.cpp
+
+extern const char	xenonPadButtonKeys[XENON_PAD_BUTTONS][16];		// 0x82068898
+extern const char	xenonPadStickKeys[XENON_PAD_STICKS][16];		// 0x82068918
+extern const char	xenonPadActions[][16];							// 0x82068938: what each action is bound to
+extern const char	xenonPadActionNames[][16];						// 0x820689E8
+extern int			xenonPadStickConfigs[XENON_PAD_STICK_CONFIGS][XENON_PAD_STICKS];		// 0x829949D0
+extern int			xenonPadSwapSticks[XENON_PAD_STICK_CONFIGS];	// 0x829949F0
+extern int			xenonPadButtonConfigs[XENON_PAD_BUTTON_CONFIGS][XENON_PAD_BUTTONS];	// 0x82994A00
+
 class vxGamepad {
 public:
 						vxGamepad( void );				// 0x82744F98

@@ -171,7 +171,7 @@ public:
 	int					SelectedResult( void );			// 0x827D35E8: the match picked in the menu
 	int					NumPeersWithout( ULONGLONG content );	// 0x827D3608: players who lack a content package
 	ULONGLONG			ResultContent( int result );	// 0x827D3650: the content packages a match needs
-	int					WaitingForPlayers( void );		// 0x827D37E0. UNVERIFIED name
+	bool				WaitingForPlayers( void );		// 0x827D37E0. UNVERIFIED name
 	void				AsyncStarted( int code );		// 0x827D3998
 	void				SplitAwards( vxAward_t *awards, int num );	// 0x827D3AE8: shares out points by score and deaths. UNVERIFIED name
 	void				ListResults( void );			// 0x827D49D0

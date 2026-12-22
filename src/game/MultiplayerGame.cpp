@@ -9,6 +9,12 @@
 #include "../venom/vxStats.h"
 #include "../sys/win32/win_local.h"
 #include "../venom/vxGamepad.h"
+#include "../venom/vxLive.h"
+#include "../framework/Session_local.h"
+#include "../framework/async/AsyncNetwork.h"
+#include "../venom/vxPak.h"
+#include "../venom/vxGamepad.h"
+#include "../venom/vxPlayerList.h"
 #endif
 
 #if INGAME_DEBUGGER_ENABLED //HUMANHEAD rww - make debugger work in mp too
@@ -50,6 +56,9 @@ const char *idMultiplayerGame::GameStateStrings[] = {
 	"GAMEON",
 	"SUDDENDEATH",
 	"GAMEREVIEW",
+#ifdef _XENON
+	"WAITLOBBY",
+#endif
 	"NEXTGAME"
 };
 
@@ -154,9 +163,11 @@ idMultiplayerGame::Reset
 ================
 */
 void idMultiplayerGame::Reset() {
+#ifndef _XENON
 	if ( chatHistoryList ) {
 		chatHistoryList->Clear();
 	}
+#endif
 	Clear();
 	assert( !scoreBoard && !spectateGui && !guiChat && !mainGui && !mapList );
 	assert( !chatHistoryList );	// HUMANHEAD pdm
@@ -176,7 +187,11 @@ void idMultiplayerGame::Reset() {
 	// set this GUI so that our Draw function is still called when it becomes the active/fullscreen GUI
 	mainGui->SetStateBool( "gameDraw", true );
 	mainGui->SetKeyBindingNames();
+#ifdef _XENON
+	mainGui->SetStateInt( "com_imageQuality", 3 );
+#else
 	mainGui->SetStateInt( "com_imageQuality", cvarSystem->GetCVarInteger( "com_imageQuality" ) );
+#endif
 //	SetMenuSkin();	// HUMANHEAD pdm: removed
 	msgmodeGui = uiManager->FindGui( "guis/mpmsgmode.gui", true, false, true );
 	msgmodeGui->SetStateBool( "gameDraw", true );
@@ -205,14 +220,23 @@ void idMultiplayerGame::SpawnPlayer( int clientNum ) {
 
 	memset( &playerState[ clientNum ], 0, sizeof( playerState[ clientNum ] ) );
 	if ( !gameLocal.isClient ) {		
+#ifndef _XENON
 		//HUMANHEAD PCF rww 05/16/06
 		playerState[clientNum].wins = persistentPlayerDict.GetInt(va("%s_wins", gameLocal.userInfo[clientNum].GetString( "ui_name" )));
 		//HUMANHEAD END
+#endif
 
 		idPlayer *p = static_cast< idPlayer * >( gameLocal.entities[ clientNum ] );
 		p->spawnedTime = gameLocal.time;
 		if ( gameLocal.gameType == GAME_TDM ) {
+#ifdef _XENON
+			vxPeer_t *peer = vxLive::GetInstance()->GetPeer( clientNum );	// XENON: the team picked in the lobby
+			if ( peer ) {
+				SwitchToTeam( clientNum, -1, peer->team );
+			}
+#else
 			SwitchToTeam( clientNum, -1, p->team );
+#endif
 		}
 		p->tourneyRank = 0;
 		if ( gameLocal.gameType == GAME_TOURNEY && gameState == GAMEON ) {
@@ -409,11 +433,23 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 	int playersRed = 0;
 
 	scoreBoard->SetStateString("teamdm", "1");
+#ifdef _XENON
+	scoreBoard->SetStateBool( "showTeamButton", !cvarSystem->GetCVarBool( "si_rankedMatch" ) );
+	for ( i = 0; i < 8; i++ ) {
+		scoreBoard->SetStateString( va( "redrank%i", i+1 ), "0" );
+		scoreBoard->SetStateString( va( "bluerank%i", i+1 ), "0" );
+	}
+	scoreBoard->SetStateString( "blue_score", "0" );
+	scoreBoard->SetStateString( "red_score", "0" );
+#endif
 
 	iline = 0; // the display lines
 
 	// Ranked players first
-	if ( gameState != WARMUP ) {
+#ifndef _XENON	// XENON: no list of ready players during warmup
+	if ( gameState != WARMUP )
+#endif
+	{
 		for ( i = 0; i < numRankedPlayers; i++ ) {
 			// ranked player
 			iline++;
@@ -438,6 +474,20 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 				scoreBoard->SetStateInt( "rank_self", n+1 );
 			}
 
+#ifdef _XENON
+			if ( rankedPlayers[ i ]->entityNumber == player->entityNumber ) {
+				if ( !team ) {
+					scoreBoard->SetStateInt( "bluerank_self", n+1 );
+					scoreBoard->SetStateInt( "redrank_self", 0 );
+				} else {
+					scoreBoard->SetStateInt( "bluerank_self", 0 );
+					scoreBoard->SetStateInt( "redrank_self", n+1 );
+				}
+			}
+			scoreBoard->SetStateInt( "redCount", playersRed+1 );
+			scoreBoard->SetStateString( va( "%srank%i", teamStr, n+1 ), "1" );
+#endif
+
 			value = idMath::ClampInt( MP_PLAYER_MINFRAGS, MP_PLAYER_MAXFRAGS, playerState[ rankedPlayers[ i ]->entityNumber ].fragCount );
 			playerScore = va("%i", value);
 			value = idMath::ClampInt( 0, MP_PLAYER_MAXWINS, playerState[ rankedPlayers[ i ]->entityNumber ].wins );
@@ -448,20 +498,30 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 			scoreBoard->SetStateString( va( "%s%i", teamStr, n+1 ), rankedPlayers[ i ]->GetUserInfo()->GetString( "ui_name" ) );
 			scoreBoard->SetStateString( va( "%s%i_portrait", teamStr, n+1 ), rankedPlayers[ i ]->GetModelPortraitName(true) );
 			scoreBoard->SetStateString( va( "%s%i_score", teamStr, n+1 ), playerScore.c_str() );
+#ifdef _XENON
+			scoreBoard->SetStateString( va( "%s%i_deaths", teamStr, n+1 ), playerWins.c_str() );
+#else
 			scoreBoard->SetStateString( va( "%s%i_wins", teamStr, n+1 ), playerWins.c_str() );
+#endif
 			scoreBoard->SetStateInt( va( "%s%i_ping", teamStr, n+1 ), playerPing );
 		}
 	}
 
 	// if warmup, this draws everyone, otherwise it goes over spectators only
 	// when doing warmup we loop twice to draw ready/not ready first *then* spectators
-	for ( k = 0; k < ( gameState == WARMUP ? 2 : 1 ); k++ ) {
+#ifndef _XENON
+	for ( k = 0; k < ( gameState == WARMUP ? 2 : 1 ); k++ )
+#endif
+	{
 		for ( i = 0; i < MAX_CLIENTS; i++ ) {
 			ent = gameLocal.entities[ i ];
 			if ( !ent || !ent->IsType( idPlayer::Type ) ) {
 				continue;
 			}
-			if ( gameState != WARMUP ) {
+#ifndef _XENON
+			if ( gameState != WARMUP )
+#endif
+			{
 				// check he's not covered by ranks already
 				for ( j = 0; j < numRankedPlayers; j++ ) {
 					if ( ent == rankedPlayers[ j ] ) {
@@ -473,6 +533,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 				}
 			}
 			p = static_cast< idPlayer * >( ent );
+#ifndef _XENON
 			if ( gameState == WARMUP ) {
 				if ( k == 0 && p->spectating ) {
 					continue;
@@ -481,6 +542,8 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 					continue;
 				}
 			}
+#endif
+
 	
 			iline++;
 			if ( !playerState[ i ].ingame ) {
@@ -491,6 +554,10 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 			} else {
 				playerName = gameLocal.userInfo[ i ].GetString( "ui_name" );
 				playerPortrait = p->GetModelPortraitName(true);
+#ifdef _XENON
+				playerScore = common->GetLanguageDict()->GetString( "#str_04246" );			// "Spectating"
+				playerVisible = true;
+#else
 				if ( gameState == WARMUP ) {
 					if ( p->spectating ) {
 						playerScore = common->GetLanguageDict()->GetString( "#str_04246" );		// "Spectating"
@@ -508,6 +575,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 					playerScore = common->GetLanguageDict()->GetString( "#str_04246" );			// "Spectating"
 					playerVisible = true;
 				}
+#endif
 			}
 
 			playerWins = "";
@@ -551,14 +619,22 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 	}
 	while (playersBlue < MAX_CLIENTS) {
 		//HUMANHEAD PCF rww 05/26/06 - was playersRed, changed to playersBlue
+#ifdef _XENON
+		scoreBoard->SetStateBool( va( "blue%i_rank", playersRed+1 ), false );
+#else
 		scoreBoard->SetStateBool( va( "blue%i_rank", playersBlue+1 ), false );
+#endif
 		//HUMANHEAD END
 		scoreBoard->SetStateString( va( "blue%i", playersBlue+1 ), "" );
 		scoreBoard->SetStateString( va( "blue%i_score", playersBlue+1 ), "" );
 		scoreBoard->SetStateString( va( "blue%i_wins", playersBlue+1 ), "" );
 		scoreBoard->SetStateString( va( "blue%i_ping", playersBlue+1 ), "" );
 		//HUMANHEAD PCF rww 05/26/06 - was playersRed, changed to playersBlue
+#ifdef _XENON
+		scoreBoard->SetStateString( va( "blue%i_portrait", playersRed+1 ), "" );
+#else
 		scoreBoard->SetStateString( va( "blue%i_portrait", playersBlue+1 ), "" );
+#endif
 		//HUMANHEAD END
 		playersBlue++;
 	}
@@ -575,7 +651,11 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 		}
 	}
 
+#ifdef _XENON
+	if (gameState == COUNTDOWN) {
+#else
 	if (gameState == WARMUP || gameState == COUNTDOWN) {
+#endif
 		scoreBoard->SetStateString("blue_score", "");
 		scoreBoard->SetStateString("red_score", "");
 	}
@@ -600,7 +680,13 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 	scoreBoard->SetStateString("teamdm", "0");
 
 	iline = 0; // the display lines
-	if ( gameState != WARMUP ) {
+#ifdef _XENON
+	scoreBoard->SetStateString( "showTeamButton", "0" );
+#endif
+#ifndef _XENON	// XENON: no list of ready players during warmup
+	if ( gameState != WARMUP )
+#endif
+	{
 		for ( i = 0; i < numRankedPlayers; i++ ) {
 			// ranked player
 			iline++;
@@ -610,7 +696,11 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 			value = idMath::ClampInt( MP_PLAYER_MINFRAGS, MP_PLAYER_MAXFRAGS, playerState[ rankedPlayers[ i ]->entityNumber ].fragCount );
 			scoreBoard->SetStateInt( va( "player%i_score", iline ), value );
 			value = idMath::ClampInt( 0, MP_PLAYER_MAXWINS, playerState[ rankedPlayers[ i ]->entityNumber ].wins );
+#ifdef _XENON
+			scoreBoard->SetStateInt( va( "player%i_deaths", iline ), value );
+#else
 			scoreBoard->SetStateInt( va( "player%i_wins", iline ), value );
+#endif
 			scoreBoard->SetStateInt( va( "player%i_ping", iline ), playerState[ rankedPlayers[ i ]->entityNumber ].ping );
 
 			// set the color band
@@ -625,13 +715,19 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 	// if warmup, this draws everyone, otherwise it goes over spectators only
 	// when doing warmup we loop twice to draw ready/not ready first *then* spectators
 	// NOTE: in tourney, shows spectators according to their playing rank order?
-	for ( k = 0; k < ( gameState == WARMUP ? 2 : 1 ); k++ ) {
+#ifndef _XENON
+	for ( k = 0; k < ( gameState == WARMUP ? 2 : 1 ); k++ )
+#endif
+	{
 		for ( i = 0; i < MAX_CLIENTS; i++ ) {
 			ent = gameLocal.entities[ i ];
 			if ( !ent || !ent->IsType( idPlayer::Type ) ) {
 				continue;
 			}
-			if ( gameState != WARMUP ) {
+#ifndef _XENON
+			if ( gameState != WARMUP )
+#endif
+			{
 				// check he's not covered by ranks already
 				for ( j = 0; j < numRankedPlayers; j++ ) {
 					if ( ent == rankedPlayers[ j ] ) {
@@ -643,6 +739,7 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 				}
 			}
 			p = static_cast< idPlayer * >( ent );
+#ifndef _XENON
 			if ( gameState == WARMUP ) {
 				if ( k == 0 && p->spectating ) {
 					continue;
@@ -651,6 +748,8 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 					continue;
 				}
 			}
+#endif
+
 	
 			iline++;
 			if ( !playerState[ i ].ingame ) {
@@ -661,6 +760,10 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 			} else {
 				scoreBoard->SetStateString( va( "player%i", iline ), gameLocal.userInfo[ i ].GetString( "ui_name" ) );
 				scoreBoard->SetStateString( va( "player%i_portrait", iline ), p->GetModelPortraitName(true) ); //HUMANHEAD rww
+#ifdef _XENON
+				scoreBoard->SetStateString( va( "player%i_score", iline ), common->GetLanguageDict()->GetString( "#str_04246" ) );
+				scoreBoard->SetStateInt( va( "rank%i", iline ), 0 );
+#else
 				if ( gameState == WARMUP ) {
 					if ( p->spectating ) {
 						scoreBoard->SetStateString( va( "player%i_score", iline ), common->GetLanguageDict()->GetString( "#str_04246" ) );
@@ -673,6 +776,7 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
 					scoreBoard->SetStateString( va( "player%i_score", iline ), common->GetLanguageDict()->GetString( "#str_04246" ) );
 					scoreBoard->SetStateInt( va( "rank%i", iline ), 0 );
 				}
+#endif
 			}
 			
 			scoreBoard->SetStateString( va( "player%i_wins", iline ), "" );
@@ -728,7 +832,9 @@ void idMultiplayerGame::UpdateScoreboard( idUserInterface *scoreBoard, idPlayer 
 	scoreBoard->SetStateString( "livesinfo", livesinfo );
 	scoreBoard->SetStateString( "timeinfo", timeinfo );
 
+#ifndef _XENON
 	scoreBoard->Redraw( gameLocal.time );
+#endif
 }
 
 /*
@@ -1086,28 +1192,36 @@ void idMultiplayerGame::UpdateWinsLosses( idPlayer *winner ) {
 			idPlayer *player = static_cast<idPlayer *>(ent);
 			if ( gameLocal.gameType == GAME_TDM ) {
 				if ( bTeamsTied || player == winner || ( player != winner && player->team == winner->team ) ) { //HUMANHEAD rww - check for bTeamsTied
+#ifndef _XENON	// XENON: wins counts deaths
 					playerState[ i ].wins++;
+#endif
 					PlayGlobalSound( player->entityNumber, SND_YOUWIN );
 				} else {
 					PlayGlobalSound( player->entityNumber, SND_YOULOSE );
 				}
 			} else if ( gameLocal.gameType == GAME_LASTMAN ) {
 				if ( player == winner ) {
+#ifndef _XENON	// XENON: wins counts deaths
 					playerState[ i ].wins++;
+#endif
 					PlayGlobalSound( player->entityNumber, SND_YOUWIN );
 				} else if ( !player->wantSpectate ) {
 					PlayGlobalSound( player->entityNumber, SND_YOULOSE );
 				}
 			} else if ( gameLocal.gameType == GAME_TOURNEY ) {
 				if ( player == winner ) { 
+#ifndef _XENON	// XENON: wins counts deaths
 					playerState[ i ].wins++;
+#endif
 					PlayGlobalSound( player->entityNumber, SND_YOUWIN );
 				} else if ( i == currentTourneyPlayer[ 0 ] || i == currentTourneyPlayer[ 1 ] ) {
 					PlayGlobalSound( player->entityNumber, SND_YOULOSE );
 				}
 			} else {
 				if ( player == winner || playerState[player->entityNumber].fragCount == playerState[winner->entityNumber].fragCount ) { //HUMANHEAD rww - added or condition for ties
+#ifndef _XENON	// XENON: wins counts deaths
 					playerState[i].wins++;
+#endif
 					PlayGlobalSound( player->entityNumber, SND_YOUWIN );
 				} else if ( !player->wantSpectate ) {
 					PlayGlobalSound( player->entityNumber, SND_YOULOSE );
@@ -1129,7 +1243,11 @@ void idMultiplayerGame::UpdateWinsLosses( idPlayer *winner ) {
 			continue;
 		}
 		idPlayer *player = static_cast<idPlayer *>(ent);
+#ifdef _XENON
+		persistentPlayerDict.SetInt(va("%s_deaths", gameLocal.userInfo[ent->entityNumber].GetString( "ui_name" )), playerState[player->entityNumber].wins);
+#else
 		persistentPlayerDict.SetInt(va("%s_wins", gameLocal.userInfo[ent->entityNumber].GetString( "ui_name" )), playerState[player->entityNumber].wins);
+#endif
 	}
 	//HUMANHEAD END
 }
@@ -1191,6 +1309,9 @@ void idMultiplayerGame::PlayerDeath( idPlayer *dead, idPlayer *killer, idEntity 
 			playerState[ killer->entityNumber ].fragCount += ( killer == dead ) ? -1 : 1;
 		}
 	}
+#ifdef _XENON
+	playerState[ dead->entityNumber ].wins++;	// XENON: wins counts deaths, for the leaderboards
+#endif
 
 	//HUMANHEAD rww
 	int inflictorDefNum = 0;
@@ -1208,9 +1329,12 @@ void idMultiplayerGame::PlayerDeath( idPlayer *dead, idPlayer *killer, idEntity 
 	if ( killer && killer == dead ) {
 		PrintDeathMessageEvent( -1, MSG_SUICIDE, dead->entityNumber, -1, inflictorDefNum ); //HUMANHEAD rww - seperate death message event function
 	} else if ( killer ) {
+#ifndef _XENON
 		if ( telefrag ) {
 			PrintDeathMessageEvent( -1, MSG_TELEFRAGGED, dead->entityNumber, killer->entityNumber, inflictorDefNum ); //HUMANHEAD rww - seperate death message event function
-		} else if ( gameLocal.gameType == GAME_TDM && dead->team == killer->team ) {
+		} else
+#endif
+		if ( gameLocal.gameType == GAME_TDM && dead->team == killer->team ) {
 			PrintDeathMessageEvent( -1, MSG_KILLEDTEAM, dead->entityNumber, killer->entityNumber, inflictorDefNum ); //HUMANHEAD rww - seperate death message event function
 		} else {
 			PrintDeathMessageEvent( -1, MSG_KILLED, dead->entityNumber, killer->entityNumber, inflictorDefNum ); //HUMANHEAD rww - seperate death message event function
@@ -1365,6 +1489,9 @@ void idMultiplayerGame::NewState( gameState_t news, idPlayer *player ) {
 					int startingCount = ( gameLocal.gameType == GAME_LASTMAN ) ? fragLimit : 0;
 					playerState[ i ].fragCount = startingCount;
 					playerState[ i ].teamFragCount = startingCount;
+#ifdef _XENON
+					playerState[ i ].wins = 0;
+#endif
 					if ( !static_cast<idPlayer *>(ent)->wantSpectate ) {
 						static_cast<idPlayer *>(ent)->ServerSpectate( false );
 						if ( gameLocal.gameType == GAME_TOURNEY ) {
@@ -1760,6 +1887,55 @@ void idMultiplayerGame::Run() {
 			break;
 		}
 		case NEXTGAME: {
+#ifdef _XENON
+			// XENON: hands the scores to the Live code, ends the session and goes back to the lobby
+			xenonPlayerList.ClearScores();
+
+			int best = -1;
+			bool teamGame = false;
+			int teamScore = 0;
+			for ( i = 0; i < gameLocal.numClients; i++ ) {
+				if ( playerState[ i ].fragCount > best ) {
+					best = playerState[ i ].fragCount;
+				}
+			}
+			if ( cvarSystem->GetCVarString( "si_GameType" ) == "Team DM" ) {	// compares the pointers
+				teamGame = true;
+				teamScore = GetTeamScore( GetTeamScore( 0 ) > GetTeamScore( 1 ) ? 0 : 1 );
+			}
+			for ( i = 0; i < gameLocal.numClients; i++ ) {
+				int winner;
+				if ( teamGame ) {
+					winner = playerState[ i ].teamFragCount == teamScore;
+				} else {
+					winner = playerState[ i ].fragCount == best;
+				}
+				vxLive::GetInstance()->SetScore( i, playerState[ i ].fragCount, playerState[ i ].wins, playerState[ i ].teamFragCount, winner );
+			}
+			if ( gameLocal.localClientNum == 0 ) {
+				xenonMenuReason.reason = 0;
+				xenonMenuReason.param = 0;
+			} else {
+				xenonMenuReason.reason = 1;
+				xenonMenuReason.param = 0;
+			}
+			vxLive *live = vxLive::GetInstance();
+			if ( live->isHost ) {
+				live->hostState = 11;
+			} else {
+				live->local.state = 9;
+			}
+			live->MatchEnd();
+			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "Disconnect" );
+			idAsyncNetwork::Stop();
+			NewState( WAITLOBBY );
+			break;
+		}
+		case WAITLOBBY: {
+			common->Printf( "Waiting for return to lobby\n" );
+			break;
+		}
+#else
 			if ( nextState == INACTIVE ) {
 				// game rotation, new map, gametype etc.
 				if ( gameLocal.NextMap() ) {
@@ -1782,8 +1958,13 @@ void idMultiplayerGame::Run() {
 			}
 			break;
 		}
+#endif
 		case WARMUP: {
+#ifdef _XENON
+			if ( vxLive::GetInstance()->WaitingForPlayers() ) {
+#else
 			if ( AllPlayersReady() ) {
+#endif
 				NewState( COUNTDOWN );
 				nextState = GAMEON;
 				nextStateSwitch = gameLocal.time + 1000 * cvarSystem->GetCVarInteger( "g_countDown" );
@@ -2078,6 +2259,9 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 				vcmd = args.Argv( icmd++ );
 			}
 
+#ifdef _XENON
+			if (	idStr::Icmp( vcmd, "recommended" ) == 0	) {
+#else
 			int	oldSpec	= cvarSystem->GetCVarInteger( "com_imageQuality" );
 
 			if ( idStr::Icmp( vcmd,	"low" )	== 0 ) {
@@ -2089,15 +2273,18 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 			//} else	if ( idStr::Icmp( vcmd,	"ultra"	) == 0 ) {
 			//	cvarSystem->SetCVarInteger(	"com_machineSpec", 3 );
 			} else if (	idStr::Icmp( vcmd, "recommended" ) == 0	) {
+#endif
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW,	"setMachineSpec\n" );
 			}
 
+#ifndef _XENON
 			if ( oldSpec !=	cvarSystem->GetCVarInteger(	"com_imageQuality" ) ) {
 				currentGui->SetStateInt( "com_imageQuality",	cvarSystem->GetCVarInteger(	"com_imageQuality" ) );
 				currentGui->StateChanged( gameLocal.realClientTime );
 				//cmdSystem->BufferCommandText( CMD_EXEC_NOW,	"execMachineSpec\n"	);
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "execImageQuality\n" );
 			}
+#endif
 
 			if ( idStr::Icmp( vcmd,	"restart" )	 ==	0) {
 				cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "vid_restart\n" );
@@ -2131,6 +2318,12 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 		} else if (	!idStr::Icmp( cmd, "disconnect"	) )	{
 			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "disconnect\n" );
 			return NULL;
+#ifdef _XENON
+		} else if (	!idStr::Icmp( cmd, "mp_disconnect" ) ) {
+			vxLive::GetInstance()->EndSession( true, false );
+			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "disconnect\n" );
+			return NULL;
+#endif
 		} else if (	!idStr::Icmp( cmd, "close" ) ) {
 			DisableMenu( );
 			return NULL;
@@ -2238,16 +2431,51 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 				int currentModel = cvarSystem->GetCVarInteger("ui_modelNum");
 				mainGui->SetStateString("mp_currentmodelportrait", mainGui->GetStateString(va("mp_modelportrait%d", currentModel)));
 				mainGui->SetStateString("mp_currentmodelname", mainGui->GetStateString(va("mp_modelname%d", currentModel)));
+
+#ifdef _XENON
+				int user = g_VenomInputControllerID.GetInteger();
+				if ( user == -1 ) {
+					user = 0;
+				}
+				if ( XUserGetSigninState( user ) != eXUserSigninState_NotSignedIn ) {
+					char profile[32] = "Profile";
+					XUserGetName( user, profile, sizeof( profile ) );
+					mainGui->SetStateString( "mp_currentprofilename", profile );
+				}
+#endif
 			}
 			continue;
 		} else if ( !idStr::Icmp( cmd, "click_modelList" ) ) {
 			if ( icmd < args.Argc() ) {
+#ifdef _XENON
+				// XENON: steps to the next model that has a portrait
+				int step = atoi( args.Argv( icmd++ ) );
+				int modelNum = cvarSystem->GetCVarInteger( "ui_ModelNum" );
+				idStr portrait;
+				do {
+					modelNum = ( modelNum + step + 16 ) % 16;
+					portrait = mainGui->GetStateString( va( "mp_modelportrait%d", modelNum ) );
+				} while ( !portrait.Length() );
+#else
 				int modelNum = atoi( args.Argv( icmd++ ) );
+#endif
 				idStr modelPortrait = mainGui->GetStateString(va("mp_modelportrait%d", modelNum));
 				if (modelPortrait.Length()) {
 					cvarSystem->SetCVarInteger("ui_modelNum", modelNum);
 					mainGui->SetStateString("mp_currentmodelportrait", modelPortrait.c_str());
 					mainGui->SetStateString("mp_currentmodelname", mainGui->GetStateString(va("mp_modelname%d", modelNum)));
+
+#ifdef _XENON
+					int user = g_VenomInputControllerID.GetInteger();
+					if ( user == -1 ) {
+						user = 0;
+					}
+					if ( XUserGetSigninState( user ) != eXUserSigninState_NotSignedIn ) {
+						char profile[32] = "Profile";
+						XUserGetName( user, profile, sizeof( profile ) );
+						mainGui->SetStateString( "mp_currentprofilename", profile );
+					}
+#endif
 				}
 			}
 			continue;
@@ -2328,6 +2556,84 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 			return _menuCommand;
 		}
 		// HUMANHEAD END
+#ifdef _XENON
+		else if ( !idStr::Icmp( cmd, "venom_changeTeam" ) ) {
+			if ( !idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" ) ) {
+				const char *team = cvarSystem->GetCVarString( "ui_team" );
+				vxLive::GetInstance()->SetTeam( team[0] == 'R' );
+			}
+		} else if ( !idStr::Icmp( cmd, "venom_changePadConfig" ) ) {
+			int which = atoi( args.Argv( icmd++ ) );
+			int step = atoi( args.Argv( icmd++ ) );
+			if ( which == 0 ) {
+				ven_padButtons.SetInteger( ( ven_padButtons.GetInteger() + step + XENON_PAD_BUTTON_CONFIGS ) % XENON_PAD_BUTTON_CONFIGS );
+			} else {
+				ven_padSticks.SetInteger( ( ven_padSticks.GetInteger() + step + XENON_PAD_STICK_CONFIGS ) % XENON_PAD_STICK_CONFIGS );
+			}
+			continue;
+		} else if ( !idStr::Icmp( cmd, "venom_ScalePadAccel" ) ) {
+			float scale = ( cvarSystem->GetCVarFloat( "in_yawspeed" ) - 0.3f ) / 0.9f;
+			cvarSystem->SetCVarFloat( "ven_MoveAccelMax", scale * 3.0f + 1.0f );
+			continue;
+		} else if ( !idStr::Icmp( cmd, "venom_remapPad" ) ) {
+			int i;
+
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "unbindall" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"UPARROW\" \"_forward\"" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"DOWNARROW\" \"_back\"" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"LEFTARROW\" \"_left\"" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "bind \"RIGHTARROW\" \"_right\"" );
+
+			int config = ven_padButtons.GetInteger();
+			mainGui->SetStateInt( "venom_buttonNumber", config + 1 );
+			for ( i = 0; i < XENON_PAD_BUTTONS; i++ ) {
+				mainGui->SetStateString( va( "venom_Pad%d", i ), common->GetLanguageDict()->GetString( xenonPadActionNames[xenonPadButtonConfigs[config][i]] ) );
+				if ( xenonPadButtonConfigs[config][i] == 0 ) {
+					cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "unbind \"%s\"", xenonPadButtonKeys[i] ) );
+				} else {
+					cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "bind \"%s\" \"%s\"", xenonPadButtonKeys[i], xenonPadActions[xenonPadButtonConfigs[config][i]] ) );
+				}
+			}
+
+			config = ven_padSticks.GetInteger();
+			mainGui->SetStateInt( "venom_stickNumber", config + 1 );
+			for ( i = 0; i < XENON_PAD_STICKS; i++ ) {
+				if ( i == 0 || i == 1 ) {
+					if ( xenonPadStickConfigs[config][i] == 0 ) {
+						mainGui->SetStateString( va( "venom_Stick%d", i ), "" );
+					} else {
+						mainGui->SetStateString( va( "venom_Stick%d", i ), va( "%s %s", common->GetLanguageDict()->GetString( "#str_16299" ), common->GetLanguageDict()->GetString( xenonPadActionNames[xenonPadStickConfigs[config][i]] ) ) );
+					}
+				} else {
+					mainGui->SetStateString( va( "venom_Stick%d", i ), common->GetLanguageDict()->GetString( xenonPadActionNames[xenonPadStickConfigs[config][i]] ) );
+				}
+				if ( xenonPadStickConfigs[config][i] == 0 ) {
+					cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "unbind \"%s\"", xenonPadStickKeys[i] ) );
+				} else {
+					cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "bind \"%s\" \"%s\"", xenonPadStickKeys[i], xenonPadActions[xenonPadStickConfigs[config][i]] ) );
+				}
+			}
+			cvarSystem->SetCVarInteger( "ven_AxisLookPitch", xenonPadSwapSticks[config] ? 1 : 3 );
+			cvarSystem->SetCVarInteger( "ven_AxisLookYaw", xenonPadSwapSticks[config] ? 0 : 2 );
+			cvarSystem->SetCVarInteger( "ven_AxisMoveForward", xenonPadSwapSticks[config] ? 3 : 1 );
+			cvarSystem->SetCVarInteger( "ven_AxisMoveSide", xenonPadSwapSticks[config] ? 2 : 0 );
+			mainGui->SetStateString( "venom_AxisName0", common->GetLanguageDict()->GetString( xenonPadSwapSticks[config] ? "#str_16292" : "#str_16293" ) );
+			mainGui->SetStateString( "venom_AxisName1", common->GetLanguageDict()->GetString( xenonPadSwapSticks[config] ? "#str_16293" : "#str_16292" ) );
+			continue;
+		} else if ( !idStr::Icmp( cmd, "venom_resetSoundVolumes" ) ) {
+			cvarSystem->SetCVarInteger( "s_volume_dB", -8 );
+			cvarSystem->SetCVarInteger( "s_Musicvolume_dB", -4 );
+			cvarSystem->SetCVarInteger( "s_Speechvolume_dB", -4 );
+			continue;
+		} else if ( !idStr::Icmp( cmd, "venom_resetVideoSettings" ) ) {
+			cvarSystem->SetCVarFloat( "r_brightness", 1.0f );
+			cvarSystem->SetCVarFloat( "r_gamma", 1.0f );
+			continue;
+		} else if ( !idStr::Icmp( cmd, "play2" ) ) {
+			icmd++;
+			continue;
+		}
+#endif
 		common->Printf(	"idMultiplayerGame::HandleGuiCommands: '%s'	unknown\n",	cmd	);
 
 	}
@@ -2547,6 +2853,9 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 	hud->SetStateBool( "warmup", Warmup() );
 	hud->SetStateBool( "gameon", !(Warmup() || gameState == COUNTDOWN || gameState == GAMEREVIEW));
 	hud->SetStateBool( "teamdm", gameLocal.gameType == GAME_TDM );
+#ifdef _XENON
+	hud->SetStateString( "showTeamButton", ( gameLocal.gameType == GAME_TDM && !cvarSystem->GetCVarBool( "si_rankedMatch" ) ) ? "1" : "0" );
+#endif
 
 	hud->SetStateBool( "readytipvisible", false );
 	if ( gameState == WARMUP ) {
@@ -2594,6 +2903,7 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 		hud->SetStateString( "vote", "" );
 	}
 
+#ifndef _XENON	// XENON: no key tips for votes
 	// HUMANHEAD PCF pdm 05-06-06: Display vote key tips
 	if ( vote != VOTE_NONE  && !voted ) {
 		if (g_tips.GetBool() && !hud->GetStateBool("voteTipIsUp")) {
@@ -2610,6 +2920,7 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 		}
 	}
 	// HUMANHEAD END
+#endif
 
 	hud->SetStateInt( "rank_self", 0 );
 	//HUMANHEAD rww - reworked logic here a little (was all terrible and hardcoded around 4 players)
@@ -2635,10 +2946,18 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 			}
 			const char *blueStr = common->GetLanguageDict()->GetString( "#str_02500" );
 			const char *redStr = common->GetLanguageDict()->GetString( "#str_02499" );
+#ifdef _XENON
+			hud->SetStateString("player1", rank1_team ? "Red" : "Blue" );
+#else
 			hud->SetStateString("player1", rank1_team ? redStr : blueStr );	// HUMANHEAD PCF pdm 05/29/06: Made use of localized strings
+#endif
 			hud->SetStateInt("player1_team", rank1_team );
 			hud->SetStateInt("player1_score", rank1_score );
+#ifdef _XENON
+			hud->SetStateString("player2", rank2_team ? "Red" : "Blue" );
+#else
 			hud->SetStateString("player2", rank2_team ? redStr : blueStr );	// HUMANHEAD PCF pdm 05/29/06: Made use of localized strings
+#endif
 			hud->SetStateInt("player2_team", rank2_team );
 			hud->SetStateInt("player2_score", rank2_score );
 			i = 2;	// Zero out the rest
@@ -2656,6 +2975,22 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 				i++;
 			}
 		}
+#ifdef _XENON	// XENON: the players a team game leaves over go to the main menu
+		while ( i < numRankedPlayers ) {
+			mainGui->SetStateString( va( "player%i", i+1 ), rankedPlayers[ i ]->GetUserInfo()->GetString( "ui_name" ) );
+			mainGui->SetStateString( va( "player%i_portrait", i+1 ), rankedPlayers[ i ]->GetModelPortraitName(false) );
+			if ( gameLocal.gameType == GAME_TDM ) {
+				mainGui->SetStateInt( va( "player%i_score", i+1 ), playerState[ rankedPlayers[ i ]->entityNumber ].teamFragCount );
+			} else {
+				mainGui->SetStateInt( va( "player%i_score", i+1 ), playerState[ rankedPlayers[ i ]->entityNumber ].fragCount );
+			}
+			mainGui->SetStateInt( va( "rank%i", i+1 ), 1 );
+			if ( rankedPlayers[ i ] == player ) {
+				mainGui->SetStateInt( "rank_self", i+1 );
+			}
+			i++;
+		}
+#endif
 	}
 	while (i < MAX_SCOREBOARD_NAMES) { //go through the rest of the list and zero out the values
 		hud->SetStateString( va( "player%i", i+1 ), "" );
@@ -2666,6 +3001,36 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 	}
 
 	//HUMANHEAD rww
+#ifdef _XENON
+	if (player->entityNumber == gameLocal.localClientNum) {
+		char *selfRankStr;
+		if (gameState == GAMEON) {
+			// XENON: players with the same score share a rank
+			bool ranked = false;
+			int myPlaceRank = 1;
+			int myFrags = atoi( GameFrags( player ) );
+			if (i > 0) {
+				for (int j = 0; j < numRankedPlayers; j++) {
+					if (rankedPlayers[j]->entityNumber == gameLocal.localClientNum) {
+						ranked = true;
+					} else if (atoi( GameFrags( rankedPlayers[j] ) ) > myFrags) {
+						myPlaceRank++;
+					}
+				}
+			}
+			if (ranked && myPlaceRank != -1) {
+				selfRankStr = va("%i/%i", myPlaceRank, numRankedPlayers);
+			}
+			else {
+				selfRankStr = "";
+			}
+		}
+		else {
+			selfRankStr = "";
+		}
+		hud->SetStateString("self_rankstring", selfRankStr);
+	}
+#else
 	if (player && player->entityNumber == gameLocal.localClientNum) {
 		char *selfRankStr;
 		if (gameState == GAMEON) {
@@ -2688,6 +3053,7 @@ void idMultiplayerGame::UpdateHud( idPlayer *player, idUserInterface *hud ) {
 		}
 		hud->SetStateString("self_rankstring", selfRankStr);
 	}
+#endif
 	//HUMANHEAD END
 }
 
@@ -3301,7 +3667,17 @@ void idMultiplayerGame::CheckRespawns( idPlayer *spectator ) {
 		idPlayer *p = static_cast<idPlayer *>(ent);
 		// once we hit sudden death, nobody respawns till game has ended
 #ifdef _XENON
-		if ( WantRespawn( p ) ) {
+		if ( !WantRespawn( p ) ) {
+			if ( p->wantSpectate && !p->spectating ) {
+				playerState[ i ].fragCount = 0; // whenever you willingly go spectate during game, your score resets
+				playerState[ i ].wins = 0;
+				p->ServerSpectate( true );
+				UpdateTourneyLine();
+				CheckAbortGame();
+			}
+			continue;
+		}
+		{
 #else
 		if ( WantRespawn( p ) || p == spectator ) {
 #endif
@@ -3396,15 +3772,16 @@ void idMultiplayerGame::CheckRespawns( idPlayer *spectator ) {
 					}
 				}
 			}
+#ifdef _XENON
+		}
+#else
 		} else if ( p->wantSpectate && !p->spectating ) {
 			playerState[ i ].fragCount = 0; // whenever you willingly go spectate during game, your score resets
-#ifdef _XENON
-			playerState[ i ].wins = 0;
-#endif
 			p->ServerSpectate( true );
 			UpdateTourneyLine();
 			CheckAbortGame();
 		}
+#endif
 	}
 }
 
@@ -3797,9 +4174,13 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 	// sanity checks - setup the vote
 	if ( vote != VOTE_NONE ) {
 		//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+		gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04273" ) );
+#else
 		//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04273" ) );
 		strPtr[0] = "#str_04273";
 		gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 		//HUMANHEAD END
 		common->DPrintf( "client %d: called vote while voting already in progress - ignored\n", clientNum );
 		return;
@@ -3827,18 +4208,26 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 			vote_timeLimit = strtol( value, NULL, 10 );
 			if ( vote_timeLimit == gameLocal.serverInfo.GetInt( "si_timeLimit" ) ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04270" ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04270" ) );
 				strPtr[0] = "#str_04270";
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: already at the voted Time Limit\n", clientNum );
 				return;					
 			}
 			if ( vote_timeLimit < si_timeLimit.GetMinValue() || vote_timeLimit > si_timeLimit.GetMaxValue() ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04269" ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04269" ) );
 				strPtr[0] = "#str_04269";
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: timelimit value out of range for vote: %s\n", clientNum, value );
 				return;
@@ -3857,18 +4246,26 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 			vote_fragLimit = strtol( value, NULL, 10 );
 			if ( vote_fragLimit == gameLocal.serverInfo.GetInt( "si_fragLimit" ) ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04267" ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04267" ) );
 				strPtr[0] = "#str_04267";
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: already at the voted Frag Limit\n", clientNum );
 				return;					
 			}
 			if ( vote_fragLimit < si_fragLimit.GetMinValue() || vote_fragLimit > si_fragLimit.GetMaxValue() ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04266" ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04266" ) );
 				strPtr[0] = "#str_04266";
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: fraglimit value out of range for vote: %s\n", clientNum, value );
 				return;
@@ -3904,9 +4301,13 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 			}
 			if ( !idStr::Icmp( value, gameLocal.serverInfo.GetString( "si_gameType" ) ) ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04259" ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04259" ) );
 				strPtr[0] = "#str_04259";
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: already at the voted Game Type\n", clientNum );
 				return;
@@ -3924,9 +4325,13 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 			vote_clientNum = strtol( value, NULL, 10 );
 			if ( vote_clientNum == gameLocal.localClientNum ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04257" ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", common->GetLanguageDict()->GetString( "#str_04257" ) );
 				strPtr[0] = "#str_04257";
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JUSTONE, clientNum, "#str_02047", 1, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: called kick for the server host\n", clientNum );
 				return;
@@ -3946,19 +4351,25 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 			//HUMANHEAD rww - changed from FindText == -1 to Cmp == 0
 			if ( idStr::Cmp( gameLocal.serverInfo.GetString( "si_map" ), value ) == 0 ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", va( common->GetLanguageDict()->GetString( "#str_04295" ), value ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", va( common->GetLanguageDict()->GetString( "#str_04295" ), value ) );
 				strPtr[0] = "#str_04295";
 				strPtr[1] = value;
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_ALREADYRUNNINGMAP, clientNum, "#str_02047", 2, strPtr);
+#endif
 				//HUMANHEAD END
 				common->DPrintf( "client %d: already running the voted map: %s\n", clientNum, value );
 				return;
 			}
+#ifndef _XENON	// XENON: the map definitions are cached as usual
 			//HUMANHEAD PCF rww 05/09/06 - avoid caching map dictionary media when we run through the map defs
 			assert(cvarSystem);
 			bool oldPrecache = cvarSystem->GetCVarBool("com_precache");
 			cvarSystem->SetCVarBool("com_precache", false);
 			//HUMANHEAD END
+#endif
 			int				num = fileSystem->GetNumMaps();
 			int				i;
 			const idDict	*dict;
@@ -3980,16 +4391,22 @@ void idMultiplayerGame::ServerCallVote( int clientNum, const idBitMsg &msg ) {
 					break;
 				}
 			}
+#ifndef _XENON
 			//HUMANHEAD PCF rww 05/09/06 - avoid caching map dictionary media when we run through the map defs
 			cvarSystem->SetCVarBool("com_precache", oldPrecache);
 			//HUMANHEAD END
+#endif
 
 			if ( !haveMap ) {
 				//HUMANHEAD PCF rww 05/17/06
+#ifdef _XENON
+				gameLocal.ServerSendChatMessage( clientNum, "server", va( common->GetLanguageDict()->GetString( "#str_04296" ), value ) );
+#else
 				//gameLocal.ServerSendChatMessage( clientNum, "server", va( common->GetLanguageDict()->GetString( "#str_04296" ), value ) );
 				strPtr[0] = "#str_04296";
 				strPtr[1] = value;
 				gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_ALREADYRUNNINGMAP, clientNum, "#str_02047", 2, strPtr);
+#endif
 				//HUMANHEAD END
 				common->Printf( "client %d: map not found: %s\n", clientNum, value );
 				return;
@@ -4195,8 +4612,12 @@ void idMultiplayerGame::ProcessChatMessage( int clientNum, bool team, const char
 		}
 
 		if ( p->spectating ) {
+#ifdef _XENON
+			prefix = "spectating";
+#else
 			// HUMANHEAD PCF pdm 05/29/06: Made use of localized strings
 			prefix = common->GetLanguageDict()->GetString( "#str_04246" );	// "Spectating"
+#endif
 #if HUMANHEAD	// HUMANHEAD pdm
 			prefixColor = S_COLOR_GREEN;
 #endif
@@ -4208,8 +4629,12 @@ void idMultiplayerGame::ProcessChatMessage( int clientNum, bool team, const char
 				send_to = 0;
 			}
 		} else if ( team ) {
+#ifdef _XENON
+			prefix = "team";
+#else
 			// HUMANHEAD PCF pdm 05/29/06: Made use of localized strings
 			prefix = common->GetLanguageDict()->GetString( "#str_01991" );	//"team";
+#endif
 #if HUMANHEAD	// HUMANHEAD pdm
 			prefixColor = (p->team==0) ? S_COLOR_RED : S_COLOR_BLUE;
 #endif
@@ -4280,11 +4705,36 @@ idMultiplayerGame::Precache
 void idMultiplayerGame::Precache( void ) {
 	int			i;
 
+#ifndef _XENON
 	if ( !gameLocal.isMultiplayer ) {
 		return;
 	}
+#endif
 #if HUMANHEAD	// HUMANHEAD pdm: removed hardcoded name, cached MP specific version
+#ifdef _XENON
+	idDict *playerDef = const_cast<idDict *>( gameLocal.FindEntityDefDict( GAME_PLAYERDEFNAME_MP, false ) );
+	// XENON: the player models and skins of the downloaded content
+	for ( i = 0; i < xenonContentNames.Num(); i++ ) {
+		char line[256];
+		strcpy( line, xenonContentNames[ i ].c_str() );
+		char *text = line;
+		idStr key;
+		idStr value;
+		vxPak::ParseQuoted( &text, key );
+		vxPak::ParseQuoted( &text, value );
+		playerDef->Set( key, value );
+		if ( !key.Icmpn( "model_mp", 8 ) ) {
+			if ( !declManager->FindType( DECL_MODELDEF, value, false ) ) {
+				renderModelManager->FindModel( value );
+				collisionModelManager->LoadModel( value, true );
+			}
+		} else if ( !key.Icmpn( "skin_mp", 7 ) ) {
+			declManager->FindType( DECL_MATERIAL, value );
+		}
+	}
+#else
 	gameLocal.FindEntityDefDict( GAME_PLAYERDEFNAME_MP, false );
+#endif
 #else
 	gameLocal.FindEntityDefDict( "player_doommarine", false );;
 #endif
@@ -4433,13 +4883,18 @@ void idMultiplayerGame::EnterGame( int clientNum ) {
 			const char *strs[2];
 			strs[0] = "#str_07177";
 			strs[1] = gameLocal.userInfo[ clientNum ].GetString( "ui_name" );
+#ifdef _XENON
+			if ( !sessLocal.insideExecuteMapChange )
+#endif
 			gameLocal.ServerSendSpecialMessage(idGameLocal::SPECIALMSG_JOINED, -1, "#str_02047", 2, strs);
 			//HUMANHEAD END
 		}
 
+#ifndef _XENON
 		//HUMANHEAD rww
 		playerState[clientNum].wins = persistentPlayerDict.GetInt(va("%s_wins", gameLocal.userInfo[clientNum].GetString( "ui_name" )));
 		//HUMANHEAD END
+#endif
 	}
 }
 

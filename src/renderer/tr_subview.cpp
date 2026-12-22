@@ -563,7 +563,11 @@ static viewDef_t *R_SkyboxPortalViewBySurface( drawSurf_t *drawSurf, renderEntit
 	camera.axis[0] = ent->remoteRenderView->viewaxis[0];
 	camera.axis[1] = ent->remoteRenderView->viewaxis[1];
 	camera.axis[2] = ent->remoteRenderView->viewaxis[2];
+#ifdef _XENON
+	camera.origin = ent->remoteRenderView->vieworg + ent->origin;
+#else
 	camera.origin = tr.viewDef->renderView.vieworg + ent->origin;
+#endif
 
 	R_MirrorPoint( tr.viewDef->renderView.vieworg, &surface, &camera, parms->renderView.vieworg );
 	R_MirrorVector( tr.viewDef->renderView.viewaxis[0], &surface, &camera, parms->renderView.viewaxis[0] );
