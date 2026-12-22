@@ -470,7 +470,7 @@ public:
 	void				ReadProfileSettings( const void *buffer );	// XENON: 0x827F43A0. Names of these six UNVERIFIED
 	int					Autosave( bool checkpoint );			// XENON: 0x828126D0
 	int					UpdateProfile( void );				// XENON: 0x8280D538: one step of loading the signed-in player's settings; true when done
-	void				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
+	bool				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
 	bool				ReadSaveGame( void *buffer, int *size );	// XENON: 0x82815F38
 	__forceinline void	ClearStatsLists( void ) {
 							guiMainMenu_StatsList1a->Clear();

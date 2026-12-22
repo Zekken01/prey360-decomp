@@ -182,51 +182,30 @@ XENON: name UNVERIFIED
 void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 	const int *data = (const int *)buffer;
 
-	if ( *data != 6 ) {
+	if ( data[0] != 6 ) {
 		return;
 	}
-	data++;
-	cvarSystem->SetCVarInteger( "ui_modelNum", *data );
-	data++;
-	cvarSystem->SetCVarInteger( "ven_padSticks", *data );
-	data++;
-	cvarSystem->SetCVarInteger( "ven_padButtons", *data );
-	data++;
-	cvarSystem->SetCVarBool( "ui_padVibration", *data > 0 );
-	data++;
-	cvarSystem->SetCVarBool( "ui_autoSwitch", *data > 0 );
-	data++;
-	cvarSystem->SetCVarBool( "ui_autoCentre", *data > 0 );
-	data++;
-	cvarSystem->SetCVarBool( "ui_aimAssist", *data > 0 );
-	data++;
-	cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", *data > 0 );
-	data++;
-	cvarSystem->SetCVarBool( "in_toggleCrouch", *data > 0 );
-	data++;
-	cvarSystem->SetCVarBool( "pm_viewbob", *data > 0 );
-	data++;
-	cvarSystem->SetCVarFloat( "in_yawspeed", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarFloat( "in_pitchspeed", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarFloat( "s_volume_db", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarFloat( "s_Musicvolume_db", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarFloat( "s_Speechvolume_dB", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarFloat( "r_brightness", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarFloat( "r_gamma", *(const float *)data );
-	data++;
-	cvarSystem->SetCVarInteger( "g_subtitles", *data );
-	data++;
-	xenonStats.chaptersUnlocked = *data;
-	data++;
-	xenonStats.SetDifficultyUnlocked( *data );
-	data++;
-	memcpy( &xenonStats.savedStats, data, sizeof( xenonStats.savedStats ) );
+	cvarSystem->SetCVarInteger( "ui_modelNum", data[1] );
+	cvarSystem->SetCVarInteger( "ven_padSticks", data[2] );
+	cvarSystem->SetCVarInteger( "ven_padButtons", data[3] );
+	cvarSystem->SetCVarBool( "ui_padVibration", data[4] > 0 );
+	cvarSystem->SetCVarBool( "ui_autoSwitch", data[5] > 0 );
+	cvarSystem->SetCVarBool( "ui_autoCentre", data[6] > 0 );
+	cvarSystem->SetCVarBool( "ui_aimAssist", data[7] > 0 );
+	cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", data[8] > 0 );
+	cvarSystem->SetCVarBool( "in_toggleCrouch", data[9] > 0 );
+	cvarSystem->SetCVarBool( "pm_viewbob", data[10] > 0 );
+	cvarSystem->SetCVarFloat( "in_yawspeed", *(const float *)&data[11] );
+	cvarSystem->SetCVarFloat( "in_pitchspeed", *(const float *)&data[12] );
+	cvarSystem->SetCVarFloat( "s_volume_db", *(const float *)&data[13] );
+	cvarSystem->SetCVarFloat( "s_Musicvolume_db", *(const float *)&data[14] );
+	cvarSystem->SetCVarFloat( "s_Speechvolume_dB", *(const float *)&data[15] );
+	cvarSystem->SetCVarFloat( "r_brightness", *(const float *)&data[16] );
+	cvarSystem->SetCVarFloat( "r_gamma", *(const float *)&data[17] );
+	cvarSystem->SetCVarInteger( "g_subtitles", data[18] );
+	xenonStats.chaptersUnlocked = data[19];
+	xenonStats.SetDifficultyUnlocked( data[20] );
+	memcpy( &xenonStats.savedStats, &data[21], sizeof( xenonStats.savedStats ) );
 }
 
 /*
@@ -2121,11 +2100,11 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 ===============
 idSessionLocal::WriteSaveGame
 
-XENON: SaveGame into xenonAutosaveBuffer (buffer is unused). Name UNVERIFIED
+XENON: SaveGame into a buffer. Name UNVERIFIED
 ===============
 */
-void idSessionLocal::WriteSaveGame( void *buffer, int *size ) {		// 0x82811BE0
-	idFile *memory = new idFile_Memory( "save", (char *)xenonAutosaveBuffer, *size );
+bool idSessionLocal::WriteSaveGame( void *buffer, int *size ) {		// 0x82811BE0
+	idFile *memory = new idFile_Memory( "save", (char *)buffer, *size );
 	idCompressor *file = idCompressor::AllocLZW();
 	file->Init( memory, true, 4 );
 
@@ -2151,20 +2130,21 @@ void idSessionLocal::WriteSaveGame( void *buffer, int *size ) {		// 0x82811BE0
 	*size = file->Length();
 	fileSystem->CloseFile( file );
 	fileSystem->CloseFile( memory );
+	return true;
 }
 
 /*
 ===============
 idSessionLocal::ReadSaveGame
 
-XENON: LoadGame from xenonAutosaveBuffer (buffer is unused). Name UNVERIFIED
+XENON: LoadGame from a buffer. Name UNVERIFIED
 ===============
 */
 bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
 	idStr in, saveMap, gamename;
 	int value;
 
-	idFile *memory = new idFile_Memory( "save", (const char *)xenonAutosaveBuffer, *size );
+	idFile *memory = new idFile_Memory( "save", (const char *)buffer, *size );
 	idCompressor *file = idCompressor::AllocLZW();
 	savegameFile = file;
 	file->Init( memory, false, 4 );
@@ -2187,7 +2167,7 @@ bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
 	savegameFile->ReadInt( value );
 	if ( value ) {
 		xenonStats.Suspend();
-	} else if ( (unsigned short)xenonUserState.unknown88 || xenonUserState.unknown84 ) {
+	} else if ( ( xenonUserState.unknown88 & 0xFFFF ) || xenonUserState.unknown84 ) {
 		xenonStats.Suspend();
 	} else {
 		xenonStats.Resume();
