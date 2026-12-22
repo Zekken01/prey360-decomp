@@ -1731,7 +1731,7 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 	int num = msg.ReadLong();
 	XUID xuid = 0;
 	hostHeardTime = Sys_Milliseconds();
-	const bool &teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		peers[i]->missing = true;
 	}
@@ -2279,7 +2279,7 @@ void vxLive::SplitAwards( vxAward_t *awards, int num ) {
 	if ( sum == 0.0f ) {
 		return;
 	}
-	const float &scale = 1.0f / sum;
+	float scale = 1.0f / sum;
 	for ( int i = 0; i < num; i++ ) {
 		float award = scale * shares[i] * pot;
 		if ( awards[i].score == best ) {
