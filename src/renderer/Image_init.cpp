@@ -2440,3 +2440,52 @@ void idImageManager::PrintMemInfo( MemInfo_t *mi ) {
 	f->Printf( "\nTotal image bytes allocated: %s\n", idStr::FormatNumber( total ).c_str() );
 	fileSystem->CloseFile( f );
 }
+
+#ifdef _XENON
+/*
+===============
+idImageManager::AddToPrecacheList
+===============
+*/
+void idImageManager::AddToPrecacheList( const idStr &name ) {
+	if ( precacheList.Find( name.c_str() ) == -1 ) {
+		precacheList += name.c_str();
+		precacheList += "\n";
+	}
+}
+#endif
+
+#ifdef _XENON
+/*
+===============
+idImageManager::VenomMarkImages
+
+Run before the first map: everything loaded for the menus stays, except the credits' images.
+===============
+*/
+void idImageManager::VenomMarkImages( void ) {
+	for ( int i = images.Num() - 1; i >= 0; i-- ) {
+		idImage *image = images[i];
+		if ( image && image->imgName.Find( "guis/assets/hawk4/credits/", false ) == -1 ) {
+			image->loaded = true;
+		}
+	}
+}
+
+/*
+===============
+idImageManager::VenomPurgeImages
+===============
+*/
+void idImageManager::VenomPurgeImages( void ) {
+	for ( int i = images.Num() - 1; i >= 0; i-- ) {
+		idImage *image = images[i];
+		if ( image->generatorFunction ) {
+			image->loaded = true;
+		}
+		if ( !image->loaded ) {
+			image->PurgeImage();
+		}
+	}
+}
+#endif

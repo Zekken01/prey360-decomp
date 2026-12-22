@@ -197,7 +197,14 @@ public:
 
 	void		GetDownsize( int &scaled_width, int &scaled_height ) const;
 	void		MakeDefault();	// fill with a grid pattern
+#ifdef _XENON
+	void		SetImageFilterAndRepeat();
+	void		SetImageFilter();				// XENON: UNVERIFIED names for these three
+	bool		CheckPrecompressedCubeImage( bool fullLoad );
+	void		UploadPrecompressedCubeImage( byte *data, int len );
+#else
 	void		SetImageFilterAndRepeat() const;
+#endif
 	bool		ShouldImageBePartialCached();
 	void		WritePrecompressedImage();
 	bool		CheckPrecompressedImage( bool fullLoad );
@@ -373,6 +380,11 @@ public:
 
 	// purges all the images before a vid_restart
 	void				PurgeAllImages();
+#ifdef _XENON	// XENON: UNVERIFIED names for these three
+	void				VenomMarkImages( void );		// 0x827A9258: keeps all images but the credits
+	void				VenomPurgeImages( void );		// 0x827A92D8: purges the images that are not kept
+	void				ClearPrecacheList( void ) { precacheList.Empty(); }	// 0x82125400
+#endif
 
 	// reloads all apropriate images after a vid_restart
 	void				ReloadAllImages();
@@ -400,6 +412,9 @@ public:
 	void				AddDDSCommand( const char *cmd );
 
 	void				PrintMemInfo( MemInfo_t *mi );
+#ifdef _XENON
+	void				AddToPrecacheList( const idStr &name );	// 0x827AABE8. Name UNVERIFIED
+#endif
 
 	// cvars
 	static idCVar		image_roundDown;			// round bad sizes down to nearest power of two
@@ -462,8 +477,8 @@ public:
 #ifdef _XENON
 	// XENON: no menu shot; the loading and startup screen images, loaded by Init
 	idImage *			loadMaskImage;				// 0x54
-	idImage *			xenonUnknown58;				// XENON: UNKNOWN
-	idImage *			xenonUnknown5C;				// XENON: UNKNOWN
+	idImage *			legalImage;					// XENON: 0x58, by language
+	idImage *			loadingTextImage;			// XENON: 0x5C, by language
 	idImage *			loadingSpinnerImage;		// 0x60
 	idImage *			startupBirdImage;			// 0x64
 	idImage *			startupSpinnerImage;		// 0x68
@@ -503,7 +518,8 @@ public:
 #ifdef _XENON
 	int					textureMipFilter;			// XENON: D3D has a separate mip filter. UNVERIFIED
 	int					numLoadedImages;			// XENON: 0x4B8, counted by EndLevelLoad. UNVERIFIED
-	int					xenonUnknown4BC[9];			// XENON: UNKNOWN
+	idStr				precacheList;				// XENON: 0x4BC, image names, one per line. Name UNVERIFIED
+	int					xenonUnknown4DC;			// XENON: UNKNOWN
 #endif
 	float				textureAnisotropy;
 	float				textureLODBias;

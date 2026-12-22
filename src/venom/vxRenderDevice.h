@@ -14,6 +14,7 @@
 ===============================================================================
 */
 
+extern bool				startupScreensActive;				// 0x8298C595: the start up screens stay until the game is loaded. Name UNVERIFIED
 extern bool				loadingThreadActive;				// 0x82E81DE6: the loading-screen thread owns the device
 extern bool				deviceThreadOwnership;				// 0x82E81DE5: other threads may take the device. UNVERIFIED name
 extern CRITICAL_SECTION	deviceOwnershipLock;				// 0x82A3AC84. UNVERIFIED name
@@ -25,27 +26,63 @@ extern CRITICAL_SECTION	deviceOwnershipLock;				// 0x82A3AC84. UNVERIFIED name
 class vxRenderSettings {
 public:
 	int					fillMode;							// 0x00: D3DFILL_WIREFRAME makes Clear use dark grey
-	byte				unknown04[0x40 - 0x04];				// UNKNOWN
+	int					unknown04;							// UNKNOWN
+	int					unknown08;							// UNKNOWN
+	int					unknown0C;							// UNKNOWN
+	int					unknown10;							// UNKNOWN
+	int					unknown14;							// UNKNOWN
+	int					unknown18;							// UNKNOWN
+	int					unknown1C;							// UNKNOWN
+	int					unknown20;							// UNKNOWN
+	int					unknown24;							// UNKNOWN
+	int					unknown28;							// UNKNOWN
+	int					unknown2C;							// UNKNOWN
+	int					unmanagedStates;					// 0x30: "Engine Managed" is its opposite. Name UNVERIFIED
+	int					stencilTesting;						// 0x34: "Stencil Testing"
+	int					unknown38;							// UNKNOWN
+	int					unknown3C;							// UNKNOWN
 	int					useScissor;							// 0x40: SetScissor does nothing while 0
-	byte				unknown44[0x60 - 0x44];				// UNKNOWN
+	int					unknown44;							// UNKNOWN
+	int					unknown48;							// UNKNOWN
+	int					unknown4C;							// UNKNOWN
+	int					unknown50;							// UNKNOWN
+	int					unknown54;							// UNKNOWN
+	int					unknown58;							// UNKNOWN
+	int					unknown5C;							// UNKNOWN
 	int					useIndexBatches;					// 0x60: FlushIndexBatches drops the batches while 0. Name UNVERIFIED
-	byte				unknown64[0x88 - 0x64];				// UNKNOWN
+	int					unknown64;							// UNKNOWN
+	int					unknown68;							// UNKNOWN
+	int					unknown6C;							// UNKNOWN
+	int					unknown70;							// UNKNOWN
+	int					dumpTextures;						// 0x74: UploadTexture also writes a DDS file. Name UNVERIFIED
+	int					unknown78;							// UNKNOWN
+	int					unknown7C;							// UNKNOWN
+	int					unknown80;							// UNKNOWN
+	int					unknown84;							// UNKNOWN
 	int					numViewLights;						// 0x88: tr.pc.c_viewLights of the last frame. Name UNVERIFIED
-	byte				unknown8C[0xA4 - 0x8C];				// UNKNOWN
+	int					unknown8C;							// UNKNOWN
+	int					unknown90;							// UNKNOWN
+	int					unknown94;							// UNKNOWN
+	int					unknown98;							// UNKNOWN
+	int					unknown9C;							// UNKNOWN
+	int					unknownA0;							// UNKNOWN
 	idStr				unknownStrA4;						// 0xA4: UNKNOWN
 	idStr				unknownStrC4;						// 0xC4: UNKNOWN
 	idStr				unknownStrE4;						// 0xE4: UNKNOWN
 	idStr				exePath;							// 0x104: main stores the path of default.xex. Name UNVERIFIED
-	byte				unknown124[0x13C - 0x124];			// UNKNOWN
+	int					unknown124;							// UNKNOWN
+	int					unknown128;							// UNKNOWN
+	idVec4				unknown12C;							// UNKNOWN
 	int					overrideClearColor;					// 0x13C
 	D3DCOLOR			clearColor;							// 0x140
 	idStr				unknownStr144;						// 0x144: UNKNOWN
 	idStr				unknownStr164;						// 0x164: UNKNOWN
 	idStr				mapName;							// 0x184: "game/FrontEnd" until ExecuteMapChange, tested for "game/feedingtowerb"
 	idStr				unknownStr1A4;						// 0x1A4: UNKNOWN
-	byte				unknown1C4[0x1CC - 0x1C4];			// UNKNOWN
-	idStr				unknownStr1CC;						// 0x1CC: UNKNOWN
-	int					unknown1EC;							// UNKNOWN
+	int					unknown1C4;							// UNKNOWN
+	int					unknown1C8;							// UNKNOWN
+	idStr				description;						// 0x1CC: "Render States:..."
+	bool				multisample;						// 0x1EC: name UNVERIFIED
 	int					frameCountdown;						// 0x1F0: counted down to 0 by BeginFrame. Name UNVERIFIED
 	int					unknown1F4;							// UNKNOWN
 };
@@ -67,6 +104,15 @@ typedef struct {
 	D3DVertexDeclaration *vertexDecl;						// 0x58: bound vertex declaration
 	float				slopeScaleDepthBias;				// 0x5C
 	float				depthBias;							// 0x60
+	int					unknown64;							// UNKNOWN
+	int					unknown68;							// UNKNOWN
+	int					unknown6C;							// UNKNOWN
+	int					unknown70;							// UNKNOWN
+	float				unknown74;							// UNKNOWN
+	float				unknown78;							// UNKNOWN
+	int					unknown7C[2];						// UNKNOWN
+	float				brightness;							// 0x84: what the gamma ramp was made for
+	float				gamma;								// 0x88
 } vxBackEndCache_t;
 
 extern vxBackEndCache_t	backEndCache;						// 0x82A3B3C0
@@ -213,6 +259,40 @@ public:
 	static DWORD WINAPI	LoadingScreenThread( void *param );	// 0x82751BE0
 	void				SetViewOrigin( const idVec3 &origin );	// 0x8274BC10
 	void				ResetTexCoord( void );				// 0x8274BD20
+	void				ApplyTransforms( void );			// 0x82748FB8
+	void				SetSamplerState( int sampler, DWORD value, D3DSAMPLERSTATETYPE state );	// 0x8274A690
+	void				ApplyGamma( float unused );					// 0x8274B120
+	void				SetTexGenPlane( int coord, const float *plane );	// 0x8274BDF8
+	void				DrawFullScreenQuad( void );			// 0x8274BF00
+	void				DrawRotatedQuad( float width, float height, float x, float y, float angle, bool centered, DWORD color );	// 0x8274BFF8
+	void				LoadFixedPixelShaders( void );		// 0x8274C6B8
+	void				LoadFixedVertexShaders( void );		// 0x8274CCB0
+	idStr				FormatName( D3DFORMAT format );		// 0x8274D1C0
+	int					BitsForFormat( D3DFORMAT format );	// 0x8274D6D0
+	void				UploadCubeTexture( idImage *image, unsigned int level, byte **data );	// 0x8274D828
+	void				UploadTexture( idImage *image, unsigned int level, byte *data );	// 0x8274F580
+	void				DumpTexture( idStr path, idImage *image );	// 0x8274F498
+	void				BeginShadowPass( void );			// 0x8274DA28
+	void				StartVideoTexture( const char *first, const char *second );			// 0x8274E330
+	void				StopVideoTexture( void );			// 0x8274E288
+	void				SelectVideoTexture( int index );	// 0x82748A58
+	void				CreateDevice( void );				// 0x8274EEB8
+	void				DrawBlurred( int unused, bool draw );	// 0x8274E780
+	void				LegalScreen( void );				// 0x8274F7B0
+	static DWORD WINAPI	StartupScreenThread( void *param );	// 0x8274FC78
+	static DWORD WINAPI	MapLoadingScreenThread( void *param );	// 0x82752278
+	void				StartMapLoadingScreen( void );		// 0x82752A50
+	bool				LoadBufferSizes( const idStr &path );	// 0x8274DD18
+	void				LoadMapBuffers( void );				// 0x82750440
+	int					ClearPrecacheLists( void );			// 0x8274ECF8. Name UNVERIFIED
+	bool				ReadLine( const idStr &text, int &offset, idStr &line );	// 0x8274ED70
+	bool				PrecacheMap( const idStr &map );	// 0x827513F8
+	D3DFORMAT			FormatForInternalFormat( unsigned int internalFormat, idStr name );	// 0x82749880
+	int					MipLevels( const idImage *image, int width, int height );	// 0x82749B30
+	bool				DumpCubeTexture( idImage *image );	// 0x82749838
+	void				SetScreenStates( bool loading );			// inlined in the loading screens
+						// binds an image's texture to the first unit
+	void				BindTexture( class idImage *image );	// inlined
 	void				Present( void );					// 0x8274EB78
 	void				StartLoadingScreen( class idSessionLocal *session );	// 0x827511C0: loads the legal and loading images for sys_lang, starts the loading-screen thread
 	void				Clear( DWORD flags, D3DCOLOR color, float z, DWORD stencil );	// 0x8274AA50: UNVERIFIED name
@@ -268,7 +348,9 @@ public:
 	D3DDevice *			device;								// 0x08
 	void *				currentVertexBuffer;				// 0x0C: UNVERIFIED, cleared with the stream source
 	void *				currentIndexBuffer;					// 0x10: UNVERIFIED, cleared with the indices
-	byte				unknown14[0x20 - 0x14];				// UNKNOWN
+	int					unknown14;							// 0x14: CreateDevice's focus window
+	int					unknown18;							// UNKNOWN
+	int					unknown1C;							// UNKNOWN
 	int					vertexColorEnabled;					// 0x20
 	float				vertexColor[4];						// 0x24: SetColor's color, vertex shader constant c52
 	int					unknown34;							// 0x34: UNKNOWN, vertex shader bool constant 12
@@ -277,24 +359,28 @@ public:
 	bool				unknown40;							// 0x40: UNKNOWN, RB_SetBuffer clears instead of setting the buffer while set
 	bool				presentDisabled;					// 0x41: GLimp_SwapBuffers does nothing while set
 	bool				unknown42;							// 0x42: cleared by the loading-screen thread when it stops
-	byte				unknown43;							// UNKNOWN
+	bool				unknown43;							// UNKNOWN
 	bool				loadingScreenActive;				// 0x44: main waits until it is clear. Name UNVERIFIED
 	bool				shadersDisabled;					// 0x45: the shader loaders do nothing while set. Name UNVERIFIED
 	bool				threadOwned;						// 0x46: another thread holds the device
 	byte				unknown47;
 	DWORD				ownerThreadId;						// 0x48
 	DWORD				ownerId;							// 0x4C
-	byte				unknown50[0x54 - 0x50];				// UNKNOWN
+	bool				unknown50;							// 0x50: UNKNOWN
+	byte				unknown51[3];
 	int					width;								// 0x54: back buffer size
 	int					height;								// 0x58
-	byte				unknown5C[0x68 - 0x5C];				// UNKNOWN
+	int					aspectRatio;						// 0x5C: r_aspectRatio from the video mode
+	float				scaleX;								// 0x60: back buffer size over 640x480
+	float				scaleY;								// 0x64
 	int					numTextures49;						// 0x68: texture totals, by the image's flags. UNVERIFIED
 	int					numTextures4A;						// 0x6C
 	int					numTexturesNot4A;					// 0x70
 	int					numTextures;						// 0x74
 	int					textureMemory;						// 0x78
 	int					textureMemory49;					// 0x7C
-	byte				unknown80[0xA4 - 0x80];				// UNKNOWN
+	int					unknown80;							// UNKNOWN
+	idStr				unknownStr84;						// 0x84: UNKNOWN
 	int					vertexStreamMemory;					// 0xA4: bytes held by model vertex streams. UNVERIFIED
 	int					numVertexStreams;					// 0xA8
 	int					indexStreamMemory;					// 0xAC
@@ -320,7 +406,8 @@ public:
 	byte				pad249[3];
 	int					batchIndexCapacity;					// 0x24C: indexes per batch index buffer
 	bool				batchIndexPeakReached;				// 0x250
-	byte				pad251[3];
+	bool				dynamicResizing;					// 0x251
+	byte				pad252[2];
 	int					vertexBufferSize;					// 0x254: bytes per vertex ring buffer
 	int					vertexCapacity;						// 0x258: vertices per ring buffer
 	void *				vertexMapped;						// 0x25C: locked pointer into the current vertex buffer
@@ -397,20 +484,26 @@ public:
 	idStr				shaderNames[MAX_XENON_SHADERS];		// 0x1294: the file each program index was loaded from
 	byte				unknown2B94[0x2BE0 - 0x2B94];		// UNKNOWN
 	float				projectionMatrix[16];				// 0x2BE0: the last projection, with z flipped
-	byte				unknown2C20[0x2C60 - 0x2C20];		// UNKNOWN
+	float				modelViewMatrix[16];				// 0x2C20: with z flipped
 	float				viewOrigin[4];						// 0x2C60: vertex shader constant c59
 	int					viewportWidth;						// 0x2C70: RB_SetGL2D sets it to the back buffer size
 	int					viewportHeight;						// 0x2C74
-	byte				unknown2C78[0x3E80 - 0x2C78];		// UNKNOWN
+	int					unknown2C78[2];						// UNKNOWN
+	float				vertexConstants[256][4];			// 0x2C80
+	float				pixelConstants[32][4];				// 0x3C80
 	BOOL				boolConstants[16];					// 0x3E80: vertex shader bool constants last set (texgen indexes past 16)
 	BOOL				texGenDirty;						// 0x3EC0
-	BOOL				texGenEnabled[8][4];				// 0x3EC4: per unit, S T R Q
-	byte				unknown3F44[0x3F74 - 0x3F44];		// UNKNOWN
+	BOOL				texGenEnabled[2][4];				// 0x3EC4: per unit, S T R Q
+	float				texGenPlanes[2][4][4];				// 0x3EE4: vertex shader constants from c44
+	BOOL				unknown3F64[4];						// 0x3F64: UNKNOWN, cleared with texGenEnabled
 	BOOL				texCoordArrayEnabled[3];			// 0x3F74: per unit
-	float				texCoords[3][4];					// 0x3F80: SetTexCoord's values per unit
-	D3DVertexShader *	unknownVertexShader3FB0;			// 0x3FB0: UNKNOWN
-	int					unknown3FB4;						// UNKNOWN
-	void *				unknown3FB8;						// 0x3FB8: UNKNOWN
+	float				texCoords[2][4];					// 0x3F80: SetTexCoord's values per unit
+	int					unknown3FA0;						// UNKNOWN
+	int					pixelCountFrames;					// 0x3FA4: Present shows and clears these two. UNVERIFIED
+	__int64				pixelCount;							// 0x3FA8
+	D3DVertexShader *	videoVertexShader;					// 0x3FB0
+	D3DPixelShader *	videoPixelShader;					// 0x3FB4
+	class vxVideoTexture *videoTexture;						// 0x3FB8
 	D3DPixelShader *	unknownPixelShader3FBC;				// 0x3FBC: UNKNOWN
 };
 

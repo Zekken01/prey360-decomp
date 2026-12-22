@@ -227,6 +227,21 @@ void idAsyncNetwork::Shutdown( void ) {
 #endif
 }
 
+#ifdef _XENON
+/*
+==================
+idAsyncNetwork::LoadingPacifier
+==================
+*/
+void idAsyncNetwork::LoadingPacifier( void ) {
+	if ( !uiReloadingGuis ) {
+		server.UpdateTime( 100 );
+		server.ProcessConnectionLessMessages();
+	}
+	vxLive::GetInstance()->RunFrame();
+}
+#endif
+
 /*
 ==================
 idAsyncNetwork::RunFrame

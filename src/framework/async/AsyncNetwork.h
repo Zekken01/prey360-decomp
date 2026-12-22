@@ -152,6 +152,7 @@ public:
 	static void				Shutdown( void );
 #ifdef _XENON
 	static void				Stop( void );			// 0x827E56E8: Shutdown without the server list. Name UNVERIFIED
+	static void				LoadingPacifier( void );	// 0x827E5D30: keeps connections alive from the loading screens. Name UNVERIFIED
 #endif
 	static bool				IsActive( void ) { return ( server.IsActive() || client.IsActive() ); }
 	static void				RunFrame( void );

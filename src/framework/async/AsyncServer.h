@@ -254,6 +254,9 @@ private:
 	bool				VerifyChecksumMessage( int clientNum, const netadr_t *from, const idBitMsg &msg, idStr &reply, int OS ); // if from is NULL, clientNum is used for error messages
 	void				SendReliableMessage( int clientNum, const idBitMsg &msg );				// checks for overflow and disconnects the faulty client
 	int					UpdateTime( int clamp );
+#ifdef _XENON
+	friend class idAsyncNetwork;														// XENON: LoadingPacifier
+#endif
 	void				SendEnterGameToClient( int clientNum );
 	void				ProcessDownloadRequestMessage( const netadr_t from, const idBitMsg &msg );
 };

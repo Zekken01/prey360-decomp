@@ -282,7 +282,11 @@ xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
 void *				xenonAutosaveBuffer;
 int					xenonSaveSize;
-bool				xenonUnknown82E81DE6;
+bool				loadingThreadActive;
+extern idCVar			ven_UseBinPaks;
+extern idCVar			ven_CreateBinPaks;
+extern void			Cmd_God_f( const idCmdArgs &args );
+
 bool				xenonUnknown82E81DE7;
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
@@ -2445,6 +2449,39 @@ void idSessionLocal::UnloadMap() {
 idSessionLocal::LoadLoadingGui
 ===============
 */
+#ifdef _XENON
+void idSessionLocal::LoadLoadingGui( const char *mapName ) {
+	idStr stripped = mapName;
+	stripped.StripFileExtension();
+	stripped.StripPath();
+
+	guiLoading = uiManager->FindGui( r_aspectRatio.GetInteger() ? "guis/venom_map/wloading.gui" : "guis/venom_map/loading.gui", true, false, true );
+	guiLoading->SetStateFloat( "map_loading", 0.0f );
+	guiLoading->SetStateString( "demo", common->GetLanguageDict()->GetString( "#str_02087" ) );
+	guiLoading->SetStateString( "venomLoadingBG", va( "guis/assets/hawk4/loading/%s.tga", stripped.c_str() ) );
+
+	// a random picture with its title and one of its texts
+	rand();
+	SYSTEMTIME time;
+	GetLocalTime( &time );
+	int random = time.wMilliseconds;
+	vxLoadScreen_t *screen = xenonSaveGame.loadScreens.Find( stripped, -1 );
+	guiLoading->SetStateString( "venomLoadingImage", screen->image );
+	guiLoading->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( screen->title ) );
+	char text[1024];
+	common->FixupKeyTranslations( common->GetLanguageDict()->GetString( screen->texts[ random % screen->numTexts ] ), text, sizeof( text ) );
+	guiLoading->SetStateString( "venomLoadingText", text );
+
+	stripped = mapName;
+	stripped.StripFileExtension();
+	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped, false );
+	if ( mapDecl ) {
+		const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
+		const char *friendlyName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name" ) );
+		guiLoading->SetStateString( "friendlyname", friendlyName );
+	}
+}
+#else
 void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 	// HUMANHEAD: written from the Mac binary
 	idStr stripped = mapName;
@@ -2496,6 +2533,7 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 		guiLoading->SetStateString( "recplayers", "" );
 	}
 }
+#endif
 
 /*
 ===============
@@ -2506,6 +2544,13 @@ int idSessionLocal::GetBytesNeededForMapLoad( const char *mapName ) {
 	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, mapName, false );
 	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
 	if ( mapDef ) {
+#ifdef _XENON	// XENON: always the highest quality
+		return mapDef->dict.GetInt( va("size%d", 3 ) );
+	} else {
+		return 400 * 1024 * 1024;
+	}
+}
+#else
 		return mapDef->dict.GetInt( va("size%d", Max( 0, com_imageQuality.GetInteger() ) ) );
 	} else {
 		if ( com_imageQuality.GetInteger() < 2 ) {
@@ -2515,6 +2560,7 @@ int idSessionLocal::GetBytesNeededForMapLoad( const char *mapName ) {
 		}
 	}
 }
+#endif
 
 
 /*
@@ -2599,6 +2645,342 @@ create a game at all.
 Exits with mapSpawned = true
 ===============
 */
+#ifdef _XENON
+void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
+	int		i;
+
+	xenonMapChangeFailed = false;
+	if ( renderSettings.mapName == "game/roadhouse" ) {
+		renderDevice.StopVideoTexture();
+	}
+
+	if ( ven_CreateBinPaks.GetBool() ) {
+		fileSystem->VenomFileSystem59();
+	}
+
+	// close console and remove any prints from the notify lines
+	console->Close();
+
+	fileSystem->VenomFileSystem26();
+
+	if ( IsMultiplayer() ) {
+		// make sure the mp GUI isn't up, or when players get back in the
+		// map, mpGame's menu and the gui will be out of sync.
+		SetGUI( NULL, NULL );
+	}
+
+	// mute sound
+	soundSystem->SetMute( true );
+
+	// clear all menu sounds
+	menuSoundWorld->ClearAllSoundEmitters();
+
+	// unpause the game sound world
+	// NOTE: we UnPause again later down. not sure this is needed
+	if ( sw->IsPaused() ) {
+		sw->UnPause();
+	}
+
+	// shut down the existing game if it is running
+	UnloadMap();
+
+	// extract the map name from serverinfo
+	idStr mapString = mapSpawnData.serverInfo.GetString( "si_map" );
+
+	idStr fullMapName = "maps/";
+	fullMapName += mapString;
+	fullMapName.StripFileExtension();
+
+	fileSystem->VenomFileSystem62();
+
+	if ( !noFadeWipe ) {
+		// capture the current screen and start a wipe
+		StartWipe( "wipeMaterial", true );
+
+		// immediately complete the wipe to fade out the level transition
+		// run the wipe to completion
+		CompleteWipe();
+	}
+
+	// cause prints to force screen updates as a pacifier,
+	// and draw the loading gui instead of game draws
+	insideExecuteMapChange = true;
+
+	// set the loading gui that we will wipe to
+	LoadLoadingGui( mapString );
+	guiLoading->SetStateFloat( "map_loading", 0.0f );
+
+	fileSystem->ResetReadCount();
+
+	ClearWipe();
+
+	// draw the loading gui once, then hand the device to the loading screen thread
+	bool showFPS = com_showFPS.GetBool();
+	com_showFPS.SetBool( false );
+	renderDevice.unknown5D0 = true;
+	session->UpdateScreen( false );
+	com_showFPS.SetBool( showFPS );
+
+	fileSystem->VenomFileSystem26();
+	renderDevice.presentDisabled = true;
+	renderDevice.StartLoadingThread( this );
+
+	if ( renderDevice.unknown43 ) {
+		globalImages->VenomMarkImages();
+		renderModelManager->VenomModelManager27();
+		uiManager->VenomMarkGuis();
+		renderDevice.unknown43 = false;
+	}
+	if ( precacheListsLoaded ) {
+		renderDevice.ClearPrecacheLists();
+	}
+
+	// save the profile while the map loads
+	xenonSaveGame.Write( xenonProfileData, WriteProfileSettings( xenonProfileData ) );
+	while ( !xenonSaveGame.Poll() ) {
+	}
+	xenonSaveGame.unknown3C11 = false;
+
+	if ( IsMultiplayer() && !xenonUserState.unknown74 ) {
+		int controller = g_VenomInputControllerID.GetInteger();
+		if ( controller == -1 ) {
+			controller = 0;
+		}
+		ULONGLONG mask;
+		fileSystem->VenomStartContent( controller );
+		while ( !fileSystem->VenomPollContent( controller, &mask ) ) {
+		}
+		xenonUserState.unknown74 = 1;
+	}
+
+	// free everything the last map used before loading this one
+	static_cast<idRenderWorldLocal *>( rw )->FreeInteractions();
+	globalImages->insideLevelLoad = true;
+	declManager->BeginLevelLoad();
+	renderSystem->BeginLevelLoad();
+	uiManager->BeginLevelLoad();
+	soundSystem->BeginLevelLoad( false );
+	globalImages->VenomPurgeImages();
+	renderModelManager->VenomModelManager26( false );
+	animationLib.FlushUnusedAnims();
+	collisionModelManager->VenomFreeMap();
+	uiManager->VenomPurgeGuis();
+
+	PlayLoadingMusic();	// HUMANHEAD
+
+	uiManager->Reload( true );
+	cmdSystem->BufferCommandText( CMD_EXEC_NOW, "exec VenomPurgeGUITextures.cfg\n" );
+
+	renderSettings.unknownStr1A4 = renderSettings.mapName;
+	renderSettings.mapName = mapString;
+	renderSettings.mapName.ToLower();
+	renderSettings.mapName = renderSettings.mapName.BackSlashesToSlashes();
+
+	// open the map's pak
+	idStr pakName;
+	pakName = strrchr( renderSettings.mapName.c_str(), '/' ) + 1;
+	pakName.StripFileExtension();
+	if ( ven_UseBinPaks.GetBool() ) {
+		fileSystem->VenomFileSystem61( false );
+	}
+	if ( ven_CreateBinPaks.GetBool() ) {
+		fileSystem->VenomFileSystem58();
+	}
+	fileSystem->VenomFileSystem57( pakName );
+	if ( ven_UseBinPaks.GetBool() ) {
+		bool opened = fileSystem->VenomFileSystem60( pakName );
+		if ( IsMultiplayer() ) {
+			opened &= fileSystem->VenomFileSystem60( "contentchars" );
+		}
+		if ( !opened ) {
+			xenonMenuReason.reason = 6;
+			xenonMenuReason.param = 5;
+			renderDevice.presentDisabled = false;
+			renderDevice.AcquireThreadOwnership( 0 );
+			vxLive::GetInstance()->EndSession( true, false );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+			xenonMapChangeFailed = true;
+			return;
+		}
+	}
+
+	if ( renderSettings.mapName == "game/roadhouse" ) {
+		renderDevice.StartVideoTexture( "Video\\picnic.wmv", "Video\\patient.wmv" );
+	}
+
+	// HUMANHEAD
+	SetDeathwalkMapForMap();
+	EnsureDeathwalkMapExists();
+	AddDeathwalkServerInfo();
+
+	// clear subtitles
+	for ( i = 0; i < 4; i++ ) {
+		subtitles[i].unknown00 = 0;
+		subtitles[i].endTime = 0;
+		subtitles[i].alpha = 0.0f;
+	}
+	// HUMANHEAD END
+
+	currentMapName = fullMapName;
+
+	// if this works out we will probably want all the sizes in a def file although this solution will 
+	// work for new maps etc. after the first load. we can also drop the sizes into the default.cfg
+	fileSystem->ResetReadCount();
+	bytesNeededForMapLoad = GetBytesNeededForMapLoad( mapString.c_str() );
+
+	// note any warning prints that happen during the load process
+	common->ClearWarnings( mapString );
+
+	// if net play, we get the number of clients during mapSpawnInfo processing
+	if ( !idAsyncNetwork::IsActive() ) {
+		numClients = 1;
+	} 
+	
+	int start = Sys_Milliseconds();
+
+	common->Printf( "--------- Map Initialization ---------\n" );
+	common->Printf( "Map: %s\n", mapString.c_str() );
+
+	// let the renderSystem load all the geometry
+	if ( !rw->InitFromMap( fullMapName ) ) {
+		common->Error( "couldn't load %s", fullMapName.c_str() );
+	}
+
+	// for the synchronous networking we needed to roll the angles over from
+	// level to level, but now we can just clear everything
+	usercmdGen->InitForNewMap();
+	memset( &mapSpawnData.mapSpawnUsercmd, 0, sizeof( mapSpawnData.mapSpawnUsercmd ) );
+
+	// set the user info
+	for ( i = 0; i < numClients; i++ ) {
+		game->SetUserInfo( i, mapSpawnData.userInfo[i], idAsyncNetwork::client.IsActive(), false );
+		game->SetPersistentPlayerInfo( i, mapSpawnData.persistentPlayerInfo[i] );
+	}
+
+	// load and spawn all other entities ( from a savegame possibly )
+	if ( loadingSaveGame && savegameFile ) {
+		if ( game->InitFromSaveGame( fullMapName + ".map", rw, sw, savegameFile ) == false ) {
+			// If the loadgame failed, restart the map with the player persistent data
+			loadingSaveGame = false;
+			fileSystem->CloseFile( savegameFile );
+			savegameFile = NULL;
+
+			game->SetServerInfo( mapSpawnData.serverInfo );
+			game->InitFromNewMap( fullMapName + ".map", rw, sw, idAsyncNetwork::server.IsActive(), idAsyncNetwork::client.IsActive(), Sys_Milliseconds() );
+		}
+	} else {
+		game->SetServerInfo( mapSpawnData.serverInfo );
+		game->InitFromNewMap( fullMapName + ".map", rw, sw, idAsyncNetwork::server.IsActive(), idAsyncNetwork::client.IsActive(), Sys_Milliseconds() );
+	}
+
+	if ( !idAsyncNetwork::IsActive() && !loadingSaveGame ) {
+		// spawn players
+		for ( i = 0; i < numClients; i++ ) {
+			game->SpawnPlayer( i );
+		}
+	}
+
+	// actually load the media
+	if ( !precacheListsLoaded ) {
+		globalImages->ClearPrecacheList();
+		renderModelManager->ClearPrecacheList();
+		collisionModelManager->VenomClearNames();
+		precacheListsLoaded = true;
+	}
+	renderDevice.PrecacheMap( mapString );
+	renderSystem->EndLevelLoad();
+	soundSystem->EndLevelLoad( mapString.c_str() );
+	declManager->EndLevelLoad();
+	SetBytesNeededForMapLoad( mapString.c_str(), fileSystem->GetReadCount() );
+	uiManager->EndLevelLoad();
+
+	if ( !idAsyncNetwork::IsActive() && !loadingSaveGame ) {
+		// run a few frames to allow everything to settle
+		for ( i = 0; i < 10; i++ ) {
+			game->RunFrame( mapSpawnData.mapSpawnUsercmd );
+		}
+	}
+
+	common->Printf ("-----------------------------------\n");
+
+	int	msec = Sys_Milliseconds() - start;
+	common->Printf( "%6d msec to load %s\n", msec, mapString.c_str() );
+
+	// let the renderSystem generate interactions now that everything is spawned
+	rw->GenerateAllInteractions();
+
+	common->PrintWarnings();
+
+	if ( guiLoading && bytesNeededForMapLoad ) {
+		float pct = guiLoading->State().GetFloat( "map_loading" );
+		if ( pct < 0.0f ) {
+			pct = 0.0f;
+		}
+		while ( pct < 1.0f ) {
+			guiLoading->SetStateFloat( "map_loading", pct );
+			guiLoading->StateChanged( com_frameTime );
+			Sys_GenerateEvents();
+			UpdateScreen();
+			pct += 0.05f;
+		}
+	}
+
+	usercmdGen->Clear();
+
+	// start saving commands for possible writeCmdDemo usage
+	logIndex = 0;
+	statIndex = 0;
+	lastSaveIndex = 0;
+
+	// don't bother spinning over all the tics we spent loading
+	lastGameTic = latchedTicNumber = com_ticNumber;
+
+	// remove any prints from the notify lines
+	console->ClearNotifyLines();
+
+	// stop drawing the laoding screen
+	insideExecuteMapChange = false;
+
+	StopLoadingMusic();	// HUMANHEAD
+
+	// set the game sound world for playback
+	soundSystem->SetPlayingSoundWorld( sw );
+
+	// when loading a save game the sound is paused
+	if ( sw->IsPaused() ) {
+		// unpause the game sound world
+		sw->UnPause();
+	}
+
+	// restart entity sound playback
+	soundSystem->SetMute( false );
+
+	// we are valid for game draws now
+	mapSpawned = true;
+	Sys_ClearEvents();
+
+	if ( ven_UseBinPaks.GetBool() ) {
+		fileSystem->VenomFileSystem61( false );
+	}
+
+	// take the device back from the loading screen thread
+	renderDevice.presentDisabled = false;
+	renderDevice.AcquireThreadOwnership( 0 );
+	renderDevice.LoadMapBuffers();
+
+	if ( !IsMultiplayer() && xenonUserState.unknown78 ) {
+		Cmd_God_f( idCmdArgs() );
+	}
+
+	// capture the current screen and start a wipe
+	StartWipe( "wipe2Material" );
+
+	uiManager->DeAlloc( guiLoading );
+
+	common->Printf( "*--- Map Loaded Successfully ---*\n" );	// HUMANHEAD
+	win32.gamepad->SetMenuActive( false );
+}
+#else
 void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	int		i;
 	bool	reloadingSameMap;
@@ -2843,6 +3225,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	win32.gamepad->SetMenuActive( false );
 #endif
 }
+#endif
 
 /*
 ===============

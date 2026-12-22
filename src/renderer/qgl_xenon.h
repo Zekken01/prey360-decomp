@@ -111,6 +111,7 @@ typedef void			GLvoid;
 #define GL_RGB8                          0x8051
 #define GL_RGBA                          0x1908
 #define GL_RGBA4                         0x8056
+#define GL_RGBA2                         0x8055
 #define GL_RGBA8                         0x8058
 #define GL_S                             0x2000
 #define GL_SCISSOR_TEST                  0x0C11

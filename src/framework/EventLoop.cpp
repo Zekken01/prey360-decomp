@@ -204,6 +204,7 @@ void idEventLoop::Init( void ) {
 
 	common->StartupVariable( "journal", false );
 
+#ifndef _XENON	// XENON: no journals
 	if ( com_journal.GetInteger() == 1 ) {
 		common->Printf( "Journaling events\n" );
 		com_journalFile = fileSystem->OpenFileWrite( "journal.dat" );
@@ -220,6 +221,7 @@ void idEventLoop::Init( void ) {
 		com_journalDataFile = 0;
 		common->Printf( "Couldn't open journal files\n" );
 	}
+#endif
 }
 
 /*

@@ -49,6 +49,26 @@ struct vxLeaderboardRow_t {					// 0x50 bytes; the columns' meanings are UNKNOWN
 	int					column6;				// 0x4C
 };
 
+// what the loading screen shows; one is picked by the clock. UNVERIFIED names
+struct vxLoadScreen_t {
+	idStr				title;									// 0x00: string table names
+	idStr				image;									// 0x20
+	char				firstMap;								// 0x40: indexes of vxLoadScreens::maps
+	char				lastMap;								// 0x41
+	char				numTexts;								// 0x42
+	idStr				texts[8];								// 0x44
+};
+
+class vxLoadScreens {
+public:
+	vxLoadScreen_t *	Find( const char *map, int which );		// 0x82808258: which is -1 for a random one
+
+	int					numMaps;								// 0x000
+	int					numScreens;								// 0x004
+	idStr				maps[32];								// 0x008: in the order they are played
+	vxLoadScreen_t		screens[40];							// 0x408
+};
+
 class vxSaveGame {
 public:
 						vxSaveGame( void );						// 0x8280B540
@@ -134,7 +154,8 @@ public:
 	DWORD				statsTime;								// 0x3C1C
 	XUID *				friends;								// 0x3C20: with the local player
 	int					numFriends;								// 0x3C24
-	byte				unknown3C28[0x7CC0 - 0x3C28];			// UNKNOWN: the quick match maps and playlists
+	vxLoadScreens		loadScreens;							// 0x3C28
+	byte				unknown72D0[0x7CC0 - 0x3C28 - sizeof( vxLoadScreens )];	// UNKNOWN
 };
 
 extern DWORD			xenonProfileSize;						// 0x829D4DC0

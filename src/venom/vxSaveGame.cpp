@@ -1184,3 +1184,40 @@ void vxSaveGame::CreateAutosave( int size ) {
 	XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &overlapped );
 	state = 1;
 }
+
+/*
+=================
+vxLoadScreens::Find
+
+The screen to show while loading a map: the first one that covers the map, from which on.
+=================
+*/
+vxLoadScreen_t *vxLoadScreens::Find( const char *map, int which ) {
+	if ( !numMaps || !numScreens ) {
+		return NULL;
+	}
+
+	int index;
+	for ( index = 0; index < numMaps; index++ ) {
+		if ( maps[index] == map ) {
+			break;
+		}
+	}
+	if ( index == numMaps ) {
+		index = 50;
+	}
+
+	SYSTEMTIME time;
+	GetLocalTime( &time );
+	int screen = time.wMilliseconds % numScreens;
+	if ( which != -1 ) {
+		screen = which % numScreens;
+	}
+	for ( int i = 0; i < 40; i++ ) {
+		if ( screens[screen].firstMap <= index && screens[screen].lastMap >= index ) {
+			return &screens[screen];
+		}
+		screen = ( screen + 1 ) % numScreens;
+	}
+	return NULL;
+}

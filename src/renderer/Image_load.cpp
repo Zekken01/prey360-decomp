@@ -365,11 +365,82 @@ GLenum idImage::SelectInternalFormat( const byte **dataPtrs, int numDataPtrs, in
 	return GL_RGBA4;	// two bytes
 }
 
+#ifdef _XENON
+/*
+==================
+SetImageFilter
+
+XENON: the sampler states are kept with the image and set when it is bound
+==================
+*/
+ID_INLINE void idImage::SetImageFilter() {
+	switch( filter ) {
+	case TF_DEFAULT:
+		minFilter = globalImages->textureMinFilter;
+		magFilter = globalImages->textureMinFilter;
+		mipFilter = globalImages->textureMipFilter;
+		break;
+	case TF_LINEAR:
+		minFilter = D3DTEXF_LINEAR;
+		magFilter = D3DTEXF_LINEAR;
+		mipFilter = D3DTEXF_LINEAR;
+		break;
+	case TF_NEAREST:
+		minFilter = D3DTEXF_POINT;
+		magFilter = D3DTEXF_POINT;
+		mipFilter = D3DTEXF_POINT;
+		break;
+	default:
+		common->FatalError( "R_CreateImage: bad texture filter" );
+	}
+}
+#endif
+
 /*
 ==================
 SetImageFilterAndRepeat
 ==================
 */
+#ifdef _XENON
+void idImage::SetImageFilterAndRepeat() {
+	// set the minimize / maximize filtering
+	SetImageFilter();
+
+	if ( glConfig.textureLODBiasAvailable ) {
+		mipMapLodBias = globalImages->textureLODBias;
+	}
+
+	// set the wrap/clamp modes
+	switch( repeat ) {
+	case TR_REPEAT:
+		// the deathwalk sky must not wrap
+		if ( imgName.Find( "env/dwsky", false ) != -1 ) {
+			addressU = D3DTADDRESS_CLAMP;
+			addressV = D3DTADDRESS_CLAMP;
+			addressW = D3DTADDRESS_CLAMP;
+		} else {
+			addressU = D3DTADDRESS_WRAP;
+			addressV = D3DTADDRESS_WRAP;
+			addressW = D3DTADDRESS_WRAP;
+		}
+		break;
+	case TR_CLAMP_TO_BORDER:
+		addressU = D3DTADDRESS_BORDER;
+		addressV = D3DTADDRESS_BORDER;
+		addressW = D3DTADDRESS_BORDER;
+		break;
+	case TR_CLAMP:
+	case TR_CLAMP_TO_ZERO:
+	case TR_CLAMP_TO_ZERO_ALPHA:
+		addressU = D3DTADDRESS_CLAMP;
+		addressV = D3DTADDRESS_CLAMP;
+		addressW = D3DTADDRESS_CLAMP;
+		break;
+	default:
+		common->FatalError( "R_CreateImage: bad texture repeat" );
+	}
+}
+#else
 void idImage::SetImageFilterAndRepeat() const {
 	// set the minimize / maximize filtering
 	switch( filter ) {
@@ -421,6 +492,7 @@ void idImage::SetImageFilterAndRepeat() const {
 		common->FatalError( "R_CreateImage: bad texture repeat" );
 	}
 }
+#endif
 
 /*
 ================
@@ -574,8 +646,12 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 		common->Error( "R_CreateImage: not a power of 2 image" );
 	}
 
+#ifdef _XENON
+	d3dLoaded = true;
+#else
 	// Optionally modify our width/height based on options/hardware
 	GetDownsize( scaled_width, scaled_height );
+#endif
 
 	scaledBuffer = NULL;
 
@@ -688,6 +764,82 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 			scaledBuffer[ i ] = 0;
 		}
 	}
+#ifdef _XENON
+	int levels = 0;
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	if ( internalFormat != GL_COLOR_INDEX8_EXT ) {
+		// these are drawn to, so they use the device's own textures
+		if ( this == globalImages->currentRenderImage ) {
+			externalTexture = true;
+			texture = renderDevice.resolveTexture;
+		} else if ( this == globalImages->glowScreenImage ) {
+			externalTexture = true;
+			texture = renderDevice.unknownTexture5D4;
+			addressU = D3DTADDRESS_CLAMP;
+			addressV = D3DTADDRESS_CLAMP;
+			addressW = D3DTADDRESS_CLAMP;
+		} else if ( this == globalImages->glowCompositeImage ) {
+			externalTexture = true;
+			texture = renderDevice.unknownTexture5D8;
+			addressU = D3DTADDRESS_CLAMP;
+			addressV = D3DTADDRESS_CLAMP;
+			addressW = D3DTADDRESS_CLAMP;
+		} else if ( this == globalImages->scratchImage ) {
+			externalTexture = true;
+			texture = renderDevice.resolveTexture;
+		} else {
+			if ( !unknown49 ) {
+				levels = renderDevice.MipLevels( this, scaled_width, scaled_height );
+			} else {
+				levels = 1;
+			}
+			renderDevice.CreateTexture( scaled_width, scaled_height, levels, this, D3DFMT_LIN_A8R8G8B8, TRUE );
+			renderDevice.UploadTexture( this, 0, scaledBuffer );
+		}
+	}
+
+	int		miplevel;
+
+	miplevel = 0;
+	if ( !externalTexture && levels > 1 ) {
+		while ( ( scaled_width > 1 || scaled_height > 1 ) && miplevel < levels - 1 ) {
+			// preserve the border after mip map unless repeating
+			shrunk = R_MipMap( scaledBuffer, scaled_width, scaled_height, preserveBorder );
+			R_StaticFree( scaledBuffer );
+			scaledBuffer = shrunk;
+
+			scaled_width >>= 1;
+			scaled_height >>= 1;
+			if ( scaled_width < 1 ) {
+				scaled_width = 1;
+			}
+			if ( scaled_height < 1 ) {
+				scaled_height = 1;
+			}
+			miplevel++;
+
+			if ( depth == TD_DIFFUSE && globalImages->image_colorMipLevels.GetBool() ) {
+				R_BlendOverTexture( (byte *)scaledBuffer, scaled_width * scaled_height, mipBlendColors[miplevel] );
+			}
+
+			if ( internalFormat != GL_COLOR_INDEX8_EXT ) {
+				renderDevice.UploadTexture( this, miplevel, scaledBuffer );
+			}
+		}
+
+		// XENON: the buffer is not freed for images with a single level
+		if ( scaledBuffer != 0 ) {
+			R_StaticFree( scaledBuffer );
+		}
+	}
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+
+	SetImageFilterAndRepeat();
+#else
 	// upload the main image level
 	Bind();
 
@@ -751,6 +903,7 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 
 	// see if we messed anything up
 	GL_CheckErrors();
+#endif
 }
 
 
@@ -897,6 +1050,140 @@ GenerateCubeImage
 Non-square cube sides are not allowed
 ====================
 */
+#ifdef _XENON
+void idImage::GenerateCubeImage( const byte *pic[6], int size, 
+					   textureFilter_t filterParm, bool allowDownSizeParm, 
+					   textureDepth_t depthParm ) {
+	int			scaled_width, scaled_height;
+	int			width, height;
+	int			i;
+	byte		*buffers[6];
+	byte		*shrunk[6];
+
+	PurgeImage();
+
+	filter = filterParm;
+	allowDownSize = allowDownSizeParm;
+	depth = depthParm;
+
+	type = TT_CUBIC;
+
+	if ( !glConfig.isInitialized ) {
+		return;
+	}
+
+	if ( ! glConfig.cubeMapAvailable ) {
+		return;
+	}
+
+	width = height = size;
+
+	d3dLoaded = true;
+
+	// select proper internal format before we resample
+	internalFormat = SelectInternalFormat( pic, 6, width, height, depth, &isMonochrome );
+
+	// make sure it is a power of 2
+	scaled_width = MakePowerOfTwo( width );
+	scaled_height = MakePowerOfTwo( height );
+
+	if ( scaled_width != width || scaled_height != height ) {
+		common->Error( "Generate Cube Image: not a power of 2 image" );
+	}
+
+	if ( scaled_width == width && scaled_height == height ) {
+		for ( i = 0 ; i < 6 ; i++ ) {
+			buffers[i] = (byte *)R_StaticAlloc( scaled_width * scaled_height * 4 );
+			memcpy( buffers[i], pic[i], width * height * 4 );
+		}
+	} else {
+		for ( i = 0 ; i < 6 ; i++ ) {
+			buffers[i] = R_MipMap( pic[i], width, height, false );
+		}
+		width >>= 1;
+		height >>= 1;
+		if ( width < 1 ) {
+			width = 1;
+		}
+		if ( height < 1 ) {
+			height = 1;
+		}
+		while ( width > scaled_width || height > scaled_height ) {
+			for ( i = 0 ; i < 6 ; i++ ) {
+				byte *shrunken = R_MipMap( buffers[i], width, height, false );
+				shrunk[i] = shrunken;
+				R_StaticFree( buffers[i] );
+				buffers[i] = shrunken;
+			}
+			width >>= 1;
+			height >>= 1;
+			if ( width < 1 ) {
+				width = 1;
+			}
+			if ( height < 1 ) {
+				height = 1;
+			}
+		}
+		scaled_width = width;
+		scaled_height = height;
+	}
+
+	// no other clamp mode makes sense
+	addressU = D3DTADDRESS_CLAMP;
+	addressV = D3DTADDRESS_CLAMP;
+
+	// set the minimize / maximize filtering
+	SetImageFilter();
+
+	int levels;
+	if ( !unknown49 ) {
+		levels = renderDevice.MipLevels( this, scaled_width, scaled_height );
+	} else {
+		levels = 1;
+	}
+
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	renderDevice.CreateCubeTexture( scaled_width, levels, this, D3DFMT_LIN_A8R8G8B8, TRUE );
+
+	// upload the base level
+	renderDevice.UploadCubeTexture( this, 0, buffers );
+
+	// create and upload the mip map levels
+	int		miplevel;
+
+	miplevel = 0;
+	for ( i = 0 ; i < 6 ; i++ ) {
+		shrunk[i] = buffers[i];
+		buffers[i] = NULL;
+	}
+	while ( scaled_width > 1 && scaled_height > 1 && miplevel < levels - 1 ) {
+		for ( i = 0 ; i < 6 ; i++ ) {
+			byte *shrunken = R_MipMap( shrunk[i], scaled_width, scaled_height, false );
+			buffers[i] = shrunken;
+			R_StaticFree( shrunk[i] );
+			shrunk[i] = shrunken;
+		}
+
+		scaled_width >>= 1;
+		scaled_height >>= 1;
+		miplevel++;
+
+		if ( shrunk[0] ) {
+			renderDevice.UploadCubeTexture( this, miplevel, buffers );
+		}
+	}
+	for ( i = 0 ; i < 6 ; i++ ) {
+		if ( shrunk[i] ) {
+			R_StaticFree( shrunk[i] );
+		}
+	}
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+#else
 void idImage::GenerateCubeImage( const byte *pic[6], int size, 
 					   textureFilter_t filterParm, bool allowDownSizeParm, 
 					   textureDepth_t depthParm ) {
@@ -1008,6 +1295,7 @@ void idImage::GenerateCubeImage( const byte *pic[6], int size,
 	// see if we messed anything up
 	GL_CheckErrors();
 }
+#endif
 
 
 /*
@@ -1462,10 +1750,12 @@ bool idImage::CheckPrecompressedImage( bool fullLoad ) {
 		return false;
 	}
 
+#ifndef _XENON
 	// god i love last minute hacks :-)
 	if ( com_imageQuality.GetInteger() >= 1 && imgName.Icmpn( "lights/", 7 ) == 0 ) {	// HUMANHEAD: no video ram check
 		return false;
 	}
+#endif
 
 	char filename[MAX_IMAGE_NAME];
 	ImageProgramStringToCompressedFileName( imgName, filename );
@@ -1479,12 +1769,14 @@ bool idImage::CheckPrecompressedImage( bool fullLoad ) {
 		return false;
 	}
 
+#ifndef _XENON
 	if ( !generatorFunction && timestamp != FILE_NOT_FOUND_TIMESTAMP ) {
 		if ( precompTimestamp < timestamp ) {
 			// The image has changed after being precompressed
 			return false;
 		}
 	}
+#endif
 
 	timestamp = precompTimestamp;
 
@@ -1530,12 +1822,91 @@ bool idImage::CheckPrecompressedImage( bool fullLoad ) {
 	}
 
 	// upload all the levels
+#ifdef _XENON
+	if ( !renderDevice.shadersDisabled )
+#endif
 	UploadPrecompressedImage( data, len );
 
 	R_StaticFree( data );
 
 	return true;
 }
+
+#ifdef _XENON
+/*
+================
+CheckPrecompressedCubeImage
+
+XENON: like CheckPrecompressedImage for the six faces of a cube image. Name UNVERIFIED
+================
+*/
+bool idImage::CheckPrecompressedCubeImage( bool fullLoad ) {
+	if ( !glConfig.isInitialized || !glConfig.textureCompressionAvailable ) {
+		return false;
+	}
+
+	if ( depth == TD_BUMP && globalImages->image_useNormalCompression.GetInteger() != 2 ) {
+		return false;
+	}
+
+	char filename[MAX_IMAGE_NAME];
+	ImageProgramStringToCompressedFileName( imgName, filename );
+
+	// get the file timestamp
+	ID_TIME_T precompTimestamp;
+	fileSystem->ReadFile( filename, NULL, &precompTimestamp );
+
+	if ( precompTimestamp == FILE_NOT_FOUND_TIMESTAMP ) {
+		return false;
+	}
+
+	if ( !generatorFunction && timestamp != FILE_NOT_FOUND_TIMESTAMP ) {
+		if ( precompTimestamp < timestamp ) {
+			// The image has changed after being precompressed
+			return false;
+		}
+	}
+
+	timestamp = precompTimestamp;
+
+	idFile *f;
+
+	f = fileSystem->OpenFileRead( filename );
+	if ( !f ) {
+		return false;
+	}
+
+	int	len = f->Length();
+	if ( len < sizeof( ddsFileHeader_t ) ) {
+		fileSystem->CloseFile( f );
+		return false;
+	}
+
+	byte *data = (byte *)R_StaticAlloc( len );
+
+	f->Read( data, len );
+
+	fileSystem->CloseFile( f );
+
+	unsigned long magic = LittleLong( *(unsigned long *)data );
+	ddsFileHeader_t	*_header = (ddsFileHeader_t *)(data + 4);
+	int ddspf_dwFlags = LittleLong( _header->ddspf.dwFlags );
+
+	if ( magic != DDS_MAKEFOURCC('D', 'D', 'S', ' ')) {
+		common->Printf( "CheckPrecompressedImage( %s ): magic != 'DDS '\n", imgName.c_str() );
+		R_StaticFree( data );
+		return false;
+	}
+
+	if ( !renderDevice.shadersDisabled ) {
+		UploadPrecompressedCubeImage( data, len );
+	}
+
+	R_StaticFree( data );
+
+	return true;
+}
+#endif
 
 /*
 ===================
@@ -1546,6 +1917,271 @@ or by the backend after a background read of the file
 has completed
 ===================
 */
+#ifdef _XENON
+void idImage::UploadPrecompressedImage( byte *data, int len ) {
+	ddsFileHeader_t	*header = (ddsFileHeader_t *)(data + 4);
+
+	d3dLoaded = true;
+	precompressedFile = true;
+
+	uploadWidth = header->dwWidth;
+	uploadHeight = header->dwHeight;
+	if ( header->ddspf.dwFlags & DDSF_FOURCC ) {
+		// the FourCC is stored back in the byte order Direct3D wants
+		switch ( header->ddspf.dwFourCC ) {
+		case DDS_MAKEFOURCC( 'D', 'X', 'T', '1' ):
+			if ( header->ddspf.dwFlags & DDSF_ALPHAPIXELS ) {
+				internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT1_EXT;
+			} else {
+				internalFormat = GL_COMPRESSED_RGB_S3TC_DXT1_EXT;
+			}
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '1' );
+			break;
+		case DDS_MAKEFOURCC( 'D', 'X', 'T', '3' ):
+			internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT3_EXT;
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '3' );
+			break;
+		case DDS_MAKEFOURCC( 'D', 'X', 'T', '5' ):
+			internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '5' );
+			break;
+		case DDS_MAKEFOURCC( 'R', 'X', 'G', 'B' ):
+			internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '5' );
+			break;
+		default:
+			common->Warning( "Invalid compressed internal format\n" );
+			return;
+		}
+	} else if ( ( header->ddspf.dwFlags == DDSF_RGBA ) && header->ddspf.dwRGBBitCount == 32 ) {
+		internalFormat = GL_RGBA8;
+	} else if ( ( header->ddspf.dwFlags == DDSF_RGB ) && header->ddspf.dwRGBBitCount == 32 ) {
+		internalFormat = GL_RGBA2;
+	} else if ( ( header->ddspf.dwFlags & DDSF_RGB ) && header->ddspf.dwRGBBitCount == 24 ) {
+		if ( header->ddspf.dwFlags & DDSF_ID_INDEXCOLOR ) { 
+			internalFormat = GL_COLOR_INDEX8_EXT;
+		} else {
+			internalFormat = GL_RGB8;
+		}
+	} else if ( header->ddspf.dwRGBBitCount == 8 ) {
+		internalFormat = GL_ALPHA8;
+	} else {
+		common->Warning( "Invalid uncompressed internal format\n" );
+		return;
+	}
+
+	// we need the monochrome flag for the NV20 optimized path
+	if ( header->dwFlags & DDSF_ID_MONOCHROME ) {
+		isMonochrome = true;
+	}
+
+	type = TT_2D;
+	unknown4A = true;
+
+	byte *imagedata = data + sizeof(ddsFileHeader_t) + 4;
+
+	int numMipmaps = header->dwMipMapCount;
+	int uw = uploadWidth;
+	int uh = uploadHeight;
+
+	// We may skip some mip maps if we are downsizing
+	int skipMip = 0;
+	int levels = numMipmaps;
+	for ( int i = 0 ; i < numMipmaps ; i++ ) {
+		if ( ( uw >> i ) > uploadWidth || ( uh >> i ) > uploadHeight ) {
+			levels--;
+		}
+	}
+	if ( numMipmaps == 0 ) {
+		numMipmaps = 1;
+	}
+	if ( levels == 0 ) {
+		levels = 1;
+	}
+
+	int topWidth = uw >> ( numMipmaps - levels );
+	int topHeight = uh >> ( numMipmaps - levels );
+	D3DFORMAT format = renderDevice.FormatForInternalFormat( internalFormat, imgName );
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	renderDevice.CreateTexture( topWidth, topHeight, levels, this, format, FALSE );
+
+	for ( int i = 0 ; i < numMipmaps; i++ ) {
+		int size = 0;
+		if ( FormatIsDXT( internalFormat ) ) {
+			size = ( ( uw + 3 ) / 4 ) * ( ( uh + 3 ) / 4 ) *
+				(internalFormat <= GL_COMPRESSED_RGBA_S3TC_DXT1_EXT ? 8 : 16);
+		} else {
+			size = uw * uh * (header->ddspf.dwRGBBitCount / 8);
+		}
+
+		if ( uw > uploadWidth || uh > uploadHeight ) {
+			skipMip++;
+		} else {
+			renderDevice.UploadTexture( this, i - skipMip, imagedata );
+		}
+
+		imagedata += size;
+		uw /= 2;
+		uh /= 2;
+		if (uw < 1) {
+			uw = 1;
+		}
+		if (uh < 1) {
+			uh = 1;
+		}
+	}
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+
+	SetImageFilterAndRepeat();
+}
+
+/*
+===================
+UploadPrecompressedCubeImage
+
+XENON: a DDS file with the six faces after each other. Name UNVERIFIED
+
+The faces of every level are taken from the first level's data: retail works out
+each level's size but does not move the pointers.
+===================
+*/
+void idImage::UploadPrecompressedCubeImage( byte *data, int len ) {
+	ddsFileHeader_t	*header = (ddsFileHeader_t *)(data + 4);
+
+	d3dLoaded = true;
+	precompressedFile = true;
+	unknown4A = true;
+
+	uploadWidth = header->dwWidth;
+	uploadHeight = header->dwHeight;
+	if ( header->ddspf.dwFlags & DDSF_FOURCC ) {
+		// the FourCC is stored back in the byte order Direct3D wants
+		switch ( header->ddspf.dwFourCC ) {
+		case DDS_MAKEFOURCC( 'D', 'X', 'T', '1' ):
+			if ( header->ddspf.dwFlags & DDSF_ALPHAPIXELS ) {
+				internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT1_EXT;
+			} else {
+				internalFormat = GL_COMPRESSED_RGB_S3TC_DXT1_EXT;
+			}
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '1' );
+			break;
+		case DDS_MAKEFOURCC( 'D', 'X', 'T', '3' ):
+			internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT3_EXT;
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '3' );
+			break;
+		case DDS_MAKEFOURCC( 'D', 'X', 'T', '5' ):
+			internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '5' );
+			break;
+		case DDS_MAKEFOURCC( 'R', 'X', 'G', 'B' ):
+			internalFormat = GL_COMPRESSED_RGBA_S3TC_DXT5_EXT;
+			header->ddspf.dwFourCC = DDS_MAKEFOURCC( 'D', 'X', 'T', '5' );
+			break;
+		default:
+			common->Warning( "Invalid compressed internal format\n" );
+			return;
+		}
+	} else if ( ( header->ddspf.dwFlags == DDSF_RGBA ) && header->ddspf.dwRGBBitCount == 32 ) {
+		internalFormat = GL_RGBA8;
+	} else if ( ( header->ddspf.dwFlags == DDSF_RGB ) && header->ddspf.dwRGBBitCount == 32 ) {
+		internalFormat = GL_RGBA2;
+	} else if ( ( header->ddspf.dwFlags & DDSF_RGBA ) && header->ddspf.dwRGBBitCount == 32 ) {
+		internalFormat = GL_RGBA8;
+	} else if ( ( header->ddspf.dwFlags & DDSF_RGB ) && header->ddspf.dwRGBBitCount == 32 ) {
+		internalFormat = GL_RGBA8;
+	} else if ( ( header->ddspf.dwFlags & DDSF_RGB ) && header->ddspf.dwRGBBitCount == 24 ) {
+		if ( header->ddspf.dwFlags & DDSF_ID_INDEXCOLOR ) { 
+			internalFormat = GL_COLOR_INDEX8_EXT;
+		} else {
+			internalFormat = GL_RGB8;
+		}
+	} else if ( header->ddspf.dwRGBBitCount == 8 ) {
+		internalFormat = GL_ALPHA8;
+	} else {
+		common->Warning( "Invalid uncompressed internal format\n" );
+		return;
+	}
+
+	// we need the monochrome flag for the NV20 optimized path
+	if ( header->dwFlags & DDSF_ID_MONOCHROME ) {
+		isMonochrome = true;
+	}
+
+	unknown4A = true;
+	type = TT_CUBIC;
+
+	byte *imagedata = data + sizeof(ddsFileHeader_t) + 4;
+
+	int numMipmaps = header->dwMipMapCount;
+	int uw = uploadWidth;
+	int uh = uploadHeight;
+
+	// We may skip some mip maps if we are downsizing
+	int skipMip = 0;
+	int levels = numMipmaps;
+	for ( int i = 0 ; i < numMipmaps ; i++ ) {
+		if ( ( uw >> i ) > uploadWidth || ( uh >> i ) > uploadHeight ) {
+			levels--;
+		}
+	}
+	if ( numMipmaps == 0 ) {
+		numMipmaps = 1;
+	}
+	if ( levels == 0 ) {
+		levels = 1;
+	}
+
+	int topWidth = uw >> ( numMipmaps - levels );
+	D3DFORMAT format = renderDevice.FormatForInternalFormat( internalFormat, imgName );
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	renderDevice.CreateCubeTexture( topWidth, levels, this, format, FALSE );
+
+	int size = header->dwWidth;
+	int faceSize = 0;
+	int *sizes = new int[numMipmaps];
+	for ( int i = 0 ; i < levels ; i++ ) {
+		int bits = renderDevice.BitsForFormat( format );
+		sizes[i] = bits * size * size / 8;
+		if ( sizes[i] < bits * 16 / 8 ) {
+			sizes[i] = bits * 16 / 8;
+		}
+		faceSize += sizes[i];
+		size >>= 1;
+	}
+
+	{
+		byte *faces[6];
+		faces[0] = imagedata;
+		faces[1] = faces[0] + faceSize;
+		faces[2] = faces[1] + faceSize;
+		faces[3] = faces[2] + faceSize;
+		faces[4] = faces[3] + faceSize;
+		faces[5] = faces[4] + faceSize;
+
+		for ( int i = 0 ; i < numMipmaps ; i++ ) {
+			if ( uw > uploadWidth || uh > uploadHeight ) {
+				skipMip++;
+			} else {
+				renderDevice.UploadCubeTexture( this, i - skipMip, faces );
+			}
+			uw >>= 1;
+			uh >>= 1;
+		}
+	}
+	delete[] sizes;
+
+	SetImageFilterAndRepeat();
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+#else
 void idImage::UploadPrecompressedImage( byte *data, int len ) {
 	ddsFileHeader_t	*header = (ddsFileHeader_t *)(data + 4);
 
@@ -1704,6 +2340,7 @@ void idImage::UploadPrecompressedImage( byte *data, int len ) {
 
 	SetImageFilterAndRepeat();
 }
+#endif
 
 /*
 ===============
@@ -1717,8 +2354,20 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 	int		width, height;
 	byte	*pic;
 
+#ifdef _XENON
+	if ( shareMode == 1 ) {
+		if ( sharedImage ) {
+			ShareTextures( sharedImage );
+		}
+		return;
+	}
+#endif
+
 	// this is the ONLY place generatorFunction will ever be called
 	if ( generatorFunction ) {
+#ifdef _XENON
+		unknown49 = true;
+#endif
 		generatorFunction( this );
 		return;
 	}
@@ -1739,7 +2388,15 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 	if ( cubeFiles != CF_2D ) {
 		byte	*pics[6];
 
+#ifdef _XENON
+		if ( globalImages->image_usePrecompressedTextures.GetBool() ) {
+			if ( CheckPrecompressedCubeImage( true ) ) {
+				return;
+			}
+		}
+#else
 		// we don't check for pre-compressed cube images currently
+#endif
 		R_LoadCubeImages( imgName, cubeFiles, pics, &width, &timestamp );
 
 		if ( pics[0] == NULL ) {
@@ -1756,9 +2413,33 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 				R_StaticFree( pics[i] );
 			}
 		}
+#ifdef _XENON
+		if ( !unknown49 ) {
+			renderDevice.DumpCubeTexture( this );
+		}
+#endif
 	} else {
 		// see if we have a pre-generated image file that is
 		// already image processed and compressed
+#ifdef _XENON
+		if ( globalImages->image_usePrecompressedTextures.GetBool() ) {
+			if ( !CheckPrecompressedImage( true ) ) {
+				MakeDefault();
+				return;
+			}
+			// images that were waiting for this one share its texture
+			shareCount++;
+			for ( idImage *image = globalImages->imageHashTable[ imgName.FileNameHash() ]; image; image = image->hashNext ) {
+				if ( imgName.Icmp( image->imgName ) == 0 && image->shareMode == 1 ) {
+					image->ShareTextures( this );
+				}
+			}
+			return;
+		}
+		if ( !glConfig.isInitialized ) {
+			return;
+		}
+#else
 		if ( checkForPrecompressed && globalImages->image_usePrecompressedTextures.GetBool() ) {
 			if ( CheckPrecompressedImage( true ) ) {
 				// we got the precompressed image
@@ -1766,6 +2447,7 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 			}
 			// fall through to load the normal image
 		}
+#endif
 
 		R_LoadImageProgram( imgName, &pic, &width, &height, &timestamp, &depth );
 
@@ -1787,6 +2469,11 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 			}
 		}
 */
+#ifdef _XENON
+		if ( !globalImages->insideLevelLoad ) {
+			return;
+		}
+#endif
 		// build a hash for checking duplicate image files
 		// NOTE: takes about 10% of image load times (SD)
 		// may not be strictly necessary, but some code uses it, so let's leave it in
@@ -1798,8 +2485,10 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 
 		R_StaticFree( pic );
 
+#ifndef _XENON
 		// write out the precompressed version of this file if needed
 		WritePrecompressedImage();
+#endif
 	}
 }
 

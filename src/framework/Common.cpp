@@ -140,6 +140,9 @@ int				com_frameNumber;		// variable frame number
 volatile int	com_ticNumber;			// 60 hz tics
 int				com_editors;			// currently opened editor(s)
 bool			com_editorActive;		//  true if an editor has focus
+#ifdef _XENON
+bool			xenonMapChangeFailed;	// XENON: 0x829D2711: ExecuteMapChange could not open the map's pak. Name UNVERIFIED
+#endif
 
 #if defined( _WIN32 ) && !defined( _XENON )	// XENON: no editor window messages on the 360
 HWND			com_hwndMsg = NULL;
@@ -2847,11 +2850,13 @@ idCommonLocal::PrintLoadingMessage
 =================
 */
 void idCommonLocal::PrintLoadingMessage( const char *msg ) {
+#ifndef _XENON	// XENON: the loading screen thread draws instead
 	// MACOS_X: the Mac build draws only the splash screen; msg is not shown
 	renderSystem->BeginFrame( renderSystem->GetScreenWidth(), renderSystem->GetScreenHeight() );
 	renderSystem->DrawStretchPic( 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0, 1, 1, declManager->FindMaterial( "splashScreen" ) );
 	idVec4 color( 0.0f, 0.81f, 0.94f, 1.0f );	// MACOS_X: unused; the Mac build no longer draws msg
 	renderSystem->EndFrame( NULL, NULL );
+#endif
 }
 
 /*
@@ -2930,7 +2935,7 @@ static __forceinline void XenonFrame( void ) {
 				xenonUserState.signinToggled = 0;
 				xenonMenuReason.param = 6;
 				vxLive::GetInstance()->LeaveSession();
-				if ( !( renderDevice.presentDisabled || xenonUnknown82E81DE6 ) ) {
+				if ( !( renderDevice.presentDisabled || loadingThreadActive ) ) {
 					sessLocal.StartWipe( "wipeMaterial", true );
 					sessLocal.CompleteWipe();
 				}
@@ -3707,12 +3712,16 @@ idCommonLocal::InitGame
 =================
 */
 void idCommonLocal::InitGame( void ) {
+#ifdef _XENON
+	renderDevice.CreateDevice();
+#endif
 	// initialize the file system
 	fileSystem->Init();
 
 	// initialize the declaration manager
 	declManager->Init();
 
+#ifndef _XENON	// XENON: no tools and no machine spec
 	// force r_fullscreen 0 if running a tool
 	CheckToolMode();
 
@@ -3730,6 +3739,7 @@ void idCommonLocal::InitGame( void ) {
 		SetMachineSpec();
 		Com_ExecImageQuality_f( args );
 	}
+#endif
 
 	// initialize the renderSystem data structures, but don't start OpenGL yet
 	renderSystem->Init();
@@ -3750,7 +3760,9 @@ void idCommonLocal::InitGame( void ) {
 	// exec the startup scripts
 	cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "exec editor.cfg\n" );
 	cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "exec default.cfg\n" );
+#ifndef _XENON
 	cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "bind f12 screenshot\n" );	// MACOS_X
+#endif
 
 	// skip the config file if "safe" is on the command line
 	if ( !SafeMode() ) {
@@ -3758,8 +3770,10 @@ void idCommonLocal::InitGame( void ) {
 	}
 	cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "exec autoexec.cfg\n" );
 
+#ifndef _XENON
 	// reload the language dictionary now that we've loaded config files
 	cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "reloadLanguage\n" );
+#endif
 
 	// run cfg execution
 	cmdSystem->ExecuteCommandBuffer();
@@ -3773,8 +3787,10 @@ void idCommonLocal::InitGame( void ) {
 	// if any archived cvars are modified after this, we will trigger a writing of the config file
 	cvarSystem->ClearModifiedFlags( CVAR_ARCHIVE );
 
+#ifndef _XENON
 	// cvars are initialized, but not the rendering system. Allow preference startup dialog
 	Sys_DoPreferences();
+#endif
 
 	// init the user command input code
 	usercmdGen->Init();
@@ -3821,6 +3837,7 @@ void idCommonLocal::InitGame( void ) {
 	// init the session
 	session->Init();
 
+#ifndef _XENON
 	// have to do this twice.. first one sets the correct r_mode for the renderer init
 	// this time around the backend is all setup correct.. a bit fugly but do not want
 	// to mess with all the gl init at this point.. an old vid card will never qualify for 
@@ -3832,6 +3849,7 @@ void idCommonLocal::InitGame( void ) {
 		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "s_restart\n" );
 		cmdSystem->ExecuteCommandBuffer();
 	}
+#endif
 }
 
 /*

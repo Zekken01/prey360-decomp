@@ -67,6 +67,9 @@ extern int			com_frameTime;			// time for the current frame in milliseconds
 extern volatile int	com_ticNumber;			// 60 hz tics, incremented by async function
 extern int			com_editors;			// current active editor(s)
 extern bool			com_editorActive;		// true if an editor has focus
+#ifdef _XENON
+extern bool			xenonMapChangeFailed;	// XENON: ExecuteMapChange could not open the map's pak. Name UNVERIFIED
+#endif
 
 #ifdef _WIN32
 const char			DMAP_MSGID[] = "DMAPOutput";

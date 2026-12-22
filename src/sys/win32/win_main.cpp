@@ -1397,8 +1397,8 @@ void __cdecl main() {
 	// the startup screen is done with its image
 	renderDevice.device->SetTexture( 0, NULL );
 	backEndCache.boundTextures[0] = NULL;
-	if ( globalImages->xenonUnknown58 ) {
-		globalImages->xenonUnknown58->PurgeImage();
+	if ( globalImages->legalImage ) {
+		globalImages->legalImage->PurgeImage();
 	}
 
 	// main game loop

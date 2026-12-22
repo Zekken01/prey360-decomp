@@ -16,13 +16,26 @@
 #include <xboxmath.h>
 #include <xmedia.h>
 #include "../renderer/tr_local.h"
+#include "../framework/Session_local.h"
+#include "../game/anim/Anim.h"
+
+extern idAnimManager	animationLib;
 
 // the bits of a float, for exact compares. Name UNVERIFIED
 static ID_INLINE int FloatBits( float f ) {
 	return *(int *)&f;
 }
 
+extern idCVar		r_aspectRatio;
+
+bool				startupScreensActive = true;	// 0x8298C595
 vxRenderSettings	renderSettings;		// 0x83C23E88
+
+ID_INLINE void vxRenderDevice::BindTexture( idImage *image ) {
+	device->SetTexture( 0, image->texture );
+	backEndCache.boundTextures[0] = image->texture;
+}
+
 idStr				xenonDrivePath( "d:\\" );	// 0x829C0CA0
 vxRenderDevice		renderDevice;		// 0x83C24080
 
@@ -285,7 +298,7 @@ write-combined constants c40-c43.
 ================
 */
 void vxRenderDevice::SetTextureMatrix( const float *m ) {
-	XMMATRIX transposed = XMMatrixTranspose( XMLoadFloat4x4( (const XMFLOAT4X4 *)m ) );
+	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
 	D3DVECTOR4 *constants;
 
 	renderDevice.device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
@@ -408,7 +421,7 @@ void vxRenderDevice::FreeFixedVertexShaders( void ) {
 	RELEASE_D3D( renderDevice.unknownVertexShader604 );
 	RELEASE_D3D( renderDevice.unknownVertexShader608 );
 	RELEASE_D3D( renderDevice.defaultVertexShader );
-	RELEASE_D3D( renderDevice.unknownVertexShader3FB0 );
+	RELEASE_D3D( renderDevice.videoVertexShader );
 }
 
 void vxRenderDevice::FreeFixedPixelShaders( void ) {
@@ -1616,18 +1629,22 @@ void vxRenderDevice::CreateQuadBuffer( void ) {
 	renderDevice.numVertexStreams++;
 	renderDevice.vertexStreamMemory += 4 * sizeof( idDrawVert );
 	renderDevice.quadBuffer->Lock( 0, 0, (void **)&v, 0 );
-	v[0].xyz.Set( -0.5f, -0.5f, 0.0f );
-	v[0].st.Set( 0.0f, 0.0f );
+	v[0].xyz = idVec3( -0.5f, -0.5f, 0.0f );
 	*(int *)v[0].color = -1;
-	v[1].xyz.Set( renderDevice.width - 0.5f, -0.5f, 0.0f );
-	v[1].st.Set( 1.0f, 0.0f );
+	v[0].st[0] = 0.0f;
+	v[0].st[1] = 0.0f;
+	v[1].xyz = idVec3( renderDevice.width - 0.5f, -0.5f, 0.0f );
 	*(int *)v[1].color = -1;
-	v[2].xyz.Set( renderDevice.width - 0.5f, renderDevice.height - 0.5f, 0.0f );
-	v[2].st.Set( 1.0f, 1.0f );
+	v[1].st[0] = 1.0f;
+	v[1].st[1] = 0.0f;
+	v[2].xyz = idVec3( renderDevice.width - 0.5f, renderDevice.height - 0.5f, 0.0f );
 	*(int *)v[2].color = -1;
-	v[3].xyz.Set( -0.5f, renderDevice.height - 0.5f, 0.0f );
-	v[3].st.Set( 0.0f, 1.0f );
+	v[2].st[0] = 1.0f;
+	v[2].st[1] = 1.0f;
+	v[3].xyz = idVec3( -0.5f, renderDevice.height - 0.5f, 0.0f );
 	*(int *)v[3].color = -1;
+	v[3].st[0] = 0.0f;
+	v[3].st[1] = 1.0f;
 	renderDevice.quadBuffer->Unlock();
 }
 
@@ -1669,7 +1686,7 @@ void vxRenderDevice::SetWorldViewProjection( const float *m ) {
 	D3DVECTOR4 *constants;
 
 	device->GpuBeginVertexShaderConstantF4( 28, &constants, 4 );
-	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, XMLoadFloat4x4( (const XMFLOAT4X4 *)m ) );
+	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, XMMATRIX( m ) );
 }
 
 /*
@@ -1871,4 +1888,2218 @@ void vxRenderDevice::ResetTexCoord( void ) {
 	dev->texCoords[backEnd.glState.currenttmu][2] = 0.0f;
 	dev->texCoords[backEnd.glState.currenttmu][3] = 1.0f;
 	dev->device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, dev->texCoords[backEnd.glState.currenttmu], 1 );
+}
+
+/*
+================
+vxRenderDevice::ApplyTransforms
+
+Vertex shader constants c28-c31 from the kept matrices, and whether any texture coordinate is
+generated. Both only if something changed since the last draw.
+================
+*/
+void vxRenderDevice::ApplyTransforms( void ) {
+	if ( projectionChanged ) {
+		projectionChanged = 0;
+		XMMATRIX projection( projectionMatrix );
+		XMMATRIX modelView( modelViewMatrix );
+		XMMATRIX m = XMMatrixMultiplyTranspose( modelView, projection );
+		D3DVECTOR4 *constants;
+		device->GpuBeginVertexShaderConstantF4( 28, &constants, 4 );
+		XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, m );
+	}
+	if ( texGenDirty ) {
+		BOOL enable = texGenEnabled[0][0] || texGenEnabled[0][1] || texGenEnabled[0][2] || texGenEnabled[0][3] ||
+						texGenEnabled[1][0] || texGenEnabled[1][1] || texGenEnabled[1][2] || texGenEnabled[1][3];
+		SetBoolConstant( 3, enable );
+		texGenDirty = 0;
+	}
+}
+
+/*
+================
+vxRenderDevice::SetModelViewMatrix
+
+Keeps a copy with z flipped, and uploads the transpose of the original to vertex shader constants
+c32-c35.
+================
+*/
+void vxRenderDevice::SetModelViewMatrix( const float *m ) {
+	D3DVECTOR4 *constants;
+
+	renderDevice.projectionChanged = 1;
+	XMemCpy( renderDevice.modelViewMatrix, m, sizeof( renderDevice.modelViewMatrix ) );
+	renderDevice.modelViewMatrix[2] *= -1.0f;
+	renderDevice.modelViewMatrix[6] *= -1.0f;
+	renderDevice.modelViewMatrix[10] *= -1.0f;
+	renderDevice.modelViewMatrix[14] *= -1.0f;
+	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
+	renderDevice.device->GpuBeginVertexShaderConstantF4( 32, &constants, 4 );
+	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
+}
+
+/*
+================
+vxRenderDevice::SetSamplerState
+================
+*/
+void vxRenderDevice::SetSamplerState( int sampler, DWORD value, D3DSAMPLERSTATETYPE state ) {
+	switch ( state ) {
+		case D3DSAMP_MINFILTER:
+			if ( samplerStates[sampler][0] != value ) {
+				samplerStates[sampler][0] = value;
+				device->SetSamplerState( sampler, D3DSAMP_MINFILTER, value );
+			}
+			break;
+		case D3DSAMP_MAGFILTER:
+			if ( samplerStates[sampler][1] != value ) {
+				samplerStates[sampler][1] = value;
+				device->SetSamplerState( sampler, D3DSAMP_MAGFILTER, value );
+			}
+			break;
+		case D3DSAMP_MIPFILTER:
+			if ( samplerStates[sampler][2] != value ) {
+				samplerStates[sampler][2] = value;
+				device->SetSamplerState( sampler, D3DSAMP_MIPFILTER, value );
+			}
+			break;
+		case D3DSAMP_ADDRESSU:
+			if ( samplerStates[sampler][3] != value ) {
+				samplerStates[sampler][3] = value;
+				device->SetSamplerState( sampler, D3DSAMP_ADDRESSU, value );
+			}
+			break;
+		case D3DSAMP_ADDRESSV:
+			if ( samplerStates[sampler][4] != value ) {
+				samplerStates[sampler][4] = value;
+				device->SetSamplerState( sampler, D3DSAMP_ADDRESSV, value );
+			}
+			break;
+		case D3DSAMP_ADDRESSW:
+			if ( samplerStates[sampler][5] != value ) {
+				samplerStates[sampler][5] = value;
+				device->SetSamplerState( sampler, D3DSAMP_ADDRESSW, value );
+			}
+			break;
+		case D3DSAMP_BORDERCOLOR:
+			if ( samplerStates[sampler][6] != value ) {
+				samplerStates[sampler][6] = value;
+				device->SetSamplerState( sampler, D3DSAMP_BORDERCOLOR, value );
+			}
+			break;
+		case D3DSAMP_MIPMAPLODBIAS:
+			if ( samplerStates[sampler][7] != value ) {
+				samplerStates[sampler][7] = value;
+				device->SetSamplerState( sampler, D3DSAMP_MIPMAPLODBIAS, value );
+			}
+			break;
+		case D3DSAMP_MAXANISOTROPY:
+			if ( samplerStates[sampler][8] != value ) {
+				samplerStates[sampler][8] = value;
+				device->SetSamplerState( sampler, D3DSAMP_MAXANISOTROPY, value );
+			}
+			break;
+	}
+}
+
+/*
+================
+vxRenderDevice::ApplyGamma
+
+R_SetColorMappings with the D3D gamma ramp, when r_brightness or r_gamma changed.
+================
+*/
+static D3DGAMMARAMP gammaRamp;		// 0x82A3ACA0
+
+void vxRenderDevice::ApplyGamma( float unused ) {
+	float brightness = r_brightness.GetFloat();
+	float gamma = r_gamma.GetFloat();
+
+	if ( brightness == backEndCache.brightness && gamma == backEndCache.gamma ) {
+		return;
+	}
+	backEndCache.brightness = brightness;
+	backEndCache.gamma = gamma;
+
+	for ( int i = 0; i < 256; i++ ) {
+		int inf;
+		int j = i * brightness;
+		if ( j > 255 ) {
+			j = 255;
+		}
+		if ( gamma == 1.0f ) {
+			inf = ( j << 8 ) | j;
+		} else {
+			inf = 0xffff * (float)pow( j / 255.0f, 1.0f / gamma ) + 0.5f;
+		}
+		if ( inf < 0 ) {
+			inf = 0;
+		} else if ( inf > 0xffff ) {
+			inf = 0xffff;
+		}
+		gammaRamp.red[i] = inf;
+		gammaRamp.green[i] = inf;
+		gammaRamp.blue[i] = inf;
+	}
+	device->SetGammaRamp( 0, 0, &gammaRamp );
+}
+
+/*
+================
+vxRenderDevice::SetTexGenPlane
+================
+*/
+void vxRenderDevice::SetTexGenPlane( int coord, const float *plane ) {
+	vxRenderDevice *dev = &renderDevice;
+	dev->texGenPlanes[backEnd.glState.currenttmu][coord][0] = plane[0];
+	dev->texGenPlanes[backEnd.glState.currenttmu][coord][1] = plane[1];
+	dev->texGenPlanes[backEnd.glState.currenttmu][coord][2] = plane[2];
+	dev->texGenPlanes[backEnd.glState.currenttmu][coord][3] = plane[3];
+	dev->device->SetVertexShaderConstantF( 44 + backEnd.glState.currenttmu * 4 + coord, dev->texGenPlanes[backEnd.glState.currenttmu][coord], 1 );
+}
+
+/*
+================
+vxRenderDevice::DrawFullScreenQuad
+================
+*/
+void vxRenderDevice::DrawFullScreenQuad( void ) {
+	float m[16];
+
+	for ( int i = 0; i < 16; i++ ) {
+		m[i] = 0;
+	}
+	m[10] = 1.0f;
+	m[15] = 1.0f;
+	m[7] = 1.0f;
+	m[3] = -1.0f;
+	m[0] = 2.0f / width;
+	m[5] = -2.0f / height;
+	SetWorldViewProjection( m );
+	currentVertexBuffer = (void *)-1;
+	ApplyRenderStates();
+	device->SetStreamSource( 0, quadBuffer, 0, sizeof( idDrawVert ) );
+	device->DrawPrimitive( D3DPT_TRIANGLEFAN, 0, 2 );
+}
+
+/*
+================
+vxRenderDevice::DrawRotatedQuad
+
+A quad in back buffer coordinates, turned around its center or its top left corner.
+================
+*/
+void vxRenderDevice::DrawRotatedQuad( float w, float h, float x, float y, float angle, bool centered, DWORD color ) {
+	static idDrawVert v[4];		// 0x840FA968
+	D3DXMATRIX m;
+
+	if ( centered ) {
+		double s = vxSin( angle );
+		double c = vxCos( angle );
+		float wc = w * 0.5f * c;
+		float ws = w * -0.5f * s;
+		float hs = h * 0.5f * s;
+		float hc = h * 0.5f * c;
+		v[0].xyz.Set( x - wc - ws, y - hs - hc, 0.0f );
+		v[1].xyz.Set( x + wc - ws, y + hs - hc, 0.0f );
+		v[2].xyz.Set( x + wc + ws, y + hs + hc, 0.0f );
+		v[3].xyz.Set( x - wc + ws, y - hs + hc, 0.0f );
+	} else {
+		double s = vxSin( angle );
+		double c = vxCos( angle );
+		float wc = w * c;
+		float ws = -w * s;
+		float hs = h * s;
+		float hc = h * c;
+		v[0].xyz.Set( x, y, 0.0f );
+		v[1].xyz.Set( x + wc, y + hs, 0.0f );
+		v[2].xyz.Set( x + wc + ws, y + hs + hc, 0.0f );
+		v[3].xyz.Set( x + ws, y + hc, 0.0f );
+	}
+	v[0].st[0] = 0.0f;
+	v[0].st[1] = 0.0f;
+	*(DWORD *)v[0].color = color;
+	v[1].st[0] = 1.0f;
+	v[1].st[1] = 0.0f;
+	*(DWORD *)v[1].color = color;
+	v[2].st[0] = 1.0f;
+	v[2].st[1] = 1.0f;
+	*(DWORD *)v[2].color = color;
+	v[3].st[0] = 0.0f;
+	v[3].st[1] = 1.0f;
+	*(DWORD *)v[3].color = color;
+
+	XMemSet( &m, 0, sizeof( m ) );
+	m._33 = 1.0f;
+	m._44 = 1.0f;
+	m._24 = 1.0f;
+	m._14 = -1.0f;
+	m._11 = 2.0f / width;
+	m._22 = -2.0f / height;
+	SetWorldViewProjection( (const float *)&m );
+	currentVertexBuffer = (void *)-1;
+	ApplyRenderStates();
+	device->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, v, sizeof( idDrawVert ) );
+}
+
+/*
+================
+vxRenderDevice::LoadFixedPixelShaders / LoadFixedVertexShaders
+
+The shaders that replace the fixed function pipeline, the glow and the video ones.
+================
+*/
+void vxRenderDevice::LoadFixedPixelShaders( void ) {
+	void *buffer;
+	LPD3DXBUFFER shader;
+	HRESULT hr;
+
+	if ( fileSystem->ReadFile( "VenProgs/FFPixelShader.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownPixelShader60C );
+		if ( FAILED( hr ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/FFPixelShader2.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownPixelShader610 );
+		if ( FAILED( hr ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/FFPixelShader3.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownPixelShader614 );
+		if ( FAILED( hr ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/xGlowImagePixelShader.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.defaultPixelShader );
+		if ( FAILED( hr ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/XMVPixelShader.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		hr = renderDevice.device->CreatePixelShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.videoPixelShader );
+		if ( FAILED( hr ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreatePixelShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( FAILED( hr ) ) {
+		common->Warning( "--- Venom --- failed to Create Test Texture" );
+	}
+}
+
+void vxRenderDevice::LoadFixedVertexShaders( void ) {
+	void *buffer;
+	LPD3DXBUFFER shader;
+
+	if ( fileSystem->ReadFile( "VenProgs/FFVertexShader.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownVertexShader604 ) ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/FFVertexShader2.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.unknownVertexShader608 ) ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/xGlowImageVertexShader.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.defaultVertexShader ) ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+	if ( fileSystem->ReadFile( "VenProgs/XMVVertexShader.fxc", &buffer, NULL ) == -1 ) {
+		common->Warning( "--- Venom --- Load Shader failed" );
+	} else {
+		if ( D3DXAssembleShader( (const char *)buffer, strlen( (const char *)buffer ), NULL, NULL, 0, &shader, NULL ) != D3D_OK ) {
+			common->Warning( "--- Venom --- D3DXAssembleShaderFromFile failed" );
+		}
+		if ( FAILED( renderDevice.device->CreateVertexShader( (const DWORD *)shader->GetBufferPointer(), &renderDevice.videoVertexShader ) ) ) {
+			common->Warning( "--- Venom --- m_pD3DDevice->CreateVertexShader failed" );
+		}
+		Mem_Free( buffer );
+		shader->Release();
+	}
+}
+
+/*
+================
+vxRenderDevice::FormatName
+================
+*/
+idStr vxRenderDevice::FormatName( D3DFORMAT format ) {
+	switch ( format ) {
+		case D3DFMT_A8R8G8B8:
+			return "D3DFMT_A8R8G8B8";
+		case D3DFMT_LIN_A8R8G8B8:
+			return "D3DFMT_LIN_A8R8G8B8";
+		case D3DFMT_LIN_DXT1:
+			return "D3DFMT_LIN_DXT1";
+		case D3DFMT_LIN_DXT5:
+			return "D3DFMT_LIN_DXT5";
+		case D3DFMT_LIN_DXT3:
+			return "D3DFMT_LIN_DXT3";
+		case D3DFMT_DXT1:
+			return "D3DFMT_DXT1";
+		case D3DFMT_DXT5:
+			return "D3DFMT_DXT5";
+		case D3DFMT_DXT3:
+			return "D3DFMT_DXT3";
+		case D3DFMT_LIN_X8R8G8B8:
+			return "D3DFMT_LIN_X8R8G8B8";
+		default:
+			return "UNKOWN FORMAT";
+		case D3DFMT_X8R8G8B8:
+			return "D3DFMT_X8R8G8B8";
+	}
+}
+
+/*
+================
+vxRenderDevice::BitsForFormat
+================
+*/
+int vxRenderDevice::BitsForFormat( D3DFORMAT format ) {
+	switch ( format ) {
+		case D3DFMT_DXT1:
+		case D3DFMT_LIN_DXT1:
+			return 4;
+		case D3DFMT_DXT3:
+		case D3DFMT_DXT5:
+		case D3DFMT_LIN_DXT3:
+		case D3DFMT_LIN_DXT5:
+			return 8;
+		default:
+			common->Warning( "--- Venom --- Unknown D3D Format Pixel Size : %s", renderDevice.FormatName( format ).c_str() );
+			return 0;
+		case D3DFMT_A8R8G8B8:
+		case D3DFMT_X8R8G8B8:
+		case D3DFMT_LIN_A8R8G8B8:
+		case D3DFMT_LIN_X8R8G8B8:
+			return 32;
+	}
+}
+
+/*
+================
+vxRenderDevice::UploadCubeTexture
+
+The first level comes as RGBA and is changed to ARGB in place, unless that was done already.
+================
+*/
+void vxRenderDevice::UploadCubeTexture( idImage *image, unsigned int level, byte **data ) {
+	int size = image->d3dWidth >> level;
+	if ( size == 0 ) {
+		size = 1;
+	}
+
+	D3DSURFACE_DESC desc;
+	( (D3DCubeTexture *)image->texture4 )->GetLevelDesc( level, &desc );
+	int bits = renderDevice.BitsForFormat( desc.Format );
+	int pitch;
+	int rows;
+	switch ( desc.Format ) {
+		case D3DFMT_DXT1:
+		case D3DFMT_DXT3:
+		case D3DFMT_DXT5:
+		case D3DFMT_LIN_DXT1:
+		case D3DFMT_LIN_DXT3:
+		case D3DFMT_LIN_DXT5:
+			pitch = bits * size * 4 / 8;
+			if ( pitch < bits * 16 / 8 ) {
+				pitch = bits * 16 / 8;
+			}
+			rows = size / 4;
+			if ( rows < 1 ) {
+				rows = 1;
+			}
+			break;
+		default:
+			pitch = bits * size / 8;
+			rows = size;
+			break;
+	}
+	int bytes = bits * size * size / 8;
+
+	for ( int face = 0; face < 6; face++ ) {
+		D3DLOCKED_RECT rect;
+		( (D3DCubeTexture *)image->texture4 )->LockRect( (D3DCUBEMAP_FACES)face, level, &rect, NULL, 0 );
+		byte *dest = (byte *)rect.pBits;
+		int destPitch = rect.Pitch;
+		byte *source = data[face];
+		if ( level == 0 && !image->unknown4A ) {
+			for ( int i = 0; i < size * size; i++ ) {
+				byte swapped[4];
+				swapped[3] = source[2];
+				swapped[2] = source[1];
+				swapped[1] = source[0];
+				swapped[0] = source[3];
+				*(int *)source = *(int *)swapped;
+				source += 4;
+			}
+			source = data[face];
+		}
+		if ( pitch == destPitch ) {
+			memcpy( dest, source, bytes );
+			image->unknown48 = 0;
+		} else {
+			for ( int i = 0; i < rows; i++ ) {
+				memcpy( dest, source, pitch );
+				dest += destPitch;
+				source += pitch;
+			}
+			image->unknown48 = 1;
+		}
+		( (D3DCubeTexture *)image->texture4 )->UnlockRect( (D3DCUBEMAP_FACES)face, level );
+	}
+}
+
+/*
+================
+vxRenderDevice::DumpTexture
+================
+*/
+void vxRenderDevice::DumpTexture( idStr path, idImage *image ) {
+	if ( renderSettings.dumpTextures && image ) {
+		idStr name;
+		char fileName[256];
+		image->imgName.ExtractFileName( name );
+		sprintf( fileName, "%s%s.dds", path.c_str(), name.c_str() );
+		D3DXSaveTextureToFile( fileName, D3DXIFF_DDS, image->texture, NULL );
+	}
+}
+
+/*
+================
+vxRenderDevice::UploadTexture
+================
+*/
+void vxRenderDevice::UploadTexture( idImage *image, unsigned int level, byte *data ) {
+	int w = image->d3dWidth >> level;
+	if ( w == 0 ) {
+		w = 1;
+	}
+	int h = image->d3dHeight >> level;
+	if ( h == 0 ) {
+		h = 1;
+	}
+
+	D3DSURFACE_DESC desc;
+	( (D3DTexture *)image->texture )->GetLevelDesc( level, &desc );
+	int bits = renderDevice.BitsForFormat( desc.Format );
+	int pitch;
+	switch ( desc.Format ) {
+		case D3DFMT_DXT1:
+		case D3DFMT_DXT3:
+		case D3DFMT_DXT5:
+		case D3DFMT_LIN_DXT1:
+		case D3DFMT_LIN_DXT3:
+		case D3DFMT_LIN_DXT5:
+			pitch = bits * w * 4 / 8;
+			if ( pitch < bits * 16 / 8 ) {
+				pitch = bits * 16 / 8;
+			}
+			h /= 4;
+			if ( h < 1 ) {
+				h = 1;
+			}
+			break;
+		default:
+			pitch = bits * w / 8;
+			break;
+	}
+	int bytes = pitch * h;
+
+	D3DLOCKED_RECT rect;
+	( (D3DTexture *)image->texture )->LockRect( level, &rect, NULL, 0 );
+	byte *dest = (byte *)rect.pBits;
+	int destPitch = rect.Pitch;
+	if ( level == 0 && !image->unknown4A ) {
+		byte *p = data;
+		int numPixels = w * h;
+		for ( int i = 0; i < numPixels; i++ ) {
+			byte swapped[4];
+			swapped[3] = p[2];
+			swapped[2] = p[1];
+			swapped[0] = p[3];
+			swapped[1] = p[0];
+			*(int *)p = *(int *)swapped;
+			p += 4;
+		}
+	}
+	if ( pitch == destPitch ) {
+		memcpy( dest, data, bytes );
+		image->unknown48 = 0;
+	} else {
+		for ( int i = 0; i < h; i++ ) {
+			memcpy( dest, data, pitch );
+			dest += destPitch;
+			data += pitch;
+		}
+		image->unknown48 = 1;
+	}
+	( (D3DTexture *)image->texture )->UnlockRect( level );
+	DumpTexture( "D:\\TextureDump\\", image );
+}
+
+/*
+================
+vxRenderDevice::BeginShadowPass
+
+Positions only, and no pixel shader.
+================
+*/
+void vxRenderDevice::BeginShadowPass( void ) {
+	renderDevice.SetPositionDecl();
+	renderDevice.pixelShaderIndex = -1;
+	backEndCache.pixelShader = NULL;
+	renderDevice.device->SetPixelShader( NULL );
+	renderDevice.ApplyTransforms();
+	renderDevice.ApplyRenderStates();
+}
+
+/*
+===============================================================================
+
+	vxVideoTexture: the game keeps two small films in memory and shows one of them on a texture.
+	Names UNVERIFIED.
+
+===============================================================================
+*/
+
+class vxVideoTexture {
+public:
+						vxVideoTexture( const char *first, const char *second );	// 0x8274B7E0
+						~vxVideoTexture( void );			// 0x8274B708
+	void				Draw( int unused );					// 0x8274E3B0
+
+	idStr				name;								// 0x00: only the first one's
+	int					current;							// 0x20
+	void *				files[2];							// 0x24
+	IXMediaXmvPlayer *	players[2];							// 0x2C
+	XMEDIA_VIDEO_DESCRIPTOR descriptors[2];					// 0x34
+	D3DTexture *		texture;							// 0x54: the finished frame, 128x128
+	D3DSurface *		renderTarget;						// 0x58
+	D3DTexture *		yTexture;							// 0x5C
+	D3DTexture *		uTexture;							// 0x60
+	D3DTexture *		vTexture;							// 0x64
+	bool				stopped;							// 0x68
+};
+
+/*
+================
+vxVideoTexture::vxVideoTexture
+================
+*/
+vxVideoTexture::vxVideoTexture( const char *first, const char *second ) {
+	current = 0;
+	texture = NULL;
+	yTexture = NULL;
+	uTexture = NULL;
+	vTexture = NULL;
+	stopped = false;
+	renderDevice.AcquireThreadOwnership( 0 );
+	for ( int i = 0; i < 2; i++ ) {
+		files[i] = NULL;
+		players[i] = NULL;
+	}
+	name = first;
+
+	int length = fileSystem->ReadFile( first, &files[0], NULL );
+	XMediaCreateXmvPlayerFromMemory( renderDevice.device, files[0], length, &players[0] );
+	players[0]->GetVideoDescriptor( &descriptors[0] );
+
+	length = fileSystem->ReadFile( second, &files[1], NULL );
+	XMediaCreateXmvPlayerFromMemory( renderDevice.device, files[1], length, &players[1] );
+	players[1]->GetVideoDescriptor( &descriptors[1] );
+
+	renderDevice.device->CreateRenderTarget( 128, 128, D3DFMT_X8R8G8B8, renderDevice.unknown5E8 ? D3DMULTISAMPLE_2_SAMPLES : D3DMULTISAMPLE_NONE, 0, FALSE, &renderTarget, NULL );
+	renderDevice.device->CreateTexture( 128, 128, 1, 0, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &texture, NULL );
+	renderDevice.device->CreateTexture( descriptors[0].dwWidth, descriptors[0].dwHeight, 1, 0, D3DFMT_LIN_L8, D3DPOOL_DEFAULT, &yTexture, NULL );
+	renderDevice.device->CreateTexture( descriptors[0].dwWidth / 2, descriptors[0].dwHeight / 2, 1, 0, D3DFMT_LIN_L8, D3DPOOL_DEFAULT, &uTexture, NULL );
+	renderDevice.device->CreateTexture( descriptors[0].dwWidth / 2, descriptors[0].dwHeight / 2, 1, 0, D3DFMT_LIN_L8, D3DPOOL_DEFAULT, &vTexture, NULL );
+}
+
+/*
+================
+vxVideoTexture::~vxVideoTexture
+================
+*/
+vxVideoTexture::~vxVideoTexture( void ) {
+	for ( int i = 0; i < 2; i++ ) {
+		if ( files[i] ) {
+			Mem_Free( files[i] );
+		}
+		if ( players[i] ) {
+			players[i]->Release();
+		}
+	}
+	if ( renderTarget ) {
+		renderTarget->Release();
+	}
+	if ( texture ) {
+		texture->Release();
+	}
+	if ( yTexture ) {
+		yTexture->Release();
+	}
+	if ( uTexture ) {
+		uTexture->Release();
+	}
+	if ( vTexture ) {
+		vTexture->Release();
+	}
+}
+
+/*
+================
+vxVideoTexture::Draw
+
+Decodes the next frame and draws it into the texture.
+================
+*/
+void vxVideoTexture::Draw( int unused ) {
+	if ( stopped ) {
+		return;
+	}
+
+	D3DDevice *device = renderDevice.device;
+	device->SetTexture( 0, NULL );
+	backEndCache.boundTextures[0] = NULL;
+	device->SetTexture( 1, NULL );
+	backEndCache.boundTextures[1] = NULL;
+	device->SetTexture( 2, NULL );
+	backEndCache.boundTextures[2] = NULL;
+
+	D3DLOCKED_RECT y;
+	D3DLOCKED_RECT u;
+	D3DLOCKED_RECT v;
+	yTexture->LockRect( 0, &y, NULL, 0 );
+	uTexture->LockRect( 0, &u, NULL, 0 );
+	vTexture->LockRect( 0, &v, NULL, 0 );
+
+	int ySize = descriptors[current].dwHeight * y.Pitch;
+	int uvSize = ( descriptors[current].dwHeight / 2 ) * u.Pitch;
+	XMEDIA_VIDEO_FRAME frame;
+	ZeroMemory( &frame, sizeof( frame ) );
+	frame.videoFormat = XMEDIA_VIDEO_FORMAT_I420;
+	frame.dwFlags = 0;
+	frame.lTimeToPresent = 0;
+	frame.i420.pvYBuffer = y.pBits;
+	frame.i420.pvUBuffer = u.pBits;
+	frame.i420.pvVBuffer = v.pBits;
+	frame.i420.dwYBufferSize = ySize;
+	frame.i420.dwUBufferSize = uvSize;
+	frame.i420.dwVBufferSize = uvSize;
+	frame.i420.dwYPitch = y.Pitch;
+	frame.i420.dwUPitch = u.Pitch;
+	frame.i420.dwVPitch = v.Pitch;
+	if ( FAILED( players[current]->GetNextFrame( &frame ) ) ) {
+		yTexture->UnlockRect( 0 );
+		uTexture->UnlockRect( 0 );
+		vTexture->UnlockRect( 0 );
+		return;
+	}
+	yTexture->UnlockRect( 0 );
+	uTexture->UnlockRect( 0 );
+	vTexture->UnlockRect( 0 );
+
+	device->SetTexture( 0, yTexture );
+	backEndCache.boundTextures[0] = yTexture;
+	device->SetTexture( 1, uTexture );
+	backEndCache.boundTextures[1] = uTexture;
+	device->SetTexture( 2, vTexture );
+	backEndCache.boundTextures[2] = vTexture;
+	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+	renderDevice.cullMode = D3DCULL_NONE;
+	renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+	for ( int i = 0; i < 2; i++ ) {
+		renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSU );
+		renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSV );
+		renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
+		renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
+	}
+	renderDevice.SetVertexDecl();
+	renderDevice.ApplyTransforms();
+	device->SetVertexShader( renderDevice.videoVertexShader );
+	backEndCache.vertexShader = renderDevice.videoVertexShader;
+	device->SetPixelShader( renderDevice.videoPixelShader );
+	backEndCache.pixelShader = renderDevice.videoPixelShader;
+
+	D3DSurface *backBuffer;
+	device->GetRenderTarget( 0, &backBuffer );
+	device->SetRenderTarget( 0, renderTarget );
+	renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
+	renderDevice.DrawFullScreenQuad();
+	renderDevice.device->Resolve( 0, NULL, texture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	device->SetRenderTarget( 0, backBuffer );
+	backBuffer->Release();
+	renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+}
+
+/*
+================
+vxRenderDevice::StartVideoTexture / StopVideoTexture / SelectVideoTexture
+
+The texture takes the place of the cinematic image.
+================
+*/
+void vxRenderDevice::StartVideoTexture( const char *first, const char *second ) {
+	renderDevice.videoTexture = new vxVideoTexture( first, second );
+	renderDevice.videoTexture->stopped = true;
+	globalImages->cinematicImage->externalTexture = true;
+	globalImages->cinematicImage->texture = renderDevice.videoTexture->texture;
+}
+
+void vxRenderDevice::StopVideoTexture( void ) {
+	if ( renderDevice.videoTexture ) {
+		delete renderDevice.videoTexture;
+		renderDevice.videoTexture = NULL;
+		backEndCache.vertexShader = NULL;
+		globalImages->cinematicImage->texture = NULL;
+		backEndCache.pixelShader = NULL;
+		renderDevice.SetFixedVertexShader();
+		renderDevice.SetFixedPixelShader();
+		backEndCache.vertexDecl = NULL;
+		renderDevice.SetVertexDecl();
+	}
+}
+
+void vxRenderDevice::SelectVideoTexture( int index ) {
+	renderDevice.videoTexture->current = index;
+	renderDevice.videoTexture->stopped = false;
+}
+
+/*
+================
+vxRenderDevice::DrawBlurred
+
+Copies the bound texture into the 256x256 target and binds the result; draw also shows it.
+================
+*/
+void vxRenderDevice::DrawBlurred( int unused, bool draw ) {
+	D3DSurface *backBuffer;
+
+	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+	renderDevice.samplerStates[0][3] = D3DTADDRESS_CLAMP;
+	renderDevice.device->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );
+	renderDevice.samplerStates[0][4] = D3DTADDRESS_CLAMP;
+	renderDevice.device->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	renderDevice.SetVertexDecl();
+	renderDevice.ApplyTransforms();
+	renderDevice.ApplyRenderStates();
+	renderDevice.device->GetRenderTarget( 0, &backBuffer );
+	renderDevice.device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
+	renderDevice.device->SetRenderTarget( 0, renderDevice.unknownSurface5E0 );
+	renderDevice.DrawQuad();
+	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5DC, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.device->SetRenderTarget( 0, backBuffer );
+	backBuffer->Release();
+	renderDevice.device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+	renderDevice.device->SetTexture( 0, renderDevice.unknownTexture5DC );
+	backEndCache.boundTextures[0] = renderDevice.unknownTexture5DC;
+	if ( draw == true ) {
+		renderDevice.DrawFullScreenQuad();
+	}
+	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+}
+
+/*
+================
+vxRenderDevice::DumpCubeTexture
+================
+*/
+bool vxRenderDevice::DumpCubeTexture( idImage *image ) {
+	common->Printf( "--- Venom Cube DDS Out Skipped --- image: %s\n", image->imgName.c_str() );
+	return true;
+}
+
+/*
+================
+vxRenderDevice::FormatForInternalFormat
+
+The D3D format for an OpenGL internal format; name is only for the warnings.
+================
+*/
+D3DFORMAT vxRenderDevice::FormatForInternalFormat( unsigned int internalFormat, idStr name ) {
+	switch ( internalFormat ) {
+		case GL_COLOR_INDEX8_EXT:
+			common->Warning( "--- Venom --- Texture \"dds\\%s\" Needs Converting from P8 Format Unsupported on Xenon", name.c_str() );
+			return D3DFMT_X8R8G8B8;
+		case GL_RGB8:
+			common->Warning( "--- Venom --- Texture \"dds\\%s\" Needs Converting from R8G8B8 to X8R8G8B8 for Xenon", name.c_str() );
+			return D3DFMT_X8R8G8B8;
+		case GL_RGBA8:
+			return D3DFMT_A8R8G8B8;
+		case GL_RGBA4:
+			return D3DFMT_X8R8G8B8;
+		case GL_ALPHA8:
+			return D3DFMT_A8;
+		case GL_COMPRESSED_RGB_S3TC_DXT1_EXT:
+		case GL_COMPRESSED_RGBA_S3TC_DXT1_EXT:
+			return D3DFMT_DXT1;
+		case GL_COMPRESSED_RGBA_S3TC_DXT3_EXT:
+			return D3DFMT_DXT3;
+		case GL_COMPRESSED_RGBA_S3TC_DXT5_EXT:
+			return D3DFMT_DXT5;
+		default:
+			return D3DFMT_UNKNOWN;
+	}
+}
+
+/*
+================
+vxRenderDevice::MipLevels
+
+Interface images, sky boxes and very long textures have no mip maps.
+================
+*/
+int vxRenderDevice::MipLevels( const idImage *image, int width, int height ) {
+	if ( image->imgName.Find( "fonts/", false ) != -1 ||
+			image->imgName.Find( "guis/assets/", false ) != -1 ||
+			image->imgName.Find( "textures/interface/", false ) != -1 ||
+			image->imgName.Find( "textures/sfx/lagometer", false ) != -1 ||
+			image->imgName.Find( "textures/sfx/hurtview", false ) != -1 ||
+			image->imgName.Find( "textures/sfx/spiritview_fx", false ) != -1 ||
+			image->imgName.Find( "textures/sfx/deathview_mask", false ) != -1 ||
+			image->imgName.Find( "bigchars", false ) != -1 ||
+			image->imgName.Find( "env/", false ) != -1 ||
+			( width / height > 4 && width > 64 ) ||
+			( height / width > 4 && height > 64 ) ) {
+		return 1;
+	}
+
+	int levels = 1;
+	int w = width;
+	int h = height;
+	while ( w > 1 || h > 1 ) {
+		w >>= 1;
+		h >>= 1;
+		levels++;
+	}
+	if ( image->imgName.Find( "textures/tech_trim/hexgrid", true ) != -1 && levels > 4 ) {
+		return levels - 4;
+	}
+	return levels;
+}
+
+/*
+================
+vxRenderDevice::SetOrtho
+
+qglOrtho, but the depth range is always 0 to 1.
+================
+*/
+void vxRenderDevice::SetOrtho( float left, float right, float bottom, float top, float zNear, float zFar ) {
+	D3DXMATRIX m;
+
+	XMemSet( &m, 0, sizeof( m ) );
+	m._11 = 2.0f;
+	m._22 = 2.0f;
+	m._33 = -1.0f;
+	m._14 = -1.0f;
+	m._24 = 1.0f;
+	m._34 = -0.0f;
+	renderDevice.SetProjectionMatrix( (const float *)&m );
+}
+
+/*
+================
+vxRenderDevice::SetBuffer
+
+Starts a frame: clears it and loads the constants every shader uses.
+================
+*/
+D3DCOLOR			xenonClearColor;		// 0x840FAA6C. UNVERIFIED name
+static idStr		pixelCountText;			// 0x829B87D0
+static char			pixelCountBuffer[256];	// 0x82A3B2A0
+
+						// c15-c31, the CONSTANTS_BASE_PLUS_ defines
+static const float pixelShaderConstants[17][4] = {	// 0x8205D3D0
+	{ -1.0f, 2.0f, 0.5f, 8.0f },
+	{ 0.6f, 0.4f, 1.0f, 0.01f },
+	{ 0.25f, 0.75f, 1.75f, 22.0f },
+	{ 1.4f, 0.02f, 0.9f, 0.125f },
+	{ 0.02f, 0.1f, -0.17f, 0.2f },
+	{ -4.0f, 1.5f, 12.0f, 0.005f },
+	{ 0.09f, 0.65f, 1.9f, 0.0f },
+	{ -0.326212f, -0.405805f, -0.840144f, -0.07358f },
+	{ -0.695914f, 0.457137f, -0.203345f, 0.620716f },
+	{ 0.96234f, -0.194983f, 0.473434f, -0.480026f },
+	{ 0.519456f, 0.767022f, 0.185461f, -0.893124f },
+	{ 0.507431f, 0.064425f, 0.89642f, 0.412458f },
+	{ -0.32194f, -0.932615f, -0.791559f, -0.597705f },
+	{ 0.3f, 0.5f, 0.1f, 0.003f },
+	{ 0.5f, 0.8f, 1.3f, 0.0f },
+	{ 0.15f, 0.15f, 0.17f, 0.0f },
+	{ 0.2f, 0.95f, 0.0f, 0.0f },
+};
+
+						// c60-c63, CONSTANTS_BASE
+static const float vertexShaderConstants[4][4] = {	// 0x82091938
+	{ 0.0f, 0.5f, 0.0f, 1.0f },
+	{ 1.0f, 0.0f, 0.0f, 1.0f },
+	{ 1.0f, 0.02f, 0.0f, 0.0f },
+	{ 2.0f, 0.02f, 0.75f, 0.0f },
+};
+
+void vxRenderDevice::SetBuffer( int buffer ) {
+	D3DCOLOR color;
+
+	unknown40 = true;
+	if ( renderSettings.fillMode == D3DFILL_WIREFRAME ) {
+		color = D3DCOLOR_ARGB( 255, 64, 64, 64 );
+	} else if ( renderSettings.overrideClearColor ) {
+		color = renderSettings.clearColor;
+	} else {
+		color = 0;
+	}
+	xenonClearColor = color;
+	device->Clear( 0, NULL, D3DCLEAR_TARGET, color, 1.0f, 0 );
+	ApplyGamma( 1.0f );
+
+	device->GpuOwnPixelShaderConstantF( 12, 20 );
+	device->GpuDisownPixelShaderConstantF( 12, 20 );
+	memcpy( &device->m_Constants.PixelShaderF[15], pixelShaderConstants, sizeof( pixelShaderConstants ) );
+	device->GpuOwnVertexShaderConstantF( 28, 4 );
+	device->GpuOwnVertexShaderConstantF( 32, 4 );
+	device->GpuOwnVertexShaderConstantF( 40, 4 );
+	device->GpuDisownPixelShaderConstantF( 0, 16 );
+	SetTextureMatrix( vxIdentityMatrix );
+	device->SetVertexShaderConstantF( 60, vertexShaderConstants[0], 4 );
+}
+
+/*
+================
+vxRenderDevice::Present
+================
+*/
+void vxRenderDevice::Present( void ) {
+	if ( !unknown40 ) {
+		common->Warning( "--- Venom --- Didn't begin scene!!!" );
+	}
+	if ( videoTexture ) {
+		videoTexture->Draw( 0 );
+	}
+	if ( unknown5D0 ) {
+		ResolveFrame();
+	}
+	unknown40 = false;
+	device->GpuDisownVertexShaderConstantF( 40, 4 );
+	device->GpuDisownVertexShaderConstantF( 32, 4 );
+	device->GpuDisownVertexShaderConstantF( 28, 4 );
+	device->GpuDisownPixelShaderConstantF( 12, 20 );
+	if ( !unknown5D0 ) {
+		device->Present( NULL, NULL, NULL, NULL );
+	} else {
+		unknown5D0 = false;
+	}
+
+	if ( pixelCountFrames ) {
+		__int64 pixels = pixelCount;
+		pixels <<= 6;
+		sprintf( pixelCountBuffer, "%d\n%I64d\n%I64d", pixelCountFrames, pixels, pixels / pixelCountFrames );
+		pixelCountText = pixelCountBuffer;
+	}
+	pixelCount = 0;
+	pixelCountFrames = 0;
+}
+
+/*
+================
+vxRenderDevice::Shutdown
+================
+*/
+void vxRenderDevice::Shutdown( void ) {
+	renderDevice.device->SetVertexShader( NULL );
+	renderDevice.device->SetPixelShader( NULL );
+	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
+	renderDevice.device->SetIndices( NULL );
+	renderDevice.device->SetTexture( 0, NULL );
+	renderDevice.device->SetTexture( 1, NULL );
+	renderDevice.device->SetTexture( 2, NULL );
+	renderDevice.device->SetTexture( 3, NULL );
+	renderDevice.device->SetTexture( 4, NULL );
+	renderDevice.device->SetTexture( 5, NULL );
+	renderDevice.device->SetTexture( 6, NULL );
+	renderDevice.device->SetTexture( 7, NULL );
+	renderDevice.device->SetVertexDeclaration( NULL );
+	renderDevice.ReleaseQuadBuffer();
+	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.vertexBuffers[0] );
+	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.vertexBuffers[1] );
+	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.indexBuffers[0] );
+	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.indexBuffers[1] );
+	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.batchIndexBuffers[0] );
+	renderDevice.ReleaseIndexStream( (vxIndexStream_t *)&renderDevice.batchIndexBuffers[1] );
+	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.shadowBuffers[0] );
+	renderDevice.ReleaseVertexStream( (vxVertexStream_t *)&renderDevice.shadowBuffers[1] );
+	renderDevice.FreeVertexShaders();
+	renderDevice.FreePixelShaders();
+	renderDevice.FreeFixedPixelShaders();
+	renderDevice.FreeFixedVertexShaders();
+	if ( renderDevice.resolveTexture ) {
+		renderDevice.resolveTexture->Release();
+	}
+	renderDevice.resolveTexture = NULL;
+	renderDevice.FreeUnknownTextures();
+	renderDevice.FreeVertexDecls();
+	if ( renderDevice.device ) {
+		renderDevice.device->Release();
+	}
+	renderDevice.device = NULL;
+	renderDevice.unknown04 = 0;
+	renderDevice.unknown00 = 0;
+	common->Printf( "----------------------------\nEngine Exit Memory Settings:\n----------------------------\nVertex Buffer Mem : %i\nIndex Buffer Mem : %i\nTexture Memory : %i",
+		renderDevice.vertexStreamMemory, renderDevice.indexStreamMemory, renderDevice.textureMemory );
+}
+
+/*
+===============================================================================
+
+	Start up and loading screens. They run on their own threads and take the device for each
+	frame.
+
+===============================================================================
+*/
+
+/*
+================
+vxRenderDevice::SetScreenStates
+
+What all the screens draw with; the two loading screens also reset the color mask and programs.
+================
+*/
+ID_INLINE void vxRenderDevice::SetScreenStates( bool loading ) {
+	SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
+	SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
+	SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MIPFILTER );
+	SetRenderState( D3DRS_ZENABLE, FALSE );
+	SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );
+	SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );
+	SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+	cullMode = D3DCULL_NONE;
+	SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+	if ( loading ) {
+		SetColorMask( true, true, true, true );
+	}
+	EnableTexCoordArray( TRUE );
+	EnableVertexColor( TRUE );
+	SetUnknown34( FALSE );
+	SetTextureEnabled( FALSE );
+	SetUnknown3C( FALSE );
+	if ( loading ) {
+		backEndCache.vertexShader = NULL;
+		backEndCache.pixelShader = NULL;
+	}
+	SetFixedVertexShader();
+	SetFixedPixelShader();
+	SetVertexDecl();
+	ApplyTransforms();
+}
+
+/*
+================
+vxRenderDevice::LegalScreen
+
+Three seconds, with a short fade from and to black.
+================
+*/
+void vxRenderDevice::LegalScreen( void ) {
+	bool fadeIn = true;
+	bool fadeOut = false;
+	int fadeOutStart = 0;
+	idImage *legal = globalImages->legalImage;
+	idImage *black = globalImages->blackImage;
+	int start = Sys_Milliseconds();
+	float elapsed;
+
+	do {
+		renderDevice.AcquireThreadOwnership( 0 );
+		renderDevice.SetBuffer( 0 );
+		int now = Sys_Milliseconds();
+		int time = now - start;
+		elapsed = time;
+		if ( elapsed > 2900.0f ) {
+			fadeOut = true;
+		}
+		renderDevice.SetScreenStates( false );
+		if ( legal && legal->texture ) {
+			renderDevice.BindTexture( legal );
+			renderDevice.DrawFullScreenQuad();
+		}
+		if ( fadeIn || fadeOut ) {
+			DWORD color;
+			if ( fadeIn ) {
+				float fraction = elapsed * 0.01f;
+				if ( fraction > 1.0f ) {
+					fraction = 1.0f;
+				}
+				byte alpha = 255 - (byte)( fraction * 255.0f );
+				color = ( alpha << 24 ) | 0x00FFFFFF;
+			} else {
+				if ( fadeOutStart == 0 ) {
+					fadeOutStart = now;
+				}
+				float fraction = ( now - fadeOutStart ) * 0.01f;
+				if ( fraction > 1.0f ) {
+					fraction = 1.0f;
+				}
+				color = ( ( (byte)( fraction * 255.0f ) ) << 24 ) | 0x00FFFFFF;
+			}
+			if ( black && black->texture ) {
+				renderDevice.BindTexture( black );
+				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, color );
+			}
+			if ( time >= 100 ) {
+				fadeIn = false;
+			}
+		}
+		renderDevice.Present();
+		renderDevice.ReleaseThreadOwnership( 0 );
+	} while ( elapsed < 3000.0f );
+}
+
+/*
+================
+vxRenderDevice::StartupScreenThread
+
+The legal screen, the company films, then a turning logo until the game is loaded.
+================
+*/
+DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
+	bool fade;
+	float angle1, angle2;
+	float x, y, w, h, textY, textW, textH;
+
+	SetThreadPriority( GetCurrentThread(), 5 );
+	fade = true;
+	renderDevice.loadingScreenActive = true;
+	angle1 = 0.0f;
+	angle2 = 0.0f;
+	renderDevice.LegalScreen();
+	renderDevice.PlayVideo( "Base\\Video\\2KG.wmv", 1, 1.0f, false );
+	renderDevice.PlayVideo( "Base\\Video\\3DRealms.wmv", 1, 1.0f, false );
+	renderDevice.PlayVideo( "Base\\Video\\HHLogo.wmv", 1, 1.0f, false );
+	renderDevice.PlayVideo( "Base\\Video\\VenomLogo.wmv", 1, 1.0f, false );
+
+	if ( r_aspectRatio.GetBool() ) {
+		x = renderDevice.width * 0.5f;
+		w = renderDevice.width * 0.85f * 0.5625f;
+		h = renderDevice.height * 0.85f;
+		textW = renderDevice.width * 0.41666f * 0.5625f;
+		textH = renderDevice.height * 0.065f;
+		textY = renderDevice.height * 0.6641f;
+		y = renderDevice.height * 0.5f;
+	} else {
+		x = renderDevice.width * 0.5f;
+		w = renderDevice.width * 0.85f * 0.75f;
+		h = renderDevice.height * 0.01f * 85.0f;
+		textW = renderDevice.width * 0.41666f * 0.75f;
+		textH = renderDevice.height * 0.065f;
+		textY = renderDevice.height * 0.6641f;
+		y = renderDevice.height * 0.5f;
+	}
+	idImage *bird = globalImages->startupBirdImage;
+	idImage *spinner = globalImages->startupSpinnerImage;
+	idImage *mask = globalImages->loadMaskImage;
+	idImage *text = globalImages->loadingTextImage;
+	int start = Sys_Milliseconds();
+
+	while ( startupScreensActive && renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 68305 );
+		renderDevice.SetBuffer( 0 );
+		renderDevice.SetScreenStates( false );
+		if ( spinner ) {
+			renderDevice.BindTexture( spinner );
+		}
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle1, true, 0xFFFFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle1 + 0.8f, true, 0xFFFFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle2, true, 0x44FFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle2 + 0.8f, true, 0x44FFFFFF );
+		if ( bird ) {
+			renderDevice.BindTexture( bird );
+		}
+		renderDevice.DrawRotatedQuad( w, h, x, y, 0.0f, true, 0xFFFFFFFF );
+		if ( text ) {
+			renderDevice.BindTexture( text );
+		}
+		renderDevice.DrawRotatedQuad( textW, textH, x, textY, 0.0f, true, 0xFFFFFFFF );
+		if ( fade ) {
+			float fraction = ( Sys_Milliseconds() - start ) * ( 1.0f / 3000.0f );
+			if ( fraction > 1.0f ) {
+				fraction = 1.0f;
+			}
+			if ( mask && mask->texture ) {
+				renderDevice.BindTexture( mask );
+				byte alpha = 255 - (byte)( fraction * 255.0f );
+				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
+			}
+			if ( Sys_Milliseconds() - start >= 3000 ) {
+				fade = false;
+			}
+		}
+		angle1 += 0.015f;
+		angle2 += 0.024f;
+		renderDevice.Present();
+		renderDevice.ReleaseThreadOwnership( 68305 );
+		Sleep( 5 );
+	}
+	renderDevice.loadingScreenActive = false;
+	ExitThread( 1 );
+	return 0;
+}
+
+/*
+================
+vxRenderDevice::StartLoadingScreen
+
+Shows the start up screens while the game loads.
+================
+*/
+void vxRenderDevice::StartLoadingScreen( idSessionLocal *session ) {
+	switch ( session->localiseLanguage ) {
+		case 0:
+			if ( ( XGetGameRegion() & 0xFF00 ) != XC_GAME_REGION( EUROPE, 0 ) ) {
+				globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/English_US/English_US.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			} else {
+				globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/English_UK/English_UK.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			}
+			globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/English_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			break;
+		case 1:
+			globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/French/French.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/French_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			break;
+		case 2:
+			globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/German/German.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/German_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			break;
+		case 3:
+			globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/Italian/Italian.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/Italian_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			break;
+		case 4:
+			globalImages->legalImage = globalImages->ImageFromFile( "guis/assets/Loading/Legal/Spanish/Spanish.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			globalImages->loadingTextImage = globalImages->ImageFromFile( "guis/assets/Loading/Loading/Spanish_loadingtext.tga", TF_LINEAR, false, TR_CLAMP, TD_DEFAULT );
+			break;
+	}
+	HANDLE thread = CreateThread( NULL, 0, StartupScreenThread, session, CREATE_SUSPENDED, NULL );
+	XSetThreadProcessor( thread, 0 );
+	renderDevice.ReleaseThreadOwnership( 0 );
+	ResumeThread( thread );
+}
+
+/*
+================
+vxRenderDevice::LoadingScreenThread
+
+Two rings that turn over the last frame of the game.
+================
+*/
+DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
+	bool fade;
+	float angle1, angle2;
+	float x, y, w, h;
+
+	startupScreensActive = false;
+	SetThreadPriority( GetCurrentThread(), 5 );
+	fade = true;
+	angle1 = 0.0f;
+	angle2 = 1.0f;
+	float percentX = renderDevice.width * 0.01f;
+	float percentY = renderDevice.height * 0.01f;
+	h = percentY * 46.875f;
+	if ( r_aspectRatio.GetBool() ) {
+		w = percentX * 46.875f * 0.5625f;
+		x = percentX * 38.828125f;
+		y = percentY * 52.0833f;
+	} else {
+		w = percentX * 46.875f * 0.75f;
+		x = percentX * 35.449211f;
+		y = percentY * 52.0833f;
+	}
+	idImage *spinner = globalImages->loadingSpinnerImage;
+	idImage *mask = globalImages->loadMaskImage;
+	int start = Sys_Milliseconds();
+
+	while ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 68306 );
+		renderDevice.SetBuffer( 0 );
+		int time = Sys_Milliseconds();
+		backEndCache.boundTextures[1] = NULL;
+		renderDevice.device->SetTexture( 0, renderDevice.resolveTexture );
+		backEndCache.boundTextures[0] = renderDevice.resolveTexture;
+		renderDevice.SetScreenStates( true );
+		renderDevice.DrawFullScreenQuad();
+		if ( spinner ) {
+			renderDevice.BindTexture( spinner );
+		}
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle1, true, 0x33FFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle2, true, 0x44FFFFFF );
+		if ( fade ) {
+			int elapsed = time - start;
+			float fraction = elapsed * 0.001f;
+			if ( fraction > 1.0f ) {
+				fraction = 1.0f;
+			}
+			if ( mask && mask->texture ) {
+				renderDevice.BindTexture( mask );
+				byte alpha = 255 - (byte)( fraction * 255.0f );
+				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
+			}
+			if ( elapsed >= 1000 ) {
+				fade = false;
+			}
+		}
+		angle1 += 0.02f;
+		angle2 += 0.015f;
+		renderDevice.Present();
+		renderDevice.ReleaseThreadOwnership( 68306 );
+		idAsyncNetwork::LoadingPacifier();
+		Sleep( 30 );
+	}
+	ExitThread( 1 );
+	return 0;
+}
+
+/*
+================
+vxRenderDevice::MapLoadingScreenThread
+
+The turning logo again, without the films.
+================
+*/
+DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
+	bool fade;
+	float angle1, angle2;
+	float x, y, w, h, textY, textW, textH;
+
+	renderDevice.unknown42 = true;
+	SetThreadPriority( GetCurrentThread(), 5 );
+	fade = true;
+	angle1 = 0.0f;
+	angle2 = 0.0f;
+	if ( r_aspectRatio.GetBool() ) {
+		x = renderDevice.width * 0.5f;
+		w = renderDevice.width * 0.85f * 0.5625f;
+		h = renderDevice.height * 0.85f;
+		textW = renderDevice.width * 0.41666f * 0.5625f;
+		textH = renderDevice.height * 0.065f;
+		textY = renderDevice.height * 0.6641f;
+		y = renderDevice.height * 0.5f;
+	} else {
+		x = renderDevice.width * 0.5f;
+		w = renderDevice.width * 0.85f * 0.75f;
+		h = renderDevice.height * 0.01f * 85.0f;
+		textW = renderDevice.width * 0.41666f * 0.75f;
+		textH = renderDevice.height * 0.065f;
+		textY = renderDevice.height * 0.6641f;
+		y = renderDevice.height * 0.5f;
+	}
+	idImage *bird = globalImages->startupBirdImage;
+	idImage *spinner = globalImages->startupSpinnerImage;
+	idImage *mask = globalImages->loadMaskImage;
+	idImage *text = globalImages->loadingTextImage;
+	int start = Sys_Milliseconds();
+
+	while ( loadingThreadActive ) {
+		renderDevice.AcquireThreadOwnership( 68307 );
+		renderDevice.SetBuffer( 0 );
+		renderDevice.SetScreenStates( true );
+		if ( spinner ) {
+			renderDevice.BindTexture( spinner );
+		}
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle1, true, 0xFFFFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle1 + 0.8f, true, 0xFFFFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle2, true, 0x44FFFFFF );
+		renderDevice.DrawRotatedQuad( w, h, x, y, angle2 + 0.8f, true, 0x44FFFFFF );
+		if ( bird ) {
+			renderDevice.BindTexture( bird );
+		}
+		renderDevice.DrawRotatedQuad( w, h, x, y, 0.0f, true, 0xFFFFFFFF );
+		if ( text ) {
+			renderDevice.BindTexture( text );
+		}
+		renderDevice.DrawRotatedQuad( textW, textH, x, textY, 0.0f, true, 0xFFFFFFFF );
+		if ( fade ) {
+			float fraction = ( Sys_Milliseconds() - start ) * ( 1.0f / 333.0f );
+			if ( fraction > 1.0f ) {
+				fraction = 1.0f;
+			}
+			if ( mask && mask->texture ) {
+				renderDevice.BindTexture( mask );
+				byte alpha = 255 - (byte)( fraction * 255.0f );
+				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
+			}
+			if ( Sys_Milliseconds() - start >= 333 ) {
+				fade = false;
+			}
+		}
+		angle1 += 0.015f;
+		angle2 += 0.024f;
+		renderDevice.Present();
+		renderDevice.ReleaseThreadOwnership( 68307 );
+		idAsyncNetwork::LoadingPacifier();
+		Sleep( 5 );
+	}
+	renderDevice.unknown42 = false;
+	ExitThread( 1 );
+	return 0;
+}
+
+/*
+================
+vxRenderDevice::StartMapLoadingScreen
+================
+*/
+void vxRenderDevice::StartMapLoadingScreen( void ) {
+	loadingThreadActive = true;
+	HANDLE thread = CreateThread( NULL, 0, MapLoadingScreenThread, NULL, CREATE_SUSPENDED, NULL );
+	XSetThreadProcessor( thread, 0 );
+	renderDevice.FreeDynamicBuffers();
+	renderDevice.ReleaseThreadOwnership( 0 );
+	ResumeThread( thread );
+}
+
+/*
+===============================================================================
+
+	Dynamic buffer sizes and the precache lists, one file per map
+
+===============================================================================
+*/
+
+/*
+================
+ParseQuotedInt
+
+"value" anywhere on the line, then moves to the end of the line.
+================
+*/
+static ID_INLINE void ParseQuotedInt( const char *&p, int *value ) {
+	while ( *p != '"' ) {
+		p++;
+	}
+	if ( *p != '\n' ) {
+		p++;
+		sscanf( p, "%i", value );
+	}
+	while ( *p != '\n' ) {
+		p++;
+	}
+}
+
+/*
+================
+vxRenderDevice::LoadBufferSizes
+================
+*/
+bool vxRenderDevice::LoadBufferSizes( const idStr &path ) {
+	void *buffer = NULL;
+	int numVertexBuffers = 2;
+	int numIndexBuffers = 2;
+	int numShadowBuffers = 2;
+	int numBatchBuffers = 2;
+	char id[16];
+
+	renderDevice.vertexPeak = 0;
+	renderDevice.indexPeak = 0;
+	renderDevice.shadowPeak = 0;
+	renderDevice.batchIndexPeak = 0;
+	if ( fileSystem->ReadFile( path.c_str(), &buffer, NULL ) != -1 ) {
+		const char *p = (const char *)buffer;
+		memcpy( id, p, 12 );
+		id[12] = '\0';
+		if ( idStr::Cmp( id, "VENBUFFER1.2" ) == 0 ) {
+			p += 12;
+			ParseQuotedInt( p, &numVertexBuffers );
+			ParseQuotedInt( p, &renderDevice.vertexRingSize );
+			ParseQuotedInt( p, &numIndexBuffers );
+			ParseQuotedInt( p, &renderDevice.indexRingSize );
+			ParseQuotedInt( p, &numShadowBuffers );
+			ParseQuotedInt( p, &renderDevice.shadowRingSize );
+			ParseQuotedInt( p, &numBatchBuffers );
+			ParseQuotedInt( p, &renderDevice.batchIndexCapacity );
+			while ( *p != '"' ) {
+				p++;
+			}
+			if ( *p != '\n' ) {
+				renderDevice.dynamicResizing = false;
+			}
+		}
+		fileSystem->FreeFile( buffer );
+
+		renderDevice.AcquireThreadOwnership( 0 );
+		renderDevice.ResetStreams();
+		renderDevice.FreeDynamicBuffers();
+		idStr resizing = renderDevice.dynamicResizing ? "true" : "false";
+		common->Printf( "------------------------------\nCreating Dynamic Buffers\n\nVerts            : %i x %i\nIndices          : %i x %i\nShadowVerts      : %i x %i\nLightTri Indices : %i x %i\nDynamic Resizing : %s\n------------------------------\n",
+			numVertexBuffers, renderDevice.vertexRingSize, numIndexBuffers, renderDevice.indexRingSize,
+			numShadowBuffers, renderDevice.shadowRingSize, numBatchBuffers, renderDevice.batchIndexCapacity, resizing.c_str() );
+		renderDevice.CreateDynamicBuffers( renderDevice.vertexRingSize, numVertexBuffers, renderDevice.indexRingSize, numIndexBuffers, renderDevice.shadowRingSize );
+		renderDevice.CreateBatchIndexBuffers( renderDevice.batchIndexCapacity, numBatchBuffers );
+		renderDevice.vertexPeakReached = false;
+		renderDevice.indexPeakReached = false;
+		renderDevice.shadowPeakReached = false;
+		renderDevice.batchIndexPeakReached = false;
+		return true;
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::LoadMapBuffers
+
+The buffer sizes for the current map, or the default ones.
+================
+*/
+void vxRenderDevice::LoadMapBuffers( void ) {
+	idStr path;
+	idStr fullPath;
+	idStr defaultPath;
+	idStr name = renderSettings.mapName;
+
+	name.StripPath();
+	name.StripFileExtension();
+	name += ".cfg";
+	sprintf( path, "buffers/%s", name.c_str() );
+	sprintf( defaultPath, "buffers/Default.cfg" );
+	sprintf( fullPath, "%sBase\\Buffers\\%s", fileSystem->VenomBasePath(), name.c_str() );
+	if ( renderDevice.LoadBufferSizes( path ) ) {
+		return;
+	}
+	renderDevice.LoadBufferSizes( defaultPath );
+}
+
+/*
+================
+vxRenderDevice::ReadLine
+
+The next line of text without its line end; false at the end.
+================
+*/
+bool vxRenderDevice::ReadLine( const idStr &text, int &offset, idStr &line ) {
+	int length = 0;
+
+	line.Empty();
+	if ( text.Length() >= offset ) {
+		while ( text[offset] == '\n' || text[offset] == '\r' ) {
+			offset++;
+		}
+		while ( text[offset] != '\n' && offset < text.Length() ) {
+			line += text[offset++];
+			length++;
+		}
+		if ( length > 0 ) {
+			line[length - 1] = '\0';
+			offset++;
+			return true;
+		}
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::ClearPrecacheLists
+
+The names of what a map needs are collected again while it loads.
+================
+*/
+int vxRenderDevice::ClearPrecacheLists( void ) {
+	globalImages->ClearPrecacheList();
+	renderModelManager->ClearPrecacheList();
+	collisionModelManager->VenomClearNames();
+	uiManager->VenomClearNames();
+	return 0;
+}
+
+/*
+================
+vxRenderDevice::PrecacheMap
+
+Loads the images, models, collision models and GUIs listed in the map's .cac file.
+================
+*/
+bool vxRenderDevice::PrecacheMap( const idStr &map ) {
+	if ( !glConfig.isInitialized || map.Length() < 5 ) {
+		return false;
+	}
+
+	idStr fileName;
+	idStr path;
+	idStr name;
+
+	path = map;
+	path = path.StripFileExtension();
+	path = path.BackSlashesToSlashes();
+	const char *slash = strrchr( path.c_str(), '/' );
+	if ( slash ) {
+		slash++;
+	}
+	name = slash;
+	sprintf( path, "%s", fileSystem->VenomBasePath() );
+	sprintf( path, "%sBase\\PreCache", path.c_str() );
+	sprintf( fileName, "%s\\%s.cac", path.c_str(), name.c_str() );
+
+	idStr line;
+	idStr text;
+	line.ReAllocate( 260, false );
+	void *buffer = NULL;
+	if ( fileSystem->ReadFile( fileName.c_str(), &buffer, NULL ) != -1 ) {
+		text = (const char *)buffer;
+		fileSystem->FreeFile( buffer );
+
+		int offset = 0;
+		renderDevice.ReadLine( text, offset, line );
+		if ( line.Find( "VNMCACHE1." ) != -1 ) {
+			int version;
+			if ( line.Find( "VNMCACHE1.0" ) != -1 ) {
+				version = 1;
+			}
+			if ( line.Find( "VNMCACHE1.1" ) != -1 ) {
+				version = 2;
+			}
+			if ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+					globalImages->AddToPrecacheList( line );
+					idImage *image = globalImages->ImageFromFile( line.c_str(), TF_DEFAULT, false, TR_REPEAT, TD_DEFAULT );
+					if ( image ) {
+						image->Reload( true, false );
+						image->levelLoadReferenced = true;
+					}
+				}
+			}
+			if ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+					if ( line.Find( ".md5anim", false ) != -1 ) {
+						renderModelManager->AddToPrecacheListStr( line );
+						animationLib.GetAnim( line.c_str() );
+					} else {
+						renderModelManager->AddToPrecacheListStr( line );
+						idRenderModel *model = renderModelManager->FindModelVenom( line.c_str() );
+						if ( model ) {
+							model->SetLevelLoadReferenced( true );
+						}
+					}
+				}
+			}
+			if ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+					collisionModelManager->VenomAddName( line );
+					collisionModelManager->LoadModel( line.c_str(), false );
+				}
+			}
+			if ( version > 1 && renderDevice.ReadLine( text, offset, line ) && line.Find( ":Begin", false ) != -1 ) {
+				while ( renderDevice.ReadLine( text, offset, line ) && line.Find( ":End", false ) == -1 ) {
+					uiManager->VenomAddName( line );
+					uiManager->VenomFindGui( line );
+				}
+			}
+		}
+	}
+	return true;
+}
+
+/*
+===============================================================================
+
+	Start up
+
+===============================================================================
+*/
+
+/*
+================
+vxRenderDevice::CreateDevice
+================
+*/
+void vxRenderDevice::CreateDevice( void ) {
+	renderDevice.unknown00 = 1;
+	renderDevice.depthBias = 0.0f;
+	renderDevice.slopeScaleDepthBias = 0.0f;
+	renderDevice.unknown04 = 0;
+	renderDevice.device = NULL;
+	renderDevice.vertexDecl = NULL;
+	renderDevice.unknownDecl5CC = NULL;
+	renderDevice.unknown18 = 13;
+	renderDevice.unknown1C = 0;
+	renderDevice.frameNumber = 0;
+	renderDevice.vertexColorEnabled = 1;
+	renderDevice.unknown34 = 0;
+	renderDevice.textureEnabled = 0;
+	renderDevice.unknown3C = 0;
+	renderDevice.unknown5D0 = false;
+	renderDevice.unknownTexture5D4 = NULL;
+	renderDevice.unknownTexture5DC = NULL;
+	renderDevice.unknownSurface5E0 = NULL;
+	renderDevice.unknownTexture5D8 = NULL;
+	renderDevice.resolveTexture = NULL;
+	renderDevice.unknown40 = false;
+	renderDevice.unknownVertexShader604 = NULL;
+	renderDevice.unknownVertexShader608 = NULL;
+	renderDevice.unknownPixelShader60C = NULL;
+	renderDevice.unknownPixelShader610 = NULL;
+	renderDevice.unknownPixelShader614 = NULL;
+	renderDevice.videoVertexShader = NULL;
+	renderDevice.videoPixelShader = NULL;
+	renderDevice.unknownPixelShader3FBC = NULL;
+	renderDevice.numShaders = 0;
+	renderDevice.vertexShaderIndex = -1;
+	renderDevice.pixelShaderIndex = -1;
+	renderDevice.unknown50 = false;
+	renderDevice.width = 0;
+	renderDevice.height = 0;
+	renderDevice.numTextures = 0;
+	renderDevice.numTexturesNot4A = 0;
+	renderDevice.numTextures4A = 0;
+	renderDevice.unknown80 = 0;
+	renderDevice.numTextures49 = 0;
+	renderDevice.textureMemory = 0;
+	renderDevice.textureMemory49 = 0;
+	renderDevice.polygonOffsetEnabled = 0;
+	renderDevice.projectionChanged = 1;
+	renderDevice.vertexStreamMemory = 0;
+	renderDevice.numVertexStreams = 0;
+	renderDevice.indexStreamMemory = 0;
+	renderDevice.numIndexStreams = 0;
+	renderDevice.quadBuffer = NULL;
+	renderDevice.viewportWidth = 640;
+	renderDevice.viewportHeight = 480;
+	renderDevice.pixelCountFrames = 0;
+	renderDevice.pixelCount = 0;
+	renderDevice.shadersDisabled = false;
+	renderDevice.unknown43 = 1;
+	renderDevice.loadingScreenActive = false;
+	memset( renderDevice.vertexBuffers, 0, sizeof( renderDevice.vertexBuffers ) );
+	memset( renderDevice.indexBuffers, 0, sizeof( renderDevice.indexBuffers ) );
+	memset( renderDevice.shadowBuffers, 0, sizeof( renderDevice.shadowBuffers ) );
+	memset( renderDevice.batchIndexBuffers, 0, sizeof( renderDevice.batchIndexBuffers ) );
+	renderDevice.vertexCurrent = 0;
+	renderDevice.vertexCount = 0;
+	renderDevice.indexCurrent = 0;
+	renderDevice.indexCount = 0;
+	renderDevice.shadowCurrent = 0;
+	renderDevice.shadowCount = 0;
+	renderDevice.batchIndexCurrent = 0;
+	renderDevice.batchIndexCount = 0;
+	renderDevice.batchIndexPercent = 0.0f;
+	renderDevice.vertexPercent = 0.0f;
+	renderDevice.indexPercent = 0.0f;
+	renderDevice.shadowPercent = 0.0f;
+	renderDevice.dynamicResizing = true;
+	renderDevice.vertexPeakReached = false;
+	renderDevice.indexPeakReached = false;
+	renderDevice.shadowPeakReached = false;
+	renderDevice.batchIndexPeakReached = false;
+	renderDevice.batchIndexLocked = 0;
+	renderDevice.batchIndexBufferSize = 0;
+	renderDevice.vertexLocked = 0;
+	renderDevice.vertexBufferSize = 0;
+	renderDevice.vertexMapped = NULL;
+	renderDevice.vertexCapacity = 0;
+	renderDevice.indexLocked = 0;
+	renderDevice.indexBufferSize = 0;
+	renderDevice.indexMapped = NULL;
+	renderDevice.indexCapacity = 0;
+	renderDevice.shadowLocked = 0;
+	renderDevice.shadowBufferSize = 0;
+	renderDevice.shadowCapacity = 0;
+	renderDevice.shadowMapped = NULL;
+	renderDevice.unknownB8 = 0;
+	renderDevice.videoTexture = NULL;
+
+	renderSettings.unknown0C = 1;
+	renderSettings.unknown10 = 1;
+	renderSettings.unknown14 = 1;
+	renderSettings.unknown04 = 1;
+	renderSettings.unknown18 = 1;
+	renderSettings.unknown1C = 1;
+	renderSettings.unknown28 = 0xFFFFFF;
+	renderSettings.unknown2C = 6;
+	renderSettings.unmanagedStates = 0;
+	renderSettings.stencilTesting = 1;
+	renderSettings.unknown3C = 0;
+	renderSettings.useScissor = 1;
+	renderSettings.unknown44 = 0;
+	renderSettings.unknown48 = 1;
+	renderSettings.unknown4C = 0;
+	renderSettings.unknown50 = 0;
+	renderSettings.unknown24 = 1;
+	renderSettings.unknown94 = 1;
+	renderSettings.unknown6C = 0;
+	renderSettings.unknown70 = 0;
+	renderSettings.unknown98 = 1;
+	renderSettings.unknown54 = 0;
+	renderSettings.unknown1C4 = 5;
+	renderSettings.unknown1C8 = 0;
+	renderSettings.unknownA0 = 0;
+	backEndCache.unknown64 = 0;
+	backEndCache.unknown68 = 0;
+	backEndCache.unknown6C = 0;
+	backEndCache.unknown78 = 0.0f;
+	backEndCache.unknown74 = 0.0f;
+	backEndCache.slopeScaleDepthBias = 0.0f;
+	backEndCache.depthBias = 0.0f;
+	backEndCache.brightness = 0.0f;
+	backEndCache.unknown70 = 0;
+	backEndCache.gamma = 0.0f;
+	renderSettings.unknown58 = 0;
+	renderSettings.useIndexBatches = 1;
+	renderSettings.unknown5C = 1;
+	renderSettings.unknown68 = 0;
+	renderSettings.unknown64 = 0;
+	renderSettings.dumpTextures = 0;
+	renderSettings.unknown84 = 1;
+	renderSettings.unknown124 = 0;
+	renderSettings.unknownStrE4 = "";
+	renderSettings.unknown78 = 0;
+	renderSettings.unknown7C = 0;
+	renderSettings.unknown8C = 1;
+	renderSettings.unknown90 = 0;
+	renderSettings.unknown12C = idVec4( 1.0f, 1.0f, 1.0f, 0.8f );
+	renderSettings.overrideClearColor = 0;
+	renderSettings.clearColor = 0;
+	renderSettings.unknown9C = 0;
+	renderSettings.multisample = true;
+	renderDevice.unknownStr84 = "";
+	renderDevice.vertexColor[2] = 0.0f;
+	renderDevice.vertexColor[1] = 0.0f;
+	renderDevice.vertexColor[0] = 0.0f;
+	renderDevice.vertexColor[3] = 1.0f;
+	xenonFrameStats[0] = 0;
+	sprintf( renderSettings.description, "Render States:\nEngine Managed : %i\nStencil Testing : %i", !renderSettings.unmanagedStates, renderSettings.stencilTesting );
+	renderSettings.unknown38 = 1;
+	renderSettings.fillMode = D3DFILL_SOLID;
+	renderDevice.unknown04 = 1;
+
+	XVIDEO_MODE mode;
+	XGetVideoMode( &mode );
+	if ( mode.dwDisplayHeight > 768 ) {
+		if ( mode.dwDisplayWidth >= 1280 ) {
+			mode.fIsWideScreen = TRUE;
+			glConfig.vidWidth = 1280;
+			glConfig.vidHeight = 768;
+		}
+	} else {
+		glConfig.vidWidth = mode.dwDisplayWidth;
+		glConfig.vidHeight = mode.dwDisplayHeight;
+	}
+	r_aspectRatio.SetInteger( mode.fIsWideScreen );
+	renderDevice.aspectRatio = r_aspectRatio.GetInteger();
+
+	D3DPRESENT_PARAMETERS parms;
+	memset( &parms, 0, sizeof( parms ) );
+	parms.BackBufferWidth = glConfig.vidWidth;
+	parms.BackBufferHeight = glConfig.vidHeight;
+	parms.BackBufferFormat = D3DFMT_X8R8G8B8;
+	parms.BackBufferCount = 1;
+	renderDevice.unknown5E8 = false;
+	if ( glConfig.vidWidth <= 848 ) {
+		parms.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
+		renderDevice.unknown5E8 = true;
+	} else {
+		parms.MultiSampleType = D3DMULTISAMPLE_NONE;
+	}
+	parms.MultiSampleQuality = 0;
+	parms.SwapEffect = D3DSWAPEFFECT_DISCARD;
+	parms.hDeviceWindow = NULL;
+	parms.EnableAutoDepthStencil = TRUE;
+	parms.AutoDepthStencilFormat = D3DFMT_D24S8;
+	parms.PresentationInterval = D3DPRESENT_INTERVAL_TWO;
+	if ( Direct3D_CreateDevice( 0, D3DDEVTYPE_HAL, (void *)renderDevice.unknown14, 0, &parms, &renderDevice.device ) != D3D_OK || !renderDevice.device ) {
+		common->Warning( "--- Venom --- D3DCreateDevice() failed" );
+	}
+	renderDevice.width = parms.BackBufferWidth;
+	renderDevice.height = parms.BackBufferHeight;
+	renderDevice.viewportWidth = parms.BackBufferWidth;
+	renderDevice.viewportHeight = parms.BackBufferHeight;
+	InitializeCriticalSection( &deviceOwnershipLock );
+	deviceThreadOwnership = true;
+	renderDevice.ownerThreadId = 0;
+	renderDevice.threadOwned = false;
+	renderDevice.AcquireThreadOwnership( 0 );
+}
+
+/*
+================
+vxRenderDevice::Init
+================
+*/
+void vxRenderDevice::Init( void ) {
+	int i;
+
+	glConfig.vidWidth = renderDevice.width;
+	glConfig.vidHeight = renderDevice.height;
+	r_aspectRatio.SetInteger( renderDevice.aspectRatio );
+
+	for ( i = 0; i < D3DRS_MAX; i++ ) {
+		renderDevice.renderStates[i] = 0;
+	}
+	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
+		renderDevice.device->GetRenderState( allRenderStates[i], &renderDevice.renderStates[allRenderStates[i]] );
+	}
+	renderDevice.alphaTestEnable = renderDevice.renderStates[D3DRS_ALPHATESTENABLE];
+	renderDevice.cullMode = (D3DCULL)renderDevice.renderStates[D3DRS_CULLMODE];
+	renderDevice.stencilTestEnable = renderDevice.renderStates[D3DRS_STENCILENABLE];
+	renderDevice.twoSidedStencilEnable = renderDevice.renderStates[D3DRS_TWOSIDEDSTENCILMODE];
+	renderDevice.device->SetRenderState( D3DRS_PRESENTIMMEDIATETHRESHOLD, 100 );
+
+	for ( i = 0; i < 8; i++ ) {
+		backEndCache.boundTextures[i] = (D3DBaseTexture *)-1;
+	}
+	backEndCache.vertexShader = (D3DVertexShader *)-1;
+	backEndCache.pixelShader = (D3DPixelShader *)-1;
+	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
+	renderDevice.ResetStreams();
+
+	memset( renderDevice.vertexConstants, 0, sizeof( renderDevice.vertexConstants ) );
+	renderDevice.device->SetVertexShaderConstantF( 0, renderDevice.vertexConstants[0], 256 );
+	memset( renderDevice.boolConstants, 0, sizeof( renderDevice.boolConstants ) );
+	renderDevice.device->SetVertexShaderConstantB( 0, renderDevice.boolConstants, 16 );
+	renderDevice.texGenDirty = TRUE;
+	memset( renderDevice.pixelConstants, 0, sizeof( renderDevice.pixelConstants ) );
+	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0], 32 );
+
+	renderDevice.vertexShaderDefines[0].Name = "PROGRAM_ENV_BASE";
+	renderDevice.vertexShaderDefines[0].Definition = "0";
+	renderDevice.vertexShaderDefines[1].Name = "PROGRAM_LOCAL_BASE";
+	renderDevice.vertexShaderDefines[1].Definition = "18";
+	renderDevice.vertexShaderDefines[2].Name = "STATE_BASE";
+	renderDevice.vertexShaderDefines[2].Definition = "28";
+	renderDevice.vertexShaderDefines[3].Name = "CONSTANTS_BASE";
+	renderDevice.vertexShaderDefines[3].Definition = "60";
+	renderDevice.vertexShaderDefines[4].Name = "STATE_BASE_MVP";
+	renderDevice.vertexShaderDefines[4].Definition = "STATE_BASE + 0";
+	renderDevice.vertexShaderDefines[5].Name = "STATE_BASE_MV";
+	renderDevice.vertexShaderDefines[5].Definition = "STATE_BASE + 4";
+	renderDevice.vertexShaderDefines[6].Name = "STATE_BASE_P";
+	renderDevice.vertexShaderDefines[6].Definition = "STATE_BASE + 8";
+	renderDevice.vertexShaderDefines[7].Name = "RESULT_COLOR";
+	renderDevice.vertexShaderDefines[7].Definition = "oD0";
+	renderDevice.vertexShaderDefines[8].Name = "RESULT_COLOR_PRIMARY";
+	renderDevice.vertexShaderDefines[8].Definition = "oD0";
+	renderDevice.vertexShaderDefines[9].Name = "RESULT_COLOR_SECONDARY";
+	renderDevice.vertexShaderDefines[9].Definition = "oD1";
+	renderDevice.vertexShaderDefines[10].Name = "VERTEX_POSITION";
+	renderDevice.vertexShaderDefines[10].Definition = "v0";
+	renderDevice.vertexShaderDefines[11].Name = "VERTEX_TANGENT";
+	renderDevice.vertexShaderDefines[11].Definition = "v2";
+	renderDevice.vertexShaderDefines[12].Name = "VERTEX_BINORMAL";
+	renderDevice.vertexShaderDefines[12].Definition = "v3";
+	renderDevice.vertexShaderDefines[13].Name = "VERTEX_NORMAL";
+	renderDevice.vertexShaderDefines[13].Definition = "v4";
+	renderDevice.vertexShaderDefines[14].Name = "VERTEX_COLOR";
+	renderDevice.vertexShaderDefines[14].Definition = "v1";
+	renderDevice.vertexShaderDefines[15].Name = "VERTEX_TEXCOORD";
+	renderDevice.vertexShaderDefines[15].Definition = "v5";
+	renderDevice.vertexShaderDefines[16].Name = NULL;
+	renderDevice.vertexShaderDefines[16].Definition = NULL;
+	renderDevice.pixelShaderDefines[0].Name = "PROGRAM_ENV_BASE";
+	renderDevice.pixelShaderDefines[0].Definition = "0";
+	renderDevice.pixelShaderDefines[1].Name = "PROGRAM_LOCAL_BASE";
+	renderDevice.pixelShaderDefines[1].Definition = "8";
+	renderDevice.pixelShaderDefines[2].Name = "CONSTANTS_BASE_PLUS_0";
+	renderDevice.pixelShaderDefines[2].Definition = "c15";
+	renderDevice.pixelShaderDefines[3].Name = "CONSTANTS_BASE_PLUS_1";
+	renderDevice.pixelShaderDefines[3].Definition = "c16";
+	renderDevice.pixelShaderDefines[4].Name = "CONSTANTS_BASE_PLUS_2";
+	renderDevice.pixelShaderDefines[4].Definition = "c17";
+	renderDevice.pixelShaderDefines[5].Name = "CONSTANTS_BASE_PLUS_3";
+	renderDevice.pixelShaderDefines[5].Definition = "c18";
+	renderDevice.pixelShaderDefines[6].Name = "CONSTANTS_BASE_PLUS_4";
+	renderDevice.pixelShaderDefines[6].Definition = "c19";
+	renderDevice.pixelShaderDefines[7].Name = "CONSTANTS_BASE_PLUS_5";
+	renderDevice.pixelShaderDefines[7].Definition = "c20";
+	renderDevice.pixelShaderDefines[8].Name = "CONSTANTS_BASE_PLUS_6";
+	renderDevice.pixelShaderDefines[8].Definition = "c21";
+	renderDevice.pixelShaderDefines[9].Name = "CONSTANTS_BASE_PLUS_7";
+	renderDevice.pixelShaderDefines[9].Definition = "c22";
+	renderDevice.pixelShaderDefines[10].Name = "CONSTANTS_BASE_PLUS_8";
+	renderDevice.pixelShaderDefines[10].Definition = "c23";
+	renderDevice.pixelShaderDefines[11].Name = "CONSTANTS_BASE_PLUS_9";
+	renderDevice.pixelShaderDefines[11].Definition = "c24";
+	renderDevice.pixelShaderDefines[12].Name = "CONSTANTS_BASE_PLUS_10";
+	renderDevice.pixelShaderDefines[12].Definition = "c25";
+	renderDevice.pixelShaderDefines[13].Name = "CONSTANTS_BASE_PLUS_11";
+	renderDevice.pixelShaderDefines[13].Definition = "c26";
+	renderDevice.pixelShaderDefines[14].Name = "CONSTANTS_BASE_PLUS_12";
+	renderDevice.pixelShaderDefines[14].Definition = "c27";
+	renderDevice.pixelShaderDefines[15].Name = "CONSTANTS_BASE_PLUS_13";
+	renderDevice.pixelShaderDefines[15].Definition = "c28";
+	renderDevice.pixelShaderDefines[16].Name = "CONSTANTS_BASE_PLUS_14";
+	renderDevice.pixelShaderDefines[16].Definition = "c29";
+	renderDevice.pixelShaderDefines[17].Name = "CONSTANTS_BASE_PLUS_15";
+	renderDevice.pixelShaderDefines[17].Definition = "c30";
+	renderDevice.pixelShaderDefines[18].Name = "CONSTANTS_BASE_PLUS_16";
+	renderDevice.pixelShaderDefines[18].Definition = "c31";
+	renderDevice.pixelShaderDefines[19].Name = "PROGRAM_ENV_BASE_PLUS_0";
+	renderDevice.pixelShaderDefines[19].Definition = "c0";
+	renderDevice.pixelShaderDefines[20].Name = "PROGRAM_ENV_BASE_PLUS_1";
+	renderDevice.pixelShaderDefines[20].Definition = "c1";
+	renderDevice.pixelShaderDefines[21].Name = "PROGRAM_ENV_BASE_PLUS_2";
+	renderDevice.pixelShaderDefines[21].Definition = "c2";
+	renderDevice.pixelShaderDefines[22].Name = "PROGRAM_LOCAL_BASE_PLUS_0";
+	renderDevice.pixelShaderDefines[22].Definition = "c8";
+	renderDevice.pixelShaderDefines[23].Name = "PROGRAM_LOCAL_BASE_PLUS_1";
+	renderDevice.pixelShaderDefines[23].Definition = "c9";
+	renderDevice.pixelShaderDefines[24].Name = "PROGRAM_LOCAL_BASE_PLUS_2";
+	renderDevice.pixelShaderDefines[24].Definition = "c10";
+	renderDevice.pixelShaderDefines[25].Name = "PROGRAM_LOCAL_BASE_PLUS_3";
+	renderDevice.pixelShaderDefines[25].Definition = "c11";
+	renderDevice.pixelShaderDefines[26].Name = "PROGRAM_LOCAL_BASE_PLUS_4";
+	renderDevice.pixelShaderDefines[26].Definition = "c12";
+	renderDevice.pixelShaderDefines[27].Name = "PROGRAM_LOCAL_BASE_PLUS_5";
+	renderDevice.pixelShaderDefines[27].Definition = "c13";
+	renderDevice.pixelShaderDefines[28].Name = "PROGRAM_LOCAL_BASE_PLUS_6";
+	renderDevice.pixelShaderDefines[28].Definition = "c14";
+	renderDevice.pixelShaderDefines[29].Name = "FRAGMENT_COLOR";
+	renderDevice.pixelShaderDefines[29].Definition = "v0";
+	renderDevice.pixelShaderDefines[30].Name = "UNUSED";
+	renderDevice.pixelShaderDefines[30].Definition = "0";
+	renderDevice.pixelShaderDefines[31].Name = NULL;
+	renderDevice.pixelShaderDefines[31].Definition = NULL;
+
+	renderDevice.CreateVertexDecls();
+	renderDevice.CreateRenderTargets();
+	renderDevice.CreateResolveTexture();
+	renderDevice.LoadFixedVertexShaders();
+	renderDevice.LoadFixedPixelShaders();
+	for ( i = 0; i < MAX_XENON_SHADERS; i++ ) {
+		renderDevice.vertexShaders[i] = NULL;
+		renderDevice.pixelShaders[i] = NULL;
+	}
+
+	renderDevice.viewport.X = 0;
+	renderDevice.viewport.Y = 0;
+	renderDevice.viewport.Width = renderDevice.width;
+	renderDevice.viewport.Height = renderDevice.height;
+	renderDevice.viewport.MinZ = 0.0f;
+	renderDevice.viewport.MaxZ = 1.0f;
+	renderDevice.scaleX = renderDevice.width * ( 1.0f / 640.0f );
+	renderDevice.scaleY = renderDevice.height * ( 1.0f / 480.0f );
+
+	renderDevice.IdentityMatrix( renderDevice.projectionMatrix );
+	renderDevice.SetProjectionMatrix( renderDevice.projectionMatrix );
+	renderDevice.IdentityMatrix( renderDevice.modelViewMatrix );
+	renderDevice.IdentityMatrix( renderDevice.texGenPlanes[0][0] );
+	renderDevice.IdentityMatrix( renderDevice.texGenPlanes[1][0] );
+	renderDevice.texGenPlanes[0][3][2] = 0.0f;
+	renderDevice.texGenPlanes[0][2][3] = 0.0f;
+	renderDevice.texGenPlanes[1][3][2] = 0.0f;
+	renderDevice.texGenPlanes[1][2][3] = 0.0f;
+
+	for ( i = 0; i < 8; i++ ) {
+		renderDevice.samplerStates[i][0] = D3DTEXF_LINEAR;
+		renderDevice.samplerStates[i][1] = D3DTEXF_LINEAR;
+		renderDevice.samplerStates[i][2] = D3DTEXF_LINEAR;
+		renderDevice.samplerStates[i][3] = 1;
+		renderDevice.samplerStates[i][4] = 1;
+		renderDevice.samplerStates[i][5] = 1;
+		renderDevice.samplerStates[i][6] = (DWORD)-1;
+		renderDevice.samplerStates[i][7] = (DWORD)-1;
+		renderDevice.samplerStates[i][8] = (DWORD)-1;
+		renderDevice.samplerStates[i][9] = 0;
+		renderDevice.samplerStates[i][10] = 13;
+	}
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	for ( i = 0; i < 4; i++ ) {
+		renderDevice.texGenEnabled[0][i] = FALSE;
+		renderDevice.texGenEnabled[1][i] = FALSE;
+		renderDevice.unknown3F64[i] = 0;
+	}
+
+	int currenttmu = backEnd.glState.currenttmu;
+	for ( i = 0; i < 2; i++ ) {
+		backEnd.glState.currenttmu = i;
+		renderDevice.EnableTexCoordArray( TRUE );
+		renderDevice.ResetTexCoord();
+	}
+	backEnd.glState.currenttmu = currenttmu;
+	renderDevice.SetUnknown34( FALSE );
+	renderDevice.SetTextureEnabled( FALSE );
+	renderDevice.SetUnknown3C( FALSE );
+	renderDevice.SetViewOrigin( idVec3( 0.0f, 0.0f, 0.0f ) );
+
+	renderDevice.vertexRingSize = 60000;
+	renderDevice.indexRingSize = 60000;
+	renderDevice.shadowRingSize = 60000;
+	renderDevice.batchIndexCapacity = 90000;
+	renderDevice.vertexPeak = 0;
+	renderDevice.vertexUsedTotal = 0;
+	renderDevice.indexPeak = 0;
+	renderDevice.indexUsedTotal = 0;
+	renderDevice.shadowPeak = 0;
+	renderDevice.shadowUsedTotal = 0;
+	renderDevice.batchIndexPeak = 0;
+	renderDevice.batchIndexUsedTotal = 0;
+	renderDevice.LoadMapBuffers();
+	renderDevice.CreateQuadBuffer();
+
+	renderSettings.overrideClearColor = 1;
+	renderSettings.clearColor = 0;
+	renderDevice.SetBuffer( 0 );
+	renderDevice.Present();
+	renderSettings.overrideClearColor = 0;
 }

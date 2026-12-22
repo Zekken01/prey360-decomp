@@ -344,6 +344,9 @@ public:
 	int					wipeStartTic;
 	int					wipeStopTic;
 	bool				wipeHold;
+#ifdef _XENON
+	bool				precacheListsLoaded;	// XENON: 0x779A19: set once a map's precache lists were read. Name UNVERIFIED
+#endif
 
 #if ID_CONSOLE_LOCK
 	int					emptyDrawCount;				// watchdog to force the main menu to restart
@@ -502,7 +505,7 @@ extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
 extern int				xenonSaveSize;			// 0x82E81D7C: of the save in xenonAutosaveBuffer
 
 // XENON: xenonStats, the achievement and multiplayer stats tracker, is in vxStats.h
-extern bool				xenonUnknown82E81DE6;	// 0x82E81DE6: skips the wipe when the sign-in changes
+extern bool				loadingThreadActive;	// 0x82E81DE6: skips the wipe when the sign-in changes
 extern bool				xenonUnknown82E81DE7;	// 0x82E81DE7: cleared when the sign-in changes
 
 #endif

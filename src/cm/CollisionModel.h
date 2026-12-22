@@ -133,6 +133,17 @@ public:
 	virtual void			ListModels( void ) = 0;
 	// Writes a collision model file for the given map entity.
 	virtual bool			WriteCollisionModelForMapEntity( const idMapEntity *mapEnt, const char *filename, const bool testTraceModel = true ) = 0;
+#ifdef _XENON
+	// XENON: see idCollisionModelManagerLocal
+	virtual int				VenomGetNumModels( void ) = 0;
+	virtual const char *	VenomGetModelName( int index ) = 0;
+	virtual void			VenomSetFlag( bool flag ) = 0;
+	virtual void			VenomClearNames( void ) = 0;
+	virtual void			VenomAddName( const idStr &name ) = 0;
+	virtual void			VenomAddName( const char *name ) = 0;
+	virtual idStr *			VenomGetNames( void ) = 0;
+	virtual void			VenomFreeMap( void ) = 0;
+#endif
 
 	//HUMANHEAD rww
 #if _HH_INLINED_PROC_CLIPMODELS
