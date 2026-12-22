@@ -869,7 +869,7 @@ vxPak::FindMap
 vxPakMap *vxPak::FindMap( const idStr &name ) {
 	for ( int i = 0; i < maps.Num(); i++ ) {
 		vxPakMap *map = maps[i];
-		bool found = ( map->name.Find( name.c_str(), false ) == 0 );
+		const bool &found = ( map->name.Find( name.c_str(), false ) == 0 );
 		if ( found ) {
 			return maps[i];
 		}
@@ -943,8 +943,9 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 			for ( int i = files0.Num() - 1; i >= 0; i-- ) {
 				existing = files0[i];
 				if ( existing->name == file->name ) {
-					bytes0 -= file->size;
-					totalBytes -= file->size;
+					const int &size = file->size;
+					bytes0 -= size;
+					totalBytes -= size;
 					openCount--;
 					files0.RemoveIndex( i );
 					delete existing;
@@ -955,8 +956,9 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 			for ( int i = files1.Num() - 1; i >= 0; i-- ) {
 				existing = files1[i];
 				if ( existing->name == file->name ) {
-					bytes1 -= file->size;
-					totalBytes -= file->size;
+					const int &size = file->size;
+					bytes1 -= size;
+					totalBytes -= size;
 					openCount--;
 					files1.RemoveIndex( i );
 					delete existing;
@@ -967,8 +969,9 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 			for ( int i = files2.Num() - 1; i >= 0; i-- ) {
 				existing = files2[i];
 				if ( existing->name == file->name ) {
-					bytes2 -= file->size;
-					totalBytes -= file->size;
+					const int &size = file->size;
+					bytes2 -= size;
+					totalBytes -= size;
 					openCount--;
 					files2.RemoveIndex( i );
 					delete existing;
@@ -979,8 +982,9 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 			for ( int i = files3.Num() - 1; i >= 0; i-- ) {
 				existing = files3[i];
 				if ( existing->name == file->name ) {
-					bytes3 -= file->size;
-					totalBytes -= file->size;
+					const int &size = file->size;
+					bytes3 -= size;
+					totalBytes -= size;
 					openCount--;
 					files3.RemoveIndex( i );
 					delete existing;

@@ -935,7 +935,7 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 	}
 
 	// HUMANHEAD pdm: bleep the profanity in this sample unless profanity is allowed
-	if ( !com_profanity.GetBool() && chan->parms.profanityDuration != 0.0f && choice == chan->parms.profanityIndex ) {
+	if ( !com_profanity.GetBool() && chan->parms.profanityDuration != 0.0f && chan->parms.profanityIndex == choice ) {
 		FadeSoundFrom( channel, chan->parms.profanityDelay, -60.0f, chan->parms.profanityDuration );
 	}
 
