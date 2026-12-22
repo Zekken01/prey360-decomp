@@ -1281,7 +1281,7 @@
 82501be0   0 MULTI  RESOLVED ?WriteToSnapshot@hhProxDoorTranslator@@UBAXAAVidBitMsgDelta@@@Z
 82501fc0   3 MULTI  RESOLVED ?WriteToSnapshot@hhProxDoorSection@@UBAXAAVidBitMsgDelta@@@Z
 825025a0   3 MULTI  RESOLVED ?CreateInstance@hhProxDoorSection@@SAPAVidClass@@XZ
-82502870   3 NONE   CALLED   ?Ticker@hhProxDoor@@UAAXXZ
+82502870   3 NONE   RESOLVED ?Ticker@hhProxDoor@@UAAXXZ
 82505c58   3 MULTI  RESOLVED ?GetType@hhPortalFrame@@UBAPAVidTypeInfo@@XZ
 82505c90   0 MULTI  RESOLVED ?CreateInstance@hhPortalFrame@@SAPAVidClass@@XZ
 82505d80   3 MULTI  RESOLVED ?ClientPredictionThink@hhPortal@@UAAXXZ
@@ -1664,7 +1664,7 @@
 825aa9d8   3 NONE   RESOLVED ?UnlinkClip@idPhysics_Parametric@@UAAXXZ
 825aaa40   3 NONE   RESOLVED ?GetAbsBounds@idPhysics_Parametric@@UBAABVidBounds@@H@Z
 825aaa60   3 NONE   RESOLVED ?GetBounds@idPhysics_Parametric@@UBAABVidBounds@@H@Z
-825af7d0   3 NONE   CALLED   ?SetOrigin@idPhysics_Parametric@@UAAXABVidVec3@@H@Z
+825af7d0   3 NONE   RESOLVED ?SetOrigin@idPhysics_Parametric@@UAAXABVidVec3@@H@Z
 825affa0   3 NONE   CALLED   ?Evaluate@idPhysics_Parametric@@UAA_NHH@Z
 825b3d28   3 MULTI  RESOLVED ?GetLinearVelocity@idPhysics_Monster@@UBAABVidVec3@@H@Z
 825b3d58   6 MULTI  RESOLVED ?GetTime@idPhysics_Monster@@UBAHXZ
@@ -1791,7 +1791,7 @@
 825bffa8   3 MULTI  RESOLVED ?PutToRest@idPhysics_AF@@UAAXXZ
 825c4870   3 MULTI  RESOLVED ?Rotate@idAFConstraint_Spring@@UAAXABVidRotation@@@Z
 825c5980   3 MULTI  RESOLVED ?Rotate@idAFConstraint_Slider@@UAAXABVidRotation@@@Z
-825cb830   2 NONE   CALLED   ?EvaluateConstraints@idPhysics_AF@@AAAXM@Z
+825cb830   2 NONE   RESOLVED ?EvaluateConstraints@idPhysics_AF@@AAAXM@Z
 825cc6c0   3 MULTI  RESOLVED ?GetForce@idAFConstraint_Hinge@@UAAXPAVidAFBody@@AAVidVec6@@@Z
 825cd2d8   3 MULTI  RESOLVED ?GetForce@idAFConstraint_UniversalJoint@@UAAXPAVidAFBody@@AAVidVec6@@@Z
 825cd380   3 MULTI  RESOLVED ?GetForce@idAFConstraint_BallAndSocketJoint@@UAAXPAVidAFBody@@AAVidVec6@@@Z
@@ -1866,7 +1866,6 @@
 82611370  15 MULTI  RESOLVED ?CycleAnim@idAnimator@@QAAXHHHH@Z
 82618978   3 MULTI  RESOLVED ?ANIM_GetAnim@idGameEdit@@UAAPBVidMD5Anim@@PBD@Z
 8261d3c8   3 MULTI  RESOLVED ?Length@idMD5Anim@@UBAHXZ
-8261e3d0   2 NONE   CALLED   ??0idMD5Anim@@QAA@XZ
 82621220   8 NONE   CALLED   ?GetAnim@idAnimManager@@QAAPAVidMD5Anim@@PBD@Z
 826216c8   1 MULTI  RESOLVED ??1?$idBlockAlloc@UpathNode_s@@$0IA@@@QAA@XZ
 826216c8   1 MULTI  RESOLVED ??__FpathNodeAllocator@@YAXXZ
@@ -2203,7 +2202,7 @@
 826af0a8   0 NONE   PAIRED   ?Alloc@?$idBlockAlloc@UentityNetEvent_s@@$0CA@@@QAAPAUentityNetEvent_s@@XZ
 826af8d0   6 MULTI  RESOLVED ?ClientApplySnapshot@idGameLocal@@UAA_NHH@Z
 826afb60   6 MULTI  RESOLVED ?ServerApplySnapshot@idGameLocal@@UAA_NHH@Z
-826b2e18   6 NONE   CALLED   ?ClientReadSnapshot@idGameLocal@@UAAXHHHHHHABVidBitMsg@@@Z
+826b2e18   6 NONE   RESOLVED ?ClientReadSnapshot@idGameLocal@@UAAXHHHHHHABVidBitMsg@@@Z
 826b3cd8   6 NONE   CALLED   ?ServerProcessReliableMessage@idGameLocal@@UAAXHABVidBitMsg@@@Z
 826b4290   6 NONE   CALLED   ?ClientProcessReliableMessage@idGameLocal@@UAAXHABVidBitMsg@@@Z
 826b5120   3 MULTI  RESOLVED ?PlayerIsDeathwalking@idGameLocal@@UAA_NXZ
@@ -2515,13 +2514,11 @@
 82763bb0   0 NONE   PAIRED   ?RB_CopyRender@@YAXPBX@Z
 82763dd0   2 NONE   CALLED   ?RB_ExecuteBackEndCommands@@YAXPBUemptyCommand_t@@@Z
 82764c80   3 NONE   CALLED   ?DrawValidSoundAreas@idRenderWorldLocal@@UAAXABVidVec3@@ABVidMat3@@@Z
-82764fb8   3 NONE   CALLED   ?DrawGamePortals@idRenderWorldLocal@@UAAXHABVidMat3@@@Z
 82765580   3 NONE   CALLED   ?CullLightByPortals@idRenderWorldLocal@@QAA_NPBVidRenderLightLocal@@PBUportalStack_s@@@Z
 82766cc0   0 NONE   PAIRED   ?ShouldGenerateGamePortal@@YA_NAAVidDict@@PAVidMapFile@@@Z
 827677a0   3 NONE   CALLED   ?RegisterGamePortals@idRenderWorldLocal@@UAAXPAVidMapFile@@@Z
-827699e8   0 NONE   RESOLVED ?ParseInterAreaPortals@idRenderWorldLocal@@QAAXPAVidLexer@@@Z
-82769e88   3 NONE   CALLED   ?ParseShadowModel@idRenderWorldLocal@@QAAPAVidRenderModel@@PAVidLexer@@@Z
-8276ae48   3 NONE   CALLED   ?InitFromMap@idRenderWorldLocal@@UAA_NPBD@Z
+827699e8   2 NONE   RESOLVED ?ParseInterAreaPortals@idRenderWorldLocal@@QAAXPAVidLexer@@@Z
+82769e88   5 NONE   CALLED   ?ParseShadowModel@idRenderWorldLocal@@QAAPAVidRenderModel@@PAVidLexer@@@Z
 8276bb60   3 MULTI  RESOLVED ?NumAreas@idRenderWorldLocal@@UBAHXZ
 8276c2d0   0 NONE   PAIRED   ?BoundsInAreas_r@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
 8276ceb8   0 NONE   PAIRED   ?Filter@idStr@@QBA_NPBD_N@Z
@@ -2531,7 +2528,6 @@
 8276fe28   3 NONE   CALLED   ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
 827703b8   0 NONE   PAIRED   ?AddDefinedVar@idWindow@@QAAXPAVidWinVar@@@Z
 827708d8   3 NONE   CALLED   ?GenerateAllInteractions@idRenderWorldLocal@@UAAXXZ
-82771f30   3 NONE   CALLED   ?VideoCardNumber@idRenderSystemLocal@@UAAHXZ
 82772668   3 MULTI  RESOLVED ?GetScreenHeight@idRenderSystemLocal@@UBAHXZ
 82772678   3 MULTI  RESOLVED ?GetScreenWidth@idRenderSystemLocal@@UBAHXZ
 827727a8   3 MULTI  RESOLVED ?R_TestVideo_f@@YAXABVidCmdArgs@@@Z
@@ -2616,7 +2612,7 @@
 82792420  24 MULTI  RESOLVED ?FreeSurfaceTriangles@idRenderModelStatic@@UBAXPAUsrfTriangles_s@@@Z
 827927e0   0 NONE   PAIRED   ?SetGui@idMaterial@@QBAXPBD@Z
 82793938   2 NONE   RESOLVED ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
-82794ca8   2 NONE   CALLED   ?ConvertLWOToModelSurfaces@idRenderModelStatic@@QAA_NPBUst_lwObject@@@Z
+82794ca8   2 NONE   RESOLVED ?ConvertLWOToModelSurfaces@idRenderModelStatic@@QAA_NPBUst_lwObject@@@Z
 82796650   2 NONE   RESOLVED ?ConvertASEToModelSurfaces@idRenderModelStatic@@QAA_NPBUaseModel_s@@@Z
 827980b0   2 MULTI  RESOLVED ?LoadASE@idRenderModelStatic@@QAA_NPBD@Z
 82798110   2 MULTI  RESOLVED ?LoadMA@idRenderModelStatic@@QAA_NPBD@Z
@@ -2631,7 +2627,7 @@
 827a9c48   0 NONE   PAIRED   ?SetNormalPalette@idImageManager@@QAAXXZ
 827a9f00   3 NONE   RESOLVED ?R_QsortImageSizes@@YAHPBX0@Z
 827aa580   0 NONE   PAIRED   ?AddCompressedImage@idImageManager@@QAAXPBD_N@Z
-827ad120   2 NONE   CALLED   ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z
+827ad120   2 NONE   RESOLVED ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z
 827ad6b0   2 MULTI  RESOLVED ?R_DefaultImage@@YAXPAVidImage@@@Z
 827af990   1 NONE   CALLED   ?RB_T_Shadow@@YAXPBUdrawSurf_s@@@Z
 827b15b0   0 NONE   PAIRED   ?RB_RenderGlowImage@@YAXPBX@Z
@@ -2650,7 +2646,6 @@
 827b5150   1 MULTI  RESOLVED ??1hhProfilerGraph@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idCinematic@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
-827b6d40  12 NONE   CALLED   ?RoQInterrupt@idCinematicLocal@@AAAXXZ
 827b7510   3 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
 827b7780   3 NONE   CALLED   ?BoundsReachableAreaNum_r@idAASFileLocal@@ABAHHABVidBounds@@HH@Z
 827be1b8   0 NONE   PAIRED   ?OpenFileSize@vxPak@@QAAHPAVvxPakFile@@@Z
@@ -2727,7 +2722,6 @@
 827fd7f0   7 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 82806e58   0 MULTI  RESOLVED ?GetDeaths@vxPlayerList@@QAAHD@Z
 82806e78   0 MULTI  RESOLVED ?GetScore@vxPlayerList@@QAAHD@Z
-82806f20   4 NONE   CALLED   ?FindPlayer@vxPlayerList@@QAAD_K@Z
 82807368   0 MULTI  RESOLVED ?UseLoadDevice@vxSaveGame@@QAAHXZ
 828073a0   0 MULTI  RESOLVED ?UseAutosaveDevice@vxSaveGame@@QAAHXZ
 82807918   3 NONE   CALLED   ?WriteCDKey@idSessionLocal@@UAAXXZ
@@ -2738,7 +2732,6 @@
 828095e4   1 MULTI  RESOLVED ??__FsessLocal@@YAXXZ
 828095f0   0 NONE   PAIRED   ?XenonSpinFrames@idSessionLocal@@QAAXXZ
 82809708   3 MULTI  RESOLVED ?IsMultiplayer@idSessionLocal@@UAA_NXZ
-82809ee8   2 NONE   CALLED   ?RemovePlayer@vxPlayerList@@QAAX_K@Z
 8280a0e8   0 NONE   PAIRED   ?PollLeaderboard@vxSaveGame@@QAAHXZ
 8280b190   0 NONE   PAIRED   ?PollSlotNames@vxSaveGame@@QAAHXZ
 8280b540   3 NONE   CALLED   ??0vxSaveGame@@QAA@XZ
@@ -3117,7 +3110,7 @@
 828e7580   6 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
 828e76f0  35 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
 828e8168   2 MULTI  RESOLVED ?ToAngularVelocity@idMat3@@QBA?AVidVec3@@XZ
-828eaed8   6 NONE   CALLED   ?ToJointQuat@idJointMat@@QBA?AVidJointQuat@@XZ
+828eaed8   6 NONE   RESOLVED ?ToJointQuat@idJointMat@@QBA?AVidJointQuat@@XZ
 828effe8   2 NONE   CALLED   ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
 828f1eb8   3 NONE   CALLED   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
 828f2408   5 NONE   CALLED   ?FromBoundsRotation@idBounds@@QAAXABV1@ABVidVec3@@ABVidMat3@@ABVidRotation@@@Z

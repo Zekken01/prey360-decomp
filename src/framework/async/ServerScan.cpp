@@ -486,7 +486,8 @@ void idServerScan::GUIUpdateSelected( void ) {
 		}
 		// HUMANHEAD
 		const char *pb = (*this)[ i ].serverInfo.GetString( "sv_punkbuster" );
-		m_pGUI->SetStateBool( "server_punkbuster", pb[0] == '1' );
+		bool punkbuster = ( pb[0] == '1' );
+		m_pGUI->SetStateBool( "server_punkbuster", punkbuster );
 		// HUMANHEAD END
 	}
 }

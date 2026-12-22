@@ -268,8 +268,8 @@ void vxLive::SendPeerInfo( netadr_t from, const idBitMsg &msg ) {
 	idBitMsg outMsg;
 	byte buffer[MAX_MESSAGE_SIZE];
 	netadr_t to;
-	to.type = NA_IP;
 	to.port = VX_PORT_CLIENT;
+	to.type = NA_IP;
 	*(DWORD *)to.ip = *(DWORD *)from.ip;
 	outMsg.Init( buffer, sizeof( buffer ) );
 	outMsg.WriteString( "IR" );
@@ -542,8 +542,8 @@ void vxLive::AnswerSearch( netadr_t from, const idBitMsg &msg ) {
 		outMsg.WriteData( &qosData, sizeof( qosData ) );
 		outMsg.WriteString( VX_LIVE_VERSION );
 		outMsg.WriteData( &local.contentMask, sizeof( local.contentMask ) );
-		to.type = NA_IP;
 		to.port = VX_PORT_SEARCH;
+		to.type = NA_IP;
 		*(DWORD *)to.ip = INADDR_BROADCAST;
 		port2.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 	}

@@ -706,6 +706,11 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - `glConfig.renderer_string` reloaded at each test means there was no local copy.
 - Naming the global object in some members of a class changes whether its other members keep a real `this`. `vxPlayerList::FindPlayer` and `RemovePlayer` match only when they name `xenonPlayerList` for the player count.
 
+- `ServerScan`'s `REPLY_TIMEOUT` is 999, id's value, not the 2000 of the PC and Mac versions.
+- The comparison follows addresses through branches, register copies and stack spills (`mask_flow` in
+  `tools/ppcmask.py`). A call does not end an address: link-time code generation keeps addresses in volatile
+  registers that the callee leaves alone.
+
 ### Tried without success
 
 - `idRenderWorldLocal::CullLightByPortals`: retail computes the plane distance in double precision; double constants and a double variable still give single-precision code.

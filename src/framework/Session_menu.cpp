@@ -507,7 +507,7 @@ void idSessionLocal::SetMainMenuGuiVars( void ) {
 	guiMainMenu->SetStateInt( "g_crosshair", cvarSystem->GetCVarInteger( "g_crosshair" ) );
 	guiMainMenu->SetStateBool( "r_skipNewAmbient", cvarSystem->GetCVarBool( "r_skipNewAmbient" ) );
 	guiMainMenu->SetStateBool( "g_runMapCycle", cvarSystem->GetCVarBool( "g_runMapCycle" ) );
-	guiMainMenu->SetStateBool( "hasrecentsave", GetLastSave() != "" );
+	guiMainMenu->SetStateBool( "hasrecentsave", !( GetLastSave() == "" ) );
 	// HUMANHEAD END
 
 #ifndef _XENON
@@ -573,7 +573,7 @@ XENON: name UNVERIFIED
 ==============
 */
 const char *xenonMenuReason_t::GetString( void ) {		// 0x8280C1B0
-	switch ( param ) {
+	switch ( xenonMenuReason.param ) {
 		case 0:
 			return common->GetLanguageDict()->GetString( "#str_16341" );
 		case 1:
