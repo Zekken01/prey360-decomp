@@ -283,9 +283,9 @@ public:
 	virtual void			VenomFileSystem57( const idStr &path ) = 0;
 	virtual void			VenomFileSystem58( void ) = 0;
 	virtual int				VenomFileSystem59( void ) = 0;
-	virtual int				VenomFileSystem60( const idStr &name ) = 0;
+	virtual bool			VenomFileSystem60( const idStr &name ) = 0;
 	virtual int				VenomFileSystem61( bool arg ) = 0;
-	virtual int				VenomFileSystem62( void ) = 0;
+	virtual bool			VenomFileSystem62( void ) = 0;
 	virtual bool			VenomStartContent( DWORD userIndex ) = 0;	// slot 63: lists the user's downloaded content. Names UNVERIFIED
 	virtual bool			VenomPollContent( DWORD userIndex, ULONGLONG *mask ) = 0;	// slot 64: mounts it; true once done
 #endif

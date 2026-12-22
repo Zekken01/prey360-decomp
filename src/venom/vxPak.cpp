@@ -121,7 +121,7 @@ vxPak::Open
 Loads every pak file of a map. The first open also clears and presents the screen.
 ===========
 */
-int vxPak::Open( const char *name ) {
+bool vxPak::Open( const char *name ) {
 	if ( ven_UseBinPaks.GetBool() ) {
 		int i;
 		idStr mapName = name;
@@ -200,7 +200,7 @@ vxPak::OpenLoadingPak
 The loading screen's pak, when binary paks are in use
 ===========
 */
-int vxPak::OpenLoadingPak( void ) {
+bool vxPak::OpenLoadingPak( void ) {
 	if ( ven_UseBinPaks.GetBool() ) {
 		CloseFiles( false );
 		return Open( "game/Loading" );

@@ -316,7 +316,7 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_brightness" ) );
 	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_gamma" ) );
 	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "g_subtitles" ) );
-	ProfileWriteInt( data, (byte)xenonStats.chaptersUnlocked );
+	ProfileWriteInt( data, xenonStats.chaptersUnlocked & 0xFF );
 	ProfileWriteInt( data, xenonStats.difficultyUnlocked );
 	memcpy( data, &xenonStats.savedStats, sizeof( xenonStats.savedStats ) );
 	return 0xAC;
@@ -377,7 +377,7 @@ HUMANHEAD
 */
 void idSessionLocal::AddDeathwalkServerInfo( void ) {
 	sessLocal.mapSpawnData.serverInfo.Set( "deathwalkmap", deathwalkMap ? deathwalkMap : "" );
-	sessLocal.mapSpawnData.serverInfo.Set( "shouldappendlevel", va( "%i", deathwalkMapExists ) );
+	sessLocal.mapSpawnData.serverInfo.SetBool( "shouldappendlevel", deathwalkMapExists );
 }
 
 
@@ -457,7 +457,9 @@ static void Session_Map_f( const idCmdArgs &args ) {
 	switch ( ff ) {
 	case FIND_NO:
 		if ( !( ven_UseBinPaks.GetBool() && fileSystem->VenomFileSystem24( map ) ) ) {
-			goto missing;
+			common->Printf( "Can't find map %s\n", string.c_str() );
+			mapCmdPreviousArg.Clear();	// HUMANHEAD
+			return;
 		}
 		break;
 	case FIND_ADDON:
@@ -477,13 +479,6 @@ static void Session_Map_f( const idCmdArgs &args ) {
 		declManager->ReloadType( DECL_PARTICLE );
 	}
 	// HUMANHEAD END
-	goto done;
-
-missing:
-		common->Printf( "Can't find map %s\n", string.c_str() );
-		mapCmdPreviousArg.Clear();	// HUMANHEAD
-done:
-	;
 }
 
 /*
@@ -523,7 +518,9 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 	switch ( ff ) {
 	case FIND_NO:
 		if ( !( ven_UseBinPaks.GetBool() && fileSystem->VenomFileSystem24( map ) ) ) {
-			goto missing;
+			common->Printf( "Can't find map %s\n", string.c_str() );
+			mapCmdPreviousArg.Clear();	// HUMANHEAD
+			return;
 		}
 		break;
 	case FIND_ADDON:
@@ -549,13 +546,6 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 		declManager->ReloadType( DECL_PARTICLE );
 	}
 	// HUMANHEAD END
-	goto done;
-
-missing:
-		common->Printf( "Can't find map %s\n", string.c_str() );
-		mapCmdPreviousArg.Clear();	// HUMANHEAD
-done:
-	;
 }
 
 /*
@@ -2442,7 +2432,7 @@ XENON: LoadGame from a buffer. Name UNVERIFIED
 ===============
 */
 bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
-	// the save is always the one the autosave thread read; both callers pass NULL
+	// the save is always the one the autosave thread read; both callers pass that buffer
 	buffer = xenonAutosaveBuffer;
 	idStr in, saveMap, gamename;
 	int value;
@@ -2456,7 +2446,7 @@ bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
 
 	savegameFile->ReadString( gamename );
 	if ( gamename != GAME_NAME ) {
-		common->Warning( "Attempted to load an invalid savegame: %s" );
+		common->Warning( "Attempted to load an invalid savegame: %s", gamename.c_str() );
 		loadingSaveGame = false;
 		fileSystem->CloseFile( savegameFile );
 		fileSystem->CloseFile( memory );
@@ -3098,7 +3088,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	uiManager->BeginLevelLoad();
 	soundSystem->BeginLevelLoad( false );
 	globalImages->VenomPurgeImages();
-	renderModelManager->VenomModelManager26( false );
+	renderModelManager->VenomModelManager26();
 	animationLib.VenomFlushAnims();
 	collisionModelManager->VenomFreeMap();
 	uiManager->VenomPurgeGuis();
@@ -4571,6 +4561,7 @@ void idSessionLocal::Draw() {
 #else
 		guiActive->Redraw( com_frameTime );
 #endif
+#ifndef _XENON	// XENON: no demos
 	} else if ( readDemo ) {
 		// HUMANHEAD: optionally capture the demo view to an image first
 		if ( g_rdRenderScratch ) {
@@ -4585,7 +4576,6 @@ void idSessionLocal::Draw() {
 		}
 		// HUMANHEAD END
 		rw->RenderScene( &currentDemoRenderView );
-#ifndef _XENON
 		renderSystem->DrawDemoPics();
 #endif
 	} else if ( mapSpawned ) {
@@ -4637,6 +4627,17 @@ void idSessionLocal::Draw() {
 	// draw the wipe material on top of this if it hasn't completed yet
 	DrawWipeModel();
 	
+#ifdef _XENON
+	// XENON: "Connecting" while a network game waits for its first snapshot
+	if ( idAsyncNetwork::IsActive() && !sessLocal.insideExecuteMapChange && !renderDevice.IsPresentBlocked()
+		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && !vxLive::GetInstance()->InLobby() && gameLocal.mpGame.spectateGui ) {
+		const char *text = common->GetLanguageDict()->GetString( "#str_04245" );
+		idUserInterface *gui = gameLocal.mpGame.spectateGui;
+		gui->SetStateString( "spectatetext0", text );
+		gameLocal.mpGame.spectateGui->Redraw( com_frameTime );
+	}
+#endif
+
 	// draw debug graphs
 	DrawCmdGraph();
 

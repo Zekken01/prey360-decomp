@@ -1430,11 +1430,11 @@ void idAsyncServer::ProcessReliableClientMessages( int clientNum ) {
 	byte		msgBuf[MAX_MESSAGE_SIZE];
 	byte		id;
 
-	serverClient_t &client = clients[clientNum];
-
 #ifdef _XENON
 	vxLive::GetInstance()->ClientHeard( clientNum );
 #endif
+	serverClient_t &client = clients[clientNum];
+
 	msg.Init( msgBuf, sizeof( msgBuf ) );
 
 	while ( client.channel.GetReliableMessage( msg ) ) {

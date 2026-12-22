@@ -1705,6 +1705,7 @@ extern int unzSetCurrentFileInfoPosition (unzFile file, unsigned long pos )
 	return UNZ_OK;
 }
 
+#ifndef _XENON	// XENON: not in the retail image
 /*
   Try locate the file szFileName in the zipfile.
   For the iCaseSensitivity signification, see unzipStringFileNameCompare
@@ -1754,6 +1755,7 @@ extern int unzLocateFile (unzFile file, const char *szFileName, int iCaseSensiti
 	s->pos_in_central_dir = pos_in_central_dirSaved ;
 	return err;
 }
+#endif
 
 
 /*

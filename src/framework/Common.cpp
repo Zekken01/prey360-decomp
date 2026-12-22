@@ -1428,13 +1428,12 @@ static void PrintMemInfo_f( const idCmdArgs &args ) {
 	// XENON: nothing fills these any more, so the two process columns are garbage
 	struct {
 		DWORD	cb;
-		DWORD	PageFaultCount;
 		SIZE_T	PeakWorkingSetSize;
 		SIZE_T	WorkingSetSize;
 		SIZE_T	unused[6];
 	} pmc;
-	int processMemory = (int)pmc.WorkingSetSize >> 20;
 	int peakMemory = (int)pmc.PeakWorkingSetSize >> 20;
+	int processMemory = (int)pmc.WorkingSetSize >> 20;
 	common->Printf( "Process memory: %i MB (%i MB peak)\n", processMemory, peakMemory );
 
 	idFile *f = fileSystem->OpenFileAppend( "maps/game/report_all.txt", false, "fs_basepath" );
@@ -1819,9 +1818,9 @@ void idCommonLocal::InitLanguageDict( void ) {
 }
 
 #ifdef _XENON
-static OVERLAPPED *		langOverlapped;		// 0x829D26FC
-static HANDLE			langFile;			// 0x829D2700
-static char *			langBuffer;			// 0x829D2704
+OVERLAPPED *		langOverlapped;		// 0x829D26FC
+HANDLE			langFile;			// 0x829D2700
+char *			langBuffer;			// 0x829D2704
 
 /*
 ===============
@@ -2444,9 +2443,9 @@ void Com_LocalizeSubs_f( const idCmdArgs &args ) {
 		return;
 	}
 
+	int count = 0;
 	bool saveDict = false;
 	bool write = false;
-	int count = 0;
 	if ( idStr::Icmp( args.Argv(1), "count" ) == 0 ) {
 	} else if ( idStr::Icmp( args.Argv(1), "dictupdate" ) == 0 ) {
 		saveDict = true;
@@ -2507,9 +2506,9 @@ void Com_LocalizeGuis_f( const idCmdArgs &args ) {
 	}
 
 	// HUMANHEAD: count only, update the dictionary, or update the dictionary and rewrite the guis
+	int count = 0;
 	bool saveDict = false;
 	bool write = false;
-	int count = 0;
 	if ( idStr::Icmp( args.Argv(1), "count" ) == 0 ) {
 	} else if ( idStr::Icmp( args.Argv(1), "dictupdate" ) == 0 ) {
 		saveDict = true;

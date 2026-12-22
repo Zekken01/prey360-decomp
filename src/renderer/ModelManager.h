@@ -80,7 +80,7 @@ public:
 	virtual void			AddToPrecacheList( const char *modelName ) = 0;
 	virtual void			AddToPrecacheListStr( const idStr &modelName ) = 0;
 	virtual idStr &			GetPrecacheList( void ) = 0;
-	virtual void			VenomModelManager26( bool ) = 0;				// UNKNOWN (1052 bytes in retail)
+	virtual void			VenomModelManager26( void ) = 0;				// UNKNOWN (1052 bytes in retail)
 	virtual void			VenomModelManager27( void ) = 0;				// sets a Venom flag on every model
 #endif
 };

@@ -102,9 +102,9 @@ public:
 						vxPak( void );					// 0x827BE230
 						~vxPak( void );					// 0x827BFC90
 
-	int					Open( const char *name );		// 0x827CA8E8: loads a pak by name
+	bool				Open( const char *name );		// 0x827CA8E8: loads a pak by name
 	void				CloseFiles( bool all );			// 0x827BE5B0: all, or only files without the keep flag. UNVERIFIED
-	int					OpenLoadingPak( void );			// 0x827CB070: opens "game/Loading"
+	bool				OpenLoadingPak( void );			// 0x827CB070: opens "game/Loading"
 	bool				EnumerateContent( DWORD userIndex );	// 0x827C7628: starts listing the user's marketplace content
 	bool				MountContent( DWORD userIndex, ULONGLONG *mask );	// 0x827C8A00: one step of mounting the listed packages; true when done
 	void				Init( void );					// 0x827CAFF0: map list, the always-loaded paks, then FrontEnd

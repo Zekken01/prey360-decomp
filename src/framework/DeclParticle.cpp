@@ -1333,6 +1333,39 @@ idParticleStage::ParticleColors
 ==================
 */
 void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) const {
+#ifdef _XENON	// XENON: blends the four channels as one vector and packs them as a D3DCOLOR
+	__declspec( align( 16 ) ) float scale[4] = { 255.0f / 4194304.0f, 255.0f / 4194304.0f, 255.0f / 4194304.0f, 255.0f / 4194304.0f };
+	__vector4 vFadeColor = __vor( __lvlx( (void *)&fadeColor, 0 ), __lvrx( (void *)&fadeColor, 16 ) );
+	__declspec( align( 16 ) ) float bias[4] = { 3.0f, 3.0f, 3.0f, 3.0f };
+	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+	__declspec( align( 16 ) ) float fadeFraction[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+	if ( g->frac < fadeInFraction ) {
+		fadeFraction[0] *= ( g->frac / fadeInFraction );
+	}
+	if ( 1.0f - g->frac < fadeOutFraction ) {
+		fadeFraction[0] *= ( ( 1.0f - g->frac ) / fadeOutFraction );
+	}
+	if ( fadeIndexFraction ) {
+		float	indexFrac = ( totalParticles - g->index ) / (float)totalParticles;
+		if ( indexFrac < fadeIndexFraction ) {
+			fadeFraction[0] *= indexFrac / fadeIndexFraction;
+		}
+	}
+
+	const float *source = ( entityColor ) ? g->renderEnt->shaderParms : color.ToFloatPtr();
+	__vector4 vColor = __vor( __lvlx( (void *)source, 0 ), __lvrx( (void *)source, 16 ) );
+	__vector4 vFade = __vspltw( *(__vector4 *)fadeFraction, 0 );
+	__vector4 v = __vmaddfp( vFadeColor, __vsubfp( *(__vector4 *)one, vFade ), __vmulfp( vColor, vFade ) );
+	v = __vpermwi( v, 0x93 );
+	v = __vmaddfp( v, *(__vector4 *)scale, *(__vector4 *)bias );
+	v = __vpkd3d( v, v, VPACK_D3DCOLOR, VPACK_32, 0 );
+	v = __vspltw( v, 3 );
+	__stvewx( v, verts[0].color, 0 );
+	__stvewx( v, verts[1].color, 0 );
+	__stvewx( v, verts[2].color, 0 );
+	__stvewx( v, verts[3].color, 0 );
+#else
 	float	fadeFraction = 1.0f;
 
 	// most particles fade in at the beginning and fade out at the end
@@ -1365,6 +1398,7 @@ void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) cons
 		verts[2].color[i] = 
 		verts[3].color[i] = icolor;
 	}
+#endif
 }
 
 /*

@@ -393,9 +393,9 @@ public:
 	virtual void			VenomFileSystem57( const idStr &path ) { xenonPath04 = path; pak.basePath = xenonPath04; }
 	virtual void			VenomFileSystem58( void ) {}
 	virtual int				VenomFileSystem59( void ) { return 0; }
-	virtual int				VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
+	virtual bool			VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
 	virtual int				VenomFileSystem61( bool arg ) { pak.CloseFiles( arg ); return 1; }
-	virtual int				VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
+	virtual bool			VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }
 	virtual bool			VenomStartContent( DWORD userIndex ) { return pak.EnumerateContent( userIndex ); }
 	virtual bool			VenomPollContent( DWORD userIndex, ULONGLONG *mask ) { return pak.MountContent( userIndex, mask ); }
 	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
@@ -1624,8 +1624,13 @@ int idFileSystemLocal::GetFileList( const char *relativePath, const idStrList &e
 					if ( fullRelativePath ) {
 						work = relativePath;
 						work += "/";
+#ifdef _XENON	// XENON: adds the file; the other builds add its folder
+						work += sysFiles[j];
+						AddUnique( work, list, hashIndex );
+#else
 						AddUnique( work, list, hashIndex );
 						work += sysFiles[j];
+#endif
 					}
 					else {
 						AddUnique( sysFiles[j], list, hashIndex );
@@ -1662,10 +1667,12 @@ int idFileSystemLocal::GetFileList( const char *relativePath, const idStrList &e
 					continue;
 				}
  
+#ifndef _XENON	// XENON: not checked
 				// ensure we have a path, and not just a filename containing the path
 				if ( name[ pathLength ] == '\0' || name[pathLength - 1] != '/' ) {
 					continue;
 				}
+#endif
  
 				// make sure the file is not in a subdirectory
 				for ( j = pathLength; name[j+1] != '\0'; j++ ) {

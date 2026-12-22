@@ -68,7 +68,7 @@ public:
 	virtual void			AddToPrecacheList( const char *modelName ) { AddToPrecacheListStr( modelName ); }
 	virtual void			AddToPrecacheListStr( const idStr &modelName );
 	virtual idStr &			GetPrecacheList( void ) { return precacheList; }
-	virtual void			VenomModelManager26( bool unused );	// XENON: frees every model not flagged to stay (0x82779FA8)
+	virtual void			VenomModelManager26( void );	// XENON: frees every model not flagged to stay (0x82779FA8)
 	virtual void			VenomModelManager27( void );
 #endif
 
@@ -564,8 +564,8 @@ idRenderModelManagerLocal::BeginLevelLoad
 */
 void idRenderModelManagerLocal::BeginLevelLoad() {
 #ifdef _XENON
-	// XENON: free every model not flagged to stay, then mark the level load
-	renderModelManager->VenomModelManager26( true );
+	// XENON: tells the collision models, then marks the level load
+	collisionModelManager->VenomSetFlag( true );
 	insideLevelLoad = true;
 	return;
 #endif
@@ -590,11 +590,11 @@ void idRenderModelManagerLocal::BeginLevelLoad() {
 =================
 idRenderModelManagerLocal::VenomModelManager26
 
-XENON: purges and deletes every model whose xenonUnknown54 flag is clear. The
-argument is not used. EndLevelLoad calls it with false. Name UNVERIFIED.
+XENON: purges and deletes every model whose xenonUnknown54 flag is clear. Called
+by idSessionLocal::ExecuteMapChange. Name UNVERIFIED.
 =================
 */
-void idRenderModelManagerLocal::VenomModelManager26( bool unused ) {
+void idRenderModelManagerLocal::VenomModelManager26( void ) {
 	int i;
 
 	for ( i = 0 ; i < models.Num() ; i++ ) {

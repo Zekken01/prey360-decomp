@@ -137,8 +137,8 @@ public:
 	ULONGLONG			NewNonce( void );				// 0x827D3850
 	void				OnXMPControllerChanged( BOOL titleHasControl );	// 0x827D3888
 	void				StartJoinLocal( void );			// 0x827D3900: joins the controller's user to session130 as task 2. UNVERIFIED name
-	int					InLobby( void );				// 0x827CBB20
-	int					ClientInLobby( void );			// 0x827CBB40
+	bool				InLobby( void );				// 0x827CBB20
+	bool				ClientInLobby( void );			// 0x827CBB40
 	void				ReadQuickWeapons( void );		// 0x827CBB88: from the profile's title setting 2
 	vxPeer_t *			GetPeer( int num );				// 0x827CBCD0: by client number, NULL if unknown
 	void				WriteQuickWeapons( void );		// 0x827CBD30

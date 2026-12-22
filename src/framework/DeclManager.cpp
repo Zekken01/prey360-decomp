@@ -909,8 +909,11 @@ int idDeclFile::ParseBuffer( const char *buffer, unsigned int length ) {
 		if ( newDecl ) {
 			// update the existing copy
 			if ( newDecl->sourceFile != this || newDecl->redefinedInReload ) {
-				src.Warning( "%s '%s' previously defined at %s:%i", declManagerLocal.GetDeclNameFromType( identifiedType ),
+				// XENON: a decl without a file is skipped silently
+				if ( newDecl->sourceFile ) {
+					src.Warning( "%s '%s' previously defined at %s:%i", declManagerLocal.GetDeclNameFromType( identifiedType ),
 								name.c_str(), newDecl->sourceFile->fileName.c_str(), newDecl->sourceLine );
+				}
 				continue;
 			}
 			if ( newDecl->declState != DS_UNPARSED ) {

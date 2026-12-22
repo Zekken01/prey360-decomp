@@ -456,6 +456,7 @@ idAsyncClient::RemoteConsole
 ==================
 */
 void idAsyncClient::RemoteConsole( const char *command ) {
+#ifndef _XENON	// XENON: no remote console
 	netadr_t	adr;
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
@@ -484,6 +485,7 @@ void idAsyncClient::RemoteConsole( const char *command ) {
 	msg.WriteString( command );
 
 	clientPort.SendPacket( adr, msg.GetData(), msg.GetSize() );	
+#endif
 }
 
 /*

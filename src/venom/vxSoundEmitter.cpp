@@ -231,7 +231,11 @@ void vxSoundChannel::Start( void ) {
 
 		bool loops = false;
 		if ( soundShader->parms.soundShaderFlags & SSF_LOOPING ) {
-			loops = soundShader->leadins[0] ? ( soundShader->entries[0] == leadinSample ) : true;
+			if ( soundShader->leadins[0] ) {
+				loops = ( leadinSample == soundShader->entries[0] ) ? true : false;
+			} else {
+				loops = true;
+			}
 		}
 		if ( loops && !leadinSample->defaultSound ) {
 			packet.XMALoop[0].LoopStart = leadinSample->xmaFormat.XmaStreams[0].LoopStart;

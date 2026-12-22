@@ -641,7 +641,9 @@ idDeclAF::Save
 bool idDeclAF::Save( void ) {
 	RebuildTextSource();
 	ReplaceSourceFileText();
+#ifndef _XENON	// XENON: does not clear the flag
 	modified = false;
+#endif
 	return true;
 }
 

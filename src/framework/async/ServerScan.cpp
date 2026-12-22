@@ -36,6 +36,26 @@ idCVar gui_filter_idle( "gui_filter_idle", "1", CVAR_INTEGER | CVAR_GUI | CVAR_A
 idCVar gui_filter_game( "gui_filter_game", "0", CVAR_GUI | CVAR_INTEGER | CVAR_ARCHIVE, "Game filter" );
 idCVar gui_filter_pb( "gui_filter_pb", "0", CVAR_GUI | CVAR_INTEGER | CVAR_ARCHIVE, "Punkbuster filter" );	// HUMANHEAD
 
+#ifdef _XENON	// XENON: strings from the retail image
+const char* l_gameTypes[] = {
+	"DEATHMATCH",
+	"notsupported1",
+	"TEAM DM",
+	"notsupported1",
+	"CTF",
+	NULL
+};
+
+// for the server list, in the order of l_gameTypes. UNVERIFIED name
+const char* l_shortGameTypes[] = {
+	"DM",
+	"notsupported1",
+	"TDM",
+	"notsupported1",
+	"CTF",
+	NULL
+};
+#else
 const char* l_gameTypes[] = {
 	"Deathmatch",
 	"notsupported1",	// HUMANHEAD: names from the binary
@@ -44,6 +64,7 @@ const char* l_gameTypes[] = {
 	"CTF",
 	NULL
 };
+#endif
 
 static idServerScan *l_serverScan = NULL;
 
@@ -498,6 +519,30 @@ idServerScan::GUIAdd
 ================
 */
 void idServerScan::GUIAdd( int id, const networkServer_t server ) {
+#ifdef _XENON
+	// XENON: connection quality icon, name, players, short game type, map
+	idStr	name;
+	idStr	gameType;
+	char	qosIcons[3][16] = { "mtr_goodQOS", "mtr_poorQOS", "mtr_badQOS" };
+
+	name += qosIcons[ server.ping < 100 ? 0 : ( server.ping < 200 ? 1 : 2 ) ];
+	name += "\t";
+	name += server.serverInfo.GetString( "si_name", GAME_NAME " Server" );
+	name += "\t";
+	name += va( "%i/%i\t", server.clients, atoi( server.serverInfo.GetString( "si_maxPlayers", "0" ) ) );
+
+	gameType = server.serverInfo.GetString( "si_gametype" );
+	for ( int i = 0; l_gameTypes[ i ]; i++ ) {
+		if ( !gameType.Icmp( l_gameTypes[ i ] ) ) {
+			gameType = l_shortGameTypes[ i ];
+		}
+	}
+	name += gameType;
+	name += "\t";
+	name += server.serverInfo.GetString( "si_mapName" );
+	name += "\t";
+	listGUI->Add( id, name );
+#else
 // HUMANHEAD: Prey icons, password lock column, deferred list refresh
 	idStr name;
 	bool mod = ( server.serverInfo.GetString( "fs_game" )[ 0 ] != '\0' );
@@ -533,12 +578,11 @@ void idServerScan::GUIAdd( int id, const networkServer_t server ) {
 	name += "\t";
 	name += server.serverInfo.GetString( "si_mapName" );
 	name += "\t";
-#ifndef _XENON
 	unknownGUIDirty = true;
 	listGUI->SetStateChanges( false );
-#endif
 	listGUI->Add( id, name );
 // HUMANHEAD END
+#endif
 }
 
 /*

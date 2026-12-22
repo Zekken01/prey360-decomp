@@ -217,7 +217,7 @@ public:
 	void				DrawGeometry( const srfTriangles_t *tri, D3DPRIMITIVETYPE type );
 	void				FreeDynamicBuffers( void );
 	void				ResolveTo( int target );
-	bool				InFeedingTowerB( void );
+	static bool			InFeedingTowerB( void );
 	bool				CreateIndexStream( vxIndexStream_t *stream );
 	bool				ReleaseIndexStream( vxIndexStream_t *stream );
 	bool				CopyToDynamicBuffers( srfTriangles_t *tri );

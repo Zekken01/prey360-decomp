@@ -931,8 +931,9 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 			}
 			xenonUserState.signinToggled = 0;
 			if ( state != lastState ) {
+				DWORD user = XenonActiveController();
 				BOOL allowed = FALSE;
-				XUserCheckPrivilege( XenonActiveController(), XPRIVILEGE_MULTIPLAYER_SESSIONS, &allowed );
+				XUserCheckPrivilege( user, XPRIVILEGE_MULTIPLAYER_SESSIONS, &allowed );
 				xenonUserState.unknown70 = allowed;
 				if ( allowed ) {
 					guiMainMenu->SetStateBool( "mpPrivilegeOverride", false );
@@ -1133,7 +1134,7 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 		WideToChar( date, wideDate );
 		map = date;
 		if ( map.Length() && !( map == common->GetLanguageDict()->GetString( "#str_16379" ) ) ) {
-			map = xenonSaveGame.GetMapName( slot );
+			map = xenonSaveGame.GetMapName( slot ) + strlen( "maps/game/" );
 			screenshot = va( "guis/assets/hawk4/levelshots/%sload.tga", map );
 		} else {
 			screenshot = va( "guis/assets/hawk4/levelshots/empty.tga" );
@@ -1220,7 +1221,7 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 			if ( xenonSaveGame.PollLoad( xenonSaveGame.GetSlot(), xenonAutosaveBuffer, &xenonSaveSize, &isCreator ) ) {
 				if ( xenonSaveSize != -1 && xenonSaveSize != 0 ) {
 					int size = xenonSaveSize;
-					sessLocal.ReadSaveGame( NULL, &size );
+					sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
 					if ( !isCreator && !xenonStats.suspended ) {
 						xenonStats.suspended = true;	// no achievements from somebody else's save
 					}
@@ -2713,7 +2714,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				if ( xenonSaveGame.PollLoad( xenonSaveGame.GetSlot(), xenonAutosaveBuffer, &xenonSaveSize, &isCreator ) ) {
 					int size = xenonSaveSize;
 					if ( size != 0 && size != -1 ) {
-						sessLocal.ReadSaveGame( NULL, &size );
+						sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
 						if ( !isCreator && !xenonStats.suspended ) {
 							xenonStats.suspended = true;	// no achievements from somebody else's save
 						}
