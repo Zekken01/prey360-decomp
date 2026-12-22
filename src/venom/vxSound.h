@@ -558,6 +558,8 @@ public:
 	virtual const char *	GetSubNameFromIndex( int subIndex );				// 0x824157A0
 
 	int						GetCurrent44kHzTime( void ) const;					// 0x82415F10
+	// the time the sound hardware is at (name UNVERIFIED)
+	int						GetHardwareTime( void ) const { return snd_audio_hw ? CurrentSoundTime : GetCurrent44kHzTime(); }
 	float					dB2Scale( const float val ) const;					// 0x82415E50
 	int						SamplesToMilliseconds( int samples ) const;			// 0x82415870
 	int						MillisecondsToSamples( int ms ) const;				// 0x82415868

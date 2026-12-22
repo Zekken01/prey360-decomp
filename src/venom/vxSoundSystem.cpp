@@ -847,11 +847,11 @@ void CleanSoundName( const char *soundName, char *name, int size ) {
 			name[i] = idStr::ToLower( c );
 		}
 	}
-	if ( extension == -1 ) {
-		name[i] = '\0';
-	} else {
+	if ( extension != -1 ) {
 		name[extension] = '\0';
+		return;
 	}
+	name[i] = '\0';
 }
 
 /*

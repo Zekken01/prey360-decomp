@@ -370,6 +370,32 @@ public:
 	virtual void				WriteToDemoFile( class idDemoFile *f ) = 0;
 #endif
 #endif
+
+#ifdef _XENON
+	// XENON: Venom's geometry fields are in this class (retail idTypeInfoTools has 0x58 for its size)
+	idRenderModel() {
+		xenonIndexOffset = 0;
+		xenonVertexOffset = 0;
+		xenonUnknown48 = false;
+		xenonUnknown54 = false;
+		// Venom's bug: the first memset was meant for the vertexes
+		memset( &xenonGeometry.indexes, 0, sizeof( xenonGeometry.vertexes ) );
+		memset( &xenonGeometry.indexes, 0, sizeof( xenonGeometry.indexes ) );
+		xenonGeometry.vertexes.buffer = NULL;
+		xenonGeometry.indexes.buffer = NULL;
+		xenonState = 0;
+	}
+
+	vxGeometry_t				xenonGeometry;			// 0x04: geometry for the whole model
+	int							xenonIndexOffset;		// 0x40: indexes placed so far while building
+	int							xenonVertexOffset;		// 0x44: vertexes placed so far while building
+	bool						xenonUnknown48;			// 0x48: set once the geometry is built, cleared on release
+	byte						xenonPad49[3];
+	int							xenonState;				// 0x4C: 1, then 2 once copied into the dynamic buffers
+	int							xenonUnknown50;		// 0x50: 0x40 for beams, 0x1000 for sprites (set by their constructors)
+	bool						xenonUnknown54;		// 0x54: set on every model by the model manager (slot 27)
+	byte						xenonPad55[3];
+#endif
 };
 
 #endif /* !__MODEL_H__ */

@@ -581,3 +581,18 @@ Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect the
 - Repo: public, `Zekken01/prey360-decomp` (decided 2026-12-17). Must not contain XDK files.
 - Goal: keep going (user, 2026-12-17), aiming at a full decompilation.
 - Is there any other 360 build (demo, debug, beta) with symbols or a `.map`? A PDB would change everything.
+
+## Venom changes recovered 2026-12-21
+
+- **GUI text:** `DrawText` has text modes (GUI, menu, HUD, translation) set by the callers, draws controller
+  button icons for the escape character 0xA3, and aligns by a per-font baseline read from the font file.
+- **Sound time:** `GetHardwareTime` returns the hardware's clock when there is audio hardware, else
+  `GetCurrent44kHzTime`, which takes no `this` (static).
+- **Cheats:** `god` suspends the achievement statistics.
+- **Base classes:** Venom's geometry fields are members of `idRenderModel` itself (0x58 bytes) and the GUI mark is
+  in `idUserInterface` (8 bytes): `idTypeInfoTools::WriteVariable_r` contains both sizes. The `idRenderModel`
+  constructor clears the index stream twice; the first memset has the size of the vertex stream.
+- **Events:** `CPU_EASYARGS` is 0, so `ProcessEventArgPtr` uses id's generated `Callbacks.cpp` (30 KB).
+- **BoundsInAreas_r** walks the area tree with a stack instead of recursion (written, not matching yet).
+- `build/triage.py` style check: align every paired function against all three links and sort by the number of
+  differing instructions; more than 50 functions over 1 KB are within 10 instructions.

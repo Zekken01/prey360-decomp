@@ -1668,6 +1668,9 @@ void idSplinePath::Spawn( void ) {
 	if ( spline ) {
 		float splineEndTime = spline->GetTime( spline->GetNumValues() - 1 );
 		splineLength = spline->GetLengthForTime( splineEndTime );
+#ifdef _XENON
+		delete spline;
+#endif
 	}
 	//HUMANHEAD END rdr
 }

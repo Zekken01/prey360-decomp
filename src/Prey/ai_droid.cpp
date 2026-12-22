@@ -294,7 +294,11 @@ void hhDroid::FlyMove( void ) {
 		AddFlyBob( vel );
 
 		if ( enemy.GetEntity() && ( move.moveCommand != MOVE_TO_POSITION ) ) {
+#ifdef _XENON
+			float dist = ( GetPhysics()->GetOrigin() - enemy->GetPhysics()->GetOrigin() ).Length();
+#else
 			float dist = ( GetPhysics()->GetOrigin() - enemy->GetPhysics()->GetOrigin() ).LengthFast();
+#endif
 			if ( dist < enemyRange && enemyRange > 0 ) {
 				AdjustFlyHeight( vel, goalPos );
 			}

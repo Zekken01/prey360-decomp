@@ -475,7 +475,9 @@ END_CLASS
 hhShuttle::~hhShuttle() {
 	if (renderEntity.gui[0]) {
 		gameLocal.FocusGUICleanup(renderEntity.gui[0]); //HUMANHEAD rww
+#ifndef _XENON
 		uiManager->DeAlloc(renderEntity.gui[0]);
+#endif
 		renderEntity.gui[0] = NULL;
 	}
 }

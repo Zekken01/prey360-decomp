@@ -1776,7 +1776,11 @@ void idAI::Event_TestChargeAttack( void ) {
 
 	if ( ( path.endEvent == 0 ) || ( path.blockingEntity == enemyEnt ) ) {
 		idVec3 delta = end - physicsObj.GetOrigin();
+#ifdef _XENON
+		float time = delta.Length();
+#else
 		float time = delta.LengthFast();
+#endif
 		idThread::ReturnFloat( time );
 	} else {
 		idThread::ReturnFloat( 0.0f );

@@ -1037,6 +1037,87 @@ int idRenderWorldLocal::PointInArea( const idVec3 &point ) const {
 BoundsInAreas_r
 ===================
 */
+#ifdef _XENON
+typedef struct {
+	const areaNode_t *		node;			// set when the node's second child is done
+	int						nodeNum;
+} areaStack_t;
+
+static areaStack_t areaStack[256];			// 0x82A3B480. Size UNVERIFIED
+
+// XENON: walks the nodes with a stack instead of recursion
+void idRenderWorldLocal::BoundsInAreas_r( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {
+	int i;
+	const areaNode_t *node;
+	idVec3 mins = bounds[0];
+	idVec3 maxs = bounds[1];
+	idVec3 center = ( maxs + mins ) * 0.5f;
+	idVec3 extents;
+
+	extents.x = idMath::Fabs( maxs.x - center.x );
+	extents.y = idMath::Fabs( maxs.y - center.y );
+	extents.z = idMath::Fabs( maxs.z - center.z );
+
+	areaStack[0].node = NULL;
+	areaStack[0].nodeNum = nodeNum;
+	int stackDepth = 1;
+
+	while ( stackDepth > 0 ) {
+		stackDepth--;
+		areaStack_t *top = &areaStack[stackDepth];
+		node = top->node;
+		nodeNum = top->nodeNum;
+
+		if ( node ) {
+			if ( (*numAreas) >= maxAreas ) {
+				continue;
+			}
+			goto firstChild;
+		}
+
+		do {
+			if ( nodeNum < 0 ) {
+				nodeNum = -1 - nodeNum;
+
+				for ( i = 0; i < (*numAreas); i++ ) {
+					if ( areas[i] == nodeNum ) {
+						break;
+					}
+				}
+				if ( i >= (*numAreas) && (*numAreas) < maxAreas ) {
+					areas[*numAreas] = nodeNum;
+					(*numAreas)++;
+				}
+				break;
+			}
+
+			node = areaNodes + nodeNum;
+
+			// the normal's signs are not taken off, unlike idBounds::PlaneSide
+			float d1 = node->plane.Distance( center );
+			float d2 = extents * node->plane.Normal();
+
+			if ( d1 - d2 > ON_EPSILON ) {
+firstChild:
+				nodeNum = node->children[0];
+			} else if ( d1 + d2 < -ON_EPSILON ) {
+				nodeNum = node->children[1];
+			} else {
+				if ( node->children[1] != 0 ) {
+					areaStack_t *push = &areaStack[stackDepth++];
+					push->node = node;
+					push->nodeNum = nodeNum;
+					push = &areaStack[stackDepth++];
+					push->node = NULL;
+					push->nodeNum = node->children[1];
+					break;
+				}
+				nodeNum = node->children[0];
+			}
+		} while ( nodeNum != 0 );
+	}
+}
+#else
 void idRenderWorldLocal::BoundsInAreas_r( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {
 	int side, i;
 	areaNode_t *node;
@@ -1078,6 +1159,7 @@ void idRenderWorldLocal::BoundsInAreas_r( int nodeNum, const idBounds &bounds, i
 
 	return;
 }
+#endif
 
 /*
 ===================

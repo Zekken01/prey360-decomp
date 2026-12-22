@@ -1824,7 +1824,11 @@ bool hhMonsterAI::TestMeleeDef( const char *meleeDefName ) const {
 
 void hhMonsterAI::PrintDebug() {
 	if ( enemy.IsValid()  ) {
+#ifdef _XENON
+		int dist = int(( GetPhysics()->GetOrigin() - enemy->GetPhysics()->GetOrigin() ).Length());
+#else
 		int dist = int(( GetPhysics()->GetOrigin() - enemy->GetPhysics()->GetOrigin() ).LengthFast());
+#endif
 		gameLocal.Printf( "  Enemy: %s\n", enemy->GetName() );
 		gameLocal.Printf( "  Distance to Enemy: %d\n", dist );
 		gameLocal.Printf( "  Enemy Area: %i\n", PointReachableAreaNum(enemy->GetOrigin()) );

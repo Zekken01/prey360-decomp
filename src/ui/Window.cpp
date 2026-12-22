@@ -141,6 +141,10 @@ const char *idWindow::ScriptNames[] = {
 #endif
 };
 
+#ifdef _XENON
+int xenonPadState[10];		// XENON: per gamepad control, used by HandleEvent (0x82E7CB80). Name UNVERIFIED
+#endif
+
 /*
 ================
 idWindow::CommonInit
@@ -192,6 +196,11 @@ void idWindow::CommonInit() {
 	}
 
 	hideCursor = false;
+#ifdef _XENON
+	for ( int j = 0; j < 10; j++ ) {
+		xenonPadState[j] = -1;
+	}
+#endif
 }
 
 /*
@@ -3553,6 +3562,7 @@ void idWindow::ReadFromDemoFile( class idDemoFile *f, bool rebuild ) {
 idWindow::WriteToDemoFile
 ================
 */
+#ifndef _XENON	// XENON: no gui demos
 void idWindow::WriteToDemoFile( class idDemoFile *f ) {
 	// HUMANHEAD: written from the Mac binary. Same delta scheme as
 	// idSimpleWindow::WriteToDemoFile, then the draw windows.
@@ -3749,6 +3759,7 @@ void idWindow::WriteToDemoFile( class idDemoFile *f ) {
 		}
 	}
 }
+#endif
 
 /*
 ===============
@@ -3808,19 +3819,20 @@ idWindow *idWindow::GetDefinedVarOwner( idWinVar *var ) {
 	int i;
 	int c = definedVars.Num();
 	for ( i = 0; i < c; i++ ) {
-		if ( definedVars[i] == var ) {
+		if ( var == definedVars[i] ) {
 			return this;
 		}
 	}
+	idWindow *owner = NULL;
 	for ( i = 0; i < drawWindows.Num(); i++ ) {
 		if ( drawWindows[i].win ) {
-			idWindow *owner = drawWindows[i].win->GetDefinedVarOwner( var );
+			owner = drawWindows[i].win->GetDefinedVarOwner( var );
 			if ( owner ) {
-				return owner;
+				break;
 			}
 		}
 	}
-	return NULL;
+	return owner;
 }
 
 /*

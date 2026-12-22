@@ -5,6 +5,9 @@
 #pragma hdrstop
 
 #include "../Game_local.h"
+#ifdef _XENON
+#include "../../venom/vxStats.h"
+#endif
 
 #include "TypeInfo.h"
 
@@ -480,6 +483,9 @@ void Cmd_God_f( const idCmdArgs &args ) {
 	} else {
 		player->godmode = true;
 		msg = "godmode ON\n";
+#ifdef _XENON
+		xenonStats.Suspend();	// no achievements for cheaters
+#endif
 	}
 
 	gameLocal.Printf( "%s", msg );

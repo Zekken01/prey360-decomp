@@ -778,6 +778,11 @@ int idCollisionModelManagerLocal::PointFurthestFromPlane( const cm_traceWork_t *
 			q = - b - sqrtd;
 		}
 		frac1 = q / a;
+#ifdef _XENON
+		if ( q < idMath::FLT_EPSILON ) {
+			q = idMath::FLT_EPSILON;
+		}
+#endif
 		frac2 = c / q;
 	}
 

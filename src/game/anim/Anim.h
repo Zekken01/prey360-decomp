@@ -707,6 +707,9 @@ private:
 	idHashTable<idMD5Anim *>	animations;
 	idStrList					jointnames;
 	idHashIndex					jointnamesHash;
+#ifdef _XENON
+	idStr						xenonUnknown3C;		// UNKNOWN
+#endif
 };
 
 #endif /* !__ANIM_H__ */

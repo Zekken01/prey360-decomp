@@ -2162,7 +2162,11 @@ bool idAI::SlideToPosition( const idVec3 &pos, float time ) {
 		if ( move.moveType != MOVETYPE_FLY ) {
 			move.moveDir.z = 0.0f;
 		}
+#ifdef _XENON
+		move.speed = move.moveDir.Length();
+#else
 		move.speed = move.moveDir.LengthFast();
+#endif
 	}
 
 	return true;

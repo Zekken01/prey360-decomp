@@ -1288,12 +1288,12 @@ Mem_ClearedAlloc
 void *Mem_ClearedAlloc( const int size ) {
 #ifdef _XENON
 	Mem_SetAttributes();
-	if ( size ) {
-		void *mem = XMemAlloc( size, mem_xallocAttributes );
-		XMemSet( mem, 0, size );
-		return mem;
+	if ( !size ) {
+		return NULL;
 	}
-	return NULL;
+	void *mem = XMemAlloc( size, mem_xallocAttributes );
+	XMemSet( mem, 0, size );
+	return mem;
 #else
 	void *mem = Mem_Alloc( size );
 	SIMDProcessor->Memset( mem, 0, size );

@@ -908,6 +908,9 @@ void idSessionLocal::StartWipe( const char *_wipeMaterial, bool hold ) {
 	wipeStartTic = com_ticNumber;
 	// HUMANHEAD: a zero wipe time still gets a short wipe
 	wipeStopTic = wipeStartTic + 1000.0f / USERCMD_MSEC * ( com_wipeSeconds.GetFloat() == 0.0f ? 0.1f : com_wipeSeconds.GetFloat() );
+#ifdef _XENON
+	wipeStopTic++;
+#endif
 	// HUMANHEAD END
 	wipeHold = hold;
 }
@@ -3461,7 +3464,15 @@ void idSessionLocal::Draw() {
 			game->Draw( GetLocalClientNum() );
 		}
 
+#ifdef _XENON
+		if ( guiActive == guiMainMenu ) {
+			xenonTextMode = TEXTMODE_MENU;
+		}
 		guiActive->Redraw( com_frameTime );
+		xenonTextMode = TEXTMODE_GUI;
+#else
+		guiActive->Redraw( com_frameTime );
+#endif
 	} else if ( readDemo ) {
 		// HUMANHEAD: optionally capture the demo view to an image first
 		if ( g_rdRenderScratch ) {
@@ -3903,10 +3914,10 @@ void idSessionLocal::RunGameTic() {
 	gameReturn_t	ret = game->RunFrame( &cmd );
 
 	int end = Sys_Milliseconds();
-	time_gameFrame += end - start;	// note time used for com_speeds
 #ifdef _XENON
 	xenonFrameStats[4] = end - start;
 #endif
+	time_gameFrame += end - start;	// note time used for com_speeds
 
 #ifndef _XENON
 	// check for constency failure from a recorded command
@@ -4767,8 +4778,10 @@ static void Session_PromptKey_f( const idCmdArgs &args ) {
 					}
 				}
 				if ( canExit ) {
+#ifndef _XENON
 					// make sure that's saved on file
 					sessLocal.WriteCDKey();
+#endif
 					sessLocal.MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_04307" ), common->GetLanguageDict()->GetString( "#str_04305" ), true, NULL, NULL, true );
 					break;
 				}

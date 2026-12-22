@@ -38,6 +38,10 @@ const int VIRTUAL_WIDTH = 640;
 const int VIRTUAL_HEIGHT = 480;
 const int BLINK_DIVISOR = 200;
 
+#ifdef _XENON
+const char BUTTON_ESCAPE = '\xA3';			// XENON: followed by the digit of a gamepad button icon
+#endif
+
 class idDeviceContext {
 public:
 	idDeviceContext();
@@ -136,6 +140,9 @@ private:
 	int					DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int cursor = -1);
 	void				PaintChar(float x,float y,float width,float height,float scale,float	s,float	t,float	s2,float t2,const idMaterial *hShader);
 	void				SetFontByScale( float scale );
+#ifdef _XENON
+	float				CharWidthFloat( const char c, float scale );
+#endif
 	void				Clear( void );
 
 // HUMANHEAD: 0x20 bytes before cursorImages (0x20) in the Mac binary.
@@ -151,8 +158,7 @@ private:
 	int					splinePoints;		// HUMANHEAD: set by hhSplineWindow::Draw; name UNVERIFIED
 // HUMANHEAD END
 #ifdef _XENON
-	// XENON: retail has 0x28 more bytes before cursorImages (whiteImage at 0x70, activeFont at 0x74). UNKNOWN.
-	int					xenonUnknown[10];
+	const idMaterial	*buttonIcons[10];	// XENON: gamepad buttons, drawn by DrawText for BUTTON_ESCAPE. Name UNVERIFIED
 #endif
 	const idMaterial	*cursorImages[CURSOR_COUNT];
 	const idMaterial	*scrollBarImages[SCROLLBAR_COUNT];

@@ -750,7 +750,17 @@ void hhPlayerView::RenderPlayerView( idUserInterface *hud ) {
 	// HUMANHEAD: Draw the HUD after all over overlay effects.
 	if (hud) {
 		hud->SetStateBool("letterbox", bLetterBox);
+#ifdef _XENON
+		xenonTextMode = TEXTMODE_HUD;
+		if ( r_aspectRatio.GetInteger() ) {
+			xenonWideHud = 1;
+		}
 		player->DrawHUD( hud );
+		xenonTextMode = TEXTMODE_GUI;
+		xenonWideHud = 0;
+#else
+		player->DrawHUD( hud );
+#endif
 	}
 
 	if ( net_clientLagOMeter.GetBool() && lagoMaterial && gameLocal.isClient ) {

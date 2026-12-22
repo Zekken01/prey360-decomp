@@ -735,25 +735,138 @@ void idDeviceContext::SetFontByScale(float scale) {
 	// HUMANHEAD: the medium font gives way to the large one sooner on
 	// screens smaller than 1280x1024
 	float smallLimit = gui_smallFontLimit.GetFloat();
-	float mediumLimit = gui_mediumFontLimit.GetFloat();
 	float screenScale = ( renderSystem->GetScreenWidth() / 1280.0f ) * ( renderSystem->GetScreenHeight() / 1024.0f );
+	float mediumLimit = gui_mediumFontLimit.GetFloat();
+#ifndef _XENON
 	mediumLimit += ( screenScale > 1.0f ? 1.0f : screenScale ) * -0.3f;
+#endif
 
 	if (scale <= smallLimit) {
 		useFont = &activeFont->fontInfoSmall;
 		activeFont->maxHeight = activeFont->maxHeightSmall;
 		activeFont->maxWidth = activeFont->maxWidthSmall;
+#ifdef _XENON
+		activeFont->baseline = activeFont->baselines[0];
+#endif
 	} else if (scale <= mediumLimit) {
 		useFont = &activeFont->fontInfoMedium;
 		activeFont->maxHeight = activeFont->maxHeightMedium;
 		activeFont->maxWidth = activeFont->maxWidthMedium;
+#ifdef _XENON
+		activeFont->baseline = activeFont->baselines[1];
+#endif
 	} else {
 		useFont = &activeFont->fontInfoLarge;
 		activeFont->maxHeight = activeFont->maxHeightLarge;
 		activeFont->maxWidth = activeFont->maxWidthLarge;
+#ifdef _XENON
+		activeFont->baseline = activeFont->baselines[2];
+#endif
 	}
 }
 
+#ifdef _XENON
+// XENON: which kind of screen is being drawn, see the enum in DeviceContext.h (0x82A3B47C)
+int		xenonTextMode = TEXTMODE_GUI;
+// XENON: the HUD is being drawn with a wide aspect ratio (0x82E82024)
+int		xenonWideHud = 0;
+
+// XENON: the color escape in effect where the last line ended; the next line starts with it (0x829C0F8C)
+static idStr	lastColor;
+
+/*
+=============
+idDeviceContext::DrawText
+
+XENON: BUTTON_ESCAPE and a digit draw a gamepad button icon as high as the letter X
+=============
+*/
+int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int cursor) {
+	int			len, count;
+	idVec4		newColor;
+	const glyphInfo_t *glyph;
+	float		useScale;
+	SetFontByScale(scale);
+	useScale = scale * useFont->glyphScale;
+	count = 0;
+	if ( text && color.w != 0.0f ) {
+		const unsigned char	*s = (const unsigned char*)text;
+		renderSystem->SetColor(color);
+		memcpy(&newColor[0], &color[0], sizeof(idVec4));
+		len = strlen(text);
+
+		while (s && *s && count < len) {
+			if ( *s < GLYPH_START || *s > GLYPH_END ) {
+				s++;
+				continue;
+			}
+			glyph = &useFont->glyphs[*s];
+
+			if ( idStr::IsColor((const char*)s) ) {
+				if ( *(s+1) == C_COLOR_DEFAULT ) {
+					newColor = color;
+				} else {
+					newColor = idStr::ColorForIndex( *(s+1) );
+					newColor[3] = color[3];
+				}
+				if (cursor == count || cursor == count+1) {
+					float partialSkip = ( glyph->xSkip * useScale ) / 5.0f;
+					if ( cursor == count ) {
+						partialSkip *= 2.0f;
+					} else {
+						renderSystem->SetColor(newColor);
+					}
+					DrawEditCursor(x - partialSkip, y, scale);
+				}
+				renderSystem->SetColor(newColor);
+
+				char	escape[3];
+				escape[0] = s[0];
+				escape[1] = s[1];
+				escape[2] = '\0';
+				lastColor = escape;
+
+				s += 2;
+				count += 2;
+			} else if ( *(const char *)s == BUTTON_ESCAPE ) {
+				const glyphInfo_t *letter = &useFont->glyphs['X'];
+
+				s++;
+				x += useFont->glyphs[' '].xSkip * useScale;
+
+				idVec4	iconColor = colorWhite;
+				iconColor.w = color.w;
+
+				const idMaterial *icon = buttonIcons[ *s - '0' ];
+				float iconY = y - ( letter->top * useScale + letter->imageHeight * 0.5f );
+				if ( xenonWideHud ) {
+					DrawMaterial( x, iconY, letter->imageHeight * useScale * 1.85f, letter->imageHeight * useScale * 2.5f, icon, iconColor );
+				} else {
+					DrawMaterial( x, iconY, letter->imageHeight * useScale * 2.5f, letter->imageHeight * useScale * 2.5f, icon, iconColor );
+				}
+				x += letter->imageHeight * useScale * 2.5f;
+				s++;
+				count += 2;
+				renderSystem->SetColor(color);
+			} else {
+				float yadj = useScale * glyph->top;
+				PaintChar(x,y - yadj,glyph->imageWidth,glyph->imageHeight,useScale,glyph->s,glyph->t,glyph->s2,glyph->t2,glyph->glyph);
+
+				if (cursor == count) {
+					DrawEditCursor(x, y, scale);
+				}
+				x += glyph->xSkip * useScale;
+				s++;
+				count++;
+			}
+		}
+		if (cursor == len) {
+			DrawEditCursor(x, y, scale);
+		}
+	}
+	return count;
+}
+#else
 int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const char *text, float adjust, int limit, int style, int cursor) {
 	int			len, count;
 	idVec4		newColor;
@@ -822,6 +935,7 @@ int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const
 	}
 	return count;
 }
+#endif
 
 void idDeviceContext::SetSize(float width, float height) {
 	vidWidth = VIRTUAL_WIDTH;
@@ -843,6 +957,14 @@ int idDeviceContext::CharWidth( const char c, float scale ) {
 	return idMath::FtoiFast( glyph->xSkip * useScale );
 }
 
+#ifdef _XENON
+// XENON: CharWidth without the rounding (0x8273C970). Name UNVERIFIED
+float idDeviceContext::CharWidthFloat( const char c, float scale ) {
+	SetFontByScale( scale );
+	return useFont->glyphs[(const unsigned char)c].xSkip * ( scale * useFont->glyphScale );
+}
+#endif
+
 int idDeviceContext::TextWidth( const char *text, float scale, int limit ) {
 	int i, width;
 
@@ -858,6 +980,11 @@ int idDeviceContext::TextWidth( const char *text, float scale, int limit ) {
 		for ( i = 0; text[i] != '\0' && i < limit; i++ ) {
 			if ( idStr::IsColor( text + i ) ) {
 				i++;
+#ifdef _XENON
+			} else if ( text[i] == BUTTON_ESCAPE ) {
+				width += glyphs['X'].imageHeight * 2.5f;
+				i++;
+#endif
 			} else {
 				width += glyphs[((const unsigned char *)text)[i]].xSkip;
 			}
@@ -866,6 +993,11 @@ int idDeviceContext::TextWidth( const char *text, float scale, int limit ) {
 		for ( i = 0; text[i] != '\0'; i++ ) {
 			if ( idStr::IsColor( text + i ) ) {
 				i++;
+#ifdef _XENON
+			} else if ( text[i] == BUTTON_ESCAPE ) {
+				width += glyphs['X'].imageHeight * 2.5f;
+				i++;
+#endif
 			} else {
 				width += glyphs[((const unsigned char *)text)[i]].xSkip;
 			}
@@ -1013,6 +1145,159 @@ void idDeviceContext::DrawEditCursor( float x, float y, float scale ) {
  	PaintChar(x, y - yadj,glyph2->imageWidth,glyph2->imageHeight,useScale,glyph2->s,glyph2->t,glyph2->s2,glyph2->t2,glyph2->glyph);
 }
 
+#ifdef _XENON
+int idDeviceContext::DrawText( const char *text, float textScale, int textAlign, idVec4 color, idRectangle rectDraw, bool wrap, int cursor, bool calcOnly, idList<int> *breaks, int limit ) {
+	const char	*p, *newLinePtr;
+	char		buff[1024];
+	int			len, newLine, count;
+	float		y;
+	float		textWidth, newLineWidth;
+
+	float		charSkip = MaxCharWidth( textScale ) + 1;
+	float		lineSkip = MaxCharHeight( textScale );
+
+	float		cursorSkip = ( cursor >= 0 ? charSkip : 0 );
+
+	bool		lineBreak, wordBreak;
+
+	SetFontByScale( textScale );
+
+	lastColor = S_COLOR_DEFAULT;
+
+	if ( !*text ) {
+		return 0;
+	}
+
+	// menus, the HUD and the in-game guis place their text differently
+	if ( xenonTextMode == TEXTMODE_MENU ) {
+		rectDraw.y += activeFont->baseline * useFont->glyphScale * textScale;
+	} else if ( xenonTextMode == TEXTMODE_TRANSLATION ) {
+		rectDraw.y -= activeFont->baseline * useFont->glyphScale * textScale * 2.0f;
+	} else if ( xenonTextMode != TEXTMODE_HUD ) {
+		rectDraw.y -= activeFont->baseline * useFont->glyphScale * textScale;
+	}
+
+	y = lineSkip + rectDraw.y;
+	len = 0;
+	buff[0] = '\0';
+	newLine = 0;
+	newLineWidth = 0;
+	newLinePtr = NULL;
+	p = text;
+
+	if ( breaks ) {
+		breaks->Append(0);
+	}
+	count = 0;
+	textWidth = 0;
+	lineBreak = false;
+	wordBreak = false;
+	while (p) {
+
+		if ( *p == '\n' || *p == '\r' || *p == '\0' ) {
+			lineBreak = true;
+			if ((*p == '\n' && *(p + 1) == '\r') || (*p == '\r' && *(p + 1) == '\n')) {
+				p++;
+			}
+		}
+
+		float nextCharWidth;
+		if ( idStr::IsColor( p ) || ( p > text && idStr::IsColor( p - 1 ) ) ) {
+			nextCharWidth = 0;
+		} else {
+			nextCharWidth = ( idStr::CharIsPrintable(*p) ? CharWidthFloat( *p, textScale ) : cursorSkip );
+		}
+
+		if ( ( textWidth + nextCharWidth ) > rectDraw.w ) {
+			// The next character will cause us to overflow, if we haven't yet found a suitable
+			// break spot, set it to be this character
+			if ( len > 0 && newLine == 0 ) {
+				newLine = len;
+				newLinePtr = p;
+				newLineWidth = textWidth;
+			}
+			wordBreak = true;
+		} else if ( lineBreak || ( wrap && (*p == ' ' || *p == '\t') ) ) {
+			// The next character is in view, so if we are a break character, store our position
+			newLine = len;
+			newLinePtr = p + 1;
+			newLineWidth = textWidth;
+		}
+
+		if ( lineBreak || wordBreak ) {
+			float x = rectDraw.x;
+
+			if (textAlign == ALIGN_RIGHT) {
+				x = rectDraw.x + rectDraw.w - newLineWidth - 3.0f;
+			} else if (textAlign == ALIGN_CENTER) {
+				x = rectDraw.x + (rectDraw.w - newLineWidth) / 2;
+			}
+
+			if ( wrap || newLine > 0 ) {
+				buff[newLine] = '\0';
+
+				// This is a special case to handle breaking in the middle of a word.
+				// if we didn't do this, the cursor would appear on the end of this line
+				// and the beginning of the next.
+				if ( wordBreak && cursor >= newLine && newLine == len ) {
+					cursor++;
+				}
+			}
+
+			if (!calcOnly) {
+				count += DrawText(x, y, textScale, color, buff, 0, 0, 0, cursor);
+			}
+
+			if ( cursor < newLine ) {
+				cursor = -1;
+			} else if ( cursor >= 0 ) {
+				cursor -= ( newLine + 1 );
+			}
+
+			if ( !wrap ) {
+				return newLine;
+			}
+
+			if ( ( limit && count > limit ) || *p == '\0' ) {
+				break;
+			}
+
+			y = y + lineSkip + 5;
+
+			if ( !calcOnly && y > rectDraw.Bottom() ) {
+				break;
+			}
+
+			p = newLinePtr;
+
+			if (breaks) {
+				breaks->Append(p - text);
+			}
+
+			// go on in the color this line ended with
+			strcpy( buff, lastColor );
+			len = strlen( buff );
+			newLine = 0;
+			newLineWidth = 0;
+			textWidth = 0;
+			lineBreak = false;
+			wordBreak = false;
+			continue;
+		}
+
+		buff[len++] = *p++;
+		buff[len] = '\0';
+		// update the width
+		if ( len > 1 && buff[len - 2] == BUTTON_ESCAPE ) {
+			textWidth += useFont->glyphs['X'].imageHeight * useFont->glyphScale * textScale * 2.5f;
+		} else if ( buff[len - 1] != BUTTON_ESCAPE && buff[len - 1] != C_COLOR_ESCAPE && ( len <= 1 || buff[len - 2] != C_COLOR_ESCAPE ) ) {
+			textWidth += useFont->glyphs[ (const unsigned char)buff[len - 1] ].xSkip * useFont->glyphScale * textScale;
+		}
+	}
+
+	return idMath::FtoiFast( rectDraw.w / charSkip );
+}
+#else
 int idDeviceContext::DrawText( const char *text, float textScale, int textAlign, idVec4 color, idRectangle rectDraw, bool wrap, int cursor, bool calcOnly, idList<int> *breaks, int limit ) {
 	const char	*p, *textPtr, *newLinePtr;
 	char		buff[1024];
@@ -1156,6 +1441,7 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
 
 	return idMath::FtoiFast( rectDraw.w / charSkip );
 }
+#endif
 
 /*
 =============

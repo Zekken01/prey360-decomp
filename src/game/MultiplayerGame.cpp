@@ -320,6 +320,9 @@ void idMultiplayerGame::ClearGuis() {
 	}		
 
 	scoreBoard->SetStateString("teamdm", "0");
+#ifdef _XENON
+	scoreBoard->SetStateString( "showTeamButton", "0" );
+#endif
 }
 
 /*
@@ -786,10 +789,18 @@ const char *idMultiplayerGame::GameFrags(idPlayer *localPlayer) {
 	if (fragLimit) {
 		if (localPlayer) {
 			if (gameLocal.gameType == GAME_TDM) {
+#ifdef _XENON
+				fragLimit = playerState[localPlayer->entityNumber].teamFragCount;
+#else
 				fragLimit -= playerState[localPlayer->entityNumber].teamFragCount;
+#endif
 			}
 			else {
+#ifdef _XENON
+				fragLimit = playerState[localPlayer->entityNumber].fragCount;
+#else
 				fragLimit -= playerState[localPlayer->entityNumber].fragCount;
+#endif
 			}
 			if (fragLimit < 0) {
 				fragLimit = 0;
@@ -2396,9 +2407,19 @@ bool idMultiplayerGame::Draw( int clientNum ) {
 		DrawChat();
 		if ( currentMenu == 1 ) {
 			UpdateMainGui();
+#ifdef _XENON
+			xenonTextMode = TEXTMODE_MENU;
+			mainGui->Redraw( com_frameTime );
+			xenonTextMode = TEXTMODE_GUI;
+#else
 			mainGui->Redraw( gameLocal.time );
+#endif
 		} else {
+#ifdef _XENON
+			msgmodeGui->Redraw( com_frameTime );
+#else
 			msgmodeGui->Redraw( gameLocal.time );
+#endif
 		}
 	} else {
 #if 0
@@ -2457,11 +2478,22 @@ bool idMultiplayerGame::Draw( int clientNum ) {
 			} else {
 				spectateGui->SetStateString( "vote", "" );
 			}
+#ifdef _XENON
+			spectateGui->Redraw( com_frameTime );
+#else
 			spectateGui->Redraw( gameLocal.time );
+#endif
 		}
 		DrawChat();
+#ifdef _XENON
+		UpdateScoreboard( mainGui, player );
+#else
 		DrawScoreBoard( player );
+#endif
 	}
+#ifdef _XENON
+	UpdateScoreboard( mainGui, player );	// XENON: the scoreboard is part of the menu
+#endif
 
 #if INGAME_DEBUGGER_ENABLED //HUMANHEAD rww - make debugger work in mp too
 	debugger.UpdateDebugger();
@@ -2745,7 +2777,11 @@ void idMultiplayerGame::DrawChat() {
 			}
 		}
 
+#ifdef _XENON
+		guiChat->Redraw( com_frameTime );
+#else
 		guiChat->Redraw( gameLocal.time );
+#endif
 	}
 //	HUMANHEAD END
 }

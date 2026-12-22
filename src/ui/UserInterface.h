@@ -17,6 +17,18 @@ class idFile;
 class idDemoFile;
 
 
+#ifdef _XENON
+// XENON: DrawText places text by the kind of screen. Names UNVERIFIED
+enum {
+	TEXTMODE_GUI,							// guis in the world
+	TEXTMODE_MENU,							// full screen menus
+	TEXTMODE_HUD,
+	TEXTMODE_TRANSLATION					// idWindow::DrawAlienTranslation
+};
+extern int	xenonTextMode;
+extern int	xenonWideHud;
+#endif
+
 class idUserInterface {
 public:
 	virtual						~idUserInterface() {};
@@ -94,6 +106,10 @@ public:
 	virtual void				SetCursor( float x, float y ) = 0;
 	virtual float				CursorX() = 0;
 	virtual float				CursorY() = 0;
+
+#ifdef _XENON
+	bool						xenonMarked;	// 0x04: set for every GUI by the manager's VenomMarkGuis. UNKNOWN name.
+#endif
 };
 
 

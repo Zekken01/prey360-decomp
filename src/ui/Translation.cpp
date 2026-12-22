@@ -204,7 +204,14 @@ void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
 		rect.y -= 6.0f;
 		color.w = alpha;
 	}
+#ifdef _XENON
+	int oldTextMode = xenonTextMode;
+	xenonTextMode = TEXTMODE_TRANSLATION;
 	dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+	xenonTextMode = oldTextMode;
+#else
+	dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+#endif
 	dc->alienPasses = 0;
 	dc->SetFont( fontNum );
 	dc->alienOffset.Zero();

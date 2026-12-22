@@ -447,6 +447,9 @@ static void R_AmbientNormalImage( idImage *image ) {
 		pics[i] = data[0][0];
 	}
 	// this must be a cube map for fragment programs to simply substitute for the normalization cube map
+#ifdef _XENON
+	image->unknown49 = true;
+#endif
 	image->GenerateCubeImage( pics, 2, TF_DEFAULT, true, TD_HIGH_QUALITY );
 }
 
@@ -671,6 +674,9 @@ static void makeNormalizeVectorCubeMap( idImage *image ) {
 		}
 	}
 
+#ifdef _XENON
+	image->unknown49 = true;
+#endif
 	image->GenerateCubeImage( (const byte **)pixels, size,
 						   TF_LINEAR, false, TD_HIGH_QUALITY ); 
 

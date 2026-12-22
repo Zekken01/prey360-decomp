@@ -107,6 +107,10 @@ typedef struct {
 	fontInfo_t			fontInfoSmall;
 	fontInfo_t			fontInfoMedium;
 	fontInfo_t			fontInfoLarge;
+#ifdef _XENON
+	int					baselines[3];		// XENON: per size, minus the deepest descender. Names UNVERIFIED
+	float				baseline;			// XENON: of the size in use, see idDeviceContext::SetFontByScale
+#endif
 	int					maxHeight;
 	int					maxWidth;
 	int					maxHeightSmall;

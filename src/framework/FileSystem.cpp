@@ -4471,7 +4471,11 @@ const idDict * idFileSystemLocal::GetMapDecl( int idecl ) {
 	const idDecl			*mapDecl;
 	const idDeclEntityDef	*mapDef;
 	int						numdecls = declManager->GetNumDecls( DECL_MAPDEF );
+#ifdef _XENON
+	searchpath_t			*search;
+#else
 	searchpath_t			*search = NULL;
+#endif
 	
 	if ( idecl < numdecls ) {
 		mapDecl = declManager->DeclByIndex( DECL_MAPDEF, idecl );

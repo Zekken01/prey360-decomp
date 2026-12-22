@@ -61,7 +61,9 @@ typedef struct {
 #ifdef _XENON
 	// XENON: 0x3C more bytes, the size of an XNADDR, XNKID and XNKEY (a system link host's
 	// address and session keys). UNVERIFIED
-	byte		xenonUnknown50C[0x3C];
+	struct {
+		byte	data[0x3C];
+	}			xenonUnknown50C;
 #endif
 } networkServer_t;
 

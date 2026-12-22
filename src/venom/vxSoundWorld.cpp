@@ -212,7 +212,7 @@ float vxSoundWorld::CurrentShakeAmplitudeForPosition( const int time, const idVe
 		return 0.0f;
 	}
 
-	localTime = soundSystemLocal.GetCurrent44kHzTime();
+	localTime = soundSystemLocal.GetHardwareTime();
 
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		vxSoundEmitter *sound = emitters[i];
@@ -634,7 +634,7 @@ void vxSoundWorld::PlaceListener( const idVec3& origin, const idMat3& axis,
 		return;
 	}
 
-	current44kHzTime = soundSystemLocal.GetCurrent44kHzTime();
+	current44kHzTime = soundSystemLocal.GetHardwareTime();
 
 	// we usually expect gameTime to be increasing by 16 or 32 msec, but when
 	// a cinematic is fast-forward skipped through, it can jump by a significant
@@ -836,7 +836,7 @@ void vxSoundWorld::WriteToSaveGame( idFile *savefile ) {
 	if ( pause44kHz > 0 ) {
 		currentSoundTime = pause44kHz;
 	} else {
-		currentSoundTime = soundSystemLocal.GetCurrent44kHzTime();
+		currentSoundTime = soundSystemLocal.GetHardwareTime();
 	}
 
 	// write listener data
@@ -986,7 +986,7 @@ void vxSoundWorld::ReadFromSaveGame( idFile *savefile ) {
 	savefile->ReadInt( savedSoundTime );
 
 	// we will adjust the sound starting times from those saved with the demo
-	currentSoundTime = soundSystemLocal.GetCurrent44kHzTime();
+	currentSoundTime = soundSystemLocal.GetHardwareTime();
 	soundTimeOffset = currentSoundTime - savedSoundTime;
 
 	// at the end of the level load we unpause the sound world and adjust the sound starting times once more
@@ -1200,7 +1200,7 @@ void vxSoundWorld::Pause( void ) {
 		return;
 	}
 
-	pause44kHz = soundSystemLocal.GetCurrent44kHzTime();
+	pause44kHz = soundSystemLocal.GetHardwareTime();
 
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		vxSoundEmitter *def = emitters[i];
@@ -1237,7 +1237,7 @@ void vxSoundWorld::UnPause( void ) {
 		return;
 	}
 
-	offset44kHz = soundSystemLocal.GetCurrent44kHzTime() - pause44kHz;
+	offset44kHz = soundSystemLocal.GetHardwareTime() - pause44kHz;
 	OffsetSoundTime( offset44kHz );
 
 	pause44kHz = -1;
@@ -1290,11 +1290,12 @@ vxSoundWorld::GetLocalRefSoundVolume
 ===============
 */
 float vxSoundWorld::GetLocalRefSoundVolume() {
-	if ( localSound ) {
-		soundShaderParms_t *parms = localSound->GetSoundParms( NULL, SCHANNEL_ONE );
-		if ( parms ) {
-			return parms->volume;
-		}
+	if ( !localSound ) {
+		return -60.0f;
+	}
+	soundShaderParms_t *parms = localSound->GetSoundParms( NULL, SCHANNEL_ONE );
+	if ( parms ) {
+		return parms->volume;
 	}
 	return -60.0f;
 }
@@ -1370,7 +1371,7 @@ void vxSoundWorld::PlayShaderDirectly( const char *shaderName, int channel ) {
 	localSound->StartSound( shader, ( channel == -1 ) ? SCHANNEL_ONE : channel , diversity, SSF_GLOBAL );
 
 	// in case we are at the console without a game doing updates, force an update
-	ForegroundUpdate( soundSystemLocal.GetCurrent44kHzTime() );
+	ForegroundUpdate( soundSystemLocal.GetHardwareTime() );
 }
 
 /*
@@ -1839,7 +1840,7 @@ void	vxSoundWorld::FadeSoundClasses( const int soundClass, const float to, const
 		// if we are recording an AVI demo, don't use hardware time
 		start44kHz = lastAVI44kHz + MIXBUFFER_SAMPLES;
 	} else {
-		start44kHz = soundSystemLocal.GetCurrent44kHzTime() + MIXBUFFER_SAMPLES;
+		start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
 	}
 
 	// fade it

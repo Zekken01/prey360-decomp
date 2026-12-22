@@ -501,6 +501,9 @@ viewLight_t *R_SetLightDefViewLight( idRenderLightLocal *light ) {
 	vLight->lightProject[3] = light->lightProject[3];
 	vLight->fogPlane = light->frustum[5];
 	vLight->frustumTris = light->frustumTris;
+#ifdef _XENON
+	light->frustumTris->bufferUsage = 0x2000;
+#endif
 	vLight->falloffImage = light->falloffImage;
 	vLight->lightShader = light->lightShader;
 	vLight->shaderRegisters = NULL;		// allocated and evaluated in R_AddLightSurfaces

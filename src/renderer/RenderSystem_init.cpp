@@ -2668,7 +2668,11 @@ idRenderSystemLocal::SupportsFragmentPrograms
 ========================
 */
 bool idRenderSystemLocal::SupportsFragmentPrograms( void ) {
+#ifdef _XENON
+	if ( r_skipPostProcess.GetBool() || !r_shaderLevel.GetBool() ) {
+#else
 	if ( r_skipPostProcess.GetBool() || !r_shaderLevel.GetBool() || r_skipNewAmbient.GetBool() ) {
+#endif
 		return false;
 	}
 	if ( glConfig.ARBFragmentProgramAvailable && backEndRenderer == BE_ARB2 ) {

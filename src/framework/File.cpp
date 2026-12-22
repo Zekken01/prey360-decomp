@@ -747,7 +747,11 @@ idFile_Memory::~idFile_Memory
 =================
 */
 idFile_Memory::~idFile_Memory( void ) {
+#ifdef _XENON
+	if ( filePtr && allocated > 0 && maxSize == 0 && fileSize ) {
+#else
 	if ( filePtr && allocated > 0 && maxSize == 0 ) {
+#endif
 		Mem_Free( filePtr );
 	}
 }

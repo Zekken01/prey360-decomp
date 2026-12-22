@@ -637,6 +637,7 @@ that differ from their defaults, then those fields; USE_LAST when the
 state is unchanged since the last frame.
 ================
 */
+#ifndef _XENON	// XENON: no gui demos
 void idSimpleWindow::WriteToDemoFile( idDemoFile *f ) {
 	if ( !demoState ) {
 		demoState = new hhDemoState;
@@ -795,6 +796,7 @@ void idSimpleWindow::WriteToDemoFile( idDemoFile *f ) {
 		f->WriteFloat( textScale );
 	}
 }
+#endif
 
 
 

@@ -658,7 +658,11 @@ void hhCreatureX::Event_RightGunDeath() {
 		if ( retractRightFx.IsValid() ) {
 			retractRightFx->SetOrigin( rightRetractBeam->GetTargetLocation() );
 		}
+#ifdef _XENON
+		if ( (lastTargetLocation - bonePos).Length() < 30.0f ) {
+#else
 		if ( (lastTargetLocation - bonePos).LengthFast() < 30.0f ) {
+#endif
 			explodeGun = true;
 			rightRetractBeam->Activate( false );
 		} else {
@@ -709,7 +713,11 @@ void hhCreatureX::Event_LeftGunDeath() {
 		if ( retractLeftFx.IsValid() ) {
 			retractLeftFx->SetOrigin( leftRetractBeam->GetTargetLocation() );
 		}
+#ifdef _XENON
+		if ( (lastTargetLocation - bonePos).Length() < 30.0f ) {
+#else
 		if ( (lastTargetLocation - bonePos).LengthFast() < 30.0f ) {
+#endif
 			explodeGun = true;
 			leftRetractBeam->Activate( false );
 		} else {

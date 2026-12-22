@@ -313,7 +313,7 @@ void idCmdSystemLocal::ExecNow_f( const idCmdArgs &args ) {
 	for ( const char *p = f; *p; p++ ) {
 		line += *p;
 		if ( *p == '\n' || *p == '\r' ) {
-			cmdSystemLocal.BufferCommandText( CMD_EXEC_NOW, line );
+			cmdSystemLocal.ExecuteCommandText( line );
 			line.Empty();
 		}
 	}

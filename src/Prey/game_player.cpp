@@ -1037,7 +1037,11 @@ hhPlayer::DrawHUD
 void hhPlayer::DrawHUD( idUserInterface *_hud ) {
 
 	if (guiOverlay) {
+#ifdef _XENON
+		guiOverlay->Redraw( com_frameTime );
+#else
 		guiOverlay->Redraw(gameLocal.realClientTime);
+#endif
 		sysEvent_t ev;
 		const char *command;
 		ev = sys->GenerateMouseMoveEvent( -2000, -2000 );
@@ -1082,7 +1086,11 @@ void hhPlayer::DrawHUD( idUserInterface *_hud ) {
 		DrawHUDVehicle( _hud );
 	}
 	else {
+#ifdef _XENON
+		_hud->Redraw( com_frameTime );
+#else
 		_hud->Redraw( gameLocal.realClientTime );
+#endif
 	}
 	//HUMANHEAD END
 
@@ -1090,7 +1098,11 @@ void hhPlayer::DrawHUD( idUserInterface *_hud ) {
 	if ( !GuiActive() ) {
 		if ( cursor ) {
 			UpdateCrosshairs();
+#ifdef _XENON
+			cursor->Redraw( com_frameTime );
+#else
 			cursor->Redraw( gameLocal.realClientTime );
+#endif
 		}
 	}
 }
@@ -2327,7 +2339,11 @@ void hhPlayer::BobCycle( const idVec3 &pushVelocity ) {
 	gravityDir = -cameraInterpolator.GetCurrentUpVector();
 	//HUMANHEAD END
 	vel = velocity - ( velocity * gravityDir ) * gravityDir;
+#ifdef _XENON
+	xyspeed = vel.Length();
+#else
 	xyspeed = vel.LengthFast();
+#endif
 
 	// do not evaluate the bob for other clients
 	// when doing a spectate follow, don't do any weapon bobbing

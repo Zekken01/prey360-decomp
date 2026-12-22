@@ -65,6 +65,9 @@ idRenderModelStatic::idRenderModelStatic() {
 	reloadable = true;
 	levelLoadReferenced = false;
 	timeStamp = 0;
+#ifdef _XENON
+	xenonUnknown50 = 4;
+#endif
 #if _HH_RENDERDEMO_HACKS
 	bIsGUM = false;	// HUMANHEAD
 #endif

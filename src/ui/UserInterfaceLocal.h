@@ -105,9 +105,6 @@ public:
 	float						GetTranslation() const { return translation; }	// HUMANHEAD
 
 private:
-#ifdef _XENON
-	bool						xenonMarked;	// XENON: set for every GUI by the manager's VenomMarkGuis. UNKNOWN name.
-#endif
 	float						translation;	// HUMANHEAD: alien-text translation amount at 0x4 (read by idWindow::Draw); name UNVERIFIED
 	bool						active;
 	bool						loading;

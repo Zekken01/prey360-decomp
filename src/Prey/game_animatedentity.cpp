@@ -377,13 +377,21 @@ bool hhAnimatedEntity::StartSoundShader( const idSoundShader *shader, const s_ch
 
 	// need to track 'nextSilentTime' locally also, so if a tiny sound is played after a longer sound, it doesn't think silence will follow short sound
 	if (channel == SND_CHANNEL_VOICE && (localLength > 0) && (gameLocal.time + localLength > nextSilentTime)) {
+#ifdef _XENON
+		nextSilentTime = gameLocal.time + localLength + 16;
+#else
 		nextSilentTime = gameLocal.time + localLength;
+#endif
 
 		// If there's already a thread waiting for silence and this sound pushes silence out further, repost an event for it
 		if (waitingThread) {
 			CancelEvents(&EV_Silent);
 			int time = localLength+silentTimeOffset;
+#ifdef _XENON
+			time = idMath::ClampInt(16, time, time);
+#else
 			time = idMath::ClampInt(1, time, time);	// Keep positive and wait at least 1ms
+#endif
 			PostEventMS(&EV_Silent, time);
 		}
 	}

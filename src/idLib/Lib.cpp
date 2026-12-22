@@ -390,6 +390,15 @@ void RevBitFieldSwap( void *bp, int elsize) {
 	while ( elsize-- ) {
 		v = *p;
 		t = v;
+#ifdef _XENON
+		for (i = 7; i; i--)
+		{
+			t |= v & 1;
+			t <<= 1;
+			v >>= 1;
+		}
+		*p++ = t | ( v & 1 );
+#else
 		for (i = 7; i; i--)
 		{
 			t <<= 1;
@@ -397,6 +406,7 @@ void RevBitFieldSwap( void *bp, int elsize) {
 			t |= v & 1;
 		}
 		*p++ = t;
+#endif
 	}
 }
 

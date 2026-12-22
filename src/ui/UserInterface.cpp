@@ -713,6 +713,7 @@ void idUserInterfaceLocal::SetDemoGuiSource( const char *sourceName ) {
 	source = sourceName;
 }
 
+#ifndef _XENON	// XENON: no gui demos
 void idUserInterfaceLocal::WriteToDemoFile( class idDemoFile *f ) {
 	// HUMANHEAD: no state dict; the active flag is written last
 	if (desktop) {
@@ -723,6 +724,7 @@ void idUserInterfaceLocal::WriteToDemoFile( class idDemoFile *f ) {
 	f->WriteFloat( cursorY );
 	f->Write( &active, sizeof( active ) );
 }
+#endif
 
 bool idUserInterfaceLocal::WriteToSaveGame( idFile *savefile ) const {
 	int len;

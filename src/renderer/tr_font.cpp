@@ -258,7 +258,7 @@ readFloat
 */
 float readFloat( void ) {
 	poor	me;
-#ifdef __ppc__
+#if defined( __ppc__ ) || defined( _XENON )
 	me.fred[0] = fdFile[fdOffset+3];
 	me.fred[1] = fdFile[fdOffset+2];
 	me.fred[2] = fdFile[fdOffset+1];
@@ -352,6 +352,9 @@ bool idRenderSystemLocal::RegisterFont( const char *fontName, fontInfoEx_t &font
 		fileSystem->ReadFile( name, &faceData, &ftime );
 		fdOffset = 0;
 		fdFile = reinterpret_cast<unsigned char*>(faceData);
+#ifdef _XENON
+		int descent = 0;
+#endif
 		for( i = 0; i < GLYPHS_PER_FONT; i++ ) {
 			outFont->glyphs[i].height		= readInt();
 			outFont->glyphs[i].top			= readInt();
@@ -368,12 +371,21 @@ bool idRenderSystemLocal::RegisterFont( const char *fontName, fontInfoEx_t &font
 			//FIXME: the +6, -6 skips the embedded fonts/ 
 			memcpy( outFont->glyphs[i].shaderName, &fdFile[fdOffset + 6], 32 - 6 );
 			fdOffset += 32;
+#ifdef _XENON
+			if ( outFont->glyphs[i].height - outFont->glyphs[i].top > descent ) {
+				descent = outFont->glyphs[i].height - outFont->glyphs[i].top;
+			}
+#endif
 		}
 		outFont->glyphScale = readFloat();
 
 		int mw = 0;
 		int mh = 0;
 		for (i = GLYPH_START; i < GLYPH_END; i++) {
+#ifdef _XENON
+			// XENON: measure from the deepest descender
+			outFont->glyphs[i].top += descent;
+#endif
 			idStr::snPrintf(name, sizeof(name), "%s/%s", fontName, outFont->glyphs[i].shaderName);
 			outFont->glyphs[i].glyph = declManager->FindMaterial(name);
 			outFont->glyphs[i].glyph->SetSort( SS_GUI );
@@ -384,6 +396,17 @@ bool idRenderSystemLocal::RegisterFont( const char *fontName, fontInfoEx_t &font
 				mw = outFont->glyphs[i].xSkip;
 			}
 		}
+#ifdef _XENON
+		font.baselines[fontCount] = -descent;
+		if ( !idStr::Cmp( fontName, "fonts/english/menu" ) ) {
+			if ( fontCount == 2 ) {
+				font.baselines[fontCount] -= 3.0f;
+			} else {
+				font.baselines[fontCount] += 3.0f;
+			}
+			mh /= 2;
+		}
+#endif
 		if (fontCount == 0) {
 			font.maxWidthSmall = mw;
 			font.maxHeightSmall = mh;
