@@ -22,6 +22,9 @@ public:
 #if defined( _XENON ) // was MACOS_X see comments concerning DRAWVERT_PADDED in Simd_Altivec.h; XENON: retail idDrawVert is 64 bytes
 	float			padding;
 #endif
+#ifdef _XENON
+	idDrawVert &	operator=( const idDrawVert &a );		// XENON: every vertex assignment in retail is an XMemCpy
+#endif
 	float			operator[]( const int index ) const;
 	float &			operator[]( const int index );
 
@@ -35,6 +38,13 @@ public:
 	void			SetColor( dword color );
 	dword			GetColor( void ) const;
 };
+
+#ifdef _XENON
+ID_INLINE idDrawVert &idDrawVert::operator=( const idDrawVert &a ) {
+	XMemCpy( this, &a, sizeof( *this ) );
+	return *this;
+}
+#endif
 
 ID_INLINE float idDrawVert::operator[]( const int index ) const {
 	assert( index >= 0 && index < 5 );

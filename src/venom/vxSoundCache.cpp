@@ -311,10 +311,10 @@ void idSoundSample::Load( void ) {
 		XAUDIOSOURCEFORMAT format;
 		DWORD duration;
 		stream->GetFormat( 0, &format );
-		objectInfo.nChannels = format.Stream[0].ChannelCount;
+		objectInfo.nChannels = format.NumStreams;		// XENON: the stream count, as in retail
 		objectInfo.nSamplesPerSec = format.Stream[0].SampleRate;
 		stream->GetDuration( 0, &duration );
-		objectSize = format.Stream[0].ChannelCount * duration;
+		objectSize = format.NumStreams * duration;
 		return;
 	}
 

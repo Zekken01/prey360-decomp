@@ -35,7 +35,7 @@ public:
 	idStr				unknownStrA4;						// 0xA4: UNKNOWN
 	idStr				unknownStrC4;						// 0xC4: UNKNOWN
 	idStr				unknownStrE4;						// 0xE4: UNKNOWN
-	idStr				unknownStr104;						// 0x104: UNKNOWN
+	idStr				exePath;							// 0x104: main stores the path of default.xex. Name UNVERIFIED
 	byte				unknown124[0x13C - 0x124];			// UNKNOWN
 	int					overrideClearColor;					// 0x13C
 	D3DCOLOR			clearColor;							// 0x140
@@ -246,7 +246,8 @@ public:
 	bool				unknown40;							// 0x40: UNKNOWN, RB_SetBuffer clears instead of setting the buffer while set
 	bool				presentDisabled;					// 0x41: GLimp_SwapBuffers does nothing while set
 	bool				unknown42;							// 0x42: cleared by the loading-screen thread when it stops
-	byte				unknown43[0x45 - 0x43];				// UNKNOWN
+	byte				unknown43;							// UNKNOWN
+	bool				loadingScreenActive;				// 0x44: main waits until it is clear. Name UNVERIFIED
 	bool				shadersDisabled;					// 0x45: the shader loaders do nothing while set. Name UNVERIFIED
 	bool				threadOwned;						// 0x46: another thread holds the device
 	byte				unknown47;

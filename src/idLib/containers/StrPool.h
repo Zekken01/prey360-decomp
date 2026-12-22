@@ -39,9 +39,23 @@ private:
 	mutable int			numUsers;
 };
 
+#ifdef _XENON
+// XENON: one lock for every string pool, because several threads use idDict. main creates it.
+// (0x82E3C8A8, defined in win_main.cpp; name UNVERIFIED)
+extern CRITICAL_SECTION	strPoolLock;
+#define STRPOOL_ENTER()		EnterCriticalSection( &strPoolLock )
+#define STRPOOL_LEAVE()		LeaveCriticalSection( &strPoolLock )
+#else
+#define STRPOOL_ENTER()
+#define STRPOOL_LEAVE()
+#endif
+
 class idStrPool {
 public:
 						idStrPool() { caseSensitive = true; }
+#ifdef _XENON
+						~idStrPool() { Clear(); }
+#endif
 
 	void				SetCaseSensitive( bool caseSensitive );
 
@@ -80,18 +94,23 @@ ID_INLINE const idPoolStr *idStrPool::AllocString( const char *string ) {
 	int i, hash;
 	idPoolStr *poolStr;
 
+	STRPOOL_ENTER();
 	hash = poolHash.GenerateKey( string, caseSensitive );
 	if ( caseSensitive ) {
 		for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-			if ( pool[i]->Cmp( string ) == 0 ) {
-				pool[i]->numUsers++;
+			const idPoolStr *entry = pool[i];
+			if ( entry && entry->Cmp( string ) == 0 ) {
+				entry->numUsers++;
+				STRPOOL_LEAVE();
 				return pool[i];
 			}
 		}
 	} else {
 		for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-			if ( pool[i]->Icmp( string ) == 0 ) {
-				pool[i]->numUsers++;
+			const idPoolStr *entry = pool[i];
+			if ( entry && entry->Icmp( string ) == 0 ) {
+				entry->numUsers++;
+				STRPOOL_LEAVE();
 				return pool[i];
 			}
 		}
@@ -102,6 +121,7 @@ ID_INLINE const idPoolStr *idStrPool::AllocString( const char *string ) {
 	poolStr->pool = this;
 	poolStr->numUsers = 1;
 	poolHash.Add( hash, pool.Append( poolStr ) );
+	STRPOOL_LEAVE();
 	return poolStr;
 }
 
@@ -116,31 +136,37 @@ ID_INLINE void idStrPool::FreeString( const idPoolStr *poolStr ) {
 	assert( poolStr->numUsers >= 1 );
 	assert( poolStr->pool == this );
 
+	STRPOOL_ENTER();
 	poolStr->numUsers--;
 	if ( poolStr->numUsers <= 0 ) {
 		hash = poolHash.GenerateKey( poolStr->c_str(), caseSensitive );
 		if ( caseSensitive ) { 
 			for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-				if ( pool[i]->Cmp( poolStr->c_str() ) == 0 ) {
+				const idPoolStr *entry = pool[i];
+				if ( entry && entry->Cmp( poolStr->c_str() ) == 0 ) {
 					break;
 				}
 			}
 		} else {
 			for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-				if ( pool[i]->Icmp( poolStr->c_str() ) == 0 ) {
+				const idPoolStr *entry = pool[i];
+				if ( entry && entry->Icmp( poolStr->c_str() ) == 0 ) {
 					break;
 				}
 			}
 		}
 		assert( i != -1 );
+#ifndef _XENON
 		if ( i < 0 ) {	// HUMANHEAD: not in the pool
 			return;
 		}
+#endif
 		assert( pool[i] == poolStr );
 		delete pool[i];
 		pool.RemoveIndex( i );
 		poolHash.RemoveIndex( hash, i );
 	}
+	STRPOOL_LEAVE();
 }
 
 /*
@@ -152,11 +178,14 @@ ID_INLINE const idPoolStr *idStrPool::CopyString( const idPoolStr *poolStr ) {
 
 	assert( poolStr->numUsers >= 1 );
 
+	STRPOOL_ENTER();
 	if ( poolStr->pool == this ) {
 		// the string is from this pool so just increase the user count
 		poolStr->numUsers++;
+		STRPOOL_LEAVE();
 		return poolStr;
 	} else {
+		STRPOOL_LEAVE();
 		// the string is from another pool so it needs to be re-allocated from this pool.
 		return AllocString( poolStr->c_str() );
 	}
@@ -170,11 +199,13 @@ idStrPool::Clear
 ID_INLINE void idStrPool::Clear( void ) {
 	int i;
 
+	STRPOOL_ENTER();
 	for ( i = 0; i < pool.Num(); i++ ) {
 		pool[i]->numUsers = 0;
 	}
 	pool.DeleteContents( true );
 	poolHash.Free();
+	STRPOOL_LEAVE();
 }
 
 /*
@@ -186,10 +217,12 @@ ID_INLINE size_t idStrPool::Allocated( void ) const {
 	int i;
 	size_t size;
 
+	STRPOOL_ENTER();
 	size = pool.Allocated() + poolHash.Allocated();
 	for ( i = 0; i < pool.Num(); i++ ) {
 		size += pool[i]->Allocated();
 	}
+	STRPOOL_LEAVE();
 	return size;
 }
 
@@ -202,10 +235,12 @@ ID_INLINE size_t idStrPool::Size( void ) const {
 	int i;
 	size_t size;
 
+	STRPOOL_ENTER();
 	size = pool.Size() + poolHash.Size();
 	for ( i = 0; i < pool.Num(); i++ ) {
 		size += pool[i]->Size();
 	}
+	STRPOOL_LEAVE();
 	return size;
 }
 

@@ -1524,7 +1524,8 @@ void vxSoundWorld::AddChannelContribution( vxSoundEmitter *sound, vxSoundChannel
 		volume *= soundSystemLocal.dB2Scale( vxSoundSystem::s_speechvolume.GetFloat() );
 		break;
 	case SOUNDCLASS_MUSIC:
-		volume = volume * vxSoundSystem::s_xmpVolumeMod.GetFloat() * soundSystemLocal.dB2Scale( vxSoundSystem::s_musicvolume.GetFloat() );
+		volume *= vxSoundSystem::s_xmpVolumeMod.GetFloat();
+		volume *= soundSystemLocal.dB2Scale( vxSoundSystem::s_musicvolume.GetFloat() );
 		break;
 	}
 

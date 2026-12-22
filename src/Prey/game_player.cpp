@@ -137,8 +137,8 @@ hhPlayer::hhPlayer( void ) :
 	bInDeathwalkTransition = false;
 	lastAppliedBobCycle = 0;
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
+#ifndef _XENON	// XENON: retail leaves lastAutoLevelTime uninitialized
 	lastAutoLevelTime	= 0;
-#ifndef _XENON
 	lastAccelTime		= 0;
 	lastAccelFactor		= 1.0f;
 #endif
@@ -7362,11 +7362,7 @@ void hhPlayer::LockWeapon( int weaponNum ) {
 	}
 
 	int flag = ( 1 << ( weaponNum - 1 ) ); 
-#ifdef _XENON	// XENON: signed test in retail
 	if ( weaponFlags & flag ) { // Only lock if not already locked
-#else
-	if ( (unsigned int)weaponFlags & flag ) { // Only lock if not already locked	// HUMANHEAD: unsigned test in the Mac binary
-#endif
 		weaponFlags &= ~flag;
 		if ( idealWeapon == weaponNum ) {
 			if (weapon.IsValid()) {
@@ -7395,7 +7391,7 @@ void hhPlayer::UnlockWeapon( int weaponNum ) {
 #ifdef _XENON	// XENON: signed test in retail
 	if ( flag & weaponFlags ) {
 #else
-	if ( flag & (unsigned int)weaponFlags ) {
+	if ( weaponFlags & flag ) {
 #endif
 		// Already unlocked
 		return;

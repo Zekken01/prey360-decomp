@@ -83,107 +83,7 @@ idMD5Mesh::idMD5Mesh() {
 }
 #endif
 
-#if NEW_MESH_TRANSFORM
-idRenderModel *idRenderModelMD5::InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
-	int					i, surfaceNum;
-	idMD5Mesh			*mesh;
-	idRenderModelStatic	*staticModel;
-
-	if ( cachedModel && !r_useCachedDynamicModels.GetBool() ) {
-		delete cachedModel;
-		cachedModel = NULL;
-	}
-
-	if ( purged ) {
-		common->DWarning( "model %s instantiated while purged", Name() );
-		LoadModel();
-	}
-
-	if ( !ent->joints ) {
-		common->Printf( "idRenderModelMD5::InstantiateDynamicModel: NULL joints on renderEntity for '%s'\n", Name() );
-		delete cachedModel;
-		return NULL;
-	} else if ( ent->numJoints != joints.Num() ) {
-		common->Printf( "idRenderModelMD5::InstantiateDynamicModel: renderEntity has different number of joints than model for '%s'\n", Name() );
-		delete cachedModel;
-		return NULL;
-	}
-
-	tr.pc.c_generateMd5++;
-
-	if ( cachedModel ) {
-		assert( dynamic_cast<idRenderModelStatic *>(cachedModel) != NULL );
-		assert( idStr::Icmp( cachedModel->Name(), MD5_SnapshotName ) == 0 );
-		staticModel = static_cast<idRenderModelStatic *>(cachedModel);
-	} else {
-		staticModel = new idRenderModelStatic;
-		staticModel->InitEmpty( MD5_SnapshotName );
-	}
-
-	staticModel->bounds.Clear();
-
-	if ( r_showSkel.GetInteger() ) {
-		if ( ( view != NULL ) && ( !r_skipSuppress.GetBool() || !ent->suppressSurfaceInViewID || ( ent->suppressSurfaceInViewID != view->renderView.viewID ) ) ) {
-			// only draw the skeleton
-			DrawJoints( ent, view );
-		}
-
-		if ( r_showSkel.GetInteger() > 1 ) {
-			// turn off the model when showing the skeleton
-			staticModel->InitEmpty( MD5_SnapshotName );
-			return staticModel;
-		}
-	}
-
-	// HUMANHEAD: fast skinning works from joints already moved into skinning space
-	const idJointMat *skinJoints = ent->joints;
-	if ( r_useFastSkinning.GetInteger() > 0 && ent->shaderParms[ SHADERPARM_ANY_DEFORM ] == 0.0f ) {
-		idJointMat *mats = (idJointMat *) _alloca16( joints.Num() * sizeof( idJointMat ) );
-		SIMDProcessor->MultiplyJoints( mats, ent->joints, skinSpaceToLocalMats, joints.Num() );
-		skinJoints = mats;
-	}
-	// HUMANHEAD END
-
-	// create all the surfaces
-	for( mesh = meshes.Ptr(), i = 0; i < meshes.Num(); i++, mesh++ ) {
-		// avoid deforming the surface if it will be a nodraw due to a skin remapping
-		// FIXME: may have to still deform clipping hulls
-		const idMaterial *shader = mesh->shader;
-		
-		shader = R_RemapShaderBySkin( shader, ent->customSkin, ent->customShader );
-		
-		if ( !shader || ( !shader->IsDrawn() && !shader->SurfaceCastsShadow() ) ) {
-			staticModel->DeleteSurfaceWithId( i );
-			mesh->surfaceNum = -1;
-			continue;
-		}
-
-		modelSurface_t *surf;
-
-		if ( staticModel->FindSurfaceWithId( i, surfaceNum ) ) {
-			mesh->surfaceNum = surfaceNum;
-			surf = &staticModel->surfaces[surfaceNum];
-		} else {
-
-			// Remove Overlays before adding new surfaces
-			idRenderModelOverlay::RemoveOverlaySurfacesFromModel( staticModel );
-
-			mesh->surfaceNum = staticModel->NumSurfaces();
-			surf = &staticModel->surfaces.Alloc();
-			surf->geometry = NULL;
-			surf->shader = NULL;
-			surf->id = i;
-		}
-
-		mesh->UpdateSurface( view, ent, skinJoints, surf, true );
-
-		staticModel->bounds.AddPoint( surf->geometry->bounds[0] );
-		staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
-	}
-
-	return staticModel;
-}
-#else
+#if !NEW_MESH_TRANSFORM
 /*
 ====================
 idRenderModelMD5::InstantiateDynamicModel
@@ -322,6 +222,7 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 	idToken		token;
 	idToken		name;
 	int			num;
+	int			numVertWeights;
 	int			count;
 	int			jointnum;
 	idStr		shaderName;
@@ -454,16 +355,15 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 
 	count = 0;
 	for( i = 0; i < texCoords.Num(); i++ ) {
+		numVertWeights = numWeightsForVertex[i];
 		num = firstWeightForVertex[i];
-		int numVertWeights = numWeightsForVertex[i];
-		for( j = 0; j < numVertWeights; j++, num++ ) {
-			weights[count + j].weight = tempWeights[num].jointWeight;
-			weights[count + j].jointMatOffset = tempWeights[num].joint * sizeof( idJointMat );
-			weights[count + j].nextVertexOffset = ( numVertWeights - j ) * JOINTWEIGHT_SIZE;
-			scaledBaseVectors[count + j].ToVec3() = tempWeights[num].offset * tempWeights[num].jointWeight;
-			scaledBaseVectors[count + j].w = tempWeights[num].jointWeight;
+		for( j = 0; j < numVertWeights; j++, num++, count++ ) {
+			weights[count].weight = tempWeights[num].jointWeight;
+			weights[count].jointMatOffset = tempWeights[num].joint * sizeof( idJointMat );
+			weights[count].nextVertexOffset = ( numVertWeights - j ) * JOINTWEIGHT_SIZE;
+			scaledBaseVectors[count].ToVec3() = tempWeights[num].offset * tempWeights[num].jointWeight;
+			scaledBaseVectors[count].w = tempWeights[num].jointWeight;
 		}
-		count += numVertWeights;
 	}
 
 	parser.ExpectTokenString( "}" );
@@ -486,8 +386,8 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 
 	// duplicated vertexes get their own copy of the weights
 	int numDupWeights = 0;
-	for ( i = 0; i < deformInfo->numDupVerts; i++ ) {
-		numDupWeights += numWeightsForVertex[ deformInfo->dupVerts[i] ];
+	for ( i = 0; i < deformInfo->numMirroredVerts; i++ ) {
+		numDupWeights += numWeightsForVertex[ deformInfo->mirroredVerts[i] ];
 	}
 
 	idVec4 *newBaseVectors = (idVec4 *) Mem_Alloc16( ( numDupWeights + numWeights ) * sizeof( idVec4 ) );
@@ -501,18 +401,17 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 	weights = newWeights;
 
 	count = numWeights;
-	for ( i = 0; i < deformInfo->numDupVerts; i++ ) {
-		int vert = deformInfo->dupVerts[i];
+	for ( i = 0; i < deformInfo->numMirroredVerts; i++ ) {
+		int vert = deformInfo->mirroredVerts[i];
+		numVertWeights = numWeightsForVertex[vert];
 		num = firstWeightForVertex[vert];
-		int numVertWeights = numWeightsForVertex[vert];
-		for( j = 0; j < numVertWeights; j++, num++ ) {
-			scaledBaseVectors[count + j].ToVec3() = tempWeights[num].offset * tempWeights[num].jointWeight;
-			scaledBaseVectors[count + j].w = tempWeights[num].jointWeight;
-			weights[count + j].weight = tempWeights[num].jointWeight;
-			weights[count + j].jointMatOffset = tempWeights[num].joint * sizeof( idJointMat );
-			weights[count + j].nextVertexOffset = ( numVertWeights - j ) * JOINTWEIGHT_SIZE;
+		for( j = 0; j < numVertWeights; j++, num++, count++ ) {
+			scaledBaseVectors[count].ToVec3() = tempWeights[num].offset * tempWeights[num].jointWeight;
+			scaledBaseVectors[count].w = tempWeights[num].jointWeight;
+			weights[count].weight = tempWeights[num].jointWeight;
+			weights[count].jointMatOffset = tempWeights[num].joint * sizeof( idJointMat );
+			weights[count].nextVertexOffset = ( numVertWeights - j ) * JOINTWEIGHT_SIZE;
 		}
-		count += numVertWeights;
 	}
 
 	tempWeights.Clear();
@@ -523,21 +422,19 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 	baseVectors = (idVec4 *) Mem_Alloc16( deformInfo->numOutputVerts * 4 * sizeof( idVec4 ) );
 
 	modelSurface_t surf;
-	surf.id = 0;
-	surf.shader = NULL;
-	surf.geometry = NULL;
+	memset( &surf, 0, sizeof( surf ) );
 	UpdateSurface( NULL, NULL, joints, &surf, false );
 	R_DeriveTangents( surf.geometry );
 
 	for ( i = 0; i < deformInfo->numOutputVerts; i++ ) {
 		baseVectors[i*4+0].ToVec3() = surf.geometry->verts[i].xyz;
-		baseVectors[i*4+0].w = 1.0f;
+		baseVectors[i*4+0][3] = 1.0f;
 		baseVectors[i*4+1].ToVec3() = surf.geometry->verts[i].normal;
-		baseVectors[i*4+1].w = 0.0f;
+		baseVectors[i*4+1][3] = 0.0f;
 		baseVectors[i*4+2].ToVec3() = surf.geometry->verts[i].tangents[0];
-		baseVectors[i*4+2].w = 0.0f;
+		baseVectors[i*4+2][3] = 0.0f;
 		baseVectors[i*4+3].ToVec3() = surf.geometry->verts[i].tangents[1];
-		baseVectors[i*4+3].w = 0.0f;
+		baseVectors[i*4+3][3] = 0.0f;
 	}
 
 	R_FreeStaticTriSurf( surf.geometry );
@@ -941,6 +838,110 @@ void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMa
 #endif
 
 #if NEW_MESH_TRANSFORM
+idRenderModel *idRenderModelMD5::InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
+	int					i, surfaceNum;
+	idMD5Mesh			*mesh;
+	idRenderModelStatic	*staticModel;
+
+	if ( cachedModel && !r_useCachedDynamicModels.GetBool() ) {
+		delete cachedModel;
+		cachedModel = NULL;
+	}
+
+	if ( purged ) {
+		common->DWarning( "model %s instantiated while purged", Name() );
+		LoadModel();
+	}
+
+	if ( !ent->joints ) {
+		common->Printf( "idRenderModelMD5::InstantiateDynamicModel: NULL joints on renderEntity for '%s'\n", Name() );
+		delete cachedModel;
+		return NULL;
+	} else if ( ent->numJoints != joints.Num() ) {
+		common->Printf( "idRenderModelMD5::InstantiateDynamicModel: renderEntity has different number of joints than model for '%s'\n", Name() );
+		delete cachedModel;
+		return NULL;
+	}
+
+	tr.pc.c_generateMd5++;
+
+	if ( cachedModel ) {
+		assert( dynamic_cast<idRenderModelStatic *>(cachedModel) != NULL );
+		assert( idStr::Icmp( cachedModel->Name(), MD5_SnapshotName ) == 0 );
+		staticModel = static_cast<idRenderModelStatic *>(cachedModel);
+	} else {
+		staticModel = new idRenderModelStatic;
+		staticModel->InitEmpty( MD5_SnapshotName );
+	}
+
+	staticModel->bounds.Clear();
+
+	if ( r_showSkel.GetInteger() ) {
+		if ( ( view != NULL ) && ( !r_skipSuppress.GetBool() || !ent->suppressSurfaceInViewID || ( ent->suppressSurfaceInViewID != view->renderView.viewID ) ) ) {
+			// only draw the skeleton
+			DrawJoints( ent, view );
+		}
+
+		if ( r_showSkel.GetInteger() > 1 ) {
+			// turn off the model when showing the skeleton
+			staticModel->InitEmpty( MD5_SnapshotName );
+			return staticModel;
+		}
+	}
+
+	// HUMANHEAD: fast skinning works from joints already moved into skinning space
+	const idJointMat *skinJoints;
+	if ( r_useFastSkinning.GetInteger() > 0 && ent->shaderParms[ SHADERPARM_ANY_DEFORM ] == 0.0f ) {
+		idJointMat *mats = (idJointMat *) _alloca16( joints.Num() * sizeof( idJointMat ) );
+		SIMDProcessor->MultiplyJoints( mats, ent->joints, skinSpaceToLocalMats, joints.Num() );
+		skinJoints = mats;
+	} else {
+		skinJoints = ent->joints;
+	}
+	// HUMANHEAD END
+
+	// create all the surfaces
+	for( mesh = meshes.Ptr(), i = 0; i < meshes.Num(); i++, mesh++ ) {
+		// avoid deforming the surface if it will be a nodraw due to a skin remapping
+		// FIXME: may have to still deform clipping hulls
+		const idMaterial *shader = mesh->shader;
+		
+		shader = R_RemapShaderBySkin( shader, ent->customSkin, ent->customShader );
+		
+		if ( !shader || ( !shader->IsDrawn() && !shader->SurfaceCastsShadow() ) ) {
+			staticModel->DeleteSurfaceWithId( i );
+			mesh->surfaceNum = -1;
+			continue;
+		}
+
+		modelSurface_t *surf;
+
+		if ( staticModel->FindSurfaceWithId( i, surfaceNum ) ) {
+			mesh->surfaceNum = surfaceNum;
+			surf = &staticModel->surfaces[surfaceNum];
+		} else {
+
+			// Remove Overlays before adding new surfaces
+			idRenderModelOverlay::RemoveOverlaySurfacesFromModel( staticModel );
+
+			mesh->surfaceNum = staticModel->NumSurfaces();
+			surf = &staticModel->surfaces.Alloc();
+			surf->geometry = NULL;
+			surf->shader = NULL;
+			surf->id = i;
+		}
+
+		mesh->UpdateSurface( view, ent, skinJoints, surf, true );
+
+		if ( surf->geometry ) {	// HUMANHEAD: deformations can leave the surface without geometry
+			staticModel->bounds.AddPoint( surf->geometry->bounds[0] );
+			staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
+		}
+	}
+
+	return staticModel;
+}
+
 /*
 ====================
 idMD5Mesh::CalcBounds

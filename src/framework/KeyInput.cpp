@@ -56,7 +56,7 @@ keyname_t keynames[] =
 	{"RIGHTARROW",		K_RIGHTARROW,		"#str_07026"},
 
 	{"ALT",				K_ALT,				"#str_07027"},
-	{"RIGHTALT",		K_RIGHT_ALT,		"#str_07027"},
+	{"RIGHTALT",		K_RIGHT_ALT,		"#str_07017"},	// HUMANHEAD: id from the binary
 	{"CTRL",			K_CTRL,				"#str_07028"},
 	{"SHIFT",			K_SHIFT,			"#str_07029"},
 
@@ -197,7 +197,7 @@ idKey *		keys = NULL;
 
 #define ID_DOOM_LEGACY
 
-#ifdef ID_DOOM_LEGACY
+#if defined( ID_DOOM_LEGACY ) && !defined( HUMANHEAD )	// HUMANHEAD: no cheat codes
 
 char *		cheatCodes[] = {
 	"iddqd",		// Invincibility
@@ -666,6 +666,7 @@ const char *idKeyInput::SingleKeyFromBinding( const char *bind, bool localized )
 	return keyName;
 }
 
+#ifndef HUMANHEAD	// HUMANHEAD: not in the Mac binary
 /*
 ============
 idKeyInput::BindingFromKey
@@ -679,6 +680,7 @@ const char *idKeyInput::BindingFromKey( const char *key ) {
 	}
 	return keys[keyNum].binding.c_str();
 }
+#endif
 
 /*
 ============

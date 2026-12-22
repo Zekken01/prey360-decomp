@@ -301,7 +301,7 @@ stencil buffer.  Stencil of 0 = black, 1 = red, 2 = green,
 ===================
 */
 #ifdef __GNUC__
-__attribute__((noinline))
+static __attribute__((noinline))
 #endif
 void R_ColorByStencilBuffer( int count ) {
 	int		i;
@@ -2459,7 +2459,7 @@ void RB_TestImage( void ) {
 
 // DECOMP: RB_ShowShadowCount is defined after RB_RenderDebugTools, so it is analysed
 // before the static Show functions and emitted after RB_ShowTexturePolarity.
-void RB_ShowShadowCount( void );
+static void RB_ShowShadowCount( void );
 
 /*
 =================
@@ -2496,11 +2496,11 @@ void RB_RenderDebugTools( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	RB_ShowTris( drawSurfs, numDrawSurfs );
 	RB_ShowUnsmoothedTangents( drawSurfs, numDrawSurfs );
 	RB_ShowSurfaceInfo( drawSurfs, numDrawSurfs );
+	RB_ShowTextureVectors( drawSurfs, numDrawSurfs );
 	RB_ShowEdges( drawSurfs, numDrawSurfs );
 	RB_ShowNormals( drawSurfs, numDrawSurfs );
 	RB_ShowViewEntitys( backEnd.viewDef->viewEntitys );
 	RB_ShowLights();
-	RB_ShowTextureVectors( drawSurfs, numDrawSurfs );
 	RB_ShowDominantTris( drawSurfs, numDrawSurfs );
 	if ( r_testGamma.GetInteger() > 0 ) {	// test here so stack check isn't so damn slow on debug builds
 		RB_TestGamma();
@@ -2527,7 +2527,7 @@ This is a debugging tool that will draw only the shadow volumes
 and count up the total fill usage
 =================
 */
-void RB_ShowShadowCount( void ) {
+static void RB_ShowShadowCount( void ) {
 	int		i;
 	const drawSurf_t	*surf;
 	const viewLight_t	*vLight;

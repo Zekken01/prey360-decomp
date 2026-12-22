@@ -518,13 +518,13 @@ void hhArcadeGame::CheckForCollisions(MovingGamePiece &piece) {
 			}
 			StartSound("snd_leveldone", SND_CHANNEL_ANY, 0, true, NULL);
 			PostEventMS(&EV_NextMap, 2000);
-#ifdef _XENON
-			if (score >= 15000) {
-				xenonStats.AwardArcadeAchievement();
-			}
-#endif
 		}
 	}
+#ifdef _XENON
+	if (score >= 15000) {
+		xenonStats.AwardArcadeAchievement();
+	}
+#endif
 }
 
 bool hhArcadeGame::DoMove(idVec2 &move, MovingGamePiece &piece) {

@@ -830,10 +830,10 @@ CleanSoundName
 Lower case, forward slashes and no extension. (name UNVERIFIED)
 ===================
 */
-void CleanSoundName( const char *soundName, char *name ) {
+void CleanSoundName( const char *soundName, char *name, int size ) {
 	int		extension = -1;
 	int		i;
-	for ( i = 0; i < 1024; i++ ) {
+	for ( i = 0; i < size; i++ ) {
 		if ( !soundName[i] ) {
 			break;
 		}
@@ -867,7 +867,7 @@ int vxSoundSystem::GetSubtitleIndex( const char *soundName ) {
 	char	name[1024];
 	int		i;
 
-	CleanSoundName( soundName, name );
+	CleanSoundName( soundName, name, sizeof( name ) );
 
 	int key = subtitleHash.GenerateKey( name, false );
 	for ( i = subtitleHash.First( key ); i >= 0; i = subtitleHash.Next( i ) ) {
@@ -895,7 +895,7 @@ void vxSoundSystem::SetSubtitleData( int subIndex, int subNum, const char *subTe
 	idList<soundSub_t> &subs = subtitleList[subIndex-1].subList;
 	soundSub_t blank;
 	memset( &blank, 0, sizeof( blank ) );
-	while ( subNum >= subs.Num() ) {
+	while ( subs.Num() <= subNum ) {
 		subs.Append( blank );
 	}
 	subs[subNum].subText = subText;

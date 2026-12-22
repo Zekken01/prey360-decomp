@@ -74,7 +74,6 @@ idCVar	idSessionLocal::g_deathwalk( "g_deathwalk", "1", CVAR_SYSTEM | CVAR_BOOL,
 idCVar	e3_demoIndex( "e3_demoIndex", "0", CVAR_INTEGER, "" );
 // HUMANHEAD END
 
-int					g_rdRenderCrop[3];	// HUMANHEAD: crop width, height, power of two
 idSessionLocal		sessLocal;
 #ifdef _XENON
 extern idCVar		g_VenomInputControllerID;
@@ -271,23 +270,27 @@ void vxSaveGame::Write( void *buffer, int size ) {
 }
 
 #endif
-// HUMANHEAD: render demo capture to image (nothing in the shipped game sets these)
-bool				g_rdRenderUncrop = false;
-const char			*g_rdRenderScratch = NULL;
-// HUMANHEAD END
+int					g_rdRenderCrop[3];	// HUMANHEAD: crop width, height, power of two
+#ifndef _XENON
+static float		e3_rdFadeScreen;			// HUMANHEAD: E3 render-demo fade (Mac binary)
+static float		e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD (defined in the binary's data order)
 idSession			*session = &sessLocal;
-#ifdef _XENON
-idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 #endif
+// HUMANHEAD: render demo capture to image (nothing in the shipped game sets these)
+const char			*g_rdRenderScratch = NULL;
+bool				g_rdRenderUncrop = false;
+// HUMANHEAD END
 #ifdef _XENON
+idSession			*session = &sessLocal;
+idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
 void *				xenonAutosaveBuffer;
 bool				xenonUnknown82E81DE6;
 bool				xenonUnknown82E81DE7;
-#endif
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
+#endif
 
 // these must be kept up to date with window Levelshot in guis/mainmenu.gui
 const int PREVIEW_X = 211;
@@ -1304,7 +1307,7 @@ ResetE3Demos_f
 HUMANHEAD: written from the Mac binary
 ================
 */
-static void ResetE3Demos_f( const idCmdArgs &args ) {
+void ResetE3Demos_f( const idCmdArgs &args ) {
 	e3_demoIndex.SetInteger( 0 );
 	e3_rdFadeScreen = 0.0f;
 }
@@ -1315,7 +1318,7 @@ DisplayE3Loading_f
 HUMANHEAD: written from the Mac binary
 ================
 */
-static void DisplayE3Loading_f( const idCmdArgs &args ) {
+void DisplayE3Loading_f( const idCmdArgs &args ) {
 	console->Close();
 	sessLocal.guiLoading = uiManager->FindGui( "guis/map/loading.gui", true, false, true );
 	sessLocal.guiLoading->SetStateString( "demo", "Loading Demo" );
@@ -1331,7 +1334,7 @@ ToggleHelp_f
 HUMANHEAD: written from the Mac binary
 ================
 */
-static void ToggleHelp_f( const idCmdArgs &args ) {
+void ToggleHelp_f( const idCmdArgs &args ) {
 	sessLocal.ToggleHelp();
 }
 
@@ -3454,7 +3457,7 @@ void idSessionLocal::Draw() {
 		}
 		
 		// draw the menus full screen
-		if ( guiActive == guiTakeNotes && !com_skipGameDraw.GetBool() ) {
+		if ( guiActive == guiTakeNotes ) if ( !com_skipGameDraw.GetBool() ) {
 			game->Draw( GetLocalClientNum() );
 		}
 
@@ -3846,8 +3849,9 @@ void idSessionLocal::Frame() {
 idSessionLocal::RunGameTic
 ================
 */
+static logCmd_t	g_logCmd;	// HUMANHEAD: file-scope static in the Mac binary
+
 void idSessionLocal::RunGameTic() {
-	static logCmd_t	logCmd;	// HUMANHEAD: static in the Mac binary
 	usercmd_t	cmd;
 
 #ifdef _XENON	// XENON: no command demos
@@ -3861,10 +3865,10 @@ void idSessionLocal::RunGameTic() {
 #else
 	// if we are doing a command demo, read or write from the file
 	if ( cmdDemoFile ) {
-		if ( cmdDemoFile->Read( &logCmd, sizeof( logCmd ) ) ) {
-			cmd = logCmd.cmd;
+		if ( cmdDemoFile->Read( &g_logCmd, sizeof( g_logCmd ) ) ) {
+			cmd = g_logCmd.cmd;
 			cmd.ByteSwap();
-			logCmd.consistencyHash = LittleLong( logCmd.consistencyHash );
+			g_logCmd.consistencyHash = LittleLong( g_logCmd.consistencyHash );
 		} else {
 			common->Printf( "Command demo completed at logIndex %i\n", logIndex );
 			fileSystem->CloseFile( cmdDemoFile );
@@ -3877,7 +3881,7 @@ void idSessionLocal::RunGameTic() {
 			// we fall out of the demo to normal commands
 			// the impulse and chat character toggles may not be correct, and the view
 			// angle will definitely be wrong
-			usercmdGen->SetFromUsercmd( &logCmd.cmd );	// HUMANHEAD
+			usercmdGen->SetFromUsercmd( &g_logCmd.cmd );	// HUMANHEAD
 		}
 	}
 	
@@ -3907,7 +3911,7 @@ void idSessionLocal::RunGameTic() {
 #ifndef _XENON
 	// check for constency failure from a recorded command
 	if ( cmdDemoFile ) {
-		if ( ret.consistencyHash != logCmd.consistencyHash ) {
+		if ( ret.consistencyHash != g_logCmd.consistencyHash ) {
 			common->Printf( "Consistency failure on logIndex %i\n", logIndex );
 			Stop();
 			return;

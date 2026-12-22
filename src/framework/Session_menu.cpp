@@ -1899,7 +1899,8 @@ void idSessionLocal::HandleNoteCommands( const char *menuCommand ) {
 			if ( mapInfo ) {
 				fileName += mapInfo->dict.GetString( "devname" );
 			} else {
-				fileName += mapSpawnData.serverInfo.GetString( "si_map" );
+				const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
+				fileName += mapName;
 				fileName.StripFileExtension();
 			}
 

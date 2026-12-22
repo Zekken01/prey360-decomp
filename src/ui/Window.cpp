@@ -117,13 +117,13 @@ const char *idWindow::ScriptNames[] = {
 	"onTrigger",
 	"onActionRelease",
 	"onEnter",
-	"onEnterRelease"
-#ifdef _XENON	// XENON: the retail table names every script
-	,
-	"onTabActivate",
+	"onEnterRelease",
+	"onTabActivate",		// HUMANHEAD
 	"onMaxChars",
 	"onStartup",
-	"onSliderChange",
+	"onSliderChange"
+#ifdef _XENON	// XENON: Venom's gamepad scripts
+	,
 	"onPadEnter",
 	"onPadExit",
 	"onPadSelect",
@@ -3571,6 +3571,8 @@ void idWindow::WriteToDemoFile( class idDemoFile *f ) {
 	if ( !demoState ) {
 		demoState = new hhDemoState;
 	}
+	idVec4 color;
+	idVec2 v;
 	hhDemoState state;
 	state.InitFromWin( this );
 	bool same = ( state == *demoState );
@@ -3578,8 +3580,6 @@ void idWindow::WriteToDemoFile( class idDemoFile *f ) {
 
 	int bits;
 	idRectangle r;
-	idVec2 v;
-	idVec4 color;
 	if ( same ) {
 		f->Log( "State unchanged - Writing USE_LAST\n" );
 		bits = DEMO_USE_LAST;
@@ -4633,6 +4633,9 @@ void idWindow::SetDefaults ( void ) {
 	borderColor.Zero();
 	text = "";	
 	noninteractive = false;	// HUMANHEAD
+#ifdef _XENON
+	delayLoad = false;
+#endif
 
 	background = NULL;
 	backGroundName = "";

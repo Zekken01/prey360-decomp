@@ -165,8 +165,7 @@ double vxSin( double x ) {
 double vxCos( double x ) {
 	double a = __fabs( x );
 	double n = __frnd( a * vxTrig.invPi );
-	__int64 q;
-	*(double *)&q = __fctidz( n );
+	__int64 q = (__int64)n;
 	n = n - vxTrig.half;
 	double r = a - n * vxTrig.piHi;
 	r = r - n * vxTrig.piLo;

@@ -621,6 +621,24 @@ vidmode_t r_vidModes[] = {
     { "Mode  14: 1600x1024 (16:10)",	1600,	1024 },
     { "Mode  15: 1680x1050 (16:10)",	1680,	1050 },
     { "Mode  16: 1920x1200 (16:10)",	1920,	1200 },
+#else
+#ifdef HUMANHEAD	// widescreen modes, from the binary
+    { "Mode  9: 1024x576 (16:9)",	1024,	576 },
+    { "Mode  10: 1280x720 (16:9)",	1280,	720 },
+    { "Mode  11: 1280x800 (16:10)",	1280,	800 },
+    { "Mode  12: 1440x900 (16:10)",	1440,	900 },
+    { "Mode  13: 1600x900 (16:9)",	1600,	900 },
+    { "Mode  14: 1600x1024 (16:10)",	1600,	1024 },
+    { "Mode  15: 1680x1050 (16:10)",	1680,	1050 },
+    { "Mode  16: 1920x1200 (16:10)",	1920,	1200 },
+    { "Mode  17: 800x500 (16:10)",	800,	500 },
+    { "Mode  18: 960x600 (16:10)",	960,	600 },
+    { "Mode  19: 1024x640 (16:10)",	1024,	640 },
+    { "Mode  20: 1152x720 (16:10)",	1152,	720 },
+    { "Mode  21: 1344x840 (16:10)",	1344,	840 },
+    { "Mode  22: 1440x900 (16:10)",	1440,	900 },
+    { "Mode  23: 2560x1600 (16:10)",	2560,	1600 },
+#endif
 #endif
 };
 static int	s_numVidModes = ( sizeof( r_vidModes ) / sizeof( r_vidModes[0] ) );
@@ -1565,6 +1583,7 @@ void R_PBufferShot_f( const idCmdArgs &args ) {
 	GLW_PBufferCurrent( false );
 }
 
+#ifndef HUMANHEAD	// HUMANHEAD: not in the Mac binary
 /*
 ===============
 R_StencilShot
@@ -1608,6 +1627,7 @@ void R_StencilShot( void ) {
 	Mem_Free( buffer );
 	Mem_Free( byteBuffer );	
 }
+#endif
 
 /* 
 ================== 
@@ -2194,7 +2214,7 @@ HUMANHEAD: reloads every image of the named material.
 Written from the Mac binary.
 ===============
 */
-void R_ForceBuildImage_f( const idCmdArgs &args ) {
+static void R_ForceBuildImage_f( const idCmdArgs &args ) {
 	const idMaterial *material = declManager->FindMaterial( args.Argv( 1 ) );
 #ifdef _XENON
 	if ( !material ) {
@@ -2648,8 +2668,10 @@ idRenderSystemLocal::SupportsFragmentPrograms
 ========================
 */
 bool idRenderSystemLocal::SupportsFragmentPrograms( void ) {
-	if ( !r_skipPostProcess.GetBool() && r_shaderLevel.GetBool() && !r_skipNewAmbient.GetBool() &&
-		glConfig.ARBFragmentProgramAvailable && backEndRenderer == BE_ARB2 ) {
+	if ( r_skipPostProcess.GetBool() || !r_shaderLevel.GetBool() || r_skipNewAmbient.GetBool() ) {
+		return false;
+	}
+	if ( glConfig.ARBFragmentProgramAvailable && backEndRenderer == BE_ARB2 ) {
 		return true;
 	}
 	return false;

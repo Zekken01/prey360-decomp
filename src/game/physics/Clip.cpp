@@ -2084,25 +2084,38 @@ bool idClip::DrawModelContactFeature( const contactInfo_t &contact, const idClip
 idClip::UpdateDynamicContents
 ============
 */
-void idClip::UpdateDynamicContents( clipSector_t* sector ) {
 #ifdef _XENON
-	// XENON: gathered in a local, stored once
-	clipLink_t* link = sector->clipLinks;
-	int contents = 0;
-	while ( link ) {
-		contents |= link->clipModel->GetContents();
-		link = link->nextInSector;
+// XENON: taken to be assembly in retail. The compiler schedules the C version differently, and every
+// caller treats this function as opaque: it is never inlined and nothing is kept in volatile registers
+// across the call, although the function changes only four of them.
+__declspec( naked ) void idClip::UpdateDynamicContents( clipSector_t* sector ) {
+	__asm {
+		lwz		r11, 8(r3)			// sector->clipLinks
+		cmplwi	cr6, r11, 0
+		li		r10, 0
+		beq		cr6, done
+	next:
+		lwz		r9, 0(r11)			// link->clipModel
+		lwz		r7, 0x74(r9)		// clipModel->contents
+		or		r10, r7, r10
+		lwz		r11, 0xc(r11)		// link->nextInSector
+		cmplwi	cr6, r11, 0
+		bne		cr6, next
+	done:
+		stw		r10, 4(r3)			// sector->dynamicContents
+		blr
 	}
-	sector->dynamicContents = contents;
+}
 #else
+void idClip::UpdateDynamicContents( clipSector_t* sector ) {
 	sector->dynamicContents = 0;
 
 	clipLink_t* link;
 	for( link = sector->clipLinks; link; link = link->nextInSector ) {
 		sector->dynamicContents |= link->clipModel->GetContents();
 	}
-#endif
 }
+#endif
 
 /*
 ============

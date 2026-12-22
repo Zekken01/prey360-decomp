@@ -223,6 +223,9 @@ private:
 // Venom's sine and cosine, in Math.cpp
 double vxSin( double x );
 double vxCos( double x );
+// XENON: only XDK library code calls the C library versions in retail
+#define sin( x )	vxSin( x )
+#define cos( x )	vxCos( x )
 #endif
 
 ID_INLINE float idMath::RSqrt( float x ) {

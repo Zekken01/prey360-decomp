@@ -86,15 +86,6 @@ void hhVehicleThruster::WriteToSnapshot( idBitMsgDelta &msg ) const {
 	msg.WriteBits(IsHidden(), 1);
 }
 
-
-void hhPilotVehicleInterface::ReleaseControl() {
-	if (vehicle.IsValid()) {
-		vehicle->ReleaseControl();
-	}
-	vehicle = NULL;
-	pilot = NULL;
-}
-
 void hhVehicleThruster::ReadFromSnapshot( const idBitMsgDelta &msg ) {
 	ReadBindFromSnapshot(msg);
 	GetPhysics()->ReadFromSnapshot(msg);
@@ -166,6 +157,16 @@ void hhVehicleThruster::SetSmoker(bool bSmoker, idVec3 &offset, idVec3 &dir) {
 		fxSmoke->PostEventMS(&EV_Remove, 0);
 		fxSmoke = NULL;
 	}
+}
+
+
+
+void hhPilotVehicleInterface::ReleaseControl() {
+	if (vehicle.IsValid()) {
+		vehicle->ReleaseControl();
+	}
+	vehicle = NULL;
+	pilot = NULL;
 }
 
 void hhVehicleThruster::SetThruster(bool on) {
@@ -513,6 +514,52 @@ void hhPlayerVehicleInterface::Restore( idRestoreGame *savefile ) {
 #endif
 }
 
+void hhVehicle::Save(idSaveGame *savefile) const {
+	savefile->WriteStaticObject(physicsObj);
+	savefile->WriteMat3(modelAxis);
+
+	if( fireController ) {
+		savefile->WriteBool(true);
+        savefile->WriteStaticObject(*fireController);
+	} else {
+		savefile->WriteBool(false);
+	}
+
+	savefile->WriteUsercmd(oldCmds);
+
+	headlight.Save(savefile);
+	domelight.Save(savefile);
+
+	savefile->WriteBool(bHeadlightOn);
+	savefile->WriteInt(currentPower);
+	savefile->WriteFloat(thrustFactor);
+	savefile->WriteFloat(thrustMin);
+	savefile->WriteFloat(thrustMax);
+	savefile->WriteFloat(thrustAccel);
+	savefile->WriteFloat(thrustScale);
+	savefile->WriteFloat(dockBoostFactor);
+
+	dock.Save(savefile);
+	lastAttacker.Save(savefile);
+
+	savefile->WriteInt(lastAttackTime);
+	savefile->WriteInt(vehicleClipMask);
+	savefile->WriteInt(vehicleContents);
+	savefile->WriteBool(bDamageSelfOnCollision);
+	savefile->WriteBool(bDamageOtherOnCollision);
+	savefile->WriteBool(bDisallowAttackUntilRelease);
+	savefile->WriteBool(bDisallowAltAttackUntilRelease);
+	savefile->WriteInt(thrusterCost);
+	savefile->WriteInt(validThrustTime);
+
+	savefile->WriteEventDef(attackFunc);
+	savefile->WriteEventDef(finishedAttackingFunc);
+	savefile->WriteEventDef(altAttackFunc);
+	savefile->WriteEventDef(finishedAltAttackingFunc);
+
+	savefile->WriteBool(noDamage);
+}
+
 void hhPlayerVehicleInterface::CreateControlHand( hhPlayer* pilot, const char* handName ) {
 	//RemoveHand();
 	
@@ -609,27 +656,6 @@ void hhPlayerVehicleInterface::TakeControl( hhVehicle* vehicle, idActor* pilot )
 	}
 }
 
-void hhPlayerVehicleInterface::ReleaseControl() {
-	if( vehicle.IsValid() ) {
-		hud = NULL;
-		uniqueHud = true;
-		if (!gameLocal.isClient) {
-			RemoveHand();
-		} else {
-			if (controlHand.IsValid() && controlHand.GetEntity()) {
-				controlHand->Hide();
-			}
-		}
-#ifdef _XENON
-		if ( IsPilotLocal() ) {
-			cvarSystem->SetCVarBool( "in_toggleCrouch", savedToggleCrouch );
-			toggleCrouchSaved = false;
-		}
-#endif
-	}
-
-	hhPilotVehicleInterface::ReleaseControl();
-}
 
 void hhPlayerVehicleInterface::DrawHUD( idUserInterface* _hud ) {
 	if( vehicle.IsValid() && vehicle->IsVehicle() && _hud ) {
@@ -1286,6 +1312,80 @@ void hhVehicle::ApplyImpulse( idEntity* ent, int id, const idVec3& point, const 
 	hhRenderEntity::ApplyImpulse( ent, id, point, impulse );
 }
 
+void hhVehicle::ReadFromSnapshot( const idBitMsgDelta &msg ) {
+	physicsObj.ReadFromSnapshot( msg );
+	currentPower = msg.ReadBits(20);
+	health = msg.ReadBits(12);
+	bool headlightOn = !!msg.ReadBits(1);
+	if (headlightOn != bHeadlightOn) {
+		Headlight(headlightOn);
+	}
+
+	idCQuat modelQuat;
+	modelQuat.x = msg.ReadFloat();
+	modelQuat.y = msg.ReadFloat();
+	modelQuat.z = msg.ReadFloat();
+	modelAxis = modelQuat.ToMat3();
+
+	renderEntity.suppressSurfaceInViewID = msg.ReadBits(GENTITYNUM_BITS);
+
+	/*
+	currentPower = msg.ReadBits(32);
+	thrustFactor = msg.ReadFloat();
+	thrustMin = msg.ReadFloat();
+	thrustMax = msg.ReadFloat();
+	thrustAccel = msg.ReadFloat();
+	thrustScale = msg.ReadFloat();
+	dockBoostFactor = msg.ReadFloat();
+	*/
+
+	int newVehicleClipMask = msg.ReadBits(32);
+	if (newVehicleClipMask != vehicleClipMask) {
+		physicsObj.SetClipMask(newVehicleClipMask);
+		vehicleClipMask = newVehicleClipMask;
+	}
+	int newVehicleContents = msg.ReadBits(32);
+	if (newVehicleContents != vehicleContents) {
+		physicsObj.SetContents(newVehicleContents);
+		vehicleContents = newVehicleContents;
+	}
+
+	bool hidden = !!msg.ReadBits(1);
+	if (hidden != IsHidden()) {
+		if (hidden) {
+			Hide();
+		} else {
+			Show();
+		}
+	}
+
+	int spawnId;
+
+	spawnId = msg.ReadBits(32); //rwwFIXME why is 0 check needed? something checking the container strangely?
+	if (!spawnId) {
+		dock = NULL;
+	}
+	else {
+		dock.SetSpawnId(spawnId);
+	}
+	spawnId = msg.ReadBits(32);
+	if (!spawnId) {
+		domelight = NULL;
+	}
+	else {
+		if (domelight.SetSpawnId(spawnId)) {
+			domelight->Bind( this, true );
+			domelight->SetLightParm(SHADERPARM_TIMEOFFSET, -MS2SEC(gameLocal.time));
+		}
+	}
+	ReadBindFromSnapshot( msg );
+
+	int barrelIndex = msg.ReadBits(8);
+	if (fireController) {
+		fireController->barrelOffsets.SetCurrentIndex(barrelIndex);
+	}
+}
+
 void hhVehicle::ApplyImpulse( const idVec3& impulse ) {
 	ApplyImpulse( gameLocal.world, 0, GetOrigin() + physicsObj.GetCenterOfMass(), impulse * physicsObj.GetMass() );
 }
@@ -1331,51 +1431,6 @@ void hhVehicle::CreateDomeLight() {
 
 
 
-void hhVehicle::Save(idSaveGame *savefile) const {
-	savefile->WriteStaticObject(physicsObj);
-	savefile->WriteMat3(modelAxis);
-
-	if( fireController ) {
-		savefile->WriteBool(true);
-        savefile->WriteStaticObject(*fireController);
-	} else {
-		savefile->WriteBool(false);
-	}
-
-	savefile->WriteUsercmd(oldCmds);
-
-	headlight.Save(savefile);
-	domelight.Save(savefile);
-
-	savefile->WriteBool(bHeadlightOn);
-	savefile->WriteInt(currentPower);
-	savefile->WriteFloat(thrustFactor);
-	savefile->WriteFloat(thrustMin);
-	savefile->WriteFloat(thrustMax);
-	savefile->WriteFloat(thrustAccel);
-	savefile->WriteFloat(thrustScale);
-	savefile->WriteFloat(dockBoostFactor);
-
-	dock.Save(savefile);
-	lastAttacker.Save(savefile);
-
-	savefile->WriteInt(lastAttackTime);
-	savefile->WriteInt(vehicleClipMask);
-	savefile->WriteInt(vehicleContents);
-	savefile->WriteBool(bDamageSelfOnCollision);
-	savefile->WriteBool(bDamageOtherOnCollision);
-	savefile->WriteBool(bDisallowAttackUntilRelease);
-	savefile->WriteBool(bDisallowAltAttackUntilRelease);
-	savefile->WriteInt(thrusterCost);
-	savefile->WriteInt(validThrustTime);
-
-	savefile->WriteEventDef(attackFunc);
-	savefile->WriteEventDef(finishedAttackingFunc);
-	savefile->WriteEventDef(altAttackFunc);
-	savefile->WriteEventDef(finishedAltAttackingFunc);
-
-	savefile->WriteBool(noDamage);
-}
 
 void hhVehicle::CreateHeadLight() {
 	if ( spawnArgs.GetBool("headlight") ) {
@@ -1791,79 +1846,6 @@ void hhVehicle::WriteToSnapshot( idBitMsgDelta &msg ) const {
 	}
 }
 
-void hhVehicle::ReadFromSnapshot( const idBitMsgDelta &msg ) {
-	physicsObj.ReadFromSnapshot( msg );
-	currentPower = msg.ReadBits(20);
-	health = msg.ReadBits(12);
-	bool headlightOn = !!msg.ReadBits(1);
-	if (headlightOn != bHeadlightOn) {
-		Headlight(headlightOn);
-	}
-
-	idCQuat modelQuat;
-	modelQuat.x = msg.ReadFloat();
-	modelQuat.y = msg.ReadFloat();
-	modelQuat.z = msg.ReadFloat();
-	modelAxis = modelQuat.ToMat3();
-
-	renderEntity.suppressSurfaceInViewID = msg.ReadBits(GENTITYNUM_BITS);
-
-	/*
-	currentPower = msg.ReadBits(32);
-	thrustFactor = msg.ReadFloat();
-	thrustMin = msg.ReadFloat();
-	thrustMax = msg.ReadFloat();
-	thrustAccel = msg.ReadFloat();
-	thrustScale = msg.ReadFloat();
-	dockBoostFactor = msg.ReadFloat();
-	*/
-
-	int newVehicleClipMask = msg.ReadBits(32);
-	if (newVehicleClipMask != vehicleClipMask) {
-		physicsObj.SetClipMask(newVehicleClipMask);
-		vehicleClipMask = newVehicleClipMask;
-	}
-	int newVehicleContents = msg.ReadBits(32);
-	if (newVehicleContents != vehicleContents) {
-		physicsObj.SetContents(newVehicleContents);
-		vehicleContents = newVehicleContents;
-	}
-
-	bool hidden = !!msg.ReadBits(1);
-	if (hidden != IsHidden()) {
-		if (hidden) {
-			Hide();
-		} else {
-			Show();
-		}
-	}
-
-	int spawnId;
-
-	spawnId = msg.ReadBits(32); //rwwFIXME why is 0 check needed? something checking the container strangely?
-	if (!spawnId) {
-		dock = NULL;
-	}
-	else {
-		dock.SetSpawnId(spawnId);
-	}
-	spawnId = msg.ReadBits(32);
-	if (!spawnId) {
-		domelight = NULL;
-	}
-	else {
-		if (domelight.SetSpawnId(spawnId)) {
-			domelight->Bind( this, true );
-			domelight->SetLightParm(SHADERPARM_TIMEOFFSET, -MS2SEC(gameLocal.time));
-		}
-	}
-	ReadBindFromSnapshot( msg );
-
-	int barrelIndex = msg.ReadBits(8);
-	if (fireController) {
-		fireController->barrelOffsets.SetCurrentIndex(barrelIndex);
-	}
-}
 
 void hhVehicle::ClientPredictionThink( void ) {
 	Think();
@@ -1975,3 +1957,25 @@ void hhVehicle::Event_EjectPilot() {
 	EjectPilot();
 }
 
+
+void hhPlayerVehicleInterface::ReleaseControl() {
+	if( vehicle.IsValid() ) {
+		hud = NULL;
+		uniqueHud = true;
+		if (!gameLocal.isClient) {
+			RemoveHand();
+		} else {
+			if (controlHand.IsValid() && controlHand.GetEntity()) {
+				controlHand->Hide();
+			}
+		}
+#ifdef _XENON
+		if ( IsPilotLocal() ) {
+			cvarSystem->SetCVarBool( "in_toggleCrouch", savedToggleCrouch );
+			toggleCrouchSaved = false;
+		}
+#endif
+	}
+
+	hhPilotVehicleInterface::ReleaseControl();
+}

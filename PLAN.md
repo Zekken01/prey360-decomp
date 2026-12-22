@@ -478,6 +478,17 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   Close: BlendJoints, NormalizeTangents (one register copy), TransformJoints, DeriveTangents.
 - **Mini links mislead** when a callee is missing (nothing is known about memory after the call), when a
   global is constant in the linked set, or when a switch only sees some of its callers' constants.
+- **Opaque callees are assembly:** when retail's callers save everything around a small leaf function and
+  never inline it, the leaf is inline assembly; the linker knows nothing about its registers.
+  `idClip::UpdateDynamicContents( clipSector_t * )` is one. No pragma or `noinline` reproduces that.
+- **sin and cos:** game code calls Venom's `vxSin`/`vxCos` for every plain `sin( x )`/`cos( x )` (macros in Math.h).
+  Only XDK code uses the CRT versions.
+- **Memory helpers:** copying an `idDrawVert` is an `operator=` around `XMemCpy`, `idStr::Copynz` is `XMemSet` and
+  `strcpy`, `Mem_ClearedAlloc` is `XMemAlloc` and `XMemSet`. Vertex colors are stored in reverse byte order.
+- **String pool:** every `idStrPool` function takes one global critical section (0x82E3C8A8, created first in `main`),
+  and lookups skip NULL entries. `idDict` inlines all of it.
+- **Main decomp sync:** source merged with prey-decomp `00a5e3a` (2026-12-21) by three-way merge against the
+  import point `0de8b9d`. Mac-only forms that differ from retail stay behind `#ifdef _XENON`.
 
 ## Target
 

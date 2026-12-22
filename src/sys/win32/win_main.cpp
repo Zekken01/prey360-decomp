@@ -53,6 +53,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../../renderer/tr_local.h"
 #ifdef _XENON
 #include "../../venom/vxLive.h"
+#include "../../venom/vxRenderDevice.h"
 #endif
 
 #ifndef _XENON	// XENON: no sys_arch, sys_cpustring, win_allowAltTab or win_username
@@ -92,7 +93,7 @@ int g_thread_count = 0;
 static sysMemoryStats_t exeLaunchMemoryStats;
 
 #ifdef _XENON
-static CRITICAL_SECTION	xenonUnknownCriticalSection;	// UNKNOWN: initialized first in main (retail 0x82E3C8A8)
+CRITICAL_SECTION	strPoolLock;	// see StrPool.h; initialized first in main (0x82E3C8A8)
 #endif
 static	xthreadInfo	threadInfo;
 static	HANDLE		hTimer;
@@ -1363,7 +1364,7 @@ void __cdecl main() {
 	char	args[256];
 	char	exePath[256];
 
-	InitializeCriticalSection( &xenonUnknownCriticalSection );	// UNKNOWN: retail 0x82E3C8A8
+	InitializeCriticalSection( &strPoolLock );
 
 	Sys_GetCurrentMemoryStatus( exeLaunchMemoryStats );
 
@@ -1382,13 +1383,23 @@ void __cdecl main() {
 
 	common->Init( 0, NULL, args );
 
-	// PLACEHOLDER: retail stores exePath in an idStr of a Venom object (0x83C23F8C)
+	renderSettings.exePath = exePath;
 
 	Sys_StartAsyncThread();
 
-	// PLACEHOLDER: retail then waits for Venom's loading screen thread to let go of the D3D
-	// device (an object at 0x83C24080: Sleep( 5 ) while byte 0x44 is set, thread ownership,
-	// D3DDevice_SetTexture( device, 0, NULL )) and purges an image. Not written yet.
+	// wait for the loading screen thread to let go of the device
+	renderDevice.presentDisabled = false;
+	while ( renderDevice.loadingScreenActive ) {
+		Sleep( 5 );
+	}
+	renderDevice.AcquireThreadOwnership( 0 );
+
+	// the startup screen is done with its image
+	renderDevice.device->SetTexture( 0, NULL );
+	backEndCache.boundTextures[0] = NULL;
+	if ( globalImages->xenonUnknown58 ) {
+		globalImages->xenonUnknown58->PurgeImage();
+	}
 
 	// main game loop
 	while( 1 ) {

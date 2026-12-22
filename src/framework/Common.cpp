@@ -1198,7 +1198,7 @@ Cmd_MemStats_f
 HUMANHEAD
 ===============
 */
-void Cmd_MemStats_f( const idCmdArgs &args ) {
+static void Cmd_MemStats_f( const idCmdArgs &args ) {
 	sysMemoryStats_t stats;
 	Sys_GetCurrentMemoryStatus( stats );
 #ifdef _XENON
@@ -1218,7 +1218,7 @@ Cmd_MemStatsProcess_f
 HUMANHEAD: empty on Mac
 ===============
 */
-void Cmd_MemStatsProcess_f( const idCmdArgs &args ) {
+static void Cmd_MemStatsProcess_f( const idCmdArgs &args ) {
 }
 
 
@@ -2002,8 +2002,13 @@ int idCommonLocal::LocalizeSub( const char *fileName, idLangDict &langDict, bool
 			}
 		}
 		fileSystem->FreeFile( (void*)buffer );
-		if ( count ) {
-			common->Printf( "  strings: %d\n", count );
+		// DECOMP: a switch, because the binary lays the printf out as the likely path
+		switch ( count ) {
+			case 0:
+				break;
+			default:
+				common->Printf( "  strings: %d\n", count );
+				break;
 		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
@@ -2113,8 +2118,13 @@ int idCommonLocal::LocalizeGui( const char *fileName, idLangDict &langDict, bool
 			}
 		}
 		fileSystem->FreeFile( (void*)buffer );
-		if ( count ) {
-			common->Printf( "  strings: %d\n", count );
+		// DECOMP: a switch, because the binary lays the printf out as the likely path
+		switch ( count ) {
+			case 0:
+				break;
+			default:
+				common->Printf( "  strings: %d\n", count );
+				break;
 		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
@@ -3110,7 +3120,7 @@ typedef struct {
 
 static const int MAX_ASYNC_STATS = 1024;
 // MACOS_X: the Mac build has no com_asyncStats; it times the async tics with asyncAccum
-static idTimer	asyncAccum;
+idTimer	asyncAccum;	// DECOMP: a common symbol in the binary
 
 /*
 =================

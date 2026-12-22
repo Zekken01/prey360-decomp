@@ -243,7 +243,11 @@ void idRenderModelDecal::AddWinding( const idWinding &w, const idMaterial *decal
 				} else if ( icolor > 255 ) {
 					icolor = 255;
 				}
+#ifdef _XENON
+				tri.verts[tri.numVerts + i].color[3 - k] = icolor;	// XENON: a big-endian D3DCOLOR
+#else
 				tri.verts[tri.numVerts + i].color[k] = icolor;
+#endif
 			}
 		}
 		for ( i = 2; i < w.GetNumPoints(); i++ ) {
@@ -503,7 +507,11 @@ void idRenderModelDecal::AddDecalDrawSurf( viewEntity_t *space ) {
 				} else if ( icolor > 255 ) {
 					icolor = 255;
 				}
+#ifdef _XENON
+				tri.verts[ind].color[3 - k] = icolor;
+#else
 				tri.verts[ind].color[k] = icolor;
+#endif
 			}
 		}
 	}

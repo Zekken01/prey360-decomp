@@ -1360,8 +1360,15 @@ void idStr::Copynz( char *dest, const char *src, int destsize ) {
 		return;
 	}
 
+#ifdef _XENON
+	XMemSet( dest, 0, destsize );
+	for ( int i = 0; src[i]; i++ ) {
+		dest[i] = src[i];
+	}
+#else
 	strncpy( dest, src, destsize-1 );
     dest[destsize-1] = 0;
+#endif
 }
 
 /*

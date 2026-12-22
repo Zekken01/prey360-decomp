@@ -26,6 +26,8 @@ static const char VX_SCORE_NONE			= -99;		// a player without a score yet
 
 class vxPlayerList {
 public:
+						vxPlayerList( void ) { numPlayers = 0; localXuid = 0; }
+
 	void				SetLobbyOrder( int teamGame );					// 0x82806C00: the local player first, by team
 	int					GetDeaths( char player );						// 0x82806E58
 	int					GetScore( char player );						// 0x82806E78

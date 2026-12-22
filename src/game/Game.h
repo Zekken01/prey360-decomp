@@ -300,7 +300,11 @@ extern idGameEdit *				gameEdit;
 ===============================================================================
 */
 
+#ifdef _XENON
+const int GAME_API_VERSION		= 6;
+#else
 const int GAME_API_VERSION		= 7;
+#endif
 
 typedef struct {
 

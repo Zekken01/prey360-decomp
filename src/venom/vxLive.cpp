@@ -621,7 +621,9 @@ void vxLive::EndSession( bool notifyPeers, bool keepHandles ) {
 			port0.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 		}
 	}
-	delete registration;
+	if ( registration ) {
+		delete registration;
+	}
 	registration = NULL;
 	if ( port0.GetPort() ) {
 		port0.Close();
@@ -2442,7 +2444,7 @@ void vxLive::StartSearch( void ) {
 	searchTask = 6;
 	searchOverlapped.dwCompletionContext = 6;
 	searchResults = (XSESSION_SEARCHRESULT_HEADER *)new byte[searchResultsSize];
-	DWORD result = XSessionSearch( 0, local.controllerID, VX_MAX_RESULTS, 0, numSearchContexts, searchProperties, searchContexts, &searchResultsSize, searchResults, &searchOverlapped );
+	int result = XSessionSearch( 0, local.controllerID, VX_MAX_RESULTS, 0, numSearchContexts, searchProperties, searchContexts, &searchResultsSize, searchResults, &searchOverlapped );
 	AsyncStarted( 0 );
 	if ( result != ERROR_IO_PENDING && result != ERROR_SUCCESS ) {
 		SessionFailed();
@@ -3464,7 +3466,10 @@ Back to the main menu, with the reason for it to show
 ===========
 */
 void vxLive::SessionFailed( void ) {
-	bool inGame = ( hostState > 2 || local.state > 2 );
+	bool inGame = false;
+	if ( hostState > 2 || local.state > 2 ) {
+		inGame = true;
+	}
 
 	EndSession( false, true );
 	if ( xenonUserState.asyncState == 1 || xenonUserState.asyncState == 0 ) {

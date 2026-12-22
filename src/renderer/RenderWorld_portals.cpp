@@ -828,8 +828,7 @@ This is only valid for a given view, not all views in a frame
 void idRenderWorldLocal::BuildConnectedAreas( void ) {
 	int		i;
 
-	tr.viewDef->connectedAreas = (bool *)R_FrameAlloc( numPortalAreas
-		* sizeof( tr.viewDef->connectedAreas[0] ) );
+	tr.viewDef->connectedAreas = (bool *)R_FrameAlloc( numPortalAreas * sizeof( tr.viewDef->connectedAreas[0] ) );
 
 	// if we are outside the world, we can see all areas
 	if ( tr.viewDef->areaNum == -1 ) {
@@ -1358,20 +1357,6 @@ idVec4 ColorForIndex( int i ) {
 	return color;
 }
 
-
-
-/*
-===================
-idRenderWorldLocal::ValidSoundArea
-===================
-*/
-bool idRenderWorldLocal::ValidSoundArea( const int area ) {
-	if ( validSoundAreas && area >= 0 && area < numPortalAreas ) {
-		return ( validSoundAreas[area >> 3] >> ( area & 7 ) ) & 1;
-	}
-	return false;
-}
-
 /*
 ===================
 DictionaryForMapEnt
@@ -1620,6 +1605,22 @@ void idRenderWorldLocal::DrawValidSoundAreas( const idVec3 &source, const idMat3
 	}
 }
 
+
+
+/*
+===================
+idRenderWorldLocal::ValidSoundArea
+===================
+*/
+bool idRenderWorldLocal::ValidSoundArea( const int area ) {
+	if ( validSoundAreas && area >= 0 && area < numPortalAreas ) {
+		return ( validSoundAreas[area >> 3] >> ( area & 7 ) ) & 1;
+	}
+	return false;
+}
+
+const float MAX_SOUND_PORTAL_TRACE_DISTANCE = 23622.0f;	// HUMANHEAD: a named constant in the binary
+
 /*
 ===================
 idRenderWorldLocal::SoundPortalFlow_r
@@ -1630,7 +1631,7 @@ bounds of its portals. Closed portals add distance and count as occlusions.
 ===================
 */
 void idRenderWorldLocal::SoundPortalFlow_r( int depth, const soundPortalTrace_t *prevStack, int areaNum, float dist, int occlusions, const idVec3 &origin ) {
-	if ( dist >= 23622.0f || depth == 10 || occlusions > 1 ) {
+	if ( dist >= MAX_SOUND_PORTAL_TRACE_DISTANCE || depth == 10 || occlusions > 1 ) {
 		return;
 	}
 

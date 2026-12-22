@@ -209,7 +209,7 @@ void hhRenderDemoSmokeParticles::ForceModelCallback( void ) {
 	session->rw->UpdateEntityDef( RENDERDEMO_SMOKE_HANDLE, &renderEntity );
 }
 
-static hhRenderDemoSmokeParticles renderDemoSmoke;
+static hhRenderDemoSmokeParticles g_rdSmokeParticles;
 
 /*
 ================
@@ -324,7 +324,7 @@ hhRenderDemoSmokeParticles::ModelCallback
 ================
 */
 bool hhRenderDemoSmokeParticles::ModelCallback( renderEntity_s *renderEntity, const renderView_t *renderView ) {
-	return renderDemoSmoke.UpdateRenderEntity( renderEntity, renderView );
+	return g_rdSmokeParticles.UpdateRenderEntity( renderEntity, renderView );
 }
 
 
@@ -588,7 +588,7 @@ RenderDemoSmokeCallback
 ================
 */
 void RenderDemoSmokeCallback( void ) {
-	renderDemoSmoke.ForceModelCallback();
+	g_rdSmokeParticles.ForceModelCallback();
 }
 
 /*
@@ -597,7 +597,7 @@ RenderDemoSmokeFreeSmokes
 ================
 */
 void RenderDemoSmokeFreeSmokes( void ) {
-	renderDemoSmoke.FreeSmokes();
+	g_rdSmokeParticles.FreeSmokes();
 }
 
 /*
@@ -608,8 +608,11 @@ Spawns the particles a recorded smoke emission has due by now. Returns
 false once the system will never emit again.
 ================
 */
-__attribute__((noinline)) bool hhRenderDemoSmokeParticles::EmitSmoke( const idDeclParticle *smoke, const int systemStartTime, const float diversity, const idVec3 &origin, const idMat3 &axis ) {
-	bool continues = false;
+#ifdef __GNUC__
+__attribute__((noinline))
+#endif
+bool hhRenderDemoSmokeParticles::EmitSmoke( const idDeclParticle *smoke, const int systemStartTime, const float diversity, const idVec3 &origin, const idMat3 &axis ) {
+	bool	continues = false;
 
 	if ( !tr.primaryView || !smoke ) {
 		return false;
@@ -617,61 +620,63 @@ __attribute__((noinline)) bool hhRenderDemoSmokeParticles::EmitSmoke( const idDe
 
 	idRandom steppingRandom( 0xffff * diversity );
 
-	for ( int stageNum = 0 ; stageNum < smoke->stages.Num() ; stageNum++ ) {
+	// for each stage in the smoke that is still emitting particles, emit a new demoSmoke_t
+	for ( int stageNum = 0; stageNum < smoke->stages.Num(); stageNum++ ) {
 		const idParticleStage *stage = smoke->stages[stageNum];
 
-		if ( !stage->cycleMsec || !stage->material || stage->particleLife <= 0 ) {
+		if ( !stage->cycleMsec ) {
 			continue;
 		}
 
-		int systemTime = tr.primaryView->renderView.time - systemStartTime - SEC2MS( stage->timeOffset );
-		int cycle = systemTime / stage->cycleMsec;
-		if ( stage->cycles && cycle + 1 > stage->cycles ) {
+		if ( !stage->material ) {
 			continue;
 		}
-		int inCycleTime = systemTime - cycle * stage->cycleMsec;
 
-		float frac = MS2SEC( inCycleTime ) / stage->particleLife;
-		if ( frac < 0.0f || frac > 1.0f ) {
+		if ( stage->particleLife <= 0 ) {
+			continue;
+		}
+
+		// see how many particles we should emit this tic
+		int		systemTime = tr.primaryView->renderView.time - systemStartTime - SEC2MS( stage->timeOffset );
+		int		currentCycle = ( systemTime / stage->cycleMsec ) + 1;
+
+		if ( stage->cycles && currentCycle > stage->cycles ) {
+			// all done with this stage
+			continue;
+		}
+
+		int		inCycleTime = systemTime - ( currentCycle - 1 ) * stage->cycleMsec;
+		float	currentStageFrac = MS2SEC( inCycleTime ) / stage->particleLife;
+		if ( currentStageFrac < 0.0f ) {
+			// this stage hasn't started yet
+			continues = true;
+			continue;
+		} else if ( currentStageFrac > 1.0f ) {
+			// this stage is in its deadTime
 			continues = true;
 			continue;
 		}
 
-		// emit at least one frame's worth
-		if ( inCycleTime < 16 ) {
-			inCycleTime = 16;
-		}
-		int bunchMsec = (int)( SEC2MS( stage->particleLife ) * stage->spawnBunching );
-		if ( bunchMsec < 16 ) {
-			bunchMsec = 16;
-		}
-		float bunchSec = MS2SEC( bunchMsec );
+		// we assume that inCycleTime >= 0
+		inCycleTime = hhMath::hhMax<int>( 16, inCycleTime );
+		int		finalParticleTime = hhMath::hhMax<int>( 16, SEC2MS( stage->particleLife ) * stage->spawnBunching );
 
-		float finalFrac = MS2SEC( inCycleTime ) / bunchSec;
-		int finalParticle = (int)floorf( finalFrac * stage->totalParticles );
-		if ( finalParticle < 0 ) {
-			finalParticle = 0;
-		}
-		if ( finalParticle > stage->totalParticles ) {
-			finalParticle = stage->totalParticles;
-		}
+		float	currentBunchingFrac = MS2SEC( inCycleTime ) / MS2SEC( finalParticleTime );
+		int		nowCount = floor( currentBunchingFrac * stage->totalParticles );
+		nowCount = hhMath::ClampInt( 0, stage->totalParticles, nowCount );
 
-		float prevFrac = finalFrac - MS2SEC( 16 ) / bunchSec;
-		int prevParticle = (int)floorf( prevFrac * stage->totalParticles );
-		if ( prevParticle < -1 ) {
-			prevParticle = -1;
-		}
-		if ( prevParticle > stage->totalParticles ) {
-			prevParticle = stage->totalParticles;
-		}
+		float	previousBunchingFrac = currentBunchingFrac - MS2SEC( 16 ) / MS2SEC( finalParticleTime );
+		int		prevCount = floor( previousBunchingFrac * stage->totalParticles );
+		prevCount = hhMath::ClampInt( -1, stage->totalParticles, prevCount );
 
-		if ( finalFrac > 1.0f && prevFrac > 1.0f ) {
-			continues = true;
+		continues = true;
+		if ( currentBunchingFrac > 1.0f && previousBunchingFrac > 1.0f ) {
+			// don't spawn any more particles until next cycle
 			continue;
 		}
 
-		// find or add the active stage
-		demoSmokeStage_t *active = NULL;
+		// find an active stage that matches this
+		demoSmokeStage_t	*active;
 		int i;
 		for ( i = 0 ; i < activeStages.Num() ; i++ ) {
 			active = &activeStages[i];
@@ -680,23 +685,26 @@ __attribute__((noinline)) bool hhRenderDemoSmokeParticles::EmitSmoke( const idDe
 			}
 		}
 		if ( i == activeStages.Num() ) {
-			demoSmokeStage_t newActive;
-			newActive.stage = stage;
+			// add a new one
+			demoSmokeStage_t	newActive;
+
 			newActive.smokes = NULL;
+			newActive.stage = stage;
 			i = activeStages.Append( newActive );
 			active = &activeStages[i];
 		}
 
-		for ( int prevIndex = prevParticle + 1 ; prevIndex <= finalParticle ; prevIndex++ ) {
+		// add all the required particles
+		for ( prevCount++ ; prevCount <= nowCount ; prevCount++ ) {
 			if ( !freeSmokes ) {
 				common->Printf( "idSmokeParticles::EmitSmoke: no free smokes with %d active stages\n", activeStages.Num() );
 				return true;
 			}
-			demoSmoke_t *newSmoke = freeSmokes;
+			demoSmoke_t	*newSmoke = freeSmokes;
 			freeSmokes = freeSmokes->next;
 			numActiveSmokes++;
 
-			newSmoke->index = prevIndex;
+			newSmoke->index = prevCount;
 			newSmoke->axis = axis;
 			newSmoke->origin = origin;
 			newSmoke->random = steppingRandom;
@@ -704,10 +712,8 @@ __attribute__((noinline)) bool hhRenderDemoSmokeParticles::EmitSmoke( const idDe
 			newSmoke->next = active->smokes;
 			active->smokes = newSmoke;
 
-			steppingRandom.RandomInt();
+			steppingRandom.RandomInt();	// advance the random
 		}
-
-		continues = true;
 	}
 
 	return continues;
@@ -767,7 +773,7 @@ RenderDemoSmokeShutdown
 ================
 */
 void RenderDemoSmokeShutdown( void ) {
-	renderDemoSmoke.Shutdown();
+	g_rdSmokeParticles.Shutdown();
 }
 
 /*
@@ -777,6 +783,8 @@ ProcessDemoCommand
 */
 extern bool g_scratchRendering;
 extern const char *g_rdRenderScratch;	// HUMANHEAD
+extern int g_rdRenderCrop[3];			// HUMANHEAD
+extern bool g_rdRenderUncrop;			// HUMANHEAD
 
 bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t *renderView, int *demoTimeOffset ) {
 	if ( !readDemo ) {
@@ -794,7 +802,10 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 	switch( dc ) {
 	case DC_LOADMAP:
 		// read the initial data
+		bool			view;
+		float			fadeDepth;
 		demoHeader_t	header;
+		bool			hasMaterial;
 
 		readDemo->ReadInt( header.version );
 		readDemo->ReadInt( header.sizeofRenderEntity );
@@ -815,7 +826,7 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 		session->EnsureDeathwalkMapExists();
 		session->AddDeathwalkServerInfo();
 
-		renderDemoSmoke.Init();
+		g_rdSmokeParticles.Init();
 
 		InitFromMap( header.mapname );
 
@@ -824,8 +835,7 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 			bool precache = com_precache.GetBool();
 			com_precache.SetBool( false );
 			idMapFile *mapFile = new idMapFile;
-			idStr mapName( header.mapname );
-			if ( !mapFile->Parse( mapName + ".map" ) ) {
+			if ( !mapFile->Parse( idStr( header.mapname ) + ".map" ) ) {
 				delete mapFile;
 				common->Error( "Couldn't load map: %s\n", header.mapname );
 			}
@@ -864,7 +874,6 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 		 }
 
 		// HUMANHEAD: the scope and shuttle view flags travel with the view
-		bool view;
 		readDemo->Read( &view, 1 );
 		renderSystem->SetScopeView( view );
 		readDemo->Read( &view, 1 );
@@ -879,8 +888,9 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 			float fovX = renderView->fov_y / 9.0f + renderView->fov_y + renderView->fov_x / 16.0f + renderView->fov_x / renderView->fov_y;
 			float x = 640.0f / tan( fovX / 360.0f * idMath::PI );
 			float y = atan2( 480.0f, x );
+			float fovY = y * 360.0f / idMath::PI;
 			renderView->fov_x = fovX;
-			renderView->fov_y = y * 360.0f / idMath::PI;
+			renderView->fov_y = fovY;
 		} else if ( r_demoAspectHack.GetInteger() ) {
 			float fovY = renderView->fov_y;
 			float x = 9.0f / tan( fovY / 360.0f * idMath::PI );
@@ -937,18 +947,24 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 		if ( r_showDemo.GetBool() ) {
 			common->Printf( "DC_CROP_RENDER\n" );
 		}
-		int	size[3];
-		readDemo->ReadInt( size[0] );
-		readDemo->ReadInt( size[1] );
-		readDemo->ReadInt( size[2] );
-		renderSystem->CropRenderSize( size[0], size[1], size[2] != 0 );
+		// HUMANHEAD: while scratch rendering, the session crops before it captures
+		readDemo->ReadInt( g_rdRenderCrop[0] );
+		readDemo->ReadInt( g_rdRenderCrop[1] );
+		readDemo->ReadInt( g_rdRenderCrop[2] );
+		if ( !g_scratchRendering ) {
+			renderSystem->CropRenderSize( g_rdRenderCrop[0], g_rdRenderCrop[1], g_rdRenderCrop[2] != 0 );
+		}
 		break;
 
 	case DC_UNCROP_RENDER:
 		if ( r_showDemo.GetBool() ) {
 			common->Printf( "DC_UNCROP\n" );
 		}
-		renderSystem->UnCrop();
+		if ( g_scratchRendering ) {	// HUMANHEAD: the session uncrops after the capture
+			g_rdRenderUncrop = true;
+		} else {
+			renderSystem->UnCrop();
+		}
 		break;
 
 	case DC_GUI_MODEL:
@@ -986,24 +1002,23 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 		
 		break;
 	case DC_END_FRAME:
+		readDemo->FrameRead();	// HUMANHEAD
 		return true;
 
 	// HUMANHEAD: Prey demo commands
 	case DC_PROJECT_DECAL: {
-		idFixedWinding	winding;
-		int				entityHandle;
-		int				numPoints;
-		idVec3			projectionOrigin;
-		bool			parallel;
-		float			fadeDepth;
 		int				startTime;
-		bool			hasMaterial;
+		idVec5			point;
+		int				numPoints;
+		int				entityHandle;
+		bool			parallel;
+		idFixedWinding	winding;
+		idVec3			projectionOrigin;
 		const idMaterial *material;
 
 		readDemo->ReadInt( entityHandle );
 		readDemo->ReadInt( numPoints );
 		for ( int i = 0; i < numPoints; i++ ) {
-			idVec5 point;
 			readDemo->ReadVec5( point );
 			winding.AddPoint( point );
 		}
@@ -1029,9 +1044,9 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 		return false;
 
 	case DC_SMOKE_EVENT: {
-		idMat3		axis;
 		idVec3		origin;
 		int			systemTimeOffset;
+		idMat3		axis;
 		float		diversity;
 
 		const idDeclParticle *smoke = static_cast<const idDeclParticle *>( declManager->FindType( DECL_PARTICLE, readDemo->ReadHashString() ) );
@@ -1052,7 +1067,7 @@ bool		idRenderWorldLocal::ProcessDemoCommand( idDemoFile *readDemo, renderView_t
 		if ( !smoke ) {
 			return false;
 		}
-		renderDemoSmoke.EmitSmoke( smoke, renderView->time - systemTimeOffset, diversity, origin, axis );
+		g_rdSmokeParticles.EmitSmoke( smoke, renderView->time - systemTimeOffset, diversity, origin, axis );
 		return false;
 	}
 	// HUMANHEAD END
