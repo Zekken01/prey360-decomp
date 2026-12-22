@@ -36,20 +36,24 @@ idCVar ven_LogDuplicatePakFiles( "ven_LogDuplicatePakFiles", "0", CVAR_SYSTEM | 
 vxPak::vxPak
 ===========
 */
-vxPak::vxPak( void ) {
-	unknown60 = 0;
-	lastContentMask = 0;
-	contentMask = 0;
-	openCount = 0;
-	totalBytes = 0;
-	unknown90 = 0;
-	progress = 0.0f;
-	fileAttributes = FILE_ATTRIBUTE_NORMAL;
-	unknownE0 = 0;
-	set0.files.Clear();
-	set1.files.Clear();
-	set2.files.Clear();
-	set3.files.Clear();
+vxPak::vxPak( void ) :
+	bytes0( 0 ),
+	bytes1( 0 ),
+	bytes2( 0 ),
+	bytes3( 0 ),
+	unknown60( 0 ),
+	lastContentMask( 0 ),
+	contentMask( 0 ),
+	openCount( 0 ),
+	totalBytes( 0 ),
+	unknown90( 0 ),
+	progress( 0.0f ),
+	fileAttributes( FILE_ATTRIBUTE_NORMAL ),
+	unknownE0( 0 ) {
+	files0.Clear();
+	files1.Clear();
+	files2.Clear();
+	files3.Clear();
 	maps.Clear();
 	contentState = CONTENT_IDLE;
 }
@@ -469,6 +473,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 				contentState = CONTENT_CLOSE;
 			}
 		}
+		return false;
 	} else if ( contentState == CONTENT_READING ) {
 		if ( GetOverlappedResult( contentFile, &contentOverlapped, &contentSize, FALSE ) ) {
 			idStr path;
@@ -526,6 +531,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 				contentState = CONTENT_MAP;
 			}
 		}
+		return false;
 	} else if ( contentState == CONTENT_CHARACTERS ) {
 		GetLine( &contentLine, &contentPos );
 		unsigned int count = atoi( contentLine );
@@ -624,6 +630,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 		currentContent++;
 		if ( currentContent < contentCount ) {
 			contentState = CONTENT_OPEN;
+			return false;
 		} else {
 			*mask = contentMask;
 			contentState = CONTENT_IDLE;
@@ -662,82 +669,82 @@ vxPak::CloseFiles
 void vxPak::CloseFiles( bool all ) {
 	int i;
 
-	for ( i = set0.files.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = set0.files[i];
+	for ( i = files0.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = files0[i];
 		if ( file != NULL ) {
 			if ( all ) {
-				set0.bytes -= file->size;
+				bytes0 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set0.files.RemoveIndex( i );
+				files0.RemoveIndex( i );
 				openCount--;
 			} else if ( !file->keep ) {
-				set0.bytes -= file->size;
+				bytes0 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set0.files.RemoveIndex( i );
+				files0.RemoveIndex( i );
 				openCount--;
 			}
 		}
 	}
-	for ( i = set1.files.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = set1.files[i];
+	for ( i = files1.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = files1[i];
 		if ( file != NULL ) {
 			if ( all ) {
-				set1.bytes -= file->size;
+				bytes1 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set1.files.RemoveIndex( i );
+				files1.RemoveIndex( i );
 				openCount--;
 			} else if ( !file->keep ) {
-				set1.bytes -= file->size;
+				bytes1 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set1.files.RemoveIndex( i );
+				files1.RemoveIndex( i );
 				openCount--;
 			}
 		}
 	}
-	for ( i = set2.files.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = set2.files[i];
+	for ( i = files2.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = files2[i];
 		if ( file != NULL ) {
 			if ( all ) {
-				set2.bytes -= file->size;
+				bytes2 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set2.files.RemoveIndex( i );
+				files2.RemoveIndex( i );
 				openCount--;
 			} else if ( !file->keep ) {
-				set2.bytes -= file->size;
+				bytes2 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set2.files.RemoveIndex( i );
+				files2.RemoveIndex( i );
 				openCount--;
 			}
 		}
 	}
-	for ( i = set3.files.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = set3.files[i];
+	for ( i = files3.Num() - 1; i >= 0; i-- ) {
+		vxPakFile *file = files3[i];
 		if ( file != NULL ) {
 			if ( all ) {
-				set3.bytes -= file->size;
+				bytes3 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set3.files.RemoveIndex( i );
+				files3.RemoveIndex( i );
 				openCount--;
 			} else if ( !file->keep ) {
-				set3.bytes -= file->size;
+				bytes3 -= file->size;
 				totalBytes -= file->size;
 				delete file;
-				set3.files.RemoveIndex( i );
+				files3.RemoveIndex( i );
 				openCount--;
 			}
 		}
 	}
-	set0.files.Condense();
-	set1.files.Condense();
-	set2.files.Condense();
-	set3.files.Condense();
+	files0.Condense();
+	files1.Condense();
+	files2.Condense();
+	files3.Condense();
 	unknown90 = 0;
 	missingFiles.Empty();
 	progress = 0.0f;
@@ -879,8 +886,8 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 	if ( file != NULL ) {
 		switch ( file->category ) {
 			case 0:
-				for ( i = 0; i < set0.files.Num(); i++ ) {
-					vxPakFile *existing = set0.files[i];
+				for ( i = 0; i < files0.Num(); i++ ) {
+					vxPakFile *existing = files0[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -888,8 +895,8 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 				}
 				return true;
 			case 1:
-				for ( i = 0; i < set1.files.Num(); i++ ) {
-					vxPakFile *existing = set1.files[i];
+				for ( i = 0; i < files1.Num(); i++ ) {
+					vxPakFile *existing = files1[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -897,8 +904,8 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 				}
 				return true;
 			case 2:
-				for ( i = 0; i < set2.files.Num(); i++ ) {
-					vxPakFile *existing = set2.files[i];
+				for ( i = 0; i < files2.Num(); i++ ) {
+					vxPakFile *existing = files2[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -906,8 +913,8 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 				}
 				return true;
 			case 3:
-				for ( i = 0; i < set3.files.Num(); i++ ) {
-					vxPakFile *existing = set3.files[i];
+				for ( i = 0; i < files3.Num(); i++ ) {
+					vxPakFile *existing = files3[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -931,49 +938,49 @@ bool vxPak::CloseFile( vxPakFile *file ) {
 
 	switch ( file->category ) {
 		case 0:
-			for ( int i = set0.files.Num() - 1; i >= 0; i-- ) {
-				existing = set0.files[i];
+			for ( int i = files0.Num() - 1; i >= 0; i-- ) {
+				existing = files0[i];
 				if ( existing->name == file->name ) {
-					set0.bytes -= file->size;
+					bytes0 -= file->size;
 					totalBytes -= file->size;
 					openCount--;
-					set0.files.RemoveIndex( i );
+					files0.RemoveIndex( i );
 					delete existing;
 					return true;
 				}
 			}
 		case 1:
-			for ( int i = set1.files.Num() - 1; i >= 0; i-- ) {
-				existing = set1.files[i];
+			for ( int i = files1.Num() - 1; i >= 0; i-- ) {
+				existing = files1[i];
 				if ( existing->name == file->name ) {
-					set1.bytes -= file->size;
+					bytes1 -= file->size;
 					totalBytes -= file->size;
 					openCount--;
-					set1.files.RemoveIndex( i );
+					files1.RemoveIndex( i );
 					delete existing;
 					return true;
 				}
 			}
 		case 2:
-			for ( int i = set2.files.Num() - 1; i >= 0; i-- ) {
-				existing = set2.files[i];
+			for ( int i = files2.Num() - 1; i >= 0; i-- ) {
+				existing = files2[i];
 				if ( existing->name == file->name ) {
-					set2.bytes -= file->size;
+					bytes2 -= file->size;
 					totalBytes -= file->size;
 					openCount--;
-					set2.files.RemoveIndex( i );
+					files2.RemoveIndex( i );
 					delete existing;
 					return true;
 				}
 			}
 		case 3:
-			for ( int i = set3.files.Num() - 1; i >= 0; i-- ) {
-				existing = set3.files[i];
+			for ( int i = files3.Num() - 1; i >= 0; i-- ) {
+				existing = files3[i];
 				if ( existing->name == file->name ) {
-					set3.bytes -= file->size;
+					bytes3 -= file->size;
 					totalBytes -= file->size;
 					openCount--;
-					set3.files.RemoveIndex( i );
+					files3.RemoveIndex( i );
 					delete existing;
 					return true;
 				}
@@ -1067,40 +1074,40 @@ bool vxPak::AddFile( vxPakFile *file, bool loaded ) {
 	if ( IsNewFile( file ) ) {
 		switch ( file->category ) {
 			case 0:
-				set0.files.Append( file );
+				files0.Append( file );
 				openCount++;
 				if ( !loaded ) {
-					file->offset = set0.bytes;
+					file->offset = bytes0;
 				}
 				totalBytes += file->size;
-				set0.bytes += file->size;
+				bytes0 += file->size;
 				return true;
 			case 1:
-				set1.files.Append( file );
+				files1.Append( file );
 				openCount++;
 				if ( !loaded ) {
-					file->offset = set1.bytes;
+					file->offset = bytes1;
 				}
+				bytes1 += file->size;
 				totalBytes += file->size;
-				set1.bytes += file->size;
 				return true;
 			case 2:
-				set2.files.Append( file );
+				files2.Append( file );
 				openCount++;
 				if ( !loaded ) {
-					file->offset = set2.bytes;
+					file->offset = bytes2;
 				}
+				bytes2 += file->size;
 				totalBytes += file->size;
-				set2.bytes += file->size;
 				return true;
 			case 3:
-				set3.files.Append( file );
+				files3.Append( file );
 				openCount++;
 				if ( !loaded ) {
-					file->offset = set3.bytes;
+					file->offset = bytes3;
 				}
+				bytes3 += file->size;
 				totalBytes += file->size;
-				set3.bytes += file->size;
 				return true;
 		}
 	}
@@ -1433,8 +1440,8 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 
 	switch ( category ) {
 		case 0:
-			for ( i = 0; i < set0.files.Num(); i++ ) {
-				existing = set0.files[i];
+			for ( i = 0; i < files0.Num(); i++ ) {
+				existing = files0[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1447,8 +1454,8 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 			}
 			break;
 		case 1:
-			for ( i = 0; i < set1.files.Num(); i++ ) {
-				existing = set1.files[i];
+			for ( i = 0; i < files1.Num(); i++ ) {
+				existing = files1[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1469,8 +1476,8 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 			}
 			break;
 		case 2:
-			for ( i = 0; i < set2.files.Num(); i++ ) {
-				existing = set2.files[i];
+			for ( i = 0; i < files2.Num(); i++ ) {
+				existing = files2[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1478,8 +1485,8 @@ findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
 			}
 			break;
 		case 3:
-			for ( i = 0; i < set3.files.Num(); i++ ) {
-				existing = set3.files[i];
+			for ( i = 0; i < files3.Num(); i++ ) {
+				existing = files3[i];
 				if ( existing != NULL && existing->name == path ) {
 					*out = existing;
 					return FIND_YES;
@@ -1507,26 +1514,26 @@ idFileSystemLocal::ListOSFiles.
 int vxPak::ListFiles( const char *directory, const char *extension, idStrList &list ) {
 	int i;
 
-	for ( i = 0; i < set0.files.Num(); i++ ) {
-		vxPakFile *file = set0.files[i];
+	for ( i = 0; i < files0.Num(); i++ ) {
+		vxPakFile *file = files0[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
-	for ( i = 0; i < set1.files.Num(); i++ ) {
-		vxPakFile *file = set1.files[i];
+	for ( i = 0; i < files1.Num(); i++ ) {
+		vxPakFile *file = files1[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
-	for ( i = 0; i < set2.files.Num(); i++ ) {
-		vxPakFile *file = set2.files[i];
+	for ( i = 0; i < files2.Num(); i++ ) {
+		vxPakFile *file = files2[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
-	for ( i = 0; i < set3.files.Num(); i++ ) {
-		vxPakFile *file = set3.files[i];
+	for ( i = 0; i < files3.Num(); i++ ) {
+		vxPakFile *file = files3[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
@@ -1579,26 +1586,26 @@ vxPak::MarkAllFiles
 */
 void vxPak::MarkAllFiles( bool keep ) {
 	vxPakFile * file;
-	for ( int i = 0; i < set0.files.Num(); i++ ) {
-		file = set0.files[i];
+	for ( int i = 0; i < files0.Num(); i++ ) {
+		file = files0[i];
 		if ( file ) {
 			file->keep = keep;
 		}
 	}
-	for ( int i = 0; i < set1.files.Num(); i++ ) {
-		file = set1.files[i];
+	for ( int i = 0; i < files1.Num(); i++ ) {
+		file = files1[i];
 		if ( file ) {
 			file->keep = keep;
 		}
 	}
-	for ( int i = 0; i < set2.files.Num(); i++ ) {
-		file = set2.files[i];
+	for ( int i = 0; i < files2.Num(); i++ ) {
+		file = files2[i];
 		if ( file ) {
 			file->keep = keep;
 		}
 	}
-	for ( int i = 0; i < set3.files.Num(); i++ ) {
-		file = set3.files[i];
+	for ( int i = 0; i < files3.Num(); i++ ) {
+		file = files3[i];
 		if ( file ) {
 			file->keep = keep;
 		}

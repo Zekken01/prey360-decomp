@@ -139,7 +139,35 @@ idWinVar *idSliderWindow::GetWinVarByName(const char *_name, bool fixup, drawWin
 
 const char *idSliderWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) {
 
+#ifdef _XENON
+	bool changed = false;
+#endif
+
 	cmd = "";	// HUMANHEAD
+
+#ifdef _XENON
+	// XENON: the left stick moves the slider
+	if ( event->evType == SE_JOYSTICK_AXIS && !( flags & WIN_NOCURSOR ) && event->evValue == 0 ) {
+		if ( event->evValue2 < -50 ) {
+			value = value - stepSize;
+		} else if ( event->evValue2 > 50 ) {
+			value = value + stepSize;
+		}
+		if ( venomStyle ) {
+			if ( value > high ) {
+				value = high;
+			} else if ( value < low ) {
+				value = low;
+			}
+		}
+		if (buddyWin) {
+			buddyWin->HandleBuddyUpdate(this);
+		} else {
+			gui->SetStateFloat( cvarStr, value );
+			UpdateCvar( false );
+		}
+	}
+#endif
 
 	if (!(event->evType == SE_KEY && event->evValue2)) {
 		return "";
@@ -153,7 +181,9 @@ const char *idSliderWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 		return "";
 	} 
 
+#ifndef _XENON
 	bool changed = false;	// HUMANHEAD
+#endif
 
 	if ( key == K_RIGHTARROW || key == K_KP_RIGHTARROW || ( key == K_MOUSE2 && gui->CursorY() > thumbRect.y ) )  {
 		value = value + stepSize;
@@ -164,6 +194,14 @@ const char *idSliderWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 		value = value - stepSize;
 		changed = true;
 	}
+
+#ifdef _XENON
+	if ( key == K_JOY12 || key == K_JOY20 ) {
+		value = value + stepSize;
+	} else if ( key == K_JOY11 || key == K_JOY19 ) {
+		value = value - stepSize;
+	}
+#endif
 
 	if (buddyWin) {
 		buddyWin->HandleBuddyUpdate(this);
@@ -262,6 +300,11 @@ void idSliderWindow::Draw(int time, float x, float y) {
 
 	float range = high - low;
 
+#ifdef _XENON
+	if ( range <= 0.0f ) {
+		return;
+	}
+#else
 	// HUMANHEAD: tall sliders still draw with an empty range
 	if ( range <= 0.0f && drawRect.h < 50.0f ) {
 		return;
@@ -276,6 +319,7 @@ void idSliderWindow::Draw(int time, float x, float y) {
 			thumbHeight = imageHeight + ( 1.0f - shown / visible ) * ( drawRect.h - imageHeight );
 		}
 	}
+#endif
 
 	float thumbPos = (range) ? (value - low) / range : 0.0;
 	if (vertical) {
@@ -305,6 +349,15 @@ void idSliderWindow::Draw(int time, float x, float y) {
 		hover = true;
 	}
 
+#ifdef _XENON
+	if ( venomStyle ) {
+		// VENOM: a thin foreColor bar, the rest of the slider is filled with hoverColor
+		float right = thumbRect.x + 2.0f;
+		dc->DrawFilledRect( right - 2.0f, drawRect.y, 2.0f, drawRect.h, foreColor );
+		dc->DrawFilledRect( right, drawRect.y, drawRect.x + drawRect.w - right, drawRect.h, hoverColor );
+		return;
+	}
+#endif
 	dc->DrawMaterial(thumbRect.x, thumbRect.y, thumbRect.w, thumbRect.h, thumbMat, color);	// HUMANHEAD: no focus rectangle
 }
 

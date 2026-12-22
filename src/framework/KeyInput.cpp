@@ -821,6 +821,9 @@ void idKeyInput::Init( void ) {
 idKeyInput::Shutdown
 ===================
 */
+#ifdef _XENON
+__declspec( noinline )	// XENON: the 360 executable keeps this out of line; the source form is a guess
+#endif
 void idKeyInput::Shutdown( void ) {
 	delete [] keys;
 	keys = NULL;

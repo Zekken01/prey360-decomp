@@ -84,10 +84,12 @@ void idRenderWorldLocal::FreeWorld() {
 	}
 
 	// free all the inline idRenderModels 
+#ifndef _XENON	// XENON: the models are not freed here
 	for ( i = 0 ; i < localModels.Num() ; i++ ) {
 		renderModelManager->RemoveModel( localModels[i] );
 		delete localModels[i];
 	}
+#endif
 	localModels.Clear();
 
 	areaReferenceAllocator.Shutdown();
@@ -130,11 +132,19 @@ idRenderModel *idRenderWorldLocal::ParseModel( idLexer *src ) {
 	model = renderModelManager->AllocModel();
 	// HUMANHEAD: the deathwalk map's area 0 becomes the world's last area
 	if ( loadingDeathwalkMap && token.Icmp( "_area0" ) == 0 ) {
+#ifdef _XENON
+		if ( numPortalAreas == 0 ) {
+			model->InitEmpty( "_area1" );
+		} else {
+			model->InitEmpty( va( "_area%i", numPortalAreas - 1 ) );
+		}
+#else
 		if ( numPortalAreas ) {
 			model->InitEmpty( va( "_area%i", numPortalAreas - 1 ) );
 		} else {
 			model->InitEmpty( "_area1" );
 		}
+#endif
 	} else {
 		model->InitEmpty( token );
 	}
@@ -381,13 +391,12 @@ void idRenderWorldLocal::ParseNodes( idLexer *src ) {
 	}
 	areaNodes = (areaNode_t *)R_ClearedStaticAlloc( numAreaNodes * sizeof( areaNodes[0] ) );
 
-	int start = 0;
 	if ( append ) {
 		areaNodes[0].plane = idPlane( 0.0f, 0.0f, 1.0f, -100000.0f );
 		areaNodes[0].children[0] = -numPortalAreas;
 		areaNodes[0].children[1] = 1;
-		start = 1;
 	}
+	int start = append ? 1 : 0;
 
 	for ( i = start ; i < numAreaNodes ; i++ ) {
 		areaNode_t	*node;

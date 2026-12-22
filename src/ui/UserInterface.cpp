@@ -181,9 +181,9 @@ idUserInterface *idUserInterfaceManagerLocal::VenomFindShuttleGui( const char *q
 		xenonShuttleGui[1] = 0;
 		return FindGui( qpath, true, true, false );
 	}
-	int which = idStr::Icmp( qpath, "guis/vehicles/shuttle1.gui" ) != 0;
 	int c = guis.Num();
 	int found = 0;
+	int which = idStr::Icmp( qpath, "guis/vehicles/shuttle1.gui" ) != 0;
 	for ( int i = 0; i < c; i++ ) {
 		idUserInterfaceLocal *gui = guis[ i ];
 		if ( !idStr::Icmp( gui->GetSourceFile(), qpath ) ) {

@@ -362,6 +362,17 @@ void idWindow::Draw( int time, float x, float y ) {
 	bool translated;
 	float translation = gui->GetTranslation();
 	idVec4 color = foreColor;
+#ifdef _XENON
+	bool alien = false;
+	if ( translation > 0.0f ) {
+		alien = ( fontNum == dc->FindFont( "fonts/alien" ) );
+		if ( alien ) {
+			translated = gui->State().GetBool( "translationProject", "1" );
+			float minAlpha = translated ? 0.2f : 0.0f;
+			color.w *= ( 1.0f - minAlpha ) * ( 1.0f - translation ) + minAlpha;
+		}
+	}
+#else
 	bool alien;
 	if ( translation > 0.0f ) {
 		alien = ( fontNum == dc->FindFont( "fonts/alien" ) );
@@ -378,6 +389,7 @@ void idWindow::Draw( int time, float x, float y ) {
 	} else {
 		alien = false;
 	}
+#endif
 	// HUMANHEAD END
 
 	if ( textShadow ) {
@@ -392,7 +404,11 @@ void idWindow::Draw( int time, float x, float y ) {
 		shadowColor.w = color.w;
 		dc->DrawText( shadowText, textScale, textAlign, shadowColor, shadowRect, !( flags & WIN_NOWRAP ), -1 );
 	}
+#ifdef _XENON
+	dc->DrawText( text.c_str(), textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ), -1 );
+#else
 	dc->DrawText( text, textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ), -1 );
+#endif
 
 	// HUMANHEAD
 	if ( translation > 0.0f && alien ) {
@@ -747,7 +763,13 @@ void idWindow::RunNamedEvent ( const char* eventName )
 	// Run the event in all the children as well
 	c = children.Num();
 	for ( i = 0; i < c; i++ ) {
+#ifdef _XENON
+		if ( children[i]->IsReallyVisible() ) {
+			children[i]->RunNamedEvent ( eventName );
+		}
+#else
 		children[i]->RunNamedEvent ( eventName );
+#endif
 	}
 
 	// HUMANHEAD: queue the event's commands on the gui
@@ -793,7 +815,12 @@ void idWindow::AddCommand(const char *_cmd) {
 		str += " ; ";
 		str += _cmd;
 	} else {
+#ifdef _XENON
+		str += " ; ";
+		str += _cmd;
+#else
 		str = _cmd;
+#endif
 	}
 	cmd = str;
 }
@@ -1769,20 +1796,36 @@ void idWindow::Time() {
 		timeLine = gui->GetTime();
 	}
 
+#ifndef _XENON
 	cmd = "";
+#endif
 
 	int c = timeLineEvents.Num();
 	if ( c > 0 ) {
 		for (int i = 0; i < c; i++) {
 			if ( timeLineEvents[i]->pending && gui->GetTime() - timeLine >= timeLineEvents[i]->time ) {
 				timeLineEvents[i]->pending = false;
+#ifdef _XENON
+				if ( !noTime ) {
+					RunScriptList( timeLineEvents[i]->event );
+				}
+#else
 				RunScriptList( timeLineEvents[i]->event );
+#endif
 			}
 		}
 	}
 	if ( gui->Active() ) {
 		gui->GetPendingCmd() += cmd;
+#ifdef _XENON
+		if ( cmd.Length() ) {
+			gui->GetPendingCmd() += ";";
+		}
+#endif
 	}
+#ifdef _XENON
+	cmd = "";
+#endif
 }
 
 /*
@@ -1940,10 +1983,16 @@ void idWindow::Redraw(float x, float y) {
 	CalcClientRect(0, 0);
 
 	SetFont();
+#ifdef _XENON
+	if (flags & WIN_DESKTOP) {
+		dc->SetSize(forceAspectWidth, forceAspectHeight);
+	}
+#else
 	//if (flags & WIN_DESKTOP) {
 		// see if this window forces a new aspect ratio
 		dc->SetSize(forceAspectWidth, forceAspectHeight);
 	//}
+#endif
 
 	//FIXME: go to screen coord tracking
 	drawRect.Offset(x, y);
@@ -3483,6 +3532,27 @@ void idWindow::AddTransition(idWinVar *dest, idVec4 from, idVec4 to, int time, f
 	data.interp.Init(gui->GetTime(), accelTime * time, decelTime * time, time, from, to);
 	gui->GetDesktop()->ClearDuplicateTransitions( dest );	// HUMANHEAD: a new transition replaces any running on the same var
 	transitions.Append(data);
+#ifdef _XENON
+	// XENON: the var starts at its first value right away
+	idWinRectangle *r = NULL;
+	idWinVec4 *v4 = dynamic_cast<idWinVec4*>(dest);
+	idWinFloat *val = NULL;
+	if (v4 == NULL) {
+		r = dynamic_cast<idWinRectangle*>(dest);
+		if ( !r ) {
+			val = dynamic_cast<idWinFloat*>(dest);
+		}
+	}
+	if ( dest ) {
+		if (v4) {
+			*v4 = from;
+		} else if ( val ) {
+			*val = from[0];
+		} else {
+			*r = from;
+		}
+	}
+#endif
 }
 
 

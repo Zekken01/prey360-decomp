@@ -1377,6 +1377,7 @@ void idAsyncClient::ProcessServersListMessage( const netadr_t from, const idBitM
 	}
 }
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ProcessAuthKeyMessage
@@ -1472,7 +1473,9 @@ void idAsyncClient::ProcessAuthKeyMessage( const netadr_t from, const idBitMsg &
 		session->CDKeysAuthReply( true, NULL );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ProcessVersionMessage
@@ -1497,7 +1500,9 @@ void idAsyncClient::ProcessVersionMessage( const netadr_t from, const idBitMsg &
 	updateFallback = string;
 	updateState = UPDATE_READY;
 }
+#endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ValidatePureServerChecksums
@@ -1605,7 +1610,9 @@ bool idAsyncClient::ValidatePureServerChecksums( const netadr_t from, const idBi
 	}
 	return true;
 }
+#endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ProcessPureMessage
@@ -1641,6 +1648,7 @@ void idAsyncClient::ProcessPureMessage( const netadr_t from, const idBitMsg &msg
 	outMsg.WriteLong( gamePakChecksum );
 	clientPort.SendPacket( from, outMsg.GetData(), outMsg.GetSize() );
 }
+#endif
 
 /*
 ==================
@@ -1851,7 +1859,9 @@ void idAsyncClient::SetupConnection( void ) {
 			msg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
 			msg.WriteString( "clAuth" );
 			msg.WriteLong( ASYNC_PROTOCOL_VERSION );
+#ifndef _XENON
 			msg.WriteNetadr( serverAddress );
+#endif
 			// if we don't have a com_guid, this will request a direct reply from auth with it
 			msg.WriteByte( cvarSystem->GetCVarString( "com_guid" )[0] ? 1 : 0 );
 			// HUMANHEAD: Prey has no XP key
@@ -2087,6 +2097,7 @@ void idAsyncClient::SendVersionCheck( bool fromMenu ) {
 	showUpdateMessage = fromMenu;
 }
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::SendVersionDLUpdate
@@ -2107,7 +2118,9 @@ void idAsyncClient::SendVersionDLUpdate( int state ) {
 	msg.WriteShort( state );
 	clientPort.SendPacket( idAsyncNetwork::GetMasterAddress(), msg.GetData(), msg.GetSize() );
 }
+#endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::HandleDownloads
@@ -2300,6 +2313,7 @@ void idAsyncClient::HandleDownloads( void ) {
 		}
 	}
 }
+#endif
 
 /*
 ===============
@@ -2369,6 +2383,7 @@ bool idAsyncClient::CheckTimeout( void ) {
 	return false;
 }
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ===============
 idAsyncClient::ProcessDownloadInfoMessage
@@ -2494,7 +2509,9 @@ void idAsyncClient::ProcessDownloadInfoMessage( const netadr_t from, const idBit
 		session->MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07223" ), common->GetLanguageDict()->GetString( "#str_07218" ), true );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ===============
 idAsyncClient::GetDownloadRequest
@@ -2516,6 +2533,7 @@ int idAsyncClient::GetDownloadRequest( const int checksums[ MAX_PURE_PAKS ], int
 	// this is the same dlRequest, we haven't heard from the server. keep the same id
 	return dlRequest;
 }
+#endif
 
 /*
 ==================

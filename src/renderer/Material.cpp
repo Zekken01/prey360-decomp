@@ -2931,9 +2931,11 @@ idMaterial::ConstantRegisters
 =============
 */
 const float *idMaterial::ConstantRegisters() const {
+#ifndef _XENON
 	if ( !r_useConstantMaterials.GetBool() ) {
 		return NULL;
 	}
+#endif
 	return constantRegisters;
 }
 

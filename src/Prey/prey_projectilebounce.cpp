@@ -24,10 +24,19 @@ void hhProjectileBounce::Event_Collision_Bounce( const trace_t* collision, const
 		return;
 	}
 	StartSound( "snd_bounce", SND_CHANNEL_BODY, 0, true, NULL );
+#ifdef _XENON
+	idVec3 incoming;
+	incoming = velocity;
+	float dot = incoming * collision->c.normal;
+	idVec3 normal = collision->c.normal * dot;
+	idVec3 tangent = (incoming - normal).ToNormal() - normal.ToNormal();
+	idVec3 newVelocity  = tangent.ToNormal() * incoming.Length();
+#else
 	float dot = velocity * collision->c.normal;
 	idVec3 normal = collision->c.normal * dot;
 	idVec3 tangent = (velocity - normal).ToNormal() - normal.ToNormal();
 	idVec3 newVelocity  = tangent.ToNormal() * velocity.Length();
+#endif
 	physicsObj.SetLinearVelocity( newVelocity );
 	idThread::ReturnInt( 0 );
 }

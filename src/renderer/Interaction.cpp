@@ -308,6 +308,9 @@ static srfTriangles_t *R_CreateLightTris( const idRenderEntityLocal *ent,
 
 	// allocate a new surface for the lit triangles
 	newTri = R_AllocStaticTriSurf();
+#ifdef _XENON
+	newTri->bufferUsage = 2;
+#endif
 
 	// save a reference to the original surface
 	newTri->ambientSurface = const_cast<srfTriangles_t *>(tri);

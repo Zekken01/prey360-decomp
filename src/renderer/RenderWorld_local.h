@@ -295,6 +295,9 @@ public:
 
 	void					RecurseProcBSP_r( modelTrace_t *results, int parentNodeNum, int nodeNum, float p1f, float p2f, const idVec3 &p1, const idVec3 &p2 ) const;
 
+#ifdef _XENON
+	void					BoundsInAreasStack( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const;
+#endif
 	void					BoundsInAreas_r( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const;
 
 	float					DrawTextLength( const char *text, float scale, int len = 0 );

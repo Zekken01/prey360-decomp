@@ -39,7 +39,11 @@ void hhSuperWindow::DrawBackground( const idRectangle &drawRect ) {
 	int ew = idMath::Abs( edgeWidth );
 
 	if ( cornerMat ) {
+#ifdef _XENON
+		if ( drawRect.h > idMath::Abs( cornerHeight ) ) {
+#else
 		if ( drawRect.h > ch ) {
+#endif
 			dc->DrawMaterial( drawRect.x, drawRect.y, cornerWidth, cornerHeight, cornerMat, colorWhite );
 			dc->DrawMaterial( drawRect.x + drawRect.w - cw, drawRect.y, -cornerWidth, cornerHeight, cornerMat, colorWhite );
 		}

@@ -759,7 +759,11 @@ bool R_GenerateSubViews( void ) {
 	const idMaterial		*shader;
 
 	// for testing the performance hit
+#ifdef _XENON
+	if ( r_skipSubviews.GetBool() || r_showShadowCount.GetBool() ) {
+#else
 	if ( r_skipSubviews.GetBool() || r_showShadowCount.GetInteger() ) {
+#endif
 		return false;
 	}
 

@@ -982,7 +982,7 @@ void RB_T_DimSubviews( const drawSurf_t *surf ) {
 	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO | GLS_DEPTHFUNC_LESS );
 	color[0] =
 	color[1] = 
-	color[2] = ( 1.0f / backEnd.overBright );
+	color[2] = ( 1.0 / backEnd.overBright );
 	color[3] = 1;
 
 	vertexCache.Position( tri->ambientCache );

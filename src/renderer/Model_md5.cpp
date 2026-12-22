@@ -171,10 +171,19 @@ idRenderModel *idRenderModelMD5::InstantiateDynamicModel( const struct renderEnt
 			surf->id = i;
 		}
 
+#ifdef _XENON
+		mesh->UpdateSurface( view, ent, ent->joints, surf, true );
+
+		if ( surf->geometry ) {
+			staticModel->bounds.AddPoint( surf->geometry->bounds[0] );
+			staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
+		}
+#else
 		mesh->UpdateSurface( ent, ent->joints, surf );
 
 		staticModel->bounds.AddPoint( surf->geometry->bounds[0] );
 		staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
+#endif
 	}
 
 	return staticModel;
@@ -762,7 +771,11 @@ void idMD5Mesh::UpdateSurface( const struct viewDef_s *view, const struct render
 idMD5Mesh::UpdateSurface
 ====================
 */
+#ifdef _XENON
+void idMD5Mesh::UpdateSurface( const struct viewDef_s *view, const struct renderEntity_s *ent, const idJointMat *entJoints, modelSurface_t *surf, bool calculateTangents ) {
+#else
 void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMat *entJoints, modelSurface_t *surf ) {
+#endif
 	int i, base;
 	srfTriangles_t *tri;
 
@@ -807,7 +820,11 @@ void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMa
 	if ( tri->verts == NULL ) {
 		R_AllocStaticTriSurfVerts( tri, tri->numVerts );
 		for ( i = 0; i < deformInfo->numSourceVerts; i++ ) {
+#ifdef _XENON
+			memset( &tri->verts[i], 0, sizeof( tri->verts[i] ) );
+#else
 			tri->verts[i].Clear();
+#endif
 			tri->verts[i].st = texCoords[i];
 		}
 	}
@@ -817,6 +834,12 @@ void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMa
 	} else {
 		TransformVerts( tri->verts, entJoints );
 	}
+
+#ifdef _XENON
+	if ( ent->shaderParms[ SHADERPARM_ANY_DEFORM ] != 0.0f ) {
+		HH_HandleDeformations( view, ent, tri, surf );
+	}
+#endif
 
 	// replicate the mirror seam vertexes
 	base = deformInfo->numOutputVerts - deformInfo->numMirroredVerts;
@@ -1621,6 +1644,9 @@ which can regenerate the data with LoadModel()
 ===================
 */
 void idRenderModelMD5::PurgeModel() {
+#ifdef _XENON
+	VenomRenderModel2();
+#endif
 	purged = true;
 	joints.Clear();
 	defaultPose.Clear();

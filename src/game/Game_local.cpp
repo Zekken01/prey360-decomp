@@ -414,8 +414,10 @@ void idGameLocal::Shutdown( void ) {
 
 	idAI::FreeObstacleAvoidanceNodes();
 
+#ifndef _XENON	// XENON: the model exporter is not in the 360 build
 	// shutdown the model exporter
 	idModelExport::Shutdown();
+#endif
 
 	idEvent::Shutdown();
 

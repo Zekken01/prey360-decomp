@@ -56,12 +56,16 @@ ID_INLINE float	&idDrawVert::operator[]( const int index ) {
 }
 
 ID_INLINE void idDrawVert::Clear( void ) {
+#ifdef _XENON
+	memset( this, 0, sizeof( *this ) );
+#else
 	xyz.Zero();
 	st.Zero();
 	normal.Zero();
 	tangents[0].Zero();
 	tangents[1].Zero();
 	color[0] = color[1] = color[2] = color[3] = 0;
+#endif
 }
 
 ID_INLINE void idDrawVert::Lerp( const idDrawVert &a, const idDrawVert &b, const float f ) {

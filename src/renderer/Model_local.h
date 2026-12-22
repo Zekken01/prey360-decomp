@@ -167,7 +167,11 @@ public:
 	// HUMANHEAD pdm: Added view parm for deformations
 	void						UpdateSurface( const struct viewDef_s *view, const struct renderEntity_s *ent, const idJointMat *joints, modelSurface_t *surf, bool calculateTangents );
 #else
+#ifdef _XENON
+	void						UpdateSurface( const struct viewDef_s *view, const struct renderEntity_s *ent, const idJointMat *joints, modelSurface_t *surf, bool calculateTangents );
+#else
 	void						UpdateSurface( const struct renderEntity_s *ent, const idJointMat *joints, modelSurface_t *surf );
+#endif
 #endif
 	idBounds					CalcBounds( const idJointMat *joints );
 	int							NearestJoint( int a, int b, int c ) const;

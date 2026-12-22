@@ -559,7 +559,13 @@ void hhCreatureX::Think() {
 	}
 
 	if ( laserRight.IsValid() && bLaserRightActive ) {
+#ifdef _XENON
+		idVec3 laserDir = targetCurrent_R - laserRight->GetOrigin();
+		laserDir.Normalize();
+		traceEnd = targetCurrent_R + 2000 * laserDir;
+#else
 		traceEnd = targetCurrent_R + 2000 * (targetCurrent_R - laserRight->GetOrigin()).ToNormal();
+#endif
 		GetJointWorldTransform( spawnArgs.GetString("laser_bone_right"), boneOrigin, boneAxis );
 		gameLocal.clip.TracePoint( trace, laserRight->GetOrigin(), traceEnd, MASK_SHOT_RENDERMODEL, this );
 		if ( trace.fraction < 1.0f ) {
@@ -592,7 +598,13 @@ void hhCreatureX::Think() {
 	}
 
 	if ( laserLeft.IsValid() && bLaserLeftActive ) {
+#ifdef _XENON
+		idVec3 laserDir = targetCurrent_L - laserLeft->GetOrigin();
+		laserDir.Normalize();
+		traceEnd = targetCurrent_L + 2000 * laserDir;
+#else
 		traceEnd = targetCurrent_L + 2000 * (targetCurrent_L - laserLeft->GetOrigin()).ToNormal();
+#endif
 		GetJointWorldTransform( spawnArgs.GetString("laser_bone_left"), boneOrigin, boneAxis );
 		gameLocal.clip.TracePoint( trace, laserLeft->GetOrigin(), traceEnd, MASK_SHOT_RENDERMODEL, this );
 		if ( trace.fraction < 1.0f ) {
@@ -1441,8 +1453,12 @@ void hhCreatureX::Event_StartRechargeBeams() {
 		}
 		if ( leftRechargeBeam.IsValid() ) {
 			leftRechargeBeam->Activate( true );
+#ifdef _XENON
+			leftRechargeBeam->SetTargetEntity( leftRecharger.GetEntity(), 0, leftRecharger->spawnArgs.GetVector( "offsetModel" ) );
+#else
 			offset = leftRecharger->spawnArgs.GetVector( "offsetModel" );
 			leftRechargeBeam->SetTargetEntity( leftRecharger.GetEntity(), 0, offset );
+#endif
 		}
 	}
 	if ( rightRecharger.IsValid() ) {
@@ -1458,8 +1474,12 @@ void hhCreatureX::Event_StartRechargeBeams() {
 
 		if ( rightRechargeBeam.IsValid() ) {
 			rightRechargeBeam->Activate( true );
+#ifdef _XENON
+			rightRechargeBeam->SetTargetEntity( rightRecharger.GetEntity(), 0, rightRecharger->spawnArgs.GetVector( "offsetModel" ) );
+#else
 			offset = rightRecharger->spawnArgs.GetVector( "offsetModel" );
 			rightRechargeBeam->SetTargetEntity( rightRecharger.GetEntity(), 0, offset );
+#endif
 		}
 	}		
 }
@@ -1478,13 +1498,21 @@ void hhCreatureX::Event_GunRecharge( int onOff ) {
 		PostEventSec( &MA_StartRechargeBeams, spawnArgs.GetFloat( "recharge_delay", "0.9" ) );
 		if ( leftRecharger.IsValid() ) {
 			if ( leftRetractBeam.IsValid() ) {
+#ifdef _XENON
+				leftRetractBeam->SetTargetEntity( leftRecharger.GetEntity(), 0, leftRecharger->spawnArgs.GetVector( "offsetModel" ) );
+#else
 				offset = leftRecharger->spawnArgs.GetVector( "offsetModel" );
 				leftRetractBeam->SetTargetEntity( leftRecharger.GetEntity(), 0, offset );
+#endif
 			}
 			leftRechargerHealth = leftRecharger->GetHealth();
 			if ( leftDamageBeam.IsValid() ) {
+#ifdef _XENON
+				leftDamageBeam->SetTargetEntity( leftRecharger.GetEntity(), 0, leftRecharger->spawnArgs.GetVector( "offsetModel" ) );
+#else
 				offset = leftRecharger->spawnArgs.GetVector( "offsetModel" );
 				leftDamageBeam->SetTargetEntity( leftRecharger.GetEntity(), 0, offset );
+#endif
 			}
 			leftRecharger->Show();
 			leftRecharger->SetOrigin( GetOrigin() );
@@ -1495,13 +1523,21 @@ void hhCreatureX::Event_GunRecharge( int onOff ) {
 		}
 		if ( rightRecharger.IsValid() ) {
 			if ( rightRetractBeam.IsValid() ) {
+#ifdef _XENON
+				rightRetractBeam->SetTargetEntity( rightRecharger.GetEntity(), 0, rightRecharger->spawnArgs.GetVector( "offsetModel" ) );
+#else
 				offset = rightRecharger->spawnArgs.GetVector( "offsetModel" );
 				rightRetractBeam->SetTargetEntity( rightRecharger.GetEntity(), 0, offset );
+#endif
 			}
 			rightRechargerHealth = rightRecharger->GetHealth();
 			if ( rightDamageBeam.IsValid() ) {
+#ifdef _XENON
+				rightDamageBeam->SetTargetEntity( rightRecharger.GetEntity(), 0, rightRecharger->spawnArgs.GetVector( "offsetModel" ) );
+#else
 				offset = rightRecharger->spawnArgs.GetVector( "offsetModel" );
 				rightDamageBeam->SetTargetEntity( rightRecharger.GetEntity(), 0, offset );
+#endif
 			}
 			rightRecharger->Show();
 			idVec3 offset = spawnArgs.GetVector( "healer_offset", "0 80 60" );

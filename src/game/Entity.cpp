@@ -681,6 +681,9 @@ void idEntity::Spawn( void ) {
 
 	// auto-start a sound on the entity
 	if ( refSound.shader && !refSound.waitfortrigger ) {
+#ifdef _XENON
+		refSound.shader->AddSoundShaderFlags( refSound.parms.soundShaderFlags );
+#endif
 		StartSoundShader( refSound.shader, SND_CHANNEL_ANY, 0, false, NULL );
 	}
 

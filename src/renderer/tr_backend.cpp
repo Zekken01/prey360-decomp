@@ -791,7 +791,9 @@ was there.  This is used to test for texture thrashing.
 void RB_ShowImages( void ) {
 	int		i;
 	idImage	*image;
+#ifndef _XENON
 	float	x, y, w, h;
+#endif
 	int		start, end;
 
 	RB_SetGL2D();
@@ -799,7 +801,9 @@ void RB_ShowImages( void ) {
 	//qglClearColor( 0.2, 0.2, 0.2, 1 );
 	//qglClear( GL_COLOR_BUFFER_BIT );
 
+#ifndef _XENON
 	qglFinish();
+#endif
 
 	start = Sys_Milliseconds();
 
@@ -807,13 +811,14 @@ void RB_ShowImages( void ) {
 		image = globalImages->images[i];
 
 #ifdef _XENON
-		if ( !image->loaded && image->partialImage == NULL ) {
+		if ( !image->d3dLoaded && image->partialImage == NULL ) {
 #else
 		if ( image->texnum == idImage::TEXTURE_NOT_LOADED && image->partialImage == NULL ) {
 #endif
 			continue;
 		}
 
+#ifndef _XENON	// XENON: binds the images without drawing them
 		w = glConfig.vidWidth / 20;
 		h = glConfig.vidHeight / 15;
 		x = i % 20 * w;
@@ -825,7 +830,9 @@ void RB_ShowImages( void ) {
 			h *= image->uploadHeight / 512.0f;
 		}
 
+#endif
 		image->Bind();
+#ifndef _XENON
 		qglBegin (GL_QUADS);
 		qglTexCoord2f( 0, 0 );
 		qglVertex2f( x, y );
@@ -836,9 +843,12 @@ void RB_ShowImages( void ) {
 		qglTexCoord2f( 0, 1 );
 		qglVertex2f( x, y + h );
 		qglEnd();
+#endif
 	}
 
+#ifndef _XENON
 	qglFinish();
+#endif
 
 	end = Sys_Milliseconds();
 	common->Printf( "%i msec to draw all images\n", end - start );
@@ -931,13 +941,19 @@ smp extensions, or asyncronously by another thread.
 ====================
 */
 int		backEndStartTime, backEndFinishTime;
-void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 #ifdef _XENON
+void RB_ExecuteBackEndCommands( const emptyCommand_t *glowCmds ) {
 	// r_debugRenderToTexture
 	int	c_draw3d = 0, c_draw2d = 0, c_setBuffers = 0, c_swapBuffers = 0, c_copyRenders = 0;
+#else
+void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 #endif
 
+#ifdef _XENON
+	if ( glowCmds->commandId == RC_NOP && !glowCmds->next ) {
+#else
 	if ( cmds->commandId == RC_NOP && !cmds->next ) {
+#endif
 		return;
 	}
 
@@ -951,29 +967,28 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 
 	// HUMANHEAD: draw the glow views and build the glow images before anything else
 #ifdef _XENON
-	const emptyCommand_t *firstCmd = cmds;
-	for ( ; cmds ; cmds = (const emptyCommand_t *)cmds->next ) {
-		switch ( cmds->commandId ) {
+	const emptyCommand_t *cmds = glowCmds;
+	for ( ; glowCmds ; glowCmds = (const emptyCommand_t *)glowCmds->next ) {
+		switch ( glowCmds->commandId ) {
 		case RC_DRAW_GLOW_VIEW:
 			if ( !renderDevice.unknown40 ) {
 				renderDevice.SetBuffer( 0 );
 			}
-			RB_RenderGlow( cmds );
+			RB_RenderGlow( glowCmds );
 			break;
 		case RC_RENDER_GLOW_IMAGE:
 			if ( !renderDevice.unknown40 ) {
 				renderDevice.SetBuffer( 0 );
 			}
-			RB_RenderGlowImage( cmds );
+			RB_RenderGlowImage( glowCmds );
 			break;
 		case RC_SET_BUFFER:
-			RB_SetBuffer( cmds );
+			RB_SetBuffer( glowCmds );
 			break;
 		default:
 			break;
 		}
 	}
-	cmds = firstCmd;
 #else
 	const emptyCommand_t *glowCmds;
 	for ( glowCmds = cmds ; glowCmds ; glowCmds = (const emptyCommand_t *)glowCmds->next ) {

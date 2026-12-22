@@ -139,7 +139,9 @@ void idEditWindow::GainFocus() {
 }
 
 void idEditWindow::Draw( int time, float x, float y ) {
+#ifndef _XENON
 	idVec4 color = foreColor;
+#endif
 
 	UpdateCvar( true );
 
@@ -179,6 +181,14 @@ void idEditWindow::Draw( int time, float x, float y ) {
 		rect.h = ( breaks.Num() + 1 ) * lineHeight;
 	}
 
+#ifdef _XENON
+	if ( !( hover && !noEvents && Contains(gui->CursorX(), gui->CursorY()) ) ) {
+		hover = false;
+	}
+
+	// XENON: no focus colour, shadow or cursor
+	dc->DrawText( buffer, scale, textAlign, foreColor, rect, wrap, -1 );
+#else
 	if ( hover && !noEvents && Contains(gui->CursorX(), gui->CursorY()) ) {
 		color = hoverColor;
 	} else {
@@ -204,6 +214,7 @@ void idEditWindow::Draw( int time, float x, float y ) {
 	// HUMANHEAD END
 
 	dc->DrawText( buffer, scale, 0, color, rect, wrap, (flags & WIN_FOCUS) ? cursorPos : -1);
+#endif
 }
 
 /*

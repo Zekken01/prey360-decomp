@@ -249,6 +249,19 @@ void idSimpleWindow::Redraw(float x, float y) {
 	float translation = gui->GetTranslation();
 	idVec4 color = foreColor;
 	bool alien;
+#ifdef _XENON
+	alien = false;
+	if ( translation > 0.0f ) {
+		alien = ( fontNum == dc->FindFont( "fonts/alien" ) );
+		if ( alien ) {
+			translated = gui->State().GetBool( "translationProject", "1" );
+			float minAlpha = translated ? 0.2f : 0.0f;
+			color.w *= ( 1.0f - minAlpha ) * ( 1.0f - translation ) + minAlpha;
+		}
+	}
+	// XENON: invisible text is not drawn
+	if ( color.w != 0.0f ) {
+#else
 	if ( translation > 0.0f ) {
 		alien = ( fontNum == dc->FindFont( "fonts/alien" ) );
 		if ( alien ) {
@@ -264,6 +277,7 @@ void idSimpleWindow::Redraw(float x, float y) {
 	} else {
 		alien = false;
 	}
+#endif
 	// HUMANHEAD END
 
 	if ( textShadow ) {
@@ -278,7 +292,12 @@ void idSimpleWindow::Redraw(float x, float y) {
 		shadowColor.w = color.w;
 		dc->DrawText( shadowText, textScale, textAlign, shadowColor, shadowRect, !( flags & WIN_NOWRAP ), -1 );
 	}
+#ifdef _XENON
+	dc->DrawText(text.c_str(), textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ), -1);
+	}
+#else
 	dc->DrawText(text, textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ), -1);
+#endif
 	dc->SetTransformInfo(vec3_origin, mat3_identity);
 	if ( flags & WIN_NOCLIP ) {
 		dc->EnableClipping( true );

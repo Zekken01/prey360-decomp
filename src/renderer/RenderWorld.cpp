@@ -31,6 +31,9 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "tr_local.h"
 #ifdef _XENON
+#include "../game/Game_local.h"
+#endif
+#ifdef _XENON
 #include "../venom/vxRenderDevice.h"
 #endif
 
@@ -1045,8 +1048,8 @@ typedef struct {
 
 static areaStack_t areaStack[256];			// 0x82A3B480. Size UNVERIFIED
 
-// XENON: walks the nodes with a stack instead of recursion
-void idRenderWorldLocal::BoundsInAreas_r( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {
+// XENON: walks the nodes with a stack instead of recursion. Name UNVERIFIED
+void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {
 	int i;
 	const areaNode_t *node;
 	idVec3 mins = bounds[0];
@@ -1117,7 +1120,8 @@ firstChild:
 		} while ( nodeNum != 0 );
 	}
 }
-#else
+#endif
+
 void idRenderWorldLocal::BoundsInAreas_r( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {
 	int side, i;
 	areaNode_t *node;
@@ -1159,7 +1163,6 @@ void idRenderWorldLocal::BoundsInAreas_r( int nodeNum, const idBounds &bounds, i
 
 	return;
 }
-#endif
 
 /*
 ===================
@@ -1179,6 +1182,12 @@ int idRenderWorldLocal::BoundsInAreas( const idBounds &bounds, int *areas, int m
 	if ( !areaNodes ) {
 		return numAreas;
 	}
+#ifdef _XENON
+	if ( !gameLocal.isMultiplayer ) {
+		BoundsInAreasStack( 0, bounds, areas, &numAreas, maxAreas );
+		return numAreas;
+	}
+#endif
 	BoundsInAreas_r( 0, bounds, areas, &numAreas, maxAreas );
 	return numAreas;
 }

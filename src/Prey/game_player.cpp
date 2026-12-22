@@ -3326,7 +3326,11 @@ void hhPlayer::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &di
 
 	// CJR: DDA:  Only in single player
 	if ( !gameLocal.isMultiplayer ) {
+#ifdef _XENON
+		float newDamageScale = gameLocal.GetDDAValue() * 1.5f; // XENON: a lower top end than the PC's 2.0
+#else
 		float newDamageScale = gameLocal.GetDDAValue() * 2.0f; // Scale damage from easy to hard
+#endif
 		newDamageScale *= damageScale;
 
 		const idDict *damageDef = gameLocal.FindEntityDefDict( damageDefName );
@@ -6962,6 +6966,10 @@ void hhPlayer::Event_DDAHeartBeat() {
 void hhPlayer::Save( idSaveGame *savefile ) const {
 	// Public vars
 	// MACOS_X: weapon info is saved field by field, not as raw memory
+#ifdef _XENON
+	savefile->Write( weaponInfo, sizeof( weaponInfo ) );
+	savefile->Write( altWeaponInfo, sizeof( altWeaponInfo ) );
+#else
 	for ( int i = 0; i < 15; i++ ) {
 		savefile->WriteInt( weaponInfo[i].ammoType );
 		savefile->WriteInt( weaponInfo[i].ammoLow );
@@ -6972,6 +6980,7 @@ void hhPlayer::Save( idSaveGame *savefile ) const {
 		savefile->WriteInt( altWeaponInfo[i].ammoMax );
 		savefile->WriteInt( altWeaponInfo[i].ammoRequired );
 	}
+#endif
 	savefile->WriteFloat( lighterTemperature );
 	savefile->WriteRenderLight( lighter );
 	//HUMANHEAD PCF mdl 05/04/06 - Don't save light handles
@@ -7094,6 +7103,10 @@ void hhPlayer::Save( idSaveGame *savefile ) const {
 void hhPlayer::Restore( idRestoreGame *savefile ) {
 	// Public vars
 	// MACOS_X: weapon info is saved field by field, not as raw memory
+#ifdef _XENON
+	savefile->Read( weaponInfo, sizeof( weaponInfo ) );
+	savefile->Read( altWeaponInfo, sizeof( altWeaponInfo ) );
+#else
 	for ( int i = 0; i < 15; i++ ) {
 		savefile->ReadInt( weaponInfo[i].ammoType );
 		savefile->ReadInt( weaponInfo[i].ammoLow );
@@ -7104,6 +7117,7 @@ void hhPlayer::Restore( idRestoreGame *savefile ) {
 		savefile->ReadInt( altWeaponInfo[i].ammoMax );
 		savefile->ReadInt( altWeaponInfo[i].ammoRequired );
 	}
+#endif
 	savefile->ReadFloat( lighterTemperature );
 	savefile->ReadRenderLight( lighter );
 	//HUMANHEAD PCF mdl 05/04/06 - Don't save light handles

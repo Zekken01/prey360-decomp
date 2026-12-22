@@ -485,6 +485,7 @@ void R_AxisToModelMatrix( const idMat3 &axis, const idVec3 &origin, float modelM
 
 // FIXME: these assume no skewing or scaling transforms
 
+#ifndef _XENON	// XENON: inline, see tr_local.h
 void R_LocalPointToGlobal( const float modelMatrix[16], const idVec3 &in, idVec3 &out ) {
 #if 0	// HUMANHEAD: Prey's Mac build uses the scalar version
 	__m128 m0, m1, m2, m3;
@@ -525,6 +526,7 @@ void R_LocalPointToGlobal( const float modelMatrix[16], const idVec3 &in, idVec3
 		+ in[2] * modelMatrix[10] + modelMatrix[14];
 #endif
 }
+#endif
 
 void R_PointTimesMatrix( const float modelMatrix[16], const idVec4 &in, idVec4 &out ) {
 	out[0] = in[0] * modelMatrix[0] + in[1] * modelMatrix[4]
@@ -537,6 +539,7 @@ void R_PointTimesMatrix( const float modelMatrix[16], const idVec4 &in, idVec4 &
 		+ in[2] * modelMatrix[11] + modelMatrix[15];
 }
 
+#ifndef _XENON	// XENON: inline, see tr_local.h
 void R_GlobalPointToLocal( const float modelMatrix[16], const idVec3 &in, idVec3 &out ) {
 	idVec3	temp;
 
@@ -577,6 +580,7 @@ void R_LocalPlaneToGlobal( const float modelMatrix[16], const idPlane &in, idPla
 	offset = modelMatrix[12] * out[0] + modelMatrix[13] * out[1] + modelMatrix[14] * out[2];
 	out[3] = in[3] - offset;
 }
+#endif
 
 // transform Z in eye coordinates to window coordinates
 void R_TransformEyeZToWin( float src_z, const float *projectionMatrix, float &dst_z ) {
@@ -594,6 +598,193 @@ void R_TransformEyeZToWin( float src_z, const float *projectionMatrix, float &ds
 	}
 }
 
+#ifdef _XENON
+/*
+=================
+R_CullLocalBoxAsm
+
+XENON: the sphere and corner tests of the PC code in hand-written assembly.
+Name UNVERIFIED.
+=================
+*/
+__declspec( naked ) bool R_CullLocalBoxAsm( const idBounds &bounds, const float modelMatrix[16], int numPlanes, const idPlane *planes, int useCulling, int *cullCounts ) {
+	__asm {
+		cmpwi	cr6, r7, 0			// r_useCulling 0 skips the sphere test
+		lis		r10, 0x3fe0			// 0.5
+		rldicr	r10, r10, 32, 31
+		std		r10, -0x10(r1)
+		beq		cr6, corners
+		lfs		fr1, 0(r3)
+		lfs		fr2, 4(r3)
+		lfs		fr3, 8(r3)
+		lfs		fr4, 0xc(r3)
+		lfs		fr5, 0x10(r3)
+		lfs		fr6, 0x14(r3)
+		fadd	fr1, fr4, fr1
+		fadd	fr2, fr5, fr2
+		fadd	fr3, fr6, fr3
+		lfd		fr4, -0x10(r1)
+		fmul	fr1, fr1, fr4
+		fmul	fr2, fr2, fr4
+		fmul	fr3, fr3, fr4
+		lfs		fr5, 0(r4)
+		lfs		fr6, 0x10(r4)
+		lfs		fr7, 0x20(r4)
+		lfs		fr8, 0x30(r4)
+		fmadd	fr9, fr1, fr5, fr8
+		fmadd	fr9, fr2, fr6, fr9
+		fmadd	fr9, fr3, fr7, fr9
+		lfs		fr5, 4(r4)
+		lfs		fr6, 0x14(r4)
+		lfs		fr7, 0x24(r4)
+		lfs		fr8, 0x34(r4)
+		fmadd	fr10, fr1, fr5, fr8
+		fmadd	fr10, fr2, fr6, fr10
+		fmadd	fr10, fr3, fr7, fr10
+		lfs		fr5, 8(r4)
+		lfs		fr6, 0x18(r4)
+		lfs		fr7, 0x28(r4)
+		lfs		fr8, 0x38(r4)
+		fmadd	fr11, fr1, fr5, fr8
+		fmadd	fr11, fr2, fr6, fr11
+		fmadd	fr11, fr3, fr7, fr11
+		lfs		fr4, 0(r3)
+		lfs		fr5, 4(r3)
+		lfs		fr6, 8(r3)
+		fsub	fr4, fr4, fr1
+		fsub	fr5, fr5, fr2
+		fsub	fr6, fr6, fr3
+		fmul	fr4, fr4, fr4
+		fmadd	fr4, fr5, fr5, fr4
+		fmadd	fr12, fr6, fr6, fr4
+		mtctr	r5
+		mr		r10, r6
+	nextPlane:
+		lfs		fr1, 0(r10)
+		lfs		fr2, 4(r10)
+		lfs		fr3, 8(r10)
+		lfs		fr4, 0xc(r10)
+		addi	r10, r10, 0x10
+		fmadd	fr6, fr9, fr1, fr4
+		fmadd	fr6, fr10, fr2, fr6
+		fmadd	fr6, fr11, fr3, fr6
+		fabs	fr7, fr6
+		fmul	fr7, fr7, fr6
+		fcmpu	cr6, fr7, fr12
+		ble		cr6, planeDone
+		li		r3, 1
+		blr
+	planeDone:
+		bdnz	nextPlane
+	corners:
+		cmpwi	cr6, r7, 2			// the corners need r_useCulling 2
+		li		r9, 0
+		li		r10, 8
+		mtctr	r10
+		blt		cr6, notCulled
+		addi	r10, r1, -0xc0
+	nextCorner:
+		andi.	r11, r9, 1
+		rlwinm	r11, r11, 2, 0, 29
+		rlwinm	r12, r11, 1, 0, 30
+		add		r11, r11, r12
+		lfsx	fr5, r11, r3
+		rlwinm	r11, r9, 31, 1, 31
+		andi.	r11, r11, 1
+		rlwinm	r11, r11, 2, 0, 29
+		rlwinm	r12, r11, 1, 0, 30
+		add		r11, r11, r12
+		addi	r11, r11, 4
+		lfsx	fr6, r11, r3
+		rlwinm	r11, r9, 30, 2, 31
+		andi.	r11, r11, 1
+		rlwinm	r11, r11, 2, 0, 29
+		rlwinm	r12, r11, 1, 0, 30
+		add		r11, r11, r12
+		addi	r11, r11, 8
+		lfsx	fr7, r11, r3
+		lfs		fr1, 0(r4)
+		lfs		fr2, 0x10(r4)
+		lfs		fr3, 0x20(r4)
+		lfs		fr4, 0x30(r4)
+		fmadd	fr1, fr1, fr5, fr4
+		fmadd	fr1, fr2, fr6, fr1
+		fmadd	fr1, fr3, fr7, fr1
+		stfd	fr1, 0(r10)
+		lfs		fr1, 4(r4)
+		lfs		fr2, 0x14(r4)
+		lfs		fr3, 0x24(r4)
+		lfs		fr4, 0x34(r4)
+		fmadd	fr1, fr1, fr5, fr4
+		fmadd	fr1, fr2, fr6, fr1
+		fmadd	fr1, fr3, fr7, fr1
+		stfd	fr1, 8(r10)
+		lfs		fr1, 8(r4)
+		lfs		fr2, 0x18(r4)
+		lfs		fr3, 0x28(r4)
+		lfs		fr4, 0x38(r4)
+		fmadd	fr1, fr1, fr5, fr4
+		fmadd	fr1, fr2, fr6, fr1
+		fmadd	fr1, fr3, fr7, fr1
+		stfd	fr1, 0x10(r10)
+		addi	r10, r10, 0x18
+		addi	r9, r9, 1
+		bdnz	nextCorner
+		li		r9, 8
+		mr		r11, r6
+		fsub	fr9, fr9, fr9
+	cornerPlane:
+		mtctr	r9
+		addi	r10, r1, -0xc0
+		lfs		fr1, 0(r11)
+		lfs		fr2, 4(r11)
+		lfs		fr3, 8(r11)
+		lfs		fr4, 0xc(r11)
+		addi	r11, r11, 0x10
+	testCorner:
+		lfd		fr5, 0(r10)
+		lfd		fr6, 8(r10)
+		lfd		fr7, 0x10(r10)
+		fmadd	fr8, fr1, fr5, fr4
+		fmadd	fr8, fr2, fr6, fr8
+		fmadd	fr8, fr3, fr7, fr8
+		fcmpu	cr6, fr8, fr9
+		addi	r10, r10, 0x18
+		blt		cr6, cornerDone
+		bdnz	testCorner
+	cornerDone:
+		mfctr	r10
+		cmpwi	cr6, r10, 0
+		bne		cr6, cornerNext
+		lbz		r10, 1(r8)			// counts in bytes, though the counters are ints
+		addi	r10, r10, 1
+		stb		r10, 1(r8)
+		li		r3, 1
+		blr
+	cornerNext:
+		addi	r5, r5, -1
+		cmpwi	cr6, r5, 0
+		bne		cr6, cornerPlane
+	notCulled:
+		lbz		r10, 0(r8)
+		addi	r10, r10, 1
+		stb		r10, 0(r8)
+		li		r3, 0
+		blr
+	}
+}
+
+/*
+=================
+R_CullLocalBox
+
+Returns true if the box is outside the given global frustum, (positive sides are out)
+=================
+*/
+bool R_CullLocalBox( const idBounds &bounds, const float modelMatrix[16], int numPlanes, const idPlane *planes ) {
+	return R_CullLocalBoxAsm( bounds, modelMatrix, numPlanes, planes, r_useCulling.GetInteger(), &tr.pc.c_box_cull_in );
+}
+#else
 /*
 =================
 R_RadiusCullLocalBox
@@ -696,6 +887,8 @@ bool R_CullLocalBox( const idBounds &bounds, const float modelMatrix[16], int nu
 	}
 	return R_CornerCullLocalBox( bounds, modelMatrix, numPlanes, planes );
 }
+
+#endif
 
 /*
 ==========================
@@ -930,7 +1123,11 @@ void R_SetupProjection( void ) {
 	//
 	// set up projection matrix
 	//
+#ifdef _XENON
+	zNear	= r_znear.GetFloat() * 0.5f;
+#else
 	zNear	= r_znear.GetFloat();
+#endif
 	if ( tr.viewDef->renderView.cramZNear ) {
 		zNear *= 0.25;
 	}

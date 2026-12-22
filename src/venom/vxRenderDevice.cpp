@@ -317,27 +317,6 @@ void vxRenderDevice::SetTextureMatrix( const float *m ) {
 
 /*
 ================
-vxRenderDevice::SetVertexShader / SetPixelShader
-
-Bind one of the material programs' shaders, skipping the call if it is bound already.
-================
-*/
-void vxRenderDevice::SetVertexShader( int index ) {
-	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
-		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
-	}
-	backEndCache.vertexShader = renderDevice.vertexShaders[index];
-}
-
-void vxRenderDevice::SetPixelShader( int index ) {
-	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
-		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
-	}
-	backEndCache.pixelShader = renderDevice.pixelShaders[index];
-}
-
-/*
-================
 vxRenderDevice::SetDefaultVertexShader / SetDefaultPixelShader
 ================
 */
@@ -2906,7 +2885,7 @@ void vxRenderDevice::SetBuffer( int buffer ) {
 		color = 0;
 	}
 	xenonClearColor = color;
-	device->Clear( 0, NULL, D3DCLEAR_TARGET, color, 1.0f, 0 );
+	device->Clear( 0, NULL, D3DCLEAR_TARGET, color, 1.0f, 1 );
 	ApplyGamma( 1.0f );
 
 	device->GpuOwnPixelShaderConstantF( 12, 20 );
@@ -3539,8 +3518,9 @@ bool vxRenderDevice::ReadLine( const idStr &text, int &offset, idStr &line ) {
 			offset++;
 		}
 		while ( text[offset] != '\n' && offset < text.Length() ) {
-			line += text[offset++];
+			line += text[offset];
 			length++;
+			offset++;
 		}
 		if ( length > 0 ) {
 			line[length - 1] = '\0';

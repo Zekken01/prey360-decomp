@@ -3144,7 +3144,7 @@ int idImage::StorageSize() const {
 	int		baseSize;
 
 #ifdef _XENON
-	if ( !loaded ) {
+	if ( !d3dLoaded ) {
 #else
 	if ( texnum == TEXTURE_NOT_LOADED ) {
 #endif
@@ -3164,8 +3164,12 @@ int idImage::StorageSize() const {
 		break;
 	}
 
+#ifdef _XENON
+	// BitsForInternalFormat is not multiplied in
+#else
 	baseSize *= BitsForInternalFormat( internalFormat );
 
+#endif
 	baseSize /= 8;
 
 	// account for mip mapping

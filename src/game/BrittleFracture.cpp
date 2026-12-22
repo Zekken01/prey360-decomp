@@ -515,6 +515,36 @@ bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *renderEntity, const 
 	tris->tangentsCalculated = true;
 	decalTris->tangentsCalculated = true;
 
+#ifdef _XENON
+	// XENON: buffer usage of the glass and of its decals; empty surfaces are freed instead of added
+	tris->bufferUsage = 0x40000;
+	decalTris->bufferUsage = 0x80000;
+	renderEntity->hModel->xenonUnknown50 = 0x40000;
+
+	if ( numTris > 0 ) {
+		SIMDProcessor->MinMax( tris->bounds[0], tris->bounds[1], tris->verts, tris->numVerts );
+
+		memset( &surface, 0, sizeof( surface ) );
+		surface.shader = material;
+		surface.id = 0;
+		surface.geometry = tris;
+		renderEntity->hModel->AddSurface( surface );
+	} else {
+		renderEntity->hModel->FreeSurfaceTriangles( tris );
+	}
+
+	if ( numDecalTris > 0 ) {
+		SIMDProcessor->MinMax( decalTris->bounds[0], decalTris->bounds[1], decalTris->verts, decalTris->numVerts );
+
+		memset( &surface, 0, sizeof( surface ) );
+		surface.shader = decalMaterial;
+		surface.id = 1;
+		surface.geometry = decalTris;
+		renderEntity->hModel->AddSurface( surface );
+	} else {
+		renderEntity->hModel->FreeSurfaceTriangles( decalTris );
+	}
+#else
 	SIMDProcessor->MinMax( tris->bounds[0], tris->bounds[1], tris->verts, tris->numVerts );
 	SIMDProcessor->MinMax( decalTris->bounds[0], decalTris->bounds[1], decalTris->verts, decalTris->numVerts );
 
@@ -529,6 +559,7 @@ bool idBrittleFracture::UpdateRenderEntity( renderEntity_s *renderEntity, const 
 	surface.id = 1;
 	surface.geometry = decalTris;
 	renderEntity->hModel->AddSurface( surface );
+#endif
 
 	return true;
 }
@@ -868,7 +899,16 @@ void idBrittleFracture::DropShard( shard_t *shard, const idVec3 &point, const id
 
 	dir2 = origin - point;
 	dist = dir2.Normalize();
+#ifdef _XENON
+	// XENON: no square root of a negative number inside the minimum radius
+	if ( dist > minShatterRadius ) {
+		f = dist > maxShatterRadius ? 1.0f : idMath::Sqrt( dist - minShatterRadius ) * ( 1.0f / idMath::Sqrt( maxShatterRadius - minShatterRadius ) );
+	} else {
+		f = dist > maxShatterRadius ? 1.0f : idMath::Sqrt( minShatterRadius - dist ) * ( 1.0f / idMath::Sqrt( maxShatterRadius - minShatterRadius ) );
+	}
+#else
 	f = dist > maxShatterRadius ? 1.0f : idMath::Sqrt( dist - minShatterRadius ) * ( 1.0f / idMath::Sqrt( maxShatterRadius - minShatterRadius ) );
+#endif
 
 	//HUMANHEAD rww - randomly create shards with no real physics
 	shard->isCheap = false;

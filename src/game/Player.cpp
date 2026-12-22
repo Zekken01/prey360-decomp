@@ -4596,10 +4596,12 @@ void idPlayer::PerformImpulse( int impulse ) {
 			}
 			break;
 		}
+#ifndef _XENON	// XENON: no center view
 		case IMPULSE_18: {
 			centerView.Init(gameLocal.time, 200, viewAngles.pitch, 0);
 			break;
 		}
+#endif
 		case IMPULSE_20: {
 			if ( gameLocal.isClient || entityNumber == gameLocal.localClientNum ) {
 				gameLocal.mpGame.ToggleTeam();

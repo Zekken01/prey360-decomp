@@ -773,8 +773,10 @@ void idTestModel::TestModel_f( const idCmdArgs &args ) {
 			} 
 			
 			if ( strstr( name, ".ma" ) || strstr( name, ".mb" ) ) {
+#ifndef _XENON	// XENON: the model exporter is not in the 360 build
 				idModelExport exporter;
 				exporter.ExportModel( name );
+#endif
 				name.SetFileExtension( MD5_MESH_EXT );
 			}
 

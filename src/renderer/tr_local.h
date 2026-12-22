@@ -1242,6 +1242,58 @@ bool R_CornerCullLocalBox( const idBounds &bounds, const float modelMatrix[16], 
 void R_AxisToModelMatrix( const idMat3 &axis, const idVec3 &origin, float modelMatrix[16] );
 
 // note that many of these assume a normalized matrix, and will not work with scaled axis
+#ifdef _XENON
+// XENON: no out of line copies in retail
+ID_INLINE void R_LocalPointToGlobal( const float modelMatrix[16], const idVec3 &in, idVec3 &out ) {
+	out[0] = in[0] * modelMatrix[0] + in[1] * modelMatrix[4]
+		+ in[2] * modelMatrix[8] + modelMatrix[12];
+	out[1] = in[0] * modelMatrix[1] + in[1] * modelMatrix[5]
+		+ in[2] * modelMatrix[9] + modelMatrix[13];
+	out[2] = in[0] * modelMatrix[2] + in[1] * modelMatrix[6]
+		+ in[2] * modelMatrix[10] + modelMatrix[14];
+}
+
+ID_INLINE void R_GlobalPointToLocal( const float modelMatrix[16], const idVec3 &in, idVec3 &out ) {
+	idVec3	temp;
+
+	VectorSubtract( in, &modelMatrix[12], temp );
+
+	out[0] = DotProduct( temp, &modelMatrix[0] );
+	out[1] = DotProduct( temp, &modelMatrix[4] );
+	out[2] = DotProduct( temp, &modelMatrix[8] );
+}
+
+ID_INLINE void R_LocalVectorToGlobal( const float modelMatrix[16], const idVec3 &in, idVec3 &out ) {
+	out[0] = in[0] * modelMatrix[0] + in[1] * modelMatrix[4]
+		+ in[2] * modelMatrix[8];
+	out[1] = in[0] * modelMatrix[1] + in[1] * modelMatrix[5]
+		+ in[2] * modelMatrix[9];
+	out[2] = in[0] * modelMatrix[2] + in[1] * modelMatrix[6]
+		+ in[2] * modelMatrix[10];
+}
+
+ID_INLINE void R_GlobalVectorToLocal( const float modelMatrix[16], const idVec3 &in, idVec3 &out ) {
+	out[0] = DotProduct( in, &modelMatrix[0] );
+	out[1] = DotProduct( in, &modelMatrix[4] );
+	out[2] = DotProduct( in, &modelMatrix[8] );
+}
+
+ID_INLINE void R_GlobalPlaneToLocal( const float modelMatrix[16], const idPlane &in, idPlane &out ) {
+	out[0] = DotProduct( in, &modelMatrix[0] );
+	out[1] = DotProduct( in, &modelMatrix[4] );
+	out[2] = DotProduct( in, &modelMatrix[8] );
+	out[3] = in[3] + modelMatrix[12] * in[0] + modelMatrix[13] * in[1] + modelMatrix[14] * in[2];
+}
+
+ID_INLINE void R_LocalPlaneToGlobal( const float modelMatrix[16], const idPlane &in, idPlane &out ) {
+	float	offset;
+
+	R_LocalVectorToGlobal( modelMatrix, in.Normal(), out.Normal() );
+
+	offset = modelMatrix[12] * out[0] + modelMatrix[13] * out[1] + modelMatrix[14] * out[2];
+	out[3] = in[3] - offset;
+}
+#else
 void R_GlobalPointToLocal( const float modelMatrix[16], const idVec3 &in, idVec3 &out );
 void R_GlobalVectorToLocal( const float modelMatrix[16], const idVec3 &in, idVec3 &out );
 void R_GlobalPlaneToLocal( const float modelMatrix[16], const idPlane &in, idPlane &out );
@@ -1249,6 +1301,7 @@ void R_PointTimesMatrix( const float modelMatrix[16], const idVec4 &in, idVec4 &
 void R_LocalPointToGlobal( const float modelMatrix[16], const idVec3 &in, idVec3 &out );
 void R_LocalVectorToGlobal( const float modelMatrix[16], const idVec3 &in, idVec3 &out );
 void R_LocalPlaneToGlobal( const float modelMatrix[16], const idPlane &in, idPlane &out );
+#endif
 void R_TransformEyeZToWin( float src_z, const float *projectionMatrix, float &dst_z );
 
 void R_GlobalToNormalizedDeviceCoordinates( const idVec3 &global, idVec3 &ndc );

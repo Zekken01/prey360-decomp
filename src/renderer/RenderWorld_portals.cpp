@@ -1588,10 +1588,19 @@ void idRenderWorldLocal::DrawValidSoundAreas( const idVec3 &source, const idMat3
 		return;
 	}
 	for ( int i = 0; i < numAreas; i++ ) {
+#ifdef _XENON
+		bool valid = ( validSoundAreas[ i >> 3 ] & ( 1 << ( i & 7 ) ) ) != 0;
+		if ( !valid ) {
+			continue;
+		}
+		idVec3 center;
+		center = vec3_origin;
+#else
 		if ( !( validSoundAreas[ i >> 3 ] & ( 1 << ( i & 7 ) ) ) ) {
 			continue;
 		}
 		idVec3 center = vec3_origin;
+#endif
 		int numPortals = NumPortalsInArea( i );
 		for ( int j = 0; j < numPortals; j++ ) {
 			exitPortal_t portal = GetPortal( i, j );
@@ -1613,10 +1622,18 @@ idRenderWorldLocal::ValidSoundArea
 ===================
 */
 bool idRenderWorldLocal::ValidSoundArea( const int area ) {
+#ifdef _XENON
+	bool valid = false;
+	if ( validSoundAreas && area >= 0 && area < numPortalAreas ) {
+		valid = ( validSoundAreas[area >> 3] & ( 1 << ( area & 7 ) ) ) != 0;
+	}
+	return valid;
+#else
 	if ( validSoundAreas && area >= 0 && area < numPortalAreas ) {
 		return ( validSoundAreas[area >> 3] >> ( area & 7 ) ) & 1;
 	}
 	return false;
+#endif
 }
 
 const float MAX_SOUND_PORTAL_TRACE_DISTANCE = 23622.0f;	// HUMANHEAD: a named constant in the binary

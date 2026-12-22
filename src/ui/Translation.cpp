@@ -9,6 +9,12 @@
 #include "SimpleWindow.h"
 #include "UserInterfaceLocal.h"
 
+#ifdef _XENON
+#define XENON_TEXT( t )		( t ).c_str()		// XENON: the drawing calls take the string through the virtual c_str()
+#else
+#define XENON_TEXT( t )		t
+#endif
+
 /*
 ===============
 idUserInterface::Translate
@@ -184,13 +190,13 @@ void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
 		dc->alienJitter = 0.04f;
 		dc->alienOffset = offset * Hermite( alpha, translationN1, translationN2, translationS1, translationS2 );
 		color.w = 0.05f;
-		dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 
 		dc->SetFont( normalFont );
 		rect.y -= 6.0f;
 		dc->alienPasses = 15;
 		dc->alienSpread = 0.4f;
-		dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 
 		dc->alienPasses = 1;
 		dc->alienSpread = 1.0f;
@@ -207,10 +213,10 @@ void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
 #ifdef _XENON
 	int oldTextMode = xenonTextMode;
 	xenonTextMode = TEXTMODE_TRANSLATION;
-	dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 	xenonTextMode = oldTextMode;
 #else
-	dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 #endif
 	dc->alienPasses = 0;
 	dc->SetFont( fontNum );
@@ -245,13 +251,13 @@ void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
 		dc->alienJitter = 0.04f;
 		dc->alienOffset = offset * Hermite( alpha, translationN1, translationN2, translationS1, translationS2 );
 		color.w = 0.05f;
-		dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 
 		dc->SetFont( normalFont );
 		rect.y -= 6.0f;
 		dc->alienPasses = 15;
 		dc->alienSpread = 0.4f;
-		dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 
 		dc->alienPasses = 1;
 		dc->alienSpread = 1.0f;
@@ -265,7 +271,7 @@ void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
 		rect.y -= 6.0f;
 		color.w = alpha;
 	}
-	dc->DrawText( text, textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
 	dc->alienPasses = 0;
 	dc->SetFont( fontNum );
 	dc->alienOffset.Zero();

@@ -8,6 +8,12 @@
 #include "UserInterfaceLocal.h"
 #include "SplineWindow_hh.h"
 
+#ifdef _XENON
+#define XENON_TEXT( t )		( t ).c_str()		// XENON: the drawing calls take the string through the virtual c_str()
+#else
+#define XENON_TEXT( t )		t
+#endif
+
 void hhSplineWindow::CommonInit() {
 	active = false;
 	done = false;
@@ -51,11 +57,11 @@ void hhSplineWindow::Draw( int time, float x, float y ) {
 		for ( int i = count - 1; i >= 0; i-- ) {
 			color.w = idMath::ClampFloat( 0.0f, 1.0f, range - step * i );
 			dc->splineOffset = i * offset + scale;
-			dc->DrawText( text, textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ) );
+			dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ) );
 			dc->splineOffset = 0.0f;
 		}
 	} else {
-		dc->DrawText( text, textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ) );
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ) );
 	}
 }
 

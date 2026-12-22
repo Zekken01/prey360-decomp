@@ -1666,7 +1666,11 @@ void R_RemoveUnecessaryViewLights( void ) {
 		}
 	}
 
+#ifdef _XENON
+	{	// r_useShadowSurfaceScissor is not tested
+#else
 	if ( r_useShadowSurfaceScissor.GetBool() ) {
+#endif
 		// shrink the light scissor rect to only intersect the surfaces that will actually be drawn.
 		// This doesn't seem to actually help, perhaps because the surface scissor
 		// rects aren't actually the surface, but only the portal clippings.

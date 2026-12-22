@@ -123,8 +123,12 @@ void idChoiceWindow::UpdateVars( bool read, bool force ) {
 
 const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) {
 	int key;
+#ifdef _XENON
+	UpdateChoice();
+#else
 	bool runAction = false;
 	bool runAction2 = false;
+#endif
 
 	if ( event->evType == SE_KEY ) {
 		key = event->evValue;
@@ -139,7 +143,9 @@ const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 			if (currentChoice >= choices.Num()) {
 				currentChoice = 0;
 			}
+#ifndef _XENON
 			runAction = true;
+#endif
 		}
 
 		if ( key == K_LEFTARROW || key == K_KP_LEFTARROW || key == K_MOUSE2) {
@@ -152,8 +158,26 @@ const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 			if (currentChoice < 0) {
 				currentChoice = choices.Num() - 1;
 			}
+#ifndef _XENON
 			runAction = true;
+#endif
 		}
+
+#ifdef _XENON
+		if ( event->evValue2 ) {
+			if ( key == K_JOY11 || key == K_JOY19 ) {
+				currentChoice--;
+				if (currentChoice < 0) {
+					currentChoice = choices.Num() - 1;
+				}
+			} else if ( key == K_JOY12 || key == K_JOY20 ) {
+				currentChoice++;
+				if (currentChoice >= choices.Num()) {
+					currentChoice = 0;
+				}
+			}
+		}
+#endif
 
 		if ( !event->evValue2 ) {
 			// is a key release with no action catch
@@ -164,7 +188,9 @@ const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 
 		key = event->evValue;
 
+#ifndef _XENON
 		int oldChoice = currentChoice;	// HUMANHEAD
+#endif
 		int potentialChoice = -1;
 		for ( int i = 0; i < choices.Num(); i++ ) {
 			if ( toupper(key) == toupper(choices[i][0]) ) {
@@ -181,19 +207,39 @@ const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 			currentChoice = potentialChoice;
 		}
 
+#ifndef _XENON
 		// HUMANHEAD: only act when the choice changed
 		if ( currentChoice != oldChoice ) {
 			runAction = true;
 			runAction2 = true;
 		}
+#endif
 
+#ifdef _XENON
+	} else if ( event->evType == SE_JOYSTICK_AXIS && !( flags & WIN_NOCURSOR ) ) {
+		if ( event->evValue != 1 ) {
+			if ( event->evValue2 < -50 ) {
+				currentChoice--;
+				if (currentChoice < 0) {
+					currentChoice = choices.Num() - 1;
+				}
+			} else if ( event->evValue2 > 50 ) {
+				currentChoice++;
+				if (currentChoice >= choices.Num()) {
+					currentChoice = 0;
+				}
+			}
+		}
+#endif
 	} else {
 		return "";
 	}
 
+#ifndef _XENON
 	if ( runAction ) {
 		RunScript( ON_ACTION );
 	}
+#endif
 
 	if ( choiceType == 0 ) {
 		cvarStr.Set( va( "%i", currentChoice ) );
@@ -205,9 +251,11 @@ const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
 
 	UpdateVars( false );
 
+#ifndef _XENON
 	if ( runAction2 ) {
 		RunScript( ON_ACTIONRELEASE );
 	}
+#endif
 	
 	return cmd;
 }
@@ -367,7 +415,9 @@ void idChoiceWindow::PostParse() {
 }
 
 void idChoiceWindow::Draw(int time, float x, float y) {
+#ifndef _XENON
 	idVec4 color = foreColor;
+#endif
 
 	UpdateChoicesAndVals();
 	UpdateChoice();
@@ -385,6 +435,14 @@ void idChoiceWindow::Draw(int time, float x, float y) {
 		dc->DrawText( shadowText, textScale, textAlign, colorBlack, shadowRect, false, -1 );
 	}
 
+#ifdef _XENON
+	// XENON: the choice text keeps its colour, the gui scripts highlight it
+	if ( !( hover && !noEvents && Contains(gui->CursorX(), gui->CursorY()) ) ) {
+		hover = false;
+	}
+
+	dc->DrawText( choices[currentChoice], textScale, textAlign, foreColor, textRect, false, -1 );
+#else
 	if ( hover && !noEvents && Contains(gui->CursorX(), gui->CursorY()) ) {
 		color = hoverColor;
 	} else {
@@ -395,6 +453,7 @@ void idChoiceWindow::Draw(int time, float x, float y) {
 	}
 
 	dc->DrawText( choices[currentChoice], textScale, textAlign, color, textRect, false, -1 );
+#endif
 }
 
 void idChoiceWindow::Activate( bool activate, idStr &act ) {

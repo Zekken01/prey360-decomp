@@ -778,15 +778,33 @@ void hhPoker::BestHand(float probability) {
 					}
 					if (value == -1) {	// Need a value
 						value = CARD_ACE;
+#ifdef _XENON
+						while (true) {
+							hhCard card(value, suit);
+							if (deck.HasCard(card)) {
+								break;
+							}
+							value--;
+						}
+#else
 						hhCard card(value, suit);
 						while (!deck.HasCard(card)) {
 							value--;
 							card = hhCard(value, suit);
 						}
+#endif
 					}
 				}
 				else if (value != -1) {
 					// Choose a suit different from held values
+#ifdef _XENON
+					for (suit=0; suit<NUM_SUITS; suit++) {
+						hhCard card(value, suit);
+						if (deck.HasCard(card)) {
+							break;
+						}
+					}
+#else
 					suit = 0;
 					hhCard card(value, suit);
 					while ( !deck.HasCard(card) ) {
@@ -795,6 +813,7 @@ void hhPoker::BestHand(float probability) {
 						}
 						card = hhCard(value, suit);
 					}
+#endif
 					if (suit >= NUM_SUITS) {	// Can't make our hand - set back to a used card and it will break out to next possibility below
 						suit = SUIT_DIAMONDS;
 					}

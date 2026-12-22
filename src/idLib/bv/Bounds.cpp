@@ -63,6 +63,7 @@ float idBounds::GetRadius( const idVec3 &center ) const {
 	return idMath::Sqrt( total );
 }
 
+#ifndef _XENON	// XENON: vector versions in the header
 /*
 ================
 idBounds::PlaneDistance
@@ -93,7 +94,6 @@ float idBounds::PlaneDistance( const idPlane &plane ) const {
 idBounds::PlaneSide
 ================
 */
-#ifndef _XENON
 int idBounds::PlaneSide( const idPlane &plane, const float epsilon ) const {
 	idVec3 center;
 	float d1, d2;

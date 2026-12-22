@@ -1759,12 +1759,23 @@ idAsyncServer::ProcessConnectMessage
 ==================
 */
 void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &msg ) {
+#ifdef _XENON
+	int			clientNum, protocol, challenge, clientId, ping, clientRate;
+	unsigned int	clientDataChecksum;
+#else
 	int			clientNum, protocol, clientDataChecksum, challenge, clientId, ping, clientRate;
+#endif
 	idBitMsg	outMsg;
 	byte		msgBuf[ MAX_MESSAGE_SIZE ];
 	char		guid[ 12 ];
+#ifndef _XENON
 	char		password[ 17 ];
+#endif
+#ifdef _XENON
+	int			ichallenge, islot, OS;
+#else
 	int			i, ichallenge, islot, OS, numClients;
+#endif
 
 	protocol = msg.ReadLong();
 	OS = msg.ReadShort();
@@ -1781,12 +1792,14 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 	clientId = msg.ReadShort();
 	clientRate = msg.ReadLong();
 
+#ifndef _XENON
 	// check the client data - only for non pure servers
 	if ( !sessLocal.mapSpawnData.serverInfo.GetInt( "si_pure" ) && clientDataChecksum != serverDataChecksum ) {
 		PrintOOB( from, SERVER_PRINT_MISC, "#str_04842" );
 		return;
 	}
 
+#endif
 	if ( ( ichallenge = ValidateChallenge( from, challenge, clientId ) ) == -1 ) {
 		return;
 	}
@@ -1796,7 +1809,9 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 
 	switch ( challenges[ ichallenge ].authState ) {
 		case CDK_PUREWAIT:
+#ifndef _XENON
 			SendPureServerMessage( from, OS );
+#endif
 			return;
 		case CDK_ONLYLAN:
 			common->DPrintf( "%s: not a lan client\n", Sys_NetAdrToString( from ) );
@@ -1840,7 +1855,9 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 				outMsg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
 				outMsg.WriteString( "srvAuth" );
 				outMsg.WriteLong( ASYNC_PROTOCOL_VERSION );
+#ifndef _XENON
 				outMsg.WriteNetadr( from );
+#endif
 				outMsg.WriteLong( clientId );
 				outMsg.WriteString( guid );	
 				// protocol 1.37 addition
@@ -1852,6 +1869,7 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 			assert( challenges[ ichallenge ].authState == CDK_OK || challenges[ ichallenge ].authState == CDK_PUREOK );
 	}
 
+#ifndef _XENON	// XENON: the lobby has already admitted the player
 	numClients = 0;
 	for ( i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
 		serverClient_t &client = clients[ i ];
@@ -1903,12 +1921,19 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 	}
 	// HUMANHEAD END
 
+#endif
+
 	// enter pure checks if necessary
 	if ( sessLocal.mapSpawnData.serverInfo.GetInt( "si_pure" ) && challenges[ ichallenge ].authState != CDK_PUREOK ) {
+#ifdef _XENON
+		challenges[ ichallenge ].authState = CDK_PUREWAIT;
+		return;
+#else
 		if ( SendPureServerMessage( from, OS ) ) {
 			challenges[ ichallenge ].authState = CDK_PUREWAIT;
 			return;
 		}
+#endif
 	}
 
 	// push back decl checksum here when running pure. just an additional safe check
@@ -1952,8 +1977,10 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 			// initialize
 			clients[ clientNum ].channel.Init( from, serverId );
 			clients[ clientNum ].OS = OS;
+#ifndef _XENON
 			strncpy( clients[ clientNum ].guid, guid, 12 );
 			clients[ clientNum ].guid[11] = 0;
+#endif
 			break;
 		}
 	}

@@ -183,6 +183,11 @@ public:
 
 	virtual bool			CheckShakesAndOgg( void ) const;
 
+#ifdef _XENON
+	// XENON: an entity's own sound flags are added to the shader it starts. Name UNVERIFIED
+	void					AddSoundShaderFlags( int flags ) const { const_cast<idSoundShader *>( this )->parms.soundShaderFlags |= flags; }
+#endif
+
 private:
 	friend class idSoundWorldLocal;
 	friend class idSoundEmitterLocal;

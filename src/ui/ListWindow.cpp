@@ -118,7 +118,11 @@ const char *idListWindow::HandleEvent(const sysEvent_t *event, bool *updateVisua
 		if ( key == K_MOUSE1 || key == K_MOUSE2 ) {
 			// If the user clicked in the scroller, then ignore it
 			if ( scroller->Contains(gui->CursorX(), gui->CursorY()) ) {
+#ifdef _XENON
+				return NULL;
+#else
 				return ret;
+#endif
 			}
 		}
 
@@ -135,7 +139,11 @@ const char *idListWindow::HandleEvent(const sysEvent_t *event, bool *updateVisua
 
 		if ( key == K_MOUSE1) {
 			if (Contains(gui->CursorX(), gui->CursorY())) {
+#ifdef _XENON
+				int cur = ( int )( ( gui->CursorY() - actualY ) / vert ) + top;
+#else
 				int cur = ( int )( ( gui->CursorY() - actualY - pixelOffset ) / vert ) + top;
+#endif
 				if ( cur >= 0 && cur < listItems.Num() ) {
 					if ( multipleSel && idKeyInput::IsDown( K_CTRL ) ) {
 						if ( IsSelected( cur ) ) {
@@ -173,6 +181,12 @@ const char *idListWindow::HandleEvent(const sysEvent_t *event, bool *updateVisua
 			} else {
 				SetCurrentSel( GetCurrentSel() + numLines );
 			}
+#ifdef _XENON
+		} else if ( key == K_JOY9 || key == K_JOY17 ) {
+			SetCurrentSel( GetCurrentSel() - 1 );
+		} else if ( key == K_JOY10 || key == K_JOY18 ) {
+			SetCurrentSel( GetCurrentSel() + 1 );
+#endif
 		} else {
 			return ret;
 		}
@@ -194,6 +208,16 @@ const char *idListWindow::HandleEvent(const sysEvent_t *event, bool *updateVisua
 			}
 		}
 
+#ifdef _XENON
+	} else if ( event->evType == SE_JOYSTICK_AXIS && !( flags & WIN_NOCURSOR ) ) {
+		if ( key == 1 ) {
+			if ( event->evValue2 < -50 ) {
+				SetCurrentSel( GetCurrentSel() + 1 );
+			} else if ( event->evValue2 > 50 ) {
+				SetCurrentSel( GetCurrentSel() - 1 );
+			}
+		}
+#endif
 	} else {
 		return ret;
 	}
@@ -228,11 +252,13 @@ const char *idListWindow::HandleEvent(const sysEvent_t *event, bool *updateVisua
 		scroller->SetValue(0.0f);
 	}
 
+#ifndef _XENON
 	if ( key != K_MOUSE1 ) {
 		// Send a fake mouse click event so onAction gets run in our parents
 		const sysEvent_t ev = sys->GenerateMouseButtonEvent( 1, true );
 		idWindow::HandleEvent(&ev, updateVisuals);
 	}
+#endif
 
 	if ( currentSel.Num() > 0 ) {
 		for ( int i = 0; i < currentSel.Num(); i++ ) {
@@ -484,6 +510,16 @@ void idListWindow::Draw(int time, float x, float y) {
 	float bottom = textRect.Bottom();
 	float width = textRect.w;
 
+#ifdef _XENON
+	if ( scroller->GetHigh() > 0.0f ) {
+		if ( horizontal ) {
+			bottom -= sizeBias;
+		} else {
+			width -= sizeBias;
+			rect.w = width;
+		}
+	}
+#else
 	// HUMANHEAD: the scroller space is always reserved
 	if ( horizontal ) {
 		bottom -= sizeBias;
@@ -491,12 +527,22 @@ void idListWindow::Draw(int time, float x, float y) {
 		width -= sizeBias;
 		rect.w = width;
 	}
+#endif
 
 	if ( noEvents || !Contains(gui->CursorX(), gui->CursorY()) ) {
 		hover = false;
 	}
 
 	for (int i = top; i < count; i++) {
+#ifdef _XENON
+		if ( IsSelected( i ) ) {
+			hover = false;
+			rect.y --;
+			rect.h = lineHeight;
+			dc->DrawFilledRect(rect.x, rect.y, rect.w, rect.h, borderColor);
+			rect.y ++;
+		}
+#else
 		if ( IsSelected( i ) ) {
 			rect.h = lineHeight;
 			dc->DrawFilledRect(rect.x, rect.y + pixelOffset, rect.w, rect.h, borderColor);
@@ -505,6 +551,7 @@ void idListWindow::Draw(int time, float x, float y) {
 				dc->DrawRect(rect.x, rect.y + pixelOffset, rect.w, rect.h, 1.0f, color );
 			}
 		}
+#endif
 		rect.y ++;
 		rect.h = lineHeight - 1;
 		if ( hover && !noEvents && Contains(rect, gui->CursorX(), gui->CursorY()) ) {
@@ -512,7 +559,14 @@ void idListWindow::Draw(int time, float x, float y) {
 		} else {
 			color = foreColor;
 		}
+#ifdef _XENON
+		if ( IsSelected( i ) ) {
+			color = hoverColor;
+		}
+		rect.h = lineHeight;
+#else
 		rect.h = lineHeight + pixelOffset;
+#endif
 		rect.y --;
 
 		if ( tabInfo.Num() > 0 ) {

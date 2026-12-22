@@ -38,11 +38,16 @@ bool idAASLocal::EdgeSplitPoint( idVec3 &split, int edgeNum, const idPlane &plan
 	d2 = v2 * plane.Normal() - plane.Dist();
 
 	//if ( (d1 < CM_CLIP_EPSILON && d2 < CM_CLIP_EPSILON) || (d1 > -CM_CLIP_EPSILON && d2 > -CM_CLIP_EPSILON) ) {
+#ifdef _XENON
+	split = v1 + (d1 / (d1 - d2)) * (v2 - v1);
+	return ( FLOATSIGNBITSET( d1 ) != FLOATSIGNBITSET( d2 ) );
+#else
 	if ( FLOATSIGNBITSET( d1 ) == FLOATSIGNBITSET( d2 ) ) {
 		return false;
 	}
 	split = v1 + (d1 / (d1 - d2)) * (v2 - v1);
 	return true;
+#endif
 }
 
 /*

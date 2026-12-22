@@ -339,9 +339,11 @@ bool idSmokeParticles::UpdateRenderEntity( renderEntity_s *renderEntity, const r
 	// don't regenerate it if it is current
 	//HUMANHEAD rww - viewID 0 is used only for subviews such as portals, so don't check the time against them
 	if (g_forceSingleSmokeView.GetBool() || renderView->viewID != 0) {
+#ifndef _XENON	// XENON: rebuilt every time it is asked for
 		if ( renderView->time == currentParticleTime && !renderView->forceUpdate ) {
 			return false;
 		}
+#endif
 		currentParticleTime = renderView->time;
 	}
 
@@ -459,12 +461,19 @@ bool idSmokeParticles::UpdateRenderEntity( renderEntity_s *renderEntity, const r
 			surf.shader = stage->material;
 			surf.id = 0;
 
+#ifdef _XENON
+			tri->bufferUsage = 0x800;
+#endif
+
 			//HUMANHEAD rww - for debugging particle locations
 			//==================================================================
 			//Debug_ClearDebugLines();
 			//Debug_AddDebugLinesForTri(tri);
 			//==================================================================
 
+#ifdef _XENON
+			renderEntity->hModel->xenonUnknown50 = 0x800;
+#endif
 			renderEntity->hModel->AddSurface( surf );
 		}
 	}

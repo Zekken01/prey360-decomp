@@ -300,6 +300,43 @@ void idImage::MakeDefault() {
 				data[x][DEFAULT_SIZE-1][2] =
 				data[x][DEFAULT_SIZE-1][3] = 255;
 		}
+#ifdef _XENON
+		// XENON: the developer image is built, but never uploaded
+	} else if ( imgName == "_default" ) {
+		for ( y = 0 ; y < DEFAULT_SIZE ; y++ ) {
+			for ( x = 0 ; x < DEFAULT_SIZE ; x++ ) {
+				data[y][x][0] = 0;
+				data[y][x][1] = 0;
+				data[y][x][2] = 0;
+				data[y][x][3] = 0;
+			}
+		}
+		GenerateImage( (byte *)data, 
+			DEFAULT_SIZE, DEFAULT_SIZE, 
+			TF_DEFAULT, true, TR_REPEAT, TD_DEFAULT );
+		defaulted = true;
+	} else {
+		// every other missing image uses the textures of the default image
+		if ( shareMode == 0 ) {
+			d3dLoaded = true;
+			sharedImage = globalImages->defaultImage;
+			texture = globalImages->defaultImage->texture;
+			texture4 = globalImages->defaultImage->texture4;
+			unknown4A = globalImages->defaultImage->unknown4A;
+			d3dLoaded = globalImages->defaultImage->d3dLoaded;
+			unknown48 = globalImages->defaultImage->unknown48;
+			externalTexture = globalImages->defaultImage->externalTexture;
+			d3dWidth = globalImages->defaultImage->d3dWidth;
+			d3dHeight = globalImages->defaultImage->d3dHeight;
+			d3dLevels = globalImages->defaultImage->d3dLevels;
+			d3dMemory = globalImages->defaultImage->d3dMemory;
+		} else {
+			ShareTextures( globalImages->defaultImage );
+		}
+		SetImageFilterAndRepeat();
+		defaulted = true;
+	}
+#else
 	} else {
 		for ( y = 0 ; y < DEFAULT_SIZE ; y++ ) {
 			for ( x = 0 ; x < DEFAULT_SIZE ; x++ ) {
@@ -316,6 +353,7 @@ void idImage::MakeDefault() {
 		TF_DEFAULT, true, TR_REPEAT, TD_DEFAULT );
 
 	defaulted = true;
+#endif
 }
 
 static void R_DefaultImage( idImage *image ) {
@@ -947,7 +985,11 @@ void R_QuadraticImage( idImage *image ) {
 
 typedef struct {
 	char *name;
+#ifdef _XENON
+	int	minimize, maximize, mipmap;		// XENON: D3D filters, with the mip filter separate
+#else
 	int	minimize, maximize;
+#endif
 } filterName_t;
 
 
@@ -965,12 +1007,21 @@ void idImageManager::ChangeTextureFilter( void ) {
 	idImage	*glt;
 	const char	*string;
 static filterName_t textureFilters[] = {
+#ifdef _XENON
+	{"GL_LINEAR_MIPMAP_NEAREST", D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_POINT},
+	{"GL_LINEAR_MIPMAP_LINEAR", D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_LINEAR},
+	{"GL_NEAREST", D3DTEXF_POINT, D3DTEXF_POINT, D3DTEXF_NONE},
+	{"GL_LINEAR", D3DTEXF_LINEAR, D3DTEXF_LINEAR, D3DTEXF_NONE},
+	{"GL_NEAREST_MIPMAP_NEAREST", D3DTEXF_POINT, D3DTEXF_POINT, D3DTEXF_POINT},
+	{"GL_NEAREST_MIPMAP_LINEAR", D3DTEXF_POINT, D3DTEXF_POINT, D3DTEXF_LINEAR}
+#else
 	{"GL_LINEAR_MIPMAP_NEAREST", GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR},
 	{"GL_LINEAR_MIPMAP_LINEAR", GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR},
 	{"GL_NEAREST", GL_NEAREST, GL_NEAREST},
 	{"GL_LINEAR", GL_LINEAR, GL_LINEAR},
 	{"GL_NEAREST_MIPMAP_NEAREST", GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST},
 	{"GL_NEAREST_MIPMAP_LINEAR", GL_NEAREST_MIPMAP_LINEAR, GL_NEAREST}
+#endif
 };
 
 	// if these are changed dynamically, it will force another ChangeTextureFilter
@@ -994,6 +1045,9 @@ static filterName_t textureFilters[] = {
 	// set the values for future images
 	textureMinFilter = textureFilters[i].minimize;
 	textureMaxFilter = textureFilters[i].maximize;
+#ifdef _XENON
+	textureMipFilter = textureFilters[i].mipmap;
+#endif
 	textureAnisotropy = image_anisotropy.GetFloat();
 	if ( textureAnisotropy < 1 ) {
 		textureAnisotropy = 1;
@@ -1004,6 +1058,27 @@ static filterName_t textureFilters[] = {
 
 	// change all the existing mipmap texture objects with default filtering
 
+#ifdef _XENON
+	for ( i = 0 ; i < images.Num() ; i++ ) {
+		glt = images[ i ];
+
+		// XENON: this skips the loaded images, not the missing ones
+		if ( glt->d3dLoaded ) {
+			continue;
+		}
+		if ( glt->filter == TF_DEFAULT ) {
+			renderDevice.SetSamplerState( backEnd.glState.currenttmu, globalImages->textureMinFilter, D3DSAMP_MINFILTER );
+			renderDevice.SetSamplerState( backEnd.glState.currenttmu, globalImages->textureMaxFilter, D3DSAMP_MAGFILTER );
+			renderDevice.SetSamplerState( backEnd.glState.currenttmu, globalImages->textureMipFilter, D3DSAMP_MIPFILTER );
+		}
+		if ( glConfig.anisotropicAvailable ) {
+			renderDevice.SetSamplerState( backEnd.glState.currenttmu, (DWORD)globalImages->textureAnisotropy, D3DSAMP_MAXANISOTROPY );
+		}
+		if ( glConfig.textureLODBiasAvailable ) {
+			renderDevice.SetSamplerState( backEnd.glState.currenttmu, (DWORD)globalImages->textureLODBias, D3DSAMP_MIPMAPLODBIAS );
+		}
+	}
+#else
 	for ( i = 0 ; i < images.Num() ; i++ ) {
 		unsigned int	texEnum = GL_TEXTURE_2D;
 
@@ -1041,6 +1116,7 @@ static filterName_t textureFilters[] = {
 			qglTexParameterf(texEnum, GL_TEXTURE_LOD_BIAS_EXT, globalImages->textureLODBias );
 		}
 	}
+#endif
 }
 
 /*

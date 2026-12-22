@@ -440,6 +440,47 @@ void RB_RenderDrawSurfListWithFunction( drawSurf_t **drawSurfs, int numDrawSurfs
 RB_RenderDrawSurfChainWithFunction
 ======================
 */
+#ifdef _XENON
+void RB_RenderDrawSurfChainWithFunction( const drawSurf_t *drawSurfs, 
+										void (*triFunc_)( const drawSurf_t *) ) {
+	const drawSurf_t		*drawSurf;
+
+	backEnd.currentSpace = NULL;
+
+	for ( drawSurf = drawSurfs ; drawSurf ; drawSurf = drawSurf->nextOnLight ) {
+		// change the matrix if needed
+		if ( drawSurf->space != backEnd.currentSpace ) {
+			renderDevice.SetModelViewMatrix( drawSurf->space->modelViewMatrix );
+		}
+
+		if ( drawSurf->space->weaponDepthHack ) {
+			RB_EnterWeaponDepthHack();
+		}
+
+		if ( drawSurf->space->modelDepthHack ) {
+			RB_EnterModelDepthHack( drawSurf->space->modelDepthHack );
+		}
+
+		// change the scissor if needed
+		if ( r_useScissor.GetBool() && !backEnd.currentScissor.Equals( drawSurf->scissorRect ) ) {
+			backEnd.currentScissor = drawSurf->scissorRect;
+			renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+				backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+				backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+				backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+		}
+
+		// render it
+		triFunc_( drawSurf );
+
+		if ( drawSurf->space->weaponDepthHack || drawSurf->space->modelDepthHack != 0.0f ) {
+			RB_LeaveDepthHack();
+		}
+
+		backEnd.currentSpace = drawSurf->space;
+	}
+}
+#else
 void RB_RenderDrawSurfChainWithFunction( const drawSurf_t *drawSurfs, 
 										void (*triFunc_)( const drawSurf_t *) ) {
 	const drawSurf_t		*drawSurf;
@@ -479,6 +520,7 @@ void RB_RenderDrawSurfChainWithFunction( const drawSurf_t *drawSurfs,
 		backEnd.currentSpace = drawSurf->space;
 	}
 }
+#endif
 
 /*
 ======================

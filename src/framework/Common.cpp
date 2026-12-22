@@ -2952,8 +2952,9 @@ static __forceinline void XenonFrame( void ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
 				cmdSystem->ExecuteCommandBuffer();
 			} else if ( xenonMenuReason.reason != 5 ) {
+				bool spawned = sessLocal.mapSpawned;
 				xenonUserState.inviteAccepted = 0;
-				if ( sessLocal.mapSpawned && sessLocal.guiActive ) {
+				if ( spawned && sessLocal.guiActive ) {
 					if ( sessLocal.guiActive == sessLocal.guiRestartMenu ) {
 						xenonMenuReason.reason = -1;
 						xenonMenuReason.param = 0;
