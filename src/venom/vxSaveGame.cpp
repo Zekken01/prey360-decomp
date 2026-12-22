@@ -1080,71 +1080,73 @@ int vxSaveGame::PollSlotNames( void ) {
 		return 0;
 	}
 	int controller = ActiveController();
-	while ( state != 0 ) {
-		if ( state == VX_MAX_SAVES + 1 ) {
+	while ( true ) {
+		if ( state == 0 ) {
+			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+				break;
+			}
+			XGetOverlappedResult( &overlapped, &numContent, FALSE );
+			for ( int i = 0; i < VX_MAX_SAVES + 1; i++ ) {
+				slots[i].szDisplayName[0] = 0;
+			}
+			for ( int i = 0; i < numContent; i++ ) {
+				const char *name = content[i].szFileName;
+				int number = atoi( &name[4] );
+				if ( number == 0 && !strcmp( "save0", name ) ) {
+					slots[VX_MAX_SAVES] = content[i];
+				} else {
+					slots[number - 1] = content[i];
+				}
+			}
+			for ( int i = 0; i < VX_MAX_SAVES + 1; i++ ) {
+				content[i] = slots[i];
+			}
+			state = 1;
+			break;
+		} else if ( state != VX_MAX_SAVES + 1 ) {
+			if ( state > VX_MAX_SAVES + 1 ) {
+				if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+					break;
+				}
+				int i = state - 51;
+				if ( XGetOverlappedResult( &overlapped, &result, FALSE ) == ERROR_FUNCTION_FAILED ) {
+					wcscpy( content[i].szDisplayName, L"damaged" );
+					state -= 49;
+					continue;
+				}
+				HANDLE handle = CreateFile( "savedrive:\\mapdata.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+				if ( handle != INVALID_HANDLE_VALUE ) {
+					FILETIME	time;
+					char		mapName[60];
+					DWORD		read;
+	
+					GetFileTime( handle, NULL, NULL, &time );
+					FileTimeToLocalFileTime( &time, &saveTimes[i] );
+					ReadFile( handle, mapName, sizeof( mapName ), &read, NULL );
+					CloseHandle( handle );
+					mapNames[i] = mapName;
+				} else {
+					wcscpy( content[i].szDisplayName, L"" );
+				}
+				XContentClose( "savedrive", NULL );
+				state -= 49;
+			} else {
+				int i = state - 1;
+				if ( content[i].szDisplayName[0] ) {
+					memset( &overlapped, 0, sizeof( overlapped ) );
+					XContentCreate( controller, "savedrive", &content[i], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &overlapped );
+					state += 50;
+					return 0;
+				}
+				state++;
+			}
+		} else {
 			CloseHandle( enumerator );
 			enumerating = 0;
 			state = -1;
 			return 1;
 		}
-		if ( state > VX_MAX_SAVES + 1 ) {
-			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-				return 0;
-			}
-			int i = state - 51;
-			if ( XGetOverlappedResult( &overlapped, &result, FALSE ) == ERROR_FUNCTION_FAILED ) {
-				wcscpy( content[i].szDisplayName, L"damaged" );
-				state -= 49;
-				continue;
-			}
-			HANDLE handle = CreateFile( "savedrive:\\mapdata.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
-			if ( handle != INVALID_HANDLE_VALUE ) {
-				FILETIME	time;
-				char		mapName[60];
-				DWORD		read;
-
-				GetFileTime( handle, NULL, NULL, &time );
-				FileTimeToLocalFileTime( &time, &saveTimes[i] );
-				ReadFile( handle, mapName, sizeof( mapName ), &read, NULL );
-				CloseHandle( handle );
-				mapNames[i] = mapName;
-			} else {
-				wcscpy( content[i].szDisplayName, L"" );
-			}
-			XContentClose( "savedrive", NULL );
-			state -= 49;
-		} else {
-			int i = state - 1;
-			if ( content[i].szDisplayName[0] ) {
-				memset( &overlapped, 0, sizeof( overlapped ) );
-				XContentCreate( controller, "savedrive", &content[i], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &overlapped );
-				state += 50;
-				return 0;
-			}
-			state++;
-		}
 	}
-
-	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-		return 0;
-	}
-	XGetOverlappedResult( &overlapped, &numContent, FALSE );
-	for ( int i = 0; i < VX_MAX_SAVES + 1; i++ ) {
-		slots[i].szDisplayName[0] = 0;
-	}
-	for ( int i = 0; i < numContent; i++ ) {
-		const char *name = content[i].szFileName;
-		int number = atoi( &name[4] );
-		if ( number == 0 && !strcmp( name, "save0" ) ) {
-			slots[VX_MAX_SAVES] = content[i];
-		} else {
-			slots[number - 1] = content[i];
-		}
-	}
-	for ( int i = 0; i < VX_MAX_SAVES + 1; i++ ) {
-		content[i] = slots[i];
-	}
-	state = 1;
 	return 0;
 }
 

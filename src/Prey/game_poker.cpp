@@ -820,11 +820,17 @@ void hhPoker::BestHand(float probability) {
 				}
 
 				// Add card to hand
+#ifndef _XENON
 				hhCard card(value,suit);
+#endif
 				if (value == -1) {	// This means any card is okay, give one from deck
 					hand.AddCard(deck.GetCard());
 				}
+#ifdef _XENON
+				else if (deck.HasCard(hhCard(value,suit))) {
+#else
 				else if (deck.HasCard(card)) {
+#endif
 					hand.AddCard(deck.GetCard(value, suit));
 				}
 				else {

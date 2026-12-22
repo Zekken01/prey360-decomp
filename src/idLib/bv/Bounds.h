@@ -393,12 +393,12 @@ __forceinline float idBounds::GetRadius( void ) const {
 	__vector4 v = __lvrx( (void *)&b[1], 12 );
 	__vector4 signMask = __vspltisw( -1 );
 	v = __vsldoi( v, v, 4 );
-	__vector4 b0 = __vor( __lvrx( (void *)&b[0], 16 ), __lvlx( (void *)&b[0], 0 ) );
-	__vector4 b1 = __lvlx( (void *)&b[1], 0 );
+	__vector4 b0 = __lvrx( (void *)&b[0], 16 );
+	b0 = __vor( b0, __lvlx( (void *)&b[0], 0 ) );
+	v = __vor( v, __lvlx( (void *)&b[1], 0 ) );
 	signMask = __vslw( signMask, signMask );
 	b0 = __vandc( b0, signMask );
-	b1 = __vor( v, b1 );
-	b1 = __vandc( b1, signMask );
+	__vector4 b1 = __vandc( v, signMask );
 	__vector4 r = __vcmpgtfp( b0, b1 );
 	r = __vsel( b1, b0, r );
 	r = __vmsum3fp( r, r );

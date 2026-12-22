@@ -166,3 +166,6 @@
 828f82e8 ?R_PortalRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@_N@Z
 82747c78 ?AllocVertexes@vxRenderDevice@@QAAXHPAUvxVertexStream_t@@PAPAX@Z
 8276de10 ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
+8260d700 ?AnimName@idAnimBlend@@QBAPBDXZ
+8260d760 ?AnimFullName@idAnimBlend@@QBAPBDXZ
+825e40a0 ?TranslationWithExceptions@idClip@@QAA_NAAUtrace_s@@ABVidVec3@@1PAVidEntity@@PBVidClipModel@@ABVidMat3@@HPBV4@@Z

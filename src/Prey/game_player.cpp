@@ -2586,8 +2586,8 @@ idAngles hhPlayer::DetermineViewAngles( const usercmd_t& cmd, idAngles& cmdAngle
 
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
 	float fpitch = idMath::Fabs(localViewAngles.pitch);
-	if( idMath::Abs(usercmd.rightmove) < 10 && 
-		idMath::Abs(usercmd.forwardmove) > 80  && 
+	if( abs(usercmd.rightmove) < 10 && 
+		abs(usercmd.forwardmove) > 80  && 
 		fpitch > 1.f  && 
 		idMath::Fabs(oldCmdAngles[YAW] - cmdAngles[YAW]) < 1.0f && 
 		idMath::Fabs(oldCmdAngles[PITCH] - cmdAngles[PITCH]) < 1.0f

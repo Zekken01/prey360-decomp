@@ -2560,15 +2560,17 @@ const char* idMultiplayerGame::HandleGuiCommands( const char *_menuCommand ) {
 		else if ( !idStr::Icmp( cmd, "venom_changeTeam" ) ) {
 			if ( !idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" ) ) {
 				const char *team = cvarSystem->GetCVarString( "ui_team" );
-				vxLive::GetInstance()->SetTeam( team[0] == 'R' );
+				vxLive::GetInstance()->SetTeam( team[0] == 'R' ? 1 : 0 );
 			}
 		} else if ( !idStr::Icmp( cmd, "venom_changePadConfig" ) ) {
 			int which = atoi( args.Argv( icmd++ ) );
 			int step = atoi( args.Argv( icmd++ ) );
 			if ( which == 0 ) {
-				ven_padButtons.SetInteger( ( ven_padButtons.GetInteger() + step + XENON_PAD_BUTTON_CONFIGS ) % XENON_PAD_BUTTON_CONFIGS );
+				step += ven_padButtons.GetInteger();
+				ven_padButtons.SetInteger( ( step + XENON_PAD_BUTTON_CONFIGS ) % XENON_PAD_BUTTON_CONFIGS );
 			} else {
-				ven_padSticks.SetInteger( ( ven_padSticks.GetInteger() + step + XENON_PAD_STICK_CONFIGS ) % XENON_PAD_STICK_CONFIGS );
+				step += ven_padSticks.GetInteger();
+				ven_padSticks.SetInteger( ( step + XENON_PAD_STICK_CONFIGS ) % XENON_PAD_STICK_CONFIGS );
 			}
 			continue;
 		} else if ( !idStr::Icmp( cmd, "venom_ScalePadAccel" ) ) {

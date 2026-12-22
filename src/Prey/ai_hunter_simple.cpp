@@ -263,7 +263,7 @@ void hhHunterSimple::Think() {
 				//if we hit the player, set the endpoint a little farther back
 				//to prevent the laser from stopping at our camera viewpoint
 #ifdef _XENON
-				idVec3 endpos = trace.endpos;
+				idVec3 endpos( trace.endpos.x, trace.endpos.y, trace.endpos.z );
 				idVec3 offset = (endpos - beamLaser->GetOrigin()).ToNormal() * 100;
 				beamLaser->SetTargetLocation( endpos + offset );
 #else
