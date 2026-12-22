@@ -22,6 +22,7 @@ float idBounds::GetMaxExtent( void ) const {
 idBounds::GetRadius
 ============
 */
+#ifndef _XENON
 float idBounds::GetRadius( void ) const {
 	int		i;
 	float	total, b0, b1;
@@ -38,6 +39,7 @@ float idBounds::GetRadius( void ) const {
 	}
 	return idMath::Sqrt( total );
 }
+#endif
 
 /*
 ============
@@ -91,6 +93,7 @@ float idBounds::PlaneDistance( const idPlane &plane ) const {
 idBounds::PlaneSide
 ================
 */
+#ifndef _XENON
 int idBounds::PlaneSide( const idPlane &plane, const float epsilon ) const {
 	idVec3 center;
 	float d1, d2;
@@ -110,6 +113,7 @@ int idBounds::PlaneSide( const idPlane &plane, const float epsilon ) const {
 	}
 	return PLANESIDE_CROSS;
 }
+#endif
 
 /*
 ============

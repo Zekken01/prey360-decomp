@@ -6964,6 +6964,9 @@ void idPlayer::ReadFromSnapshot( const idBitMsgDelta &msg ) {
 		StartRagdoll();
 		physicsObj.SetMovementType( PM_DEAD );
 		if ( !stateHitch ) {
+#ifdef _XENON	// XENON: before the 09/15/06 patch
+			StartSound( "snd_death", SND_CHANNEL_VOICE, 0, false, NULL );
+#else
 			//HUMANHEAD PCF rww 09/15/06 - female mp sounds
 			if (IsFemale()) {
 				StartSound( "snd_death_female", SND_CHANNEL_VOICE, 0, false, NULL );
@@ -6972,6 +6975,7 @@ void idPlayer::ReadFromSnapshot( const idBitMsgDelta &msg ) {
 				//HUMANHEAD END
 			StartSound( "snd_death", SND_CHANNEL_VOICE, 0, false, NULL );
 		}
+#endif
 		}
 		if ( weapon.GetEntity() ) {
 			weapon.GetEntity()->OwnerDied();

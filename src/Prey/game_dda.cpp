@@ -387,7 +387,11 @@ void hhDDAManager::Export( const char* filename ) {
 		ExportBase = gameLocal.GetMapName();
 		ExportBase.StripPath();
 		ExportBase.StripFileExtension();
+#ifdef _XENON
+		ExportBase = va("%s_%s", "Johnny Mung", ExportBase.c_str() );
+#else
 		ExportBase = va("%s_%s", cvarSystem->GetCVarString("win_username"), ExportBase.c_str() );
+#endif
 		ExportBase.DefaultPath( "statfiles/" );
 	}
 	else {

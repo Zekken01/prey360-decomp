@@ -247,21 +247,19 @@ void idDeclParticle::ParseParametric( idLexer &src, idParticleParm *parm ) {
 		// HUMANHEAD bjk: "<from> [to <to>] [with <random>]"
 		src.UnreadToken( &token );
 		parm->from = parm->to = src.ParseFloat();
-		if ( !src.ReadToken( &token ) ) {
-			return;
-		}
-		if ( !token.Icmp( "to" ) ) {
-			parm->to = src.ParseFloat();
-		} else {
-			src.UnreadToken( &token );
-		}
-		if ( !src.ReadToken( &token ) ) {
-			return;
-		}
-		if ( !token.Icmp( "with" ) ) {
-			parm->randomp = src.ParseFloat();
-		} else {
-			src.UnreadToken( &token );
+		if ( src.ReadToken( &token ) ) {
+			if ( !token.Icmp( "to" ) ) {
+				parm->to = src.ParseFloat();
+			} else {
+				src.UnreadToken( &token );
+			}
+			if ( src.ReadToken( &token ) ) {
+				if ( !token.Icmp( "with" ) ) {
+					parm->randomp = src.ParseFloat();
+				} else {
+					src.UnreadToken( &token );
+				}
+			}
 		}
 		// HUMANHEAD END
 	} else {

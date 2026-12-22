@@ -329,7 +329,9 @@ void idMaterial::ParseSort( idLexer &src ) {
 	if ( !src.ReadTokenOnLine( &token ) ) {
 		src.Warning( "missing sort parameter" );
 		SetMaterialFlag( MF_DEFAULTED );
-	} else if ( !token.Icmp( "subview" ) ) {
+		return;
+	}
+	if ( !token.Icmp( "subview" ) ) {
 		sort = SS_SUBVIEW;
 	} else if ( !token.Icmp( "opaque" ) ) {
 		sort = SS_OPAQUE;

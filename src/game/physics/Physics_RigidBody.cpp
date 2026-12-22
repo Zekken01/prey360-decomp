@@ -642,7 +642,11 @@ void idPhysics_RigidBody::SetClipModel( idClipModel *model, const float density,
 	clipModel->GetMassProperties( density, mass, centerOfMass, inertiaTensor );
 
 	// check whether or not the clip model has valid mass properties
+#ifdef _XENON	// XENON: no NaN test
+	if ( mass <= 0.0f ) {
+#else
 	if ( mass <= 0.0f || FLOAT_IS_NAN( mass ) ) {
+#endif
 		gameLocal.Warning( "idPhysics_RigidBody::SetClipModel: invalid mass for entity '%s' type '%s'",
 							self->name.c_str(), self->GetType()->classname );
 		mass = 1.0f;

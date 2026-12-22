@@ -1187,9 +1187,11 @@ float getF4( idFile *fp )
    BigRevBytes( &f, 4, 1 );
    flen += 4;
 
+#ifndef _XENON
    if ( FLOAT_IS_DENORMAL( f ) ) {
 	   f = 0.0f;
    }
+#endif
    return f;
 }
 
@@ -1348,9 +1350,11 @@ float sgetF4( unsigned char **bp )
    flen += 4;
    *bp += 4;
 
+#ifndef _XENON
    if ( FLOAT_IS_DENORMAL( f ) ) {
 	   f = 0.0f;
    }
+#endif
    return f;
 }
 

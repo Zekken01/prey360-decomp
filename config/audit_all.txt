@@ -35,6 +35,7 @@ call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@
 call               82756188    312 ?R_MergeSurfaceList@@YAPAUsrfTriangles_s@@PAPBU1@H@Z  +68 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               827569c8    200 ?R_CopyStaticTriSurf@@YAPAUsrfTriangles_s@@PBU1@@Z  +48 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82756c70    736 ?R_BuildDeformInfo@@YAPAUdeformInfo_s@@HPBVidDrawVert@@HPBH_N@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +444 ?s_voiceDuckFadeTimeOut@vxSoundSystem@@2VidCVar@@A+0x2c: retail +58984
 call               82776bd8   1948 ?AddOverlaySurfacesToModel@idRenderModelOverlay@@QAAXPAVidRenderModel@@@Z  +3f4 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8278c2a0    616 ?GenerateSurface@idRenderModelLiquid@@AAA?AUmodelSurface_s@@M@Z  +160 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82793508    116 ?AllocSurfaceTriangles@idRenderModelStatic@@UBAPAUsrfTriangles_s@@HH@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
@@ -47,12 +48,6 @@ field              82926a30     28 ??__EEV_OnGround@@YAXXZ  +14 ?Type@hhPlayer@@
 field              8292c038     28 ??__EEV_Guide@@YAXXZ  +14 ?Type@hhProjectileSpiritArrow@@2VidTypeInfo@@A+0x50: retail -1960
 field              82930558     32 ??__EMA_SpinClouds@@YAXXZ  +18 ?Type@hhAISpawnCase@@2VidTypeInfo@@A+0x90: retail +136
 field              82930578     32 ??__EMA_SetSeekScale@@YAXXZ  +18 ?Type@hhAISpawnCase@@2VidTypeInfo@@A+0x50: retail +264
-field              829309d8     32 ??__EMA_GetLastReachableEnemyPos@@YAXXZ  +18 ?MA_OnProjectileLaunch@@3VidEventDef@@B+0x348: retail -1664
-field              82930ad8     28 ??__EMA_DisableEyelook@@YAXXZ  +14 ?MA_OnProjectileLaunch@@3VidEventDef@@B+0x248: retail -896
-field              82930c18     32 ??__EMA_SetShootTarget@@YAXXZ  +18 ?MA_OnProjectileLaunch@@3VidEventDef@@B+0x2c8: retail -384
-field              82930d18     28 ??__EMA_EnemyOnWallwalk@@YAXXZ  +14 ?MA_OnProjectileLaunch@@3VidEventDef@@B+0x308: retail +64
-field              82930e38     28 ??__EMA_ActivatePhysics@@YAXXZ  +14 ?MA_OnProjectileLaunch@@3VidEventDef@@B+0x388: retail +512
-field              82930e98     28 ??__EMA_GetAttackNode@@YAXXZ  +14 ?MA_OnProjectileLaunch@@3VidEventDef@@B+0x288: retail +960
 call               82935010     76 ??1?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
 call               82935060     76 ??1?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212a630
 call               829350b0     76 ??1?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAA@XZ  +1c ?Shutdown@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 8212afc8

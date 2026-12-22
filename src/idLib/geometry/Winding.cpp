@@ -322,12 +322,18 @@ idWinding::ClipInPlace
 =============
 */
 bool idWinding::ClipInPlace( const idPlane &plane, const float epsilon, const bool keepOn ) {
+#ifdef _XENON
+	double *	dists;		// XENON: double precision distances, the first point also stored past the end
+	double		dot;
+	int			front, back;
+#else
 	float*		dists;
+	int			counts[3];
+	float		dot;
+#endif
 	byte *		sides;
 	idVec5 *	newPoints;
 	int			newNumPoints;
-	int			counts[3];
-	float		dot;
 	int			i, j;
 	idVec5 *	p1, *p2;
 	idVec5		mid;
@@ -335,6 +341,60 @@ bool idWinding::ClipInPlace( const idPlane &plane, const float epsilon, const bo
 
 	assert( this );
 
+#ifdef _XENON
+	maxpts = numPoints + 4;		// cant use counts[0]+2 because of fp grouping errors
+
+	dists = (double *) _alloca( maxpts * sizeof( double ) );
+	sides = (byte *) _alloca( maxpts * sizeof( byte ) );
+
+	front = back = 0;
+
+	// determine sides for each point
+	for ( i = 0; i < numPoints; i++ ) {
+		if ( i == 0 ) {
+			dot = (double)plane[0] * (double)p[0][0] + (double)plane[2] * (double)p[0][2] + (double)plane[1] * (double)p[0][1] + plane[3];
+			dists[0] = dot;
+			dists[numPoints] = dot;
+		} else {
+			dot = (double)plane[0] * (double)p[i][0] + (double)plane[2] * (double)p[i][2] + (double)plane[1] * (double)p[i][1] + plane[3];
+			dists[i] = dot;
+		}
+		if ( dot > epsilon ) {
+			if ( i == 0 ) {
+				sides[0] = SIDE_FRONT;
+				sides[numPoints] = SIDE_FRONT;
+			} else {
+				sides[i] = SIDE_FRONT;
+			}
+			front++;
+		} else if ( dot < -epsilon ) {
+			if ( i == 0 ) {
+				sides[0] = SIDE_BACK;
+				sides[numPoints] = SIDE_BACK;
+			} else {
+				sides[i] = SIDE_BACK;
+			}
+			back++;
+		} else {
+			if ( i == 0 ) {
+				sides[0] = SIDE_ON;
+				sides[numPoints] = SIDE_ON;
+			} else {
+				sides[i] = SIDE_ON;
+			}
+		}
+	}
+
+	// if nothing at the front of the clipping plane
+	if ( !front ) {
+		numPoints = 0;
+		return false;
+	}
+	// if nothing at the back of the clipping plane
+	if ( !back ) {
+		return true;
+	}
+#else
 	dists = (float *) _alloca( (numPoints+4) * sizeof( float ) );
 	sides = (byte *) _alloca( (numPoints+4) * sizeof( byte ) );
 
@@ -370,6 +430,7 @@ bool idWinding::ClipInPlace( const idPlane &plane, const float epsilon, const bo
 	}
 
 	maxpts = numPoints + 4;		// cant use counts[0]+2 because of fp grouping errors
+#endif
 
 	newPoints = (idVec5 *) _alloca16( maxpts * sizeof( idVec5 ) );
 	newNumPoints = 0;

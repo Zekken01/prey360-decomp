@@ -983,7 +983,9 @@ void hhPlayer::UpdateHudStats( idUserInterface *_hud ) {
 	_hud->SetStateInt( "player_health", health );
 	_hud->SetStateInt( "player_maxhealth", inventory.maxHealth ); //rww
 	_hud->SetStateString( "player_spirit", spiritPower<0 ? "0" : va("%d", spiritPower) );
+#ifndef _XENON
 	_hud->SetStateFloat( "progress", progressBarGuiValue.GetCurrentValue(gameLocal.time) );
+#endif
 
 	if ( healthPulse ) {
 		_hud->HandleNamedEvent( "healthPulse" );
@@ -2557,7 +2559,7 @@ idAngles hhPlayer::DetermineViewAngles( const usercmd_t& cmd, idAngles& cmdAngle
 #if 1 //rww - revert to id's method
 		//localViewAngles.yaw = idMath::AngleNormalize180( SHORT2ANGLE( usercmd.angles[YAW] ) + deltaViewAngles[YAW] - GetUntransformedViewAngles()[YAW] ) * GetViewAnglesSensitivity() + GetUntransformedViewAngles()[YAW];
 		localViewAngles.yaw = idMath::AngleNormalize180( SHORT2ANGLE( usercmd.angles[YAW]) + deltaViewAngles[YAW] );
-#if GAMEPAD_SUPPORT	// VENOM BEGIN
+#if GAMEPAD_SUPPORT && !defined( _XENON )	// VENOM BEGIN
 		oldCmdAngles[YAW] = SHORT2ANGLE( usercmd.angles[YAW] );
 #endif // VENOM END
 #else
@@ -2566,9 +2568,11 @@ idAngles hhPlayer::DetermineViewAngles( const usercmd_t& cmd, idAngles& cmdAngle
 		localViewAngles.yaw = deltaCmdAngles[YAW] + deltaViewAngles[YAW];
 #endif
 
+#ifndef _XENON
 		if (!centerView.IsDone(gameLocal.time)) {
 			localViewAngles.pitch = centerView.GetCurrentValue(gameLocal.time);
 		}
+#endif
 	}
 
 #if GAMEPAD_SUPPORT	// VENOM BEGIN

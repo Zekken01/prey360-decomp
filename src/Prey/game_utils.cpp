@@ -235,7 +235,11 @@ float hhUtils::RandomSign() {
 	return gameLocal.random.RandomFloat() < 0.5f ? -1.0f : 1.0f;
 }
 
+#ifdef _XENON	// XENON: by reference (retail 0x828BB5C8 reads through r4)
+idVec3 hhUtils::RandomPointInBounds(const idBounds &bounds) {
+#else
 idVec3 hhUtils::RandomPointInBounds(idBounds bounds) {	// MACPORT: by value, as in the Mac binary's symbol
+#endif
 	idVec3 point;
 	point.x = bounds[0].x + (bounds[1].x - bounds[0].x) * gameLocal.random.RandomFloat();
 	point.y = bounds[0].y + (bounds[1].y - bounds[0].y) * gameLocal.random.RandomFloat();

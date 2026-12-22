@@ -235,12 +235,24 @@ ID_INLINE void idPluecker::FromLine( const idVec3 &start, const idVec3 &end ) {
 }
 
 ID_INLINE void idPluecker::FromRay( const idVec3 &start, const idVec3 &dir ) {
+#ifdef _XENON
+	double d0 = (double)start[0] * dir[1] - (double)dir[0] * start[1];
+	double d1 = (double)start[0] * dir[2] - (double)dir[0] * start[2];
+	double d3 = (double)start[1] * dir[2] - (double)dir[1] * start[2];
+	p[0] = d0;
+	p[1] = d1;
+	p[2] = -dir[0];
+	p[3] = d3;
+	p[4] = -dir[2];
+	p[5] = dir[1];
+#else
 	p[0] = start[0] * dir[1] - dir[0] * start[1];
 	p[1] = start[0] * dir[2] - dir[0] * start[2];
 	p[2] = -dir[0];
 	p[3] = start[1] * dir[2] - dir[1] * start[2];
 	p[4] = -dir[2];
 	p[5] = dir[1];
+#endif
 }
 
 ID_INLINE bool idPluecker::ToLine( idVec3 &start, idVec3 &end ) const {
@@ -293,6 +305,9 @@ ID_INLINE void idPluecker::ToDir( idVec3 &dir ) const {
 }
 
 ID_INLINE float idPluecker::PermutedInnerProduct( const idPluecker &a ) const {
+#ifdef _XENON
+	return p[0] * a.p[4] + p[1] * a.p[5] + p[2] * a.p[3] + p[4] * a.p[0] + p[5] * a.p[1] + p[3] * a.p[2];
+#else
 	// HUMANHEAD: summed in double precision
 	double d0 = (double)p[0] * a.p[4];
 	double d1 = (double)p[1] * a.p[5];
@@ -301,6 +316,7 @@ ID_INLINE float idPluecker::PermutedInnerProduct( const idPluecker &a ) const {
 	double d4 = (double)p[5] * a.p[1];
 	double d5 = (double)p[3] * a.p[2];
 	return (float)( d0 + d1 + d2 + d3 + d4 + d5 );
+#endif
 }
 
 ID_INLINE float idPluecker::Length( void ) const {

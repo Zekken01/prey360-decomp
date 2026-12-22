@@ -48,6 +48,14 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   MAX_STATEMENTS 94208 (retail idGameLocal is 602,904 bytes smaller; `tools/bigoff.py` found it).
 - **hhInventory** has no `lastShot[]` ("PATCH 7-27-06"). Retail idPlayer::Save is at 0x82669440,
   Restore at 0x8266EA38; idPlayer field offsets otherwise equal ours.
+- **Vector maths on Xenon:** `idVec2/idVec3::Normalize` and `idVec3::NormalizeFast` have no zero-length test;
+  `idVec3::LengthFast` is a plain `fsqrts`; `idVec3::FixDegenerateNormal` compares bit patterns in integer
+  registers; `idPluecker` products are single precision except `FromLine`/`FromRay`. These inlines sit in
+  hundreds of functions, so one wrong test here keeps all of them from matching.
+- **Vector-unit inlines:** `idBounds::GetRadius()` and `idBounds::PlaneSide()` use VMX intrinsics in retail. Ours have
+  the same size and instructions but a different schedule, so their callers do not match yet.
+- **Later patches:** code marked with an HH date after 2006-06-08 (for example the 09/15/06 female multiplayer
+  sounds) is not in the 360 build.
 - **Branch point:** HH's dated `PCF`/`PATCH` markers newer than Venom's branch are absent. "PCF BG 5/30/06"
   is absent, so the branch predates 5/30/06. 103 files carry dated markers (most 4/26-5/26); each needs
   checking against retail (`grep -rnE '(PCF|PATCH)' src`).

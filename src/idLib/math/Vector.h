@@ -146,9 +146,11 @@ ID_INLINE float idVec2::Normalize( void ) {
 	float sqrLength, invLength;
 
 	sqrLength = x * x + y * y;
+#ifndef _XENON	// the zero length test came with a later patch
 	if ( sqrLength == 0.0f ) {
 		return 0.0f;
 	}
+#endif
 	invLength = idMath::InvSqrt( sqrLength );
 	x *= invLength;
 	y *= invLength;
@@ -522,9 +524,11 @@ ID_INLINE float idVec3::NormalizeFast( void ) {
 	float sqrLength, invLength;
 
 	sqrLength = x * x + y * y + z * z;
+#ifndef _XENON	// the zero length test came with a later patch
 	if ( sqrLength == 0.0f ) {
 		return 0.0f;
 	}
+#endif
 	invLength = idMath::RSqrt( sqrLength );
 	x *= invLength;
 	y *= invLength;
@@ -533,6 +537,79 @@ ID_INLINE float idVec3::NormalizeFast( void ) {
 }
 
 ID_INLINE bool idVec3::FixDegenerateNormal( void ) {
+#ifdef _XENON
+	// XENON: the comparisons with 0, 1 and -1 look at the bits in integer registers
+	int ix = *(int *)&x;
+	int iy = *(int *)&y;
+	int iz = *(int *)&z;
+	int ax = ix & 0x7fffffff;
+	int ay = iy & 0x7fffffff;
+	int az = iz & 0x7fffffff;
+	if ( ax == 0 ) {
+		if ( ay == 0 ) {
+			if ( iz > 0.0f ) {		// the bits, not the value
+				if ( iz != 0x3f800000 ) {
+					z = 1.0f;
+					return true;
+				}
+			} else {
+				if ( iz != 0xbf800000 ) {
+					z = -1.0f;
+					return true;
+				}
+			}
+			return false;
+		} else if ( az == 0 ) {
+			if ( y > 0.0f ) {
+				if ( iy != 0x3f800000 ) {
+					y = 1.0f;
+					return true;
+				}
+			} else {
+				if ( iy != 0xbf800000 ) {
+					y = -1.0f;
+					return true;
+				}
+			}
+			return false;
+		}
+	} else if ( ay == 0 ) {
+		if ( az == 0 ) {
+			if ( x > 0.0f ) {
+				if ( ix != 0x3f800000 ) {
+					x = 1.0f;
+					return true;
+				}
+			} else {
+				if ( ix != 0xbf800000 ) {
+					x = -1.0f;
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+	if ( ax == 0x3f800000 ) {
+		if ( ay != 0 || az != 0 ) {
+			y = z = 0.0f;
+			return true;
+		}
+		return false;
+	} else if ( ay == 0x3f800000 ) {
+		if ( ax != 0 || az != 0 ) {
+			x = z = 0.0f;
+			return true;
+		}
+		return false;
+	} else if ( az == 0x3f800000 ) {
+		if ( ax != 0 || ay != 0 ) {
+			x = y = 0.0f;
+			return true;
+		}
+		return false;
+	}
+	return false;
+#else
 	if ( x == 0.0f ) {
 		if ( y == 0.0f ) {
 			if ( z > 0.0f ) {
@@ -597,6 +674,7 @@ ID_INLINE bool idVec3::FixDegenerateNormal( void ) {
 		return false;
 	}
 	return false;
+#endif
 }
 
 ID_INLINE bool idVec3::FixDenormals( void ) {
@@ -640,16 +718,22 @@ ID_INLINE float idVec3::LengthFast( void ) const {
 	float sqrLength;
 
 	sqrLength = x * x + y * y + z * z;
+#ifdef _XENON
+	return idMath::Sqrt( sqrLength );	// XENON: fsqrts here, the 2D version keeps the estimate
+#else
 	return sqrLength * idMath::RSqrt( sqrLength );
+#endif
 }
 
 ID_INLINE float idVec3::Normalize( void ) {
 	float sqrLength, invLength;
 
 	sqrLength = x * x + y * y + z * z;
+#ifndef _XENON	// the zero length test came with a later patch
 	if ( sqrLength == 0.0f ) {
 		return 0.0f;
 	}
+#endif
 	invLength = idMath::InvSqrt( sqrLength );
 	x *= invLength;
 	y *= invLength;

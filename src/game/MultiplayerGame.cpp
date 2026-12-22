@@ -2805,6 +2805,9 @@ void idMultiplayerGame::ClearFrags( int clientNum ) {
 		CheckScoreChange(clientNum, playerState[clientNum].fragCount, 0, true);
 	} //HUMANHEAD END
 	playerState[ clientNum ].fragCount = 0;
+#ifdef _XENON
+	playerState[ clientNum ].wins = 0;
+#endif
 }
 
 /*

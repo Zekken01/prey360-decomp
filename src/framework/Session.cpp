@@ -2219,7 +2219,13 @@ void idSessionLocal::SetBytesNeededForMapLoad( const char *mapName, int bytesNee
 	if ( com_updateLoadSize.GetBool() && mapDef ) {
 		// we assume that if com_updateLoadSize is true then the file is writable
 
-		mapDef->dict.SetInt( va("size%d", com_imageQuality.GetInteger()), bytesNeeded );
+		mapDef->dict.SetInt( va("size%d",
+#ifdef _XENON	// XENON: always the highest quality
+			3
+#else
+			com_imageQuality.GetInteger()
+#endif
+			), bytesNeeded );
 
 		idStr declText = "\nmapDef ";
 		declText += mapDef->GetName();
@@ -2538,14 +2544,22 @@ void SaveGame_f( const idCmdArgs &args ) {
 	if ( args.Argc() < 2 || idStr::Icmp( args.Argv(1), "quick" ) == 0 ) {
 		// HUMANHEAD: rotating quick save slots
 		idStr saveName = sessLocal.GetCurrentQuickSave();
-		if ( !idStr::Cmp( saveName, "" ) ) {
+		bool empty = !idStr::Cmp( saveName, "" );
+		if ( empty ) {
 			common->Warning( "SaveGame_f was given an empty quicksave filename.  Not saving.\n" );
+#ifdef _XENON	// XENON: the command does not save here
+		} else {
+#else
 		} else if ( sessLocal.SaveGame( saveName ) ) {
+#endif
 			common->Printf( "%s\n", saveName.c_str() );
 		}
 		// HUMANHEAD END
 	} else {
-		if ( sessLocal.SaveGame( args.Argv(1) ) ) {
+#ifndef _XENON
+		if ( sessLocal.SaveGame( args.Argv(1) ) )
+#endif
+		{
 			common->Printf( "Saved %s\n", args.Argv(1) );
 		}
 	}

@@ -873,10 +873,17 @@ bool Sys_CompareNetAdrBase( const netadr_t a, const netadr_t b ) {
 	}
 
 	if ( a.type == NA_IP ) {
+#ifdef _XENON
+		if ( *(int *)a.ip == *(int *)b.ip ) {
+			return true;
+		}
+		return false;
+#else
 		if ( a.ip[0] == b.ip[0] && a.ip[1] == b.ip[1] && a.ip[2] == b.ip[2] && a.ip[3] == b.ip[3] ) {
 			return true;
 		}
 		return false;
+#endif
 	}
 
 	common->Printf( "Sys_CompareNetAdrBase: bad address type\n" );
