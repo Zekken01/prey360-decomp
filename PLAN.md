@@ -642,3 +642,11 @@ Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect the
   The player changes the device's state directly, so `CloseVideo` sends all 86 render states again.
 - **Partial inlining:** LTCG can move the start of a small function (a call, a test and an early return) into its only
   caller. Compare such a function in a link that exports it (`tools/minilink.py -x`).
+- **Direct3D draw path.** `draw_common.cpp`, `tr_render.cpp`, `draw_arb2.cpp` and `Image_load.cpp` have `_XENON` versions of the shader
+  passes, depth fill, stencil shadows, interactions, fog, blend lights, glow overlay and framebuffer copies on `vxRenderDevice`.
+- **Copies of shader constants tell how they were written.** A loop over four components from a local or static array loads four words
+  through a base pointer and stores them directly (`SetVertexConstant`); four explicit word copies give alternating direct loads and
+  stores (the `drawInteraction_t` members, `XenonCopyConstant`); `memcpy` or a struct assignment gives a pointer-based copy.
+- **`SetPixelShaderConstant` keeps its count argument.** LTCG folds the constant 1, but every caller still loads it into r6.
+- **A failed map change** on the server (`xenonMapChangeFailed`) ends the Live session instead of starting the map
+  (`idAsyncServer::ExecuteMapChange`).

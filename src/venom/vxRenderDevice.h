@@ -169,7 +169,7 @@ typedef struct {
 } vxDynamicIndexBuffer_t;
 
 
-struct IXMediaXmvPlayer;
+#include <xmedia.h>
 
 class vxRenderDevice {
 public:
@@ -198,7 +198,7 @@ public:
 	void				AllocIndexes( int numIndexes, vxIndexStream_t *stream, void **mapped );
 	void				AllocVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
 	void				CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numBuffers, int numShadowVerts );
-	void				DrawGeometry( srfTriangles_t *tri );
+	void				DrawGeometry( const srfTriangles_t *tri, D3DPRIMITIVETYPE type );
 	void				FreeDynamicBuffers( void );
 	void				ResolveTo( int target );
 	bool				InFeedingTowerB( void );
@@ -272,12 +272,12 @@ public:
 	void				UploadCubeTexture( idImage *image, unsigned int level, byte **data );	// 0x8274D828
 	void				UploadTexture( idImage *image, unsigned int level, byte *data );	// 0x8274F580
 	void				DumpTexture( idStr path, idImage *image );	// 0x8274F498
-	void				BeginShadowPass( void );			// 0x8274DA28
+	void				BeginShadowPass( float *unknown );			// 0x8274DA28
 	void				StartVideoTexture( const char *first, const char *second );			// 0x8274E330
 	void				StopVideoTexture( void );			// 0x8274E288
 	void				SelectVideoTexture( int index );	// 0x82748A58
 	void				CreateDevice( void );				// 0x8274EEB8
-	void				DrawBlurred( int unused, bool draw );	// 0x8274E780
+	void				DrawBlurred( bool draw );	// 0x8274E780
 	void				LegalScreen( void );				// 0x8274F7B0
 	static DWORD WINAPI	StartupScreenThread( void *param );	// 0x8274FC78
 	static DWORD WINAPI	MapLoadingScreenThread( void *param );	// 0x82752278
@@ -291,6 +291,9 @@ public:
 	int					MipLevels( const idImage *image, int width, int height );	// 0x82749B30
 	bool				DumpCubeTexture( idImage *image );	// 0x82749838
 	void				SetScreenStates( bool loading );			// inlined in the loading screens
+						// keeps a vertex shader constant until the caller sends them together. Name UNVERIFIED
+	void				SetVertexConstant( int index, const float *data ) { for ( int i = 0; i < 4; i++ ) { vertexConstants[index][i] = data[i]; } }
+	void				SetPixelShaderConstant( int index, const float *data, int count );	// 0x8274C2B0: UNVERIFIED name
 						// binds an image's texture to the first unit
 	void				BindTexture( class idImage *image );	// inlined
 	void				Present( void );					// 0x8274EB78
@@ -302,8 +305,8 @@ public:
 	void				SetColor( float r, float g, float b, float a );	// 0x8274DA90: the current vertex color (qglColor4f). UNVERIFIED name
 	static void			SetVertexShader( int index );		// 0x82746950: UNVERIFIED names for these six
 	static void			SetPixelShader( int index );		// 0x82746900
-	static void			SetDefaultVertexShader( void );		// 0x82746AA0
-	static void			SetDefaultPixelShader( void );		// 0x82746A30
+	void				SetDefaultVertexShader( void );			// 0x82746AA0
+	void				SetDefaultPixelShader( void );			// 0x82746A30
 	static void			FreeVertexShaders( void );			// 0x827469E8
 	static void			FreePixelShaders( void );			// 0x827469A0
 	void				SetFixedVertexShader( void );		// 0x82746B10: UNVERIFIED names for these five
@@ -386,7 +389,7 @@ public:
 	int					indexStreamMemory;					// 0xAC
 	int					numIndexStreams;					// 0xB0
 	int					frameNumber;						// 0xB4: tr.frameCount + 1, set by BeginFrame
-	int					unknownB8;							// UNKNOWN
+	const idMaterial *	material;							// 0xB8: the material being drawn. Name UNVERIFIED
 	unsigned int		maxBatches;							// 0xBC: allocated size of batches
 	unsigned int		numBatches;							// 0xC0: index batches queued this frame, cleared by BeginFrame
 	vxIndexBatch_t **	batches;							// 0xC4
@@ -489,8 +492,8 @@ public:
 	int					viewportWidth;						// 0x2C70: RB_SetGL2D sets it to the back buffer size
 	int					viewportHeight;						// 0x2C74
 	int					unknown2C78[2];						// UNKNOWN
-	float				vertexConstants[256][4];			// 0x2C80
-	float				pixelConstants[32][4];				// 0x3C80
+	idVec4				vertexConstants[256];   			// 0x2C80
+	idVec4				pixelConstants[32];					// 0x3C80
 	BOOL				boolConstants[16];					// 0x3E80: vertex shader bool constants last set (texgen indexes past 16)
 	BOOL				texGenDirty;						// 0x3EC0
 	BOOL				texGenEnabled[2][4];				// 0x3EC4: per unit, S T R Q
@@ -505,6 +508,26 @@ public:
 	D3DPixelShader *	videoPixelShader;					// 0x3FB4
 	class vxVideoTexture *videoTexture;						// 0x3FB8
 	D3DPixelShader *	unknownPixelShader3FBC;				// 0x3FBC: UNKNOWN
+};
+
+// the two in-game videos, played into one texture. Names UNVERIFIED
+class vxVideoTexture {
+public:
+						vxVideoTexture( const char *first, const char *second );	// 0x8274B7E0
+						~vxVideoTexture( void );			// 0x8274B708
+	void				Draw( int unused );					// 0x8274E3B0
+
+	idStr				name;								// 0x00: only the first one's
+	int					current;							// 0x20
+	void *				files[2];							// 0x24
+	IXMediaXmvPlayer *	players[2];							// 0x2C
+	XMEDIA_VIDEO_DESCRIPTOR descriptors[2];					// 0x34
+	D3DTexture *		texture;							// 0x54: the finished frame, 128x128
+	D3DSurface *		renderTarget;						// 0x58
+	D3DTexture *		yTexture;							// 0x5C
+	D3DTexture *		uTexture;							// 0x60
+	D3DTexture *		vTexture;							// 0x64
+	bool				stopped;							// 0x68
 };
 
 extern vxRenderDevice	renderDevice;

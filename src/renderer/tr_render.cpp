@@ -49,6 +49,23 @@ Draws with immediate mode commands, which is going to be very slow.
 This should never happen if the vertex cache is operating properly.
 =================
 */
+#ifdef _XENON
+void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
+
+	backEnd.pc.c_drawElements++;
+	backEnd.pc.c_drawIndexes += tri->numIndexes;
+	backEnd.pc.c_drawVertexes += tri->numVerts;
+
+	if ( tri->ambientSurface != NULL  ) {
+		if ( tri->indexes == tri->ambientSurface->indexes ) {
+			backEnd.pc.c_drawRefIndexes += tri->numIndexes;
+		}
+		if ( tri->verts == tri->ambientSurface->verts ) {
+			backEnd.pc.c_drawRefVertexes += tri->numVerts;
+		}
+	}
+}
+#else
 void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
 
 	backEnd.pc.c_drawElements++;
@@ -71,6 +88,7 @@ void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
 	}
 	qglEnd();
 }
+#endif
 
 
 /*
@@ -78,6 +96,20 @@ void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
 RB_DrawElementsWithCounters
 ================
 */
+#ifdef _XENON
+void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
+	renderDevice.SetVertexDecl();
+	if ( renderDevice.vertexShaderIndex < 1 ) {
+		renderDevice.SetFixedVertexShader();
+	}
+	if ( renderDevice.pixelShaderIndex < 1 ) {
+		renderDevice.SetFixedPixelShader();
+	}
+	renderDevice.ApplyTransforms();
+	renderDevice.ApplyRenderStates();
+	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
+}
+#else
 void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 
 	// HUMANHEAD: only count when r_showPrimitives wants it, and never for glow views
@@ -114,6 +146,7 @@ void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 						tri->indexes );
 	}
 }
+#endif
 
 /*
 ================
@@ -122,6 +155,14 @@ RB_DrawShadowElementsWithCounters
 May not use all the indexes in the surface if caps are skipped
 ================
 */
+#ifdef _XENON
+void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
+	float unknown[4];	// XENON: UNKNOWN, never filled or read
+
+	renderDevice.BeginShadowPass( unknown );
+	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
+}
+#else
 void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
 	// HUMANHEAD: editor views don't count shadows
 	if ( backEnd.viewDef && !backEnd.viewDef->isGlowView ) {
@@ -147,6 +188,7 @@ void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexe
 						tri->indexes );
 	}
 }
+#endif
 
 
 /*
@@ -156,6 +198,17 @@ RB_RenderTriangleSurface
 Sets texcoord and vertex pointers
 ===============
 */
+#ifdef _XENON
+void RB_RenderTriangleSurface( const srfTriangles_t *tri ) {
+	if ( !tri->ambientCache ) {
+		RB_DrawElementsImmediate( tri );
+		return;
+	}
+
+	vertexCache.Position( tri->ambientCache );
+	RB_DrawElementsWithCounters( tri );
+}
+#else
 void RB_RenderTriangleSurface( const srfTriangles_t *tri ) {
 	if ( !tri->ambientCache ) {
 		RB_DrawElementsImmediate( tri );
@@ -169,6 +222,7 @@ void RB_RenderTriangleSurface( const srfTriangles_t *tri ) {
 
 	RB_DrawElementsWithCounters( tri );
 }
+#endif
 
 /*
 ================
@@ -179,6 +233,7 @@ magenta for the smallest batches through white for the largest.
 Written from the Mac binary.
 ================
 */
+#ifndef _XENON
 void RB_T_RenderTriangleSurfaceBatch( const drawSurf_t *surf ) {
 	int numIndexes = surf->geo->numIndexes;
 
@@ -198,6 +253,7 @@ void RB_T_RenderTriangleSurfaceBatch( const drawSurf_t *surf ) {
 
 	RB_RenderTriangleSurface( surf->geo );
 }
+#endif
 
 /*
 ===============
@@ -486,6 +542,42 @@ RB_BindVariableStageImage
 Handles generating a cinematic frame if needed
 ======================
 */
+#ifdef _XENON
+void RB_BindVariableStageImage( const textureStage_t *texture, const float *shaderRegisters ) {
+	if ( texture->cinematic ) {
+		cinData_t	cin;
+
+		if ( r_skipDynamicTextures.GetBool() ) {
+			globalImages->defaultImage->Bind();
+			return;
+		}
+
+		// offset time by shaderParm[7] (FIXME: make the time offset a parameter of the shader?)
+		// We make no attempt to optimize for multiple identical cinematics being in view, or
+		// for cinematics going at a lower framerate than the renderer.
+		cin = texture->cinematic->ImageForTime( (int)(1000 * ( backEnd.viewDef->floatTime + backEnd.viewDef->renderView.shaderParms[11] ) ) );
+
+		// XENON: the two in-game videos play into one texture
+		if ( strstr( texture->cinematic->VenomGetFileName(), "picnic" ) ) {
+			renderDevice.videoTexture->current = 0;
+		} else {
+			renderDevice.videoTexture->current = 1;
+		}
+		renderDevice.videoTexture->stopped = false;
+
+		if ( cin.image ) {
+			globalImages->cinematicImage->UploadScratch( cin.image, cin.imageWidth, cin.imageHeight );
+		} else {
+			globalImages->blackImage->Bind();
+		}
+	} else {
+		//FIXME: see why image is invalid
+		if (texture->image) {
+			texture->image->Bind();
+		}
+	}
+}
+#else
 void RB_BindVariableStageImage( const textureStage_t *texture, const float *shaderRegisters ) {
 	if ( texture->cinematic ) {
 		cinData_t	cin;
@@ -512,12 +604,14 @@ void RB_BindVariableStageImage( const textureStage_t *texture, const float *shad
 		}
 	}
 }
+#endif
 
 /*
 ======================
 RB_BindStageTexture
 ======================
 */
+#ifndef _XENON
 void RB_BindStageTexture( const float *shaderRegisters, const textureStage_t *texture, const drawSurf_t *surf ) {
 	// image
 	RB_BindVariableStageImage( texture, shaderRegisters );
@@ -553,12 +647,14 @@ void RB_BindStageTexture( const float *shaderRegisters, const textureStage_t *te
 		RB_LoadShaderTextureMatrix( shaderRegisters, texture );
 	}
 }
+#endif
 
 /*
 ======================
 RB_FinishStageTexture
 ======================
 */
+#ifndef _XENON
 void RB_FinishStageTexture( const textureStage_t *texture, const drawSurf_t *surf ) {
 	if ( texture->texgen == TG_DIFFUSE_CUBE || texture->texgen == TG_SKYBOX_CUBE 
 		|| texture->texgen == TG_WOBBLESKY_CUBE ) {
@@ -586,6 +682,7 @@ void RB_FinishStageTexture( const textureStage_t *texture, const drawSurf_t *sur
 		qglMatrixMode( GL_MODELVIEW );
 	}
 }
+#endif
 
 
 
@@ -855,13 +952,22 @@ void RB_CreateSingleDrawInteractions( const drawSurf_t *surf, void (*DrawInterac
 	// change the matrix and light projection vectors if needed
 	if ( surf->space != backEnd.currentSpace ) {
 		backEnd.currentSpace = surf->space;
+#ifdef _XENON
+		renderDevice.SetModelViewMatrix( surf->space->modelViewMatrix );
+#else
 		qglLoadMatrixf( surf->space->modelViewMatrix );
+#endif
 	}
 
 	// change the scissor if needed
 	if ( r_useScissor.GetBool() && !backEnd.currentScissor.Equals( surf->scissorRect ) ) {
 		backEnd.currentScissor = surf->scissorRect;
-		qglScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+#ifdef _XENON
+		renderDevice.SetScissor(
+#else
+		qglScissor(
+#endif
+			 backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
 			backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
 			backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
 			backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );

@@ -17,6 +17,7 @@
    1    768    768 82899930 ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    1    884    884 827d8000 ?HostGame@vxLive@@QAA_NXZ
    1   1308   1308 825cb830 ?EvaluateConstraints@idPhysics_AF@@AAAXM@Z
+   1   1620   1620 827af990 ?RB_T_Shadow@@YAXPBUdrawSurf_s@@@Z
    1   2224   2224 826eee08 ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    1   2548   2548 827c6628 ?ReadSingleFile@vxPak@@QAA?AW4findFile_t@@PAPAVvxPakFile@@PBD1H_N@Z
    2     16      8 8276ceb8 ?Filter@idStr@@QBA_NPBD_N@Z
@@ -33,6 +34,7 @@
    2    136    132 82550690 ?CreateInstance@hhGun@@SAPAVidClass@@XZ
    2    152    152 8282bb28 ?IntegratePreviousAreas@idDeclTable@@MBAMHM@Z
    2    228    228 8275f860 ?R_FinishDeform@@YAXPAUdrawSurf_s@@PAUsrfTriangles_s@@PAVidDrawVert@@@Z
+   2    244    244 8274bf00 ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ
    2    312    312 82747400 ?CreateTexture@vxRenderDevice@@QAAXHHHPAVidImage@@W4_D3DFORMAT@@H@Z
    2    504    512 8274b2a8 ?Shutdown@vxRenderDevice@@QAAXXZ
    2   1312   1312 8287b5e0 ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
@@ -222,6 +224,7 @@
   20    260    280 828a3eb0 ?CheckTokenString@idParser@@QAAHPBD@Z
   20    968    968 828f7908 ?R_PortalViewBySurface@@YAPAUviewDef_s@@PAUdrawSurf_s@@PAUrenderEntity_s@@@Z
   21     92     68 8231bdd0 ??1aseModel_s@@QAA@XZ
+  21    176    184 82748470 ?DrawGeometry@vxRenderDevice@@QAAXPBUsrfTriangles_s@@W4_D3DPRIMITIVETYPE@@@Z
   21    696    716 82548b10 ?Event_Touch@hhHealthSpore@@IAAXPAVidEntity@@PAUtrace_s@@@Z
   21    844    848 828cc520 ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
   21   1060   1068 82783f08 ?InstantiateDynamicModel@idRenderModelMD3@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z
@@ -246,6 +249,7 @@
   25   2548   2548 827cdd38 ?RemovePeer@vxLive@@QAAXH@Z
   26    112     40 8290f8f0 ??__Er_debugDeformations@@YAXXZ
   26    276    272 8286beb0 ?TransformJoints@idSIMD_Xenon@@UAIXPAVidJointMat@@PBHHH@Z
+  26    664    720 827b3ea0 ?RB_ARB2_CreateDrawInteractions@@YAXPBUdrawSurf_s@@@Z
   26    756    756 8241be38 ?CheckForCompletion@vxSoundEmitter@@QAAXH@Z
   27    308    316 82749420 ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ

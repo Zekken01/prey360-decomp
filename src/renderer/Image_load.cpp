@@ -2813,6 +2813,40 @@ void idImage::BindFragment() {
 CopyFramebuffer
 ====================
 */
+#ifdef _XENON
+void idImage::CopyFramebuffer( int x, int y, int imageWidth, int imageHeight, bool useOversizedBuffer ) {
+	// XENON: the callers resolve the frame, so only the size and the sampler states are set
+	Bind();
+
+	if ( cvarSystem->GetCVarBool( "g_lowresFullscreenFX" ) ) {
+		imageWidth = 512;
+		imageHeight = 512;
+	}
+
+	// if the size isn't a power of 2, the image must be increased in size
+	int	potWidth, potHeight;
+
+	potWidth = MakePowerOfTwo( imageWidth );
+	potHeight = MakePowerOfTwo( imageHeight );
+
+	// only resize if the current dimensions can't hold it at all,
+	// otherwise subview renderings could thrash this
+	if ( ( useOversizedBuffer && ( uploadWidth < potWidth || uploadHeight < potHeight ) )
+		|| ( !useOversizedBuffer && ( uploadWidth != potWidth || uploadHeight != potHeight ) ) ) {
+		uploadWidth = potWidth;
+		uploadHeight = potHeight;
+	}
+
+	minFilter = D3DTEXF_LINEAR;
+	magFilter = D3DTEXF_LINEAR;
+	mipFilter = D3DTEXF_LINEAR;
+	addressU = D3DTADDRESS_CLAMP;
+	addressV = D3DTADDRESS_CLAMP;
+	addressW = D3DTADDRESS_CLAMP;
+
+	backEnd.c_copyFrameBuffer++;
+}
+#else
 void idImage::CopyFramebuffer( int x, int y, int imageWidth, int imageHeight, bool useOversizedBuffer ) {
 	Bind();
 
@@ -2879,6 +2913,7 @@ void idImage::CopyFramebuffer( int x, int y, int imageWidth, int imageHeight, bo
 
 	backEnd.c_copyFrameBuffer++;
 }
+#endif
 
 /*
 ====================
@@ -2927,6 +2962,55 @@ RB_UploadScratchImage
 if rows = cols * 6, assume it is a cube map animation
 =============
 */
+#ifdef _XENON
+void idImage::UploadScratch( const byte *data, int cols, int rows ) {
+	// XENON: the video texture is drawn by the device, so nothing is uploaded here
+
+	// if rows = cols * 6, assume it is a cube map animation
+	if ( rows == cols * 6 ) {
+		if ( type != TT_CUBIC ) {
+			type = TT_CUBIC;
+			uploadWidth = -1;	// for a non-sub upload
+		}
+
+		Bind();
+
+		rows /= 6;
+		// if the scratchImage isn't in the format we want, specify it as a new texture
+		if ( cols != uploadWidth || rows != uploadHeight ) {
+			uploadWidth = cols;
+			uploadHeight = rows;
+		}
+		minFilter = D3DTEXF_LINEAR;
+		magFilter = D3DTEXF_LINEAR;
+		mipFilter = D3DTEXF_LINEAR;
+		// no other clamp mode makes sense
+		addressU = D3DTADDRESS_CLAMP;
+		addressV = D3DTADDRESS_CLAMP;
+		addressW = D3DTADDRESS_CLAMP;
+	} else {
+		// otherwise, it is a 2D image
+		if ( type != TT_2D ) {
+			type = TT_2D;
+			uploadWidth = -1;	// for a non-sub upload
+		}
+
+		Bind();
+
+		// if the scratchImage isn't in the format we want, specify it as a new texture
+		if ( cols != uploadWidth || rows != uploadHeight ) {
+			uploadWidth = cols;
+			uploadHeight = rows;
+		}
+		minFilter = D3DTEXF_LINEAR;
+		magFilter = D3DTEXF_LINEAR;
+		mipFilter = D3DTEXF_LINEAR;
+		addressU = D3DTADDRESS_WRAP;
+		addressV = D3DTADDRESS_WRAP;
+		addressW = D3DTADDRESS_WRAP;
+	}
+}
+#else
 void idImage::UploadScratch( const byte *data, int cols, int rows ) {
 	int			i;
 
@@ -2996,6 +3080,7 @@ void idImage::UploadScratch( const byte *data, int cols, int rows ) {
 #endif
 	}
 }
+#endif
 
 
 void idImage::SetClassification( int tag ) {

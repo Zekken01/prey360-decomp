@@ -80,6 +80,138 @@ void RB_BakeTextureMatrixIntoTexgen( idPlane lightProject[3], const float *textu
 RB_PrepareStageTexturing
 ================
 */
+#ifdef _XENON
+void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *surf, idDrawVert *ac ) {
+	// set privatePolygonOffset if necessary
+	if ( pStage->privatePolygonOffset ) {
+		renderDevice.EnablePolygonOffset( TRUE );
+		renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * pStage->privatePolygonOffset );
+	}
+
+	// set the texture matrix if needed
+	if ( pStage->texture.hasMatrix ) {
+		RB_LoadShaderTextureMatrix( surf->shaderRegisters, &pStage->texture );
+	}
+
+	// texgens
+	if ( pStage->texture.texgen == TG_SCREEN ) {
+		renderDevice.EnableTexGen( 0 );
+		renderDevice.EnableTexGen( 1 );
+		renderDevice.EnableTexGen( 3 );
+
+		float	mat[16], plane[4];
+		myGlMultMatrix( surf->space->modelViewMatrix, backEnd.viewDef->projectionMatrix, mat );
+
+		plane[0] = mat[0];
+		plane[1] = mat[4];
+		plane[2] = mat[8];
+		plane[3] = mat[12];
+		renderDevice.SetTexGenPlane( 0, plane );
+
+		plane[0] = mat[1];
+		plane[1] = mat[5];
+		plane[2] = mat[9];
+		plane[3] = mat[13];
+		renderDevice.SetTexGenPlane( 1, plane );
+
+		plane[0] = mat[3];
+		plane[1] = mat[7];
+		plane[2] = mat[11];
+		plane[3] = mat[15];
+		renderDevice.SetTexGenPlane( 3, plane );
+	}
+
+	if ( pStage->texture.texgen == TG_SCREEN2 ) {
+		renderDevice.EnableTexGen( 0 );
+		renderDevice.EnableTexGen( 1 );
+		renderDevice.EnableTexGen( 3 );
+
+		float	mat[16], plane[4];
+		myGlMultMatrix( surf->space->modelViewMatrix, backEnd.viewDef->projectionMatrix, mat );
+
+		plane[0] = mat[0];
+		plane[1] = mat[4];
+		plane[2] = mat[8];
+		plane[3] = mat[12];
+		renderDevice.SetTexGenPlane( 0, plane );
+
+		plane[0] = mat[1];
+		plane[1] = mat[5];
+		plane[2] = mat[9];
+		plane[3] = mat[13];
+		renderDevice.SetTexGenPlane( 1, plane );
+
+		plane[0] = mat[3];
+		plane[1] = mat[7];
+		plane[2] = mat[11];
+		plane[3] = mat[15];
+		renderDevice.SetTexGenPlane( 1, plane );	// XENON: Q's plane goes to T in retail too
+	}
+
+	if ( pStage->texture.texgen == TG_GLASSWARP ) {
+		if ( tr.backEndRenderer == BE_ARB2 /*|| tr.backEndRenderer == BE_NV30*/ ) {
+			renderDevice.pixelShaderIndex = FPROG_GLASSWARP;
+			vxRenderDevice::SetPixelShader( FPROG_GLASSWARP );
+
+			GL_SelectTexture( 2 );
+			globalImages->scratchImage->Bind();
+
+			GL_SelectTexture( 1 );
+			globalImages->scratchImage2->Bind();
+
+			renderDevice.EnableTexGen( 0 );
+			renderDevice.EnableTexGen( 1 );
+			renderDevice.EnableTexGen( 3 );
+
+			float	mat[16], plane[4];
+			myGlMultMatrix( surf->space->modelViewMatrix, backEnd.viewDef->projectionMatrix, mat );
+
+			plane[0] = mat[0];
+			plane[1] = mat[4];
+			plane[2] = mat[8];
+			plane[3] = mat[12];
+			renderDevice.SetTexGenPlane( 0, plane );
+
+			plane[0] = mat[1];
+			plane[1] = mat[5];
+			plane[2] = mat[9];
+			plane[3] = mat[13];
+			renderDevice.SetTexGenPlane( 1, plane );
+
+			plane[0] = mat[3];
+			plane[1] = mat[7];
+			plane[2] = mat[11];
+			plane[3] = mat[15];
+			renderDevice.SetTexGenPlane( 3, plane );
+
+			GL_SelectTexture( 0 );
+		}
+	}
+
+	if ( pStage->texture.texgen == TG_REFLECT_CUBE ) {
+		// see if there is also a bump map specified
+		const shaderStage_t *bumpStage = surf->material->GetBumpStage();
+		if ( bumpStage ) {
+			// per-pixel reflection mapping with bump mapping
+			GL_SelectTexture( 1 );
+			bumpStage->texture.image->Bind();
+			GL_SelectTexture( 0 );
+
+			// Program env 5, 6, 7, 8 have been set in RB_SetProgramEnvironmentSpace
+			renderDevice.vertexShaderIndex = VPROG_BUMPY_ENVIRONMENT;
+			vxRenderDevice::SetVertexShader( VPROG_BUMPY_ENVIRONMENT );
+			renderDevice.pixelShaderIndex = FPROG_BUMPY_ENVIRONMENT;
+			vxRenderDevice::SetPixelShader( FPROG_BUMPY_ENVIRONMENT );
+		} else {
+			// per-pixel reflection mapping without a normal map
+			renderDevice.vertexShaderIndex = VPROG_ENVIRONMENT;
+			vxRenderDevice::SetVertexShader( VPROG_ENVIRONMENT );
+			renderDevice.pixelShaderIndex = FPROG_ENVIRONMENT;
+			vxRenderDevice::SetPixelShader( FPROG_ENVIRONMENT );
+		}
+	}
+}
+#else
 void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *surf, idDrawVert *ac ) {
 	// set privatePolygonOffset if necessary
 	if ( pStage->privatePolygonOffset ) {
@@ -247,12 +379,67 @@ void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *s
 		}
 	}
 }
+#endif
 
 /*
 ================
 RB_FinishStageTexturing
 ================
 */
+#ifdef _XENON
+void RB_FinishStageTexturing( const shaderStage_t *pStage, const drawSurf_t *surf, idDrawVert *ac ) {
+	// unset privatePolygonOffset if necessary
+	if ( pStage->privatePolygonOffset && !surf->material->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( FALSE );
+	}
+
+	if ( pStage->texture.texgen == TG_SCREEN ) {
+		renderDevice.DisableTexGen( 0 );
+		renderDevice.DisableTexGen( 1 );
+		renderDevice.DisableTexGen( 3 );
+	}
+	if ( pStage->texture.texgen == TG_SCREEN2 ) {
+		renderDevice.DisableTexGen( 0 );
+		renderDevice.DisableTexGen( 1 );
+		renderDevice.DisableTexGen( 3 );
+	}
+
+	if ( pStage->texture.texgen == TG_GLASSWARP ) {
+		if ( tr.backEndRenderer == BE_ARB2 /*|| tr.backEndRenderer == BE_NV30*/ ) {
+			GL_SelectTexture( 2 );
+			globalImages->BindNull();
+
+			GL_SelectTexture( 1 );
+			if ( pStage->texture.hasMatrix ) {
+				RB_LoadShaderTextureMatrix( surf->shaderRegisters, &pStage->texture );
+			}
+			renderDevice.DisableTexGen( 0 );
+			renderDevice.DisableTexGen( 1 );
+			renderDevice.DisableTexGen( 3 );
+			globalImages->BindNull();
+			GL_SelectTexture( 0 );
+		}
+	}
+
+	if ( pStage->texture.texgen == TG_REFLECT_CUBE ) {
+		// see if there is also a bump map specified
+		const shaderStage_t *bumpStage = surf->material->GetBumpStage();
+		if ( bumpStage ) {
+			// per-pixel reflection mapping with bump mapping
+			GL_SelectTexture( 1 );
+			globalImages->BindNull();
+			GL_SelectTexture( 0 );
+		}
+
+		renderDevice.vertexShaderIndex = -1;
+		renderDevice.pixelShaderIndex = -1;
+	}
+
+	if ( pStage->texture.hasMatrix ) {
+		renderDevice.SetTextureMatrix( vxIdentityMatrix );
+	}
+}
+#else
 void RB_FinishStageTexturing( const shaderStage_t *pStage, const drawSurf_t *surf, idDrawVert *ac ) {
 	// unset privatePolygonOffset if necessary
 	if ( pStage->privatePolygonOffset && !surf->material->TestMaterialFlag(MF_POLYGONOFFSET) ) {
@@ -335,6 +522,7 @@ void RB_FinishStageTexturing( const shaderStage_t *pStage, const drawSurf_t *sur
 		qglMatrixMode( GL_MODELVIEW );
 	}
 }
+#endif
 
 /*
 =============================================================================================
@@ -350,6 +538,178 @@ FILL DEPTH BUFFER
 RB_T_FillDepthBuffer
 ==================
 */
+#ifdef _XENON
+void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
+	int			stage;
+	const idMaterial	*shader;
+	const shaderStage_t *pStage;
+	const float	*regs;
+	float		color[4];
+	const srfTriangles_t	*tri;
+
+	tri = surf->geo;
+	shader = surf->material;
+
+	// update the clip plane if needed
+	if ( backEnd.viewDef->numClipPlanes && surf->space != backEnd.currentSpace ) {
+		GL_SelectTexture( 1 );
+		
+		idPlane	plane;
+
+		R_GlobalPlaneToLocal( surf->space->modelMatrix, backEnd.viewDef->clipPlanes[0], plane );
+		plane[3] += 0.5;	// the notch is in the middle
+		renderDevice.SetTexGenPlane( 0, plane.ToFloatPtr() );
+		GL_SelectTexture( 0 );
+	}
+
+	if ( !shader->IsDrawn() ) {
+		return;
+	}
+
+	// some deforms may disable themselves by setting numIndexes = 0
+	if ( !tri->numIndexes ) {
+		return;
+	}
+
+	// translucent surfaces don't put anything in the depth buffer and don't
+	// test against it, which makes them fail the mirror clip plane operation
+	if ( shader->Coverage() == MC_TRANSLUCENT ) {
+		return;
+	}
+
+	if ( !tri->ambientCache ) {
+		common->Printf( "RB_T_FillDepthBuffer: !tri->ambientCache\n" );
+		return;
+	}
+
+	// get the expressions for conditionals / color / texcoords
+	regs = surf->shaderRegisters;
+
+	// if all stages of a material have been conditioned off, don't do anything
+	for ( stage = 0; stage < shader->GetNumStages() ; stage++ ) {		
+		pStage = shader->GetStage(stage);
+		// check the stage enable condition
+		if ( regs[ pStage->conditionRegister ] != 0 ) {
+			break;
+		}
+	}
+	if ( stage == shader->GetNumStages() ) {
+		return;
+	}
+
+	// set polygon offset if necessary
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( TRUE );
+		renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * shader->GetPolygonOffset() );
+	}
+
+	// subviews will just down-modulate the color buffer by overbright
+	if ( shader->GetSort() == SS_SUBVIEW ) {
+		// HUMANHEAD: subviews only write depth here
+		GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO | GLS_REDMASK | GLS_GREENMASK | GLS_BLUEMASK | GLS_DEPTHFUNC_LESS );
+		color[0] = 1;
+		color[1] = 1;
+		color[2] = 1;
+		color[3] = 1;
+		// HUMANHEAD END
+	} else {
+		// others just draw black
+		color[0] = 0;
+		color[1] = 0;
+		color[2] = 0;
+		color[3] = 1;
+	}
+
+	idDrawVert *ac = (idDrawVert *)vertexCache.Position( tri->ambientCache );
+
+	bool drawSolid = false;
+
+	if ( shader->Coverage() == MC_OPAQUE ) {
+		drawSolid = true;
+	}
+
+	// we may have multiple alpha tested stages
+	if ( shader->Coverage() == MC_PERFORATED ) {
+		// if the only alpha tested stages are condition register omitted,
+		// draw a normal opaque surface
+		bool	didDraw = false;
+
+		renderDevice.alphaTestEnable = 1;
+		// perforated surfaces may have multiple alpha tested stages
+		for ( stage = 0; stage < shader->GetNumStages() ; stage++ ) {		
+			pStage = shader->GetStage(stage);
+
+			if ( !pStage->hasAlphaTest ) {
+				continue;
+			}
+
+			// check the stage enable condition
+			if ( regs[ pStage->conditionRegister ] == 0 ) {
+				continue;
+			}
+
+			// if we at least tried to draw an alpha tested stage,
+			// we won't draw the opaque surface
+			didDraw = true;
+
+			// set the alpha modulate
+			color[3] = regs[ pStage->color.registers[3] ];
+
+			// skip the entire stage if alpha would be black
+			if ( color[3] <= 0 ) {
+				continue;
+			}
+			renderDevice.SetColor( color[0], color[1], color[2], color[3] );
+			renderDevice.SetAlphaFunc( D3DCMP_GREATER, regs[ pStage->alphaTestRegister ] );
+
+			// bind the texture
+			pStage->texture.image->Bind();
+
+			// set texture matrix and texGens
+			RB_PrepareStageTexturing( pStage, surf, ac );
+
+			// draw it
+			renderDevice.material = surf->material;
+			RB_DrawElementsWithCounters( tri );
+
+			RB_FinishStageTexturing( pStage, surf, ac );
+		}
+		renderDevice.alphaTestEnable = 0;
+		if ( !didDraw ) {
+			drawSolid = true;
+		}
+	}
+
+	// draw the entire surface solid
+	if ( drawSolid ) {
+		renderDevice.SetColor( color[0], color[1], color[2], color[3] );
+		globalImages->whiteImage->Bind();
+
+		// HUMANHEAD: drawn with an alpha test
+		renderDevice.alphaTestEnable = 1;
+		renderDevice.SetAlphaFunc( D3DCMP_GREATER, 0.5f );
+
+		// draw it
+		renderDevice.material = surf->material;
+		RB_DrawElementsWithCounters( tri );
+
+		renderDevice.alphaTestEnable = 0;
+		// HUMANHEAD END
+	}
+
+
+	// reset polygon offset
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( FALSE );
+	}
+
+	// reset blending
+	if ( shader->GetSort() == SS_SUBVIEW ) {
+		GL_State( GLS_DEPTHFUNC_LESS );
+	}
+
+}
+#else
 void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 	int			stage;
 	const idMaterial	*shader;
@@ -540,6 +900,7 @@ void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 	}
 
 }
+#endif
 
 /*
 ==================
@@ -550,6 +911,101 @@ light scale pass brings them back to their own brightness.
 Written from the Mac binary.
 ==================
 */
+#ifdef _XENON
+void RB_T_DimSubviews( const drawSurf_t *surf ) {
+	int			stage;
+	const idMaterial	*shader;
+	const shaderStage_t *pStage;
+	const float	*regs;
+	float		color[4];
+	const srfTriangles_t	*tri;
+
+	tri = surf->geo;
+	shader = surf->material;
+
+	if ( shader->GetSort() != SS_SUBVIEW ) {
+		return;
+	}
+
+	// update the clip plane if needed
+	if ( backEnd.viewDef->numClipPlanes && surf->space != backEnd.currentSpace ) {
+		GL_SelectTexture( 1 );
+		
+		idPlane	plane;
+
+		R_GlobalPlaneToLocal( surf->space->modelMatrix, backEnd.viewDef->clipPlanes[0], plane );
+		plane[3] += 0.5;	// the notch is in the middle
+		renderDevice.SetTexGenPlane( 0, plane.ToFloatPtr() );
+		GL_SelectTexture( 0 );
+	}
+
+	if ( !shader->IsDrawn() ) {
+		return;
+	}
+
+	// some deforms may disable themselves by setting numIndexes = 0
+	if ( !tri->numIndexes ) {
+		return;
+	}
+
+	if ( shader->Coverage() == MC_TRANSLUCENT ) {
+		return;
+	}
+
+	if ( !tri->ambientCache ) {
+		common->Printf( "RB_T_FillDepthBuffer: !tri->ambientCache\n" );
+		return;
+	}
+
+	// get the expressions for conditionals / color / texcoords
+	regs = surf->shaderRegisters;
+
+	// if all stages of a material have been conditioned off, don't do anything
+	for ( stage = 0; stage < shader->GetNumStages() ; stage++ ) {		
+		pStage = shader->GetStage(stage);
+		// check the stage enable condition
+		if ( regs[ pStage->conditionRegister ] != 0 ) {
+			break;
+		}
+	}
+	if ( stage == shader->GetNumStages() ) {
+		return;
+	}
+
+	// set polygon offset if necessary
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( TRUE );
+		renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * shader->GetPolygonOffset() );
+	}
+
+	// down-modulate the color buffer by overbright
+	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO | GLS_DEPTHFUNC_LESS );
+	color[0] =
+	color[1] = 
+	color[2] = ( 1.0f / backEnd.overBright );
+	color[3] = 1;
+
+	vertexCache.Position( tri->ambientCache );
+
+	renderDevice.SetColor( color[0], color[1], color[2], color[3] );
+	globalImages->whiteImage->Bind();
+	renderDevice.alphaTestEnable = 1;
+	renderDevice.SetAlphaFunc( D3DCMP_GREATER, 0.5f );
+
+	// draw it
+	RB_DrawElementsWithCounters( tri );
+
+	renderDevice.alphaTestEnable = 0;
+
+	// reset polygon offset
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( FALSE );
+	}
+
+	// reset blending
+	GL_State( GLS_DEPTHFUNC_LESS );
+}
+#else
 void RB_T_DimSubviews( const drawSurf_t *surf ) {
 	int			stage;
 	const idMaterial	*shader;
@@ -645,6 +1101,7 @@ void RB_T_DimSubviews( const drawSurf_t *surf ) {
 	// reset blending
 	GL_State( GLS_DEPTHFUNC_LESS );
 }
+#endif
 
 /*
 =====================
@@ -850,6 +1307,51 @@ RB_SetProgramEnvironment
 Sets variables that can be used by all vertex programs
 ==================
 */
+#ifdef _XENON
+void RB_SetProgramEnvironment( void ) {
+	float	parm[4];
+	int		pot;
+
+	if ( !glConfig.ARBVertexProgramAvailable ) {
+		return;
+	}
+
+	// screen power of two correction factor, assuming the copy to _currentRender
+	// also copied an extra row and column for the bilerp
+	int	 w = backEnd.viewDef->viewport.x2 - backEnd.viewDef->viewport.x1 + 1;
+	pot = globalImages->currentRenderImage->uploadWidth;
+	parm[0] = (float)w / pot;
+
+	int	 h = backEnd.viewDef->viewport.y2 - backEnd.viewDef->viewport.y1 + 1;
+	pot = globalImages->currentRenderImage->uploadHeight;
+	parm[1] = (float)h / pot;
+
+	parm[2] = 0;
+	parm[3] = 1;
+	renderDevice.SetVertexConstant( 0, parm );
+
+	parm[0] = 1;
+	parm[1] = 1;
+	renderDevice.SetPixelShaderConstant( 0, parm, 1 );
+
+	// window coord to 0.0 to 1.0 conversion
+	parm[0] = 1.0f / renderDevice.width;
+	parm[1] = 1.0f / renderDevice.height;
+	parm[2] = 0;
+	parm[3] = 1;
+	renderDevice.SetPixelShaderConstant( 1, parm, 1 );
+
+	//
+	// set eye position in global space
+	//
+	parm[0] = backEnd.viewDef->renderView.vieworg[0];
+	parm[1] = backEnd.viewDef->renderView.vieworg[1];
+	parm[2] = backEnd.viewDef->renderView.vieworg[2];
+	parm[3] = 1.0;
+	renderDevice.SetVertexConstant( 1, parm );
+	renderDevice.device->SetVertexShaderConstantF( 0, renderDevice.vertexConstants[0].ToFloatPtr(), 2 );
+}
+#else
 void RB_SetProgramEnvironment( void ) {
 	float	parm[4];
 	int		pot;
@@ -916,6 +1418,7 @@ void RB_SetProgramEnvironment( void ) {
 
 
 }
+#endif
 
 /*
 ==================
@@ -924,6 +1427,40 @@ RB_SetProgramEnvironmentSpace
 Sets variables related to the current space that can be used by all vertex programs
 ==================
 */
+#ifdef _XENON
+void RB_SetProgramEnvironmentSpace( void ) {
+	if ( !glConfig.ARBVertexProgramAvailable ) {
+		return;
+	}
+
+	const struct viewEntity_s *space = backEnd.currentSpace;
+	float	parm[4];
+
+	// set eye position in local space
+	R_GlobalPointToLocal( space->modelMatrix, backEnd.viewDef->renderView.vieworg, *(idVec3 *)parm );
+	parm[3] = 1.0;
+	renderDevice.SetVertexConstant( 5, parm );
+
+	// we need the model matrix without it being combined with the view matrix
+	// so we can transform local vectors to global coordinates
+	parm[0] = space->modelMatrix[0];
+	parm[1] = space->modelMatrix[4];
+	parm[2] = space->modelMatrix[8];
+	parm[3] = space->modelMatrix[12];
+	renderDevice.SetVertexConstant( 6, parm );
+	parm[0] = space->modelMatrix[1];
+	parm[1] = space->modelMatrix[5];
+	parm[2] = space->modelMatrix[9];
+	parm[3] = space->modelMatrix[13];
+	renderDevice.SetVertexConstant( 7, parm );
+	parm[0] = space->modelMatrix[2];
+	parm[1] = space->modelMatrix[6];
+	parm[2] = space->modelMatrix[10];
+	parm[3] = space->modelMatrix[14];
+	renderDevice.SetVertexConstant( 8, parm );
+	renderDevice.device->SetVertexShaderConstantF( 5, renderDevice.vertexConstants[5].ToFloatPtr(), 4 );
+}
+#else
 void RB_SetProgramEnvironmentSpace( void ) {
 	if ( !glConfig.ARBVertexProgramAvailable ) {
 		return;
@@ -955,6 +1492,7 @@ void RB_SetProgramEnvironmentSpace( void ) {
 	parm[3] = space->modelMatrix[14];
 	qglProgramEnvParameter4fvARB( GL_VERTEX_PROGRAM_ARB, 8, parm );
 }
+#endif
 
 /*
 ==================
@@ -964,6 +1502,38 @@ HUMANHEAD: adds the blurred glow image over the whole screen.
 Written from the Mac binary.
 ==================
 */
+#ifdef _XENON
+void RB_DrawGlowOverlay( void ) {
+	if ( !backEnd.viewDef->viewEntitys || backEnd.viewDef->isEditor || backEnd.viewDef->isSubview ) {
+		return;
+	}
+	if ( r_skipGlowOverlay.GetBool() || !globalImages->glowCompositeImage ) {
+		return;
+	}
+
+	RB_LogComment( "---------- RB_DrawGlowOverlay ----------\n" );
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS );
+
+	backEnd.currentScissor = backEnd.viewDef->scissor;
+	renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+		backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+		backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+		backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
+	renderDevice.SetColor( r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), 1.0f );
+
+	globalImages->glowCompositeImage->Bind();
+
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	renderDevice.SetVertexDecl();
+	renderDevice.ApplyTransforms();
+	renderDevice.EnableTexCoordArray( TRUE );
+	renderDevice.DrawFullScreenQuad();
+}
+#else
 void RB_DrawGlowOverlay( void ) {
 	if ( !backEnd.viewDef->viewEntitys || backEnd.viewDef->isEditor || backEnd.viewDef->isSubview ) {
 		return;
@@ -1008,6 +1578,7 @@ void RB_DrawGlowOverlay( void ) {
 	qglPopMatrix();
 	qglMatrixMode( GL_MODELVIEW );
 }
+#endif
 
 /*
 ==================
@@ -1016,6 +1587,277 @@ RB_STD_T_RenderShaderPasses
 This is also called for the generated 2D rendering
 ==================
 */
+#ifdef _XENON
+void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
+	int			stage;
+	const idMaterial	*shader;
+	const shaderStage_t *pStage;
+	const float	*regs;
+	float		color[4];
+	const srfTriangles_t	*tri;
+
+	tri = surf->geo;
+	shader = surf->material;
+
+	if ( !shader->HasAmbient() ) {
+		return;
+	}
+
+	if ( shader->IsPortalSky() ) {
+		return;
+	}
+
+	// change the matrix if needed
+	if ( surf->space != backEnd.currentSpace ) {
+		renderDevice.SetModelViewMatrix( surf->space->modelViewMatrix );
+		backEnd.currentSpace = surf->space;
+		RB_SetProgramEnvironmentSpace();
+	}
+
+	// change the scissor if needed
+	if ( r_useScissor.GetBool() && !backEnd.currentScissor.Equals( surf->scissorRect ) ) {
+		backEnd.currentScissor = surf->scissorRect;
+		renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+			backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+			backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+			backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+	}
+
+	// some deforms may disable themselves by setting numIndexes = 0
+	if ( !tri->numIndexes ) {
+		return;
+	}
+
+	// XENON: tests the vertex buffer instead of the ambient cache
+	if ( !tri->xenonGeometry.vertexes.buffer ) {
+		return;
+	}
+
+	// get the expressions for conditionals / color / texcoords
+	regs = surf->shaderRegisters;
+
+	// set face culling appropriately
+	GL_Cull( shader->GetCullType() );
+
+	// set polygon offset if necessary
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( TRUE );
+		renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * shader->GetPolygonOffset() );
+	}
+	
+	if ( surf->space->weaponDepthHack ) {
+		RB_EnterWeaponDepthHack();
+	}
+
+	if ( surf->space->modelDepthHack != 0.0f ) {
+		RB_EnterModelDepthHack( surf->space->modelDepthHack );
+	}
+
+	for ( stage = 0; stage < shader->GetNumStages() ; stage++ ) {		
+		pStage = shader->GetStage(stage);
+
+		// check the enable condition
+		if ( regs[ pStage->conditionRegister ] == 0 ) {
+			continue;
+		}
+
+		// skip the stages involved in lighting
+		if ( pStage->lighting != SL_AMBIENT ) {
+			continue;
+		}
+
+		// HUMANHEAD: editor views only draw glow stages
+		if ( backEnd.viewDef && backEnd.viewDef->isGlowView && !pStage->isGlow ) {
+			continue;
+		}
+		// scope and shuttle views show their own stages
+		if ( ( !tr.IsScopeView() && pStage->isScopeView ) || ( tr.IsScopeView() && pStage->isNotScopeView ) ) {
+			continue;
+		}
+		if ( !tr.IsShuttleView() && pStage->isShuttleView ) {
+			continue;
+		}
+		// spirit walk stages
+		if ( backEnd.viewDef ) {
+			if ( ( !backEnd.viewDef->renderView.viewSpiritEntities && pStage->isSpiritWalk ) || ( backEnd.viewDef->renderView.viewSpiritEntities && pStage->isNotSpiritWalk ) ) {
+				continue;
+			}
+		}
+		// HUMANHEAD END
+
+		// skip if the stage is ( GL_ZERO, GL_ONE ), which is used for some alpha masks
+		if ( ( pStage->drawStateBits & (GLS_SRCBLEND_BITS|GLS_DSTBLEND_BITS) ) == ( GLS_SRCBLEND_ZERO | GLS_DSTBLEND_ONE ) ) {
+			continue;
+		}
+
+		// see if we are a new-style stage
+		newShaderStage_t *newStage = pStage->newStage;
+		if ( newStage ) {
+			//--------------------------
+			//
+			// new style stages
+			//
+			//--------------------------
+
+			// completely skip the stage if we don't have the capability
+			if ( tr.backEndRenderer != BE_ARB2 ) {
+				continue;
+			}
+			if ( r_skipNewAmbient.GetBool() ) {
+				continue;
+			}
+
+			GL_State( pStage->drawStateBits );
+			renderDevice.EnableVertexColor( TRUE );
+			renderDevice.SetUnknown34( FALSE );
+
+			renderDevice.vertexShaderIndex = newStage->vertexProgram;
+			if ( renderDevice.vertexShaderIndex > 0 ) {
+				vxRenderDevice::SetVertexShader( renderDevice.vertexShaderIndex );
+			}
+
+			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
+				float	parm[4];
+				parm[0] = regs[ newStage->vertexParms[i][0] ];
+				parm[1] = regs[ newStage->vertexParms[i][1] ];
+				parm[2] = regs[ newStage->vertexParms[i][2] ];
+				parm[3] = regs[ newStage->vertexParms[i][3] ];
+				renderDevice.device->SetVertexShaderConstantF( 18 + i, parm, 1 );
+			}
+
+			for ( int i = 0 ; i < newStage->numFragmentProgramImages ; i++ ) {
+				if ( newStage->fragmentProgramImages[i] ) {
+					GL_SelectTexture( i );
+					newStage->fragmentProgramImages[i]->Bind();
+				}
+			}
+			renderDevice.pixelShaderIndex = newStage->fragmentProgram;
+			if ( renderDevice.pixelShaderIndex > 0 ) {
+				vxRenderDevice::SetPixelShader( renderDevice.pixelShaderIndex );
+			}
+
+			// HUMANHEAD: fragment program parameters
+			for ( int i = 0 ; i < newStage->numFragmentParms ; i++ ) {
+				float	parm[4];
+				parm[0] = regs[ newStage->fragmentParms[i][0] ];
+				parm[1] = regs[ newStage->fragmentParms[i][1] ];
+				parm[2] = regs[ newStage->fragmentParms[i][2] ];
+				parm[3] = regs[ newStage->fragmentParms[i][3] ];
+				renderDevice.SetPixelShaderConstant( 8 + i, parm, 1 );
+			}
+			// HUMANHEAD END
+
+			// draw it
+			renderDevice.material = surf->material;
+			RB_DrawElementsWithCounters( tri );
+
+			for ( int i = 1 ; i < newStage->numFragmentProgramImages ; i++ ) {
+				if ( newStage->fragmentProgramImages[i] ) {
+					GL_SelectTexture( i );
+					globalImages->BindNull();
+				}
+			}
+
+			GL_SelectTexture( 0 );
+
+			renderDevice.vertexShaderIndex = -1;
+			renderDevice.pixelShaderIndex = -1;
+			renderDevice.EnableVertexColor( FALSE );
+			renderDevice.SetUnknown34( FALSE );
+			continue;
+		}
+
+		//--------------------------
+		//
+		// old style stages
+		//
+		//--------------------------
+
+		// set the color
+		color[0] = regs[ pStage->color.registers[0] ];
+		color[1] = regs[ pStage->color.registers[1] ];
+		color[2] = regs[ pStage->color.registers[2] ];
+		color[3] = regs[ pStage->color.registers[3] ];
+
+		// skip the entire stage if an add would be black
+		if ( ( pStage->drawStateBits & (GLS_SRCBLEND_BITS|GLS_DSTBLEND_BITS) ) == ( GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE ) 
+			&& color[0] <= 0 && color[1] <= 0 && color[2] <= 0 ) {
+			continue;
+		}
+
+		// skip the entire stage if a blend would be completely transparent
+		if ( ( pStage->drawStateBits & (GLS_SRCBLEND_BITS|GLS_DSTBLEND_BITS) ) == ( GLS_SRCBLEND_SRC_ALPHA | GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA )
+			&& color[3] <= 0 ) {
+			continue;
+		}
+
+		// select the vertex color source
+		if ( pStage->vertexColor == SVC_IGNORE ) {
+			renderDevice.SetColor( color[0], color[1], color[2], color[3] );
+		} else {
+			renderDevice.EnableVertexColor( TRUE );
+
+			if ( pStage->vertexColor == SVC_INVERSE_MODULATE ) {
+				renderDevice.SetUnknown3C( TRUE );
+			} else {
+				renderDevice.SetUnknown3C( FALSE );
+			}
+
+			// for vertex color and modulated color, we need to enable a second
+			// texture stage
+			if ( color[0] != 1 || color[1] != 1 || color[2] != 1 || color[3] != 1 ) {
+				GL_SelectTexture( 1 );
+
+				globalImages->whiteImage->Bind();
+				renderDevice.SetColor( color[0], color[1], color[2], color[3] );
+				renderDevice.SetUnknown34( TRUE );
+
+				GL_SelectTexture( 0 );
+			}
+		}
+
+		// bind the texture
+		RB_BindVariableStageImage( &pStage->texture, regs );
+
+		// set the state
+		GL_State( pStage->drawStateBits );
+		
+		RB_PrepareStageTexturing( pStage, surf, NULL );
+
+		// draw it
+		renderDevice.material = surf->material;
+		RB_DrawElementsWithCounters( tri );
+
+		// HUMANHEAD: glow stages draw twice when the glow overlay is skipped
+		if ( pStage->isGlow && r_skipGlowOverlay.GetBool() ) {
+			RB_DrawElementsWithCounters( tri );
+		}
+		// HUMANHEAD END
+
+		RB_FinishStageTexturing( pStage, surf, NULL );
+		
+		if ( pStage->vertexColor != SVC_IGNORE ) {
+			renderDevice.EnableVertexColor( FALSE );
+			renderDevice.SetUnknown34( FALSE );
+
+			GL_SelectTexture( 1 );
+			GL_TexEnv( GL_MODULATE );
+			globalImages->BindNull();
+			GL_SelectTexture( 0 );
+			GL_TexEnv( GL_MODULATE );
+		}
+	}
+	renderDevice.SetUnknown34( FALSE );
+
+	// reset polygon offset
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		renderDevice.EnablePolygonOffset( FALSE );
+	}
+	if ( surf->space->weaponDepthHack || surf->space->modelDepthHack != 0.0f ) {
+		RB_LeaveDepthHack();
+	}
+}
+#else
 void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 	int			stage;
 	const idMaterial	*shader;
@@ -1328,6 +2170,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 		RB_LeaveDepthHack();
 	}
 }
+#endif
 
 /*
 =====================
@@ -1424,6 +2267,141 @@ RB_T_Shadow
 the shadow volumes face INSIDE
 =====================
 */
+#ifdef _XENON
+static void RB_T_Shadow( const drawSurf_t *surf ) {
+	const srfTriangles_t	*tri;
+
+	// set the light position if we are using a vertex program to project the rear surfaces
+	if ( tr.backEndRendererHasVertexPrograms && r_useShadowVertexProgram.GetBool()
+		&& surf->space != backEnd.currentSpace ) {
+		idVec4 localLight;
+
+		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
+		localLight.w = 0.0f;
+		renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
+	}
+
+	tri = surf->geo;
+
+	if ( !tri->shadowCache ) {
+		return;
+	}
+
+	// we always draw the sil planes, but we may not need to draw the front or rear caps
+	int	numIndexes;
+	bool external = false;
+
+	if ( !r_useExternalShadows.GetInteger() ) {
+		numIndexes = tri->numIndexes;
+	} else if ( r_useExternalShadows.GetInteger() == 2 ) { // force to no caps for testing
+		numIndexes = tri->numShadowIndexesNoCaps;
+	} else if ( !(surf->dsFlags & DSF_VIEW_INSIDE_SHADOW) ) { 
+		// if we aren't inside the shadow projection, no caps are ever needed needed
+		numIndexes = tri->numShadowIndexesNoCaps;
+		external = true;
+	} else if ( !backEnd.vLight->viewInsideLight && !(surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE) ) {
+		// if we are inside the shadow projection, but outside the light, and drawing
+		// a non-infinite shadow, we can skip some caps
+		if ( backEnd.vLight->viewSeesShadowPlaneBits & surf->geo->shadowCapPlaneBits ) {
+			// we can see through a rear cap, so we need to draw it, but we can skip the
+			// caps on the actual surface
+			numIndexes = tri->numShadowIndexesNoFrontCaps;
+		} else {
+			// we don't need to draw any caps
+			numIndexes = tri->numShadowIndexesNoCaps;
+		}
+		external = true;
+	} else {
+		// must draw everything
+		numIndexes = tri->numIndexes;
+	}
+
+	// debug visualization
+	if ( r_showShadows.GetInteger() ) {
+		if ( r_showShadows.GetInteger() == 3 ) {
+			if ( external ) {
+				renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+			} else {
+				// these are the surfaces that require the reverse
+				renderDevice.SetColor( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+			}
+		} else {
+			// draw different color for turboshadows
+			if ( surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE ) {
+				if ( numIndexes == tri->numIndexes ) {
+					renderDevice.SetColor( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				} else {
+					renderDevice.SetColor( 1/backEnd.overBright, 0.4/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				}
+			} else {
+				if ( numIndexes == tri->numIndexes ) {
+					renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				} else if ( numIndexes == tri->numShadowIndexesNoFrontCaps ) {
+					renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.6/backEnd.overBright, 1.0f );
+				} else {
+					renderDevice.SetColor( 0.6/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				}
+			}
+		}
+
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP );
+		renderDevice.stencilTestEnable = 0;
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		renderDevice.stencilTestEnable = 1;
+
+		return;
+	}
+
+	// HUMANHEAD: one-pass two-sided stencil when the card has it; mirrored
+	// views swap the increment and decrement, since their winding is flipped.
+	// Shadows we are inside of use depth-fail, the rest depth-pass.
+	if ( r_useTwoSidedStencil.GetBool() && glConfig.twoSidedStencilAvailable ) {
+		if ( backEnd.viewDef->isMirror ) {
+			if ( external ) {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR );
+			} else {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP );
+			}
+		} else {
+			if ( external ) {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR );
+			} else {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
+			}
+		}
+		renderDevice.twoSidedStencilEnable = 1;
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		renderDevice.twoSidedStencilEnable = 0;
+		return;
+	}
+	if ( r_useTwoSidedStencil.GetBool() && glConfig.atiTwoSidedStencilAvailable ) {
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		return;
+	}
+
+	if ( external ) {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR );
+	} else {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP );
+	}
+	GL_Cull( CT_FRONT_SIDED );
+	RB_DrawShadowElementsWithCounters( tri, numIndexes );
+
+	if ( external ) {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR );
+	} else {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
+	}
+	GL_Cull( CT_BACK_SIDED );
+	RB_DrawShadowElementsWithCounters( tri, numIndexes );
+}
+#else
 static void RB_T_Shadow( const drawSurf_t *surf ) {
 	const srfTriangles_t	*tri;
 
@@ -1597,6 +2575,7 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 	GL_Cull( CT_BACK_SIDED );
 	RB_DrawShadowElementsWithCounters( tri, numIndexes );
 }
+#endif
 
 /*
 =====================
@@ -1606,6 +2585,55 @@ Stencil test should already be enabled, and the stencil buffer should have
 been set to 128 on any surfaces that might receive shadows
 =====================
 */
+#ifdef _XENON
+void RB_StencilShadowPass( const drawSurf_t *drawSurfs ) {
+	if ( !r_shadows.GetBool() ) {
+		return;
+	}
+
+	if ( !drawSurfs ) {
+		return;
+	}
+
+	RB_LogComment( "---------- RB_StencilShadowPass ----------\n" );
+
+	globalImages->BindNull();
+	renderDevice.EnableTexCoordArray( FALSE );
+
+	// for visualizing the shadows
+	if ( r_showShadows.GetInteger() ) {
+		if ( r_showShadows.GetInteger() == 2 ) {
+			// draw filled in
+			GL_State( GLS_DEPTHMASK | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE | GLS_DEPTHFUNC_LESS  );
+		} else {
+			// draw as lines, filling the depth buffer
+			GL_State( GLS_SRCBLEND_ONE | GLS_DSTBLEND_ZERO | GLS_POLYMODE_LINE | GLS_DEPTHFUNC_ALWAYS  );
+		}
+	} else {
+		// don't write to the color buffer, just the stencil buffer
+		GL_State( GLS_DEPTHMASK | GLS_COLORMASK | GLS_ALPHAMASK | GLS_DEPTHFUNC_LESS );
+	}
+
+	if ( r_shadowPolygonFactor.GetFloat() || r_shadowPolygonOffset.GetFloat() ) {
+		renderDevice.EnablePolygonOffset( TRUE );
+		renderDevice.SetPolygonOffset( r_shadowPolygonFactor.GetFloat(), -r_shadowPolygonOffset.GetFloat() );
+	}
+
+	renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 1, 255 );
+
+	RB_RenderDrawSurfChainWithFunction( drawSurfs, RB_T_Shadow );
+
+	GL_Cull( CT_FRONT_SIDED );
+
+	renderDevice.SetStencilFunc( D3DCMP_GREATEREQUAL, 128, 255 );
+	renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP );
+	renderDevice.EnableTexCoordArray( TRUE );
+
+	if ( r_shadowPolygonFactor.GetFloat() || r_shadowPolygonOffset.GetFloat() ) {
+		renderDevice.EnablePolygonOffset( FALSE );
+	}
+}
+#else
 void RB_StencilShadowPass( const drawSurf_t *drawSurfs ) {
 	if ( !r_shadows.GetBool() ) {
 		return;
@@ -1662,6 +2690,7 @@ void RB_StencilShadowPass( const drawSurf_t *drawSurfs ) {
 	qglStencilFunc( GL_GEQUAL, 128, 255 );
 	qglStencilOp( GL_KEEP, GL_KEEP, GL_KEEP );
 }
+#endif
 
 
 
@@ -1679,6 +2708,33 @@ RB_T_BlendLight
 
 =====================
 */
+#ifdef _XENON
+static void RB_T_BlendLight( const drawSurf_t *surf ) {
+	const srfTriangles_t *tri;
+
+	tri = surf->geo;
+
+	if ( backEnd.currentSpace != surf->space ) {
+		idPlane	lightProject[4];
+		int		i;
+
+		for ( i = 0 ; i < 4 ; i++ ) {
+			R_GlobalPlaneToLocal( surf->space->modelMatrix, backEnd.vLight->lightProject[i], lightProject[i] );
+		}
+
+		GL_SelectTexture( 0 );
+		renderDevice.SetTexGenPlane( 0, lightProject[0].ToFloatPtr() );
+		renderDevice.SetTexGenPlane( 1, lightProject[1].ToFloatPtr() );
+		renderDevice.SetTexGenPlane( 3, lightProject[2].ToFloatPtr() );
+
+		GL_SelectTexture( 1 );
+		renderDevice.SetTexGenPlane( 0, lightProject[3].ToFloatPtr() );
+	}
+
+	renderDevice.material = surf->material;
+	RB_DrawElementsWithCounters( tri );
+}
+#else
 static void RB_T_BlendLight( const drawSurf_t *surf ) {
 	const srfTriangles_t *tri;
 
@@ -1712,6 +2768,7 @@ static void RB_T_BlendLight( const drawSurf_t *surf ) {
 
 	RB_DrawElementsWithCounters( tri );
 }
+#endif
 
 
 /*
@@ -1883,6 +2940,36 @@ RB_T_BasicFog
 
 =====================
 */
+#ifdef _XENON
+static void RB_T_BasicFog( const drawSurf_t *surf ) {
+	if ( backEnd.currentSpace != surf->space ) {
+		idPlane	local;
+
+		GL_SelectTexture( 0 );
+
+		R_GlobalPlaneToLocal( surf->space->modelMatrix, fogPlanes[0], local );
+		local[3] += 0.5;
+		renderDevice.SetTexGenPlane( 0, local.ToFloatPtr() );
+
+//		R_GlobalPlaneToLocal( surf->space->modelMatrix, fogPlanes[1], local );
+//		local[3] += 0.5;
+local[0] = local[1] = local[2] = 0; local[3] = 0.5;
+		renderDevice.SetTexGenPlane( 1, local.ToFloatPtr() );
+
+		GL_SelectTexture( 1 );
+
+		// GL_S is constant per viewer
+		R_GlobalPlaneToLocal( surf->space->modelMatrix, fogPlanes[2], local );
+		local[3] += FOG_ENTER;
+		renderDevice.SetTexGenPlane( 1, local.ToFloatPtr() );
+
+		R_GlobalPlaneToLocal( surf->space->modelMatrix, fogPlanes[3], local );
+		renderDevice.SetTexGenPlane( 0, local.ToFloatPtr() );
+	}
+
+	RB_T_RenderTriangleSurface( surf );
+}
+#else
 static void RB_T_BasicFog( const drawSurf_t *surf ) {
 	if ( backEnd.currentSpace != surf->space ) {
 		idPlane	local;
@@ -1911,6 +2998,7 @@ local[0] = local[1] = local[2] = 0; local[3] = 0.5;
 
 	RB_T_RenderTriangleSurface( surf );
 }
+#endif
 
 
 
@@ -2230,6 +3318,66 @@ is drawn, then smeared sideways and then up and down over r_glowSteps
 offsets with fading alpha. Written from the Mac binary.
 ==================
 */
+#ifdef _XENON
+void RB_RenderGlowImage( const void *data ) {
+	const glowViewCommand_t *cmd = (const glowViewCommand_t *)data;
+
+	if ( !cmd || !globalImages->glowScreenImage || !globalImages->glowCompositeImage ) {
+		return;
+	}
+
+	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D4, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	globalImages->glowScreenImage->CopyFramebuffer( 0, 0, cmd->width, cmd->height, false );
+	globalImages->glowScreenImage->Bind();
+
+	renderDevice.SetScissor( 0, 0, renderDevice.width, renderDevice.height );
+	renderDevice.stencilTestEnable = 0;
+	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
+	renderDevice.DrawBlurred( false );
+
+	int size = cmd->width;
+	float alpha = r_glowAlpha.GetFloat();
+	float alpha2 = alpha * alpha;
+	float alpha3 = alpha2 * alpha;
+	float alpha4 = alpha3 * alpha;
+	float alpha5 = alpha4 * alpha;
+	float alpha6 = alpha5 * alpha;
+
+	renderDevice.SetDefaultVertexShader();
+	renderDevice.SetDefaultPixelShader();
+	renderDevice.SetVertexDecl();
+	renderDevice.ApplyTransforms();
+
+	// XENON: seven taps to each side, weighted by powers of r_glowAlpha
+	float sideways[4] = { 1.0f / 512.0f, 0.0f, -1.0f / 512.0f, 0.0f };
+	float upAndDown[4] = { 0.0f, 1.0f / 512.0f, 0.0f, -1.0f / 512.0f };
+	float weights[4] = { alpha, alpha2, alpha3, alpha4 };
+	float weights2[4] = { alpha5, alpha6, alpha6 * alpha, 1.0f };
+	float steps[2][4] = { { 1.0f, 2.0f, 3.0f, 4.0f }, { 5.0f, 6.0f, 7.0f, 8.0f } };
+
+	renderDevice.device->SetVertexShaderConstantF( 18, sideways, 1 );
+	renderDevice.device->SetVertexShaderConstantF( 19, steps[0], 1 );
+	renderDevice.device->SetVertexShaderConstantF( 20, steps[1], 1 );
+	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
+	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
+	renderDevice.DrawFullScreenQuad();
+
+	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D8, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	globalImages->glowCompositeImage->CopyFramebuffer( 0, 0, size, size, false );
+	globalImages->glowCompositeImage->Bind();
+	renderDevice.DrawBlurred( true );
+
+	renderDevice.device->SetVertexShaderConstantF( 18, upAndDown, 1 );
+	renderDevice.device->SetVertexShaderConstantF( 19, steps[0], 1 );
+	renderDevice.device->SetVertexShaderConstantF( 20, steps[1], 1 );
+	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
+	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
+	renderDevice.DrawFullScreenQuad();
+
+	renderDevice.device->Resolve( 0, NULL, renderDevice.unknownTexture5D8, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	GL_State( GLS_DEPTHFUNC_ALWAYS );
+}
+#else
 void RB_RenderGlowImage( const void *data ) {
 	const glowViewCommand_t *cmd = (const glowViewCommand_t *)data;
 
@@ -2332,6 +3480,7 @@ void RB_RenderGlowImage( const void *data ) {
 	qglPopMatrix();
 	GL_State( GLS_DEPTHFUNC_ALWAYS );
 }
+#endif
 
 //=========================================================================================
 

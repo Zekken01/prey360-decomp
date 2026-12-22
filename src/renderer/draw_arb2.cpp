@@ -56,17 +56,102 @@ GENERAL INTERACTION RENDERING
 GL_SelectTextureNoClient
 ====================
 */
+#ifdef _XENON
+static void GL_SelectTextureNoClient( int unit ) {
+	backEnd.glState.currenttmu = unit;
+	RB_LogComment( "glActiveTextureARB( %i )\n", unit );
+}
+#else
 static void GL_SelectTextureNoClient( int unit ) {
 	backEnd.glState.currenttmu = unit;
 	qglActiveTextureARB( GL_TEXTURE0_ARB + unit );
 	RB_LogComment( "glActiveTextureARB( %i )\n", unit );
 }
+#endif
+
+#ifdef _XENON
+/*
+==================
+XenonCopyConstant
+
+XENON: copies a constant as four words. Retail has it inlined; the name is UNVERIFIED.
+==================
+*/
+static ID_INLINE void XenonCopyConstant( idVec4 &constant, const idVec4 &value ) {
+	int *to = (int *)constant.ToFloatPtr();
+	const int *from = (const int *)value.ToFloatPtr();
+	to[0] = from[0];
+	to[1] = from[1];
+	to[2] = from[2];
+	to[3] = from[3];
+}
+#endif
 
 /*
 ==================
 RB_ARB2_DrawInteraction
 ==================
 */
+#ifdef _XENON
+void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
+	// load all the vertex program parameters
+	XenonCopyConstant( renderDevice.vertexConstants[PP_LIGHT_ORIGIN], din->localLightOrigin );
+	XenonCopyConstant( renderDevice.vertexConstants[PP_VIEW_ORIGIN], din->localViewOrigin );
+	memcpy( renderDevice.vertexConstants[PP_LIGHT_PROJECT_S].ToFloatPtr(), din->lightProjection[0].ToFloatPtr(), sizeof( din->lightProjection ) );
+	memcpy( renderDevice.vertexConstants[PP_BUMP_MATRIX_S].ToFloatPtr(), din->bumpMatrix[0].ToFloatPtr(), sizeof( din->bumpMatrix ) );
+	memcpy( renderDevice.vertexConstants[PP_DIFFUSE_MATRIX_S].ToFloatPtr(), din->diffuseMatrix[0].ToFloatPtr(), sizeof( din->diffuseMatrix ) );
+	memcpy( renderDevice.vertexConstants[PP_SPECULAR_MATRIX_S].ToFloatPtr(), din->specularMatrix[0].ToFloatPtr(), sizeof( din->specularMatrix ) );
+
+	static const float zeroOne[4] = { 0, 1, 0, 0 };
+	static const float oneZero[4] = { 1, 0, 0, 0 };
+	static const float negOneOne[4] = { -1, 1, 0, 0 };
+
+	switch ( din->vertexColor ) {
+	case SVC_IGNORE:
+		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, zeroOne );
+		break;
+	case SVC_MODULATE:
+		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, oneZero );
+		break;
+	case SVC_INVERSE_MODULATE:
+		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, negOneOne );
+		break;
+	}
+	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, renderDevice.vertexConstants[PP_LIGHT_ORIGIN].ToFloatPtr(), 13 );
+
+	// set the constant colors
+	XenonCopyConstant( renderDevice.pixelConstants[0], din->diffuseColor );
+	XenonCopyConstant( renderDevice.pixelConstants[1], din->specularColor );
+	XenonCopyConstant( renderDevice.pixelConstants[2], din->specularParms );
+	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0].ToFloatPtr(), 3 );
+
+	// set the textures
+
+	// texture 1 will be the per-surface bump map
+	GL_SelectTextureNoClient( 1 );
+	din->bumpImage->Bind();
+
+	// texture 2 will be the light falloff texture
+	GL_SelectTextureNoClient( 2 );
+	din->lightFalloffImage->Bind();
+
+	// texture 3 will be the light projection texture
+	GL_SelectTextureNoClient( 3 );
+	din->lightImage->Bind();
+
+	// texture 4 is the per-surface diffuse map
+	GL_SelectTextureNoClient( 4 );
+	din->diffuseImage->Bind();
+
+	// texture 5 is the per-surface specular map
+	GL_SelectTextureNoClient( 5 );
+	din->specularImage->Bind();
+
+	// draw it
+	renderDevice.material = din->surf->material;
+	RB_DrawElementsWithCounters( din->surf->geo );
+}
+#else
 void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 	// load all the vertex program parameters
 	qglProgramEnvParameter4fvARB( GL_VERTEX_PROGRAM_ARB, PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr() );
@@ -132,6 +217,7 @@ void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 	// draw it
 	RB_DrawElementsWithCounters( din->surf->geo );
 }
+#endif
 
 
 /*
@@ -143,6 +229,105 @@ fragment programs, then restores the standard interaction state.
 Written from the Mac binary.
 ==================
 */
+#ifdef _XENON
+void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
+	int i;
+	float parm[4];
+
+	if ( tr.backEndRenderer != BE_ARB2 ) {
+		return;
+	}
+
+	// load the vertex program parameters
+	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr(), 1 );
+	renderDevice.device->SetVertexShaderConstantF( PP_VIEW_ORIGIN, din->localViewOrigin.ToFloatPtr(), 1 );
+	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_PROJECT_S, din->lightProjection[0].ToFloatPtr(), 1 );
+	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_PROJECT_T, din->lightProjection[1].ToFloatPtr(), 1 );
+	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_PROJECT_Q, din->lightProjection[2].ToFloatPtr(), 1 );
+	renderDevice.device->SetVertexShaderConstantF( PP_LIGHT_FALLOFF_S, din->lightProjection[3].ToFloatPtr(), 1 );
+
+	static const float zeroOne[4] = { 0, 1, 0, 0 };
+	static const float oneZero[4] = { 1, 0, 0, 0 };
+	static const float negOneOne[4] = { -1, 1, 0, 0 };
+
+	switch ( din->vertexColor ) {
+	case SVC_IGNORE:
+		renderDevice.device->SetVertexShaderConstantF( PP_COLOR_MODULATE, zeroOne, 1 );
+		break;
+	case SVC_MODULATE:
+		renderDevice.device->SetVertexShaderConstantF( PP_COLOR_MODULATE, oneZero, 1 );
+		break;
+	case SVC_INVERSE_MODULATE:
+		renderDevice.device->SetVertexShaderConstantF( PP_COLOR_MODULATE, negOneOne, 1 );
+		break;
+	}
+
+	renderDevice.SetPixelShaderConstant( 0, din->diffuseColor.ToFloatPtr(), 1 );
+
+	renderDevice.vertexShaderIndex = din->customStage->vertexProgram;
+	if ( renderDevice.vertexShaderIndex > 0 ) {
+		vxRenderDevice::SetVertexShader( renderDevice.vertexShaderIndex );
+	}
+	renderDevice.pixelShaderIndex = din->customStage->fragmentProgram;
+	if ( renderDevice.pixelShaderIndex > 0 ) {
+		vxRenderDevice::SetPixelShader( renderDevice.pixelShaderIndex );
+	}
+
+	for ( i = 0; i < din->customStage->numVertexParms; i++ ) {
+		const float *regs = din->surf->shaderRegisters;
+		parm[0] = regs[ din->customStage->vertexParms[i][0] ];
+		parm[1] = regs[ din->customStage->vertexParms[i][1] ];
+		parm[2] = regs[ din->customStage->vertexParms[i][2] ];
+		parm[3] = regs[ din->customStage->vertexParms[i][3] ];
+		renderDevice.device->SetVertexShaderConstantF( 18 + i, parm, 1 );
+	}
+	for ( i = 0; i < din->customStage->numFragmentParms; i++ ) {
+		const float *regs = din->surf->shaderRegisters;
+		parm[0] = regs[ din->customStage->fragmentParms[i][0] ];
+		parm[1] = regs[ din->customStage->fragmentParms[i][1] ];
+		parm[2] = regs[ din->customStage->fragmentParms[i][2] ];
+		parm[3] = regs[ din->customStage->fragmentParms[i][3] ];
+		renderDevice.device->SetPixelShaderConstantF( 8 + i, parm, 1 );
+	}
+
+	GL_SelectTextureNoClient( 2 );
+	din->lightFalloffImage->Bind();
+	GL_SelectTextureNoClient( 3 );
+	din->lightImage->Bind();
+
+	for ( i = 0; i < din->customStage->numFragmentProgramImages; i++ ) {
+		if ( din->customStage->fragmentProgramImages[i] ) {
+			GL_SelectTexture( i );
+			din->customStage->fragmentProgramImages[i]->Bind();
+		}
+	}
+
+	renderDevice.material = din->surf->material;
+	RB_DrawElementsWithCounters( din->surf->geo );
+
+	for ( i = 7; i < din->customStage->numFragmentProgramImages; i++ ) {
+		if ( din->customStage->fragmentProgramImages[i] ) {
+			GL_SelectTexture( i );
+			globalImages->BindNull();
+		}
+	}
+
+	// restore the standard interaction state
+	GL_SelectTextureNoClient( 0 );
+	if ( backEnd.vLight->lightShader->IsAmbientLight() ) {
+		globalImages->ambientNormalMap->Bind();
+	} else {
+		globalImages->normalCubeMapImage->Bind();
+	}
+	GL_SelectTextureNoClient( 6 );
+	globalImages->specularTableImage->Bind();
+
+	renderDevice.vertexShaderIndex = VPROG_INTERACTION_NORMBUMPH;
+	vxRenderDevice::SetVertexShader( VPROG_INTERACTION_NORMBUMPH );
+	renderDevice.pixelShaderIndex = FPROG_INTERACTION_NORMBUMPH;
+	vxRenderDevice::SetPixelShader( FPROG_INTERACTION_NORMBUMPH );
+}
+#else
 void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	int i;
 	float parm[4];
@@ -250,6 +435,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		qglBindProgramARB( GL_FRAGMENT_PROGRAM_ARB, FPROG_INTERACTION_UPDATE );
 	}
 }
+#endif
 
 /*
 =============
@@ -257,6 +443,74 @@ RB_ARB2_CreateDrawInteractions
 
 =============
 */
+#ifdef _XENON
+void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
+	if ( !surf ) {
+		return;
+	}
+
+	// perform setup here that will be constant for all interactions
+	GL_State( GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE | GLS_DEPTHMASK | backEnd.depthFunc );
+
+	// bind the vertex program
+	// XENON: always the normalizing program with the half angle specular
+	renderDevice.vertexShaderIndex = VPROG_INTERACTION_NORMBUMPH;
+	vxRenderDevice::SetVertexShader( VPROG_INTERACTION_NORMBUMPH );
+	renderDevice.pixelShaderIndex = FPROG_INTERACTION_NORMBUMPH;
+	vxRenderDevice::SetPixelShader( FPROG_INTERACTION_NORMBUMPH );
+	renderDevice.EnableVertexColor( TRUE );
+
+	// texture 0 is the normalization cube map for the vector towards the light
+	GL_SelectTextureNoClient( 0 );
+	if ( backEnd.vLight->lightShader->IsAmbientLight() ) {
+		globalImages->ambientNormalMap->Bind();
+	} else {
+		globalImages->normalCubeMapImage->Bind();
+	}
+
+	// texture 6 is the specular lookup table
+	GL_SelectTextureNoClient( 6 );
+	globalImages->specularTableImage->Bind();	// HUMANHEAD: no specular2DTableImage in Prey
+
+
+	for ( ; surf ; surf=surf->nextOnLight ) {
+		// perform setup here that will not change over multiple interaction passes
+
+		vertexCache.Position( surf->geo->ambientCache );
+
+		// this may cause RB_ARB2_DrawInteraction to be exacuted multiple
+		// times with different colors and images if the surface or light have multiple layers
+		RB_CreateSingleDrawInteractions( surf, RB_ARB2_DrawInteraction );
+	}
+
+	renderDevice.EnableVertexColor( FALSE );
+
+	// disable features
+	GL_SelectTextureNoClient( 6 );
+	globalImages->BindNull();
+
+	GL_SelectTextureNoClient( 5 );
+	globalImages->BindNull();
+
+	GL_SelectTextureNoClient( 4 );
+	globalImages->BindNull();
+
+	GL_SelectTextureNoClient( 3 );
+	globalImages->BindNull();
+
+	GL_SelectTextureNoClient( 2 );
+	globalImages->BindNull();
+
+	GL_SelectTextureNoClient( 1 );
+	globalImages->BindNull();
+
+	backEnd.glState.currenttmu = -1;
+	GL_SelectTexture( 0 );
+
+	renderDevice.vertexShaderIndex = -1;
+	renderDevice.pixelShaderIndex = -1;
+}
+#else
 void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
 	if ( !surf ) {
 		return;
@@ -361,6 +615,7 @@ void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
 	qglDisable(GL_VERTEX_PROGRAM_ARB);
 	qglDisable(GL_FRAGMENT_PROGRAM_ARB);
 }
+#endif
 
 
 /*
@@ -368,6 +623,90 @@ void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
 RB_ARB2_DrawInteractions
 ==================
 */
+#ifdef _XENON
+void RB_ARB2_DrawInteractions( void ) {
+	viewLight_t		*vLight;
+
+	GL_SelectTexture( 0 );
+	renderDevice.EnableTexCoordArray( FALSE );
+
+	//
+	// for each light, perform adding and shadowing
+	//
+	for ( vLight = backEnd.viewDef->viewLights ; vLight ; vLight = vLight->next ) {
+		backEnd.vLight = vLight;
+
+		// do fogging later
+		if ( vLight->lightShader->IsFogLight() ) {
+			continue;
+		}
+		if ( vLight->lightShader->IsBlendLight() ) {
+			continue;
+		}
+
+		if ( !vLight->localInteractions && !vLight->globalInteractions
+			&& !vLight->translucentInteractions ) {
+			continue;
+		}
+
+		// clear the stencil buffer if needed
+		if ( vLight->globalShadows || vLight->localShadows ) {
+			backEnd.currentScissor = vLight->scissorRect;
+			if ( r_useScissor.GetBool() ) {
+				renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+					backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+					backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+					backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+			}
+			renderDevice.Clear( D3DCLEAR_STENCIL, 0, 1.0f, 0 );
+		} else {
+			// no shadows, so no need to read or write the stencil buffer
+			// we might in theory want to use GL_ALWAYS instead of disabling
+			// completely, to satisfy the invarience rules
+			renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 128, 255 );
+		}
+
+		if ( r_useShadowVertexProgram.GetBool() ) {
+			renderDevice.vertexShaderIndex = VPROG_STENCIL_SHADOW;
+			vxRenderDevice::SetVertexShader( VPROG_STENCIL_SHADOW );
+			RB_StencilShadowPass( vLight->globalShadows );
+			RB_ARB2_CreateDrawInteractions( vLight->localInteractions );
+			renderDevice.vertexShaderIndex = VPROG_STENCIL_SHADOW;
+			vxRenderDevice::SetVertexShader( VPROG_STENCIL_SHADOW );
+			RB_StencilShadowPass( vLight->localShadows );
+			RB_ARB2_CreateDrawInteractions( vLight->globalInteractions );
+			renderDevice.vertexShaderIndex = -1;	// if there weren't any globalInteractions, it would have stayed on
+		} else {
+			RB_StencilShadowPass( vLight->globalShadows );
+			RB_ARB2_CreateDrawInteractions( vLight->localInteractions );
+			RB_StencilShadowPass( vLight->localShadows );
+			RB_ARB2_CreateDrawInteractions( vLight->globalInteractions );
+		}
+
+		// translucent surfaces never get stencil shadowed
+		if ( r_skipTranslucent.GetBool() ) {
+			continue;
+		}
+
+		renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 128, 255 );
+
+		backEnd.depthFunc = GLS_DEPTHFUNC_LESS;
+		RB_ARB2_CreateDrawInteractions( vLight->translucentInteractions );
+
+		backEnd.depthFunc = GLS_DEPTHFUNC_EQUAL;
+	}
+
+	if ( backEndCommandsRun ) {
+		backEndCommandsRun = false;
+	}
+
+	// disable stencil shadow test
+	renderDevice.SetStencilFunc( D3DCMP_ALWAYS, 128, 255 );
+
+	GL_SelectTexture( 0 );
+	renderDevice.EnableTexCoordArray( TRUE );
+}
+#else
 void RB_ARB2_DrawInteractions( void ) {
 	viewLight_t		*vLight;
 	const idMaterial	*lightShader;
@@ -449,6 +788,7 @@ void RB_ARB2_DrawInteractions( void ) {
 	GL_SelectTexture( 0 );
 	qglEnableClientState( GL_TEXTURE_COORD_ARRAY );
 }
+#endif
 
 //===================================================================================
 

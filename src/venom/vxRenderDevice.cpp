@@ -204,6 +204,16 @@ void vxRenderDevice::SetStencilFunc( D3DCMPFUNC func, DWORD ref, DWORD mask ) {
 
 /*
 ================
+vxRenderDevice::SetPixelShaderConstant
+
+================
+*/
+void vxRenderDevice::SetPixelShaderConstant( int index, const float *data, int count ) {
+	renderDevice.device->SetPixelShaderConstantF( index, data, count );
+}
+
+/*
+================
 vxRenderDevice::EnableTexCoordArray
 ================
 */
@@ -1325,7 +1335,7 @@ vxRenderDevice::DrawGeometry
 XENON: draws a surface's prebuilt geometry as a triangle list. Name UNVERIFIED (0x82748470).
 ================
 */
-void vxRenderDevice::DrawGeometry( srfTriangles_t *tri ) {
+void vxRenderDevice::DrawGeometry( const srfTriangles_t *tri, D3DPRIMITIVETYPE type ) {
 	if ( !tri->xenonGeometry.vertexes.buffer || !tri->xenonGeometry.indexes.buffer ) {
 		return;
 	}
@@ -1338,7 +1348,7 @@ void vxRenderDevice::DrawGeometry( srfTriangles_t *tri ) {
 		dev->device->SetIndices( tri->xenonGeometry.indexes.buffer );
 		dev->currentIndexBuffer = tri->xenonGeometry.indexes.buffer;
 	}
-	dev->device->DrawIndexedPrimitive( D3DPT_TRIANGLELIST, tri->xenonGeometry.indexes.baseVertexIndex, 0, 0,
+	dev->device->DrawIndexedPrimitive( type, tri->xenonGeometry.indexes.baseVertexIndex, 0, 0,
 										tri->xenonGeometry.indexes.startIndex, tri->xenonGeometry.indexes.primitiveCount );
 }
 
@@ -2505,7 +2515,7 @@ vxRenderDevice::BeginShadowPass
 Positions only, and no pixel shader.
 ================
 */
-void vxRenderDevice::BeginShadowPass( void ) {
+void vxRenderDevice::BeginShadowPass( float *unknown ) {
 	renderDevice.SetPositionDecl();
 	renderDevice.pixelShaderIndex = -1;
 	backEndCache.pixelShader = NULL;
@@ -2523,24 +2533,6 @@ void vxRenderDevice::BeginShadowPass( void ) {
 ===============================================================================
 */
 
-class vxVideoTexture {
-public:
-						vxVideoTexture( const char *first, const char *second );	// 0x8274B7E0
-						~vxVideoTexture( void );			// 0x8274B708
-	void				Draw( int unused );					// 0x8274E3B0
-
-	idStr				name;								// 0x00: only the first one's
-	int					current;							// 0x20
-	void *				files[2];							// 0x24
-	IXMediaXmvPlayer *	players[2];							// 0x2C
-	XMEDIA_VIDEO_DESCRIPTOR descriptors[2];					// 0x34
-	D3DTexture *		texture;							// 0x54: the finished frame, 128x128
-	D3DSurface *		renderTarget;						// 0x58
-	D3DTexture *		yTexture;							// 0x5C
-	D3DTexture *		uTexture;							// 0x60
-	D3DTexture *		vTexture;							// 0x64
-	bool				stopped;							// 0x68
-};
 
 /*
 ================
@@ -2734,7 +2726,7 @@ vxRenderDevice::DrawBlurred
 Copies the bound texture into the 256x256 target and binds the result; draw also shows it.
 ================
 */
-void vxRenderDevice::DrawBlurred( int unused, bool draw ) {
+void vxRenderDevice::DrawBlurred( bool draw ) {
 	D3DSurface *backBuffer;
 
 	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
@@ -2790,7 +2782,7 @@ D3DFORMAT vxRenderDevice::FormatForInternalFormat( unsigned int internalFormat, 
 			return D3DFMT_X8R8G8B8;
 		case GL_RGBA8:
 			return D3DFMT_A8R8G8B8;
-		case GL_RGBA4:
+		case GL_RGBA2:
 			return D3DFMT_X8R8G8B8;
 		case GL_ALPHA8:
 			return D3DFMT_A8;
@@ -3766,7 +3758,7 @@ void vxRenderDevice::CreateDevice( void ) {
 	renderDevice.shadowBufferSize = 0;
 	renderDevice.shadowCapacity = 0;
 	renderDevice.shadowMapped = NULL;
-	renderDevice.unknownB8 = 0;
+	renderDevice.material = NULL;
 	renderDevice.videoTexture = NULL;
 
 	renderSettings.unknown0C = 1;
@@ -3914,12 +3906,12 @@ void vxRenderDevice::Init( void ) {
 	renderDevice.ResetStreams();
 
 	memset( renderDevice.vertexConstants, 0, sizeof( renderDevice.vertexConstants ) );
-	renderDevice.device->SetVertexShaderConstantF( 0, renderDevice.vertexConstants[0], 256 );
+	renderDevice.device->SetVertexShaderConstantF( 0, renderDevice.vertexConstants[0].ToFloatPtr(), 256 );
 	memset( renderDevice.boolConstants, 0, sizeof( renderDevice.boolConstants ) );
 	renderDevice.device->SetVertexShaderConstantB( 0, renderDevice.boolConstants, 16 );
 	renderDevice.texGenDirty = TRUE;
 	memset( renderDevice.pixelConstants, 0, sizeof( renderDevice.pixelConstants ) );
-	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0], 32 );
+	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0].ToFloatPtr(), 32 );
 
 	renderDevice.vertexShaderDefines[0].Name = "PROGRAM_ENV_BASE";
 	renderDevice.vertexShaderDefines[0].Definition = "0";

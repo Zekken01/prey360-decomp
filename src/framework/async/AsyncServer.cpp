@@ -378,6 +378,14 @@ void idAsyncServer::ExecuteMapChange( void ) {
 	// load map
 	sessLocal.ExecuteMapChange();
 
+#ifdef _XENON
+	// XENON: the map did not load, so end the Live session
+	if ( xenonMapChangeFailed ) {
+		vxLive::GetInstance()->EndSession( true, false );
+		return;
+	}
+#endif
+
 	if ( localClientNum >= 0 ) {
 		BeginLocalClient();
 	} else {
