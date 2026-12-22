@@ -73,7 +73,7 @@ class vxSaveGame {
 public:
 						vxSaveGame( void );						// 0x8280B540
 
-	void				ToggleFilter( int flags );				// 0x82806F70
+	int					ToggleFilter( int flags );				// 0x82806F70: returns leaderboardFlags
 	int					Begin( int slot, void *buffer, const char *mapName );	// 0x82807050: 1 when done, -1/-2 on failure
 	int					DeviceRemoved( void );					// 0x82807288
 	int					UseLoadDevice( void ) {					// 0x82807368: false if it was removed
@@ -105,14 +105,15 @@ public:
 	int					PollReadProfile( void *dest, int size, int *done );	// 0x82808A58
 	int					StartReadProfile( void );				// 0x82808B40
 	void				Write( void *buffer, int size );		// 0x82808C48: starts writing the buffer to the profile
-	int					PollNewest( void );						// 0x82808D08: the slot of the newest save, -1 while busy
-	void				StartNewest( void );					// 0x82808ED8
+	int					PollNewest( int unused );				// 0x82808D08: the slot of the newest save, -1 while busy
+	void				StartNewest( int unused );				// 0x82808ED8
 	void				StartEnumerate( void );					// 0x82808FD0
 	void				StartEnumerateDevice( void );			// 0x82809090
 	void				SelectDevice( void );					// 0x82809140
 	void				SelectAutosaveDevice( int unused );		// 0x828091F0
 	int					PollLeaderboard( void );				// 0x8280A0E8: -1 while busy, 0 done, 2 failed
 	int					PollSlotNames( void );					// 0x8280B190
+	const char *		SkillText( int skill );					// 0x8280C618: the name of a leaderboard skill
 	void				StartSave( int slot, int size, const char *mapName );	// 0x8280C710
 	void				GetSlotDate( int slot, WCHAR *text );	// 0x8280C868
 	void				CreateAutosave( int size );				// 0x8280C980

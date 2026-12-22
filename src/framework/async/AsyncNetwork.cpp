@@ -556,7 +556,13 @@ idAsyncNetwork::GetNETServers
 ==================
 */
 void idAsyncNetwork::GetNETServers( ) {
+#ifdef _XENON
+	// XENON: the servers are the Live matches found
+	client.serverList.Clear();
+	vxLive::GetInstance()->SearchMatches( client.serverList.GetListGUI() );
+#else
 	client.GetNETServers();
+#endif
 }
 
 /*

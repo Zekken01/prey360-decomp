@@ -471,6 +471,7 @@ private:
 #ifdef _XENON
 public:
 	void				ReadProfileSettings( const void *buffer );	// XENON: 0x827F43A0. Names of these six UNVERIFIED
+	void				LoadTestGui( int map, int string, int category );	// XENON: 0x82810A60: shows a loading screen in guiTest
 	int					Autosave( bool checkpoint );			// XENON: 0x828126D0
 	int					UpdateProfile( void );				// XENON: 0x8280D538: one step of loading the signed-in player's settings; true when done
 	bool				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
@@ -502,7 +503,6 @@ struct xenonMenuReason_t {
 extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
 extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal
 extern void *			xenonAutosaveBuffer;	// 0x82E81D8C
-extern int				xenonSaveSize;			// 0x82E81D7C: of the save in xenonAutosaveBuffer
 
 // XENON: xenonStats, the achievement and multiplayer stats tracker, is in vxStats.h
 extern bool				loadingThreadActive;	// 0x82E81DE6: skips the wipe when the sign-in changes

@@ -35,6 +35,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../game/gamesys/SysCvar.h"
 #include "../venom/vxGamepad.h"
 #include "../venom/vxLive.h"
+#include "../venom/vxPak.h"
 #include "../venom/vxPlayerList.h"
 #include "../venom/vxRenderDevice.h"
 #include "../venom/vxStats.h"
@@ -44,6 +45,7 @@ If you have questions concerning this license or the applicable additional terms
 #ifdef _XENON
 extern int xenonPadState[10];	// Window.cpp
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
+extern idCVar g_VenomInputLatched;	// Common.cpp
 #endif
 
 // HUMANHEAD: punkbuster client and server switches (punkbuster/pbcl.cpp, pbsv.cpp)
@@ -385,6 +387,34 @@ static char xenonStartLevels[5][32] = {		// 0x82994930
 };
 static int			xenonConceptArt;		// 0x829D4DC4: which picture of the concept art gallery shows
 
+// XENON: every single player level, for the menu's level list. Name UNVERIFIED
+static const struct {
+	char				maps[22][32];
+	char				names[22][24];
+} xenonLevels = {							// 0x820683C8
+	{
+		"game\\roadhouse", "game\\feedingtowera", "game\\feedingtowerb", "game\\lotaa", "game\\feedingtowerc", "game\\feedingtowerd",
+		"game\\salvage", "game\\salvageboss", "game\\lotab", "game\\shuttlea", "game\\shuttleb", "game\\biolabsa", "game\\biolabsb",
+		"game\\superportal", "game\\harvestera", "game\\harvesterb", "game\\spindlea", "game\\spindleb", "game\\girlfriendx", "game\\lotad",
+		"game\\keeperfortress", "game\\spherebrain"
+	},
+	{
+		"Roadhouse", "Intro Sequence", "Feeding", "Land of the Ancients", "Second Chance", "Possessed Humans", "Salvage", "Salvage Boss",
+		"Guidance", "Shuttle", "The Hidden", "Biolabs", "Biolabs 2", "Superportal", "Harvester Complex", "Harvester Complex 2", "Spindle A",
+		"Spindle B", "Girlfriend X", "Invasion", "Keeper Fortress", "Sphere Brain"
+	}
+};
+
+// XENON: the map declarations the multiplayer menus offer, filled by MAPScan. Names UNVERIFIED
+static int			xenonNumMaps;			// 0x829D4EC8
+static int			xenonMaps[64];			// 0x829D4ED0
+
+// XENON: what the loading screen viewer shows. Names UNVERIFIED
+static int			xenonSaveSize;			// 0x82E81D7C: of the save in xenonAutosaveBuffer
+static int			xenonLoadTestMap;		// 0x82E81D80
+static int			xenonLoadTestString;	// 0x82E81D84
+static int			xenonLoadTestCategory;	// 0x82E81D88
+
 /*
 ==============
 WideToChar
@@ -442,6 +472,26 @@ static __forceinline int XenonActiveController( void ) {
 		controller = 0;
 	}
 	return controller;
+}
+
+/*
+==============
+XenonSetServerName
+
+XENON: the server is named after the player
+==============
+*/
+static __forceinline void XenonSetServerName( char *name ) {
+	int controller = XenonActiveController();
+	if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+		XUserGetName( controller, name, 32 );
+		if ( !name[0] ) {
+			strcpy( name, "No Profile" );
+		}
+		cvarSystem->SetCVarString( "si_name", name );
+	} else {
+		cvarSystem->SetCVarString( "si_name", "No Profile" );
+	}
 }
 
 /*
@@ -1469,6 +1519,1408 @@ idSessionLocal::HandleMainMenuCommands
 Executes any commands returned by the gui
 ==============
 */
+#ifdef _XENON
+void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x827FD7F0
+	// execute the command from the menu
+	int icmd;
+	idCmdArgs args;
+
+	args.TokenizeString( menuCommand, false );
+
+	for( icmd = 0; icmd < args.Argc(); ) {
+		const char *cmd = args.Argv( icmd++ );
+
+		if ( HandleSaveGameMenuCommand( args, icmd ) ) {
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "startGame" ) ) {
+			xenonStats.suspended = false;
+			xenonStats.unknownC0D = false;
+			xenonStats.unknownC0E = false;
+			// HUMANHEAD: the menu picks which roadhouse branch the new game starts on;
+			// the casino needs the roadhouse finished first
+			bool wicked = guiMainMenu->State().GetBool( "wicked" );
+			bool casino = guiMainMenu->State().GetBool( "casino" );
+			if ( wicked ) {
+				cvarSystem->SetCVarInteger( "g_wicked", 1 );
+				cvarSystem->SetCVarInteger( "g_casino", 0 );
+			} else if ( casino && cvarSystem->GetCVarBool( "g_roadhouseCompleted" ) ) {
+				cvarSystem->SetCVarInteger( "g_wicked", 0 );
+				cvarSystem->SetCVarInteger( "g_casino", 1 );
+			} else {
+				cvarSystem->SetCVarInteger( "g_wicked", 0 );
+				cvarSystem->SetCVarInteger( "g_casino", 0 );
+			}
+			if ( icmd < args.Argc() ) {
+				StartNewGame( args.Argv( icmd++ ), false );
+			} else {
+				StartNewGame( "feedingtowera", false );
+			}
+			continue;
+		}
+
+		// HUMANHEAD: continue from the most recent save
+		if ( !idStr::Icmp( cmd, "resumegame" ) ) {
+			idStr lastSave = GetLastSave();
+			if ( idStr::Cmp( lastSave.c_str(), "" ) ) {
+				LoadGame( lastSave.c_str() );
+			}
+			return;
+		}
+
+		if ( !idStr::Icmp( cmd, "quit" ) ) {
+			ExitMenu();
+			common->Quit();
+			return;
+		}
+
+		if ( !idStr::Icmp( cmd, "loadMod" ) ) {
+			int choice = guiActive->State().GetInt( "modsList_sel_0" );
+			if ( choice >= 0 && choice < modsList.Num() ) {
+				cvarSystem->SetCVarString( "fs_game", modsList[ choice ] );
+				cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "reloadEngine menu\n" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "UpdateServers" ) ) {
+			if ( guiActive->State().GetBool( "lanSet" ) ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "LANScan" );
+			} else {
+				idAsyncNetwork::GetNETServers();
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "RefreshServers" ) ) {
+			if ( guiActive->State().GetBool( "lanSet" ) ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "LANScan" );
+			} else {
+				idAsyncNetwork::client.serverList.NetScan( );
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "FilterServers" ) ) {
+			idAsyncNetwork::client.serverList.ApplyFilter( );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortServerName" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_SERVERNAME );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortPB" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_PUNKBUSTER );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortLocked" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_LOCKED );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortGame" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_GAME );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortPlayers" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_PLAYERS );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortPing" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_PING );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortGameType" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_GAMETYPE );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "sortMap" ) ) {
+			idAsyncNetwork::client.serverList.SetSorting( SORT_MAP );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "serverList" ) ) {
+			idAsyncNetwork::client.serverList.GUIUpdateSelected();
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "LANConnect" ) ) {
+			int sel = guiActive->State().GetInt( "serverList_selid_0" ); 
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "Connect %d\n", sel ) );
+			return;
+		}
+
+		// HUMANHEAD: list the multiplayer player models from the tommy def
+		if ( !idStr::Icmp( cmd, "ModelScan" ) ) {
+			idStr unused;
+			idStr text;
+			bool precache = com_precache.GetBool();
+			com_precache.SetBool( false );
+			const idDecl *decl = declManager->FindType( DECL_ENTITYDEF, "player_tommy_mp", false );
+			com_precache.SetBool( precache );
+			if ( decl ) {
+				idDict &dict = const_cast<idDict &>( static_cast<const idDeclEntityDef *>( decl )->dict );
+				// the player models of the downloaded content
+				for ( int i = 0; i < xenonContentNames.Num(); i++ ) {
+					char line[1024];
+					strcpy( line, xenonContentNames[ i ].c_str() );
+					idStr key;
+					idStr value;
+					char *p = line;
+					vxPak::ParseQuoted( &p, key );
+					vxPak::ParseQuoted( &p, value );
+					dict.Set( key, value );
+				}
+				const idKeyValue *kv = dict.MatchPrefix( "model_mp" );
+				while ( kv ) {
+					idStr numText = kv->GetKey();
+					numText.StripLeading( "model_mp" );
+					int num = atoi( numText );
+					text = dict.GetString( va( "mtr_modelPortrait%d", num ), "guis/assets/menu/questionmark" );
+					text = common->GetLanguageDict()->GetString( text );
+					guiMainMenu->SetStateString( va( "mp_modelportrait%d", num ), text );
+					text = dict.GetString( va( "text_modelname%d", num ) );
+					text = common->GetLanguageDict()->GetString( text );
+					guiMainMenu->SetStateString( va( "mp_modelname%d", num ), text );
+					kv = dict.MatchPrefix( "model_mp", kv );
+				}
+				int modelNum = cvarSystem->GetCVarInteger( "ui_modelNum" );
+				idStr portrait;
+				portrait = guiMainMenu->GetStateString( va( "mp_modelportrait%d", modelNum ), "" );
+				while ( !portrait.Length() ) {
+					modelNum = ( modelNum + 33 ) % 32;
+					portrait = guiMainMenu->GetStateString( va( "mp_modelportrait%d", modelNum ), "" );
+				}
+				guiMainMenu->SetStateString( "mp_currentmodelportrait", guiMainMenu->GetStateString( va( "mp_modelportrait%d", modelNum ), "" ) );
+				guiMainMenu->SetStateString( "mp_currentmodelname", guiMainMenu->GetStateString( va( "mp_modelname%d", modelNum ), "" ) );
+				guiMainMenu->SetStateString( "mp_currentprofilename", "No Profile" );
+				int controller = XenonActiveController();
+				if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+					char profileName[32];
+					XUserGetName( controller, profileName, sizeof( profileName ) );
+					if ( !profileName[0] ) {
+						strcpy( profileName, "No Profile" );
+					}
+					guiMainMenu->SetStateString( "mp_currentprofilename", profileName );
+				}
+				const_cast<idDecl *>( decl )->Invalidate();
+			}
+			continue;
+		}
+
+		// steps to the next model that has a portrait and is available
+		if ( !idStr::Icmp( cmd, "click_modelList" ) ) {
+			if ( icmd >= args.Argc() ) {
+				return;
+			}
+			int step = atoi( args.Argv( icmd++ ) );
+			int num = cvarSystem->GetCVarInteger( "ui_ModelNum" );
+			idStr found;
+			do {
+				do {
+					num = ( step + 32 + num ) % 32;
+					found = guiMainMenu->GetStateString( va( "mp_modelportrait%d", num ), "" );
+				} while ( !found.Length() );
+			} while ( !xenonContentEnabled[ num ] );
+			idStr portrait = guiMainMenu->GetStateString( va( "mp_modelportrait%d", num ), "" );
+			if ( portrait.Length() ) {
+				cvarSystem->SetCVarInteger( "ui_modelNum", num );
+				guiMainMenu->SetStateString( "mp_currentmodelportrait", portrait );
+				guiMainMenu->SetStateString( "mp_currentmodelname", guiMainMenu->GetStateString( va( "mp_modelname%d", num ), "" ) );
+				guiMainMenu->SetStateString( "mp_currentprofilename", "No Profile" );
+				int controller = XenonActiveController();
+				if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+					char profileName[32];
+					XUserGetName( controller, profileName, sizeof( profileName ) );
+					if ( !profileName[0] ) {
+						strcpy( profileName, "No Profile" );
+					}
+					guiMainMenu->SetStateString( "mp_currentprofilename", profileName );
+				}
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "MAPScan" ) ) {
+			const char *gametype = cvarSystem->GetCVarString( "si_gameType" );
+			if ( gametype == NULL || *gametype == 0 || idStr::Icmp( gametype, "singleplayer" ) == 0 ) {
+				gametype = "Deathmatch";
+			}
+
+			int i, num;
+			idStr si_map = cvarSystem->GetCVarString("si_map");
+			const idDict *dict;
+
+			// HUMANHEAD: reading the map decls must not precache them
+			bool precache = cvarSystem->GetCVarBool( "com_precache" );
+			cvarSystem->SetCVarBool( "com_precache", false );
+
+			char name[32];
+			XenonSetServerName( name );
+			xenonNumMaps = 0;
+			if ( !idStr::Icmp( args.Argv( icmd++ ), "1" ) ) {
+				cvarSystem->SetCVarInteger( "si_mapNumber", 0 );
+				cvarSystem->SetCVarInteger( "si_filter_mapNumber", -1 );
+				cvarSystem->SetCVarString( "si_gametype", "deathmatch" );
+				cvarSystem->SetCVarString( "si_filter_gametype", "any" );
+			}
+
+			guiMainMenu_MapList->Clear();
+			guiMainMenu_MapList->SetSelection( 0 );
+			num = fileSystem->GetNumMaps();
+			for ( i = 0; i < num; i++ ) {
+				dict = fileSystem->GetMapDecl( i );
+				if ( dict && dict->GetBool( gametype ) ) {
+					const char *mapName = dict->GetString( "name" );
+					if ( mapName[ 0 ] == '\0' ) {
+						mapName = dict->GetString( "path" );
+					}
+					mapName = common->GetLanguageDict()->GetString( mapName );
+					if ( vxLive::GetInstance()->MapIndex( mapName ) ) {
+						guiMainMenu_MapList->Add( i, mapName );
+						xenonMaps[ xenonNumMaps++ ] = i;
+						if ( !si_map.Icmp( dict->GetString( "path" ) ) ) {
+							guiMainMenu_MapList->SetSelection( guiMainMenu_MapList->Num() - 1 );
+						}
+					}
+				}
+			}
+			i = guiMainMenu_MapList->GetSelection( NULL, 0 );
+			if ( i >= 0 ) {
+				dict = fileSystem->GetMapDecl( i);
+			} else {
+				dict = NULL;
+			}
+			cvarSystem->SetCVarString( "si_map", ( dict ? dict->GetString( "path" ) : "" ) );
+			cvarSystem->SetCVarBool( "com_precache", precache );
+
+			// set the current level shot
+			UpdateMPLevelShot();
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "click_mapList" ) ) {
+			int mapNum = guiMainMenu_MapList->GetSelection( NULL, 0 );
+			const idDict *dict = fileSystem->GetMapDecl( mapNum );
+			if ( dict ) {
+				cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+			}
+			UpdateMPLevelShot();
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "UnlatchPad" ) ) {
+			g_VenomInputLatched.SetBool( false );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_changeTeam" ) ) {
+			if ( !idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" ) && !cvarSystem->GetCVarBool( "si_rankedMatch" ) ) {
+				const char *team = cvarSystem->GetCVarString( "ui_team" );
+				vxLive::GetInstance()->SetTeam( team[0] == 'R' );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_leaveLobby" ) ) {
+			idStr unused = args.Argv( icmd++ );
+			vxLive::GetInstance()->EndSession( true, false );
+		}
+
+		// downloaded content
+		if ( !idStr::Icmp( cmd, "checkMarketPlaceClosed" ) ) {
+			if ( !xenonUserState.systemUIOpen ) {
+				fileSystem->VenomStartContent( XenonActiveController() );
+				guiMainMenu->HandleNamedEvent( "MarketPlaceDone" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "updateEnumerateMarketplace" ) ) {
+			ULONGLONG mask;
+			if ( fileSystem->VenomPollContent( XenonActiveController(), &mask ) ) {
+				xenonUserState.unknown74 = 1;
+				guiMainMenu->HandleNamedEvent( "MarketPlaceDone2" );
+			}
+		}
+
+		// leaderboards
+		if ( !idStr::Icmp( cmd, "venom_clearStats" ) ) {
+			xenonSaveGame.leaderboardFlags = ( cvarSystem->GetCVarBool( "si_rankedMatch" ) ? ( VX_LB_RANKED | VX_LB_BOARD_A | 4 ) : ( VX_LB_UNRANKED | VX_LB_BOARD_A | 4 ) ) | VX_LB_ALL_PLAYERS;
+			xenonSaveGame.firstRow = 0;
+			ClearStatsLists();
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_startLoadStats" ) ) {
+			ClearStatsLists();
+			xenonSaveGame.numRows = 0;
+			xenonSaveGame.ReadLeaderboard( xenonSaveGame.firstRow, VX_LEADERBOARD_ROWS );
+			guiMainMenu->HandleNamedEvent( "venom_AsyncStart" );
+			guiMainMenu->SetStateString( "AsyncString", common->GetLanguageDict()->GetString( "#str_16431" ) );
+			guiMainMenu->SetStateBool( "AsyncCancel", true );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_cycleStats" ) ) {
+			int flags = xenonSaveGame.ToggleFilter( atoi( args.Argv( icmd++ ) ) );
+			switch ( flags & VX_LB_VIEW_MASK ) {
+				case 4:
+					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16325" ) );
+					break;
+				case 2:
+					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16327" ) );
+					break;
+				case 1:
+					guiMainMenu->SetStateString( "leaderboardTime", common->GetLanguageDict()->GetString( "#str_16326" ) );
+					break;
+			}
+			if ( flags & VX_LB_BOARD_A ) {
+				guiMainMenu->SetStateString( "leaderboardType", common->GetLanguageDict()->GetString( "#str_16048" ) );
+			} else {
+				guiMainMenu->SetStateString( "leaderboardType", common->GetLanguageDict()->GetString( "#str_16049" ) );
+			}
+			if ( flags & VX_LB_ALL_PLAYERS ) {
+				guiMainMenu->SetStateString( "leaderboardFilter", common->GetLanguageDict()->GetString( "#str_16433" ) );
+			} else {
+				guiMainMenu->SetStateString( "leaderboardFilter", common->GetLanguageDict()->GetString( "#str_16434" ) );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_updateLoadStats" ) ) {
+			int result = xenonSaveGame.PollLeaderboard();
+			if ( result == 2 ) {
+				guiMainMenu->HandleNamedEvent( "venom_AsyncEnd" );
+				if ( xenonUserState.signinToggled ) {
+					xenonMenuReason.reason = 6;
+					xenonMenuReason.param = 6;
+				} else {
+					xenonMenuReason.reason = 8;
+					xenonMenuReason.param = 4;
+				}
+			} else if ( result != -1 ) {
+				char rank[8];
+				for ( int i = 0; i < xenonSaveGame.numRows; i++ ) {
+					vxLeaderboardRow_t *row = &xenonSaveGame.rows[ i ];
+					rank[0] = '-';
+					rank[1] = '\0';
+					if ( row->rank > 0 ) {
+						sprintf( rank, "%d", row->rank );
+					}
+					guiMainMenu_StatsList1a->Add( i, va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column6, row->column7, row->rating ) );
+					guiMainMenu_StatsList1b->Add( i, va( "%s\t\t%s\t%d\t%s", rank, row->name.c_str(), row->skill, xenonSaveGame.SkillText( row->skill ) ) );
+					guiMainMenu_StatsList1c->Add( i, va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column2, row->column4, row->column3 ) );
+					guiMainMenu_StatsList1d->Add( i, va( "%s\t\t%s\t%d\t%d\t", rank, row->name.c_str(), row->column1, row->column5 ) );
+				}
+				// the local player
+				vxLeaderboardRow_t *row = &xenonSaveGame.localRow;
+				rank[0] = '-';
+				rank[1] = '\0';
+				if ( row->rank > 0 ) {
+					sprintf( rank, "%d", row->rank );
+				}
+				guiMainMenu_StatsList2a->Add( 0, va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column6, row->column7, row->rating ) );
+				guiMainMenu_StatsList2b->Add( 0, va( "%s\t\t%s\t%d\t%s", rank, row->name.c_str(), row->skill, xenonSaveGame.SkillText( row->skill ) ) );
+				guiMainMenu_StatsList2c->Add( 0, va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column2, row->column4, row->column3 ) );
+				guiMainMenu_StatsList2d->Add( 0, va( "%s\t\t%s\t%d\t%d\t", rank, row->name.c_str(), row->column1, row->column5 ) );
+				guiMainMenu_StatsList1a->SetSelection( 0 );
+				guiMainMenu_StatsList1b->SetSelection( 0 );
+				guiMainMenu_StatsList1c->SetSelection( 0 );
+				guiMainMenu_StatsList1d->SetSelection( 0 );
+				guiMainMenu->HandleNamedEvent( "venom_AsyncEnd" );
+			}
+		}
+
+		// the lobby and the scoreboard after a match
+		if ( !idStr::Icmp( cmd, "venom_setupLobby" ) ) {
+			xenonPlayerList.numPlayers = 0;
+			if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+				vxLive::GetInstance()->HostSystemLink();
+			} else {
+				vxLive::GetInstance()->HostMatch();
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_setupScoreboard" ) ) {
+			int teamGame = vxLive::GetInstance()->GameTypeIndex( cvarSystem->GetCVarString( "si_gameType" ) ) == 3;
+			xenonPlayerList.SetScoreboardOrder( teamGame );
+			if ( teamGame ) {
+				if ( xenonPlayerList.teamScores[0] == xenonPlayerList.teamScores[1] ) {
+					guiMainMenu->SetStateString( "scoreboardinfo1", common->GetLanguageDict()->GetString( "#str_16440" ) );
+				} else {
+					const char *team = common->GetLanguageDict()->GetString( xenonPlayerList.teamScores[0] > xenonPlayerList.teamScores[1] ? "#str_16368" : "#str_16369" );
+					guiMainMenu->SetStateString( "scoreboardinfo1", va( common->GetLanguageDict()->GetString( "#str_16372" ), team ) );
+				}
+			} else if ( xenonPlayerList.numRows < 2 ) {
+				guiMainMenu->SetStateString( "scoreboardinfo1", " " );
+			} else {
+				if ( xenonPlayerList.GetScore( xenonPlayerList.GetRow( 0 ) ) == xenonPlayerList.GetScore( xenonPlayerList.GetRow( 1 ) )
+					&& xenonPlayerList.GetDeaths( xenonPlayerList.GetRow( 0 ) ) == xenonPlayerList.GetDeaths( xenonPlayerList.GetRow( 1 ) ) ) {
+					guiMainMenu->SetStateString( "scoreboardinfo1", common->GetLanguageDict()->GetString( "#str_16440" ) );
+				} else {
+					const char *name = xenonPlayerList.names[ xenonPlayerList.GetRow( 0 ) ].c_str();
+					guiMainMenu->SetStateString( "scoreboardinfo1", va( common->GetLanguageDict()->GetString( "#str_16372" ), name ) );
+				}
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_updateScoreboard" ) ) {
+			int select = -1;
+			int current = guiMainMenu_ScoreList->VenomGetSelectionIndex();
+			if ( current != -1 ) {
+				current = guiMainMenu_ScoreList->GetSelection( NULL, 0 );
+			}
+			for ( int i = 0; i < xenonPlayerList.numRows; i++ ) {
+				char row = xenonPlayerList.GetRow( i );
+				switch ( row ) {
+					case VX_ROW_TEAM1:
+						guiMainMenu_ScoreList->Add( 103, va( "^1%s\t\t\t\tmtr_blank", common->GetLanguageDict()->GetString( "#str_16368" ) ) );
+						break;
+					case VX_ROW_TEAM0:
+						guiMainMenu_ScoreList->Add( 102, va( "^4%s\t\t\t\tmtr_blank", common->GetLanguageDict()->GetString( "#str_16369" ) ) );
+						break;
+					case VX_ROW_SPACE:
+						guiMainMenu_ScoreList->Add( 101, " \t\t\t\tmtr_blank" );
+						break;
+					default:
+						if ( select == -1 ) {
+							select = i;
+						}
+						if ( current == row ) {
+							select = i;
+						}
+						guiMainMenu_ScoreList->Add( row, va( "%s\t%d\t%d\t%d\t%s", xenonPlayerList.displayNames[ row ].c_str(),
+							xenonPlayerList.scores[ row ], xenonPlayerList.deaths[ row ], xenonPlayerList.scoreboardValues[ row ],
+							xenonPlayerList.CheckTalking( xenonPlayerList.displayXuids[ row ] ) ? "mtr_speaking" : "mtr_silent" ) );
+						break;
+				}
+			}
+			guiMainMenu_ScoreList->SetSelection( select );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_displayMarketplace" ) ) {
+			XShowMarketplaceUI( XenonActiveController(), 0, 0, (DWORD)-1 );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_permitStorage" ) ) {
+			int controller = XenonActiveController();
+			BOOL allowed = FALSE;
+			XUserCheckPrivilege( controller, XPRIVILEGE_MULTIPLAYER_SESSIONS, &allowed );
+			xenonUserState.unknown70 = allowed;
+			if ( allowed ) {
+				guiMainMenu->SetStateBool( "mpPrivilegeOverride", false );
+			} else {
+				guiMainMenu->SetStateBool( "mpPrivilegeOverride", true );
+			}
+			guiMainMenu->SetStateBool( "LANLocked", false );
+			XUSER_SIGNIN_STATE state = XUserGetSigninState( controller );
+			if ( state == eXUserSigninState_NotSignedIn ) {
+				guiMainMenu->SetStateInt( "storageLocked", 0 );
+				guiMainMenu->SetStateBool( "LANLocked", true );
+			} else if ( state == eXUserSigninState_SignedInLocally ) {
+				guiMainMenu->SetStateInt( "storageLocked", 1 );
+			} else if ( !xenonUserState.liveConnected ) {
+				guiMainMenu->SetStateInt( "storageLocked", 3 );
+			} else {
+				guiMainMenu->SetStateInt( "storageLocked", 2 );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_resetSoundVolumes" ) ) {
+			cvarSystem->SetCVarInteger( "s_volume_dB", -4 );
+			cvarSystem->SetCVarInteger( "s_Musicvolume_dB", -4 );
+			cvarSystem->SetCVarInteger( "s_Speechvolume_dB", -8 );
+			g_subtitles.SetBool( xenonUserState.unknown20 != XC_LANGUAGE_ENGLISH );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_resetVideoSettings" ) ) {
+			cvarSystem->SetCVarFloat( "r_brightness", 1.0f );
+			cvarSystem->SetCVarFloat( "r_gamma", 1.0f );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_updateLobby" ) ) {
+			int current = guiMainMenu_LobbyList->VenomGetSelectionIndex();
+			if ( current != -1 ) {
+				current = guiMainMenu_LobbyList->GetSelection( NULL, 0 );
+			}
+			guiMainMenu_LobbyList->Clear();
+			int teamGame = vxLive::GetInstance()->GameTypeIndex( cvarSystem->GetCVarString( "si_gameType" ) ) == 3;
+			guiMainMenu->SetStateBool( "teamSet", teamGame != 0 );
+			xenonPlayerList.SetLobbyOrder( teamGame );
+
+			int select = -1;
+			for ( int i = 0; i < xenonPlayerList.numRows; i++ ) {
+				char row = xenonPlayerList.GetRow( i );
+				switch ( row ) {
+					case VX_ROW_TEAM1:
+						guiMainMenu_LobbyList->Add( 103, va( "^1%s\tmtr_blank\tmtr_blank\tmtr_blank", common->GetLanguageDict()->GetString( "#str_16368" ) ) );
+						break;
+					case VX_ROW_TEAM0:
+						guiMainMenu_LobbyList->Add( 102, va( "^4%s\tmtr_blank\tmtr_blank\tmtr_blank", common->GetLanguageDict()->GetString( "#str_16369" ) ) );
+						break;
+					case VX_ROW_SPACE:
+						guiMainMenu_LobbyList->Add( 101, " \tmtr_blank\tmtr_blank\tmtr_blank" );
+						break;
+					default: {
+						if ( select == -1 ) {
+							select = i;
+						}
+						if ( current == row ) {
+							select = i;
+						}
+						const char *warning = xenonPlayerList.unknown888[ row ] ? "mtr_warning" : "mtr_blank";
+						const char *talking = xenonPlayerList.CheckTalking( row ) ? "mtr_speaking" : "mtr_silent";
+						const char *ready = xenonPlayerList.ready[ row ] ? "mtr_ready" : "mtr_unready";
+						guiMainMenu_LobbyList->Add( row, va( "%s\t%s\t%s\t%s", xenonPlayerList.names[ row ].c_str(), ready, talking, warning ) );
+						break;
+					}
+				}
+			}
+			guiMainMenu_LobbyList->SetSelection( select );
+
+			guiMainMenu->SetStateString( "lobbyinfo1a", va( "%s %d", common->GetLanguageDict()->GetString( "#str_01982" ), si_fragLimit.GetInteger() ) );
+			int timeLimit = si_timeLimit.GetInteger();
+			if ( timeLimit == 0 ) {
+				const char *noLimit = common->GetLanguageDict()->GetString( "#str_16458" );
+				guiMainMenu->SetStateString( "lobbyinfo1b", va( "%s : %s", common->GetLanguageDict()->GetString( "#str_01983" ), noLimit ) );
+			} else {
+				guiMainMenu->SetStateString( "lobbyinfo1b", va( "%s %d", common->GetLanguageDict()->GetString( "#str_01983" ), timeLimit ) );
+			}
+
+			int map = vxLive::GetInstance()->MapIndex( cvarSystem->GetCVarString( "si_map" ) );
+			if ( map < 0 ) {
+				guiMainMenu->SetStateString( "lobbyinfo1c", common->GetLanguageDict()->GetString( "#str_07186" ) );
+			} else {
+				for ( int i = 0; i < xenonNumMaps; i++ ) {
+					const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ i ] );
+					if ( dict ) {
+						const char *mapName = dict->GetString( "name" );
+						if ( mapName[0] == '\0' ) {
+							mapName = dict->GetString( "path" );
+						}
+						mapName = common->GetLanguageDict()->GetString( mapName );
+						idStr path = dict->GetString( "path" );
+						idStr file = path;
+						file.StripPath();
+						if ( !path.Icmp( cvarSystem->GetCVarString( "si_map" ) ) || !file.Icmp( cvarSystem->GetCVarString( "si_map" ) ) ) {
+							cvarSystem->SetCVarString( "si_mapName", dict->GetString( "name" ) );
+							cvarSystem->SetCVarInteger( "si_mapNumber", i );
+							guiMainMenu->SetStateString( "lobbyinfo1c", common->GetLanguageDict()->GetString( cvarSystem->GetCVarString( "si_mapName" ) ) );
+							break;
+						}
+					}
+				}
+			}
+			if ( vxLive::GetInstance()->teamVoice ) {
+				if ( map < 0 ) {
+					guiMainMenu->SetStateString( "lobbyinfo2", common->GetLanguageDict()->GetString( "#str_16463" ) );
+				} else {
+					guiMainMenu->SetStateString( "lobbyinfo2", common->GetLanguageDict()->GetString( "#str_16371" ) );
+				}
+			} else {
+				guiMainMenu->SetStateString( "lobbyinfo2", common->GetLanguageDict()->GetString( "#str_16370" ) );
+			}
+		}
+
+		// keep the selection on the players, in the direction the user moved
+		if ( !idStr::Icmp( cmd, "venom_validateLobbySelection" ) ) {
+			int step = atoi( args.Argv( icmd++ ) );
+			int row = guiMainMenu_LobbyList->VenomGetSelectionIndex();
+			do {
+				char player = xenonPlayerList.GetRow( row );
+				if ( player == VX_SCORE_NONE ) {
+					row--;
+					step = -1;
+				} else {
+					if ( player >= 0 ) {
+						break;
+					}
+					if ( row == 0 && step == -1 ) {
+						step = 1;
+					}
+					row += step;
+				}
+			} while ( row >= 0 );
+			if ( row != guiMainMenu_LobbyList->VenomGetSelectionIndex() ) {
+				guiMainMenu_LobbyList->SetSelection( row );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_validateScoreboardSelection" ) ) {
+			int step = atoi( args.Argv( icmd++ ) );
+			int row = guiMainMenu_ScoreList->VenomGetSelectionIndex();
+			do {
+				if ( xenonPlayerList.GetRow( row ) >= 0 ) {
+					break;
+				}
+				if ( row == 0 && step == -1 ) {
+					step = 1;
+				}
+				row += step;
+			} while ( row >= 0 );
+			if ( row != guiMainMenu_ScoreList->VenomGetSelectionIndex() ) {
+				guiMainMenu_ScoreList->SetSelection( row );
+			}
+		}
+
+		// a viewer for the loading screens
+		if ( !idStr::Icmp( cmd, "venom_loadtest_prevmap" ) ) {
+			xenonLoadTestMap = ( xenonLoadTestMap + 1 ) % 22;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_loadtest_nextmap" ) ) {
+			xenonLoadTestMap = ( xenonLoadTestMap + 21 ) % 22;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_loadtest_prevstring" ) ) {
+			xenonLoadTestString = ( xenonLoadTestString + 1 ) % 256;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_loadtest_nextstring" ) ) {
+			xenonLoadTestString = ( xenonLoadTestString + 255 ) % 256;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_loadtest_prevcategory" ) ) {
+			xenonLoadTestCategory = ( xenonLoadTestCategory + 1 ) % 256;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_loadtest_nextcategory" ) ) {
+			xenonLoadTestCategory = ( xenonLoadTestCategory + 255 ) % 256;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_loadtest_randomise" ) ) {
+			xenonLoadTestMap = rand() % 22;
+			xenonLoadTestString = rand() % 256;
+			xenonLoadTestCategory = rand() % 256;
+			sessLocal.LoadTestGui( xenonLoadTestMap, xenonLoadTestString, xenonLoadTestCategory );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_mapList" ) ) {
+			int num = cvarSystem->GetCVarInteger( "si_mapNumber" );
+			if ( num == -1 ) {
+				num = xenonNumMaps - 1;
+				cvarSystem->SetCVarInteger( "si_mapNumber", num );
+			} else if ( num == xenonNumMaps ) {
+				num = 0;
+				cvarSystem->SetCVarInteger( "si_mapNumber", num );
+			}
+			const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ num ] );
+			if ( dict ) {
+				const char *mapName = dict->GetString( "name" );
+				if ( mapName[0] == '\0' ) {
+					mapName = dict->GetString( "path" );
+				}
+				idStr upper = common->GetLanguageDict()->GetString( mapName );
+				upper.ToUpper();
+				cvarSystem->SetCVarString( "si_mapName", upper );
+				cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+			}
+			UpdateMPLevelShot();
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_mapListFromName" ) ) {
+			for ( int i = 0; i < xenonNumMaps; i++ ) {
+				const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ i ] );
+				if ( dict ) {
+					const char *mapName = dict->GetString( "name" );
+					if ( mapName[0] == '\0' ) {
+						mapName = dict->GetString( "path" );
+					}
+					mapName = common->GetLanguageDict()->GetString( mapName );
+					idStr path = dict->GetString( "path" );
+					idStr file = path;
+					file.StripPath();
+					if ( !path.Icmp( cvarSystem->GetCVarString( "si_map" ) ) || !file.Icmp( cvarSystem->GetCVarString( "si_map" ) ) ) {
+						cvarSystem->SetCVarString( "si_mapName", dict->GetString( "name" ) );
+						cvarSystem->SetCVarInteger( "si_mapNumber", i );
+						UpdateMPLevelShot();
+						break;
+					}
+				}
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_filter_mapList" ) ) {
+			int num = cvarSystem->GetCVarInteger( "si_filter_mapNumber" );
+			if ( num == -2 ) {
+				num = xenonNumMaps - 1;
+				cvarSystem->SetCVarInteger( "si_filter_mapNumber", num );
+			} else if ( num == xenonNumMaps ) {
+				num = -1;
+				cvarSystem->SetCVarInteger( "si_filter_mapNumber", num );
+			}
+			if ( num == -1 ) {
+				cvarSystem->SetCVarString( "si_mapName", "ANY" );
+				cvarSystem->SetCVarString( "si_map", "ANY" );
+			} else {
+				const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ num ] );
+				if ( dict ) {
+					const char *mapName = dict->GetString( "name" );
+					if ( mapName[0] == '\0' ) {
+						mapName = dict->GetString( "path" );
+					}
+					idStr upper = common->GetLanguageDict()->GetString( mapName );
+					upper.ToUpper();
+					cvarSystem->SetCVarString( "si_mapName", upper );
+					cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+				}
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_filterRanked" ) ) {
+			idStr ranked = args.Argv( icmd++ );
+			cvarSystem->SetCVarBool( "si_rankedMatch", !( ranked == "0" ) );
+			guiMainMenu->SetStateBool( "rankedFilter", !( ranked == "0" ) );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_filterType" ) ) {
+			idStr type = args.Argv( icmd++ );
+			cvarSystem->SetCVarString( "si_gameType", type == "1" ? "Team DM" : "Deathmatch" );
+			cvarSystem->SetCVarString( "si_filter_gameType", type == "1" ? "Team DM" : "Deathmatch" );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_QuickMatch" ) ) {
+			char name[32];
+			XenonSetServerName( name );
+			cvarSystem->SetCVarInteger( "si_mapNumber", 0 );
+			cvarSystem->SetCVarString( "si_gametype", "deathmatch" );
+			cvarSystem->SetCVarInteger( "si_filter_mapNumber", -1 );
+			cvarSystem->SetCVarInteger( "si_filter_maxPlayers", -1 );
+			cvarSystem->SetCVarInteger( "si_filter_teamDamage", -1 );
+			cvarSystem->SetCVarString( "si_filter_gameType", "any" );
+			cvarSystem->SetCVarString( "si_map", "" );
+			vxLive::GetInstance()->unknown202C = true;
+			idAsyncNetwork::GetNETServers();
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_inviteAccepted" ) ) {
+			xenonUserState.inviteAccepted = 1;
+			xenonMenuReason.reason = 5;
+			xenonMenuReason.param = 0;
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_showplayerlist" ) ) {
+			XShowFriendsUI( XenonActiveController() );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_inviteMatch" ) ) {
+			char name[32];
+			XenonSetServerName( name );
+			guiMainMenu->HandleNamedEvent( "ServerGood" );
+			vxLive::GetInstance()->JoinMatch( 0, true );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_LANCreate" ) ) {
+			cvarSystem->SetCVarBool( "net_LANServer", true );
+			cvarSystem->SetCVarInteger( "net_serverDedicated", 0 );
+			cvarSystem->SetCVarInteger( "si_pure", 0 );
+			const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
+			if ( dict ) {
+				cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_resetAvatar" ) ) {
+			cvarSystem->SetCVarInteger( "ui_modelnum", 0 );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_checkMapOK" ) ) {
+			ULONGLONG content = vxLive::GetInstance()->MapContent( cvarSystem->GetCVarString( "si_map" ) );
+			if ( vxLive::GetInstance()->NumPeersWithout( content ) ) {
+				guiMainMenu->HandleNamedEvent( "mapWarning" );
+			} else {
+				guiMainMenu->HandleNamedEvent( "mapOK" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_LiveLobbyJoin" ) ) {
+			int result;
+			if ( vxLive::GetInstance()->unknown202C ) {
+				result = vxLive::GetInstance()->quickResult;
+			} else {
+				result = vxLive::GetInstance()->SelectedResult();
+			}
+			xenonPlayerList.numPlayers = 0;
+			if ( idAsyncNetwork::client.serverList.GetListGUI()->Num() ) {
+				ULONGLONG content = vxLive::GetInstance()->ResultContent( result );
+				if ( (unsigned int)( content & ~vxLive::GetInstance()->local.contentMask ) ) {
+					guiMainMenu->HandleNamedEvent( "ContentBad" );
+				} else if ( !xenonMapKnown[ result ] ) {
+					guiMainMenu->HandleNamedEvent( "ContentBad" );
+				} else {
+					int model = cvarSystem->GetCVarInteger( "ui_modelnum" );
+					if ( model > 13 && !( ( (ULONGLONG)1 << ( model - 14 ) ) & content ) ) {
+						guiMainMenu->HandleNamedEvent( "ContentWarning" );
+					} else if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+						cvarSystem->SetCVarBool( "net_LANServer", true );
+						vxLive::GetInstance()->JoinSystemLink( result );
+						guiMainMenu->HandleNamedEvent( "ServerGood" );
+					} else {
+						cvarSystem->SetCVarBool( "net_LANServer", false );
+						if ( vxLive::GetInstance()->unknown202C ) {
+							vxLive::GetInstance()->JoinMatch( 0, false );
+							guiMainMenu->HandleNamedEvent( "ServerGood" );
+						} else {
+							vxLive::GetInstance()->JoinMatch( result, false );
+							guiMainMenu->HandleNamedEvent( "ServerGood" );
+						}
+					}
+				}
+			} else {
+				guiMainMenu->HandleNamedEvent( "ServerBad" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_showHostGamercard" ) ) {
+			if ( !cvarSystem->GetCVarBool( "net_LANServer" ) && idAsyncNetwork::client.serverList.GetListGUI()->Num() ) {
+				int result = vxLive::GetInstance()->SelectedResult();
+				int controller = XenonActiveController();
+				XShowGamerCardUI( controller, xenonSearchHosts.FindHost( result ) );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_LobbyCount" ) ) {
+			if ( !vxLive::GetInstance()->unknown202C && !idAsyncNetwork::client.serverList.GetListGUI()->Num() ) {
+				guiMainMenu->HandleNamedEvent( "ServerBad" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_LiveLobbyCreate" ) ) {
+			cvarSystem->SetCVarBool( "net_LANServer", false );
+			cvarSystem->SetCVarInteger( "net_serverDedicated", 0 );
+			cvarSystem->SetCVarInteger( "si_pure", 0 );
+			const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
+			if ( dict ) {
+				cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_LiveCreate" ) ) {
+			ExitMenu();
+			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "SpawnServer\n" );
+			return;
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_refreshLANServers" ) ) {
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "LANScan" );
+			guiMainMenu->SetStateString( "serverlist_sel_0", "0" );
+			guiMainMenu->SetStateString( "serverlist_selid_0", "0" );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_refreshLiveServers" ) ) {
+			vxLive::GetInstance()->unknown202C = false;
+			idAsyncNetwork::GetNETServers();
+			guiMainMenu->SetStateString( "serverlist_sel_0", "0" );
+			guiMainMenu->SetStateString( "serverlist_selid_0", "0" );
+			continue;
+		}
+
+		// where the autosaves go
+		if ( !idStr::Icmp( cmd, "venom_changeAutosaveDevice" ) ) {
+			xenonSaveGame.SelectAutosaveDevice( 1 );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_updateAutosaveDevice" ) ) {
+			int result = xenonSaveGame.PollAutosaveDevice();
+			if ( result == -1 ) {
+				guiMainMenu->HandleNamedEvent( "AutosaveAborted" );
+			} else if ( result == 1 ) {
+				guiMainMenu->HandleNamedEvent( "AutosaveChosen" );
+				Autosave( true );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_updateAutosaveDevice2" ) ) {
+			guiMainMenu->HandleNamedEvent( "AutosaveChosen2" );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_CardLock" ) ) {
+			xenonUserState.unknown8D = ( atoi( args.Argv( icmd++ ) ) == 1 );
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_CardRemoved" ) ) {
+			guiMainMenu->HandleNamedEvent( "CardRemoved" );
+		}
+
+		// load the newest save
+		if ( !idStr::Icmp( cmd, "venom_resumeGame_start" ) ) {
+			if ( xenonSaveGame.state < 0 ) {
+				xenonSaveGame.StartEnumerate();
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_resumeGame_update" ) ) {
+			unsigned int count;
+			if ( xenonSaveGame.state == 0 && xenonSaveGame.PollEnumerate( (int *)&count ) ) {
+				if ( count ) {
+					xenonSaveGame.StartNewest( 0 );
+					guiActive->HandleNamedEvent( "ResumeScanComplete" );
+				} else {
+					guiActive->HandleNamedEvent( "ResumeScanAborted" );
+				}
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_resumeGame_update2" ) ) {
+			if ( xenonSaveGame.state == -1 ) {
+				int newest = xenonSaveGame.PollNewest( 0 );
+				if ( newest != -2 ) {
+					if ( newest == -1 ) {
+						guiActive->HandleNamedEvent( "ResumeScanAborted" );
+					} else if ( newest == -3 ) {
+						if ( xenonSaveGame.DeviceRemoved() ) {
+							guiActive->HandleNamedEvent( "StorageRemoved" );
+						} else {
+							guiActive->HandleNamedEvent( "ActionFailed" );
+						}
+					} else {
+						xenonAutosaveBuffer = Mem_Alloc( VX_SAVE_SIZE );
+						if ( xenonAutosaveBuffer ) {
+							if ( xenonSaveGame.content[ newest ].szFileName[0] ) {
+								xenonSaveGame.StartLoad( newest );
+							}
+						} else {
+							common->FatalError( "No memory to allocate save buffer.\n" );
+						}
+					}
+				}
+			} else {
+				static BOOL isCreator;
+				if ( xenonSaveGame.PollLoad( xenonSaveGame.slot, xenonAutosaveBuffer, &xenonSaveSize, &isCreator ) ) {
+					int size = xenonSaveSize;
+					if ( size != 0 && size != -1 ) {
+						sessLocal.ReadSaveGame( xenonAutosaveBuffer, &size );
+						if ( !isCreator && !xenonStats.suspended ) {
+							xenonStats.suspended = true;	// no achievements from somebody else's save
+						}
+					} else {
+						guiActive->HandleNamedEvent( "StorageRemoved" );
+					}
+					if ( xenonAutosaveBuffer ) {
+						Mem_Free( xenonAutosaveBuffer );
+						xenonAutosaveBuffer = NULL;
+					}
+				}
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "inetConnect" ) ) {
+			const char	*s = guiMainMenu->State().GetString( "inetGame" );
+
+			if ( !s || s[0] == 0 ) {
+				// don't put the menu away if there isn't a valid selection
+				continue;
+			}
+
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "connect %s", s ) );
+			return;
+		}
+
+		if ( !idStr::Icmp( cmd, "close" ) ) {
+			// if we aren't in a game, the menu can't be closed
+			if ( mapSpawned ) {
+				ExitMenu();
+			}
+			xenonMenuButtonDelay = 30;
+			continue;
+		}
+
+		// HUMANHEAD: save the current bindings as a named profile
+		if ( !idStr::Icmp( cmd, "saveProfile" ) ) {
+			idStr name = guiActive->State().GetString( "saveProfileName" );
+			if ( name.Length() ) {
+				name.DefaultFileExtension( ".binds" );
+				sessLocal.ScrubSaveGameFileName( name );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "writebindings %s", name.c_str() ) );
+				guiActive->SetStateString( "saveProfileName", "" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "deleteProfile" ) ) {
+			char name[40];
+			profileListGUI->GetSelection( name, sizeof( name ) );
+			idStr fileName = name;
+			fileName.DefaultFileExtension( ".binds" );
+			fileSystem->RemoveFile( fileName );
+			guiActive->StateChanged( com_frameTime );
+		}
+
+		if ( !idStr::Icmp( cmd, "loadProfile" ) ) {
+			char name[40];
+			profileListGUI->GetSelection( name, sizeof( name ) );
+			idStr fileName = name;
+			fileName.DefaultFileExtension( ".binds" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "execnow %s", fileName.c_str() ) );
+			guiActive->SetKeyBindingNames();
+		}
+
+		if ( !idStr::Icmp( cmd, "updateProfileInfo" ) ) {
+			char name[40];
+			profileListGUI->GetSelection( name, sizeof( name ) );
+			guiActive->SetStateString( "saveProfileName", name );
+			guiActive->StateChanged( com_frameTime );
+		}
+
+		// HUMANHEAD: fill the profile list with every .binds file
+		if ( !idStr::Icmp( cmd, "scanforprofiles" ) ) {
+			idFileList *files = fileSystem->ListFiles( "", ".binds" );
+			idStrList profiles = files->GetList();
+			fileSystem->FreeFileList( files );
+			idStr name;
+			profileListGUI->Clear();
+			profileListGUI->SetSelection( 0 );
+			for ( int i = 0; i < profiles.Num(); i++ ) {
+				name = profiles[i];
+				name.StripFileExtension();
+				profileListGUI->Add( i, name );
+			}
+		}
+
+		// HUMANHEAD: the options pages reset their own group of cvars
+		if ( !idStr::Icmp( cmd, "resetgame" ) ) {
+			cvarSystem->MenuResetFlaggedVariables( CVAR_GAME );
+			guiActive->HandleNamedEvent( "cvar read game" );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "resetvideo" ) ) {
+			cvarSystem->MenuResetFlaggedVariables( CVAR_RENDERER );
+			guiActive->HandleNamedEvent( "cvar read render" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "setMachineSpec\n" );
+
+			// make sure any r_brightness change takes effect
+			float bright = cvarSystem->GetCVarFloat( "r_brightness" );
+			cvarSystem->SetCVarFloat( "r_brightness", 0.0f );
+			cvarSystem->SetCVarFloat( "r_brightness", bright );
+
+			guiActive->SetStateInt( "com_imageQuality", 3 );
+			guiActive->HandleNamedEvent( "videoupdated" );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "resetaudio" ) ) {
+			cvarSystem->MenuResetFlaggedVariables( CVAR_SOUND );
+			guiActive->HandleNamedEvent( "cvar read sound" );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "resetbindings" ) ) {
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "execnow default.cfg" );
+			guiMainMenu->SetKeyBindingNames();
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "bind" ) ) {
+			if ( args.Argc() - icmd >= 2 ) {
+				int key = atoi( args.Argv( icmd++ ) );
+				idStr bind = args.Argv( icmd++ );
+				if ( idKeyInput::NumBinds( bind ) >= 2 && !idKeyInput::KeyIsBoundTo( key, bind ) ) {
+					idKeyInput::UnbindBinding( bind );
+				}
+				idKeyInput::SetBinding( key, bind );
+				guiMainMenu->SetKeyBindingNames();
+			}
+			continue;
+		}
+
+		// without a channel, the sounds take turns on channels 4 to 7
+		if ( !idStr::Icmp( cmd, "play" ) ) {
+			if ( args.Argc() - icmd >= 1 ) {
+				idStr snd = args.Argv( icmd++ );
+				static int nextChannel = 4;
+				int channel = nextChannel++;
+				if ( nextChannel == 8 ) {
+					nextChannel = 4;
+				}
+				if ( snd.Length() == 1 ) {
+					channel = atoi( snd );
+					snd = args.Argv( icmd++ );
+				}
+				menuSoundWorld->PlayShaderDirectly( snd, channel );
+			}
+			continue;
+		}
+
+		// HUMANHEAD: fixed-channel variants of play, plus a music channel that can be stopped
+		if ( !idStr::Icmp( cmd, "play1" ) ) {
+			if ( args.Argc() - icmd >= 1 ) {
+				idStr snd = args.Argv( icmd++ );
+				menuSoundWorld->PlayShaderDirectly( snd, 1 );
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "play2" ) ) {
+			if ( args.Argc() - icmd >= 1 ) {
+				idStr snd = args.Argv( icmd++ );
+				menuSoundWorld->PlayShaderDirectly( snd, 2 );
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "music" ) ) {
+			if ( args.Argc() - icmd >= 1 ) {
+				idStr snd = args.Argv( icmd++ );
+				menuSoundWorld->PlayShaderDirectly( snd, 3 );
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "stopmusic" ) ) {
+			menuSoundWorld->StopAllSounds();
+			continue;
+		}
+
+		// triggered from mainmenu or mpmain
+		if ( !idStr::Icmp( cmd, "sound" ) ) {
+			idStr vcmd;
+			if ( args.Argc() - icmd >= 1 ) {
+				vcmd = args.Argv( icmd++ );
+			}
+			// HUMANHEAD: every audio change restarts the sound system behind a wait box
+			// and refreshes the audio options page
+			if ( !vcmd.Icmp( "init" ) ) {
+				UpdateSoundOptions();
+			} else if ( !vcmd.Icmp( "system" ) ) {
+				MessageBox( MSG_WAIT, common->GetLanguageDict()->GetString( "#str_09002" ), common->GetLanguageDict()->GetString( "#str_09003" ) );
+				UpdateScreen();
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "s_restart\n" );
+				UpdateSoundOptions();
+				StopBox();
+			} else if ( !vcmd.Icmp( "device" ) ) {
+				MessageBox( MSG_WAIT, common->GetLanguageDict()->GetString( "#str_09002" ), common->GetLanguageDict()->GetString( "#str_09003" ) );
+				UpdateScreen();
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "s_restart\n" );
+				UpdateSoundOptions();
+				StopBox();
+			} else if ( !vcmd.Icmp( "eax" ) ) {
+				MessageBox( MSG_WAIT, common->GetLanguageDict()->GetString( "#str_09002" ), common->GetLanguageDict()->GetString( "#str_09003" ) );
+				UpdateScreen();
+				if ( cvarSystem->GetCVarBool( "s_useEAXReverb" ) ) {
+					switch ( soundSystem->IsEAXAvailable() ) {
+					case 2:
+						// OpenAL subsystem load failed
+						MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07238" ), common->GetLanguageDict()->GetString( "#str_07231" ), true );
+						break;
+					case -1:
+						cvarSystem->SetCVarBool( "s_useEAXReverb", false );
+						// disabled
+						MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07233" ), common->GetLanguageDict()->GetString( "#str_07231" ), true );
+						break;
+					case 0:
+						cvarSystem->SetCVarBool( "s_useEAXReverb", false );
+						// not available
+						MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_07232" ), common->GetLanguageDict()->GetString( "#str_07231" ), true );
+						break;
+					}
+				}
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "s_restart\n" );
+				UpdateSoundOptions();
+				StopBox();
+			} else if ( !vcmd.Icmp( "speakers" ) ) {
+				int old = cvarSystem->GetCVarInteger( "s_numberOfSpeakers" );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "s_restart\n" );
+				if ( old != cvarSystem->GetCVarInteger( "s_numberOfSpeakers" ) ) {
+					MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_04142" ), common->GetLanguageDict()->GetString( "#str_04141" ), true );
+				}
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "video" ) ) {
+			idStr vcmd;
+			if ( args.Argc() - icmd >= 1 ) {
+				vcmd = args.Argv( icmd++ );
+			}
+
+			if ( idStr::Icmp( vcmd, "recommended" ) == 0 ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "setMachineSpec\n" );
+			}
+
+			if ( idStr::Icmp( vcmd, "restart" )  == 0) {
+				guiActive->HandleNamedEvent( "cvar write render" );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "vid_restart\n" );
+			}
+
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "clearBind" ) ) {
+			if ( args.Argc() - icmd >= 1 ) {
+				idKeyInput::UnbindBinding( args.Argv( icmd++ ) );
+				guiMainMenu->SetKeyBindingNames();
+			}
+			continue;
+		}
+
+		// FIXME: obsolete
+		if ( !idStr::Icmp( cmd, "chatdone" ) ) {
+			idStr temp = guiActive->State().GetString( "chattext" );
+			temp += "\r";
+			guiActive->SetStateString( "chattext", "" );
+			continue;
+		}
+
+		// HUMANHEAD: web links leave fullscreen first
+		if ( !idStr::Icmp( cmd, "http" ) ) {
+			idStr vcmd;
+			if ( args.Argc() - icmd >= 1 ) {
+				vcmd = args.Argv( icmd++ );
+			}
+			if ( cvarSystem->GetCVarBool( "r_fullscreen" ) ) {
+				cvarSystem->SetCVarBool( "r_fullscreen", false );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "vid_restart\n" );
+			}
+			if ( !vcmd.Icmp( "drivers" ) ) {
+				sys->OpenURL( "http://www.prey.com", false );
+			} else if ( !vcmd.Icmp( "sounddriver" ) ) {
+				sys->OpenURL( "http://www.creative.com/language.asp?sDestUrl=/support/downloads", false );
+			} else if ( !vcmd.Icmp( "prey" ) ) {
+				sys->OpenURL( "http://www.prey.com", false );
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp ( cmd, "exec" ) ) {
+
+			//Backup the language so we can restore it after defaults.
+			idStr lang = cvarSystem->GetCVarString("sys_lang");
+
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, args.Argv( icmd++ ) );
+			if ( idStr::Icmp( "cvar_restart", args.Argv( icmd - 1 ) ) == 0 ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "exec default.cfg" );
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "setMachineSpec\n" );
+
+				//Make sure that any r_brightness changes take effect
+				float bright = cvarSystem->GetCVarFloat("r_brightness");
+				cvarSystem->SetCVarFloat("r_brightness", 0.0f);
+				cvarSystem->SetCVarFloat("r_brightness", bright);
+
+				//Force user info modified after a reset to defaults
+				cvarSystem->SetModifiedFlags(CVAR_USERINFO);
+
+				guiActive->SetStateInt( "com_imageQuality", 3 );
+				guiActive->HandleNamedEvent( "videoupdated" );
+
+				//Restore the language
+				cvarSystem->SetCVarString("sys_lang", lang);
+
+			}
+			continue;
+		}
+
+		if ( !idStr::Icmp ( cmd, "loadBinds" ) ) {
+			guiMainMenu->SetKeyBindingNames();
+			continue;
+		}
+		
+		if ( !idStr::Icmp( cmd, "systemCvars" ) ) {
+			guiActive->HandleNamedEvent( "cvar read render" );
+			guiActive->HandleNamedEvent( "cvar read sound" );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "SetCDKey" ) ) {
+			// we can't do this from inside the HandleMainMenuCommands code, otherwise the message box stuff gets confused
+			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "promptKey\n" );
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "CheckUpdate" ) ) {
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "CheckUpdate2" ) ) {
+			continue;
+		}
+
+		if ( !idStr::Icmp( cmd, "checkKeys" ) ) {
+			// not a strict check so you silently auth in the background without bugging the user
+			if ( !session->CDKeysAreValid( false ) ) {
+				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "promptKey force" );
+				cmdSystem->ExecuteCommandBuffer();
+			}
+			continue;
+		}
+
+		// triggered from mainmenu or mpmain
+		if ( !idStr::Icmp( cmd, "punkbuster" ) ) {
+			idStr vcmd;
+			if ( args.Argc() - icmd >= 1 ) {
+				vcmd = args.Argv( icmd++ );
+			}
+			// filtering PB based on enabled/disabled
+			idAsyncNetwork::client.serverList.ApplyFilter( );
+			continue;
+		}
+
+		// ask for a sign-in once
+		if ( !idStr::Icmp( cmd, "showProfiles" ) ) {
+			cvarSystem->SetCVarInteger( "s_volume_dB", -4 );
+			cvarSystem->SetCVarInteger( "s_Musicvolume_dB", -4 );
+			cvarSystem->SetCVarInteger( "s_Speechvolume_dB", -8 );
+			if ( XUserGetSigninState( XenonActiveController() ) != eXUserSigninState_NotSignedIn ) {
+				guiActive->HandleNamedEvent( "ProfileSelected" );
+			} else if ( xenonUserState.unknown24 == -1 ) {
+				XShowSigninUI( 1, 0 );
+				xenonUserState.unknown24 = 0;
+				guiActive->HandleNamedEvent( "ProfilePending" );
+			}
+		}
+
+		if ( !idStr::Icmp( cmd, "venom_waitForProfile" ) ) {
+			if ( xenonUserState.unknown24 == 1 ) {
+				xenonUserState.unknown24 = -1;
+				xenonUserState.SigninChanged( FALSE );
+				guiActive->HandleNamedEvent( "ProfileSelected" );
+			}
+		}
+
+		// every level, for testing
+		if ( !idStr::Icmp( cmd, "listLevels" ) ) {
+			for ( int i = 0; i < 22; i++ ) {
+				guiActive->SetStateString( va( "LevelList_item_%d", i ), xenonLevels.names[ i ] );
+			}
+			guiActive->StateChanged( com_frameTime, true );
+		}
+
+		if ( !idStr::Icmp( cmd, "startLevel" ) ) {
+			cvarSystem->SetCVarString( "si_gameType", "singleplayer" );
+			int level = guiActive->State().GetInt( "LevelList_sel_0" );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "devmap %s\n", xenonLevels.maps[ level ] ) );
+		}
+
+		// only team games have team damage
+		if ( !idStr::Icmp( cmd, "venom_CheckTeamDamageSetting" ) ) {
+			const char *gameType;
+			if ( !idStr::Icmp( args.Argv( icmd++ ), "0" ) ) {
+				gameType = cvarSystem->GetCVarString( "si_gameType" );
+			} else {
+				gameType = cvarSystem->GetCVarString( "si_filter_gameType" );
+			}
+			if ( idStr::Icmp( gameType, "Team DM" ) && idStr::Icmp( gameType, "Any" ) ) {
+				guiActive->HandleNamedEvent( "TeamDamageDenied" );
+				cvarSystem->SetCVarInteger( "si_teamDamage", 0 );
+				cvarSystem->SetCVarInteger( "si_filter_teamDamage", -1 );
+			} else {
+				guiActive->HandleNamedEvent( "TeamDamagePermitted" );
+			}
+		}
+	}
+}
+#else
 void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 	// execute the command from the menu
 	int icmd;
@@ -2153,6 +3605,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
 		}
 	}
 }
+#endif
 
 /*
 ==============

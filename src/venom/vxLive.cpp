@@ -48,7 +48,21 @@ static const vxNameValue_t vxMaps[] = {
 extern idCVar		g_VenomInputControllerID;
 
 vxSearchHosts_t		xenonSearchHosts;
-static bool			xenonMapKnown[64];				// 0x829D5054: whether this console has the map of each match found. Name UNVERIFIED
+bool				xenonMapKnown[64];
+
+/*
+===========
+vxSearchHosts_t::FindHost
+===========
+*/
+XUID vxSearchHosts_t::FindHost( int result ) {
+	for ( int i = 0; i < num; i++ ) {
+		if ( results[i] == result ) {
+			return xuids[i];
+		}
+	}
+	return 0;
+}
 
 /*
 ===========

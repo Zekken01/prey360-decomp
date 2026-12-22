@@ -32,13 +32,13 @@ public:
 	int					GetDeaths( char player );						// 0x82806E58
 	int					GetScore( char player );						// 0x82806E78
 	void				ClearScores( void );							// 0x82806E98
-	bool				CheckTalking( char player );					// 0x82806EE8: counts the talking mark down
+	BOOL				CheckTalking( char player );					// 0x82806EE8: counts the talking mark down
 	char				FindPlayer( XUID xuid );						// 0x82806F20: -1 if not in the list
 	const char *		GetDisplayName( char row );						// 0x82807EC0
 	void				SetScoreboardValue( const char *name, int value );	// 0x82807EE0
 	void				SetScore( const char *name, int score, int deaths );	// 0x82807F88
 	void				SetReady( XUID xuid, int isReady );				// 0x82808120
-	bool				CheckTalking( XUID xuid );						// 0x82808178
+	BOOL				CheckTalking( XUID xuid );						// 0x82808178
 	void				SetTalking( XUID xuid, int isTalking );			// 0x828081F0
 	void				AddRecentPlayer( const char *name, XUID xuid );	// 0x82809858: keeps the last 16
 	void				AddFeedbackPlayer( const char *name, XUID xuid );	// 0x82809998
@@ -46,6 +46,9 @@ public:
 	void				RemovePlayer( XUID xuid );						// 0x82809EE8
 	void				AddPlayer( const char *name, XUID xuid, int team );	// 0x8280A028
 
+	char				GetRow( int row ) const {
+							return row >= numRows ? VX_SCORE_NONE : rows[row];
+						}
 	void				ClearFeedback( void ) { numFeedback = 0; numRecent = 0; }
 	void				SetTeamScores( int score0, int score1 ) { teamScores[0] = score0; teamScores[1] = score1; }
 

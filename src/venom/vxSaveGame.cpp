@@ -58,7 +58,7 @@ vxSaveGame::ToggleFilter
 Steps the leaderboard filters named by the flags to their next value
 =================
 */
-void vxSaveGame::ToggleFilter( int flags ) {
+int vxSaveGame::ToggleFilter( int flags ) {
 	if ( flags & VX_LB_VIEW_MASK ) {
 		int view = leaderboardFlags & VX_LB_VIEW_MASK;
 		if ( view == 1 ) {
@@ -80,6 +80,40 @@ void vxSaveGame::ToggleFilter( int flags ) {
 		leaderboardFlags ^= VX_LB_WHO_MASK;
 	}
 	firstRow = 0;
+	return leaderboardFlags;
+}
+
+/*
+=================
+vxSaveGame::SkillText
+=================
+*/
+const char *vxSaveGame::SkillText( int skill ) {
+	int num;
+
+	if ( skill == 0 ) {
+		num = 16425;
+	} else if ( skill == 1 || skill == 2 ) {
+		num = 16424;
+	} else if ( skill < 6 ) {
+		num = 16423;
+	} else if ( skill < 11 ) {
+		num = 16422;
+	} else if ( skill < 16 ) {
+		num = 16421;
+	} else if ( skill < 21 ) {
+		num = 16420;
+	} else if ( skill < 26 ) {
+		num = 16419;
+	} else if ( skill < 31 ) {
+		num = 16418;
+	} else if ( skill < 36 ) {
+		num = 16417;
+	} else {
+		num = 16452 - skill;
+	}
+	const char *text = va( "#str_%05d", num );
+	return common->GetLanguageDict()->GetString( text );
 }
 
 /*
@@ -378,14 +412,14 @@ vxSaveGame::PollLoad
 The size is 0 when the save can't be read, -1 when it is damaged
 =================
 */
-int vxSaveGame::PollLoad( int slot, void *unused, int *unusedSize, BOOL *isCreator ) {
+int vxSaveGame::PollLoad( int slot, void *unused, int *size, BOOL *isCreator ) {
 	DWORD	read;
 	void *	buffer = xenonAutosaveBuffer;
 
 	if ( state == 1 ) {
-		xenonSaveSize = VX_SAVE_SIZE;
+		*size = VX_SAVE_SIZE;
 		if ( !wcscmp( content[slot].szDisplayName, L"damaged" ) ) {
-			xenonSaveSize = -1;
+			*size = -1;
 			state = -1;
 			return 1;
 		}
@@ -394,26 +428,26 @@ int vxSaveGame::PollLoad( int slot, void *unused, int *unusedSize, BOOL *isCreat
 		}
 		DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
 		if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
-			xenonSaveSize = -1;
+			*size = -1;
 			state = -1;
 			return 1;
 		}
 		file = CreateFile( "load:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
 		if ( file != INVALID_HANDLE_VALUE ) {
 			memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
-			ReadFile( file, buffer, xenonSaveSize, NULL, &fileOverlapped );
+			ReadFile( file, buffer, *size, NULL, &fileOverlapped );
 			state = 2;
 			return 0;
 		}
 		XContentClose( "load", NULL );
-		xenonSaveSize = 0;
+		*size = 0;
 		state = -1;
 		return 1;
 	} else if ( state == 2 ) {
 		if ( GetOverlappedResult( file, &fileOverlapped, &read, FALSE ) ) {
 			CloseHandle( file );
 			XContentClose( "load", NULL );
-			xenonSaveSize = read;
+			*size = read;
 			memset( &overlapped, 0, sizeof( overlapped ) );
 			XContentGetCreator( ActiveController(), &content[slot], isCreator, NULL, &overlapped );
 			state = 3;
@@ -432,7 +466,7 @@ int vxSaveGame::PollLoad( int slot, void *unused, int *unusedSize, BOOL *isCreat
 		state = -1;
 		return 1;
 	}
-	xenonSaveSize = 0;
+	*size = 0;
 	state = -1;
 	return 1;
 }
@@ -537,7 +571,7 @@ vxSaveGame::PollNewest
 Opens each save in turn and compares the file times
 =================
 */
-int vxSaveGame::PollNewest( void ) {
+int vxSaveGame::PollNewest( int unused ) {
 	DWORD		result;
 	FILETIME	time;
 
@@ -585,7 +619,7 @@ int vxSaveGame::PollNewest( void ) {
 vxSaveGame::StartNewest
 =================
 */
-void vxSaveGame::StartNewest( void ) {
+void vxSaveGame::StartNewest( int unused ) {
 	if ( numContent == 0 ) {
 		return;
 	}

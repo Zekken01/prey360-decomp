@@ -281,7 +281,6 @@ idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
 vxSaveGame			xenonSaveGame;
 void *				xenonAutosaveBuffer;
-int					xenonSaveSize;
 bool				loadingThreadActive;
 extern idCVar			ven_UseBinPaks;
 extern idCVar			ven_CreateBinPaks;
@@ -2479,6 +2478,40 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 		const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
 		const char *friendlyName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name" ) );
 		guiLoading->SetStateString( "friendlyname", friendlyName );
+	}
+}
+
+/*
+===============
+idSessionLocal::LoadTestGui
+
+XENON: shows a map's loading screen with a picture and a text of the caller's choice. Name UNVERIFIED
+===============
+*/
+void idSessionLocal::LoadTestGui( int map, int string, int category ) {
+	idStr stripped = xenonSaveGame.loadScreens.maps[ map ].c_str();
+	stripped.StripFileExtension();
+	stripped.StripPath();
+
+	guiTest->SetStateFloat( "map_loading", 0.0f );
+	guiTest->SetStateString( "demo", common->GetLanguageDict()->GetString( "#str_02087" ) );
+	guiTest->SetStateString( "venomLoadingBG", va( "guis/assets/hawk4/loading/%s.tga", stripped.c_str() ) );
+
+	vxLoadScreen_t *screen = xenonSaveGame.loadScreens.Find( stripped, category );
+	guiTest->SetStateString( "venomLoadingImage", screen->image );
+	guiTest->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( screen->title ) );
+	char text[1024];
+	common->FixupKeyTranslations( common->GetLanguageDict()->GetString( screen->texts[ string % screen->numTexts ] ), text, sizeof( text ) );
+	guiTest->SetStateString( "venomLoadingText", text );
+
+	stripped = "game\\";
+	stripped += xenonSaveGame.loadScreens.maps[ map ].c_str();
+	stripped.StripFileExtension();
+	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, stripped, false );
+	if ( mapDecl ) {
+		const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
+		const char *friendlyName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name" ) );
+		guiTest->SetStateString( "friendlyname", friendlyName );
 	}
 }
 #else

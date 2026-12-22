@@ -102,12 +102,12 @@ void vxPlayerList::ClearScores( void ) {
 vxPlayerList::CheckTalking
 ===========
 */
-bool vxPlayerList::CheckTalking( char player ) {
+BOOL vxPlayerList::CheckTalking( char player ) {
 	if ( talking[player] > 0 ) {
 		talking[player]--;
-		return true;
+		return TRUE;
 	}
-	return false;
+	return FALSE;
 }
 
 /*
@@ -179,15 +179,15 @@ void vxPlayerList::SetReady( XUID xuid, int isReady ) {
 vxPlayerList::CheckTalking
 ===========
 */
-bool vxPlayerList::CheckTalking( XUID xuid ) {
+BOOL vxPlayerList::CheckTalking( XUID xuid ) {
 	char i = FindPlayer( xuid );
 	if ( i != -1 ) {
 		if ( talking[i] > 0 ) {
 			talking[i]--;
-			return true;
+			return TRUE;
 		}
 	}
-	return false;
+	return FALSE;
 }
 
 /*

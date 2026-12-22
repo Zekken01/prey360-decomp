@@ -650,3 +650,16 @@ Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect the
 - **`SetPixelShaderConstant` keeps its count argument.** LTCG folds the constant 1, but every caller still loads it into r6.
 - **A failed map change** on the server (`xenonMapChangeFailed`) ends the Live session instead of starting the map
   (`idAsyncServer::ExecuteMapChange`).
+
+### Main menu command handler (in progress)
+
+`idSessionLocal::HandleMainMenuCommands` (0x827FD7F0) is written in `Session_menu.cpp`: lobby, scoreboard,
+leaderboards, marketplace, loading screen viewer, quick match and resuming the newest save. In a small link of its
+own it is 34,956 bytes against retail's 34,716 and does not match yet. It has not been through a full relink, so the
+README numbers predate it.
+
+- The save size and the loading screen viewer's variables are statics of `Session_menu.cpp`. `vxSaveGame::PollLoad`
+  gets the size by pointer.
+- `vxPlayerList::CheckTalking` returns `BOOL`.
+- Still open: how the player list's row bounds check is written, `vxSaveGame::ToggleFilter` (retail stores in each
+  case, like a `switch`), `StartNewest` and `PollNewest`.

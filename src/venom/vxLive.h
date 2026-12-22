@@ -98,12 +98,15 @@ static const int VX_PORT_HOST		= 20000;		// messages to the host
 static const int VX_MAX_SEARCH_HOSTS	= 20;
 
 struct vxSearchHosts_t {							// who hosts each match found, for the gamer cards. Names UNVERIFIED
+	XUID				FindHost( int result );			// 0x82806940: 0 if unknown
+
 	int					num;							// 0x00
 	XUID				xuids[VX_MAX_SEARCH_HOSTS];		// 0x08
 	int					results[VX_MAX_SEARCH_HOSTS];	// 0xA8
 };
 
 extern vxSearchHosts_t	xenonSearchHosts;				// 0x836D7E20
+extern bool			xenonMapKnown[64];				// 0x829D5054: whether this console has the map of each match found. Name UNVERIFIED
 
 class vxLive {
 public:
