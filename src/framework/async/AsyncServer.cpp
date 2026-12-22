@@ -224,7 +224,7 @@ void idAsyncServer::Kill( void ) {
 	}
 
 #ifdef _XENON
-	if ( gameLocal.isMultiplayer && xenonStats.savedStats.matchesWon >= 10 ) {
+	if ( gameLocal.isMultiplayer && xenonStats.savedStats.rankedMatches >= 10 ) {
 		xenonStats.AwardAchievement( 21 );
 	}
 #endif

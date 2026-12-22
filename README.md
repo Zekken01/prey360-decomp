@@ -8,18 +8,18 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 **About 44% of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is about half of
-the code there is to write (60%).
+the code there is to write (64%).
 
-![done](https://img.shields.io/badge/done-43.7%25-brightgreen) ![close](https://img.shields.io/badge/close-16.5%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-27.6%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-12.2%25-red)
+![done](https://img.shields.io/badge/done-43.8%25-brightgreen) ![close](https://img.shields.io/badge/close-16.7%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.0%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-7.6%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 43.7% | 12,546 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,715 are already byte-identical). |
-| **Close** | 16.5% | 1,040 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
-| **XDK libraries** | 27.6% | 3,913 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 12.2% | 6,814 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
+| **Done** | 43.8% | 12,569 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,716 are already byte-identical). |
+| **Close** | 16.7% | 1,029 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **XDK libraries** | 32.0% | 5,866 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
+| **Not started** | 7.6% | 4,833 | Mostly code Venom wrote for the 360 with no source to start from: the D3D9 renderer, XAudio sound, pak files, Xbox Live, AltiVec math. |
 
 "Done" and "Close" come from `tools/coverage.py`, which links all of our code and looks for each
 function in retail.
@@ -115,6 +115,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/vtcmp.py` | Compares every retail vtable with ours slot by slot (through matched function names) to find interfaces whose virtuals moved. |
 | `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
 | `tools/commuted.py` | Lists functions that differ from retail only in commutative operand order. They still count as not matching. |
+| `tools/localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |
 | `tools/minilink.py` | Links only a few objects with LTCG and compares chosen functions. Tests a source change in about 30 seconds; confirm with a full `match.py` run. |
 | `tools/strdiff.py` | For every function paired with retail but not matching, lists the strings only our build or only retail references: where Venom removed code or added its own. |
 | `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |

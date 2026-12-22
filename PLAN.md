@@ -399,7 +399,10 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 - config/files_*.txt must have LF endings; cc.py now strips stray carriage returns and stops
   on a missing source.
 - Functions that differ only in the operand order of indexed loads, stores and adds
-  (tools/commuted.py): 8 functions, 33 KB. No source change found that controls it. Close: BuildMapList (operand order in the inlined idList::Append), the
+  (tools/commuted.py): the order follows the numbers LTCG gives a function's locals, so where a variable
+  is declared decides it: one `DWORD result;` shared by two calls, `vxPakFile *file;` at the top with
+  `for ( int i` in each loop. Unused locals change nothing. tools/localorder.py searches such changes.
+  Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
@@ -448,6 +451,8 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   host's once-a-second state (settings, players, game session), `HBR` a client's answer, `GETI` asks for a
   player's address, `SLQ` system link search, and `QUIT`, `SQUIT` (build mismatch), `RSQUIT` (ranked match
   running), `SFULL`. Two XSessions exist: the lobby's (0x180) and the game's (0x130).
+- **Library code twice:** d3dx9 and xgraphics both contain the shader compiler, so functions found at two
+  addresses are placed by link order (tools/libmatch.py). 32% of .text is XDK code.
 - **Player lists:** vxPlayerList (0x836D7528, 20 players for the gamer-card list) and the hosts of the
   matches found (0x836D7E20) are separate globals. vxVoice wraps XHV. vxContent mounts downloaded maps.
 - **LTCG source-form lessons:** extra parentheses change the order of float multiplies; the order of case

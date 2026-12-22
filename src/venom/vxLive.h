@@ -79,7 +79,7 @@ struct vxStatsTask_t {								// a pending XSessionWriteStats. Names UNVERIFIED
 	XUSER_PROPERTY		stats[8];						// 0x68: five are used
 	bool				unknown128;						// 0x128: UNKNOWN, true
 	XOVERLAPPED			overlapped;						// 0x12C
-	bool				unknown148;						// 0x148: UNKNOWN, true
+	bool				leaving;						// 0x148: remove the player from the sessions afterwards
 };
 
 struct vxAward_t {									// a player's line in SplitAwards. Names UNVERIFIED
@@ -150,7 +150,8 @@ public:
 	void				Disconnect7( netadr_t from, const idBitMsg &msg );		// 0x827CD920: these two end the session with a reason. UNVERIFIED names
 	void				Disconnect1( netadr_t from, const idBitMsg &msg );		// 0x827CD980
 	void				ToggleReady( void );			// 0x827CDB88: the host's starts the match
-	vxJoinTask_t *		NewJoinTask( int num, int joining );
+	vxJoinTask_t *		NewJoinTask( int num, int joining );		// helpers, inlined
+	vxJoinTask_t *		NewPublicJoinTask( int num );
 	void				RemovePeer( int num );			// 0x827CDD38: drops a player from the match
 	void				CheckTimeouts( void );			// 0x827CE730
 	bool				JoinMatch( int result, bool invited );	// 0x827CEB80
@@ -165,8 +166,8 @@ public:
 	void				ReadJoin( netadr_t from, const idBitMsg &msg );	// 0x827CF708: the LC message
 	void				ReadPlayerList( netadr_t from, const idBitMsg &msg );	// 0x827D2178: the host's HB message
 	void				ClientFrame( void );			// 0x827D2B70
-	void				StartRankedGame( void );		// 0x827D83A0: UNVERIFIED names
-	void				StartSystemLinkGame( void );	// 0x827D87C0
+	void				JoinGame( void );				// 0x827D83A0: a client enters the game session. UNVERIFIED names
+	void				JoinSystemLinkGame( void );		// 0x827D87C0
 	int					SelectedResult( void );			// 0x827D35E8: the match picked in the menu
 	int					NumPeersWithout( ULONGLONG content );	// 0x827D3608: players who lack a content package
 	ULONGLONG			ResultContent( int result );	// 0x827D3650: the content packages a match needs
@@ -183,12 +184,15 @@ public:
 	void				ClientHeard( int num );			// 0x827D3748: notes when a player's peer was last heard. UNVERIFIED names
 	void				StartSession( void );			// 0x827CD9E8: "XSession Started"
 	void				SessionFailed( void );			// 0x827D5C90: UNVERIFIED name
-	void				VenomLive7D48( void );			// 0x827D7D48
-	bool				VenomLive8000( void );			// 0x827D8000: hosts a match from the si_ settings; fails unless signed in to Live
-	void				VenomLive8E80( void );			// 0x827D8E80: steps the XSession task
+	void				MatchEnd( void );				// 0x827D5E58: scores, awards and leaderboards. UNVERIFIED names
+	bool				HostSystemLinkGame( void );		// 0x827D7D48: creates the game session from the si_ settings
+	bool				HostGame( void );				// 0x827D8000: the same on Live; fails unless signed in
+	void				LeaveMatch( void );				// 0x827D8378: the match ended early
+	void				AddPlayersToGame( void );		// 0x827D8B68: starts the game server and registers everyone
+	void				GameSessionFrame( void );		// 0x827D8E80: steps the game session's XSession task
 	void				CreateAndSearchFrame( void );	// 0x827D1ED0: steps session creation and searches. UNVERIFIED names
 	void				LobbyFrame( void );				// 0x827D2FB8
-	void				VenomLive6BD8( void );			// 0x827D6BD8
+	void				TasksFrame( void );				// 0x827D6BD8: finishes joinTasks and statsTasks
 
 	XNADDR				xnaddr;							// 0x00: the title's address, waited for by Init
 	byte				unknown024[0x28 - 0x24];		// UNKNOWN
@@ -219,7 +223,7 @@ public:
 	HANDLE				session130;						// 0x130: an XSession handle, INVALID_HANDLE_VALUE when closed. UNVERIFIED role
 	byte				unknown134[0x138 - 0x134];		// UNKNOWN
 	ULONGLONG			nonce;							// 0x138: from XNetRandom
-	int					unknown140;						// 0x140: UNKNOWN
+	DWORD				gameFlags;						// 0x140: XSESSION_CREATE_ of the game session
 	XSESSION_INFO		info144;						// 0x144: the game session, sent to the clients
 	HANDLE				session180;						// 0x180: a second XSession handle. UNVERIFIED role
 	ULONGLONG			nonce188;						// 0x188
@@ -236,7 +240,9 @@ public:
 	idList<vxJoinTask_t *>	joinTasks;					// 0x1CA0
 	idList<vxStatsTask_t *>	statsTasks;					// 0x1CB0
 	idList<vxMapEntry_t *>	mapEntries;				// 0x1CC0: maps beyond the built-in eight. UNVERIFIED
-	byte				unknown1CD0[0x1CDC - 0x1CD0];	// UNKNOWN
+	DWORD				gameCreateFlags;				// 0x1CD0: the game session being created
+	DWORD				gameCreatePublicSlots;			// 0x1CD4
+	DWORD				gameCreatePrivateSlots;			// 0x1CD8
 	XOVERLAPPED			taskOverlapped;					// 0x1CDC: the pending XSession task
 	DWORD				createFlags;					// 0x1CF8: the session being created
 	DWORD				createPublicSlots;				// 0x1CFC

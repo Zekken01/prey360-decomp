@@ -377,7 +377,7 @@ void idAsyncNetwork::SpawnServer_f( const idCmdArgs &args ) {
 #ifdef _XENON
 	cvarSystem->SetCVarBool( "si_pure", false );
 	if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-		vxLive::GetInstance()->VenomLive8000();
+		vxLive::GetInstance()->HostGame();
 	}
 #else
 	// use serverMapRestart if we already have a running server

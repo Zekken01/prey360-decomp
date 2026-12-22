@@ -3,13 +3,17 @@
 The libraries ship as ordinary COFF objects (big-endian PowerPC code), so each function's bytes and
 relocations are known exactly: relocated fields are ignored and the rest must be identical.
 
+Some code is in the image more than once (d3dx9 and xgraphics each contain the shader compiler). Those
+functions are placed by link order: the linker keeps each object's functions together and in order, so
+a function must lie between the placed functions before and after it in its object.
+
 Usage: python tools/libmatch.py [lib names...]     (default: the release libraries listed below)
 Writes config/libmatch.txt: <retail VA> <size> <lib>:<member> <symbol>
 """
 import os, sys, struct, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pe, xdk
-from match import ORIG, ROOT, _build_index
+from match import ORIG, ROOT
 
 LIBDIR = os.path.join(xdk.XDK, "lib", "xbox") if hasattr(xdk, "XDK") else None
 
@@ -68,12 +72,14 @@ def coff_functions(obj):
             return obj[o:obj.index(b"\0", o)].decode("latin1")
         return raw.rstrip(b"\0").decode("latin1")
 
-    names = collections.defaultdict(list)
+    names, funcs = collections.defaultdict(list), collections.defaultdict(set)
     i = 0
     while i < nsym:
         raw, value, secno, typ, cls, naux = struct.unpack_from("<8sIhHBB", obj, symptr + 18 * i)
         if secno > 0 and cls in (2, 3) and naux == 0:
             names[secno - 1].append((value, symname(raw), cls))
+            if typ == 0x20:
+                funcs[secno - 1].add((value, symname(raw)))
         i += 1 + naux
     out = []
     for k, (rsize, rptr, relptr, nrel, ch) in enumerate(secs):
@@ -90,13 +96,49 @@ def coff_functions(obj):
                 masks[loc // 4] |= RELMASK.get(typ, 0xFFFFFFFF)
         syms = sorted(names[k])
         # Split the section at each external function symbol (one per COMDAT with /Gy, several otherwise).
-        starts = [v for v, n, c in syms if c == 2 and v % 4 == 0] or [syms[0][0]]
+        starts = [v for v, n, c in syms if (c == 2 or (v, n) in funcs[k]) and v % 4 == 0] or [syms[0][0]]
         starts = sorted(set(starts))
         for j, s in enumerate(starts):
             e = starts[j + 1] if j + 1 < len(starts) else rsize
             nm = next(n for v, n, c in syms if v == s)
             out.append((nm, code[s:e], masks[s // 4:e // 4]))
     return out
+
+
+def build_index(raw):
+    """Every offset at which each pair of words occurs."""
+    idx = collections.defaultdict(list)
+    for o in range(0, len(raw) - 7, 4):
+        idx[raw[o:o + 8]].append(o)
+    return idx
+
+
+def find_all(code, words, masks, n, raw, idx, limit=400):
+    """Offsets in raw where the function's unmasked bits are found."""
+    best = None
+    for i in range(n - 1):      # the rarest pair of whole words; the prologue's are everywhere
+        if not masks[i] and not masks[i + 1]:
+            at = idx.get(code[4 * i:4 * i + 8], ())
+            if best is None or len(at) < len(best[1]):
+                best = (i, at)
+                if len(at) < 4:
+                    break
+    if best is None or len(best[1]) > 20000:
+        return None
+    k = best[0]
+    hits = []
+    for c in best[1]:
+        st = c - 4 * k
+        if st < 0 or st + 4 * n > len(raw):
+            continue
+        for i in range(n):
+            if (words[i] ^ struct.unpack_from(">I", raw, st + 4 * i)[0]) & ~masks[i] & 0xFFFFFFFF:
+                break
+        else:
+            hits.append(st)
+            if len(hits) > limit:
+                return None
+    return hits
 
 
 def main():
@@ -107,42 +149,69 @@ def main():
     text = img.section(".text")[0]
     base = img.image_base + text.rva
     raw = img.read(base, text.vsize)
-    idx = _build_index(raw)
-    found, rows = {}, []
+    idx = build_index(raw)
+    objs = []       # (lib, member, [(symbol, size, hits)])
     for lib in libs:
         p = os.path.join(libdir, lib)
         if not os.path.exists(p):
             print("missing", lib)
             continue
-        nf = nb = 0
         for mname, obj in ar_members(open(p, "rb").read()):
+            rows = []
             for sym, code, masks in coff_functions(obj):
                 n = len(code) // 4
                 while n and code[4 * n - 4:4 * n] == b"\0\0\0\0" and not masks[n - 1]:
                     n -= 1
-                if n < 3:
+                if n < 2:
                     continue
                 words = struct.unpack(">%dI" % n, code[:4 * n])
-                k = next((i for i in range(n - 1) if not masks[i] and not masks[i + 1]), None)
-                if k is None:
+                hits = find_all(code, words, masks, n, raw, idx)
+                if hits:
+                    rows.append((sym, 4 * n, hits))
+            if rows:
+                objs.append((lib, mname.split("\\")[-1], rows))
+    taken, out = {}, []
+
+    def place(o, j, st):
+        lib, mname, rows = objs[o]
+        sym, size, _ = rows[j]
+        taken[st] = (o, j)
+        spot[o][j] = st
+        out.append((base + st, size, "%s:%s" % (lib, mname), sym))
+
+    spot = [[None] * len(o[2]) for o in objs]
+    for o, (lib, mname, rows) in enumerate(objs):
+        for j, (sym, size, hits) in enumerate(rows):
+            if len(hits) == 1 and size >= 12 and hits[0] not in taken:
+                place(o, j, hits[0])
+    print("unique: %d functions, %d bytes" % (len(out), sum(r[1] for r in out)))
+    again = True
+    while again:
+        again = False
+        for o, (lib, mname, rows) in enumerate(objs):
+            for j, (sym, size, hits) in enumerate(rows):
+                if spot[o][j] is not None:
                     continue
-                hits = []
-                for c in idx.get(code[4 * k:4 * k + 8], ()):
-                    st = c - 4 * k
-                    if st < 0 or st + 4 * n > len(raw):
-                        continue
-                    rw = struct.unpack_from(">%dI" % n, raw, st)
-                    if all((a ^ b) & ~m & 0xFFFFFFFF == 0 for a, b, m in zip(words, rw, masks)):
-                        hits.append(st)
-                        if len(hits) > 1:
-                            break
-                if len(hits) == 1 and base + hits[0] not in found:
-                    found[base + hits[0]] = 4 * n
-                    rows.append((base + hits[0], 4 * n, "%s:%s" % (lib, mname.split("\\")[-1]), sym))
-                    nf += 1
-                    nb += 4 * n
-        print("%-16s %6d functions %8d bytes" % (lib, nf, nb))
-    rows.sort()
+                lo = next((spot[o][i] for i in range(j - 1, -1, -1) if spot[o][i] is not None), None)
+                hi = next((spot[o][i] for i in range(j + 1, len(rows)) if spot[o][i] is not None), None)
+                if lo is None and hi is None:
+                    continue
+                if lo is None:
+                    lo = hi - 0x4000
+                if hi is None:
+                    hi = lo + 0x4000
+                c = [h for h in hits if lo < h < hi and h not in taken]
+                if len(c) == 1:
+                    place(o, j, c[0])
+                    again = True
+    print("by link order: %d functions, %d bytes" % (len(out), sum(r[1] for r in out)))
+    out.sort()
+    # A function inside another placed one is a chance match of a shorter one.
+    rows, end = [], 0
+    for r in out:
+        if r[0] >= end:
+            rows.append(r)
+            end = r[0] + r[1]
     with open(os.path.join(ROOT, "config", "libmatch.txt"), "w", newline="\n") as f:
         for va, n, where, sym in rows:
             f.write("%08x %6d %s %s\n" % (va, n, where, sym))

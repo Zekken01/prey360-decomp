@@ -152,7 +152,7 @@ void vxPlayerList::SetScoreboardValue( const char *name, int value ) {
 vxPlayerList::SetScore
 ===========
 */
-void vxPlayerList::SetScore( const char *name, char score, char numDeaths ) {
+void vxPlayerList::SetScore( const char *name, int score, int numDeaths ) {
 	for ( int i = 0; i < numPlayers; i++ ) {
 		if ( names[i] == name ) {
 			scores[i] = score;

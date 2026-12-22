@@ -656,11 +656,11 @@ void vxStats::LevelCompleted( const char *map, bool wicked ) {
 vxStats::MatchFinished
 ===========
 */
-void vxStats::MatchFinished( bool won ) {
-	if ( won ) {
-		savedStats.matchesWon++;
+void vxStats::MatchFinished( bool ranked ) {
+	if ( ranked ) {
+		savedStats.rankedMatches++;
 	}
-	if ( savedStats.matchesWon >= 10 ) {
+	if ( savedStats.rankedMatches >= 10 ) {
 		AwardAchievement( 21 );
 	}
 }
@@ -670,7 +670,7 @@ void vxStats::MatchFinished( bool won ) {
 vxStats::StartMatch
 ===========
 */
-void vxStats::StartMatch( void ) {
+void vxStats::StartMatch( bool ranked ) {
 	if ( !achievementsRead ) {
 		ReadAchievements();
 	}

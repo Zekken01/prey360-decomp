@@ -1572,29 +1572,28 @@ vxPak::MarkAllFiles
 ===========
 */
 void vxPak::MarkAllFiles( bool keep ) {
-	int i;
-
-	for ( i = 0; i < sets[0].files.Num(); i++ ) {
-		vxPakFile *file = sets[0].files[i];
-		if ( file != NULL ) {
+	vxPakFile *file;
+	for ( int i = 0; i < sets[0].files.Num(); i++ ) {
+		file = sets[0].files[i];
+		if ( file ) {
 			file->keep = keep;
 		}
 	}
-	for ( i = 0; i < sets[1].files.Num(); i++ ) {
-		vxPakFile *file = sets[1].files[i];
-		if ( file != NULL ) {
+	for ( int i = 0; i < sets[1].files.Num(); i++ ) {
+		file = sets[1].files[i];
+		if ( file ) {
 			file->keep = keep;
 		}
 	}
-	for ( i = 0; i < sets[2].files.Num(); i++ ) {
-		vxPakFile *file = sets[2].files[i];
-		if ( file != NULL ) {
+	for ( int i = 0; i < sets[2].files.Num(); i++ ) {
+		file = sets[2].files[i];
+		if ( file ) {
 			file->keep = keep;
 		}
 	}
-	for ( i = 0; i < sets[3].files.Num(); i++ ) {
-		vxPakFile *file = sets[3].files[i];
-		if ( file != NULL ) {
+	for ( int i = 0; i < sets[3].files.Num(); i++ ) {
+		file = sets[3].files[i];
+		if ( file ) {
 			file->keep = keep;
 		}
 	}

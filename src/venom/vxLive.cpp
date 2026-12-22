@@ -705,12 +705,12 @@ void vxLive::ToggleReady( void ) {
 			peers[i]->score[3] = 0;
 		}
 		if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-			VenomLive7D48();
+			HostSystemLinkGame();
 		} else {
 			if ( ranked ) {
 				XNetQosListen( &info194.sessionID, NULL, 0, 4096, XNET_QOS_LISTEN_RELEASE );
 			}
-			VenomLive8000();
+			HostGame();
 		}
 		hostState = 3;
 	}
@@ -726,6 +726,18 @@ ID_INLINE vxJoinTask_t *vxLive::NewJoinTask( int num, int joining ) {
 	memset( &joinTask->overlapped, 0, sizeof( joinTask->overlapped ) );
 	joinTask->joining = joining;
 	joinTask->privateSlot = peers[num]->privateSlot;
+	joinTask->xuid = peers[num]->xuid;
+	joinTask->unknown30 = 0;
+	joinTask->nameHash = idStr::Hash( peers[num]->name );
+	joinTask->overlapped.dwCompletionContext = joinTask->nameHash;
+	return joinTask;
+}
+
+ID_INLINE vxJoinTask_t *vxLive::NewPublicJoinTask( int num ) {
+	vxJoinTask_t *joinTask = new vxJoinTask_t;
+	memset( &joinTask->overlapped, 0, sizeof( joinTask->overlapped ) );
+	joinTask->joining = 1;
+	joinTask->privateSlot = FALSE;
 	joinTask->xuid = peers[num]->xuid;
 	joinTask->unknown30 = 0;
 	joinTask->nameHash = idStr::Hash( peers[num]->name );
@@ -751,7 +763,7 @@ void vxLive::RemovePeer( int num ) {
 	if ( ranked && session130 != INVALID_HANDLE_VALUE && ( ( isHost && hostState >= 8 ) || ( !isHost && local.state >= 6 ) ) ) {
 		vxStatsTask_t *statsTask = new vxStatsTask_t;
 		statsTask->unknown128 = true;
-		statsTask->unknown148 = true;
+		statsTask->leaving = true;
 		statsTask->xuid = peers[num]->xuid;
 		statsTask->skill[0].dwPropertyId = X_PROPERTY_RELATIVE_SCORE;
 		statsTask->skill[0].value.nData = 0;
@@ -1167,15 +1179,13 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		return;
 	}
 	DWORD clientAddr = *(DWORD *)from.ip;
-	bool found = false;
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		if ( peers[i]->xuid == xuid ) {
 			common->Printf( "LobbyConnect : Client already Exists %s\n", peers[i]->name );
-			found = true;
-			break;
+			goto reply;
 		}
 	}
-	if ( !found ) {
+	{
 		int numPrivate = 0;
 		int numPublic = 1;
 		for ( int j = 0; j < peers.Num(); j++ ) {
@@ -1240,6 +1250,7 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		xenonVoice.AddPlayer( xuid );
 		joinTasks.Append( joinTask );
 	}
+reply:
 	idBitMsg outMsg;
 	byte buffer[MAX_MESSAGE_SIZE];
 	outMsg.Init( buffer, sizeof( buffer ) );
@@ -1763,9 +1774,9 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 					peers[i]->score[3] = 0;
 				}
 				if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-					StartSystemLinkGame();
+					JoinSystemLinkGame();
 				} else {
-					StartRankedGame();
+					JoinGame();
 				}
 			}
 		}
@@ -2816,6 +2827,557 @@ void vxLive::LeaveSession( void ) {
 
 /*
 ===========
+vxLive::MatchEnd
+
+Shows the results, and on Live writes every player's leaderboard rows
+===========
+*/
+void vxLive::MatchEnd( void ) {
+	vxAward_t awards[VX_MAX_PLAYERS];
+	DWORD result;
+	int i;
+
+	common->Printf( "***************\n MATCH END \n********************\n" );
+	if ( ranked ) {
+		for ( i = 0; i < peers.Num(); i++ ) {
+			vxStatEntry_t *stats = xenonStats.GetStats( peers[i]->name );
+			awards[i].score = 0 > stats->kills ? 0 : stats->kills;
+			awards[i].deaths = stats->deaths;
+		}
+		vxStatEntry_t *stats = xenonStats.GetStats( local.name );
+		awards[i].score = 0 > stats->kills ? 0 : stats->kills;
+		awards[i].deaths = stats->deaths;
+	} else {
+		for ( i = 0; i < peers.Num(); i++ ) {
+			awards[i].score = 0 > peers[i]->score[0] ? 0 : peers[i]->score[0];
+			awards[i].deaths = peers[i]->score[1];
+		}
+		awards[i].score = 0 > local.score[0] ? 0 : local.score[0];
+		awards[i].deaths = local.score[1];
+	}
+	int localNum = i;
+	SplitAwards( awards, peers.Num() + 1 );
+	for ( i = 0; i < peers.Num(); i++ ) {
+		xenonPlayerList.SetScoreboardValue( peers[i]->name, awards[i].award );
+	}
+	xenonPlayerList.SetScoreboardValue( local.name, awards[i].award );
+	if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+		for ( i = 0; i < peers.Num(); i++ ) {
+			xenonPlayerList.AddFeedbackPlayer( peers[i]->name, peers[i]->xuid );
+		}
+	}
+	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	if ( teams ) {
+		xenonPlayerList.SetTeamScores( teamScores[0], teamScores[1] );
+	}
+	if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+		for ( i = 0; i < peers.Num(); i++ ) {
+			xenonPlayerList.SetScore( peers[i]->name, peers[i]->score[0], peers[i]->score[1] );
+		}
+		xenonPlayerList.SetScore( local.name, local.score[0], local.score[1] );
+		result = XSessionEnd( session130, &taskOverlapped );
+		if ( result != ERROR_IO_PENDING && result != ERROR_SUCCESS ) {
+			SessionFailed();
+			return;
+		}
+		if ( isHost ) {
+			hostState = 10;
+		} else {
+			local.state = 8;
+		}
+	} else {
+		vxStatEntry_t *stats = xenonStats.GetStats( local.name );
+		vxStatsTask_t *statsTask = new vxStatsTask_t;
+		statsTask->unknown128 = true;
+		statsTask->leaving = false;
+		statsTask->xuid = local.xuid;
+		statsTask->skill[0].dwPropertyId = X_PROPERTY_RELATIVE_SCORE;
+		statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
+		statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
+		statsTask->skill[1].dwPropertyId = X_PROPERTY_SESSION_TEAM;
+		statsTask->skill[1].value.type = XUSER_DATA_TYPE_INT32;
+		if ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ) {
+			statsTask->skill[1].value.nData = local.team;
+		} else {
+			statsTask->skill[1].value.nData = idStr::Hash( local.name );
+		}
+		statsTask->stats[0].dwPropertyId = 0x2000000D;
+		statsTask->stats[0].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[0].value.i64Data = 0 > stats->kills ? 0 : stats->kills;
+		statsTask->stats[1].dwPropertyId = 0x2000000E;
+		statsTask->stats[1].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[1].value.i64Data = stats->wrenchKills;
+		statsTask->stats[2].dwPropertyId = 0x2000000F;
+		statsTask->stats[2].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[2].value.i64Data = stats->bowKills;
+		statsTask->stats[3].dwPropertyId = 0x20000010;
+		statsTask->stats[3].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[3].value.i64Data = (DWORD)stats->suicides;
+		statsTask->stats[4].dwPropertyId = 0x20000011;
+		statsTask->stats[4].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[4].value.i64Data = stats->deaths;
+		statsTask->stats[5].dwPropertyId = 0x20000012;
+		statsTask->stats[5].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[5].value.i64Data = awards[localNum].award;
+		statsTask->stats[6].dwPropertyId = 0x20000013;
+		statsTask->stats[6].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[6].value.i64Data = 1;
+		statsTask->stats[7].dwPropertyId = 0x20000014;
+		statsTask->stats[7].value.type = XUSER_DATA_TYPE_INT64;
+		statsTask->stats[7].value.i64Data = local.score[3];
+		statsTask->views[0].dwViewId = skillView;
+		statsTask->views[0].dwNumProperties = 2;
+		statsTask->views[0].pProperties = statsTask->skill;
+		statsTask->views[1].dwViewId = statsViews[0];
+		statsTask->views[1].dwNumProperties = 8;
+		statsTask->views[1].pProperties = statsTask->stats;
+		statsTask->views[2].dwViewId = statsViews[1];
+		statsTask->views[2].dwNumProperties = 8;
+		statsTask->views[2].pProperties = statsTask->stats;
+		statsTask->views[3].dwViewId = statsViews[2];
+		statsTask->views[3].dwNumProperties = 8;
+		statsTask->views[3].pProperties = statsTask->stats;
+		memset( &statsTask->overlapped, 0, sizeof( statsTask->overlapped ) );
+		result = XSessionWriteStats( session130, statsTask->xuid, 4, statsTask->views, &statsTask->overlapped );
+		if ( result != ERROR_IO_PENDING && result != ERROR_SUCCESS ) {
+			SessionFailed();
+			return;
+		}
+		statsTasks.Append( statsTask );
+		if ( !ranked ) {
+			for ( i = 0; i < peers.Num(); i++ ) {
+				xenonPlayerList.SetScore( peers[i]->name, peers[i]->score[0], peers[i]->score[1] );
+			}
+			xenonPlayerList.SetScore( local.name, local.score[0], local.score[1] );
+		} else {
+			if ( local.score[3] == 1 ) {
+				xenonStats.AwardRankedAchievement();
+			}
+			for ( i = 0; i < peers.Num(); i++ ) {
+				stats = xenonStats.GetStats( peers[i]->name );
+				xenonPlayerList.SetScore( peers[i]->name, stats->kills, stats->deaths );
+			}
+			stats = xenonStats.GetStats( local.name );
+			xenonPlayerList.SetScore( local.name, stats->kills, stats->deaths );
+			for ( i = 0; i < peers.Num(); i++ ) {
+				vxStatEntry_t *stats = xenonStats.GetStats( peers[i]->name );
+				vxStatsTask_t *statsTask = new vxStatsTask_t;
+				statsTask->unknown128 = true;
+				statsTask->leaving = false;
+				statsTask->xuid = peers[i]->xuid;
+				statsTask->skill[0].dwPropertyId = X_PROPERTY_RELATIVE_SCORE;
+				statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
+				statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
+				statsTask->skill[1].dwPropertyId = X_PROPERTY_SESSION_TEAM;
+				statsTask->skill[1].value.type = XUSER_DATA_TYPE_INT32;
+				if ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ) {
+					statsTask->skill[1].value.nData = peers[i]->team;
+				} else {
+					statsTask->skill[1].value.nData = idStr::Hash( peers[i]->name );
+				}
+				statsTask->stats[0].dwPropertyId = 0x2000000D;
+				statsTask->stats[0].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[0].value.i64Data = stats->kills;
+				statsTask->stats[1].dwPropertyId = 0x2000000E;
+				statsTask->stats[1].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[1].value.i64Data = stats->wrenchKills;
+				statsTask->stats[2].dwPropertyId = 0x2000000F;
+				statsTask->stats[2].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[2].value.i64Data = stats->bowKills;
+				statsTask->stats[3].dwPropertyId = 0x20000010;
+				statsTask->stats[3].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[3].value.i64Data = (DWORD)stats->suicides;
+				statsTask->stats[4].dwPropertyId = 0x20000011;
+				statsTask->stats[4].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[4].value.i64Data = stats->deaths;
+				statsTask->stats[5].dwPropertyId = 0x20000012;
+				statsTask->stats[5].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[5].value.i64Data = awards[i].award;
+				statsTask->stats[6].dwPropertyId = 0x20000013;
+				statsTask->stats[6].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[6].value.i64Data = 1;
+				statsTask->stats[7].dwPropertyId = 0x20000014;
+				statsTask->stats[7].value.type = XUSER_DATA_TYPE_INT64;
+				statsTask->stats[7].value.i64Data = peers[i]->score[3];
+				statsTask->views[0].dwViewId = skillView;
+				statsTask->views[0].dwNumProperties = 2;
+				statsTask->views[0].pProperties = statsTask->skill;
+				statsTask->views[1].dwViewId = statsViews[0];
+				statsTask->views[1].dwNumProperties = 8;
+				statsTask->views[1].pProperties = statsTask->stats;
+				statsTask->views[2].dwViewId = statsViews[1];
+				statsTask->views[2].dwNumProperties = 8;
+				statsTask->views[2].pProperties = statsTask->stats;
+				statsTask->views[3].dwViewId = statsViews[2];
+				statsTask->views[3].dwNumProperties = 8;
+				statsTask->views[3].pProperties = statsTask->stats;
+				memset( &statsTask->overlapped, 0, sizeof( statsTask->overlapped ) );
+				result = XSessionWriteStats( session130, statsTask->xuid, 4, statsTask->views, &statsTask->overlapped );
+				if ( result != ERROR_IO_PENDING && result != ERROR_SUCCESS ) {
+					SessionFailed();
+					return;
+				}
+				statsTasks.Append( statsTask );
+			}
+		}
+		if ( isHost ) {
+			hostState = 9;
+		} else {
+			local.state = 7;
+		}
+	}
+	local.clientNum = -1;
+	xenonStats.MatchFinished( ranked );
+	if ( ranked ) {
+		unknown2048 = true;
+	}
+	teamVoice = false;
+}
+
+/*
+===========
+vxLive::TasksFrame
+
+Players whose leaderboard rows are written may then leave the sessions
+===========
+*/
+void vxLive::TasksFrame( void ) {
+	for ( int i = 0; i < joinTasks.Num(); i++ ) {
+		if ( XHasOverlappedIoCompleted( &joinTasks[i]->overlapped ) ) {
+			if ( XGetOverlappedExtendedError( &joinTasks[i]->overlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+				return;
+			}
+			common->Printf( "Successfully %s (%u)\n", joinTasks[i]->joining ? "added" : "removed", joinTasks[i]->nameHash );
+			delete joinTasks[i];
+			joinTasks.RemoveIndex( i );
+			i = 0;
+		}
+	}
+	if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+		return;
+	}
+	DWORD result;
+	for ( int i = 0; i < statsTasks.Num(); i++ ) {
+		if ( XHasOverlappedIoCompleted( &statsTasks[i]->overlapped ) ) {
+			if ( XGetOverlappedExtendedError( &statsTasks[i]->overlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+				return;
+			}
+			common->Printf( "Stats added for (%u)\n", statsTasks[i]->xuid );
+			if ( statsTasks[i]->leaving ) {
+				common->Printf( "Stat remove for (%u)\n", statsTasks[i]->xuid );
+				vxJoinTask_t *joinTask = new vxJoinTask_t;
+				memset( &joinTask->overlapped, 0, sizeof( joinTask->overlapped ) );
+				joinTask->joining = 0;
+				joinTask->privateSlot = FALSE;
+				joinTask->xuid = statsTasks[i]->xuid;
+				joinTask->unknown30 = 0;
+				joinTask->nameHash = 0;
+				joinTask->overlapped.dwCompletionContext = 0;
+				result = XSessionLeaveRemote( session180, 1, &joinTask->xuid, &joinTask->overlapped );
+				if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+					delete joinTask;
+					SessionFailed();
+					return;
+				}
+				joinTasks.Append( joinTask );
+				if ( session130 != INVALID_HANDLE_VALUE ) {
+					vxJoinTask_t *joinTask = new vxJoinTask_t;
+					memset( &joinTask->overlapped, 0, sizeof( joinTask->overlapped ) );
+					joinTask->joining = 0;
+					joinTask->privateSlot = FALSE;
+					joinTask->xuid = statsTasks[i]->xuid;
+					joinTask->unknown30 = 0;
+					joinTask->nameHash = 0;
+					joinTask->overlapped.dwCompletionContext = 0;
+					result = XSessionLeaveRemote( session130, 1, &joinTask->xuid, &joinTask->overlapped );
+					if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+						delete joinTask;
+						SessionFailed();
+						return;
+					}
+					joinTasks.Append( joinTask );
+				}
+			}
+			delete statsTasks[i];
+			statsTasks.RemoveIndex( i );
+			i = 0;
+		}
+	}
+}
+
+/*
+===========
+vxLive::HostSystemLinkGame
+===========
+*/
+bool vxLive::HostSystemLinkGame( void ) {
+	cvarSystem->GetCVarInteger( "si_teamDamage" );
+	int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
+	int numPrivate = cvarSystem->GetCVarInteger( "si_privateSlots" );
+	cvarSystem->GetCVarInteger( "si_fragLimit" );
+	cvarSystem->GetCVarInteger( "si_timeLimit" );
+	int newGameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+	int newMap = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
+	int numPublic = maxPlayers - numPrivate;
+	isHost = true;
+	hostXnaddr = xnaddr;
+	unknown58 = unknown28;
+	map = newMap;
+	lobbyPrivateSlots = numPrivate;
+	lobbyPublicSlots = numPublic;
+	gameType = newGameType;
+	ranked = false;
+	if ( !InitLocalPlayer() ) {
+		SessionFailed();
+		return false;
+	}
+	XUserSetContext( local.controllerID, 1, newMap );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, newGameType );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
+	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
+	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
+	gameCreateFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_PEER_NETWORK;
+	gameCreatePublicSlots = numPublic + numPrivate;
+	gameCreatePrivateSlots = 0;
+	memset( &taskOverlapped, 0, sizeof( taskOverlapped ) );
+	taskOverlapped.dwCompletionContext = 1;
+	DWORD result = XSessionCreate( gameCreateFlags, local.controllerID, gameCreatePublicSlots, gameCreatePrivateSlots, &nonce, &info144, &taskOverlapped, &session130 );
+	AsyncStarted( 1 );
+	task = 1;
+	if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+		SessionFailed();
+		return false;
+	}
+	return true;
+}
+
+/*
+===========
+vxLive::HostGame
+===========
+*/
+bool vxLive::HostGame( void ) {
+	if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) != eXUserSigninState_SignedInToLive ) {
+		SessionFailed();
+		return false;
+	}
+	cvarSystem->GetCVarInteger( "si_teamDamage" );
+	int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
+	int numPrivate = cvarSystem->GetCVarInteger( "si_privateSlots" );
+	cvarSystem->GetCVarInteger( "si_fragLimit" );
+	cvarSystem->GetCVarInteger( "si_timeLimit" );
+	int newGameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+	int newMap = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
+	int numPublic = maxPlayers - numPrivate;
+	bool isRanked = cvarSystem->GetCVarBool( "si_RankedMatch" );
+	isHost = true;
+	hostXnaddr = xnaddr;
+	unknown58 = unknown28;
+	map = newMap;
+	lobbyPrivateSlots = numPrivate;
+	lobbyPublicSlots = numPublic;
+	gameType = newGameType;
+	ranked = isRanked;
+	if ( !InitLocalPlayer() ) {
+		SessionFailed();
+		return false;
+	}
+	XUserSetContext( local.controllerID, 1, newMap );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, newGameType );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, isRanked ? X_CONTEXT_GAME_TYPE_RANKED : X_CONTEXT_GAME_TYPE_STANDARD );
+	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
+	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
+	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
+	gameCreateFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_STATS | XSESSION_CREATE_USES_PEER_NETWORK;
+	if ( ranked ) {
+		gameCreateFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_STATS | XSESSION_CREATE_USES_PEER_NETWORK | XSESSION_CREATE_USES_ARBITRATION;
+	}
+	gameCreatePublicSlots = numPublic + numPrivate;
+	gameCreatePrivateSlots = 0;
+	memset( &taskOverlapped, 0, sizeof( taskOverlapped ) );
+	taskOverlapped.dwCompletionContext = 1;
+	DWORD result = XSessionCreate( gameCreateFlags, local.controllerID, gameCreatePublicSlots, gameCreatePrivateSlots, &nonce, &info144, &taskOverlapped, &session130 );
+	AsyncStarted( 1 );
+	task = 1;
+	if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+		SessionFailed();
+		return false;
+	}
+	xenonStats.StartMatch( ranked );
+	xenonPlayerList.ClearFeedback();
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		xenonPlayerList.AddFeedbackPlayer( peers[i]->name, peers[i]->xuid );
+	}
+	return true;
+}
+
+/*
+===========
+vxLive::LeaveMatch
+===========
+*/
+void vxLive::LeaveMatch( void ) {
+	if ( isHost ) {
+		hostState = 11;
+	} else {
+		local.state = 9;
+	}
+	MatchEnd();
+}
+
+/*
+===========
+vxLive::JoinGame
+===========
+*/
+void vxLive::JoinGame( void ) {
+	InitLocalPlayer();
+	gameFlags = XSESSION_CREATE_USES_STATS | XSESSION_CREATE_USES_PEER_NETWORK;
+	if ( ranked ) {
+		gameFlags = XSESSION_CREATE_USES_STATS | XSESSION_CREATE_USES_PEER_NETWORK | XSESSION_CREATE_USES_ARBITRATION;
+	}
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, ranked ? X_CONTEXT_GAME_TYPE_RANKED : X_CONTEXT_GAME_TYPE_STANDARD );
+	if ( XSessionCreate( gameFlags, local.controllerID, publicSlots + privateSlots, 0, &nonce, &info144, NULL, &session130 ) != ERROR_SUCCESS ) {
+		XGetOverlappedExtendedError( NULL );
+		SessionFailed();
+		return;
+	}
+	XSessionJoinLocal( session130, 1, &local.controllerID, &local.privateSlot, NULL );
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		vxJoinTask_t *joinTask = NewPublicJoinTask( i );
+		joinTasks.Append( joinTask );
+		DWORD result = XSessionJoinRemote( session130, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
+		if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+			SessionFailed();
+			return;
+		}
+	}
+	netadr_t adr;
+	adr.type = NA_IP;
+	adr.port = 27719;
+	*(DWORD *)adr.ip = hostAddr.s_addr;
+	idAsyncNetwork::client.ConnectToServer( adr );
+	local.state = 3;
+	xenonStats.StartMatch( ranked );
+	xenonPlayerList.ClearFeedback();
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		xenonPlayerList.AddFeedbackPlayer( peers[i]->name, peers[i]->xuid );
+	}
+}
+
+/*
+===========
+vxLive::JoinSystemLinkGame
+===========
+*/
+void vxLive::JoinSystemLinkGame( void ) {
+	InitLocalPlayer();
+	gameFlags = XSESSION_CREATE_USES_PEER_NETWORK;
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+	if ( XSessionCreate( gameFlags, local.controllerID, publicSlots + privateSlots, 0, &nonce, &info144, NULL, &session130 ) != ERROR_SUCCESS ) {
+		XGetOverlappedExtendedError( NULL );
+		SessionFailed();
+		return;
+	}
+	XSessionJoinLocal( session130, 1, &local.controllerID, &local.privateSlot, NULL );
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		vxJoinTask_t *joinTask = NewPublicJoinTask( i );
+		joinTasks.Append( joinTask );
+		DWORD result = XSessionJoinRemote( session130, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
+		if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+			SessionFailed();
+			return;
+		}
+	}
+	netadr_t adr;
+	adr.type = NA_IP;
+	adr.port = 27719;
+	*(DWORD *)adr.ip = hostAddr.s_addr;
+	idAsyncNetwork::client.ConnectToServer( adr );
+	local.state = 3;
+}
+
+/*
+===========
+vxLive::AddPlayersToGame
+===========
+*/
+void vxLive::AddPlayersToGame( void ) {
+	hostState = 4;
+	task = 0;
+	if ( idAsyncNetwork::server.IsActive() ) {
+		DebugBreak();
+	} else {
+		idAsyncNetwork::server.Spawn();
+	}
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		vxJoinTask_t *joinTask = NewPublicJoinTask( i );
+		joinTasks.Append( joinTask );
+		DWORD result = XSessionJoinRemote( session130, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
+		if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+			SessionFailed();
+		}
+	}
+	AsyncStopped( 1 );
+}
+
+/*
+===========
+vxLive::GameSessionFrame
+===========
+*/
+void vxLive::GameSessionFrame( void ) {
+	switch ( task ) {
+	case 1:
+		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+				return;
+			}
+			StartJoinLocal();
+		}
+		break;
+	case 2:
+		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+			} else {
+				AddPlayersToGame();
+			}
+		}
+		break;
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+	case 8:
+		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+				return;
+			}
+			if ( isHost ) {
+				hostState = 8;
+				XSessionStart( session130, 0, NULL );
+				if ( ranked ) {
+					XSessionStart( session180, 0, NULL );
+				}
+				common->Printf( "XSession Started (host)\n" );
+			}
+			local.state = 5;
+			task = 0;
+		}
+		break;
+	}
+}
+
+/*
+===========
 vxLive::RunFrame
 
 Nothing but the second update runs while the loading-screen thread is up
@@ -2826,12 +3388,12 @@ void vxLive::RunFrame( void ) {
 	if ( !renderDevice.unknown42 ) {
 		UpdateBandwidth();
 		ProcessNotifications();
-		VenomLive8E80();
+		GameSessionFrame();
 		CreateAndSearchFrame();
 	}
 	LobbyFrame();
 	if ( !renderDevice.unknown42 ) {
-		VenomLive6BD8();
+		TasksFrame();
 	}
 }
 

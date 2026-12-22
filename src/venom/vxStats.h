@@ -47,7 +47,7 @@ struct vxStatEntry_t {							// 0x4C bytes, the value type of the stats table. N
 struct vxSavedStats_t : public vxStatEntry_t {	// 0x58 bytes, kept in the profile settings
 	int					unknown4C;
 	int					matchesStarted;				// 0x50
-	int					matchesWon;					// 0x54
+	int					rankedMatches;					// 0x54
 };
 
 class vxStats {
@@ -75,8 +75,8 @@ public:
 	void				AwardPokerAchievement( void );			// 0x827F1FC0
 	void				CheckKillAchievements( void );			// 0x827F1FC8
 	void				LevelCompleted( const char *map, bool wicked );	// 0x827F2140: wicked is unused
-	void				MatchFinished( bool won );				// 0x827F2BD8
-	void				StartMatch( void );						// 0x827F2C08
+	void				MatchFinished( bool ranked );				// 0x827F2BD8
+	void				StartMatch( bool ranked );				// 0x827F2C08: ranked is unused
 	void				LearnProjectile( const char *name, int def );	// 0x827F2D10: notes which decl index each projectile has
 	void				AwardRankedAchievement( void );			// 0x827F3508
 
