@@ -148,7 +148,9 @@ void vxSoundChannel::CreateVoice( void ) {
 		{ 0, 5, 0.0f },
 	};
 	XAUDIOCHANNELMAP map = { 6, entries };
-	XAUDIOVOICEOUTPUTENTRY outputEntry = { NULL, &map };
+	XAUDIOVOICEOUTPUTENTRY outputEntry;
+	outputEntry.pChannelMap = &map;
+	outputEntry.pDestVoice = NULL;
 	XAUDIOVOICEOUTPUT output = { 1, &outputEntry };
 
 	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );

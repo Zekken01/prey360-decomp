@@ -230,7 +230,7 @@ int idWaveFile::ReadMMIOXMA( void ) {
 		byte ioin;
 		if ( !mhmmio->Read( &ioin, 1 ) ) {
 			mpwfx.Format.seekTable = NULL;
-			return 0;
+			goto done;
 		}
 		ckIn.ckid = (ckIn.ckid>>8) | (ioin<<24);
 	} while (ckIn.ckid != mmioFOURCC('s', 'e', 'e', 'k'));
@@ -242,10 +242,13 @@ int idWaveFile::ReadMMIOXMA( void ) {
 	SwapLong( mpwfx.Format.seekTable[0] );
 	int &numEntries = mpwfx.Format.seekTable[1];
 	SwapLong( numEntries );
+	int offset = 8;
 	for ( int i = 0; i < numEntries; i++ ) {
-		SwapLong( mpwfx.Format.seekTable[i + 2] );
+		SwapLong( *(int *)( (byte *)mpwfx.Format.seekTable + offset ) );
+		offset += 4;
 	}
 
+done:
 	return 0;
 }
 

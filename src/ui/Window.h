@@ -121,7 +121,7 @@ class rvGEWindowWrapper;
 class idWindow;
 
 struct idTimeLineEvent {
-	idTimeLineEvent() {
+	__forceinline idTimeLineEvent() {
 		event = new idGuiScriptList;
 	}
 	~idTimeLineEvent() {
@@ -139,12 +139,12 @@ class rvNamedEvent
 {
 public:
 
-	rvNamedEvent(const char* name)
+	__forceinline rvNamedEvent(const char* name)
 	{
 		mEvent = new idGuiScriptList;
 		mName  = name;
 	}
-	~rvNamedEvent(void)
+	__forceinline ~rvNamedEvent(void)
 	{
 		delete mEvent;
 	}

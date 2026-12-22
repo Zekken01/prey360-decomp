@@ -2,10 +2,11 @@
 //
 
 #include "precompiled.h"
+#pragma hdrstop
+
 #ifdef _XENON
 #include "../framework/Session_local.h"	// XENON: #localise reads the session's language
 #endif
-#pragma hdrstop
 
 //#define DEBUG_EVAL
 #define MAX_DEFINEPARMS				128

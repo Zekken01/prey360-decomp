@@ -1517,7 +1517,8 @@ void hhCreatureX::Event_GunRecharge( int onOff ) {
 			leftRecharger->Show();
 			leftRecharger->SetOrigin( GetOrigin() );
 			idVec3 offset = spawnArgs.GetVector( "healer_offset", "0 80 60" );
-			leftRecharger->MoveToPosition( GetOrigin() + viewAxis * offset );
+			const idVec3 &pos = GetOrigin() + viewAxis * offset;
+			leftRecharger->MoveToPosition( pos );
 			leftRecharger->SetState( leftRecharger->GetScriptFunction( "state_Healer" ) );
 			leftRecharger->SetWaitState( "" );
 		}
@@ -1541,9 +1542,10 @@ void hhCreatureX::Event_GunRecharge( int onOff ) {
 			}
 			rightRecharger->Show();
 			idVec3 offset = spawnArgs.GetVector( "healer_offset", "0 80 60" );
-			offset.y *= -1;
+			offset[1] *= -1;
 			rightRecharger->SetOrigin( GetOrigin() );
-			rightRecharger->MoveToPosition( GetOrigin() + viewAxis * offset );
+			const idVec3 &pos = GetOrigin() + viewAxis * offset;
+			rightRecharger->MoveToPosition( pos );
 			rightRecharger->SetState( rightRecharger->GetScriptFunction( "state_Healer" ) );
 			rightRecharger->SetWaitState( "" );
 		}

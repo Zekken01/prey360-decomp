@@ -30,7 +30,7 @@ def main():
     def comp(s):
         obj = os.path.join(out, os.path.splitext(os.path.basename(s))[0] + ".obj")
         idl = ["/D__IDLIB__"] if os.sep + "idLib" + os.sep in os.path.abspath(s) else []
-        rc, txt = xdk.run("cl", cc.FLAGS + os.environ.get("CCFLAGS", "").split() + idl + defs + ["/Fo" + obj, os.path.abspath(s)], cwd=ROOT, timeout=300)
+        rc, txt = xdk.run("cl", cc.FLAGS + os.environ.get("CCFLAGS", "").split() + idl + defs + cc.pch_flags(s, bool(idl), os.environ.get("CCFLAGS", "").split() + defs) + ["/Fo" + obj, os.path.abspath(s)], cwd=ROOT, timeout=300)
         if rc:
             raise SystemExit(txt)
         return obj

@@ -44,7 +44,7 @@ Removed features stay in the source behind `#ifndef _XENON`.
 
 What is known about the build, and what has been fixed so far, is logged in [PLAN.md](PLAN.md) under "Findings so far". Highlights:
 
-- **Compiler flags:** the Prey SDK's VS2005 Release settings plus `/GL`, without `/EHsc`. Venom built the whole game without C++ unwind semantics; adding them back puts exception frames in thousands of constructors and destructors that retail does not have.
+- **Compiler flags:** the Prey SDK's VS2005 Release settings plus `/GL`, without `/EHsc`. Venom built the whole game without C++ unwind semantics; adding them back puts exception frames in thousands of constructors and destructors that retail does not have. The precompiled header is used the way the SDK projects use it (`/Yu`), because it decides the order of global variables.
 - **Link-time code generation:** Prey's own objects were compiled with `/GL`. Code is generated at link time, so matching is checked on a linked image, not on single objects.
 - **HH build switches:** the source already has `XENON`, `VENOM` and `GAMEPAD_SUPPORT` switches. The 360 build turns them on.
 

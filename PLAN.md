@@ -131,6 +131,14 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   starts Venom's Xbox Live code (a singleton at 0x840E4248; `vxLive` is our name for it). `main`
   (0x82743678) takes the arguments after `default.xex"` on the command line and, after
   Sys_StartAsyncThread, waits for Venom's loading thread to release the D3D device (not written yet).
+- **Precompiled header:** the projects compile with `/Yu` and no header name, one `.pch` for idLib and one for
+  everything else, as in the Prey SDK's project files (`UsePrecompiledHeader="2"`). Everything up to
+  `#pragma hdrstop` comes from it. It decides how uninitialised globals are laid out: without it the compiler
+  orders them by a hash of their names, with it in reverse order of declaration, as in retail (the `com_`
+  counters, the `cm_` lists, the statics of `tr_stencilshadow.cpp`). Code itself does not change. A file with
+  more than the common header before the pragma is compiled without it (`tools/cc.py`, `pch_flags`).
+- **Initialised globals keep declaration order:** `int x = 0;` and `int x;` end up in different places. The
+  allocation attributes in `Heap.cpp` have no initialiser.
 - **No `/EHsc`:** idLib, game and engine were all compiled without C++ unwind semantics. With `/EHsc`,
   every function that has to destroy an object on unwind (constructors, destructors, functions with
   idStr locals) gets an unwind frame and a frame pointer in r31. Dropping the flag placed 1,925 more
@@ -736,6 +744,21 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - Filling a list through `Ptr()` tells the compiler that it is allocated, and the null check in the destructor goes away.
 - An array of six windings gives a loop in the destructor; six members give six calls.
 - An unaligned vector load is `lvrx( p, 12 )`, `vsldoi 4`, `vor` with `lvlx( p, 0 )`.
+
+- **Prologue order:** a large function loads string and global addresses in its prologue in the reverse order of
+  their first use in the source. Comparing that sequence with retail gives the order of the statements, which
+  is how the main menu handler's commands were put in order.
+- One variable per scope: `BuildMapList` came from 849 differences to 9 with a `{ vxPakMap *map = new ...; }`
+  block for each map instead of one shared variable.
+- `if ( a && b ) X else Y` and nested ifs with Y written twice differ (`vxPak::GetRelativePath`).
+- `goto done` before a shared `return 0` differs from a second `return 0`; a byte offset kept beside the loop
+  counter differs from `table[i + 2]` (`idWaveFile::ReadMMIOXMA`).
+- Members of a local struct set one by one keep their order; an initialiser list stores in member order.
+- If a swapped operand survives every change to the caller, look inside the inlined function:
+  `idMath::ACos16` uses `Sqrt`, not `sqrt`.
+- `idVec3::ToNormal` has no test for the zero vector on the 360.
+- The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
+  function whose only difference is an inlined or a called helper can be right in the source already.
 
 ### Tried without success
 

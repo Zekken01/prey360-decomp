@@ -57,9 +57,6 @@ void hhProjectileHiderCanister::SpawnRicochetSpray( const idVec3& bounceVector )
 	idMat3			projAxis;
 	idAngles		projAngle;
 	idMat3			bounceAxis;
-#ifdef _XENON
-	idVec3			bounceDir;
-#endif
 
 	if( !bScatter ) {
 		bounceAxis = bounceVector.ToNormal().ToMat3();
@@ -68,13 +65,7 @@ void hhProjectileHiderCanister::SpawnRicochetSpray( const idVec3& bounceVector )
 
 	for( int iIndex = 0; iIndex < numSubProjectiles; ++iIndex ) {
 		if( bScatter ) {
-#ifdef _XENON
-			bounceDir = hhUtils::RandomVector();
-			bounceDir.Normalize();
-			bounceAxis = bounceDir.ToMat3();
-#else
 			bounceAxis = hhUtils::RandomVector().ToNormal().ToMat3();
-#endif
 			subProjectileDict.SetVector( "velocity", idVec3(bounceVector.Length() * subBounce, 0.0f, 0.0f) );
 		}
 		dir = hhUtils::RandomSpreadDir( bounceAxis, subSpread );

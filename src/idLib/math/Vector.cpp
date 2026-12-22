@@ -223,6 +223,11 @@ idVec3::idVec3(int directionMask) {
 }
 
 idVec3 idVec3::ToNormal() const {
+#ifdef _XENON
+	// no test for a zero vector on the 360
+	float invLength = idMath::InvSqrt( x * x + y * y + z * z );
+	return *this * invLength;
+#else
 	float sqrLength, invLength;
 
 	sqrLength = x * x + y * y + z * z;
@@ -231,6 +236,7 @@ idVec3 idVec3::ToNormal() const {
 		return *this * invLength;
 	}
 	return idVec3( 0 );
+#endif
 }
 // HUMANHEAD END
 

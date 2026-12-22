@@ -578,6 +578,20 @@ ID_INLINE float idMath::ACos( float a ) {
 }
 
 ID_INLINE float idMath::ACos16( float a ) {
+#ifdef _XENON
+	if ( FLOATSIGNBITSET( a ) ) {
+		if ( a <= -1.0f ) {
+			return PI;
+		}
+		a = fabs( a );
+		return PI - ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * Sqrt( 1.0f - a );
+	} else {
+		if ( a >= 1.0f ) {
+			return 0.0f;
+		}
+		return ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * Sqrt( 1.0f - a );
+	}
+#else
 	if ( FLOATSIGNBITSET( a ) ) {
 		if ( a <= -1.0f ) {
 			return PI;
@@ -590,6 +604,7 @@ ID_INLINE float idMath::ACos16( float a ) {
 		}
 		return ( ( ( -0.0187293f * a + 0.0742610f ) * a - 0.2121144f ) * a + 1.5707288f ) * sqrt( 1.0f - a );
 	}
+#endif
 }
 
 ID_INLINE double idMath::ACos64( float a ) {

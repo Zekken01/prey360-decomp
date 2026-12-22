@@ -407,36 +407,37 @@ __forceinline float idBounds::GetRadius( void ) const {
 }
 
 __forceinline int idBounds::PlaneSide( const idPlane &plane, const float epsilon ) const {
+	__declspec( align( 16 ) ) unsigned int mask[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0 };
 	__vector4 half = { 0.5f, 0.5f, 0.5f, 0.5f };
-	__vector4 mask;
-	mask.u[0] = 0xFFFFFFFF;
-	mask.u[1] = 0xFFFFFFFF;
-	mask.u[2] = 0xFFFFFFFF;
-	mask.u[3] = 0;
 	__vector4 pointW = { 0.0f, 0.0f, 0.0f, 1.0f };
 	__vector4 one = { 1.0f, 1.0f, 1.0f, 1.0f };
 	__vector4 b1 = __lvrx( (void *)&b[1], 12 );
-	__vector4 b0 = __vor( __lvrx( (void *)&b[0], 16 ), __lvlx( (void *)&b[0], 0 ) );
 	b1 = __vsldoi( b1, b1, 4 );
-	__vector4 vPlane = __vor( __lvrx( (void *)&plane, 16 ), __lvlx( (void *)&plane, 0 ) );
+	__vector4 b0 = __lvrx( (void *)&b[0], 16 );
+	b0 = __vor( b0, __lvlx( (void *)&b[0], 0 ) );
 	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
-	b0 = __vand( b0, mask );
-	b1 = __vand( b1, mask );
+	b0 = __vand( b0, __lvx( mask, 0 ) );
+	b1 = __vand( b1, __lvx( mask, 0 ) );
+	__vector4 vPlane = __lvrx( (void *)&plane, 16 );
+	vPlane = __vor( vPlane, __lvlx( (void *)&plane, 0 ) );
 	__vector4 center = __vaddfp( b0, b1 );
-	__vector4 eps;
-	*(float *)&eps = epsilon;
 	b1 = __vmulfp( b1, vPlane );
 	center = __vmaddfp( half, center, pointW );
 	b1 = __vnmsubfp( center, vPlane, b1 );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
 	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
-	eps = __vspltw( eps, 0 );
-	__vector4 negEps = __vxor( eps, signMask );
 	b1 = __vandc( b1, signMask );
 	__vector4 d2 = __vmsum3fp( b1, one );
-	__vector4 side = __vsel( __vspltisw( PLANESIDE_CROSS ), __vspltisw( PLANESIDE_BACK ), __vcmpgtfp( negEps, __vaddfp( d1, d2 ) ) );
-	side = __vsel( side, __vspltisw( PLANESIDE_FRONT ), __vcmpgtfp( __vsubfp( d1, d2 ), eps ) );
+	__vector4 eps;
+	*(float *)&eps = epsilon;
+	eps = __vspltw( eps, 0 );
+	__vector4 negEps = __vxor( eps, signMask );
+	__vector4 dMin = __vsubfp( d1, d2 );
+	__vector4 dMax = __vaddfp( d1, d2 );
+	__vector4 back = __vcmpgtfp( negEps, dMax );
+	__vector4 front = __vcmpgtfp( dMin, eps );
+	__vector4 side = __vsel( __vsel( __vspltisw( PLANESIDE_CROSS ), __vspltisw( PLANESIDE_BACK ), back ), __vspltisw( PLANESIDE_FRONT ), front );
 	return *(int *)&side;
 }
 

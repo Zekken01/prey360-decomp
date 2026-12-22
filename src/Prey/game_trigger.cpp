@@ -125,7 +125,8 @@ void hhFuncParmAccessor::ParseFunctionKeyValue( idList<idStr>& valueList ) {
 			return;
 		}
 #endif
-		valueList.RemoveIndex( 0 );//Remove return key
+		idList<idStr> &list = valueList;
+		list.RemoveIndex( 0 );//Remove return key
 #ifdef _XENON
 		if ( valueList.Num() == 0 ) {
 			return;

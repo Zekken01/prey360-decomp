@@ -799,7 +799,7 @@ class Search:
             open(c, "wb").write(text.encode("latin1"))
             idl = ["/D__IDLIB__"] if os.sep + "idLib" + os.sep in os.path.abspath(src) else []
             obj = os.path.splitext(c)[0] + ".obj"
-            rc, txt = xdk.run("cl", cc.FLAGS + idl + ["/I" + os.path.dirname(os.path.abspath(src)), "/Fo" + obj, c], cwd=ROOT, timeout=300)
+            rc, txt = xdk.run("cl", cc.FLAGS + idl + cc.pch_flags(src, bool(idl)) + ["/I" + os.path.dirname(os.path.abspath(src)), "/Fo" + obj, c], cwd=ROOT, timeout=300)
             if not rc:
                 old = os.path.basename(obj).lower()
                 self.objs = [o for o in self.objs if os.path.basename(o).lower() != old] + [obj]
@@ -905,7 +905,7 @@ class Search:
         for f in (obj, os.path.join(d, "t.pe"), os.path.join(d, "t.exe"), os.path.join(d, "t.map")):
             if os.path.exists(f):
                 os.remove(f)
-        rc, txt = xdk.run("cl", cc.FLAGS + idl + ["/I" + os.path.dirname(os.path.abspath(self.path)), "/Fo" + obj, src], cwd=ROOT, timeout=300)
+        rc, txt = xdk.run("cl", cc.FLAGS + idl + cc.pch_flags(self.path, bool(idl)) + ["/I" + os.path.dirname(os.path.abspath(self.path)), "/Fo" + obj, src], cwd=ROOT, timeout=300)
         if rc:
             self.error = txt
             return None

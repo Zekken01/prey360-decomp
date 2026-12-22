@@ -1132,12 +1132,16 @@ idStr vxPak::GetRelativePath( vxPakFile *file ) {
 
 	base += "Base\\";
 	name = file->name;
-	if ( file->category == 1 && name.Find( ".tga", false ) == -1 ) {
-		// skip the dds\ folder and name the source image
-		path = name.c_str() + base.Length() + 4;
-		path[path.Length() - 1] = 'a';
-		path[path.Length() - 2] = 'g';
-		path[path.Length() - 3] = 't';
+	if ( file->category == 1 ) {
+		if ( name.Find( ".tga", false ) == -1 ) {
+			// skip the dds\ folder and name the source image
+			path = name.c_str() + base.Length() + 4;
+			path[path.Length() - 1] = 'a';
+			path[path.Length() - 2] = 'g';
+			path[path.Length() - 3] = 't';
+		} else {
+			path = name.c_str() + base.Length();
+		}
 	} else {
 		path = name.c_str() + base.Length();
 	}
