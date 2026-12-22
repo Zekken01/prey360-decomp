@@ -2510,10 +2510,10 @@ void vxLive::SearchMatches( idListGUI *gui ) {
 	searchContexts[1].dwValue = rankedMatch ? 1 : 0;
 	searchContexts[2].dwContextId = X_CONTEXT_GAME_MODE;
 	searchContexts[2].dwValue = type;
-	numSearchContexts = 3;
 	searchResultsSize = 0;
 	resultsGUI = gui;
 	xenonSearchHosts.num = 0;
+	numSearchContexts = 3;
 	searchOverlapped.dwCompletionContext = 5;
 	searchTask = 5;
 	DWORD result = XSessionSearch( 0, local.controllerID, VX_MAX_RESULTS, 0, 0, NULL, NULL, &searchResultsSize, NULL, NULL );

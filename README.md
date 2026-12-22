@@ -6,18 +6,18 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 ## Progress
 
-**About 60% of the retail executable is decompiled and matching.** Leaving out Microsoft's
+**About 61% of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is almost nine tenths of
-the code there is to write (90%).
+the code there is to write (91%).
 
-![done](https://img.shields.io/badge/done-60.4%25-brightgreen) ![close](https://img.shields.io/badge/close-6.6%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.2%25-red)
+![done](https://img.shields.io/badge/done-60.9%25-brightgreen) ![close](https://img.shields.io/badge/close-6.0%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.2%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 60.4% | 16,968 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,935 are already byte-identical). |
-| **Close** | 6.6% | 307 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 60.9% | 16,983 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,936 are already byte-identical). |
+| **Close** | 6.0% | 292 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
 | **Not started** | 0.2% | 363 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 

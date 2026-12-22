@@ -819,9 +819,11 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 		int sticks = atoi( args.Argv( icmd++ ) );
 		int step = atoi( args.Argv( icmd++ ) );
 		if ( sticks == 0 ) {
-			ven_padButtons.SetInteger( ( ven_padButtons.GetInteger() + step + XENON_PAD_BUTTON_CONFIGS ) % XENON_PAD_BUTTON_CONFIGS );
+			step += ven_padButtons.GetInteger();
+			ven_padButtons.SetInteger( ( step + XENON_PAD_BUTTON_CONFIGS ) % XENON_PAD_BUTTON_CONFIGS );
 		} else {
-			ven_padSticks.SetInteger( ( ven_padSticks.GetInteger() + step + XENON_PAD_STICK_CONFIGS ) % XENON_PAD_STICK_CONFIGS );
+			step += ven_padSticks.GetInteger();
+			ven_padSticks.SetInteger( ( step + XENON_PAD_STICK_CONFIGS ) % XENON_PAD_STICK_CONFIGS );
 		}
 	}
 
