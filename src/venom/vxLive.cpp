@@ -595,7 +595,7 @@ void vxLive::ReadSearchAnswer( netadr_t from, const idBitMsg &msg ) {
 			xenonMapKnown[numResults] = MapIndex( mapName ) != -1;
 			resultsGUI->Add( numResults++, line );
 		} else {
-			common->Printf( "Mismatched BuildVersion. Current: %s Server: %s\n", VX_LIVE_VERSION, version );
+			common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
 		}
 	}
 }
@@ -1185,7 +1185,7 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		to.port = VX_PORT_CLIENT;
 		*(DWORD *)to.ip = *(DWORD *)from.ip;
 		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-		common->Printf( "Rejecting Join from Mismatched Build. Current: %s Client: %s\n", VX_LIVE_VERSION, version );
+		common->Printf( "Rejecting Join from Mismatched Build.  Current: %s   Client: %s\n", VX_LIVE_VERSION, version );
 		return;
 	}
 	if ( ranked && hostState > 2 ) {
@@ -2327,7 +2327,7 @@ void vxLive::ListResults( void ) {
 						}
 					}
 				} else {
-					common->Printf( "Mismatched BuildVersion. Current: %s Server: %s\n", VX_LIVE_VERSION, version );
+					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
 				}
 			}
 			result++;
@@ -2428,7 +2428,7 @@ void vxLive::ListResults( void ) {
 					resultsGUI->Add( i, line );
 					xenonMapKnown[i] = MapIndex( mapName ) != -1;
 				} else {
-					common->Printf( "Mismatched BuildVersion. Current: %s Server: %s\n", VX_LIVE_VERSION, version );
+					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
 				}
 				if ( xenonSearchHosts.num < VX_MAX_SEARCH_HOSTS ) {
 					xenonSearchHosts.results[xenonSearchHosts.num] = i;

@@ -767,10 +767,14 @@ void R_InitOpenGL( void ) {
 	// get our config strings
 #ifdef _XENON
 	// XENON: no OpenGL driver to ask
-	glConfig.vendor_string = "vendor BOLLOX";
-	glConfig.renderer_string = "renderer BOLLOX";
-	glConfig.version_string = "version BOLLOX";
-	glConfig.extensions_string = "extensions BOLLOX";
+	static const char vendor[] = "vendor BOLLOX";
+	static const char renderer[] = "renderer BOLLOX";
+	static const char version[] = "version BOLLOX";
+	static const char extensions[] = "extensions BOLLOX";
+	glConfig.vendor_string = vendor;
+	glConfig.renderer_string = renderer;
+	glConfig.version_string = version;
+	glConfig.extensions_string = extensions;
 #else
 	glConfig.vendor_string = (const char *)qglGetString(GL_VENDOR);
 	glConfig.renderer_string = (const char *)qglGetString(GL_RENDERER);

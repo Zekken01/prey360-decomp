@@ -1819,7 +1819,9 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			if ( guiActive->State().GetBool( "lanSet" ) ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "LANScan" );
 			} else {
-				idAsyncNetwork::GetNETServers();
+				idAsyncNetwork::client.ClearServers();
+				vxLive *live = vxLive::GetInstance();
+				live->SearchMatches( idAsyncNetwork::client.serverList.GetListGUI() );
 			}
 			continue;
 		}
@@ -1903,9 +1905,9 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				for ( int i = 0; i < xenonContentNames.Num(); i++ ) {
 					char line[1024];
 					strcpy( line, xenonContentNames[ i ].c_str() );
+					char *p = line;
 					idStr key;
 					idStr value;
-					char *p = line;
 					vxPak::ParseQuoted( &p, key );
 					vxPak::ParseQuoted( &p, value );
 					dict.Set( key, value );

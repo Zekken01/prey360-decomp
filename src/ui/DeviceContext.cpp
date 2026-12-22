@@ -814,13 +814,13 @@ int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const
 				s++;
 				x += useFont->glyphs[' '].xSkip * useScale;
 				const idMaterial *icon = buttonIcons[ *s - '0' ];
-				float iconY = y - ( letter->top * useScale + letter->imageHeight * 0.5f );
+				float yadj = letter->top * useScale + letter->imageHeight * 0.5f;
 				idVec4	iconColor = colorWhite;
 				iconColor.w = color.w;
 				if ( xenonWideHud ) {
-					DrawMaterial( x, iconY, letter->imageHeight * useScale * 1.85f, letter->imageHeight * useScale * 2.5f, icon, iconColor );
+					DrawMaterial( x, y - yadj, letter->imageHeight * useScale * 1.85f, letter->imageHeight * useScale * 2.5f, icon, iconColor );
 				} else {
-					DrawMaterial( x, iconY, letter->imageHeight * useScale * 2.5f, letter->imageHeight * useScale * 2.5f, icon, iconColor );
+					DrawMaterial( x, y - yadj, letter->imageHeight * useScale * 2.5f, letter->imageHeight * useScale * 2.5f, icon, iconColor );
 				}
 				x += letter->imageHeight * useScale * 2.5f;
 				s++;

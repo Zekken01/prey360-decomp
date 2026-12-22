@@ -352,7 +352,8 @@ bool idWinding::ClipInPlace( const idPlane &plane, const float epsilon, const bo
 	// determine sides for each point
 	for ( i = 0; i < numPoints; i++ ) {
 		if ( i == 0 ) {
-			dot = (double)plane[0] * (double)p[0][0] + (double)plane[2] * (double)p[0][2] + (double)plane[1] * (double)p[0][1] + plane[3];
+			const idVec3 &v = p[0].ToVec3();
+			dot = (double)plane[0] * (double)v[0] + (double)plane[1] * (double)v[1] + (double)plane[2] * (double)v[2] + plane[3];
 			dists[0] = dot;
 			dists[numPoints] = dot;
 		} else {

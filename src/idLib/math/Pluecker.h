@@ -245,9 +245,9 @@ ID_INLINE void idPluecker::FromLine( const idVec3 &start, const idVec3 &end ) {
 
 ID_INLINE void idPluecker::FromRay( const idVec3 &start, const idVec3 &dir ) {
 #ifdef _XENON
-	p[0] = (double)start[0] * dir[1] - (double)dir[0] * start[1];
-	p[1] = (double)start[0] * dir[2] - (double)dir[0] * start[2];
-	p[2] = -dir[0];
+	p[0] = (double)start.x * dir[1] - (double)dir.x * start[1];
+	p[1] = (double)start.x * dir[2] - (double)dir.x * start[2];
+	p[2] = -dir.x;
 	p[3] = (double)start[1] * dir[2] - (double)dir[1] * start[2];
 	p[4] = -dir[2];
 	p[5] = dir[1];

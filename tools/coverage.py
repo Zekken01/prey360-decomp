@@ -49,10 +49,8 @@ def copies(img, rf, cls, who, name, placed):
     must also load the same value.
     """
     from findcode import map_functions
-    base = os.path.join(ROOT, "build", "link", name + "_ref")
-    if not os.path.exists(base + ".map"):
-        return
-
+    # A copy may be inlined and dropped in one of our links and present in another.
+    bases = [os.path.join(ROOT, "build", "link", name + x) for x in ("_ref", "_plain", "")]
     def key(im, a, n):
         c = im.read(a, n).rstrip(b"\0")
         c += b"\0" * (-len(c) % 4)
@@ -61,17 +59,47 @@ def copies(img, rf, cls, who, name, placed):
         if w[0] >> 21 == 0x3D60 >> 5 and w[1] >> 16 == 0xC00B:  # lis r11; lfs f0
             v = im.read(((w[0] & 0xFFFF) << 16) + ((w[1] & 0xFFFF) ^ 0x8000) - 0x8000, 4)
         return ppcmask.mask_words(c), v
-    ours = pe.Image(base + ".pe")
-    have, seen = {}, set()
-    for a, n, s in map_functions(open(base + ".map", encoding="latin1").read(), ours):
-        if (s not in placed or s in seen):  # a static function has a copy per source file
-            have.setdefault(key(ours, a, n), []).append(s)
-        seen.add(s)
-    for a in sorted(rf):
-        if a not in cls:
-            l = have.get(key(img, a, rf[a]))
-            if l:
-                cls[a], who[a] = "OURS", l.pop() + " (a copy)"
+    used = set()
+    for base in bases:
+        if not os.path.exists(base + ".map"):
+            continue
+        ours = pe.Image(base + ".pe")
+        have, seen = {}, set()
+        for a, n, s in map_functions(open(base + ".map", encoding="latin1").read(), ours):
+            # a static function has a copy per source file
+            if s not in used and (s not in placed or s in seen):
+                have.setdefault(key(ours, a, n), []).append(s)
+            seen.add(s)
+        for a in sorted(rf):
+            if a not in cls:
+                l = have.get(key(img, a, rf[a]))
+                if l:
+                    s = l.pop()
+                    used.add(s)
+                    cls[a], who[a] = "OURS", s + " (a copy)"
+        # A run of leaf functions that retail_functions() could not cut apart: every piece must be one of
+        # ours that is still free.
+        for a in sorted(rf):
+            if a in cls:
+                continue
+            code = img.read(a, rf[a])
+            cuts = [0] + [i + 4 for i in range(0, rf[a] - 4, 4) if code[i:i + 4] == b"\x4e\x80\0\x20"] + [rf[a]]
+            got, i = [], 0
+            while i < rf[a]:
+                if code[i:i + 4] == b"\0\0\0\0":    # alignment
+                    i += 4
+                    continue
+                for e in reversed([c for c in cuts if c > i]):
+                    l = [s for s in have.get(key(img, a + i, e - i), []) if s not in used and s not in got]
+                    if l:
+                        got.append(l[-1])
+                        i = e
+                        break
+                else:
+                    break
+            if i >= rf[a] and got:
+                used.update(got)
+                cls[a], who[a] = "OURS", got[0] + " (and %d more)" % (len(got) - 1)
 
 
 def main():
@@ -83,6 +111,20 @@ def main():
         if p and int(p[0], 16) in rf:
             cls[int(p[0], 16)], who[int(p[0], 16)] = "LIB", p[2]
             length[int(p[0], 16)] = int(p[1])
+    # A leaf function has no .pdata entry, so retail_functions() can cut a run of them in the wrong places:
+    # cut again where a placed function starts and ends.
+    order = sorted(rf)
+    for l in open(os.path.join(ROOT, "config", "match_%s.txt" % name)):
+        s, va, n, sym = l.split(None, 3)
+        if s not in ("EXACT", "MASKED") or int(n) < 40 or int(va, 16) in rf:
+            continue
+        va, n = int(va, 16), int(n)
+        for cut in (va, va + n):
+            i = bisect.bisect_right(order, cut) - 1
+            if i >= 0 and order[i] < cut < order[i] + rf[order[i]]:
+                rf[cut] = order[i] + rf[order[i]] - cut
+                rf[order[i]] = cut - order[i]
+                order.insert(i + 1, cut)
     placed = set()
     for l in open(os.path.join(ROOT, "config", "match_%s.txt" % name)):
         s, va, n, sym = l.split(None, 3)
@@ -124,7 +166,8 @@ def main():
             if cls.get(order[i], "PAIRED") == "PAIRED":
                 cls[order[i]], who[order[i]] = cls[va], who[va]
             i += 1
-    copies(img, rf, cls, who, name, placed)
+    # Names that share one place (identical code in our link) are still free for the other copies.
+    copies(img, rf, cls, who, name, {who[a] for a in cls if cls[a] == "OURS"})
     parts(img, rf, cls, who)
     total = sum(rf.values())
     sums = {}
