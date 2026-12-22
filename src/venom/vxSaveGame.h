@@ -61,6 +61,9 @@ struct vxLoadScreen_t {
 
 class vxLoadScreens {
 public:
+						vxLoadScreens( void ) { numMaps = 0; numScreens = 0; }
+
+	void				Load( const char *fileName );			// 0x82811E78, in Session.cpp
 	const char *		GetMap( int num ) const { return maps[num].c_str(); }
 	vxLoadScreen_t *	Find( const char *map, int which );		// 0x82808258: which is -1 for a random one
 

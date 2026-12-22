@@ -35,7 +35,7 @@ public:
 						}
 
 	idStr				gamertag;				// 0x00
-	int					unknown20;				// 0x20: UNKNOWN
+	int					language;				// 0x20: XGetLanguage at start
 	int					unknown24;				// 0x24: -1 at start; 1 once the system UI first closes
 	int					signinState;			// 0x28: XUSER_SIGNIN_STATE of the active controller
 	int					codeButtons[6];			// 0x2C: last menu buttons, 0 up, 1 down, 2 left, 3 right, -1 right shoulder; -2 empty

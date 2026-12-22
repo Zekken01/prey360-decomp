@@ -579,7 +579,7 @@ Handles history and console scrollback
 void idConsoleLocal::KeyDownEvent( int key ) {
 
 	// HUMANHEAD: ctrl+shift+alt plus a key types that key's binding into the console
-	if ( key != K_ALT && key != K_CTRL && key != K_SHIFT && idKeyInput::IsDown( K_CTRL ) && idKeyInput::IsDown( K_SHIFT ) && idKeyInput::IsDown( K_ALT ) ) {
+	if ( key != K_CTRL && key != K_SHIFT && key != K_ALT && idKeyInput::IsDown( K_CTRL ) && idKeyInput::IsDown( K_SHIFT ) && idKeyInput::IsDown( K_ALT ) ) {
 		const char *binding = idKeyInput::GetBinding( key );
 		int len = strlen( binding );
 		consoleField.Clear();
@@ -635,34 +635,33 @@ void idConsoleLocal::KeyDownEvent( int key ) {
 		int startLine;
 		int cursor = consoleField.GetCursor();
 		idStr prefix( consoleField.GetBuffer(), 0, cursor );
-		if ( prefix[0] ) {
-			if ( idStr::Icmp( historySearch, prefix ) || historySearchLine < 0 ) {
-				historySearch = prefix;
-				historySearchLine = nextHistoryLine;
-			}
-			startLine = historySearchLine;
-			for ( int i = 0; i < COMMAND_HISTORY; i++ ) {
-				historySearchLine--;
-				if ( historySearchLine == startLine ) {
-					if ( !idStr::Icmpn( historySearch, historyEditLines[ historySearchLine ].GetBuffer(), historySearch.Length() ) ) {
-						consoleField = historyEditLines[ historySearchLine ];
-						consoleField.SetCursor( cursor );
-					} else {
-						historySearchLine = -1;
-					}
-					return;
-				}
-				if ( historySearchLine < 0 ) {
-					historySearchLine = COMMAND_HISTORY - 1;
-				}
+		if ( !prefix[0] ) {
+			return;
+		}
+		if ( idStr::Icmp( historySearch, prefix ) || historySearchLine < 0 ) {
+			historySearch = prefix;
+			historySearchLine = nextHistoryLine;
+		}
+		startLine = historySearchLine;
+		for ( int i = 0; i < COMMAND_HISTORY; i++ ) {
+			historySearchLine--;
+			if ( historySearchLine == startLine ) {
 				if ( !idStr::Icmpn( historySearch, historyEditLines[ historySearchLine ].GetBuffer(), historySearch.Length() ) ) {
 					consoleField = historyEditLines[ historySearchLine ];
 					consoleField.SetCursor( cursor );
-					return;
+				} else {
+					historySearchLine = -1;
 				}
+				return;
 			}
-		} else {
-			return;
+			if ( historySearchLine < 0 ) {
+				historySearchLine = COMMAND_HISTORY - 1;
+			}
+			if ( !idStr::Icmpn( historySearch, historyEditLines[ historySearchLine ].GetBuffer(), historySearch.Length() ) ) {
+				consoleField = historyEditLines[ historySearchLine ];
+				consoleField.SetCursor( cursor );
+				return;
+			}
 		}
 	}
 

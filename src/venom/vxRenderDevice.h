@@ -284,7 +284,7 @@ public:
 	void				StartMapLoadingScreen( void );		// 0x82752A50
 	bool				LoadBufferSizes( const idStr &path );	// 0x8274DD18
 	void				LoadMapBuffers( void );				// 0x82750440
-	int					ClearPrecacheLists( void );			// 0x8274ECF8. Name UNVERIFIED
+	int					ClearPrecacheLists( const idStr &map );	// 0x8274ECF8. Name UNVERIFIED
 	bool				ReadLine( const idStr &text, int &offset, idStr &line );	// 0x8274ED70
 	bool				PrecacheMap( const idStr &map );	// 0x827513F8
 	D3DFORMAT			FormatForInternalFormat( unsigned int internalFormat, idStr name );	// 0x82749880

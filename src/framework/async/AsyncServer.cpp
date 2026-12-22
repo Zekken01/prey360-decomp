@@ -37,6 +37,8 @@ If you have questions concerning this license or the applicable additional terms
 #include "../../game/Game_local.h"
 #include "../../venom/vxLive.h"
 #include "../../venom/vxStats.h"
+
+extern idCVar	ven_UseBinPaks;		// FileSystem.cpp
 #endif
 
 // HUMANHEAD: PunkBuster entry points
@@ -287,6 +289,11 @@ void idAsyncServer::ExecuteMapChange( void ) {
 	ff = fileSystem->FindFile( mapName, !serverReloadingEngine );
 	switch( ff ) {
 	case FIND_NO:
+#ifdef _XENON
+		if ( ven_UseBinPaks.GetBool() && fileSystem->VenomFileSystem24( mapName ) ) {
+			break;
+		}
+#endif
 		common->Printf( "Can't find map %s\n", mapName.c_str() );
 		cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "disconnect\n" );
 		return;
@@ -395,6 +402,7 @@ void idAsyncServer::ExecuteMapChange( void ) {
 	if ( sessLocal.mapSpawnData.serverInfo.GetInt( "si_pure" ) ) {
 		// lock down the pak list
 		fileSystem->UpdatePureServerChecksums( );
+#ifndef _XENON	// XENON: no pure servers
 		// tell the clients so they can work out their pure lists
 		for ( i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
 			if ( clients[ i ].clientState == SCS_PUREWAIT ) {
@@ -403,6 +411,7 @@ void idAsyncServer::ExecuteMapChange( void ) {
 				}
 			}
 		}
+#endif
 	}
 
 	// serverTime gets reset, force a heartbeat so timings restart
@@ -1317,14 +1326,14 @@ void idAsyncServer::ProcessUnreliableClientMessage( int clientNum, const idBitMs
 			// send game init to client
 			SendGameInitToClient( clientNum );
 
-#ifndef _XENON
 			if ( sessLocal.mapSpawnData.serverInfo.GetBool( "si_pure" ) ) {
 				client.clientState = SCS_PUREWAIT;
+#ifndef _XENON	// XENON: no pure servers
 				if ( !SendReliablePureToClient( clientNum ) ) {
 					client.clientState = SCS_CONNECTED;
 				}
-			}
 #endif
+			}
 		} else if ( idAsyncNetwork::verbose.GetInteger() ) {
 			common->Printf( "ignore unreliable msg from client %d, wrong gameInit, old sequence\n", clientNum );
 		}
@@ -1447,11 +1456,13 @@ void idAsyncServer::ProcessReliableClientMessages( int clientNum ) {
 				DropClient( clientNum, "#str_07138" );
 				break;
 			}
+#ifndef _XENON	// XENON: no pure servers
 			case CLIENT_RELIABLE_MESSAGE_PURE: {
 				// we get this message once the client has successfully updated it's pure list
 				ProcessReliablePure( clientNum, msg );
 				break;
 			}
+#endif
 			default: {
 				// pass reliable message on to game code
 				game->ServerProcessReliableMessage( clientNum, msg );
@@ -1589,7 +1600,9 @@ void idAsyncServer::ProcessChallengeMessage( const netadr_t from, const idBitMsg
 	}
 	challenges[i].pingTime = serverTime;
 
+#ifndef _XENON
 	common->Printf( "sending challenge 0x%x to %s\n", challenges[i].challenge, Sys_NetAdrToString( from ) );
+#endif
 
 	outMsg.Init( msgBuf, sizeof( msgBuf ) );
 	outMsg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
@@ -1601,6 +1614,9 @@ void idAsyncServer::ProcessChallengeMessage( const netadr_t from, const idBitMsg
 
 	serverPort.SendPacket( from, outMsg.GetData(), outMsg.GetSize() );
 
+#ifdef _XENON	// XENON: no CD keys
+	challenges[i].authState = CDK_OK;
+#else
 	if ( Sys_IsLANAddress( from ) ) {
 		// no CD Key check for LAN clients
 		challenges[i].authState = CDK_OK;
@@ -1621,6 +1637,7 @@ void idAsyncServer::ProcessChallengeMessage( const netadr_t from, const idBitMsg
 			serverPort.SendPacket( idAsyncNetwork::GetMasterAddress(), outMsg.GetData(), outMsg.GetSize() );
 		}
 	}
+#endif
 }
 
 /*
@@ -2232,6 +2249,7 @@ bool idAsyncServer::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 
 	msg.ReadString( string, sizeof( string ) );
 
+#ifndef _XENON	// XENON: no PunkBuster
 	// HUMANHEAD: PunkBuster packets start with 0xffffffff and read as an
 	// empty string. Server packets go to the server PunkBuster with the
 	// sender's client number; client packets go to the local client.
@@ -2264,6 +2282,7 @@ bool idAsyncServer::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		return false;
 	}
 	// HUMANHEAD END
+#endif
 
 	// info request
 	if ( idStr::Icmp( string, "getInfo" ) == 0 ) {
@@ -2271,11 +2290,14 @@ bool idAsyncServer::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		return false;
 	}
 
+#ifndef _XENON	// XENON: no remote console
 	// remote console
 	if ( idStr::Icmp( string, "rcon" ) == 0 ) {
 		ProcessRemoteConsoleMessage( from, msg );
 		return true;
 	}
+
+#endif
 
 	if ( !active ) {
 		PrintOOB( from, SERVER_PRINT_MISC, "#str_04849" );
@@ -2294,6 +2316,7 @@ bool idAsyncServer::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		return false;
 	}
 
+#ifndef _XENON	// XENON: no pure servers, downloads or authorization
 	// pure mesasge from a client
 	if ( idStr::Icmp( string, "pureClient" ) == 0 ) {
 		ProcessPureMessage( from, msg );
@@ -2317,6 +2340,7 @@ bool idAsyncServer::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		ProcessAuthMessage( msg );
 		return false;
 	}
+#endif
 
 	return false;
 }
@@ -2593,6 +2617,12 @@ void idAsyncServer::RunFrame( void ) {
 		// duplicate usercmds for clients if no new ones are available
 		DuplicateUsercmds( gameFrame, gameTime );
 
+#ifdef _XENON
+		if ( !idAsyncNetwork::IsActive() ) {
+			return;
+		}
+#endif
+
 		// advance game
 		gameReturn_t ret = game->RunFrame( userCmds[gameFrame & ( MAX_USERCMD_BACKUP - 1 ) ] );
 
@@ -2641,7 +2671,7 @@ void idAsyncServer::RunFrame( void ) {
 	}
 
 	// HUMANHEAD: a dedicated server still runs the game's draw, with no player view
-	if ( idAsyncNetwork::serverDedicated.GetInteger() ) {
+	if ( idAsyncNetwork::serverDedicated.GetBool() ) {
 		game->Draw( -1 );
 	}
 

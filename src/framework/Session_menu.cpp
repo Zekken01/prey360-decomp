@@ -2218,7 +2218,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			cvarSystem->SetCVarInteger( "s_volume_dB", -4 );
 			cvarSystem->SetCVarInteger( "s_Musicvolume_dB", -4 );
 			cvarSystem->SetCVarInteger( "s_Speechvolume_dB", -8 );
-			g_subtitles.SetBool( xenonUserState.unknown20 != XC_LANGUAGE_ENGLISH );
+			g_subtitles.SetBool( xenonUserState.language != XC_LANGUAGE_ENGLISH );
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_resetVideoSettings" ) ) {

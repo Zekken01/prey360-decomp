@@ -100,6 +100,9 @@ public:
 	virtual void		UpdateScreen( bool outOfSequence = true );
 
 	virtual void		PacifierUpdate();
+#ifdef _XENON
+	void				XenonSpinFrames( void );	// XENON: 0x828095F0, name UNVERIFIED
+#endif
 
 	virtual void		Frame();
 

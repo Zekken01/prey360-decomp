@@ -84,6 +84,11 @@ bool idDeclEntityDef::Parse( const char *text, const int textLength ) {
 		if ( dict.FindKey( token ) ) {
 			src.Warning( "'%s' already defined", token.c_str() );
 		}
+#ifdef _XENON	// XENON: the keys only the editor uses are dropped
+		if ( !idStr::Icmpn( token, "editor_", 7 ) ) {
+			continue;
+		}
+#endif
 		dict.Set( token, token2 );
 	}
 

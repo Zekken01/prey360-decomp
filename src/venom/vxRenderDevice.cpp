@@ -3558,7 +3558,7 @@ vxRenderDevice::ClearPrecacheLists
 The names of what a map needs are collected again while it loads.
 ================
 */
-int vxRenderDevice::ClearPrecacheLists( void ) {
+int vxRenderDevice::ClearPrecacheLists( const idStr &map ) {
 	globalImages->ClearPrecacheList();
 	renderModelManager->ClearPrecacheList();
 	collisionModelManager->VenomClearNames();

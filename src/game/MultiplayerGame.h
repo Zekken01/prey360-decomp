@@ -389,6 +389,7 @@ private:
 	// scores in TDM
 #ifdef _XENON	// XENON: vxLive reads the team scores
 	friend class	vxLive;
+	friend class	idAsyncClient;
 #endif
 	int				GetTeamScore(int team);
 	void			TeamScore( int entityNumber, int team, int delta );

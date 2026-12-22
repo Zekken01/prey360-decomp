@@ -34,7 +34,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../Session_local.h"
 
 #ifdef _XENON
+#include "../../game/Game_local.h"
 #include "../../venom/vxLive.h"
+#include "../../venom/vxPlayerList.h"
 #include "../../venom/vxStats.h"
 #endif
 
@@ -247,28 +249,26 @@ void idAsyncClient::ConnectToServer( const char *address ) {
 	int serverNum;
 	netadr_t adr;
 
-	if ( idStr::IsNumeric( address ) ) {
-#ifdef _XENON
-		// XENON: numbers are taken but adr is left unset
+#ifdef _XENON	// XENON: numbers are taken but adr is left unset
+	if ( !idStr::IsNumeric( address ) ) {
+		session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06734" ), address ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
+		return;
+	}
 #else
+	if ( idStr::IsNumeric( address ) ) {
 		serverNum = atoi( address );
 		if ( serverNum < 0 || serverNum >= serverList.Num() ) {
 			session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06733" ), serverNum ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
 			return;
 		}
 		adr = serverList[ serverNum ].adr;
-#endif
 	} else {
-#ifdef _XENON
-		session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06734" ), address ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
-		return;
-#else
 		if ( !Sys_StringToNetAdr( address, &adr, true ) ) {
 			session->MessageBox( MSG_OK, va( common->GetLanguageDict()->GetString( "#str_06734" ), address ), common->GetLanguageDict()->GetString( "#str_06735" ), true );
 			return;
 		}
-#endif
 	}
+#endif
 	if ( !adr.port ) {
 		adr.port = PORT_SERVER;
 	}
@@ -736,6 +736,7 @@ void idAsyncClient::SendUsercmdsToServer( void ) {
 
 	numUsercmds = idMath::ClampInt( 0, 10, idAsyncNetwork::clientUsercmdBackup.GetInteger() ) + 1;
 
+#ifndef _XENON	// XENON: every usercmd is sent
 	// HUMANHEAD: send at most one usercmd packet every 33 msec; commands
 	// generated in between go out with the next packet
 	static int lastUsercmds = 0;
@@ -748,6 +749,7 @@ void idAsyncClient::SendUsercmdsToServer( void ) {
 	lastUsercmds = 0;
 	dropTime = com_frameTime + 33;
 	// HUMANHEAD END
+#endif
 
 	// write the user commands
 	msg.WriteLong( gameFrame );
@@ -1005,6 +1007,9 @@ void idAsyncClient::ProcessReliableServerMessages( void ) {
 	byte		msgBuf[MAX_MESSAGE_SIZE];
 	byte		id;
 
+#ifdef _XENON
+	vxLive::GetInstance()->ClientHeard( 0 );
+#endif
 	msg.Init( msgBuf, sizeof( msgBuf ) );
 
 	while ( channel.GetReliableMessage( msg ) ) {
@@ -1064,9 +1069,55 @@ void idAsyncClient::ProcessReliableServerMessages( void ) {
 				clientNum = msg.ReadLong( );
 				ReadLocalizedServerString( msg, string, MAX_STRING_CHARS );
 				if ( clientNum == idAsyncClient::clientNum ) {
+#ifdef _XENON
+					// XENON: the server ended the match: hands the scores to the Live code and goes back to the lobby, as
+					// idMultiplayerGame::Run does
+					if ( xenonStats.savedStats.rankedMatches >= 10 ) {
+						xenonStats.AwardAchievement( 21 );
+					}
+					session->Stop();
+					xenonMenuReason.reason = 1;
+					xenonMenuReason.param = 0;
+					xenonPlayerList.ClearScores();
+
+					int i;
+					int best = -1;
+					bool teamGame = false;
+					int teamScore = 0;
+					for ( i = 0; i < gameLocal.numClients; i++ ) {
+						if ( gameLocal.mpGame.playerState[ i ].fragCount > best ) {
+							best = gameLocal.mpGame.playerState[ i ].fragCount;
+						}
+					}
+					if ( cvarSystem->GetCVarString( "si_GameType" ) == "Team DM" ) {	// compares the pointers
+						teamGame = true;
+						int team = gameLocal.mpGame.GetTeamScore( 0 ) > gameLocal.mpGame.GetTeamScore( 1 ) ? 0 : 1;
+						xenonPlayerList.SetTeamScores( gameLocal.mpGame.GetTeamScore( 0 ), gameLocal.mpGame.GetTeamScore( 1 ) );
+						teamScore = gameLocal.mpGame.GetTeamScore( team );
+					}
+					for ( i = 0; i < gameLocal.numClients; i++ ) {
+						int winner;
+						if ( teamGame ) {
+							winner = gameLocal.mpGame.playerState[ i ].teamFragCount == teamScore;
+						} else {
+							winner = gameLocal.mpGame.playerState[ i ].fragCount == best;
+						}
+						vxLive::GetInstance()->SetScore( i, gameLocal.mpGame.playerState[ i ].fragCount, gameLocal.mpGame.playerState[ i ].wins, gameLocal.mpGame.playerState[ i ].teamFragCount, winner );
+					}
+					vxLive *live = vxLive::GetInstance();
+					if ( live->isHost ) {
+						live->hostState = 11;
+					} else {
+						live->local.state = 9;
+					}
+					live->MatchEnd();
+					cmdSystem->BufferCommandText( CMD_EXEC_NOW, "Disconnect" );
+					idAsyncNetwork::Stop();
+#else
 					session->Stop();
 					session->MessageBox( MSG_OK, string, common->GetLanguageDict()->GetString ( "#str_04319" ), true );
 					session->StartMenu();
+#endif
 				} else {
 					common->Printf( "client %d %s\n", clientNum, string );
 					cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "addChatLine \"%s^0 %s\"", sessLocal.mapSpawnData.userInfo[ clientNum ].GetString( "ui_name" ), string ) );
@@ -1601,6 +1652,7 @@ void idAsyncClient::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 
 	msg.ReadString( string, sizeof( string ) );
 
+#ifndef _XENON	// XENON: no PunkBuster
 	// HUMANHEAD: PunkBuster packets start with 0xffffffff and read as an
 	// empty string; hand the raw packet to PunkBuster
 	if ( idStr::Icmp( string, "" ) == 0 ) {
@@ -1617,6 +1669,7 @@ void idAsyncClient::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		return;
 	}
 	// HUMANHEAD END
+#endif
 
 	// info response from a server, are accepted from any source
 	if ( idStr::Icmp( string, "infoResponse" ) == 0 ) {
@@ -1624,6 +1677,7 @@ void idAsyncClient::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		return;
 	}
 
+#ifndef _XENON	// XENON: no master server, and the source is not checked
 	// from master server:
 	if ( Sys_CompareNetAdrBase( from, idAsyncNetwork::GetMasterAddress( ) ) ) {
 		// server list
@@ -1648,6 +1702,7 @@ void idAsyncClient::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		common->DPrintf( "got message '%s' from bad source: %s\n", string, Sys_NetAdrToString( from ) );
 		return;
 	}
+#endif
 
 	// challenge response from the server we are connecting to
 	if ( idStr::Icmp( string, "challengeResponse" ) == 0 ) {
@@ -1661,6 +1716,7 @@ void idAsyncClient::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 		return;
 	}
 
+#ifndef _XENON
 	// a disconnect message from the server, which will happen if the server
 	// dropped the connection but is still getting packets from this client
 	if ( idStr::Icmp( string, "disconnect" ) == 0 ) {
@@ -1691,6 +1747,7 @@ void idAsyncClient::ConnectionlessMessage( const netadr_t from, const idBitMsg &
 			idAsyncNetwork::LANServer.SetBool( false );
 		}
 	}
+#endif
 
 	common->DPrintf( "ignored message from %s: %s\n", Sys_NetAdrToString( from ), string );
 }

@@ -1930,11 +1930,10 @@ int idCommonLocal::LocalizeSub( const char *fileName, idLangDict &langDict, bool
 	char slash = '\\';
 	char tab = 't';
 	char nl = 'n';
-	int count;
+	int count = 0;
 	idLexer src( LEXFL_NOFATALERRORS | LEXFL_NOSTRINGCONCAT | LEXFL_ALLOWMULTICHARLITERALS | LEXFL_ALLOWBACKSLASHSTRINGCONCAT );
 	if ( fileSystem->ReadFile( fileName, (void**)&buffer ) > 0 ) {
 		src.LoadMemory( buffer, strlen(buffer), fileName );
-		count = 0;
 		if ( src.IsLoaded() ) {
 			idFile *outFile = NULL;
 			if ( write ) {
@@ -2020,7 +2019,6 @@ int idCommonLocal::LocalizeSub( const char *fileName, idLangDict &langDict, bool
 		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
-		count = 0;
 	}
 	return count;
 }
@@ -2039,11 +2037,10 @@ int idCommonLocal::LocalizeGui( const char *fileName, idLangDict &langDict, bool
 	char slash = '\\';
 	char tab = 't';
 	char nl = 'n';
-	int count;
+	int count = 0;
 	idLexer src( LEXFL_NOFATALERRORS | LEXFL_NOSTRINGCONCAT | LEXFL_ALLOWMULTICHARLITERALS | LEXFL_ALLOWBACKSLASHSTRINGCONCAT );
 	if ( fileSystem->ReadFile( fileName, (void**)&buffer ) > 0 ) {
 		src.LoadMemory( buffer, strlen(buffer), fileName );
-		count = 0;
 		if ( src.IsLoaded() ) {
 			// HUMANHEAD: only write the localized gui when asked, and into the save path
 			idFile *outFile = NULL;
@@ -2136,7 +2133,6 @@ int idCommonLocal::LocalizeGui( const char *fileName, idLangDict &langDict, bool
 		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
-		count = 0;
 	}
 	return count;
 }
@@ -2877,7 +2873,7 @@ XenonDisconnect
 XENON: wipe, disconnect and run the disconnect now
 =================
 */
-static void XenonDisconnect( void ) {
+static __forceinline void XenonDisconnect( void ) {
 	sessLocal.StartWipe( "wipeMaterial", true );
 	sessLocal.CompleteWipe();
 	cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
@@ -2926,8 +2922,8 @@ static __forceinline void XenonFrame( void ) {
 		}
 		if ( xenonUserState.signinChanged ) {
 			if ( xenonUserState.signinToggled ) {
-				xenonNoSaving = 0;
 				int controller = g_VenomInputControllerID.GetInteger();
+				xenonNoSaving = 0;
 				if ( controller < 0 ) {
 					g_VenomInputControllerID.SetInteger( -2 - controller );
 				}
@@ -2935,7 +2931,7 @@ static __forceinline void XenonFrame( void ) {
 				xenonUserState.signinToggled = 0;
 				xenonMenuReason.param = 6;
 				vxLive::GetInstance()->LeaveSession();
-				if ( !( renderDevice.presentDisabled || loadingThreadActive ) ) {
+				if ( !renderDevice.IsPresentBlocked() ) {
 					sessLocal.StartWipe( "wipeMaterial", true );
 					sessLocal.CompleteWipe();
 				}
@@ -2989,8 +2985,8 @@ static __forceinline void XenonFrame( void ) {
 			xenonMenuReason.param = 0;
 			XenonDisconnect();
 		} else if ( xenonUserState.signinToggled ) {
-			xenonNoSaving = 0;
 			int controller = g_VenomInputControllerID.GetInteger();
+			xenonNoSaving = 0;
 			if ( controller < 0 ) {
 				g_VenomInputControllerID.SetInteger( -2 - controller );
 			}
@@ -3188,14 +3184,16 @@ void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int length
 		pos = idStr::FindText( search, "%KeyBoundTo:", false );
 	}
 
-	pos = idStr::FindText( search, "<PROFANITY>", true );
+	const char *openTag = "<PROFANITY>";
+	const char *closeTag = "</PROFANITY>";
+	pos = idStr::FindText( search, openTag, true );
 	while ( pos != -1 ) {
-		int end = idStr::FindText( search, "</PROFANITY>", true );
-		int start = pos + idStr::Length( "<PROFANITY>" );
+		int end = idStr::FindText( search, closeTag, true );
+		int start = pos + idStr::Length( openTag );
 		idStr inner = search.Mid( start, end - start );
-		idStr tag = "<PROFANITY>";
+		idStr tag = openTag;
 		tag += inner;
-		tag += "</PROFANITY>";
+		tag += closeTag;
 		if ( !com_profanity.GetBool() ) {
 			result.Replace( tag, profanityReplacement );
 			search.Replace( tag, profanityReplacement );
@@ -3203,7 +3201,7 @@ void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int length
 			result.Replace( tag, inner );
 			search.Replace( tag, inner );
 		}
-		pos = idStr::FindText( search, "<PROFANITY>", true );
+		pos = idStr::FindText( search, openTag, true );
 	}
 
 	strcpy( dst, result );
@@ -3555,7 +3553,11 @@ void idCommonLocal::Init( int argc, const char **argv, const char *cmdline ) {
 		idLib::Init();
 
 		// HUMANHEAD: remember whether OpenAL could be loaded
+#ifdef _XENON
+		com_canUseOpenAL = false;
+#else
 		com_canUseOpenAL = Sys_LoadOpenAL();
+#endif
 
 		// clear warning buffer
 		ClearWarnings( GAME_NAME " initialization" );
@@ -3671,8 +3673,10 @@ void idCommonLocal::Shutdown( void ) {
 	PbShutdown();	// HUMANHEAD
 #endif
 
+#ifndef _XENON
 	// shut down non-portable system services
 	Sys_Shutdown();
+#endif
 
 	// shut down the console
 	console->Shutdown();
@@ -3699,8 +3703,10 @@ void idCommonLocal::Shutdown( void ) {
 	// free language dictionary
 	languageDict.Clear();
 
+#ifndef _XENON
 	// enable leak test
 	Mem_EnableLeakTest( "prey" );
+#endif
 
 	// shutdown idLib
 	idLib::ShutDown();

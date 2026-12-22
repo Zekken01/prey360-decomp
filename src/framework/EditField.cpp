@@ -196,6 +196,7 @@ void idEditField::AutoComplete( void ) {
 	char completionArgString[MAX_EDIT_LINE];
 	idCmdArgs args;
 
+#ifndef _XENON	// XENON: no PunkBuster
 	// HUMANHEAD: PunkBuster commands complete through PunkBuster itself
 	int start = ( buffer[0] == '/' || buffer[0] == '\\' );
 	if ( !idStr::Icmpn( buffer + start, "pb_", 3 ) ) {
@@ -213,6 +214,7 @@ void idEditField::AutoComplete( void ) {
 		return;
 	}
 	// HUMANHEAD END
+#endif
 
 	if ( !autoComplete.valid ) {
 		args.TokenizeString( buffer, false );

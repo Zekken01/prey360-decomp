@@ -531,6 +531,7 @@ void idCmdSystemLocal::ExecuteTokenizedString( const idCmdArgs &args ) {
 		return;		// no tokens
 	}
 
+#ifndef _XENON	// XENON: no PunkBuster
 	// HUMANHEAD: PunkBuster commands go to PunkBuster
 	char cmdLine[PB_MAX_CMDLINE + 1];
 	idStr::snPrintf( cmdLine, PB_MAX_CMDLINE, "%s", args.Args( 0, -1, false ) );
@@ -544,6 +545,7 @@ void idCmdSystemLocal::ExecuteTokenizedString( const idCmdArgs &args ) {
 		return;
 	}
 	// HUMANHEAD END
+#endif
 
 	// check registered command functions	
 	for ( prev = &commands; *prev; prev = &cmd->next ) {
@@ -585,6 +587,7 @@ Tokenizes, then executes.
 ============
 */
 void idCmdSystemLocal::ExecuteCommandText( const char *text ) {	
+#ifndef _XENON	// XENON: no PunkBuster
 	// HUMANHEAD: PunkBuster commands go to PunkBuster
 	char cmdLine[PB_MAX_CMDLINE + 1];
 	cmdLine[PB_MAX_CMDLINE] = '\0';
@@ -598,6 +601,7 @@ void idCmdSystemLocal::ExecuteCommandText( const char *text ) {
 		return;
 	}
 	// HUMANHEAD END
+#endif
 	ExecuteTokenizedString( idCmdArgs( text, false ) );
 }
 
@@ -742,6 +746,7 @@ void idCmdSystemLocal::ExecuteCommandBuffer( void ) {
 			
 		text[i] = 0;
 
+#ifndef _XENON	// XENON: no PunkBuster
 		// HUMANHEAD: PunkBuster commands go to PunkBuster
 		if ( !idStr::Icmpn( text, "pb_", 3 ) ) {
 			if ( !idStr::Icmpn( text + 3, "sv_", 3 ) ) {
@@ -751,6 +756,7 @@ void idCmdSystemLocal::ExecuteCommandBuffer( void ) {
 			}
 		} else
 		// HUMANHEAD END
+#endif
 		if ( !idStr::Cmp( text, "_execTokenized" ) ) {
 			args = tokenizedCmds[ 0 ];
 			tokenizedCmds.RemoveIndex( 0 );

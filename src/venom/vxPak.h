@@ -98,6 +98,8 @@ public:
 };
 
 typedef struct vxPakSet_s {
+						vxPakSet_s( void ) { bytes = 0; }
+
 	idList<vxPakFile *>	files;							// 0x00
 	int					bytes;							// 0x10: total size of the open files
 } vxPakSet_t;
@@ -139,7 +141,10 @@ public:
 	int					ListFiles( const char *directory, const char *extension, idStrList &list );	// 0x827C7818
 	bool				PrecacheImage( vxPakFile *file );	// 0x827C8758: loads a texture entry through the image manager
 
-	vxPakSet_t			sets[4];						// 0x00: BPak0..BPak3
+	vxPakSet_t			set0;							// 0x00: BPak0..BPak3
+	vxPakSet_t			set1;							// 0x14
+	vxPakSet_t			set2;							// 0x28
+	vxPakSet_t			set3;							// 0x3C
 	idList<vxPakFile *>	unknown50;						// 0x50: element type UNKNOWN
 	int					unknown60;
 	idList<vxContent *>	contentPacks;					// 0x64: read through the file system (slots 66, 67)

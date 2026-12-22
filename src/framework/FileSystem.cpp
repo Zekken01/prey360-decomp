@@ -884,6 +884,22 @@ search paths.
 
 ================
 */
+#ifdef _XENON
+// XENON: everything after "d:\\base\\"
+const char *idFileSystemLocal::OSPathToRelativePath( const char *OSPath ) {
+	static char relativePath[MAX_STRING_CHARS];
+	char path[256];
+
+	sprintf( path, "%s", OSPath );
+	char *s = strchr( path, ':' );
+	if ( s ) {
+		sprintf( relativePath, "%s", s + 7 );
+	} else {
+		sprintf( relativePath, "%s", OSPath );
+	}
+	return relativePath;
+}
+#else
 const char *idFileSystemLocal::OSPathToRelativePath( const char *OSPath ) {
 	static char relativePath[MAX_STRING_CHARS];
 	char *s, *base;
@@ -966,6 +982,7 @@ const char *idFileSystemLocal::OSPathToRelativePath( const char *OSPath ) {
 	strcpy( relativePath, "" );
 	return relativePath;
 }
+#endif
 
 /*
 =====================

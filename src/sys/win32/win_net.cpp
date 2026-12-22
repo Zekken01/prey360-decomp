@@ -787,6 +787,9 @@ Sys_StringToNetAdr
 =============
 */
 bool Sys_StringToNetAdr( const char *s, netadr_t *a, bool doDNSResolve ) {
+#ifdef _XENON	// XENON: no name lookup
+	return false;
+#else
 	struct sockaddr sadr;
 	
 	if ( !Net_StringToSockaddr( s, &sadr, doDNSResolve ) ) {
@@ -795,6 +798,7 @@ bool Sys_StringToNetAdr( const char *s, netadr_t *a, bool doDNSResolve ) {
 	
 	Net_SockadrToNetadr( &sadr, a );
 	return true;
+#endif
 }
 
 /*

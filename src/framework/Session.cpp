@@ -806,6 +806,36 @@ idSessionLocal::idSessionLocal() {
 	// HUMANHEAD END
 	
 	Clear();
+
+#ifdef _XENON	// XENON: the console's language
+	switch ( XGetLanguage() ) {
+		case XC_LANGUAGE_ENGLISH:
+			localiseLanguage = 0;
+			break;
+		case XC_LANGUAGE_FRENCH:
+			localiseLanguage = 1;
+			break;
+		case XC_LANGUAGE_GERMAN:
+			localiseLanguage = 2;
+			break;
+		case XC_LANGUAGE_ITALIAN:
+			localiseLanguage = 3;
+			break;
+		case XC_LANGUAGE_SPANISH:
+			localiseLanguage = 4;
+			break;
+		default:
+			localiseLanguage = 0;
+			break;
+	}
+	g_subtitles.SetBool( localiseLanguage != 0 );
+	const char *languages[] = { "english", "french", "german", "italian", "spanish", NULL };
+	cvarSystem->SetCVarString( "sys_lang", languages[localiseLanguage] );
+	xenonMenuReason.reason = -1;
+	xenonMenuReason.param = 0;
+	xenonUnknownC0 = -1;
+	precacheListsLoaded = false;
+#endif
 }
 
 /*
@@ -865,6 +895,7 @@ void idSessionLocal::Shutdown() {
 		EndAVICapture();
 	}
 #else
+	renderDevice.ClearPrecacheLists( renderSettings.mapName );
 	win32.gamepad->SetRumble( 0, 99999 );
 #endif
 
@@ -897,6 +928,63 @@ void idSessionLocal::Shutdown() {
 		uiManager->FreeListGUI( guiMainMenu_MapList );
 		guiMainMenu_MapList = NULL;
 	}
+#ifdef _XENON	// XENON: Venom's lists
+	if ( guiMainMenu_StatsList1a != NULL ) {
+		guiMainMenu_StatsList1a->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList1a );
+		guiMainMenu_StatsList1a = NULL;
+	}
+	if ( guiMainMenu_StatsList1b != NULL ) {
+		guiMainMenu_StatsList1b->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList1b );
+		guiMainMenu_StatsList1b = NULL;
+	}
+	if ( guiMainMenu_StatsList1c != NULL ) {
+		guiMainMenu_StatsList1c->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList1c );
+		guiMainMenu_StatsList1c = NULL;
+	}
+	if ( guiMainMenu_StatsList1d != NULL ) {
+		guiMainMenu_StatsList1d->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList1d );
+		guiMainMenu_StatsList1d = NULL;
+	}
+	if ( guiMainMenu_StatsList2a != NULL ) {
+		guiMainMenu_StatsList2a->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList2a );
+		guiMainMenu_StatsList2a = NULL;
+	}
+	if ( guiMainMenu_StatsList2b != NULL ) {
+		guiMainMenu_StatsList2b->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList2b );
+		guiMainMenu_StatsList2b = NULL;
+	}
+	if ( guiMainMenu_StatsList2c != NULL ) {
+		guiMainMenu_StatsList2c->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList2c );
+		guiMainMenu_StatsList2c = NULL;
+	}
+	if ( guiMainMenu_StatsList2d != NULL ) {
+		guiMainMenu_StatsList2d->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_StatsList2d );
+		guiMainMenu_StatsList2d = NULL;
+	}
+	if ( guiMainMenu_LobbyList != NULL ) {
+		guiMainMenu_LobbyList->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_LobbyList );
+		guiMainMenu_LobbyList = NULL;
+	}
+	if ( guiMainMenu_ScoreList != NULL ) {
+		guiMainMenu_ScoreList->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_ScoreList );
+		guiMainMenu_ScoreList = NULL;
+	}
+	if ( guiMainMenu_FeedbackList != NULL ) {
+		guiMainMenu_FeedbackList->Shutdown();
+		uiManager->FreeListGUI( guiMainMenu_FeedbackList );
+		guiMainMenu_FeedbackList = NULL;
+	}
+#endif
 
 	// HUMANHEAD
 	if ( profileListGUI != NULL ) {
@@ -1387,6 +1475,98 @@ void ResetE3Demos_f( const idCmdArgs &args ) {
 	e3_demoIndex.SetInteger( 0 );
 	e3_rdFadeScreen = 0.0f;
 }
+
+#ifdef _XENON
+/*
+================
+Session_PurgeTexture_f
+Venom's; UNVERIFIED name
+================
+*/
+static void Session_PurgeTexture_f( const idCmdArgs &args ) {
+	if ( args.Argc() > 1 ) {
+		idImage *image = globalImages->GetImage( args.Argv( 1 ) );
+		if ( image ) {
+			image->PurgeImage();
+		}
+	}
+}
+
+/*
+================
+Session_ReloadTexture_f
+Venom's; UNVERIFIED name
+================
+*/
+static void Session_ReloadTexture_f( const idCmdArgs &args ) {
+	if ( args.Argc() > 1 ) {
+		idImage *image = globalImages->GetImage( args.Argv( 1 ) );
+		if ( image ) {
+			image->Reload( true, true );
+		}
+	}
+}
+
+/*
+================
+vxLoadScreens::Load
+
+Reads the list of loading screens. A line is one of
+	MAP <index> <name>
+	SECTION <title>
+	IMAGE <image>
+	RANGE <first map> <last map>
+	ENTRY <text>
+where the last three belong to the section above them.
+================
+*/
+void vxLoadScreens::Load( const char *fileName ) {
+	idFile *file = fileSystem->OpenFileRead( fileName );
+	char line[256];
+	int read;
+
+	numMaps = 0;
+	numScreens = -1;
+	do {
+		int i;
+		for ( i = 0; i < 256; i++ ) {
+			read = file->ReadChar( line[i] );
+			if ( !read || line[i] == '\n' || line[i] == '\r' ) {
+				line[i] = '\0';
+			}
+			if ( !line[i] ) {
+				break;
+			}
+		}
+		if ( i > 0 ) {
+			idCmdArgs args;
+			args.TokenizeString( line, false );
+			const char *key = args.Argv( 0 );
+			if ( !idStr::Icmp( key, "MAP" ) ) {
+				int num = atoi( args.Argv( 1 ) );
+				maps[num] = args.Argv( 2 );
+				if ( numMaps < num + 1 ) {
+					numMaps = num + 1;
+				}
+			} else if ( !idStr::Icmp( key, "SECTION" ) ) {
+				numScreens++;
+				screens[numScreens].numTexts = 0;
+				screens[numScreens].title = args.Argv( 1 );
+			} else if ( !idStr::Icmp( key, "IMAGE" ) ) {
+				screens[numScreens].image = args.Argv( 1 );
+			} else if ( !idStr::Icmp( key, "RANGE" ) ) {
+				screens[numScreens].firstMap = atoi( args.Argv( 1 ) );
+				screens[numScreens].lastMap = atoi( args.Argv( 2 ) );
+			} else if ( !idStr::Icmp( key, "ENTRY" ) ) {
+				screens[numScreens].texts[screens[numScreens].numTexts] = args.Argv( 1 );
+				screens[numScreens].numTexts++;
+			}
+		}
+	} while ( read );
+	fileSystem->CloseFile( file );
+	numScreens++;
+}
+#endif
 
 /*
 ================
@@ -2065,7 +2245,7 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 
 	if ( xenonUnknownC0 == -1 ) {
 		xenonStats.Reset( true );
-		g_subtitles.SetBool( xenonUserState.unknown20 != XC_LANGUAGE_ENGLISH );
+		g_subtitles.SetBool( xenonUserState.language != XC_LANGUAGE_ENGLISH );
 		xenonStats.chaptersUnlocked = 0;
 		xenonStats.difficultyUnlocked = 0;
 		guiMainMenu->SetStateBool( "venomExistingSave", false );
@@ -2885,7 +3065,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 		renderDevice.unknown43 = false;
 	}
 	if ( precacheListsLoaded ) {
-		renderDevice.ClearPrecacheLists();
+		renderDevice.ClearPrecacheLists( renderSettings.mapName );
 	}
 
 	// save the profile while the map loads
@@ -4227,14 +4407,15 @@ void idSessionLocal::DrawSubtitles( void ) {
 	guiSubtitles->Redraw( com_frameTime );
 }
 
+#ifdef _XENON
 /*
 ===============
-idSessionLocal::PacifierUpdate
+idSessionLocal::XenonSpinFrames
+
+XENON: runs whole frames for a second, then ten more. Name UNVERIFIED (0x828095F0).
 ===============
 */
-#ifdef _XENON
-void idSessionLocal::PacifierUpdate() {
-	// XENON: Venom's version runs whole frames for a second, then ten more
+void idSessionLocal::XenonSpinFrames( void ) {
 	if ( !com_ticNumber ) {
 		return;
 	}
@@ -4256,7 +4437,13 @@ void idSessionLocal::PacifierUpdate() {
 		session->UpdateScreen( false );
 	}
 }
-#else
+#endif
+
+/*
+===============
+idSessionLocal::PacifierUpdate
+===============
+*/
 void idSessionLocal::PacifierUpdate() {
 	if ( !insideExecuteMapChange ) {
 		return;
@@ -4275,6 +4462,7 @@ void idSessionLocal::PacifierUpdate() {
 	}
 	lastPacifierTime = time;
 
+#ifndef _XENON	// XENON: the loading screen thread draws
 	if ( guiLoading && bytesNeededForMapLoad ) {
 		float n = fileSystem->GetReadCount();
 		float pct = ( n / bytesNeededForMapLoad );
@@ -4282,15 +4470,17 @@ void idSessionLocal::PacifierUpdate() {
 		guiLoading->SetStateFloat( "map_loading", pct );
 		guiLoading->StateChanged( com_frameTime );
 	}
+#endif
 
 	Sys_GenerateEvents();
 
+#ifndef _XENON
 	UpdateScreen();
+#endif
 
 	idAsyncNetwork::client.PacifierUpdate();
 	idAsyncNetwork::server.PacifierUpdate();
 }
-#endif
 
 /*
 ===============
@@ -4988,6 +5178,11 @@ void idSessionLocal::Init() {
 	cmdSystem->AddCommand( "takeViewNotes", TakeViewNotes_f, CMD_FL_SYSTEM, "take notes about the current map from the current view" );
 	cmdSystem->AddCommand( "takeViewNotes2", TakeViewNotes2_f, CMD_FL_SYSTEM, "extended take view notes" );
 
+#ifdef _XENON
+	cmdSystem->AddCommand( "purgeTexture", Session_PurgeTexture_f, CMD_FL_SYSTEM, "purge a texture from the system" );
+	cmdSystem->AddCommand( "reloadTexture", Session_ReloadTexture_f, CMD_FL_SYSTEM, "purge a texture from the system" );
+#endif
+
 	cmdSystem->AddCommand( "rescanSI", Session_RescanSI_f, CMD_FL_SYSTEM, "internal - rescan serverinfo cvars and tell game" );
 
 	cmdSystem->AddCommand( "promptKey", Session_PromptKey_f, CMD_FL_SYSTEM, "prompt and sets the CD Key" );
@@ -5005,15 +5200,58 @@ void idSessionLocal::Init() {
 	guiHelp = uiManager->FindGui( "guis/help.gui", true, false, true );	// HUMANHEAD
 
 	// we have a single instance of the main menu
-#ifndef ID_DEMO_BUILD
+#ifdef _XENON
+	xenonUserState.language = XGetLanguage();
+	xenonLoadScreens.Load( "guis/venom_map/loading.txt" );
+	if ( r_aspectRatio.GetInteger() ) {
+		guiMainMenu = uiManager->FindGui( "guis/widemenu.gui", true, false, true );
+	} else {
+		guiMainMenu = uiManager->FindGui( "guis/mainmenu.gui", true, false, true );
+	}
+#elif !defined( ID_DEMO_BUILD )
 	guiMainMenu = uiManager->FindGui( "guis/mainmenu.gui", true, false, true );
 #else
 	guiMainMenu = uiManager->FindGui( "guis/demo_mainmenu.gui", true, false, true );
 #endif
 	guiMainMenu_MapList = uiManager->AllocListGUI();
 	guiMainMenu_MapList->Config( guiMainMenu, "mapList" );
+#ifdef _XENON
+	// load both now
+	uiManager->FindGui( "guis/venom_map/wloading.gui", true, false, true );
+	uiManager->FindGui( "guis/venom_map/loading.gui", true, false, true );
+
+	guiMainMenu_StatsList1a = uiManager->AllocListGUI();
+	guiMainMenu_StatsList1a->Config( guiMainMenu, "statsList1a" );
+	guiMainMenu_StatsList1b = uiManager->AllocListGUI();
+	guiMainMenu_StatsList1b->Config( guiMainMenu, "statsList1b" );
+	guiMainMenu_StatsList1c = uiManager->AllocListGUI();
+	guiMainMenu_StatsList1c->Config( guiMainMenu, "statsList1c" );
+	guiMainMenu_StatsList1d = uiManager->AllocListGUI();
+	guiMainMenu_StatsList1d->Config( guiMainMenu, "statsList1d" );
+	guiMainMenu_StatsList2a = uiManager->AllocListGUI();
+	guiMainMenu_StatsList2a->Config( guiMainMenu, "statsList2a" );
+	guiMainMenu_StatsList2b = uiManager->AllocListGUI();
+	guiMainMenu_StatsList2b->Config( guiMainMenu, "statsList2b" );
+	guiMainMenu_StatsList2c = uiManager->AllocListGUI();
+	guiMainMenu_StatsList2c->Config( guiMainMenu, "statsList2c" );
+	guiMainMenu_StatsList2d = uiManager->AllocListGUI();
+	guiMainMenu_StatsList2d->Config( guiMainMenu, "statsList2d" );
+	guiMainMenu_LobbyList = uiManager->AllocListGUI();
+	guiMainMenu_LobbyList->Config( guiMainMenu, "lobbyList" );
+	guiMainMenu_ScoreList = uiManager->AllocListGUI();
+	guiMainMenu_ScoreList->Config( guiMainMenu, "scoreList" );
+	guiMainMenu_FeedbackList = uiManager->AllocListGUI();
+	guiMainMenu_FeedbackList->Config( guiMainMenu, "feedbackList" );
+	idAsyncNetwork::client.serverList.GUIConfig( guiMainMenu, "serverList" );
+	if ( r_aspectRatio.GetInteger() ) {
+		guiRestartMenu = uiManager->FindGui( "guis/venom_map/wrestart.gui", true, false, true );
+	} else {
+		guiRestartMenu = uiManager->FindGui( "guis/venom_map/restart.gui", true, false, true );
+	}
+#else
 	idAsyncNetwork::client.serverList.GUIConfig( guiMainMenu, "serverList" );
 	guiRestartMenu = uiManager->FindGui( "guis/restart.gui", true, false, true );
+#endif
 	// HUMANHEAD: no guiGameOver in Prey
 	guiMsg = uiManager->FindGui( "guis/msg.gui", true, false, true );
 	guiTakeNotes = uiManager->FindGui( "guis/takeNotes.gui", true, false, true );

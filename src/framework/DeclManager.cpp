@@ -29,6 +29,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
+
 /*
 
 GUIs and script remain separately parsed
@@ -1384,6 +1388,12 @@ const idDecl *idDeclManagerLocal::FindType( declType_t type, const char *name, b
 	}
 
 	decl->AllocateSelf();
+
+#ifdef _XENON	// XENON: this one is parsed again each time it is asked for in game/feedingtowerb
+	if ( !idStr::Cmp( name, "head_girlfriend_slab" ) && renderDevice.InFeedingTowerB() ) {
+		decl->declState = DS_UNPARSED;
+	}
+#endif
 
 	// if it hasn't been parsed yet, parse it now
 	if ( decl->declState == DS_UNPARSED ) {

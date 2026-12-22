@@ -128,12 +128,14 @@ void idAsyncNetwork::Init( void ) {
 
 	realTime = 0;
 
+#ifndef _XENON	// XENON: no master servers
 	memset( masters, 0, sizeof( masters ) );
 	masters[0].var = &master0;
 	masters[1].var = &master1;
 	masters[2].var = &master2;
 	masters[3].var = &master3;
 	masters[4].var = &master4;
+#endif
 
 #ifndef	ID_DEMO_BUILD
 	cmdSystem->AddCommand( "spawnServer", SpawnServer_f, CMD_FL_SYSTEM, "spawns a server", idCmdSystem::ArgCompletion_MapName );
