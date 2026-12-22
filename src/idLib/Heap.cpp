@@ -1097,7 +1097,7 @@ static void Mem_SetAttributes( void ) {
 	mem_attributes.dwMemoryProtect = XALLOC_MEMPROTECT_READWRITE;
 	mem_attributes.dwZeroInitialize = 0;
 	mem_attributes.dwMemoryType = XALLOC_MEMTYPE_HEAP;
-	mem_xallocAttributes = *(DWORD *)&mem_attributes;
+	memcpy( &mem_xallocAttributes, &mem_attributes, sizeof( mem_xallocAttributes ) );	// an assignment gives other code in loops
 
 	mem_attributes16.dwObjectType = 0;
 	mem_attributes16.dwHeapTracksAttributes = 0;
@@ -1109,7 +1109,7 @@ static void Mem_SetAttributes( void ) {
 	mem_attributes16.dwZeroInitialize = 0;
 	mem_attributes16.dwMemoryType = XALLOC_MEMTYPE_HEAP;
 
-	mem_xallocAttributes16 = *(DWORD *)&mem_attributes16;
+	memcpy( &mem_xallocAttributes16, &mem_attributes16, sizeof( mem_xallocAttributes16 ) );
 }
 
 /*

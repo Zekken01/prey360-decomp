@@ -13,7 +13,6 @@ field              825f2800   1852 ?Cmd_KillMonsters_f@@YAXABVidCmdArgs@@@Z  +1a
 call               825fc5d8    916 ?Alloc@idEvent@@SAPAV1@PBVidEventDef@@HPAD@Z  +e0 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
 call               825fc970   1132 ?Restore@idEvent@@SAXPAVidRestoreGame@@@Z  +224 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
 field              82630d38   1008 ?TravelDistance@idAI@@IBAMABVidVec3@@0@Z  +31c ?com_consoleLines@@3PAVidCmdArgs@@A+0x15e4: retail -15536
-field              826484b0     68 ?GetPlane@idAASLocal@@UBAABVidPlane@@H@Z  +2c ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3afdc: retail -107188
 string             8267fbe0   1952 ?PrintDeathMessageEvent@idMultiplayerGame@@QAAXHW4msg_evt_t@1@HHH@Z  +310 b'^3%s^1%s^0' retail b'^3%s^0%s^0'
 field              82682f68    744 ?ExecuteVote@idMultiplayerGame@@QAAXXZ  +6c ?gameLocal@@3VhhGameLocal@@A+0x50f0: retail -43144
 field              826b75b8    588 ?SetPortalState@idGameLocal@@QAAXHH@Z  +1fc ?animationLib@@3VidAnimManager@@A+0x5c: retail -4349576

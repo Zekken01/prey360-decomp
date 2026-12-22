@@ -61,10 +61,7 @@ bool hhTabWindow::ParseInternalVar( const char *_name, idParser *src ) {
 }
 
 hhTabControlWindow *hhTabWindow::GetController( void ) {
-	if ( !parent ) {
-		return NULL;
-	}
-	return dynamic_cast<hhTabControlWindow *>( parent );
+	return parent ? dynamic_cast<hhTabControlWindow *>( parent ) : NULL;
 }
 
 hhTabWindow::hhTabWindow( idDeviceContext *d, idUserInterfaceLocal *g ) : idWindow( d, g ) {

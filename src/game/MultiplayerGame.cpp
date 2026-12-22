@@ -852,7 +852,11 @@ bool idMultiplayerGame::EnoughClientsToPlay() {
 	int team[ 2 ];
 	int clients = NumActualClients( false, &team[ 0 ] );
 	if ( gameLocal.gameType == GAME_TDM ) {
+#ifdef _XENON
+		return clients >= 2;
+#else
 		return clients >= 2 && team[ 0 ] && team[ 1 ];
+#endif
 	} else {
 		return clients >= 2;
 	}

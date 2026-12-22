@@ -530,11 +530,11 @@ float idRenderModelStatic::DepthHack() const {
 idRenderModelStatic::InstantiateDynamicModel
 ================
 */
-int HH_EntityWantsDynamicModel( const renderEntity_t *ent );	// HUMANHEAD: tr_hhdeform.cpp
+extern idCVar r_skipDeformations;	// HUMANHEAD: tr_hhdeform.cpp
 
 idRenderModel *idRenderModelStatic::InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
 	// HUMANHEAD: deformed static models are built by the HH deform path
-	if ( HH_EntityWantsDynamicModel( ent ) ) {
+	if ( !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f ) {
 		return HH_InstantiateDynamicModel( ent, view, cachedModel );
 	}
 	// HUMANHEAD END

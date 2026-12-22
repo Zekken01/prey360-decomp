@@ -50,11 +50,10 @@ void vxRenderDevice::SetScissor( int x, int y, int w, int h ) {
 
 	vxRenderDevice *dev = &renderDevice;
 	RECT rect;
-	int bottom = dev->height - y;
 	rect.left = x;
-	rect.top = bottom - h;
 	rect.right = x + w;
-	rect.bottom = bottom;
+	rect.bottom = dev->height - y;
+	rect.top = dev->height - y - h;
 	if ( rect.left < 0 ) {
 		rect.left = 0;
 	}

@@ -1284,8 +1284,10 @@ HUMANHEAD: parms of the first playing channel that matches; written from the Mac
 ===================
 */
 soundShaderParms_t *vxSoundEmitter::GetSoundParms( idSoundShader *shader, const s_channelType channel ) {
+	soundShaderParms_t *parms = NULL;
+
 	if ( channel == SCHANNEL_ANY ) {
-		return NULL;
+		return parms;
 	}
 	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
 		vxSoundChannel *chan = &channels[i];
@@ -1296,10 +1298,11 @@ soundShaderParms_t *vxSoundEmitter::GetSoundParms( idSoundShader *shader, const 
 			continue;
 		}
 		if ( chan->triggerChannel == channel ) {
-			return &chan->parms;
+			parms = &chan->parms;
+			break;
 		}
 	}
-	return NULL;
+	return parms;
 }
 
 

@@ -4811,7 +4811,10 @@ HUMANHEAD
 ===============
 */
 bool idSessionLocal::ShouldAppendLevel( void ) {
-	if ( !g_deathwalk.GetBool() || !deathwalkMap ) {
+	if ( !g_deathwalk.GetInteger() ) {
+		return false;
+	}
+	if ( !deathwalkMap ) {
 		return false;
 	}
 	return deathwalkMapExists;

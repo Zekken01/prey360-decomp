@@ -361,8 +361,7 @@ vxPakMap::AddFile
 */
 bool vxPakMap::AddFile( const char *file, unsigned int cat ) {
 	if ( cat < VX_PAK_CATEGORIES && numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
-		idStr name = file;
-		files[cat][numFiles[cat]] = name;
+		files[cat][numFiles[cat]] = idStr( file );
 		numFiles[cat]++;
 		return true;
 	}
@@ -859,7 +858,8 @@ vxPak::FindMap
 */
 vxPakMap *vxPak::FindMap( const idStr &name ) {
 	for ( int i = 0; i < maps.Num(); i++ ) {
-		bool found = ( maps[i]->name.Find( name.c_str(), false ) == 0 );
+		vxPakMap *map = maps[i];
+		bool found = ( map->name.Find( name.c_str(), false ) == 0 );
 		if ( found ) {
 			return maps[i];
 		}

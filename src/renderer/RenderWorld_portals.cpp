@@ -1697,6 +1697,7 @@ void idRenderWorldLocal::SoundPortalFlow_r( int depth, const soundPortalTrace_t 
 			exit = enter;
 		}
 
-		SoundPortalFlow_r( depth + 1, &newStack, otherArea, dist + ( enter - origin ).Length() + portalDist, occlusions + occlusion, exit );
+		idVec3 dir = enter - origin;
+		SoundPortalFlow_r( depth + 1, &newStack, otherArea, dist + dir.Length() + portalDist, occlusions + occlusion, exit );
 	}
 }

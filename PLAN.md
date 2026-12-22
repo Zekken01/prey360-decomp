@@ -407,6 +407,9 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.
+- **Allocator:** Mem_SetAttributes copies each attribute struct into its DWORD with memcpy, right after filling
+  it. An assignment gives the same code out of line but other code wherever it is inlined in a loop, and callers
+  then keep address-taken locals in registers across the call. This one detail held 34 functions.
 - **Parked:** idWindow::HandleEvent keeps a recursion depth counter (0x82E82034) decremented at
   every return and clears the GUI's returnCmd on the first call into a main menu GUI.
 - **Small Venom edits:** idPush::DiscardEntities tests contents signed (the Mac build is unsigned);

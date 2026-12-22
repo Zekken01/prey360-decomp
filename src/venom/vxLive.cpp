@@ -479,7 +479,11 @@ void vxLive::UpdateBandwidth( void ) {
 		return;
 	}
 	if ( qos->axnqosinfo[0].bFlags & XNET_XNQOSINFO_COMPLETE ) {
-		DWORD bitsPerSec = Min( qos->axnqosinfo[0].dwDnBitsPerSec, qos->axnqosinfo[0].dwUpBitsPerSec );
+		DWORD down = qos->axnqosinfo[0].dwDnBitsPerSec;
+		DWORD bitsPerSec = qos->axnqosinfo[0].dwUpBitsPerSec;
+		if ( down < bitsPerSec ) {
+			bitsPerSec = down;
+		}
 		if ( bitsPerSec < 32000 ) {
 			bandwidthLevel = 2;
 		} else if ( bitsPerSec < 48000 ) {

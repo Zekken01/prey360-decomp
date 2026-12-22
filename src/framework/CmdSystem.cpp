@@ -313,8 +313,7 @@ void idCmdSystemLocal::ExecNow_f( const idCmdArgs &args ) {
 	for ( const char *p = f; *p; p++ ) {
 		line += *p;
 		if ( *p == '\n' || *p == '\r' ) {
-			idCmdArgs lineArgs;
-			lineArgs.TokenizeString( line, false );
+			idCmdArgs lineArgs( line, false );
 			cmdSystemLocal.ExecuteTokenizedString( lineArgs );
 			line.Empty();
 		}

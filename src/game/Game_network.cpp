@@ -879,7 +879,11 @@ void idGameLocal::ServerSendChatMessage( int to, const char *name, const char *t
 #endif
 
 	if ( to == -1 || to == localClientNum ) {
+#ifdef _XENON
+		mpGame.AddChatLine( "%s\n", text );
+#else
 		mpGame.AddChatLine( "%s^0: %s\n", name, text );
+#endif
 	}
 }
 

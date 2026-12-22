@@ -269,10 +269,18 @@ void idGuiModel::EmitFullScreen( void ) {
 	// qglOrtho( 0, 640, 480, 0, 0, 1 );		// always assume 640x480 virtual coordinates
 	viewDef->projectionMatrix[0] = 2.0f / 640.0f;
 	viewDef->projectionMatrix[5] = -2.0f / 480.0f;
+#ifdef _XENON
+	viewDef->projectionMatrix[10] = 1.0f;	// D3D depth range
+#else
 	viewDef->projectionMatrix[10] = -2.0f / 1.0f;
+#endif
 	viewDef->projectionMatrix[12] = -1.0f;
 	viewDef->projectionMatrix[13] = 1.0f;
+#ifdef _XENON
+	viewDef->projectionMatrix[14] = 0.0f;
+#else
 	viewDef->projectionMatrix[14] = -1.0f;
+#endif
 	viewDef->projectionMatrix[15] = 1.0f;
 
 	viewDef->worldSpace.modelViewMatrix[0] = 1.0f;
