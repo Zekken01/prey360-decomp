@@ -79,8 +79,11 @@ vxLive *vxLive::GetInstance( void ) {
 vxLive::InLobby
 ===========
 */
-bool vxLive::InLobby( void ) {
-	return isHost ? hostState == 2 : ClientInLobby();
+int vxLive::InLobby( void ) {
+	if ( isHost ) {
+		return hostState == 2;
+	}
+	return ClientInLobby();
 }
 
 /*
@@ -88,7 +91,7 @@ bool vxLive::InLobby( void ) {
 vxLive::ClientInLobby
 ===========
 */
-bool vxLive::ClientInLobby( void ) {
+int vxLive::ClientInLobby( void ) {
 	return local.state == 2;
 }
 

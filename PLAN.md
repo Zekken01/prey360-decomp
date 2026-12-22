@@ -717,7 +717,8 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - Too many named locals in an inlined function leave dead stores; nesting the vector intrinsics removes them.
 - Large functions with one caller need `__forceinline` and a body in the caller's file.
 - `v.Cross( a, b )` and `v = a.Cross( b )` give different code.
-- The operand order of commutative instructions follows numbers the compiler gives its temporaries inside the function. Unrelated declarations, companion objects, debug information and linker flags do not change it; writing a comparison the other way round (`0 <= i`) can.
+- **Swapped operands of commutative instructions** are a property of the function's own source: three of our links agree on them in 13,680 of 13,682 functions. Unused declarations, dead code, companion objects and linker flags do not change them. What does is how a value is reached: by name, through a reference or pointer, or copied by an inline call. `const idStr &name = idStr( file );` instead of `idStr name = file;` matched `vxPakMap::AddFile` and `vxPak::ReadSingleFile`. `tools/permute.py -x -k ref` searches these forms.
+- A mini link with `-x` and one or two companion objects reproduces the full link's code for most functions. Without `-x` the callers in the same file specialise the function and hide the real difference.
 
 - `ServerScan`'s `REPLY_TIMEOUT` is 999, id's value, not the 2000 of the PC and Mac versions.
 - The comparison follows addresses through branches, register copies and stack spills (`mask_flow` in

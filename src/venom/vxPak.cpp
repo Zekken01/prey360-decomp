@@ -365,7 +365,7 @@ vxPakMap::AddFile
 */
 bool vxPakMap::AddFile( const char *file, unsigned int cat ) {
 	if ( cat < VX_PAK_CATEGORIES && numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
-		idStr name = file;
+		const idStr &name = idStr( file );
 		files[cat][numFiles[cat]] = name;
 		numFiles[cat]++;
 		return true;
@@ -1358,7 +1358,7 @@ findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const ch
 		idStr unused1;
 		idStr header;
 		idStr unused2;
-		idStr name = file;
+		const idStr &name = idStr( file );
 		DWORD bytesRead;
 		byte *data = new byte[27];
 		char *text = (char *)data;

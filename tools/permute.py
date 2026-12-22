@@ -14,6 +14,8 @@ Preprocessor conditions inside the function are resolved for the Xenon build fir
 that bring the function closer to retail (inlined callees, argument registers).
 -k expr,swap restricts the rewrites to these kinds (see mutate); for a function that differs only in the
 order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
+-k ref reads a value through a reference or an inline call instead of by name (PermRef, PermVal in the result
+stand for a reference variable, a const T & bound to a temporary, or an inline accessor in the original).
 -x exports the function, so its callers in the file do not specialise it.
 """
 import difflib
@@ -461,12 +463,76 @@ def copy(n):
     return [copy(x) if isinstance(x, list) else x for x in n]
 
 
+ASSIGN = ("=", "+=", "-=", "*=", "/=", "|=", "&=", "^=", "<<=", ">>=", "%=", "++", "--")
+# how a value is reached decides the order of commuted operands: by name, through a reference, or copied by an inline call
+HELPERS = ("template< class T > __forceinline T &PermRef( T &x ) { return x; }\n"
+           "template< class T > __forceinline T PermVal( T x ) { return x; }\n")
+
+
+def chains(ts):
+    """(start, end) of every variable, member or element expression: a, a.b, a->b[ i ]. A called name is left out."""
+    out = []
+    for i, t in enumerate(ts):
+        if not re.match(r"[A-Za-z_]\w*$", t) or t in KEYWORDS or t in TYPES or (i and (ts[i - 1] in (".", "->", "::") or re.match(r"[\w*&]+$", ts[i - 1]) and ts[i - 1] not in KEYWORDS and i == 1)):
+            continue
+        e, prev = i + 1, None
+        while e < len(ts):
+            if ts[e] in (".", "->") and e + 1 < len(ts):
+                prev, e = e, e + 2
+            elif ts[e] == "[":
+                d, j = 0, e
+                while j < len(ts):
+                    d += (ts[j] == "[") - (ts[j] == "]")
+                    j += 1
+                    if not d:
+                        break
+                prev, e = None, j
+            else:
+                break
+        if e < len(ts) and ts[e] in ("(", "::"):
+            if prev is None or ts[e] == "::":
+                continue
+            e = prev
+        out.append((i, e))
+    return out
+
+
+def mutate_ref(root, rng):
+    if rng.random() < 0.3:  # T x = e;  ->  const T &x = T( e );
+        bl, c = [], []
+        blocks(root, bl)
+        for b in bl:
+            c += [(s, declared(s)) for s in b[1] if declared(s) and declared(s)[2] and len(declared(s)[0]) == 1 and declared(s)[2][0] != "{"]
+        if c:
+            s, (ty, nm, e) = rng.choice(c)
+            s[1] = ["const"] + ty + ["&", nm, "="] + ty + ["("] + e + [")"]
+            return True
+    ex = []
+    exprs(root, ex)
+    rng.shuffle(ex)
+    for n, i, _ in ex[:12]:
+        ts = n[i]
+        if not ts or "{" in ts:
+            continue
+        lo = ts.index("=") + 1 if n[0] == "s" and declared(n) and "=" in ts else 0
+        c = [(a, b) for a, b in chains(ts) if a >= lo and not ts[a].startswith("Perm")]
+        if not c or (n[0] == "s" and declared(n) and not lo):
+            continue
+        a, b = rng.choice(c)
+        lhs = (b < len(ts) and ts[b] in ASSIGN + (".", "->")) or (a and ts[a - 1] in ("++", "--", "&"))
+        n[i] = ts[:a] + ["PermRef" if lhs or rng.random() < 0.6 else "PermVal", "("] + ts[a:b] + [")"] + ts[b:]
+        return True
+    return False
+
+
 KINDS = ("expr",) * 6 + ("swap",) * 5 + ("split", "join", "hoist", "sink", "invert", "loop", "chain", "unchain", "nest", "inline", "elseif", "declmove", "declmove", "type")
 
 
 def mutate(root, rng):
     """Apply one rewrite to root (in place). Returns its name, or None."""
     kind = rng.choice(KINDS)
+    if kind == "ref":
+        return kind if mutate_ref(root, rng) else None
     bl = []
     blocks(root, bl)
     if kind == "expr":
@@ -657,7 +723,7 @@ class Search:
         return w
 
     def text(self, tree):
-        return self.pre + self.sig + show(tree, 0).rstrip("\n") + self.post
+        return self.pre + (HELPERS if "ref" in KINDS else "") + self.sig + show(tree, 0).rstrip("\n") + self.post
 
     def companions(self, tree, pool):
         """Pick companion objects by forward selection; the choice is kept in build/perm/companions.txt."""
