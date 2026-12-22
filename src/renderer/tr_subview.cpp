@@ -530,7 +530,8 @@ static viewDef_t *R_PortalViewBySurface( drawSurf_t *drawSurf, renderEntity_t *e
 	parms->clipPlanes[0][0] = vec3_origin[0] - camera.axis[0][0];
 	parms->clipPlanes[0][1] = vec3_origin[1] - camera.axis[0][1];
 	parms->clipPlanes[0][2] = vec3_origin[2] - camera.axis[0][2];
-	parms->clipPlanes[0][3] = -( camera.origin * parms->clipPlanes[0].Normal() );
+	float dist = camera.origin[1] * parms->clipPlanes[0][1] + camera.origin[0] * parms->clipPlanes[0][0] + camera.origin[2] * parms->clipPlanes[0][2];
+	parms->clipPlanes[0][3] = -dist;
 
 	return parms;
 }

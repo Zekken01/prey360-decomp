@@ -265,13 +265,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	renderDevice.SetPixelShaderConstant( 0, din->diffuseColor.ToFloatPtr(), 1 );
 
 	renderDevice.SetVertexShaderIndex( din->customStage->vertexProgram );
-	if ( renderDevice.GetVertexShaderIndex() > 0 ) {
-		vxRenderDevice::SetVertexShader( renderDevice.GetVertexShaderIndex() );
-	}
 	renderDevice.SetPixelShaderIndex( din->customStage->fragmentProgram );
-	if ( renderDevice.GetPixelShaderIndex() > 0 ) {
-		vxRenderDevice::SetPixelShader( renderDevice.GetPixelShaderIndex() );
-	}
 
 	for ( i = 0; i < din->customStage->numVertexParms; i++ ) {
 		const float *regs = din->surf->shaderRegisters;
@@ -323,9 +317,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	globalImages->specularTableImage->Bind();
 
 	renderDevice.SetVertexShaderIndex( VPROG_INTERACTION_NORMBUMPH );
-	vxRenderDevice::SetVertexShader( VPROG_INTERACTION_NORMBUMPH );
 	renderDevice.SetPixelShaderIndex( FPROG_INTERACTION_NORMBUMPH );
-	vxRenderDevice::SetPixelShader( FPROG_INTERACTION_NORMBUMPH );
 }
 #else
 void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
@@ -455,9 +447,7 @@ void RB_ARB2_CreateDrawInteractions( const drawSurf_t *surf ) {
 	// bind the vertex program
 	// XENON: always the normalizing program with the half angle specular
 	renderDevice.SetVertexShaderIndex( VPROG_INTERACTION_NORMBUMPH );
-	vxRenderDevice::SetVertexShader( VPROG_INTERACTION_NORMBUMPH );
 	renderDevice.SetPixelShaderIndex( FPROG_INTERACTION_NORMBUMPH );
-	vxRenderDevice::SetPixelShader( FPROG_INTERACTION_NORMBUMPH );
 	renderDevice.EnableVertexColor( TRUE );
 
 	// texture 0 is the normalization cube map for the vector towards the light
@@ -668,11 +658,9 @@ void RB_ARB2_DrawInteractions( void ) {
 
 		if ( r_useShadowVertexProgram.GetBool() ) {
 			renderDevice.SetVertexShaderIndex( VPROG_STENCIL_SHADOW );
-			vxRenderDevice::SetVertexShader( VPROG_STENCIL_SHADOW );
 			RB_StencilShadowPass( vLight->globalShadows );
 			RB_ARB2_CreateDrawInteractions( vLight->localInteractions );
 			renderDevice.SetVertexShaderIndex( VPROG_STENCIL_SHADOW );
-			vxRenderDevice::SetVertexShader( VPROG_STENCIL_SHADOW );
 			RB_StencilShadowPass( vLight->localShadows );
 			RB_ARB2_CreateDrawInteractions( vLight->globalInteractions );
 			renderDevice.SetVertexShaderIndex( -1 );	// if there weren't any globalInteractions, it would have stayed on

@@ -358,6 +358,7 @@ static ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane
 	int i, j;
 	srfTriangles_t *tri;
 	int numVerts, numIndexes;
+	idWinding *windings = &light->frustumWinding0;
 
 	if ( numPlanes > MAX_POLYTOPE_PLANES ) {
 		common->Error( "R_PolytopeSurface: more than %d planes", MAX_POLYTOPE_PLANES );
@@ -367,7 +368,7 @@ static ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane
 	numIndexes = 0;
 	for ( i = 0; i < numPlanes; i++ ) {
 		const idPlane &plane = planes[i];
-		idWinding &w = light->frustumWindingStorage[i];
+		idWinding &w = windings[i];
 
 		w.BaseForPlane( plane );
 		for ( j = 0; j < numPlanes; j++ ) {
@@ -393,7 +394,7 @@ static ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane
 
 	// copy the data from the windings
 	for ( i = 0; i < numPlanes; i++ ) {
-		idWinding &w = light->frustumWindingStorage[i];
+		idWinding &w = windings[i];
 		if ( !w.GetNumPoints() ) {
 			continue;
 		}
@@ -413,22 +414,22 @@ static ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane
 		// save the winding
 		switch( i ) {
 			case 0:
-				light->frustumWindings[0] = &light->frustumWindingStorage[0];
+				light->frustumWindings[0] = &light->frustumWinding0;
 				break;
 			case 1:
-				light->frustumWindings[1] = &light->frustumWindingStorage[1];
+				light->frustumWindings[1] = &light->frustumWinding1;
 				break;
 			case 2:
-				light->frustumWindings[2] = &light->frustumWindingStorage[2];
+				light->frustumWindings[2] = &light->frustumWinding2;
 				break;
 			case 3:
-				light->frustumWindings[3] = &light->frustumWindingStorage[3];
+				light->frustumWindings[3] = &light->frustumWinding3;
 				break;
 			case 4:
-				light->frustumWindings[4] = &light->frustumWindingStorage[4];
+				light->frustumWindings[4] = &light->frustumWinding4;
 				break;
 			case 5:
-				light->frustumWindings[5] = &light->frustumWindingStorage[5];
+				light->frustumWindings[5] = &light->frustumWinding5;
 				break;
 		}
 	}

@@ -688,7 +688,7 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 	// _D3XP added this
 	int	end = Sys_Milliseconds();
 #ifdef _XENON
-	xenonFrameStats[6] = end - start;
+	xenonFrameStats.purge = end - start;
 	collisionModelManager->VenomSetFlag( false );
 #endif
 	common->Printf( "%5i models purged from previous level, ", purgeCount );

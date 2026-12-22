@@ -349,12 +349,12 @@ bool idRenderSystemLocal::RegisterFont( const char *fontName, fontInfoEx_t &font
 			return false;
 		}
 
-		fileSystem->ReadFile( name, &faceData, &ftime );
-		fdOffset = 0;
-		fdFile = reinterpret_cast<unsigned char*>(faceData);
 #ifdef _XENON
 		int descent = 0;
 #endif
+		fileSystem->ReadFile( name, &faceData, &ftime );
+		fdOffset = 0;
+		fdFile = reinterpret_cast<unsigned char*>(faceData);
 		for( i = 0; i < GLYPHS_PER_FONT; i++ ) {
 			outFont->glyphs[i].height		= readInt();
 			outFont->glyphs[i].top			= readInt();

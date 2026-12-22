@@ -31,6 +31,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "tr_local.h"
 #include "Model_local.h"
 #include "Model_md3.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 /***********************************************************************
 
@@ -265,6 +268,10 @@ void idRenderModelMD3::LerpMeshVertexes ( srfTriangles_t *tri, const struct md3S
 			tri->numVerts++;
 		}
    	}
+#ifdef _XENON
+	renderDevice.CopyToDynamicBuffers( tri );
+	tri->bufferUsage = 0x10;
+#endif
 }
 
 /*

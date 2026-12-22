@@ -1278,8 +1278,8 @@ void idInteraction::AddActiveInteraction( void ) {
 
 #ifdef _XENON
 			// XENON: copy the shadow volume into the dynamic rings
-			void *shadowVertexes = NULL;
 			void *shadowIndexes = NULL;
+			void *shadowVertexes = NULL;
 			renderDevice.AllocShadowVertexes( shadowTris->numVerts, &shadowTris->xenonGeometry.vertexes, &shadowVertexes );
 			renderDevice.AllocIndexes( shadowTris->numIndexes, &shadowTris->xenonGeometry.indexes, &shadowIndexes );
 			if ( shadowVertexes && shadowIndexes ) {

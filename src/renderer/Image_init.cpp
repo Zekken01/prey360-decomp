@@ -2662,8 +2662,8 @@ idImageManager::VenomPurgeImages
 ===============
 */
 void idImageManager::VenomPurgeImages( void ) {
-	for ( int i = images.Num() - 1; i >= 0; i-- ) {
-		idImage *image = images[i];
+	for ( int i = globalImages->images.Num() - 1; i >= 0; i-- ) {
+		idImage *image = globalImages->images[i];
 		if ( image->generatorFunction ) {
 			image->loaded = true;
 		}

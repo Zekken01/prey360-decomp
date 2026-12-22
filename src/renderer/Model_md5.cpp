@@ -1664,6 +1664,9 @@ which can regenerate the data with LoadModel()
 ===================
 */
 void idRenderModelMD5::PurgeModel() {
+#ifdef _XENON
+	VenomRenderModel2();
+#endif
 	purged = true;
 	joints.Clear();
 	defaultPose.Clear();

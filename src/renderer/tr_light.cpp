@@ -224,6 +224,10 @@ void R_SkyboxTexGen( drawSurf_t *surf, const idVec3 &viewOrg ) {
 		texCoords[i][2] = verts[i].xyz[2] - localViewOrigin[2];
 	}
 
+#ifdef _XENON
+	renderDevice.SetViewOrigin( localViewOrigin );
+#endif
+
 	surf->dynamicTexCoords = vertexCache.AllocFrameTemp( texCoords, size );
 }
 
@@ -513,12 +517,12 @@ viewLight_t *R_SetLightDefViewLight( idRenderLightLocal *light ) {
 	vLight->lightProject[3] = light->lightProject[3];
 	vLight->fogPlane = light->frustum[5];
 	vLight->frustumTris = light->frustumTris;
-#ifdef _XENON
-	const_cast<srfTriangles_t *>( vLight->frustumTris )->bufferUsage = 0x2000;
-#endif
 	vLight->falloffImage = light->falloffImage;
 	vLight->lightShader = light->lightShader;
 	vLight->shaderRegisters = NULL;		// allocated and evaluated in R_AddLightSurfaces
+#ifdef _XENON
+	const_cast<srfTriangles_t *>( vLight->frustumTris )->bufferUsage = 0x2000;
+#endif
 
 	// link the view light
 	vLight->next = tr.viewDef->viewLights;

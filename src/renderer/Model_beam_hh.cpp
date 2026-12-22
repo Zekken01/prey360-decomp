@@ -280,12 +280,13 @@ void hhRenderModelBeam::LoadModel() {
 		qv[3].st[0] = 1.0f;
 		qv[3].st[1] = 0.0f;
 
-		indexes[0] = 0;
-		indexes[1] = 3;
-		indexes[2] = 1;
-		indexes[3] = 3;
-		indexes[4] = 2;
-		indexes[5] = 1;
+		idx = indexes.Ptr();
+		idx[0] = 0;
+		idx[1] = 3;
+		idx[2] = 1;
+		idx[3] = 3;
+		idx[4] = 2;
+		idx[5] = 1;
 
 		quadDeformInfo[i] = R_BuildDeformInfo( quadVerts[i].Num(), quadVerts[i].Ptr(), indexes.Num(), indexes.Ptr(), true );
 	}
@@ -396,6 +397,9 @@ idRenderModel *hhRenderModelBeam::InstantiateDynamicModel( const struct renderEn
 		}
 	}
 
+#ifdef _XENON
+	staticModel->xenonUnknown50 = xenonUnknown50;
+#endif
 	return staticModel;
 }
 
@@ -406,10 +410,10 @@ hhRenderModelBeam::Bounds
 */
 idBounds hhRenderModelBeam::Bounds( const struct renderEntity_s *ent ) const {
 	idBounds b;
+	float maxThickness = 0.0f;
 
 	b.Clear();
 	if ( ent && ent->beamNodes && declBeam ) {
-		float maxThickness = 0.0f;
 		for ( int i = 0; i < declBeam->numBeams; i++ ) {
 			hhBeamNodes_t *beam = &ent->beamNodes[i];
 			if ( !beam ) {

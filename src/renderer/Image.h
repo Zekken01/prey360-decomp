@@ -408,7 +408,7 @@ public:
 #ifdef _XENON	// XENON: UNVERIFIED names for these three
 	void				VenomMarkImages( void );		// 0x827A9258: keeps all images but the credits
 	void				VenomPurgeImages( void );		// 0x827A92D8: purges the images that are not kept
-	void				ClearPrecacheList( void );	// 0x82125400
+	void				ClearPrecacheList( void ) { precacheList.Empty(); }	// 0x82125400
 #endif
 
 	// reloads all apropriate images after a vid_restart
@@ -561,12 +561,6 @@ public:
 };
 
 extern idImageManager	*globalImages;		// pointer to global list for the rest of the system
-
-#ifdef _XENON
-ID_INLINE void idImageManager::ClearPrecacheList( void ) {
-	globalImages->precacheList.Empty();
-}
-#endif
 
 int MakePowerOfTwo( int num );
 

@@ -712,8 +712,8 @@ void idRenderSystemLocal::BeginFrame( int windowWidth, int windowHeight ) {
 
 #ifdef _XENON
 	// XENON: start the device's frame and map its dynamic buffers
-	renderSettings.frameCountdown--;
 	renderDevice.SetFrameNumber( frameCount + 1 );
+	renderSettings.frameCountdown--;
 	if ( renderSettings.frameCountdown < 0 ) {
 		renderSettings.frameCountdown = 0;
 	}

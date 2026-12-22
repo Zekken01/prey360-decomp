@@ -37,7 +37,7 @@ If you have questions concerning this license or the applicable additional terms
 frameData_t		*frameData;
 backEndState_t	backEnd;
 #ifdef _XENON
-int				xenonFrameStats[8];	// Venom timings (see vxRenderDevice.h)
+vxFrameStats_t	xenonFrameStats;	// Venom timings (see vxRenderDevice.h)
 #endif
 
 
@@ -1067,7 +1067,7 @@ void RB_ExecuteBackEndCommands( const emptyCommand_t *cmds ) {
 	backEndFinishTime = Sys_Milliseconds();
 	backEnd.pc.msec = backEndFinishTime - backEndStartTime;
 #ifdef _XENON
-	xenonFrameStats[1] = backEnd.pc.msec;
+	xenonFrameStats.backEnd = backEnd.pc.msec;
 #endif
 
 	if ( r_debugRenderToTexture.GetInteger() == 1 ) {

@@ -151,7 +151,6 @@ void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *s
 	if ( pStage->texture.texgen == TG_GLASSWARP ) {
 		if ( tr.backEndRenderer == BE_ARB2 /*|| tr.backEndRenderer == BE_NV30*/ ) {
 			renderDevice.SetPixelShaderIndex( FPROG_GLASSWARP );
-			vxRenderDevice::SetPixelShader( FPROG_GLASSWARP );
 
 			GL_SelectTexture( 2 );
 			globalImages->scratchImage->Bind();
@@ -199,15 +198,11 @@ void RB_PrepareStageTexturing( const shaderStage_t *pStage,  const drawSurf_t *s
 
 			// Program env 5, 6, 7, 8 have been set in RB_SetProgramEnvironmentSpace
 			renderDevice.SetVertexShaderIndex( VPROG_BUMPY_ENVIRONMENT );
-			vxRenderDevice::SetVertexShader( VPROG_BUMPY_ENVIRONMENT );
 			renderDevice.SetPixelShaderIndex( FPROG_BUMPY_ENVIRONMENT );
-			vxRenderDevice::SetPixelShader( FPROG_BUMPY_ENVIRONMENT );
 		} else {
 			// per-pixel reflection mapping without a normal map
 			renderDevice.SetVertexShaderIndex( VPROG_ENVIRONMENT );
-			vxRenderDevice::SetVertexShader( VPROG_ENVIRONMENT );
 			renderDevice.SetPixelShaderIndex( FPROG_ENVIRONMENT );
-			vxRenderDevice::SetPixelShader( FPROG_ENVIRONMENT );
 		}
 	}
 }
@@ -1712,9 +1707,6 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 			renderDevice.SetUnknown34( FALSE );
 
 			renderDevice.SetVertexShaderIndex( newStage->vertexProgram );
-			if ( renderDevice.GetVertexShaderIndex() > 0 ) {
-				vxRenderDevice::SetVertexShader( renderDevice.GetVertexShaderIndex() );
-			}
 
 			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
 				float	parm[4];
@@ -1732,9 +1724,6 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 				}
 			}
 			renderDevice.SetPixelShaderIndex( newStage->fragmentProgram );
-			if ( renderDevice.GetPixelShaderIndex() > 0 ) {
-				vxRenderDevice::SetPixelShader( renderDevice.GetPixelShaderIndex() );
-			}
 
 			// HUMANHEAD: fragment program parameters
 			for ( int i = 0 ; i < newStage->numFragmentParms ; i++ ) {

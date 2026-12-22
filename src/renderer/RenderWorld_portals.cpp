@@ -1587,7 +1587,7 @@ void idRenderWorldLocal::DrawValidSoundAreas( const idVec3 &source, const idMat3
 	// HUMANHEAD: written from the Mac binary
 	PointInArea( source );
 	int numAreas = NumAreas();
-	if ( !validSoundAreas || numAreas <= 0 ) {
+	if ( !validSoundAreas ) {
 		return;
 	}
 	for ( int i = 0; i < numAreas; i++ ) {
@@ -1611,7 +1611,7 @@ void idRenderWorldLocal::DrawValidSoundAreas( const idVec3 &source, const idMat3
 			center += portal.w->GetCenter();
 		}
 		if ( numPortals ) {
-			center *= 1.0f / numPortals;
+			center /= numPortals;
 		}
 		DrawText( va( "%d", i ), center, 1.0f, colorGreen, viewAxis, 1, 0, false );
 	}

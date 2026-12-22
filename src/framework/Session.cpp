@@ -4587,7 +4587,7 @@ void idSessionLocal::Draw() {
 			gameDraw = game->Draw( GetLocalClientNum() );
 			int end = Sys_Milliseconds();
 #ifdef _XENON
-			xenonFrameStats[3] = time_gameFrame;
+			xenonFrameStats.gameFrame = time_gameFrame;
 #endif
 			time_gameDraw += ( end - start );	// note time used for com_speeds
 		}
@@ -5029,7 +5029,7 @@ void idSessionLocal::RunGameTic() {
 
 	int end = Sys_Milliseconds();
 #ifdef _XENON
-	xenonFrameStats[4] = end - start;
+	xenonFrameStats.gameTic = end - start;
 #endif
 	time_gameFrame += end - start;	// note time used for com_speeds
 

@@ -802,8 +802,8 @@ void vxRenderDevice::UnlockDynamicBuffers( void ) {
 	indexBuffers[indexCurrent].buffer->Unlock();
 	indexPercent = ( indexBuffers[indexCurrent].used * 4 ) * ( 100.0f / indexBufferSize );
 	if ( indexPeak < indexBuffers[indexCurrent].used + indexUsedTotal ) {
-		indexPeakReached = true;
 		indexPeak = indexBuffers[indexCurrent].used + indexUsedTotal;
+		indexPeakReached = true;
 	}
 	indexUsedTotal = 0;
 }
@@ -824,7 +824,7 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 	if ( batchIndexLocked != 0 ) {
 		return;
 	}
-	if ( !numBatches ) {
+	if ( !batches.num ) {
 		return;
 	}
 
@@ -837,8 +837,8 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 	batchIndexBuffers[batchIndexCurrent].used = 0;
 
 	int offset = 0;
-	for ( int i = numBatches - 1; i >= 0; i-- ) {
-		srfTriangles_t *tri = batches[i];
+	for ( int i = batches.num - 1; i >= 0; i-- ) {
+		srfTriangles_t *tri = batches.list[i];
 		if ( renderSettings.useIndexBatches ) {
 			if ( tri->ambientSurface && tri->numIndexes * 4 + offset < batchIndexBufferSize ) {
 				int num = tri->numIndexes;
@@ -1011,12 +1011,12 @@ bool vxRenderDevice::CopyToDynamicBuffers( srfTriangles_t *tri ) {
 
 	if ( indexLocked ) {
 		if ( indexBuffers[indexCurrent].used + tri->numIndexes < indexCapacity ) {
-			tri->xenonGeometry.indexes.buffer = indexBuffers[indexCurrent].buffer;
 			tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
+			tri->xenonGeometry.indexes.buffer = indexBuffers[indexCurrent].buffer;
 			tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
+			tri->xenonGeometry.indexes.startIndex = indexBuffers[indexCurrent].used;
 			tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
 			tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
-			tri->xenonGeometry.indexes.startIndex = indexBuffers[indexCurrent].used;
 			memcpy( indexMapped, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
 			indexBuffers[indexCurrent].used += tri->numIndexes;
 			indexMapped = (byte *)indexMapped + tri->numIndexes * sizeof( glIndex_t );
@@ -1071,14 +1071,14 @@ XENON: takes a batch off the queue, moving the last one into its place. Name UNV
 */
 void vxRenderDevice::RemoveBatch( srfTriangles_t *tri ) {
 	unsigned int i;
-	for ( i = 0 ; i < numBatches ; i++ ) {
-		if ( tri == batches[i] ) {
+	for ( i = 0 ; i < batches.num ; i++ ) {
+		if ( tri == batches.list[i] ) {
 			break;
 		}
 	}
-	if ( i < numBatches ) {
-		numBatches--;
-		batches[i] = batches[numBatches];
+	if ( i < batches.num ) {
+		batches.num--;
+		batches.list[i] = batches.list[batches.num];
 	}
 }
 
@@ -1090,12 +1090,12 @@ XENON: queues a batch, growing the queue by doubling (32 to start). Name UNVERIF
 ================
 */
 void vxRenderDevice::AddBatch( srfTriangles_t *tri ) {
-	if ( numBatches >= maxBatches ) {
-		maxBatches = maxBatches ? maxBatches * 2 : 32;
-		batches = (srfTriangles_t **)realloc( batches, maxBatches * sizeof( srfTriangles_t * ) );
+	if ( batches.num >= batches.max ) {
+		batches.max = batches.max ? batches.max * 2 : 32;
+		batches.list = (srfTriangles_t **)realloc( batches.list, batches.max * sizeof( srfTriangles_t * ) );
 	}
-	batches[numBatches] = tri;
-	numBatches++;
+	batches.list[batches.num] = tri;
+	batches.num++;
 }
 
 /*
@@ -1180,10 +1180,10 @@ void vxRenderDevice::AllocVertexes( int numVerts, vxVertexStream_t *stream, void
 vxRenderDevice::CreateDynamicBuffers
 
 XENON: creates the dynamic vertex, index and shadow vertex rings. The index and shadow rings get
-the same number of buffers. Name UNVERIFIED (0x82747D70).
+the same number of buffers; numShadowBuffers is not used. Name UNVERIFIED (0x82747D70).
 ================
 */
-void vxRenderDevice::CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numBuffers, int numShadowVerts ) {
+void vxRenderDevice::CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numIndexBuffers, int numShadowVerts, int numShadowBuffers ) {
 	int vertexBytes = numVerts * sizeof( idDrawVert );
 	int indexBytes = numIndexes * sizeof( glIndex_t );
 	int shadowBytes = numShadowVerts * sizeof( shadowCache_t );
@@ -1216,7 +1216,7 @@ void vxRenderDevice::CreateDynamicBuffers( int numVerts, int numVertexBuffers, i
 		}
 	}
 
-	for ( i = 0 ; i < numBuffers ; i++ ) {
+	for ( i = 0 ; i < numIndexBuffers ; i++ ) {
 		if ( SUCCEEDED( device->CreateIndexBuffer( indexBytes, D3DUSAGE_WRITEONLY, D3DFMT_INDEX32, D3DPOOL_DEFAULT, &indexBuffers[i].buffer, NULL ) ) ) {
 			numIndexStreams++;
 			indexStreamMemory += indexBytes;
@@ -1231,7 +1231,7 @@ void vxRenderDevice::CreateDynamicBuffers( int numVerts, int numVertexBuffers, i
 		}
 	}
 
-	for ( i = 0 ; i < numBuffers ; i++ ) {
+	for ( i = 0 ; i < numIndexBuffers ; i++ ) {
 		if ( SUCCEEDED( device->CreateVertexBuffer( shadowBytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_DEFAULT, &shadowBuffers[i].buffer, NULL ) ) ) {
 			numVertexStreams++;
 			vertexStreamMemory += shadowBytes;
@@ -1793,8 +1793,8 @@ void vxRenderDevice::DrawQuad( void ) {
 	XMemSet( &m, 0, sizeof( m ) );
 	m._33 = 1.0f;
 	m._44 = 1.0f;
-	m._24 = 1.0f;
 	m._14 = -1.0f;
+	m._24 = 1.0f;
 	m._11 = 2.0f / width;
 	m._22 = -2.0f / height;
 	SetWorldViewProjection( (const float *)&m );
@@ -1817,7 +1817,7 @@ void vxRenderDevice::StopLoadingScreen( void ) {
 		Sleep( 5 );
 	}
 	AcquireThreadOwnership( 0 );
-	CreateDynamicBuffers( 20000, 2, 40000, 2, 10000 );
+	CreateDynamicBuffers( 20000, 2, 40000, 2, 10000, 2 );
 	CreateBatchIndexBuffers( 60000, 2 );
 }
 
@@ -2040,8 +2040,8 @@ void vxRenderDevice::DrawFullScreenQuad( void ) {
 	}
 	m[10] = 1.0f;
 	m[15] = 1.0f;
-	m[7] = 1.0f;
 	m[3] = -1.0f;
+	m[7] = 1.0f;
 	m[0] = 2.0f / width;
 	m[5] = -2.0f / height;
 	SetWorldViewProjection( m );
@@ -2326,7 +2326,7 @@ void vxRenderDevice::UploadCubeTexture( idImage *image, unsigned int level, byte
 
 	D3DSURFACE_DESC desc;
 	( (D3DCubeTexture *)image->texture4 )->GetLevelDesc( level, &desc );
-	int bits = BitsForFormat( desc.Format );
+	int bits = renderDevice.BitsForFormat( desc.Format );
 	int pitch;
 	int rows;
 	switch ( desc.Format ) {
@@ -3513,7 +3513,7 @@ bool vxRenderDevice::LoadBufferSizes( const idStr &path ) {
 	int numIndexBuffers = 2;
 	int numShadowBuffers = 2;
 	int numBatchBuffers = 2;
-	char id[16];
+	char id[13];
 
 	vertexPeak = 0;
 	indexPeak = 0;
@@ -3549,7 +3549,7 @@ bool vxRenderDevice::LoadBufferSizes( const idStr &path ) {
 		common->Printf( "------------------------------\nCreating Dynamic Buffers\n\nVerts            : %i x %i\nIndices          : %i x %i\nShadowVerts      : %i x %i\nLightTri Indices : %i x %i\nDynamic Resizing : %s\n------------------------------\n",
 			numVertexBuffers, vertexRingSize, numIndexBuffers, indexRingSize,
 			numShadowBuffers, shadowRingSize, numBatchBuffers, batchIndexCapacity, resizing.c_str() );
-		CreateDynamicBuffers( vertexRingSize, numVertexBuffers, indexRingSize, numIndexBuffers, shadowRingSize );
+		CreateDynamicBuffers( vertexRingSize, numVertexBuffers, indexRingSize, numIndexBuffers, shadowRingSize, numShadowBuffers );
 		CreateBatchIndexBuffers( batchIndexCapacity, numBatchBuffers );
 		vertexPeakReached = false;
 		indexPeakReached = false;
@@ -3882,7 +3882,7 @@ void vxRenderDevice::CreateDevice( void ) {
 	vertexColor[1] = 0.0f;
 	vertexColor[0] = 0.0f;
 	vertexColor[3] = 1.0f;
-	xenonFrameStats[0] = 0;
+	xenonFrameStats.unknown00 = 0;
 	sprintf( renderSettings.description, "Render States:\nEngine Managed : %i\nStencil Testing : %i", !renderSettings.unmanagedStates, renderSettings.stencilTesting );
 	renderSettings.unknown38 = 1;
 	renderSettings.fillMode = D3DFILL_SOLID;
@@ -3918,7 +3918,7 @@ void vxRenderDevice::CreateDevice( void ) {
 	}
 	parms.MultiSampleQuality = 0;
 	parms.SwapEffect = D3DSWAPEFFECT_DISCARD;
-	parms.hDeviceWindow = NULL;
+	parms.Windowed = FALSE;
 	parms.EnableAutoDepthStencil = TRUE;
 	parms.AutoDepthStencilFormat = D3DFMT_D24S8;
 	parms.PresentationInterval = D3DPRESENT_INTERVAL_TWO;

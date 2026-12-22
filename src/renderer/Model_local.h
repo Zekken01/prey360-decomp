@@ -209,7 +209,7 @@ private:
 class idRenderModelMD5 : public idRenderModelStatic {
 public:
 #ifdef _XENON
-								idRenderModelMD5() { xenonUnknown50 = 0x20; }
+	ID_INLINE					idRenderModelMD5() { xenonUnknown50 = 0x20; }
 #endif
 #if NEW_MESH_TRANSFORM
 								idRenderModelMD5( void );
@@ -451,7 +451,7 @@ public:
 class hhRenderModelBeam : public idRenderModelStatic {
 public:
 #ifdef _XENON
-						hhRenderModelBeam() { xenonUnknown50 = 0x80; }
+	ID_INLINE			hhRenderModelBeam() { xenonUnknown50 = 0x80; }
 #endif
 	void				InitFromFile( const char *fileName );
 	void				LoadModel();

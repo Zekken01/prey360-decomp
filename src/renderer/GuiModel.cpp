@@ -175,8 +175,8 @@ void idGuiModel::EmitSurface( guiModelSurface_t *surf, float modelMatrix[16], fl
 	tri->numVerts = surf->numVerts;
 #ifdef _XENON
 	if ( renderSettings.useGuiBuffers ) {
-		void *mappedVerts = NULL;
 		void *mappedIndexes = NULL;
+		void *mappedVerts = NULL;
 		renderDevice.AllocVertexes( surf->numVerts, &tri->xenonGeometry.vertexes, &mappedVerts );
 		renderDevice.AllocIndexes( surf->numIndexes, &tri->xenonGeometry.indexes, &mappedIndexes );
 		if ( !mappedVerts || !mappedIndexes ) {

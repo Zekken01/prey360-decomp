@@ -147,8 +147,20 @@ typedef struct {
 
 #include <xmedia.h>
 
+// light surfaces whose indexes are uploaded at the end of the frame. Names UNVERIFIED
+class vxBatchList {
+public:
+						vxBatchList( void ) { num = 0; max = 2048; list = (srfTriangles_t **)malloc( max * sizeof( srfTriangles_t * ) ); }
+
+	unsigned int		max;								// 0x00: allocated size of list
+	unsigned int		num;								// 0x04
+	srfTriangles_t **	list;								// 0x08
+};
+
 class vxRenderDevice {
 public:
+						vxRenderDevice( void ) : unknown00( 0 ) {}	// 0x8274B4A8
+
 						// everything outside the class goes through these: the linker only finds out that every
 						// call is on the one device when no caller touches a member directly. Names UNVERIFIED
 	int					GetUnknown00( void ) const { return unknown00; }
@@ -167,7 +179,7 @@ public:
 	int					GetHeight( void ) const { return height; }
 	void				SetFrameNumber( int value ) { frameNumber = value; }
 	void				SetMaterial( const idMaterial *value ) { material = value; }
-	void				SetNumBatches( unsigned int value ) { numBatches = value; }
+	void				SetNumBatches( unsigned int value ) { batches.num = value; }
 	void				SetUnknown5D0( bool value ) { unknown5D0 = value; }
 	D3DTexture *		GetUnknownTexture5D4( void ) const { return unknownTexture5D4; }
 	D3DTexture *		GetUnknownTexture5D8( void ) const { return unknownTexture5D8; }
@@ -178,9 +190,9 @@ public:
 	void				SetStencilTestEnable( int value ) { stencilTestEnable = value; }
 	void				SetTwoSidedStencilEnable( int value ) { twoSidedStencilEnable = value; }
 	int					GetVertexShaderIndex( void ) const { return vertexShaderIndex; }
-	void				SetVertexShaderIndex( int value ) { vertexShaderIndex = value; }
+	void				SetVertexShaderIndex( int value );
 	int					GetPixelShaderIndex( void ) const { return pixelShaderIndex; }
-	void				SetPixelShaderIndex( int value ) { pixelShaderIndex = value; }
+	void				SetPixelShaderIndex( int value );
 	D3DVertexShader * &	GetVertexShader( int index ) { return vertexShaders[index]; }
 	D3DPixelShader * &	GetPixelShader( int index ) { return pixelShaders[index]; }
 	idVec4 &			GetVertexConstant( int index ) { return vertexConstants[index]; }
@@ -213,7 +225,7 @@ public:
 	void				AllocShadowVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
 	void				AllocIndexes( int numIndexes, vxIndexStream_t *stream, void **mapped );
 	void				AllocVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
-	void				CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numBuffers, int numShadowVerts );
+	void				CreateDynamicBuffers( int numVerts, int numVertexBuffers, int numIndexes, int numIndexBuffers, int numShadowVerts, int numShadowBuffers );
 	void				DrawGeometry( const srfTriangles_t *tri, D3DPRIMITIVETYPE type );
 	void				FreeDynamicBuffers( void );
 	void				ResolveTo( int target );
@@ -238,7 +250,7 @@ public:
 						}
 	void				SetViewport( int x, int y, int w, int h );	// only the size is kept
 						// resolves the frame into resolveTexture
-	void				ResolveFrame( void ) { device->Resolve( 0, NULL, resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL ); }
+	ID_INLINE void		ResolveFrame( void ) { device->Resolve( 0, NULL, resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL ); }
 						// qglDepthRange
 						// depth ranges for the depth hacks. Names UNVERIFIED
 	void				DepthRangeNormal( void );		// 0 to 1, RB_LeaveDepthHack
@@ -324,8 +336,8 @@ public:
 	static void			SetPixelShader( int index );		// 0x82746900
 	void				SetDefaultVertexShader( void );			// 0x82746AA0
 	void				SetDefaultPixelShader( void );			// 0x82746A30
-	static void			FreeVertexShaders( void );			// 0x827469E8
-	static void			FreePixelShaders( void );			// 0x827469A0
+	void				FreeVertexShaders( void );			// 0x827469E8
+	void				FreePixelShaders( void );			// 0x827469A0
 	void				SetFixedVertexShader( void );		// 0x82746B10: UNVERIFIED names for these five
 	void				SetVertexDecl( void );				// 0x82746FB8
 	void				FreeVertexDecls( void );			// 0x82747010
@@ -407,9 +419,7 @@ public:
 	int					numIndexStreams;					// 0xB0
 	int					frameNumber;						// 0xB4: tr.frameCount + 1, set by BeginFrame
 	const idMaterial *	material;							// 0xB8: the material being drawn. Name UNVERIFIED
-	unsigned int		maxBatches;							// 0xBC: allocated size of batches
-	unsigned int		numBatches;							// 0xC0: index batches queued this frame, cleared by BeginFrame
-	srfTriangles_t **	batches;							// 0xC4: light surfaces whose indexes are uploaded at the end of the frame
+	vxBatchList			batches;							// 0xBC: index batches queued this frame, cleared by BeginFrame
 	vxAlignedDynamicBuffer_t vertexBuffers[3];					// 0xC8: dynamic vertex ring (64-byte vertices)
 	vxDynamicIndexBuffer_t indexBuffers[3];					// 0x110: dynamic index ring
 	vxDynamicIndexBuffer_t batchIndexBuffers[3];			// 0x17C: index ring the batches are copied into
@@ -570,11 +580,42 @@ ID_INLINE void vxRenderDevice::SetPixelShader( int index ) {
 	backEndCache.pixelShader = renderDevice.pixelShaders[index];
 }
 
+/*
+================
+vxRenderDevice::SetVertexShaderIndex / SetPixelShaderIndex
+
+Select a material program, -1 for the fixed function replacements, and bind its shader.
+================
+*/
+ID_INLINE void vxRenderDevice::SetVertexShaderIndex( int value ) {
+	vertexShaderIndex = value;
+	if ( vertexShaderIndex > 0 ) {
+		SetVertexShader( vertexShaderIndex );
+	}
+}
+
+ID_INLINE void vxRenderDevice::SetPixelShaderIndex( int value ) {
+	pixelShaderIndex = value;
+	if ( pixelShaderIndex > 0 ) {
+		SetPixelShader( pixelShaderIndex );
+	}
+}
+
 extern const float		vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
-// 0x82A3B3A0: Venom's timings, in milliseconds: [1] back end, [2] front end, [3] game frame (as of
-// the last draw), [4] last game tic, [5] GenerateAllInteractions, [6] model purge at level end.
-// [0] is set by an unidentified function (0x8274F2D0). Names UNVERIFIED.
-extern int				xenonFrameStats[8];
+
+// Venom's timings, in milliseconds. Struct and member names UNVERIFIED.
+struct vxFrameStats_t {
+	int					unknown00;							// 0x00: set by an unidentified function (0x8274F2D0)
+	int					backEnd;							// 0x04
+	int					frontEnd;							// 0x08
+	int					gameFrame;							// 0x0C: as of the last draw
+	int					gameTic;							// 0x10: the last one
+	int					interactions;						// 0x14: GenerateAllInteractions
+	int					purge;								// 0x18: model purge at level end
+	int					unknown1C;							// 0x1C
+};
+
+extern vxFrameStats_t	xenonFrameStats;					// 0x82A3B3A0
 
 #endif /* !__VXRENDERDEVICE_H__ */

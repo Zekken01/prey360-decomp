@@ -172,11 +172,13 @@ const char *Sys_TimeStampToStr( long timeStamp ) {	// HUMANHEAD: long, as in sys
 
 	time_t t = timeStamp;	// HUMANHEAD
 	tm*	time = localtime( &t );
+#ifndef _XENON
 	if ( !time ) {
 		// HUMANHEAD: bad time stamps get a fixed date
 		idStr::snPrintf( timeString, sizeof( timeString ), "01/01/06\t01:01am" );
 		return timeString;
 	}
+#endif
 	idStr out;
 	
 	idStr lang = cvarSystem->GetCVarString( "sys_lang" );

@@ -898,7 +898,7 @@ void idRenderWorldLocal::RenderScene( const renderView_t *renderView ) {
 
 	tr.pc.frontEndMsec += endTime - startTime;
 #ifdef _XENON
-	xenonFrameStats[2] = tr.pc.frontEndMsec;
+	xenonFrameStats.frontEnd = tr.pc.frontEndMsec;
 #endif
 
 	// prepare for any 2D drawing after this
@@ -1741,7 +1741,7 @@ void idRenderWorldLocal::GenerateAllInteractions() {
 	int end = Sys_Milliseconds();
 	int	msec = end - start;
 #ifdef _XENON
-	xenonFrameStats[5] = msec;
+	xenonFrameStats.interactions = msec;
 #endif
 
 	common->Printf( "idRenderWorld::GenerateAllInteractions, msec = %i, staticAllocCount = %i.\n", msec, tr.staticAllocCount );

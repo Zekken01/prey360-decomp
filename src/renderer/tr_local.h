@@ -223,7 +223,12 @@ public:
 	idWinding *				frustumWindings[6];		// used for culling
 	srfTriangles_t *		frustumTris;			// triangulated frustumWindings[]
 #ifdef _XENON
-	idWinding				frustumWindingStorage[6];	// XENON: 0x204, what frustumWindings points at. Name UNVERIFIED
+	idWinding				frustumWinding0;		// XENON: 0x204, what frustumWindings points at. Names UNVERIFIED
+	idWinding				frustumWinding1;		// XENON: 0x214
+	idWinding				frustumWinding2;		// XENON: 0x224
+	idWinding				frustumWinding3;		// XENON: 0x234
+	idWinding				frustumWinding4;		// XENON: 0x244
+	idWinding				frustumWinding5;		// XENON: 0x254
 #endif
 
 	int						numShadowFrustums;		// one for projected lights, usually six for point lights
