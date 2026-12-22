@@ -778,19 +778,19 @@ int vxSaveGame::PollLeaderboard( void ) {
 
 		char name[32];
 		int controller = ActiveController();
-		XUserGetXUID( controller, &localRow.xuid );
+		XUserGetXUID( controller, &rows[VX_LEADERBOARD_ROWS].xuid );
 		XUserGetName( controller, name, sizeof( name ) );
-		localRow.name = name;
-		localRow.rating = 0;
-		localRow.rank = 0;
-		localRow.column1 = 0;
-		localRow.column2 = 0;
-		localRow.column3 = 0;
-		localRow.column4 = 0;
-		localRow.column5 = 0;
-		localRow.column6 = 0;
-		localRow.column7 = 0;
-		localRow.skill = 50;
+		rows[VX_LEADERBOARD_ROWS].name = name;
+		rows[VX_LEADERBOARD_ROWS].rating = 0;
+		rows[VX_LEADERBOARD_ROWS].rank = 0;
+		rows[VX_LEADERBOARD_ROWS].column1 = 0;
+		rows[VX_LEADERBOARD_ROWS].column2 = 0;
+		rows[VX_LEADERBOARD_ROWS].column3 = 0;
+		rows[VX_LEADERBOARD_ROWS].column4 = 0;
+		rows[VX_LEADERBOARD_ROWS].column5 = 0;
+		rows[VX_LEADERBOARD_ROWS].column6 = 0;
+		rows[VX_LEADERBOARD_ROWS].column7 = 0;
+		rows[VX_LEADERBOARD_ROWS].skill = 50;
 		if ( count > 0 ) {
 			firstRow = rows[0].rank - 1;
 		}
@@ -815,18 +815,18 @@ int vxSaveGame::PollLeaderboard( void ) {
 			}
 			count = stats->pViews[0].dwNumRows;
 			if ( count > 0 ) {
-				localRow.xuid = stats->pViews[0].pRows[0].xuid;
-				localRow.name = stats->pViews[0].pRows[0].szGamertag;
-				localRow.rating = stats->pViews[0].pRows[0].i64Rating;
-				localRow.rank = stats->pViews[0].pRows[0].dwRank;
-				localRow.column1 = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
-				localRow.column2 = stats->pViews[0].pRows[0].pColumns[1].Value.i64Data;
-				localRow.column3 = stats->pViews[0].pRows[0].pColumns[2].Value.i64Data;
-				localRow.column4 = stats->pViews[0].pRows[0].pColumns[3].Value.i64Data;
-				localRow.column5 = stats->pViews[0].pRows[0].pColumns[4].Value.i64Data;
-				localRow.column6 = stats->pViews[0].pRows[0].pColumns[5].Value.i64Data;
-				localRow.column7 = stats->pViews[0].pRows[0].pColumns[6].Value.i64Data;
-				localRow.skill = 0;
+				rows[VX_LEADERBOARD_ROWS].xuid = stats->pViews[0].pRows[0].xuid;
+				rows[VX_LEADERBOARD_ROWS].name = stats->pViews[0].pRows[0].szGamertag;
+				rows[VX_LEADERBOARD_ROWS].rating = stats->pViews[0].pRows[0].i64Rating;
+				rows[VX_LEADERBOARD_ROWS].rank = stats->pViews[0].pRows[0].dwRank;
+				rows[VX_LEADERBOARD_ROWS].column1 = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column2 = stats->pViews[0].pRows[0].pColumns[1].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column3 = stats->pViews[0].pRows[0].pColumns[2].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column4 = stats->pViews[0].pRows[0].pColumns[3].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column5 = stats->pViews[0].pRows[0].pColumns[4].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column6 = stats->pViews[0].pRows[0].pColumns[5].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column7 = stats->pViews[0].pRows[0].pColumns[6].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].skill = 0;
 			}
 			CloseHandle( enumerator );
 			delete[] (byte *)stats;
@@ -843,7 +843,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 				state = 99;
 				return -1;
 			}
-			localRow.skill = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
+			rows[VX_LEADERBOARD_ROWS].skill = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
 			count = stats->pViews[0].dwNumRows;
 			for ( int i = 1; i < count; i++ ) {
 				rows[i - 1].skill = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
@@ -871,19 +871,19 @@ int vxSaveGame::PollLeaderboard( void ) {
 			}
 			char name[32];
 			int controller = ActiveController();
-			XUserGetXUID( controller, &localRow.xuid );
+			XUserGetXUID( controller, &rows[VX_LEADERBOARD_ROWS].xuid );
 			XUserGetName( controller, name, sizeof( name ) );
-			localRow.name = name;
-			localRow.rating = 0;
-			localRow.rank = 0;
-			localRow.column1 = 0;
-			localRow.column2 = 0;
-			localRow.column3 = 0;
-			localRow.column4 = 0;
-			localRow.column5 = 0;
-			localRow.column6 = 0;
-			localRow.column7 = 0;
-			localRow.skill = 50;
+			rows[VX_LEADERBOARD_ROWS].name = name;
+			rows[VX_LEADERBOARD_ROWS].rating = 0;
+			rows[VX_LEADERBOARD_ROWS].rank = 0;
+			rows[VX_LEADERBOARD_ROWS].column1 = 0;
+			rows[VX_LEADERBOARD_ROWS].column2 = 0;
+			rows[VX_LEADERBOARD_ROWS].column3 = 0;
+			rows[VX_LEADERBOARD_ROWS].column4 = 0;
+			rows[VX_LEADERBOARD_ROWS].column5 = 0;
+			rows[VX_LEADERBOARD_ROWS].column6 = 0;
+			rows[VX_LEADERBOARD_ROWS].column7 = 0;
+			rows[VX_LEADERBOARD_ROWS].skill = 50;
 			if ( enumerator ) {
 				XGetOverlappedResult( &overlapped, &count, FALSE );
 				numFriends = count;
@@ -920,18 +920,18 @@ int vxSaveGame::PollLeaderboard( void ) {
 			}
 			count = stats->pViews[0].dwNumRows;
 			if ( count ) {
-				localRow.xuid = stats->pViews[0].pRows[count - 1].xuid;
-				localRow.name = stats->pViews[0].pRows[count - 1].szGamertag;
-				localRow.rating = stats->pViews[0].pRows[count - 1].i64Rating;
-				localRow.rank = stats->pViews[0].pRows[count - 1].dwRank;
-				localRow.column1 = stats->pViews[0].pRows[count - 1].pColumns[0].Value.i64Data;
-				localRow.column2 = stats->pViews[0].pRows[count - 1].pColumns[1].Value.i64Data;
-				localRow.column3 = stats->pViews[0].pRows[count - 1].pColumns[2].Value.i64Data;
-				localRow.column4 = stats->pViews[0].pRows[count - 1].pColumns[3].Value.i64Data;
-				localRow.column5 = stats->pViews[0].pRows[count - 1].pColumns[4].Value.i64Data;
-				localRow.column6 = stats->pViews[0].pRows[count - 1].pColumns[5].Value.i64Data;
-				localRow.column7 = stats->pViews[0].pRows[count - 1].pColumns[6].Value.i64Data;
-				localRow.skill = 0;
+				rows[VX_LEADERBOARD_ROWS].xuid = stats->pViews[0].pRows[count - 1].xuid;
+				rows[VX_LEADERBOARD_ROWS].name = stats->pViews[0].pRows[count - 1].szGamertag;
+				rows[VX_LEADERBOARD_ROWS].rating = stats->pViews[0].pRows[count - 1].i64Rating;
+				rows[VX_LEADERBOARD_ROWS].rank = stats->pViews[0].pRows[count - 1].dwRank;
+				rows[VX_LEADERBOARD_ROWS].column1 = stats->pViews[0].pRows[count - 1].pColumns[0].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column2 = stats->pViews[0].pRows[count - 1].pColumns[1].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column3 = stats->pViews[0].pRows[count - 1].pColumns[2].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column4 = stats->pViews[0].pRows[count - 1].pColumns[3].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column5 = stats->pViews[0].pRows[count - 1].pColumns[4].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column6 = stats->pViews[0].pRows[count - 1].pColumns[5].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column7 = stats->pViews[0].pRows[count - 1].pColumns[6].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].skill = 0;
 
 				if ( count > 1 ) {
 					// players without a rank go last
@@ -980,7 +980,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 				state = 5;
 			} else {
 				delete[] (byte *)stats;
-				localRow.rank = 0;
+				rows[VX_LEADERBOARD_ROWS].rank = 0;
 				state = 97;
 			}
 		}

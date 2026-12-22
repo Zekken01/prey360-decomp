@@ -138,7 +138,7 @@ public:
 	int					GetNumRows( void ) const { return numRows; }
 	void				ClearRows( void ) { numRows = 0; }
 	vxLeaderboardRow_t *	GetRow( int row ) { return &rows[row]; }
-	vxLeaderboardRow_t *	GetLocalRow( void ) { return &localRow; }
+	vxLeaderboardRow_t *	GetLocalRow( void ) { return &rows[VX_LEADERBOARD_ROWS]; }
 
 	XCONTENT_DATA		content[VX_MAX_SAVE_CONTENT];			// 0x0000: what the enumerator found, later by slot
 	XCONTENT_DATA		slots[VX_MAX_SAVES + 1];				// 0x2B50: save1 to save8; the last takes anything else
@@ -164,8 +164,7 @@ public:
 	bool				autosaveWriting;						// 0x37FC
 	XUSER_STATS_READ_RESULTS *	stats;							// 0x3800
 	XUSER_STATS_SPEC	statsSpec;								// 0x3804
-	vxLeaderboardRow_t	rows[VX_LEADERBOARD_ROWS];				// 0x3890
-	vxLeaderboardRow_t	localRow;								// 0x3BB0: the local player's
+	vxLeaderboardRow_t	rows[VX_LEADERBOARD_ROWS + 1];			// 0x3890: the last is the local player's
 	int					numRows;								// 0x3C00
 	int					leaderboardFlags;						// 0x3C04
 	int					firstRow;								// 0x3C08
