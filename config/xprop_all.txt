@@ -2733,8 +2733,7 @@
 828103e8   6 NONE   CALLED   ?Draw@idSessionLocal@@QAAXXZ
 82811618   0 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 82812948   3 NONE   CALLED   ?PacifierUpdate@idSessionLocal@@UAAXXZ
-82812a38   7 NONE   CALLED   ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
-828141f8  12 NONE   CALLED   ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
+82812a38  10 NONE   CALLED   ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
 82814518   0 NONE   PAIRED   ?Session_DevMap_f@@YAXABVidCmdArgs@@@Z
 828149d8   0 NONE   PAIRED   ?Session_Map_f@@YAXABVidCmdArgs@@@Z
 82814e28   3 NONE   CALLED   ?RunGameTic@idSessionLocal@@QAAXXZ
@@ -3027,12 +3026,12 @@
 828af550   3 MULTI  RESOLVED ?Mem_Dump_f@@YAXABVidCmdArgs@@@Z
 828af708   1 MULTI  RESOLVED ?Mem_Free16@@YAXPAX@Z
 828af740 224 MULTI  RESOLVED ?Mem_Alloc16@@YAPAXH@Z
-828af7c0  33 MULTI  RESOLVED ?Mem_Alloc@@YAPAXH@Z
+828af7c0  36 MULTI  RESOLVED ?Mem_Alloc@@YAPAXH@Z
 828afcf8   0 NONE   PAIRED   ?WriteNetadr@idBitMsg@@QAAXUnetadr_t@@@Z
-828b08d0  54 NONE   CALLED   ?Delete@idDict@@QAAXPBD@Z
+828b08d0  57 NONE   CALLED   ?Delete@idDict@@QAAXPBD@Z
 828b1530 643 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  32 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
-828b17a8 1803 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
+828b17a8 1806 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
 828b3758   3 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   3 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3d58   6 NONE   CALLED   ?SetDefaults@idDict@@QAAXPBV1@@Z
@@ -4083,7 +4082,7 @@
 8291a560   5 MULTI  RESOLVED ??__Esi_map@@YAXXZ
 8291a5d0   3 MULTI  RESOLVED ??__Even_padButtons@@YAXXZ
 8291a640   3 MULTI  RESOLVED ??__Even_padSticks@@YAXXZ
-8291a6b0   3 MULTI  RESOLVED ??__Even_autosave@@YAXXZ
+8291a6b0   5 MULTI  RESOLVED ??__Even_autosave@@YAXXZ
 8291a720   3 MULTI  RESOLVED ??__Esi_mapName@@YAXXZ
 8291a790   3 MULTI  RESOLVED ??__Esi_mapNumber@@YAXXZ
 8291a800   3 MULTI  RESOLVED ??__Esi_rankedMatch@@YAXXZ

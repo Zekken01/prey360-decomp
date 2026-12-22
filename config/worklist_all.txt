@@ -93,7 +93,6 @@
    4     80     80 82161ca8 ??0hhProjectileWrench@@QAA@XZ
    4     88     92 8260d700 ?NumSyncedAnims@idAnimBlend@@QBAHXZ
    4    120    136 829353c8 ??__FrenderDevice@@YAXXZ
-   4    256    252 828141f8 ?MoveToNewMap@idSessionLocal@@QAAXPBD@Z
    4   1580   1580 827d2fb8 ?LobbyFrame@vxLive@@QAAXXZ
    4   1880   1884 827d9c50 ?GUIUpdateSelected@idServerScan@@QAAXXZ
    4   5408   5408 82745078 ?Update@vxGamepad@@QAAXXZ
@@ -108,6 +107,7 @@
    5    532    532 82776240 ?BeginFrame@idRenderSystemLocal@@UAAXHH@Z
    5    552    552 8274a0b0 ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
    5    664    664 82763dd0 ?RB_ExecuteBackEndCommands@@YAXPBUemptyCommand_t@@@Z
+   5   2552   2552 827d2178 ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    5   3904   3904 827c7818 ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    6     36     56 8257e350 ?Tan@idMath@@SAMM@Z
    6     44     56 826ab070 ?WriteFloat@idBitMsgDelta@@QAAXM@Z
@@ -119,7 +119,6 @@
    6     80     80 82172670 ?WriteDir@idBitMsg@@QAAXABVidVec3@@H@Z
    6    512    508 8274d828 ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
    6   1280   1288 8271aab0 ?DrawBackground@hhTabButtonWindow@@UAAXABVidRectangle@@@Z
-   6   2552   2552 827d2178 ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    7     36     56 82828990 fmodf
    7     64     72 82126408 ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
    7     72     72 82121a18 ?push_back@?$MyArray@Upoly@@$08@@QAAXABUpoly@@@Z
