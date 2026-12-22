@@ -48,7 +48,7 @@ public:
 	int					unknown50;							// UNKNOWN
 	int					unknown54;							// UNKNOWN
 	int					unknown58;							// UNKNOWN
-	int					unknown5C;							// UNKNOWN
+	int					useGuiBuffers;						// 0x5C: gui surfaces go straight into the dynamic rings. Name UNVERIFIED
 	int					useIndexBatches;					// 0x60: FlushIndexBatches drops the batches while 0. Name UNVERIFIED
 	int					unknown64;							// UNKNOWN
 	int					unknown68;							// UNKNOWN
@@ -119,30 +119,6 @@ extern vxBackEndCache_t	backEndCache;						// 0x82A3B3C0
 
 const int MAX_XENON_SHADERS = 200;
 
-// XENON: a draw whose indexes are copied into the batch index ring at the end of the frame.
-// Struct and member names UNVERIFIED.
-typedef struct {
-	DWORD				d[6];
-} vxBatchStreams_t;
-
-typedef struct vxIndexBatch_s {
-	byte				unknown00[0x2C];					// UNKNOWN
-	vxBatchStreams_t	streams;							// 0x2C: copied from the source batch
-	D3DIndexBuffer *	indexBuffer;						// 0x44
-	int					unknown48;							// 0x48: copied from the source batch
-	int					baseVertexIndex;					// 0x4C
-	int					startIndex;							// 0x50
-	int					numIndexes;							// 0x54
-	int					primitiveCount;						// 0x58
-	int					primitiveType;						// 0x5C: D3DPT_TRIANGLELIST
-	int					unknown60[2];						// UNKNOWN
-	int					state;								// 0x68: 2 once copied
-	int					numSourceIndexes;					// 0x6C
-	const int *			sourceIndexes;						// 0x70
-	byte				unknown74[0xA8 - 0x74];				// UNKNOWN
-	struct vxIndexBatch_s *source;							// 0xA8
-} vxIndexBatch_t;
-
 // XENON: one buffer of a dynamic vertex ring (24 bytes)
 typedef struct {
 	D3DVertexBuffer *	buffer;
@@ -192,8 +168,8 @@ public:
 	bool				CreateVertexStream( vxVertexStream_t *stream );
 	bool				CreateShadowVertexStream( vxVertexStream_t *stream );
 	void				CreateBatchIndexBuffers( int numIndexes, int count );
-	void				RemoveBatch( vxIndexBatch_t *batch );
-	void				AddBatch( vxIndexBatch_t *batch );
+	void				RemoveBatch( srfTriangles_t *tri );
+	void				AddBatch( srfTriangles_t *tri );
 	void				AllocShadowVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
 	void				AllocIndexes( int numIndexes, vxIndexStream_t *stream, void **mapped );
 	void				AllocVertexes( int numVerts, vxVertexStream_t *stream, void **mapped );
@@ -392,7 +368,7 @@ public:
 	const idMaterial *	material;							// 0xB8: the material being drawn. Name UNVERIFIED
 	unsigned int		maxBatches;							// 0xBC: allocated size of batches
 	unsigned int		numBatches;							// 0xC0: index batches queued this frame, cleared by BeginFrame
-	vxIndexBatch_t **	batches;							// 0xC4
+	srfTriangles_t **	batches;							// 0xC4: light surfaces whose indexes are uploaded at the end of the frame
 	vxAlignedDynamicBuffer_t vertexBuffers[3];					// 0xC8: dynamic vertex ring (64-byte vertices)
 	vxDynamicIndexBuffer_t indexBuffers[3];					// 0x110: dynamic index ring
 	vxDynamicIndexBuffer_t batchIndexBuffers[3];			// 0x17C: index ring the batches are copied into

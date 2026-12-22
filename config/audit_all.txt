@@ -41,8 +41,12 @@ call               827569c8    200 ?R_CopyStaticTriSurf@@YAPAUsrfTriangles_s@@PB
 call               82756c70    736 ?R_BuildDeformInfo@@YAPAUdeformInfo_s@@HPBVidDrawVert@@HPBH_N@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8276a2e0    928 ?ParseModel@idRenderWorldLocal@@QAAPAVidRenderModel@@PAVidLexer@@@Z  +1f0 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82776bd8   1948 ?AddOverlaySurfacesToModel@idRenderModelOverlay@@QAAXPAVidRenderModel@@@Z  +3f4 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               8277cb08   1292 ?InstantiateDynamicModel@idRenderModelSprite@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +110 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               8277d178   2140 ?InstantiateDynamicModel@idRenderModelPrt@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +548 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               82780b20    784 ?UpdateSurface@idMD5Mesh@@QAAXPBUviewDef_s@@PBUrenderEntity_s@@PBVidJointMat@@PAUmodelSurface_s@@_N@Z  +15c ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               82783f08   1068 ?InstantiateDynamicModel@idRenderModelMD3@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +11c ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               8278c2a0    616 ?GenerateSurface@idRenderModelLiquid@@AAA?AUmodelSurface_s@@M@Z  +160 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
+call               8278d3e8   1464 ?InstantiateDynamicModel@idRenderModelBeam@@UAAPAVidRenderModel@@PBUrenderEntity_s@@PBUviewDef_s@@PAV2@@Z  +ec ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 field              8278d9b8     16 ?ASE_GetCurrentMesh@@YAPAUaseMesh_t@@XZ  +4 ?jerr@@3Ujpeg_error_mgr@@A+0xd88: retail +8
 call               82792d10   2036 ?LoadFLT@idRenderModelStatic@@QAA_NPBD@Z  +548 ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
 call               82793508    116 ?AllocSurfaceTriangles@idRenderModelStatic@@UBAPAUsrfTriangles_s@@HH@Z  +44 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
@@ -55,6 +59,7 @@ field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXH
 field              82809858    316 ?AddRecentPlayer@vxPlayerList@@QAAXPBD_K@Z  +d4 ?xenonPlayerList@@3VvxPlayerList@@A+0x664: retail +32
 call               828c2938    480 ?HH_UpdateSurface@idRenderModelStatic@@IAAXPBUviewDef_s@@PBUrenderEntity_s@@PAUmodelSurface_s@@H@Z  +140 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390
 call               828d1980    144 ?R_CreateVertexProgramShadowCache@@YAXPAUsrfTriangles_s@@@Z  +84 ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z placed 82752d60, retail calls 827532e0
+call               828d2e58   1768 ?R_AddLightSurfaces@@YAXXZ  +5e8 ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z placed 82752d60, retail calls 827532e0
 call               8290b4d0     52 ??__Etr@@YAXXZ  +14 ?Clear@idRenderSystemLocal@@QAAXXZ placed 82772a68, retail calls 82775d50
 field              82926a30     28 ??__EEV_OnGround@@YAXXZ  +14 ?Type@hhPlayer@@2VidTypeInfo@@A+0x48: retail -1416
 field              8292c038     28 ??__EEV_Guide@@YAXXZ  +14 ?Type@hhProjectileSpiritArrow@@2VidTypeInfo@@A+0x50: retail -1960

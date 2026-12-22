@@ -173,6 +173,9 @@ idRenderModel *	idRenderModelSprite::InstantiateDynamicModel( const struct rende
 	tri->verts[ 3 ].color[ 2 ] = blue;
 	tri->verts[ 3 ].color[ 3 ] = alpha;
 
+#ifdef _XENON
+	tri->bufferUsage = 0x1000;
+#endif
 	R_BoundTriSurf( tri );
 
 	staticModel->bounds = tri->bounds;

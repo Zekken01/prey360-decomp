@@ -44,6 +44,38 @@ void PPM_WriteString( idFile *f, const char *string ) {
 	f->WriteString( string );
 }
 
+#ifdef _XENON
+
+/*
+================
+PPM_SwapLong
+
+XENON: the precomputed files are little endian. They are read in blocks and
+swapped in place. Name UNVERIFIED
+================
+*/
+static ID_INLINE void PPM_SwapLong( void *data ) {
+	byte *b = (byte *)data;
+	*(int *)data = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+}
+
+/*
+================
+PPM_GetString
+================
+*/
+void PPM_GetString( idFile *f, idStr &string ) {
+	int len;
+	f->Read( &len, sizeof( len ) );
+	PPM_SwapLong( &len );
+	char *buffer = (char *)_alloca( len + 1 );
+	f->Read( buffer, len );
+	buffer[len] = '\0';
+	string = buffer;
+}
+
+#else
+
 /*
 ================
 PPM_GetString
@@ -52,6 +84,99 @@ PPM_GetString
 void PPM_GetString( idFile *f, idStr &string ) {
 	f->ReadString( string );
 }
+
+#endif
+
+#ifdef _XENON
+
+/*
+================
+idRenderModelStatic::LoadPPM
+
+XENON: always trusts the file, and reads indexes and vertexes in blocks
+================
+*/
+bool idRenderModelStatic::LoadPPM( const char *fileName ) {
+	idStr ppmName;
+	PPM_GetPrecomputedFilename( fileName, ppmName );
+
+	idFile *f = fileSystem->OpenFileRead( ppmName, true, NULL );
+	if ( !f ) {
+		return false;
+	}
+
+	InitEmpty( fileName );
+
+	char magic;
+	f->Read( &magic, sizeof( magic ) );
+	if ( magic != PPM_MAGIC ) {
+		common->Warning( "Unrecognized file type while reading ppm file: '%s'", ppmName.c_str() );
+		fileSystem->CloseFile( f );
+		return false;
+	}
+
+	char version;
+	f->Read( &version, sizeof( version ) );
+	if ( version < PPM_VERSION ) {
+		fileSystem->CloseFile( f );
+		return false;
+	}
+
+	int numSurfaces;
+	f->Read( &numSurfaces, sizeof( numSurfaces ) );
+	PPM_SwapLong( &numSurfaces );
+	for ( int i = 0; i < numSurfaces; i++ ) {
+		idStr shaderName;
+		PPM_GetString( f, shaderName );
+
+		modelSurface_t surf;
+		surf.shader = declManager->FindMaterial( shaderName, true );
+
+		srfTriangles_t *tri = R_AllocStaticTriSurf();
+		f->Read( &tri->generateNormals, sizeof( tri->generateNormals ) );
+
+		f->Read( &tri->numIndexes, sizeof( tri->numIndexes ) );
+		PPM_SwapLong( &tri->numIndexes );
+		R_AllocStaticTriSurfIndexes( tri, tri->numIndexes );
+		f->Read( tri->indexes, tri->numIndexes * sizeof( tri->indexes[0] ) );
+		for ( int j = 0; j < tri->numIndexes; j++ ) {
+			PPM_SwapLong( &tri->indexes[j] );
+		}
+
+		f->Read( &tri->numVerts, sizeof( tri->numVerts ) );
+		PPM_SwapLong( &tri->numVerts );
+		R_AllocStaticTriSurfVerts( tri, tri->numVerts );
+		for ( int j = 0; j < tri->numVerts; j++ ) {
+			f->Read( &tri->verts[j], 60 );
+		}
+		idDrawVert *vert = tri->verts;
+		for ( int j = 0; j < tri->numVerts; j++, vert++ ) {
+			PPM_SwapLong( &vert->xyz.x );
+			PPM_SwapLong( &vert->xyz.y );
+			PPM_SwapLong( &vert->xyz.z );
+			PPM_SwapLong( &vert->st.x );
+			PPM_SwapLong( &vert->st.y );
+			PPM_SwapLong( &vert->normal.x );
+			PPM_SwapLong( &vert->normal.y );
+			PPM_SwapLong( &vert->normal.z );
+			PPM_SwapLong( &vert->tangents[0].x );
+			PPM_SwapLong( &vert->tangents[0].y );
+			PPM_SwapLong( &vert->tangents[0].z );
+			PPM_SwapLong( &vert->tangents[1].x );
+			PPM_SwapLong( &vert->tangents[1].y );
+			PPM_SwapLong( &vert->tangents[1].z );
+			PPM_SwapLong( vert->color );
+		}
+
+		surf.geometry = tri;
+		AddSurface( surf );
+	}
+
+	fileSystem->CloseFile( f );
+	return true;
+}
+
+#else
 
 /*
 ================
@@ -134,6 +259,8 @@ bool idRenderModelStatic::LoadPPM( const char *fileName ) {
 	timeStamp = ppmTime;
 	return true;
 }
+
+#endif
 
 /*
 ================

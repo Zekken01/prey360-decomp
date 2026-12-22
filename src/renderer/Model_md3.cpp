@@ -331,6 +331,9 @@ idRenderModel *idRenderModelMD3::InstantiateDynamicModel( const struct renderEnt
 		}
 
 		R_BoundTriSurf( tri );
+#ifdef _XENON
+		tri->bufferUsage = 0x10;
+#endif
 
 		staticModel->AddSurface( surf );
 		staticModel->bounds.AddPoint( surf.geometry->bounds[0] );

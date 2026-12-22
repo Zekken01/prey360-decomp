@@ -40,6 +40,9 @@ idRenderModelPrt::idRenderModelPrt
 ====================
 */
 idRenderModelPrt::idRenderModelPrt() {
+#ifdef _XENON
+	xenonUnknown50 = 0x4000;
+#endif
 	particleSystem = NULL;
 }
 
@@ -241,6 +244,9 @@ idRenderModel *idRenderModelPrt::InstantiateDynamicModel( const struct renderEnt
 		surf->geometry->numVerts = numVerts;
 		surf->geometry->numIndexes = numIndexes;
 		surf->geometry->bounds = stage->bounds;		// just always draw the particles
+#ifdef _XENON
+		surf->geometry->bufferUsage = 0x4000;
+#endif
 	}
 
 	return staticModel;

@@ -300,6 +300,16 @@ void idRenderModelStatic::InitFromFile( const char *fileName ) {
 	// file, which is written from the source model when it is missing
 	if ( !fastLoad && ( extension.Icmp( "ase" ) == 0 || extension.Icmp( "lwo" ) == 0 ) &&
 		( model_usePrebuiltModels.GetBool() || com_makingBuild.GetBool() ) ) {
+#ifdef _XENON
+		// XENON: the console never writes the precomputed files
+		if ( LoadPPM( name ) ) {
+			reloadable = true;
+			purged = false;
+			FinishSurfaces();
+			return;
+		}
+		PurgeModel();
+#else
 		bool ok = LoadPPM( name );
 		if ( !ok && ( model_writePrebuiltModels.GetBool() || com_makingBuild.GetBool() ) ) {
 			bool converted;
@@ -326,6 +336,7 @@ void idRenderModelStatic::InitFromFile( const char *fileName ) {
 			FinishSurfaces();
 			return;
 		}
+#endif
 	}
 	// HUMANHEAD END
 

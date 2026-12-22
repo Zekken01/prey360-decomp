@@ -1456,13 +1456,13 @@ void idAsyncServer::ProcessReliableClientMessages( int clientNum ) {
 				DropClient( clientNum, "#str_07138" );
 				break;
 			}
-#ifndef _XENON	// XENON: no pure servers
 			case CLIENT_RELIABLE_MESSAGE_PURE: {
+#ifndef _XENON	// XENON: no pure servers
 				// we get this message once the client has successfully updated it's pure list
 				ProcessReliablePure( clientNum, msg );
+#endif
 				break;
 			}
-#endif
 			default: {
 				// pass reliable message on to game code
 				game->ServerProcessReliableMessage( clientNum, msg );
@@ -2743,9 +2743,19 @@ idAsyncServer::PacifierUpdate
 void idAsyncServer::PacifierUpdate( void ) {
 	int i;
 
+#ifdef _XENON
+	// XENON: the loading screen's thread may be in here already
+	static bool updating;
+	if ( updating ) {
+		return;
+	}
+	updating = true;
+	if ( IsActive() ) {
+#else
 	if ( !IsActive() ) {
 		return;
 	}
+#endif
 	realTime = Sys_Milliseconds();
 	ProcessConnectionLessMessages();
 	for ( i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
@@ -2757,6 +2767,10 @@ void idAsyncServer::PacifierUpdate( void ) {
 			}
 		}
 	}
+#ifdef _XENON
+	}
+	updating = false;
+#endif
 }
 
 /*

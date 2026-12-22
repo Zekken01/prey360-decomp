@@ -918,6 +918,7 @@ static void R_CreateShadowVolumeInFrustum( const idRenderEntityLocal *ent,
 		return;
 	}
 
+#ifndef _XENON	// XENON: no offline shadow optimizer
 	//--------------- off-line processing ------------------
 
 	// if we are running from dmap, perform the (very) expensive shadow optimizations
@@ -973,6 +974,7 @@ static void R_CreateShadowVolumeInFrustum( const idRenderEntityLocal *ent,
 		Mem_Free( opt.indexes );
 		return;
 	}
+#endif
 
 	//--------------- real-time processing ------------------
 
@@ -1387,9 +1389,13 @@ srfTriangles_t *R_CreateShadowVolume( const idRenderEntityLocal *ent,
 		SIMDProcessor->Memcpy( newTri->indexes, shadowIndexes, newTri->numIndexes * sizeof( newTri->indexes[0] ) );
 	}
 
+#ifdef _XENON
+	newTri->bufferUsage = 0x400000;
+#else
 	if ( optimize == SG_OFFLINE ) {
 		CleanupOptimizedShadowTris( newTri );
 	}
+#endif
 
 	return newTri;
 }

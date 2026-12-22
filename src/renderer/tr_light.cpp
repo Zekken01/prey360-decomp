@@ -30,6 +30,10 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "Model_local.h"
+#include "../venom/vxRenderDevice.h"
+#endif
 
 static const float CHECK_BOUNDS_EPSILON = 1.0f;
 
@@ -709,6 +713,11 @@ void R_LinkLightSurf( const drawSurf_t **link, const srfTriangles_t *tri, const 
 
 	drawSurf = (drawSurf_t *)R_FrameAlloc( sizeof( *drawSurf ) );
 
+#ifdef _XENON
+	// XENON: the indexes are uploaded at the end of the frame
+	renderDevice.AddBatch( (srfTriangles_t *)tri );
+#endif
+
 	drawSurf->geo = tri;
 	drawSurf->space = space;
 	drawSurf->material = shader;
@@ -1077,6 +1086,9 @@ void R_AddLightSurfaces( void ) {
 			}
 			// touch the surface so it won't get purged
 			vertexCache.Touch( light->frustumTris->ambientCache );
+#ifdef _XENON
+			renderDevice.CopyToDynamicBuffers( light->frustumTris );
+#endif
 		}
 
 		// add the prelight shadows for the static world geometry
@@ -1166,7 +1178,15 @@ bool R_IssueEntityDefCallback( idRenderEntityLocal *def ) {
 	return update;
 }
 
+#ifdef _XENON
+extern idCVar r_skipDeformations;
+
+static ID_INLINE int HH_EntityWantsDynamicModel( const renderEntity_t *ent ) {
+	return !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f;
+}
+#else
 int HH_EntityWantsDynamicModel( const renderEntity_t *ent );	// HUMANHEAD: tr_hhdeform.cpp
+#endif
 
 /*
 ===================
@@ -1200,6 +1220,12 @@ idRenderModel *R_EntityDefDynamicModel( idRenderEntityLocal *def ) {
 	if ( model->IsDynamicModel() == DM_STATIC && !hhWantsDynamic ) {
 		def->dynamicModel = NULL;
 		def->dynamicModelFrameCount = 0;
+#ifdef _XENON
+		// XENON: upload the model again if its streams can change
+		if ( model->xenonUnknown50 == 0x100 || model->xenonUnknown50 == 0x800 || model->xenonUnknown50 == 0x40000 ) {
+			model->VenomRenderModel3();
+		}
+#endif
 		return model;
 	}
 
@@ -1238,6 +1264,11 @@ idRenderModel *R_EntityDefDynamicModel( idRenderEntityLocal *def ) {
 
 		def->dynamicModel = def->cachedDynamicModel;
 		def->dynamicModelFrameCount = tr.frameCount;
+#ifdef _XENON
+		if ( def->dynamicModel ) {
+			def->dynamicModel->xenonUnknown50 = model->xenonUnknown50;
+		}
+#endif
 	}
 
 	// set model depth hack value
@@ -1248,6 +1279,24 @@ idRenderModel *R_EntityDefDynamicModel( idRenderEntityLocal *def ) {
 		R_TransformClipToDevice( clip, tr.viewDef, ndc );
 		def->parms.modelDepthHack = model->DepthHack() * ( 1.0f - ndc.z );
 	}
+
+#ifdef _XENON
+	// XENON: copy the snapshot into the dynamic rings every time, except the surfaces that get deformed
+	idRenderModelStatic *staticModel = static_cast<idRenderModelStatic *>( def->dynamicModel );
+	if ( staticModel ) {
+		for ( int i = 0 ; i < staticModel->surfaces.Num() ; i++ ) {
+			const modelSurface_t *surf = &staticModel->surfaces[i];
+			srfTriangles_t *tri = surf->geometry;
+			const idMaterial *shader = surf->shader;
+			if ( tri && shader && shader->Deform() == DFRM_NONE ) {
+				renderDevice.CopyToDynamicBuffers( tri );
+				tri->bufferUsage = def->dynamicModel->xenonUnknown50;
+			}
+		}
+		staticModel->xenonState = 2;
+		staticModel->xenonUnknown48 = true;
+	}
+#endif
 
 	// FIXME: if any of the surfaces have deforms, create a frame-temporary model with references to the
 	// undeformed surfaces.  This would allow deforms to be light interacting.

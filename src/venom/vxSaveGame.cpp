@@ -1196,23 +1196,24 @@ vxSaveGame::CreateAutosave
 Reserves the space of the autosave
 =================
 */
+__declspec( noinline )	// retail keeps the call; the source form is a guess
 void vxSaveGame::CreateAutosave( int size ) {
 	XCONTENT_DATA	data;
 	ULARGE_INTEGER	contentSize;
 
-	if ( state != -1 ) {
-		return;
+	if ( state == -1 ) {
+		bufferSize = VX_SAVE_SIZE;
+		contentSize.LowPart = VX_SAVE_SIZE;
+		contentSize.HighPart = 0;
+		data.dwContentType = XCONTENTTYPE_SAVEDGAME;
+		data.DeviceID = autosaveDevice;
+		swprintf( data.szDisplayName, L"%S", common->GetLanguageDict()->GetString( "#str_16386" ) );
+		sprintf( data.szFileName, "save8" );
+		int controller = ActiveController();
+		memset( &overlapped, 0, sizeof( overlapped ) );
+		XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &overlapped );
+		state = 1;
 	}
-	bufferSize = VX_SAVE_SIZE;
-	data.dwContentType = XCONTENTTYPE_SAVEDGAME;
-	data.DeviceID = autosaveDevice;
-	swprintf( data.szDisplayName, L"%S", common->GetLanguageDict()->GetString( "#str_16386" ) );
-	sprintf( data.szFileName, "save8" );
-	int controller = ActiveController();
-	memset( &overlapped, 0, sizeof( overlapped ) );
-	contentSize.QuadPart = VX_SAVE_SIZE;
-	XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &overlapped );
-	state = 1;
 }
 
 /*

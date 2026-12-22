@@ -326,6 +326,11 @@ idRenderModel *idRenderModelManagerLocal::GetModel( const char *modelName, bool 
 				model->TouchData();
 			}
 			model->SetLevelLoadReferenced( true );
+#ifdef _XENON
+			if ( !model->xenonUnknown48 && insideLevelLoad ) {
+				model->VenomRenderModel1();
+			}
+#endif
 			return model;
 		}
 	}
@@ -684,7 +689,7 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 	int	end = Sys_Milliseconds();
 #ifdef _XENON
 	xenonFrameStats[6] = end - start;
-	renderModelManager->VenomModelManager26( false );
+	collisionModelManager->VenomSetFlag( false );
 #endif
 	common->Printf( "%5i models purged from previous level, ", purgeCount );
 	common->Printf( "%5i models kept.\n", keepCount );

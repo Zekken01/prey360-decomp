@@ -845,39 +845,36 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 
 	int offset = 0;
 	for ( int i = dev->numBatches - 1; i >= 0; i-- ) {
-		vxIndexBatch_t *batch = dev->batches[i];
+		srfTriangles_t *tri = dev->batches[i];
 		if ( renderSettings.useIndexBatches ) {
-			if ( batch->source ) {
-				int num = batch->numSourceIndexes;
-				if ( num * 4 + offset < dev->batchIndexBufferSize ) {
-					memcpy( dev->batchIndexMapped, batch->sourceIndexes, num * 4 );
-					vxIndexBatch_t *source = batch->source;
-					batch->primitiveType = D3DPT_TRIANGLELIST;
-					batch->baseVertexIndex = 0;
-					batch->numIndexes = num;
-					batch->indexBuffer = dev->batchIndexBuffers[dev->batchIndexCurrent].buffer;
-					batch->primitiveCount = num / 3;
-					batch->startIndex = dev->batchIndexBuffers[dev->batchIndexCurrent].used;
-					batch->unknown48 = source->unknown48;
-					batch->streams = source->streams;
-					batch->state = 2;
-					offset += num * 4;
-					dev->batchIndexBuffers[dev->batchIndexCurrent].used += num;
-					dev->batchIndexMapped = (byte *)dev->batchIndexMapped + num * 4;
-				} else if ( batch->source ) {
-					dev->batchIndexUsedTotal += batch->numSourceIndexes;
-				}
+			if ( tri->ambientSurface && tri->numIndexes * 4 + offset < dev->batchIndexBufferSize ) {
+				int num = tri->numIndexes;
+				memcpy( dev->batchIndexMapped, tri->indexes, num * 4 );
+				tri->xenonGeometry.indexes.buffer = dev->batchIndexBuffers[dev->batchIndexCurrent].buffer;
+				tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
+				tri->xenonGeometry.indexes.unknown08 = 0;
+				tri->xenonGeometry.indexes.numIndexes = num;
+				tri->xenonGeometry.indexes.primitiveCount = num / 3;
+				tri->xenonGeometry.indexes.startIndex = dev->batchIndexBuffers[dev->batchIndexCurrent].used;
+				tri->xenonGeometry.indexes.baseVertexIndex = tri->ambientSurface->xenonGeometry.indexes.baseVertexIndex;
+				tri->xenonGeometry.vertexes = tri->ambientSurface->xenonGeometry.vertexes;
+				tri->bufferUsage = 2;
+				dev->batchIndexBuffers[dev->batchIndexCurrent].used += num;
+				offset += num * 4;
+				dev->batchIndexMapped = (byte *)dev->batchIndexMapped + num * 4;
+			} else if ( tri->ambientSurface ) {
+				dev->batchIndexUsedTotal += tri->numIndexes;
 			}
 		} else {
-			batch->streams.d[0] = 0;
-			batch->indexBuffer = NULL;
+			tri->xenonGeometry.vertexes.buffer = NULL;
+			tri->xenonGeometry.indexes.buffer = NULL;
 		}
 	}
 
 	dev->batchIndexPercent = ( dev->batchIndexBuffers[dev->batchIndexCurrent].used * 4 ) * ( 100.0f / dev->batchIndexBufferSize );
 	if ( dev->batchIndexPeak < dev->batchIndexBuffers[dev->batchIndexCurrent].used + dev->batchIndexUsedTotal ) {
-		dev->batchIndexPeakReached = true;
 		dev->batchIndexPeak = dev->batchIndexBuffers[dev->batchIndexCurrent].used + dev->batchIndexUsedTotal;
+		dev->batchIndexPeakReached = true;
 	}
 	dev->batchIndexUsedTotal = 0;
 	dev->batchIndexBuffers[dev->batchIndexCurrent].buffer->Unlock();
@@ -1025,9 +1022,9 @@ bool vxRenderDevice::CopyToDynamicBuffers( srfTriangles_t *tri ) {
 
 	if ( dev->indexLocked ) {
 		if ( dev->indexBuffers[dev->indexCurrent].used + tri->numIndexes < dev->indexCapacity ) {
+			tri->xenonGeometry.indexes.buffer = dev->indexBuffers[dev->indexCurrent].buffer;
 			tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
 			tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
-			tri->xenonGeometry.indexes.buffer = dev->indexBuffers[dev->indexCurrent].buffer;
 			tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
 			tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
 			tri->xenonGeometry.indexes.startIndex = dev->indexBuffers[dev->indexCurrent].used;
@@ -1035,8 +1032,8 @@ bool vxRenderDevice::CopyToDynamicBuffers( srfTriangles_t *tri ) {
 			dev->indexBuffers[dev->indexCurrent].used += tri->numIndexes;
 			dev->indexMapped = (byte *)dev->indexMapped + tri->numIndexes * sizeof( glIndex_t );
 		} else {
+			ok = false;
 			tri->xenonGeometry.indexes.buffer = NULL;
-			return false;
 		}
 	}
 
@@ -1084,11 +1081,11 @@ vxRenderDevice::RemoveBatch
 XENON: takes a batch off the queue, moving the last one into its place. Name UNVERIFIED (0x82747950).
 ================
 */
-void vxRenderDevice::RemoveBatch( vxIndexBatch_t *batch ) {
+void vxRenderDevice::RemoveBatch( srfTriangles_t *tri ) {
 	vxRenderDevice *dev = &renderDevice;
 	unsigned int i;
 	for ( i = 0 ; i < dev->numBatches ; i++ ) {
-		if ( batch == dev->batches[i] ) {
+		if ( tri == dev->batches[i] ) {
 			break;
 		}
 	}
@@ -1105,13 +1102,13 @@ vxRenderDevice::AddBatch
 XENON: queues a batch, growing the queue by doubling (32 to start). Name UNVERIFIED (0x827479B8).
 ================
 */
-void vxRenderDevice::AddBatch( vxIndexBatch_t *batch ) {
+void vxRenderDevice::AddBatch( srfTriangles_t *tri ) {
 	vxRenderDevice *dev = &renderDevice;
 	if ( dev->numBatches >= dev->maxBatches ) {
 		dev->maxBatches = dev->maxBatches ? dev->maxBatches * 2 : 32;
-		dev->batches = (vxIndexBatch_t **)realloc( dev->batches, dev->maxBatches * sizeof( vxIndexBatch_t * ) );
+		dev->batches = (srfTriangles_t **)realloc( dev->batches, dev->maxBatches * sizeof( srfTriangles_t * ) );
 	}
-	dev->batches[dev->numBatches] = batch;
+	dev->batches[dev->numBatches] = tri;
 	dev->numBatches++;
 }
 
@@ -3778,7 +3775,7 @@ void vxRenderDevice::CreateDevice( void ) {
 	backEndCache.gamma = 0.0f;
 	renderSettings.unknown58 = 0;
 	renderSettings.useIndexBatches = 1;
-	renderSettings.unknown5C = 1;
+	renderSettings.useGuiBuffers = 1;
 	renderSettings.unknown68 = 0;
 	renderSettings.unknown64 = 0;
 	renderSettings.dumpTextures = 0;

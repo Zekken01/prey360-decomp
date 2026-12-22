@@ -894,8 +894,13 @@ static void R_JitterDeform( drawSurf_t *surf ) {
 	int		i;
 	const srfTriangles_t	*tri;
 	srfTriangles_t	*newTri;
+#ifdef _XENON
+	idVec3	offset( 0.0f, 0.0f, 0.0f );
+	idMat3	axis( 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f );
+#else
 	idMat3	axis( 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f );
 	idVec3	offset;
+#endif
 
 	tri = surf->geo;
 
@@ -910,6 +915,26 @@ static void R_JitterDeform( drawSurf_t *surf ) {
 
 	int flags = surf->shaderRegisters[ surf->material->GetDeformRegister(0) ];
 
+#ifdef _XENON
+	if ( flags & 1 ) {
+		offset.x = 1.0f;
+	}
+	if ( flags & 2 ) {
+		offset.x = -1.0f;
+	}
+	if ( flags & 4 ) {
+		offset.y = 1.0f;
+	}
+	if ( flags & 8 ) {
+		offset.y = -1.0f;
+	}
+	if ( flags & 16 ) {
+		offset.z = 1.0f;
+	}
+	if ( flags & 32 ) {
+		offset.z = -1.0f;
+	}
+#else
 	offset.x = ( flags & 1 ) ? 1.0f : 0.0f;
 	if ( flags & 2 ) {
 		offset.x = -1.0f;
@@ -933,6 +958,7 @@ static void R_JitterDeform( drawSurf_t *surf ) {
 	if ( flags & 32 ) {
 		offset.z = -1.0f;
 	}
+#endif
 	if ( flags & 64 ) {
 		axis[0] *= 1.1f;
 	}
@@ -1029,12 +1055,15 @@ static void R_CoronaDeform( drawSurf_t *surf ) {
 		// find the midpoint
 		v = &tri->verts[i];
 
-		mid[0] = 0.25f * (v->xyz[0] + (v+1)->xyz[0] + (v+2)->xyz[0] + (v+3)->xyz[0]);
-		mid[1] = 0.25f * (v->xyz[1] + (v+1)->xyz[1] + (v+2)->xyz[1] + (v+3)->xyz[1]);
-		mid[2] = 0.25f * (v->xyz[2] + (v+1)->xyz[2] + (v+2)->xyz[2] + (v+3)->xyz[2]);
+		mid[0] = 0.25 * (v->xyz[0] + (v+1)->xyz[0] + (v+2)->xyz[0] + (v+3)->xyz[0]);
+		mid[1] = 0.25 * (v->xyz[1] + (v+1)->xyz[1] + (v+2)->xyz[1] + (v+3)->xyz[1]);
+		mid[2] = 0.25 * (v->xyz[2] + (v+1)->xyz[2] + (v+2)->xyz[2] + (v+3)->xyz[2]);
 
 		// pull the sprite toward the viewer
 		delta = mid - localViewer;
+#ifdef _XENON
+		delta.Normalize();
+#else
 		float sqrLength = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
 		if ( sqrLength ) {
 			float invLength = idMath::InvSqrt( sqrLength );
@@ -1042,6 +1071,7 @@ static void R_CoronaDeform( drawSurf_t *surf ) {
 			delta.y *= invLength;
 			delta.z *= invLength;
 		}
+#endif
 		mid = localViewer + delta * 10.0f;
 
 		radius = surf->shaderRegisters[ surf->material->GetDeformRegister(0) ] * 2.0f;
@@ -1085,6 +1115,11 @@ R_BeamNormalize
 HUMANHEAD: normalize that leaves a zero vector alone
 =====================
 */
+#ifdef _XENON
+static ID_INLINE void R_BeamNormalize( idVec3 &v ) {
+	v.Normalize();
+}
+#else
 static ID_INLINE void R_BeamNormalize( idVec3 &v ) {
 	float sqrLength = v.x * v.x + v.y * v.y + v.z * v.z;
 	if ( sqrLength ) {
@@ -1094,6 +1129,7 @@ static ID_INLINE void R_BeamNormalize( idVec3 &v ) {
 		v.z *= invLength;
 	}
 }
+#endif
 
 /*
 =====================
@@ -1547,15 +1583,22 @@ void R_DeformDrawSurf( drawSurf_t *drawSurf ) {
 	case DFRM_EYEBALL:
 		R_EyeballDeform( drawSurf );
 		break;
+#ifndef _XENON
 	case DFRM_JITTER:	// HUMANHEAD
 		R_JitterDeform( drawSurf );
 		break;
+#endif
 	case DFRM_BEAM:		// HUMANHEAD
 		R_BeamDeform( drawSurf );
 		break;
 	case DFRM_CORONA:	// HUMANHEAD
 		R_CoronaDeform( drawSurf );
 		break;
+#ifdef _XENON
+	case DFRM_JITTER:	// HUMANHEAD
+		R_JitterDeform( drawSurf );
+		break;
+#endif
 	case DFRM_PARTICLE:
 		R_ParticleDeform( drawSurf, true );
 		break;

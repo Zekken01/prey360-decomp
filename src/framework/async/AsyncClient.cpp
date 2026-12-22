@@ -2059,11 +2059,25 @@ idAsyncClient::PacifierUpdate
 ==================
 */
 void idAsyncClient::PacifierUpdate( void ) {
+#ifdef _XENON
+	// XENON: the loading screen's thread may be in here already
+	static bool updating;
+	if ( updating ) {
+		return;
+	}
+	updating = true;
+	if ( IsActive() ) {
+		realTime = Sys_Milliseconds();
+		SendEmptyToServer( false, true );
+	}
+	updating = false;
+#else
 	if ( !IsActive() ) {
 		return;
 	}
 	realTime = Sys_Milliseconds();
 	SendEmptyToServer( false, true );
+#endif
 }
 
 /*

@@ -73,6 +73,7 @@ void HH_DeformMelt( const viewDef_t *view, const renderEntity_t *ent, srfTriangl
 	}
 }
 
+#ifndef _XENON	// XENON: inline in tr_light.cpp
 /*
 =================
 HH_EntityWantsDynamicModel
@@ -81,6 +82,7 @@ HH_EntityWantsDynamicModel
 int HH_EntityWantsDynamicModel( const renderEntity_t *ent ) {	// HUMANHEAD: int, the caller tests all 32 bits
 	return !r_skipDeformations.GetInteger() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f;
 }
+#endif
 
 /*
 =================
@@ -390,6 +392,9 @@ idRenderModel *idRenderModelStatic::HH_InstantiateDynamicModel( const struct ren
 		staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
 	}
 
+#ifdef _XENON
+	staticModel->xenonUnknown50 = xenonUnknown50;
+#endif
 	return staticModel;
 }
 

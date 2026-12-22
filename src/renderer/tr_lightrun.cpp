@@ -343,6 +343,102 @@ void R_FreeLightDefFrustum( idRenderLightLocal *ldef ) {
 	}
 }
 
+#ifdef _XENON
+#define MAX_POLYTOPE_PLANES		6
+
+/*
+=====================
+R_PolytopeSurface
+
+Generate vertexes and indexes for a polytope. XENON: the polygon windings live in the light.
+The positive sides of the planes will be visible.
+=====================
+*/
+static ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *planes, idRenderLightLocal *light ) {
+	int i, j;
+	srfTriangles_t *tri;
+	int numVerts, numIndexes;
+
+	if ( numPlanes > MAX_POLYTOPE_PLANES ) {
+		common->Error( "R_PolytopeSurface: more than %d planes", MAX_POLYTOPE_PLANES );
+	}
+
+	numVerts = 0;
+	numIndexes = 0;
+	for ( i = 0; i < numPlanes; i++ ) {
+		const idPlane &plane = planes[i];
+		idWinding &w = light->frustumWindingStorage[i];
+
+		w.BaseForPlane( plane );
+		for ( j = 0; j < numPlanes; j++ ) {
+			const idPlane &plane2 = planes[j];
+			if ( j == i ) {
+				continue;
+			}
+			if ( !w.ClipInPlace( -plane2, ON_EPSILON ) ) {
+				break;
+			}
+		}
+		if ( w.GetNumPoints() <= 2 ) {
+			continue;
+		}
+		numVerts += w.GetNumPoints();
+		numIndexes += ( w.GetNumPoints() - 2 ) * 3;
+	}
+
+	// allocate the surface
+	tri = R_AllocStaticTriSurf();
+	R_AllocStaticTriSurfVerts( tri, numVerts );
+	R_AllocStaticTriSurfIndexes( tri, numIndexes );
+
+	// copy the data from the windings
+	for ( i = 0; i < numPlanes; i++ ) {
+		idWinding &w = light->frustumWindingStorage[i];
+		if ( !w.GetNumPoints() ) {
+			continue;
+		}
+		for ( j = 0 ; j < w.GetNumPoints() ; j++ ) {
+			tri->verts[tri->numVerts + j ].Clear();
+			tri->verts[tri->numVerts + j ].xyz = w[j].ToVec3();
+		}
+
+		for ( j = 1 ; j < w.GetNumPoints() - 1 ; j++ ) {
+			tri->indexes[ tri->numIndexes + 0 ] = tri->numVerts;
+			tri->indexes[ tri->numIndexes + 1 ] = tri->numVerts + j;
+			tri->indexes[ tri->numIndexes + 2 ] = tri->numVerts + j + 1;
+			tri->numIndexes += 3;
+		}
+		tri->numVerts += w.GetNumPoints();
+
+		// save the winding
+		switch( i ) {
+			case 0:
+				light->frustumWindings[0] = &light->frustumWindingStorage[0];
+				break;
+			case 1:
+				light->frustumWindings[1] = &light->frustumWindingStorage[1];
+				break;
+			case 2:
+				light->frustumWindings[2] = &light->frustumWindingStorage[2];
+				break;
+			case 3:
+				light->frustumWindings[3] = &light->frustumWindingStorage[3];
+				break;
+			case 4:
+				light->frustumWindings[4] = &light->frustumWindingStorage[4];
+				break;
+			case 5:
+				light->frustumWindings[5] = &light->frustumWindingStorage[5];
+				break;
+		}
+	}
+
+	R_BoundTriSurf( tri );
+
+	return tri;
+}
+#endif
+
 /*
 =================
 R_DeriveLightData
@@ -433,7 +529,7 @@ void R_DeriveLightData( idRenderLightLocal *light ) {
 
 	R_FreeLightDefFrustum( light );
 
-	light->frustumTris = R_PolytopeSurface( 6, light->frustum, light->frustumWindings );
+	light->frustumTris = R_PolytopeSurface( 6, light->frustum, light );
 
 	// a projected light will have one shadowFrustum, a point light will have
 	// six unless the light center is outside the box

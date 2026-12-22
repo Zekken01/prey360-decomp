@@ -1423,6 +1423,32 @@ static void PrintMemInfo_f( const idCmdArgs &args ) {
 	mi.assetTotals += mi.soundAssetsTotal;
 
 	common->Printf( " Used asset memory: %s bytes\n", idStr::FormatNumber( mi.assetTotals ).c_str() );
+
+#ifdef _XENON
+	// XENON: nothing fills these any more, so the two process columns are garbage
+	struct {
+		DWORD	cb;
+		DWORD	PageFaultCount;
+		SIZE_T	PeakWorkingSetSize;
+		SIZE_T	WorkingSetSize;
+		SIZE_T	unused[6];
+	} pmc;
+	int processMemory = (int)pmc.WorkingSetSize >> 20;
+	int peakMemory = (int)pmc.PeakWorkingSetSize >> 20;
+	common->Printf( "Process memory: %i MB (%i MB peak)\n", processMemory, peakMemory );
+
+	idFile *f = fileSystem->OpenFileAppend( "maps/game/report_all.txt", false, "fs_basepath" );
+	if ( !f ) {
+		return;
+	}
+	if ( f->Length() <= 0 ) {
+		f->Printf( "%25s  %10s %10s %10s %10s %10s %10s %10s\n", "Map", "Total", "Image", "Model", "Anims", "Sound", "Process", "Peak" );
+		f->Printf( "%25s  %10s %10s %10s %10s %10s %10s %10s\n", "--------------------", "--------", "--------", "--------", "--------", "--------", "--------", "--------" );
+	}
+	f->Printf( "%25s: %10i %10i %10i %10i %10i %10i %10i\n", mi.filebase.c_str(), mi.assetTotals >> 20, mi.imageAssetsTotal >> 20, mi.modelAssetsTotal >> 20,
+		mi.animAssetsTotal >> 20, mi.soundAssetsTotal >> 20, processMemory, peakMemory );
+	fileSystem->CloseFile( f );
+#endif
 	// MACOS_X: the Mac build writes no maps/printmeminfo.txt overview
 }
 
@@ -2418,17 +2444,15 @@ void Com_LocalizeSubs_f( const idCmdArgs &args ) {
 		return;
 	}
 
-	bool saveDict;
-	bool write;
+	bool saveDict = false;
+	bool write = false;
+	int count = 0;
 	if ( idStr::Icmp( args.Argv(1), "count" ) == 0 ) {
-		saveDict = false;
-		write = false;
 	} else if ( idStr::Icmp( args.Argv(1), "dictupdate" ) == 0 ) {
 		saveDict = true;
-		write = false;
 	} else if ( idStr::Icmp( args.Argv(1), "all" ) == 0 ) {
-		saveDict = true;
 		write = true;
+		saveDict = true;
 	} else {
 		common->Printf( "Invalid Command\n" );
 		common->Printf( "Usage: localizeGuis <count | all> <map>\n" );
@@ -2446,7 +2470,6 @@ void Com_LocalizeSubs_f( const idCmdArgs &args ) {
 
 	common->SetRefreshOnPrint( true );
 
-	int count;
 	if ( args.Argc() == 3 ) {
 		count = commonLocal.LocalizeSub( args.Argv(2), strTable, write );
 	} else {
@@ -2457,7 +2480,6 @@ void Com_LocalizeSubs_f( const idCmdArgs &args ) {
 		} else {
 			files = fileSystem->ListFilesTree( "sound", "*.sndshd", true );
 		}
-		count = 0;
 		for ( int i = 0; i < files->GetNumFiles(); i++ ) {
 			count += commonLocal.LocalizeSub( files->GetFile( i ), strTable, write );
 		}
@@ -2485,17 +2507,15 @@ void Com_LocalizeGuis_f( const idCmdArgs &args ) {
 	}
 
 	// HUMANHEAD: count only, update the dictionary, or update the dictionary and rewrite the guis
-	bool saveDict;
-	bool write;
+	bool saveDict = false;
+	bool write = false;
+	int count = 0;
 	if ( idStr::Icmp( args.Argv(1), "count" ) == 0 ) {
-		saveDict = false;
-		write = false;
 	} else if ( idStr::Icmp( args.Argv(1), "dictupdate" ) == 0 ) {
 		saveDict = true;
-		write = false;
 	} else if ( idStr::Icmp( args.Argv(1), "all" ) == 0 ) {
-		saveDict = true;
 		write = true;
+		saveDict = true;
 	} else {
 		common->Printf( "Invalid Command\n" );
 		common->Printf( "Usage: localizeGuis <count | all> <gui>\n" );
@@ -2513,7 +2533,6 @@ void Com_LocalizeGuis_f( const idCmdArgs &args ) {
 
 	common->SetRefreshOnPrint( true );
 
-	int count;
 	if ( args.Argc() == 3 ) {
 		count = commonLocal.LocalizeGui( args.Argv(2), strTable, write );
 	} else {
@@ -2524,7 +2543,6 @@ void Com_LocalizeGuis_f( const idCmdArgs &args ) {
 		} else {
 			files = fileSystem->ListFilesTree( "guis", "*.gui", true );
 		}
-		count = 0;
 		for ( int i = 0; i < files->GetNumFiles(); i++ ) {
 			count += commonLocal.LocalizeGui( files->GetFile( i ), strTable, write );
 		}

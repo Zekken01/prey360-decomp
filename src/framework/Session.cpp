@@ -127,22 +127,24 @@ void vxUserState::SigninChanged( BOOL notify ) {
 	}
 	XUSER_SIGNIN_STATE state = XUserGetSigninState( controller );
 	if ( !notify ) {
-		signinState = state;
-		signinChanged = 0;
-		signinToggled = 0;
-	} else if ( state != signinState ) {
-		if ( state == eXUserSigninState_NotSignedIn || signinState == eXUserSigninState_NotSignedIn ) {
-			signinToggled = 1;
+		xenonUserState.signinState = state;
+		xenonUserState.signinChanged = 0;
+		xenonUserState.signinToggled = 0;
+	} else if ( state != xenonUserState.signinState ) {
+		if ( state == eXUserSigninState_NotSignedIn || xenonUserState.signinState == eXUserSigninState_NotSignedIn ) {
+			xenonUserState.signinToggled = 1;
 		}
-		signinChanged = 1;
-		signinState = state;
+		xenonUserState.signinChanged = 1;
+		xenonUserState.signinState = state;
 	}
+	const char *tag;
 	if ( state == eXUserSigninState_NotSignedIn ) {
-		SetGamertag( "" );
+		tag = "";
 	} else {
 		XUserGetName( controller, name, sizeof( name ) );
-		SetGamertag( name );
+		tag = name;
 	}
+	xenonUserState.SetGamertag( tag );
 }
 
 /*
@@ -243,33 +245,45 @@ idSessionLocal::ReadProfileSettings
 XENON: name UNVERIFIED
 ===============
 */
+__declspec( noinline )	// XENON: retail keeps the call; the source form is a guess
 void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 	const int *data = (const int *)buffer;
 
-	if ( data[0] != 6 ) {
-		return;
+	if ( data[0] == 6 ) {
+		cvarSystem->SetCVarInteger( "ui_modelNum", data[1] );
+		cvarSystem->SetCVarInteger( "ven_padSticks", data[2] );
+		cvarSystem->SetCVarInteger( "ven_padButtons", data[3] );
+		cvarSystem->SetCVarBool( "ui_padVibration", data[4] > 0 );
+		cvarSystem->SetCVarBool( "ui_autoSwitch", data[5] > 0 );
+		cvarSystem->SetCVarBool( "ui_autoCentre", data[6] > 0 );
+		cvarSystem->SetCVarBool( "ui_aimAssist", data[7] > 0 );
+		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", data[8] > 0 );
+		cvarSystem->SetCVarBool( "in_toggleCrouch", data[9] > 0 );
+		cvarSystem->SetCVarBool( "pm_viewbob", data[10] > 0 );
+		cvarSystem->SetCVarFloat( "in_yawspeed", *(const float *)&data[11] );
+		cvarSystem->SetCVarFloat( "in_pitchspeed", *(const float *)&data[12] );
+		cvarSystem->SetCVarFloat( "s_volume_db", *(const float *)&data[13] );
+		cvarSystem->SetCVarFloat( "s_Musicvolume_db", *(const float *)&data[14] );
+		cvarSystem->SetCVarFloat( "s_Speechvolume_dB", *(const float *)&data[15] );
+		cvarSystem->SetCVarFloat( "r_brightness", *(const float *)&data[16] );
+		cvarSystem->SetCVarFloat( "r_gamma", *(const float *)&data[17] );
+		cvarSystem->SetCVarInteger( "g_subtitles", data[18] );
+		xenonStats.chaptersUnlocked = data[19];
+		if ( data[20] ) {
+			xenonStats.SetDifficultyUnlocked( data[20] );
+		}
+		memcpy( &xenonStats.savedStats, &data[21], sizeof( xenonStats.savedStats ) );
 	}
-	cvarSystem->SetCVarInteger( "ui_modelNum", data[1] );
-	cvarSystem->SetCVarInteger( "ven_padSticks", data[2] );
-	cvarSystem->SetCVarInteger( "ven_padButtons", data[3] );
-	cvarSystem->SetCVarBool( "ui_padVibration", data[4] > 0 );
-	cvarSystem->SetCVarBool( "ui_autoSwitch", data[5] > 0 );
-	cvarSystem->SetCVarBool( "ui_autoCentre", data[6] > 0 );
-	cvarSystem->SetCVarBool( "ui_aimAssist", data[7] > 0 );
-	cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", data[8] > 0 );
-	cvarSystem->SetCVarBool( "in_toggleCrouch", data[9] > 0 );
-	cvarSystem->SetCVarBool( "pm_viewbob", data[10] > 0 );
-	cvarSystem->SetCVarFloat( "in_yawspeed", *(const float *)&data[11] );
-	cvarSystem->SetCVarFloat( "in_pitchspeed", *(const float *)&data[12] );
-	cvarSystem->SetCVarFloat( "s_volume_db", *(const float *)&data[13] );
-	cvarSystem->SetCVarFloat( "s_Musicvolume_db", *(const float *)&data[14] );
-	cvarSystem->SetCVarFloat( "s_Speechvolume_dB", *(const float *)&data[15] );
-	cvarSystem->SetCVarFloat( "r_brightness", *(const float *)&data[16] );
-	cvarSystem->SetCVarFloat( "r_gamma", *(const float *)&data[17] );
-	cvarSystem->SetCVarInteger( "g_subtitles", data[18] );
-	xenonStats.chaptersUnlocked = data[19];
-	xenonStats.SetDifficultyUnlocked( data[20] );
-	memcpy( &xenonStats.savedStats, &data[21], sizeof( xenonStats.savedStats ) );
+}
+
+static __forceinline void ProfileWriteInt( byte *&data, int value ) {
+	*(int *)data = value;
+	data += sizeof( value );
+}
+
+static __forceinline void ProfileWriteFloat( byte *&data, float value ) {
+	*(float *)data = value;
+	data += sizeof( value );
 }
 
 /*
@@ -280,50 +294,29 @@ XENON: the options and stats the profile keeps, version 6
 =================
 */
 int idSessionLocal::WriteProfileSettings( void *buffer ) {
-	int *data = (int *)buffer;
+	byte *data = (byte *)buffer;
 
-	*data = 6;
-	data++;
-	*data = cvarSystem->GetCVarInteger( "ui_modelNum" );
-	data++;
-	*data = cvarSystem->GetCVarInteger( "ven_padSticks" );
-	data++;
-	*data = cvarSystem->GetCVarInteger( "ven_padButtons" );
-	data++;
-	*data = cvarSystem->GetCVarBool( "ui_padVibration" ) != false;
-	data++;
-	*data = cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false;
-	data++;
-	*data = cvarSystem->GetCVarBool( "ui_autoCentre" ) != false;
-	data++;
-	*data = cvarSystem->GetCVarBool( "ui_aimAssist" ) != false;
-	data++;
-	*data = cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false;
-	data++;
-	*data = cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false;
-	data++;
-	*data = cvarSystem->GetCVarBool( "pm_viewbob" ) != false;
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "in_yawspeed" );
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "in_pitchspeed" );
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "s_volume_db" );
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "s_Musicvolume_db" );
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "s_Speechvolume_dB" );
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "r_brightness" );
-	data++;
-	*(float *)data = cvarSystem->GetCVarFloat( "r_gamma" );
-	data++;
-	*data = cvarSystem->GetCVarInteger( "g_subtitles" );
-	data++;
-	*data = (byte)xenonStats.chaptersUnlocked;
-	data++;
-	*data = xenonStats.difficultyUnlocked;
-	data++;
+	ProfileWriteInt( data, 6 );
+	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "ui_modelNum" ) );
+	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "ven_padSticks" ) );
+	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "ven_padButtons" ) );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_padVibration" ) != false );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_autoCentre" ) != false );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_aimAssist" ) != false );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false );
+	ProfileWriteInt( data, cvarSystem->GetCVarBool( "pm_viewbob" ) != false );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "in_yawspeed" ) );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "in_pitchspeed" ) );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "s_volume_db" ) );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "s_Musicvolume_db" ) );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "s_Speechvolume_dB" ) );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_brightness" ) );
+	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_gamma" ) );
+	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "g_subtitles" ) );
+	ProfileWriteInt( data, (byte)xenonStats.chaptersUnlocked );
+	ProfileWriteInt( data, xenonStats.difficultyUnlocked );
 	memcpy( data, &xenonStats.savedStats, sizeof( xenonStats.savedStats ) );
 	return 0xAC;
 }
@@ -462,9 +455,10 @@ static void Session_Map_f( const idCmdArgs &args ) {
 	ff = fileSystem->FindFile( string, true );
 	switch ( ff ) {
 	case FIND_NO:
-		common->Printf( "Can't find map %s\n", string.c_str() );
-		mapCmdPreviousArg.Clear();	// HUMANHEAD
-		return;
+		if ( !( ven_UseBinPaks.GetBool() && fileSystem->VenomFileSystem24( map ) ) ) {
+			goto missing;
+		}
+		break;
 	case FIND_ADDON:
 		common->Printf( "map %s is in an addon pak - reloading\n", string.c_str() );
 		rl_args.AppendArg( "map" );
@@ -474,7 +468,6 @@ static void Session_Map_f( const idCmdArgs &args ) {
 	default:
 		break;
 	}
-
 	cvarSystem->SetCVarBool( "developer", false );
 	sessLocal.StartNewGame( map, false );
 
@@ -483,6 +476,13 @@ static void Session_Map_f( const idCmdArgs &args ) {
 		declManager->ReloadType( DECL_PARTICLE );
 	}
 	// HUMANHEAD END
+	goto done;
+
+missing:
+		common->Printf( "Can't find map %s\n", string.c_str() );
+		mapCmdPreviousArg.Clear();	// HUMANHEAD
+done:
+	;
 }
 
 /*
@@ -520,33 +520,20 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 	sprintf( string, "maps/%s.map", map.c_str() );
 	ff = fileSystem->FindFile( string, true );
 	switch ( ff ) {
-#ifdef _XENON	// XENON: the addon case is laid out first
+	case FIND_NO:
+		if ( !( ven_UseBinPaks.GetBool() && fileSystem->VenomFileSystem24( map ) ) ) {
+			goto missing;
+		}
+		break;
 	case FIND_ADDON:
 		common->Printf( "map %s is in an addon pak - reloading\n", string.c_str() );
 		rl_args.AppendArg( "devmap" );
 		rl_args.AppendArg( map );
 		cmdSystem->SetupReloadEngine( rl_args );
 		return;
-	case FIND_NO:
-		common->Printf( "Can't find map %s\n", string.c_str() );
-		mapCmdPreviousArg.Clear();	// HUMANHEAD
-		return;
-#else
-	case FIND_NO:
-		common->Printf( "Can't find map %s\n", string.c_str() );
-		mapCmdPreviousArg.Clear();	// HUMANHEAD
-		return;
-	case FIND_ADDON:
-		common->Printf( "map %s is in an addon pak - reloading\n", string.c_str() );
-		rl_args.AppendArg( "devmap" );
-		rl_args.AppendArg( map );
-		cmdSystem->SetupReloadEngine( rl_args );
-		return;
-#endif
 	default:
 		break;
 	}
-
 	cvarSystem->SetCVarFloat( "timescale", 1.0f );	// HUMANHEAD
 	cvarSystem->SetCVarBool( "developer", true );
 #ifdef _XENON
@@ -561,6 +548,13 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 		declManager->ReloadType( DECL_PARTICLE );
 	}
 	// HUMANHEAD END
+	goto done;
+
+missing:
+		common->Printf( "Can't find map %s\n", string.c_str() );
+		mapCmdPreviousArg.Clear();	// HUMANHEAD
+done:
+	;
 }
 
 /*
@@ -2265,16 +2259,17 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 		xenonUnknownC0 = xenonSaveGame.StartReadProfile() ? 1 : 3;
 		return false;
 	} else if ( xenonUnknownC0 == 1 ) {
-		BOOL done;
-		if ( xenonSaveGame.PollReadProfile( xenonProfileData, 256, &done ) ) {
-			if ( done ) {
-				ReadProfileSettings( xenonProfileData );
-				xenonSaveGame.StartEnumerate();
-				xenonUnknownC0 = 2;
+		unsigned int done;
+		if ( xenonSaveGame.PollReadProfile( xenonProfileData, 256, (int *)&done ) ) {
+			if ( !done ) {
+				return false;
 			}
-		} else {
-			xenonUnknownC0 = 3;
+			ReadProfileSettings( xenonProfileData );
+			xenonSaveGame.StartEnumerate();
+			xenonUnknownC0 = 2;
+			return false;
 		}
+		xenonUnknownC0 = 3;
 		return false;
 	} else if ( xenonUnknownC0 == 3 ) {
 		xenonProfileSize = 0;
@@ -2288,21 +2283,22 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 			xenonUnknownC0 = 4;
 			return false;
 		}
-		xenonSaveGame.StartEnumerate();
-		xenonUnknownC0 = 2;
-		return false;
+		goto enumerate;
 	} else if ( xenonUnknownC0 == 4 ) {
 		if ( !XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
 			return false;
 		}
 		float speed;
-		int sensitivity = xenonProfileResult->pSettings[0].data.nData;
-		if ( sensitivity == XPROFILE_CONTROL_SENSITIVITY_LOW ) {
-			speed = 0.45f;
-		} else if ( sensitivity == XPROFILE_CONTROL_SENSITIVITY_HIGH ) {
-			speed = 1.35f;
-		} else {
-			speed = 0.75f;
+		switch ( xenonProfileResult->pSettings[0].data.nData ) {
+			case XPROFILE_CONTROL_SENSITIVITY_LOW:
+				speed = 0.45f;
+				break;
+			case XPROFILE_CONTROL_SENSITIVITY_HIGH:
+				speed = 1.35f;
+				break;
+			default:
+				speed = 0.75f;
+				break;
 		}
 		cvarSystem->SetCVarFloat( "in_yawspeed", speed );
 		cvarSystem->SetCVarFloat( "in_pitchspeed", speed );
@@ -2311,12 +2307,13 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 		cvarSystem->SetCVarInteger( "ven_padSticks", xenonProfileResult->pSettings[3].data.nData != XPROFILE_ACTION_MOVEMENT_CONTROL_L_THUMBSTICK );
 		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", xenonProfileResult->pSettings[4].data.nData == XPROFILE_YAXIS_INVERSION_OFF );
 		::operator delete( xenonProfileResult );
+enumerate:
 		xenonSaveGame.StartEnumerate();
 		xenonUnknownC0 = 2;
 		return false;
 	} else if ( xenonUnknownC0 == 2 ) {
-		int found;
-		if ( !xenonSaveGame.PollEnumerate( &found ) ) {
+		unsigned int found;
+		if ( !xenonSaveGame.PollEnumerate( (int *)&found ) ) {
 			return false;
 		}
 		guiMainMenu->SetStateBool( "venomExistingSave", found > 0 );
@@ -3934,8 +3931,8 @@ idStr idSessionLocal::GetCurrentQuickSave( void ) {
 	idStr oldest;
 	ID_TIME_T oldestTime = 0xffffffff;
 
-	for ( int i = 41045; i < 41050; i++ ) {
-		name = common->GetLanguageDict()->GetString( va( "#str_%d", i ) );
+	for ( int i = 0; i < 5; i++ ) {
+		name = common->GetLanguageDict()->GetString( va( "#str_%d", 41045 + i ) );
 		path = name;
 		ScrubSaveGameFileName( path );
 		path.SetFileExtension( "save" );
@@ -3945,10 +3942,9 @@ idStr idSessionLocal::GetCurrentQuickSave( void ) {
 		if ( fileSystem->ReadFile( path, NULL, &timeStamp ) == -1 ) {
 			return name;
 		}
-		ID_TIME_T t = timeStamp;
-		if ( t < oldestTime ) {
+		if ( timeStamp < oldestTime ) {
+			oldestTime = timeStamp;
 			oldest = name;
-			oldestTime = t;
 		}
 	}
 	return oldest;
@@ -3966,8 +3962,8 @@ idStr idSessionLocal::GetLastQuickSave( void ) {
 	idStr newest;
 	ID_TIME_T newestTime = 0;
 
-	for ( int i = 41045; i < 41050; i++ ) {
-		name = common->GetLanguageDict()->GetString( va( "#str_%d", i ) );
+	for ( int i = 0; i < 5; i++ ) {
+		name = common->GetLanguageDict()->GetString( va( "#str_%d", 41045 + i ) );
 		path = name;
 		ScrubSaveGameFileName( path );
 		path.SetFileExtension( "save" );
@@ -3975,10 +3971,9 @@ idStr idSessionLocal::GetLastQuickSave( void ) {
 
 		ID_TIME_T timeStamp;
 		if ( fileSystem->ReadFile( path, NULL, &timeStamp ) != -1 ) {
-			ID_TIME_T t = timeStamp;
-			if ( t > newestTime ) {
+			if ( timeStamp > newestTime ) {
+				newestTime = timeStamp;
 				newest = name;
-				newestTime = t;
 			}
 		}
 	}
@@ -4010,10 +4005,9 @@ idStr idSessionLocal::GetLastSave( void ) {
 			common->Warning( "GetLastSave was a given a savefile that doesn't exist:  %s\n", path.c_str() );
 			continue;
 		}
-		ID_TIME_T t = timeStamp;
-		if ( t > newestTime ) {
+		if ( timeStamp > newestTime ) {
+			newestTime = timeStamp;
 			newest = name;
-			newestTime = t;
 		}
 	}
 	return newest;
@@ -5433,6 +5427,9 @@ idSessionLocal::ReadCDKey
 =================
 */
 void idSessionLocal::ReadCDKey( void ) {
+#ifdef _XENON
+	cdkey_state = CDKEY_OK;
+#else
 	idStr filename;
 	idFile *f;
 	char buffer[32];
@@ -5465,6 +5462,7 @@ void idSessionLocal::ReadCDKey( void ) {
 		fileSystem->CloseFile( f );
 		idStr::Copynz( xpkey, buffer, CDKEY_BUF_LEN );
 	}
+#endif
 #endif
 }
 

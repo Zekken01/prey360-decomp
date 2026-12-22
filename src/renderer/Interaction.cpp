@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 /*
 ===========================================================================
@@ -532,6 +535,15 @@ void idInteraction::FreeSurfaces( void ) {
 
 			if ( sint->lightTris ) {
 				if ( sint->lightTris != LIGHT_TRIS_DEFERRED ) {
+#ifdef _XENON
+					renderDevice.RemoveBatch( sint->lightTris );
+					if ( sint->lightTris->xenonGeometry.vertexes.loaded ) {
+						renderDevice.ReleaseVertexStream( &sint->lightTris->xenonGeometry.vertexes );
+					}
+					if ( sint->lightTris->xenonGeometry.indexes.loaded ) {
+						renderDevice.ReleaseIndexStream( &sint->lightTris->xenonGeometry.indexes );
+					}
+#endif
 					R_FreeStaticTriSurf( sint->lightTris );
 				}
 				sint->lightTris = NULL;
@@ -540,6 +552,14 @@ void idInteraction::FreeSurfaces( void ) {
 				// if it doesn't have an entityDef, it is part of a prelight
 				// model, not a generated interaction
 				if ( this->entityDef ) {
+#ifdef _XENON
+					if ( sint->shadowTris->xenonGeometry.vertexes.loaded ) {
+						renderDevice.ReleaseVertexStream( &sint->shadowTris->xenonGeometry.vertexes );
+					}
+					if ( sint->shadowTris->xenonGeometry.indexes.loaded ) {
+						renderDevice.ReleaseIndexStream( &sint->shadowTris->xenonGeometry.indexes );
+					}
+#endif
 					R_FreeStaticTriSurf( sint->shadowTris );
 					sint->shadowTris = NULL;
 				}
@@ -1167,7 +1187,11 @@ void idInteraction::AddActiveInteraction( void ) {
 					if ( sint->shader->Coverage() == MC_TRANSLUCENT ) {
 						R_LinkLightSurf( &vLight->translucentInteractions, lightTris, 
 							vEntity, lightDef, shader, lightScissor, false );
+#ifdef _XENON
+					} else if ( !lightDef->parms.noShadows && ( entityDef->parms.noSelfShadow || sint->shader->TestMaterialFlag(MF_NOSELFSHADOW) ) ) {
+#else
 					} else if ( !lightDef->parms.noShadows && sint->shader->TestMaterialFlag(MF_NOSELFSHADOW) ) {
+#endif
 						R_LinkLightSurf( &vLight->localInteractions, lightTris, 
 							vEntity, lightDef, shader, lightScissor, false );
 					} else {
@@ -1240,13 +1264,30 @@ void idInteraction::AddActiveInteraction( void ) {
 			// see if we can avoid using the shadow volume caps
 			bool inside = R_PotentiallyInsideInfiniteShadow( sint->ambientTris, localViewOrigin, localLightOrigin );
 
+#ifdef _XENON
+			if ( sint->shader->TestMaterialFlag( MF_NOSELFSHADOW ) || entityDef->parms.noSelfShadow ) {
+#else
 			if ( sint->shader->TestMaterialFlag( MF_NOSELFSHADOW ) ) {
+#endif
 				R_LinkLightSurf( &vLight->localShadows,
 					shadowTris, vEntity, lightDef, NULL, shadowScissor, inside );
 			} else {
 				R_LinkLightSurf( &vLight->globalShadows,
 					shadowTris, vEntity, lightDef, NULL, shadowScissor, inside );
 			}
+
+#ifdef _XENON
+			// XENON: copy the shadow volume into the dynamic rings
+			void *shadowVertexes = NULL;
+			void *shadowIndexes = NULL;
+			renderDevice.AllocShadowVertexes( shadowTris->numVerts, &shadowTris->xenonGeometry.vertexes, &shadowVertexes );
+			renderDevice.AllocIndexes( shadowTris->numIndexes, &shadowTris->xenonGeometry.indexes, &shadowIndexes );
+			if ( shadowVertexes && shadowIndexes ) {
+				memcpy( shadowVertexes, shadowTris->shadowCache->virtMem, shadowTris->shadowCache->size );
+				memcpy( shadowIndexes, shadowTris->indexes, shadowTris->numIndexes * sizeof( shadowTris->indexes[0] ) );
+				shadowTris->xenonGeometry.indexes.baseVertexIndex = shadowTris->xenonGeometry.vertexes.firstVertex;
+			}
+#endif
 		}
 	}
 }

@@ -30,6 +30,9 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #include "tr_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"
+#endif
 
 
 /*
@@ -170,6 +173,21 @@ void idGuiModel::EmitSurface( guiModelSurface_t *surf, float modelMatrix[16], fl
 
 	tri->numIndexes = surf->numIndexes;
 	tri->numVerts = surf->numVerts;
+#ifdef _XENON
+	if ( renderSettings.useGuiBuffers ) {
+		void *mappedVerts = NULL;
+		void *mappedIndexes = NULL;
+		renderDevice.AllocVertexes( surf->numVerts, &tri->xenonGeometry.vertexes, &mappedVerts );
+		renderDevice.AllocIndexes( surf->numIndexes, &tri->xenonGeometry.indexes, &mappedIndexes );
+		if ( !mappedVerts || !mappedIndexes ) {
+			return;
+		}
+		memcpy( mappedVerts, &verts[surf->firstVert], tri->numVerts * sizeof( tri->verts[0] ) );
+		memcpy( mappedIndexes, &indexes[surf->firstIndex], surf->numIndexes * sizeof( tri->indexes[0] ) );
+		tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
+		tri->bufferUsage = 8;
+	} else {
+#endif
 	tri->indexes = (glIndex_t *)R_FrameAlloc( tri->numIndexes * sizeof( tri->indexes[0] ) );
 	memcpy( tri->indexes, &indexes[surf->firstIndex], tri->numIndexes * sizeof( tri->indexes[0] ) );
 
@@ -186,6 +204,9 @@ void idGuiModel::EmitSurface( guiModelSurface_t *surf, float modelMatrix[16], fl
 	if ( !tri->ambientCache ) {
 		return;
 	}
+#ifdef _XENON
+	}
+#endif
 
 	renderEntity_t renderEntity;
 	memset( &renderEntity, 0, sizeof( renderEntity ) );

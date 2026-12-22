@@ -180,6 +180,9 @@ idRenderModel *idRenderModelBeam::InstantiateDynamicModel( const struct renderEn
 	tri->verts[3].color[3] = alpha;
 
 	R_BoundTriSurf( tri );
+#ifdef _XENON
+	tri->bufferUsage = 0x40;
+#endif
 
 	staticModel->bounds = tri->bounds;
 

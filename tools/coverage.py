@@ -2,8 +2,8 @@
 
 A retail function is accounted for when one of our functions is placed there (EXACT/MASKED in
 config/match_<name>.txt) or it is XDK library code (config/libmatch.txt). The rest is split by
-whether one of our functions is paired with it (config/xprop_, fuzzy_, strpair_<name>.txt: a near
-miss to finish) or not (Venom code with no source yet, or code we have not identified).
+whether one of our functions is paired with it (config/xprop_, fuzzy_, strpair_<name>.txt, and pairs.txt,
+which is written by hand: a near miss to finish) or not (Venom code with no source yet, or code we have not identified).
 
 Usage: python tools/coverage.py [name]
 Writes config/coverage_<name>.txt: <retail VA> <size> <class> <our symbol or ->
@@ -31,8 +31,8 @@ def main():
             placed.add(sym.strip())
             if int(va, 16) in rf:
                 cls[int(va, 16)], who[int(va, 16)] = "OURS", sym.strip()
-    for fn, col in (("xprop_%s.txt", (0, 4)), ("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4))):
-        p = os.path.join(ROOT, "config", fn % name)
+    for fn, col in (("xprop_%s.txt", (0, 4)), ("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4)), ("pairs.txt", (0, 1))):
+        p = os.path.join(ROOT, "config", fn % name if "%" in fn else fn)
         if not os.path.exists(p):
             continue
         for l in open(p):

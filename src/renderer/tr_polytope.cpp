@@ -33,6 +33,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #define MAX_POLYTOPE_PLANES		6
 
+#ifndef _XENON	// XENON: in tr_lightrun.cpp, its only caller
 /*
 =====================
 R_PolytopeSurface
@@ -109,3 +110,4 @@ srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *planes, idWindi
 
 	return tri;
 }
+#endif

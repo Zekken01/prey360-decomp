@@ -208,6 +208,9 @@ private:
 
 class idRenderModelMD5 : public idRenderModelStatic {
 public:
+#ifdef _XENON
+								idRenderModelMD5() { xenonUnknown50 = 0x20; }
+#endif
 #if NEW_MESH_TRANSFORM
 								idRenderModelMD5( void );
 	virtual						~idRenderModelMD5( void );
@@ -258,6 +261,9 @@ struct md3Surface_s;
 
 class idRenderModelMD3 : public idRenderModelStatic {
 public:
+#ifdef _XENON
+								idRenderModelMD3() { xenonUnknown50 = 0x10; }
+#endif
 	virtual void				InitFromFile( const char *fileName );
 	virtual dynamicModel_t		IsDynamicModel() const;
 	virtual idRenderModel *		InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel );
@@ -444,6 +450,9 @@ public:
 // HUMANHEAD: Beams
 class hhRenderModelBeam : public idRenderModelStatic {
 public:
+#ifdef _XENON
+						hhRenderModelBeam() { xenonUnknown50 = 0x80; }
+#endif
 	void				InitFromFile( const char *fileName );
 	void				LoadModel();
 

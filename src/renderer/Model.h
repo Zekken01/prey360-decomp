@@ -392,7 +392,8 @@ public:
 	bool						xenonUnknown48;			// 0x48: set once the geometry is built, cleared on release
 	byte						xenonPad49[3];
 	int							xenonState;				// 0x4C: 1, then 2 once copied into the dynamic buffers
-	int							xenonUnknown50;		// 0x50: 0x40 for beams, 0x1000 for sprites (set by their constructors)
+	int							xenonUnknown50;		// 0x50: kind of model, copied to the bufferUsage of its surfaces. 4 static, 0x10 md3, 0x20 md5, 0x40 beam,
+														// 0x80 hh beam, 0x200 liquid, 0x1000 sprite, 0x4000 particles. 0x100, 0x800 and 0x40000 UNKNOWN
 	bool						xenonUnknown54;		// 0x54: set on every model by the model manager (slot 27)
 	byte						xenonPad55[3];
 #endif

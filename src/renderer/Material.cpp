@@ -318,6 +318,13 @@ bool idMaterial::MatchToken( idLexer &src, const char *match ) {
 	return true;
 }
 
+// HUMANHEAD: true if the stages for a shader level should be used
+#ifdef _XENON	// XENON: there is only one shader level
+#define HAS_SHADER_LEVEL( level )	( !r_skipNewAmbient.GetBool() )
+#else
+#define HAS_SHADER_LEVEL( level )	( r_shaderLevel.GetInteger() >= ( level ) && !r_skipNewAmbient.GetBool() )
+#endif
+
 /*
 =================
 idMaterial::ParseSort
@@ -1660,6 +1667,7 @@ void idMaterial::ParseStage( idLexer &src, const textureRepeat_t trpDefault ) {
 			}
 			continue;
 		}
+#ifndef _XENON
 		if ( !token.Icmp( "megaTexture" ) ) {
 			if ( src.ReadTokenOnLine( &token ) ) {
 				newStage.megaTexture = new idMegaTexture;
@@ -1673,6 +1681,7 @@ void idMaterial::ParseStage( idLexer &src, const textureRepeat_t trpDefault ) {
 				continue;
 			}
 		}
+#endif
 
 
 		if ( !token.Icmp( "vertexParm" ) ) {
@@ -1698,42 +1707,42 @@ void idMaterial::ParseStage( idLexer &src, const textureRepeat_t trpDefault ) {
 			continue;
 		}
 		if ( !token.Icmp( "shaderLevel1" ) ) {
-			if ( r_shaderLevel.GetInteger() > 0 && !r_skipNewAmbient.GetBool() ) {
+			if ( HAS_SHADER_LEVEL( 1 ) ) {
 				continue;
 			}
 			src.SkipBracedSection( false );
 			return;
 		}
 		if ( !token.Icmp( "shaderLevel2" ) ) {
-			if ( r_shaderLevel.GetInteger() > 1 && !r_skipNewAmbient.GetBool() ) {
+			if ( HAS_SHADER_LEVEL( 2 ) ) {
 				continue;
 			}
 			src.SkipBracedSection( false );
 			return;
 		}
 		if ( !token.Icmp( "shaderLevel3" ) ) {
-			if ( r_shaderLevel.GetInteger() > 2 && !r_skipNewAmbient.GetBool() ) {
+			if ( HAS_SHADER_LEVEL( 3 ) ) {
 				continue;
 			}
 			src.SkipBracedSection( false );
 			return;
 		}
 		if ( !token.Icmp( "shaderFallback1" ) ) {
-			if ( r_shaderLevel.GetInteger() > 0 && !r_skipNewAmbient.GetBool() ) {
+			if ( HAS_SHADER_LEVEL( 1 ) ) {
 				src.SkipBracedSection( false );
 				return;
 			}
 			continue;
 		}
 		if ( !token.Icmp( "shaderFallback2" ) ) {
-			if ( r_shaderLevel.GetInteger() > 1 && !r_skipNewAmbient.GetBool() ) {
+			if ( HAS_SHADER_LEVEL( 2 ) ) {
 				src.SkipBracedSection( false );
 				return;
 			}
 			continue;
 		}
 		if ( !token.Icmp( "shaderFallback3" ) ) {
-			if ( r_shaderLevel.GetInteger() > 2 && !r_skipNewAmbient.GetBool() ) {
+			if ( HAS_SHADER_LEVEL( 3 ) ) {
 				src.SkipBracedSection( false );
 				return;
 			}
@@ -2322,6 +2331,34 @@ void idMaterial::ParseMaterial( idLexer &src ) {
 			allowOverlays = false;
 			continue;
 		}
+#ifdef _XENON
+		else if ( !token.Icmp( "SCORCH_MACRO" ) ) {
+			SetMaterialFlag( MF_POLYGONOFFSET );
+			polygonOffset = 1;
+			surfaceFlags |= SURF_DISCRETE;
+			contentFlags &= ~CONTENTS_SOLID;
+			SetMaterialFlag( MF_NOSHADOWS );
+			sort = SS_DECAL;
+			surfaceFlags |= SURF_NOIMPACT;
+			coverage = MC_TRANSLUCENT;
+			contentFlags &= ~CONTENTS_SOLID;
+			allowOverlays = false;
+			continue;
+		}
+		else if ( !token.Icmp( "OVERLAY_MACRO" ) ) {
+			SetMaterialFlag( MF_POLYGONOFFSET );
+			polygonOffset = 1;
+			surfaceFlags |= SURF_DISCRETE;
+			contentFlags &= ~CONTENTS_SOLID;
+			SetMaterialFlag( MF_NOSHADOWS );
+			sort = SS_DECAL;
+			surfaceFlags |= SURF_NOIMPACT;
+			coverage = MC_TRANSLUCENT;
+			contentFlags &= ~CONTENTS_SOLID;
+			allowOverlays = false;
+			continue;
+		}
+#else
 		else if ( !token.Icmp( "SCORCH_MACRO" ) || !token.Icmp( "OVERLAY_MACRO" ) ) {
 			SetMaterialFlag( MF_POLYGONOFFSET );
 			polygonOffset = 1;
@@ -2335,6 +2372,7 @@ void idMaterial::ParseMaterial( idLexer &src ) {
 			allowOverlays = false;
 			continue;
 		}
+#endif
 		else if ( !token.Icmp( "GLASS_MACRO" ) ) {
 			coverage = MC_TRANSLUCENT;
 			SetMaterialFlag( MF_NOSHADOWS );
@@ -2644,6 +2682,15 @@ bool idMaterial::Parse( const char *text, const int textLength ) {
 
 	pd = NULL;	// the pointer will be invalid after exiting this function
 
+#ifdef _XENON
+	// remember which file the material came from
+	idStr fileName;
+	fileName = GetFileName();
+	if ( fileName != "<implicit file>" ) {
+		desc = GetFileName();
+	}
+#endif
+
 	// finish things up
 	if ( TestMaterialFlag( MF_DEFAULTED ) ) {
 		MakeDefault();
@@ -2800,11 +2847,13 @@ void idMaterial::EvaluateRegisters( float *registers, const float shaderParms[MA
 				registers[op->c] = 0;
 			}
 			break;
+#ifndef _XENON
 		// HUMANHEAD CJR
 		case OP_TYPE_FRAGMENTPROGRAMS:
 			registers[op->c] = renderSystem->SupportsFragmentPrograms();
 			break;
 		// HUMANHEAD END
+#endif
 		case OP_TYPE_GT:
 			registers[op->c] = registers[ op->a ] > registers[op->b];
 			break;
@@ -2829,6 +2878,13 @@ void idMaterial::EvaluateRegisters( float *registers, const float shaderParms[MA
 		case OP_TYPE_OR:
 			registers[op->c] = registers[ op->a ] || registers[op->b];
 			break;
+#ifdef _XENON
+		// HUMANHEAD CJR
+		case OP_TYPE_FRAGMENTPROGRAMS:
+			registers[op->c] = renderSystem->SupportsFragmentPrograms();
+			break;
+		// HUMANHEAD END
+#endif
 		default:
 			common->FatalError( "R_EvaluateExpression: bad opcode" );
 		}

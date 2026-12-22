@@ -223,7 +223,7 @@ public:
 	idWinding *				frustumWindings[6];		// used for culling
 	srfTriangles_t *		frustumTris;			// triangulated frustumWindings[]
 #ifdef _XENON
-	int						xenonUnknown[24];		// XENON: retail numShadowFrustums is at 0x264 (R_MakeShadowFrustums). UNKNOWN.
+	idWinding				frustumWindingStorage[6];	// XENON: 0x204, what frustumWindings points at. Name UNVERIFIED
 #endif
 
 	int						numShadowFrustums;		// one for projected lights, usually six for point lights
@@ -1390,7 +1390,9 @@ POLYTOPE
 ============================================================
 */
 
+#ifndef _XENON	// XENON: only used, and changed, in tr_lightrun.cpp
 srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *planes, idWinding **windings );
+#endif
 
 /*
 ============================================================

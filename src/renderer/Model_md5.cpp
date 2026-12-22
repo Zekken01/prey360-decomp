@@ -820,11 +820,7 @@ void idMD5Mesh::UpdateSurface( const struct renderEntity_s *ent, const idJointMa
 	if ( tri->verts == NULL ) {
 		R_AllocStaticTriSurfVerts( tri, tri->numVerts );
 		for ( i = 0; i < deformInfo->numSourceVerts; i++ ) {
-#ifdef _XENON
-			memset( &tri->verts[i], 0, sizeof( tri->verts[i] ) );
-#else
 			tri->verts[i].Clear();
-#endif
 			tri->verts[i].st = texCoords[i];
 		}
 	}

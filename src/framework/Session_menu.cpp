@@ -459,7 +459,9 @@ void idSessionLocal::SetMainMenuGuiVars( void ) {
 	guiMainMenu->SetStateString( "serverlist_sel_0", "-1" );
 	guiMainMenu->SetStateString( "serverlist_selid_0", "-1" ); 
 
+#ifndef _XENON
 	guiMainMenu->SetStateInt( "com_imageQuality", com_imageQuality.GetInteger() );
+#endif
 
 	// "inetGame" will hold a hand-typed inet address, which is not archived to a cvar
 	guiMainMenu->SetStateString( "inetGame", "" );
@@ -482,14 +484,18 @@ void idSessionLocal::SetMainMenuGuiVars( void ) {
 #endif
 	// HUMANHEAD
 	guiMainMenu->SetStateString( "roadhouseCompleted", cvarSystem->GetCVarBool( "g_roadhouseCompleted" ) ? "1" : "0" );
+#ifndef _XENON
 	guiMainMenu->SetStateBool( "isDemo", false );
+#endif
 	guiMainMenu->SetStateString( "browser_levelshot", "guis/assets/loading/thumbs/nothing" );
 	// HUMANHEAD END
 
 	// Mods Menu
 	SetModsMenuGuiVars();
 
+#ifndef _XENON
 	guiMsg->SetStateString( "visible_hasxp", fileSystem->HasD3XP() ? "1" : "0" );
+#endif
 
 #if defined( __linux__ )
 	guiMainMenu->SetStateString( "driver_prompt", "1" );
@@ -504,7 +510,9 @@ void idSessionLocal::SetMainMenuGuiVars( void ) {
 	guiMainMenu->SetStateBool( "hasrecentsave", GetLastSave() != "" );
 	// HUMANHEAD END
 
+#ifndef _XENON
 	SetPbMenuGuiVars();
+#endif
 }
 
 #ifdef _XENON
@@ -1656,6 +1664,13 @@ HUMANHEAD: fills the main menu's audio option state. Written from the Mac binary
 ===============
 */
 void idSessionLocal::UpdateSoundOptions() {
+#ifdef _XENON
+	guiMainMenu->SetStateString( "device_name", "" );
+
+	if ( cvarSystem->GetCVarBool( "s_useOpenAL" ) ) {
+		cvarSystem->SetCVarBool( "s_useOpenAL", false );
+	}
+#else
 	guiMainMenu->SetStateString( "device_name", "Apple OpenAL" );
 
 	bool openALDLL = Sys_LoadOpenAL();
@@ -1664,31 +1679,40 @@ void idSessionLocal::UpdateSoundOptions() {
 			cvarSystem->SetCVarBool( "s_useOpenAL", false );
 		}
 	}
+#endif
 
 	bool useOpenAL = cvarSystem->GetCVarBool( "s_useOpenAL" );
 	bool useEAX = cvarSystem->GetCVarBool( "s_useEaxReverb" );
 
+#ifdef _XENON
+	bool eaxAvailable = ( useOpenAL && soundSystem->IsEAXAvailable() == 1 );
+#else
 	bool eaxAvailable = false;
 	int supportsEax = 0;
 	if ( useOpenAL && soundSystem->IsEAXAvailable() == 1 ) {
 		eaxAvailable = true;
 		supportsEax = 1;
 	}
+#endif
 
 	bool canUseOpenAL = common->CanUseOpenAL();
 	bool oldAudioDriver = !canUseOpenAL;
 
-	if ( useEAX && !( canUseOpenAL && useOpenAL && eaxAvailable ) ) {
+	if ( useEAX && ( oldAudioDriver || !useOpenAL || !eaxAvailable ) ) {
 		cvarSystem->SetCVarBool( "s_useEaxReverb", false );
 		useEAX = false;
 	}
-	if ( useOpenAL && !canUseOpenAL ) {
+	if ( useOpenAL && oldAudioDriver ) {
 		cvarSystem->SetCVarBool( "s_useOpenAL", false );
 		useOpenAL = false;
 	}
 
 	guiMainMenu->SetStateBool( "oldAudioDriver", oldAudioDriver );
+#ifdef _XENON
+	guiMainMenu->SetStateBool( "mixeroption", false );
+#else
 	guiMainMenu->SetStateBool( "mixeroption", openALDLL );
+#endif
 	guiMainMenu->SetStateBool( "openAL", useOpenAL );
 	guiMainMenu->SetStateBool( "supportsEax", eaxAvailable );
 	guiMainMenu->SetStateBool( "eax", useEAX );

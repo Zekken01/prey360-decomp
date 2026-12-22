@@ -1999,6 +1999,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 			qglBindProgramARB( GL_VERTEX_PROGRAM_ARB, newStage->vertexProgram );
 			qglEnable( GL_VERTEX_PROGRAM_ARB );
 
+#ifndef _XENON
 			// megaTextures bind a lot of images and set a lot of parameters
 			if ( newStage->megaTexture ) {
 				newStage->megaTexture->SetMappingForSurface( tri );
@@ -2006,6 +2007,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 				R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.viewDef->renderView.vieworg, localViewer );
 				newStage->megaTexture->BindForViewOrigin( localViewer );
 			}
+#endif
 
 			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
 				float	parm[4];
@@ -2045,9 +2047,11 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 					globalImages->BindNull();
 				}
 			}
+#ifndef _XENON
 			if ( newStage->megaTexture ) {
 				newStage->megaTexture->Unbind();
 			}
+#endif
 
 			GL_SelectTexture( 0 );
 

@@ -191,7 +191,9 @@ typedef struct {
 	int					numFragmentProgramImages;
 	idImage *			fragmentProgramImages[MAX_FRAGMENT_IMAGES];
 
+#ifndef _XENON	// XENON: mega textures are gone
 	idMegaTexture		*megaTexture;		// handles all the binding and parameter setting 
+#endif
 } newShaderStage_t;
 
 //HUMANHEAD bjk: specular exponent

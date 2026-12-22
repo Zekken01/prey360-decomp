@@ -489,7 +489,12 @@ idAsyncNetwork::GetLANServers_f
 ==================
 */
 void idAsyncNetwork::GetLANServers_f( const idCmdArgs &args ) {
+#ifdef _XENON
+	client.ClearServers();
+	vxLive::GetInstance()->SearchSystemLink( client.serverList.GetListGUI() );
+#else
 	client.GetLANServers();
+#endif
 }
 
 /*

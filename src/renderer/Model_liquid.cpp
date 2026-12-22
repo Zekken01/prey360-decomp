@@ -56,6 +56,9 @@ idRenderModelLiquid::idRenderModelLiquid() {
 	seed		= 0;
 
 	random.SetSeed( 0 );
+#ifdef _XENON
+	xenonUnknown50 = 0x200;
+#endif
 }
 
 /*
