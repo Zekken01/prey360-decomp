@@ -326,7 +326,7 @@ bool vxSoundSystem::InitHW() {
 
 	useOpenAL = s_useOpenAL.GetBool();
 	useEAXReverb = s_useEAXReverb.GetBool();
-	useEAXOcclusion = s_useEAXReverb.GetBool() && s_useEAXOcclusion.GetBool();
+	useEAXOcclusion = useEAXReverb && s_useEAXOcclusion.GetBool();
 
 	if ( !useOpenAL ) {
 		if ( !snd_audio_hw->Initialize() ) {

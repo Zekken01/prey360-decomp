@@ -706,6 +706,19 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - `glConfig.renderer_string` reloaded at each test means there was no local copy.
 - Naming the global object in some members of a class changes whether its other members keep a real `this`. `vxPlayerList::FindPlayer` and `RemovePlayer` match only when they name `xenonPlayerList` for the player count.
 
+- Swapping a value through a reference (`static ID_INLINE void SwapLong( int &value )`) keeps its address across the call; `a[i] = LittleLong( a[i] )` reads the address again. `idWaveFile::ReadMMIOXMA` needed the first.
+- `if ( !( str == "" ) )` keeps the inlined compare's result as a value with a branch for each outcome, as retail does in `LoadGame_f`; `idStr::Cmp( str, "" )` does not.
+- `bool b = ( i != 0 )` and `bool b = !!i` differ from `bool b = i`; the beam parser needed the first.
+- A constructor loop over a member array is unrolled up to 10 elements and kept as a loop at 11: retail's leaderboard rows are one array of 11, not 10 rows and a separate one.
+- Reading a member that was just stored (`useEAXReverb && ...`) and reading its source again give different code.
+- An unused by-value struct parameter lets the linker inline a function's early return into its caller.
+- One caller that lets `&size` escape turns off alias analysis for that parameter in every caller.
+- One caller that touches a member of a global object directly stops the linker from treating `this` as constant in the methods it calls. Inline accessors do not.
+- Too many named locals in an inlined function leave dead stores; nesting the vector intrinsics removes them.
+- Large functions with one caller need `__forceinline` and a body in the caller's file.
+- `v.Cross( a, b )` and `v = a.Cross( b )` give different code.
+- The operand order of commutative instructions follows numbers the compiler gives its temporaries inside the function. Unrelated declarations, companion objects, debug information and linker flags do not change it; writing a comparison the other way round (`0 <= i`) can.
+
 - `ServerScan`'s `REPLY_TIMEOUT` is 999, id's value, not the 2000 of the PC and Mac versions.
 - The comparison follows addresses through branches, register copies and stack spills (`mask_flow` in
   `tools/ppcmask.py`). A call does not end an address: link-time code generation keeps addresses in volatile
@@ -717,6 +730,10 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - `idCollisionModelManagerLocal::ChopWindingListWithBrush`: retail steps pointers in the first loop.
 - The base and index order of `peers[i]` in `vxLive::SendPeerInfo`, `ReadPeerState`, `ToggleReady` and `RemovePeer`.
 - `Session_DevMap_f` and `Session_Map_f`: retail duplicates the string destructors after the add-on return.
+- `vxPak::Open`: retail keeps the constructor loop of a local array of four strings; ours is unrolled in every form tried.
+- `vxPak::FindMap`: only register numbers after the test differ, whatever the type of the test.
+- `PlaneSide`: array and variable forms, helper functions and shorter mask lifetimes.
+- `idAudioBufferXenon`'s constructor: about 15 store orders.
 
 ### Menus, GUI scripts and gamepad input
 

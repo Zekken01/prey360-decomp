@@ -8,18 +8,18 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 **About 60% of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is almost nine tenths of
-the code there is to write (89%).
+the code there is to write (90%).
 
-![done](https://img.shields.io/badge/done-60.0%25-brightgreen) ![close](https://img.shields.io/badge/close-6.9%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.3%25-red)
+![done](https://img.shields.io/badge/done-60.4%25-brightgreen) ![close](https://img.shields.io/badge/close-6.6%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.2%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 60.0% | 16,912 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,921 are already byte-identical). |
-| **Close** | 6.9% | 334 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 60.4% | 16,968 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (2,935 are already byte-identical). |
+| **Close** | 6.6% | 307 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 0.3% | 392 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
+| **Not started** | 0.2% | 363 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
@@ -124,6 +124,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/xdksamples.py` | Copies two sample classes from your XDK and applies Venom's changes to them. |
 | `tools/localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |
 | `tools/minilink.py` | Links only a few objects with LTCG and compares chosen functions. Tests a source change in about 30 seconds; confirm with a full `match.py` run. |
+| `tools/permute.py` | Searches for a source form that matches: rewrites one function at random (order, types, expressions, temporaries) and keeps the closest result. |
 | `tools/strdiff.py` | For every function paired with retail but not matching, lists the strings only our build or only retail references: where Venom removed code or added its own. |
 | `tools/typeinfo.py` | Reads retail's class registration and event tables, which name 2,464 functions with certainty (`config/pins.txt`). |
 | `tools/ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
