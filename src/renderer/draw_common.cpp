@@ -2270,7 +2270,7 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 		idVec4 localLight;
 
 		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
-		localLight.w = 0.0f;
+		localLight[3] = 0.0f;
 		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
 	}
 

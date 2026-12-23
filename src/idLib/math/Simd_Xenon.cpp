@@ -3614,8 +3614,7 @@ VecRSqrt
 	Reciprocal square root estimate of each component, or zero when they are all zero.
 ============
 */
-ID_INLINE __vector4 VecRSqrt( __vector4 v ) {
-	__vector4 zero = __vzero();
+ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero ) {
 	__vector4 r;
 	unsigned int cr;
 
@@ -3647,6 +3646,7 @@ DeriveTangent
 ============
 */
 ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDrawVert *c ) {
+	__vector4 zero = __vzero();
 	__declspec( align( 16 ) ) unsigned int signMask[4] = { 0x80000000, 0x80000000, 0x80000000, 0x80000000 };
 
 	__vector4 a0 = __lvx( a, 0 );
@@ -3682,10 +3682,9 @@ ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDr
 	// normal
 	__vector4 n = __vmulfp( __vpermwi( d1, 0x63 ), __vpermwi( d0, 0x87 ) );
 	n = __vnmsubfp( __vpermwi( d1, 0x87 ), __vpermwi( d0, 0x63 ), n );
-	n = __vmulfp( n, VecRSqrt( __vmsum3fp( n, n ) ) );
+	n = __vmulfp( n, VecRSqrt( __vmsum3fp( n, n ), zero ) );
 
-	__vector4 mask = __lvx( signMask, 0 );
-	__vector4 dist = __vxor( __vmsum3fp( n, a0 ), mask );
+	__vector4 dist = __vxor( __vmsum3fp( n, a0 ), __lvx( signMask, 0 ) );
 	VecStore3( n, plane->ToFloatPtr() );
 	__stvewx( dist, plane->ToFloatPtr(), 12 );
 
@@ -3696,15 +3695,15 @@ ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDr
 
 	// area sign bit
 	__vector4 area = __vnmsubfp( s0y, s1x, __vmulfp( s0x, s1y ) );
-	__vector4 sign = __vand( area, mask );
+	__vector4 sign = __vand( area, __lvx( signMask, 0 ) );
 
 	// tangents
 	__vector4 t0 = __vnmsubfp( s0y, d1, __vmulfp( d0, s1y ) );
 	__vector4 t1 = __vnmsubfp( d0, s1x, __vmulfp( s0x, d1 ) );
 	__vector4 l0 = __vmsum3fp( t0, t0 );
 	__vector4 l1 = __vmsum3fp( t1, t1 );
-	__vector4 r0 = VecRSqrt( l0 );
-	__vector4 r1 = VecRSqrt( l1 );
+	__vector4 r0 = VecRSqrt( l0, zero );
+	__vector4 r1 = VecRSqrt( l1, zero );
 	r0 = __vxor( r0, sign );
 	r1 = __vxor( r1, sign );
 	t0 = __vmulfp( t0, r0 );
@@ -3879,6 +3878,7 @@ NormalizeTangent
 ============
 */
 ID_INLINE void NormalizeTangent( idDrawVert &vert ) {
+	__vector4 zero = __vzero();
 	const byte *v = (const byte *)&vert;
 	__vector4 normal = __lvx( v + 16, 0 );
 	normal = __vsldoi( normal, normal, 4 );
@@ -3886,7 +3886,7 @@ ID_INLINE void NormalizeTangent( idDrawVert &vert ) {
 	__vector4 t1 = __lvx( v + 48, 0 );
 	t1 = __vsldoi( t0, t1, 12 );
 
-	normal = __vmulfp( normal, VecRSqrt( __vmsum3fp( normal, normal ) ) );
+	normal = __vmulfp( normal, VecRSqrt( __vmsum3fp( normal, normal ), zero ) );
 
 	__vector4 d0 = __vmsum3fp( t0, normal );
 	__vector4 d1 = __vmsum3fp( t1, normal );
@@ -3895,8 +3895,8 @@ ID_INLINE void NormalizeTangent( idDrawVert &vert ) {
 
 	__vector4 l0 = __vmsum3fp( t0, t0 );
 	__vector4 l1 = __vmsum3fp( t1, t1 );
-	__vector4 r0 = VecRSqrt( l0 );
-	__vector4 r1 = VecRSqrt( l1 );
+	__vector4 r0 = VecRSqrt( l0, zero );
+	__vector4 r1 = VecRSqrt( l1, zero );
 	t0 = __vmulfp( t0, r0 );
 	t1 = __vmulfp( t1, r1 );
 
