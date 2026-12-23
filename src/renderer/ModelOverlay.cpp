@@ -102,6 +102,7 @@ may extend well past the 0.0 to 1.0 texture range
 =====================
 */
 void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const idMaterial *customShader, const idRenderModel *model, const idPlane localTextureAxis[2], const idMaterial *mtr ) {
+	const modelSurface_t * surf;
 	int i, maxVerts, maxIndexes, surfNum;
 	idRenderModelOverlay *overlay = NULL;
 
@@ -109,7 +110,7 @@ void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const id
 	maxVerts = 0;
 	maxIndexes = 0;
 	for ( surfNum = 0; surfNum < model->NumSurfaces(); surfNum++ ) {
-		const modelSurface_t *surf = model->Surface( surfNum );
+		surf = model->Surface( surfNum );
 		if ( surf->geometry->numVerts > maxVerts ) {
 			maxVerts = surf->geometry->numVerts;
 		}
@@ -124,7 +125,7 @@ void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const id
 
 	// pull out the triangles we need from the base surfaces
 	for ( surfNum = 0; surfNum < model->NumBaseSurfaces(); surfNum++ ) {
-		const modelSurface_t *surf = model->Surface( surfNum );
+		surf = model->Surface( surfNum );
 		float d;
 
 		// HUMANHEAD: the skinned shader decides whether overlays are allowed
@@ -223,7 +224,7 @@ void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const id
 	}
 
 	// remove the oldest overlay surfaces if there are too many per material
-	for ( i = 0; i < materials.Num(); i++ ) {
+	for ( int i = 0; i < materials.Num(); i++ ) {
 		while( materials[i]->surfaces.Num() > MAX_OVERLAY_SURFACES ) {
 			FreeSurface( materials[i]->surfaces[0] );
 			materials[i]->surfaces.RemoveIndex( 0 );
