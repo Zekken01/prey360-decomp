@@ -322,7 +322,6 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 #else
 void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	int i;
-	float parm[4];
 
 	if ( tr.backEndRenderer != BE_ARB2 ) {
 		return;
@@ -358,6 +357,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	qglBindProgramARB( GL_FRAGMENT_PROGRAM_ARB, din->customStage->fragmentProgram );
 
 	for ( i = 0; i < din->customStage->numVertexParms; i++ ) {
+		float parm[4];
 		const float *regs = din->surf->shaderRegisters;
 		parm[0] = regs[ din->customStage->vertexParms[i][0] ];
 		parm[1] = regs[ din->customStage->vertexParms[i][1] ];
@@ -366,6 +366,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		qglProgramLocalParameter4fvARB( GL_VERTEX_PROGRAM_ARB, i, parm );
 	}
 	for ( i = 0; i < din->customStage->numFragmentParms; i++ ) {
+		float parm[4];
 		const float *regs = din->surf->shaderRegisters;
 		parm[0] = regs[ din->customStage->fragmentParms[i][0] ];
 		parm[1] = regs[ din->customStage->fragmentParms[i][1] ];

@@ -2552,9 +2552,9 @@ void idImage::PurgeImage() {
 				if ( texture4 ) {
 					renderDevice.ReleaseTexture4( this );
 				}
-				unknown4A = false;
-				d3dLoaded = false;
 			}
+			unknown4A = false;
+			d3dLoaded = false;
 		}
 		break;
 	case 1:
