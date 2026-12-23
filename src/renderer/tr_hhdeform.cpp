@@ -163,6 +163,7 @@ parm1: start time in milliseconds, parm2: duration in milliseconds.
 =================
 */
 void HH_DeformDeathEffect( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	int i;
 	float now = SEC2MS( tr.frameShaderTime );
 	float amount = 1.0f - ( now - ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1] ) / ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
 #ifdef _XENON
@@ -181,7 +182,7 @@ void HH_DeformDeathEffect( const viewDef_t *view, const renderEntity_t *ent, srf
 	idBounds bounds;
 	idVec3 p;
 	bounds.Clear();
-	for ( int i = 0; i < tri->numVerts; i++ ) {
+	for ( i = 0; i < tri->numVerts; i++ ) {
 		p = tri->verts[i].xyz * ent->axis;
 		bounds.AddPoint( p );
 	}
@@ -202,7 +203,7 @@ void HH_DeformDeathEffect( const viewDef_t *view, const renderEntity_t *ent, srf
 		view->renderWorld->DebugBounds( colorRed, bounds, ent->origin, 0 );
 	}
 
-	for ( int i = 0; i < tri->numVerts; i++ ) {
+	for ( i = 0; i < tri->numVerts; i++ ) {
 		p = tri->verts[i].xyz * ent->axis;
 		float z = (float)( ( sin( ( time + p[0] ) * 0.2f ) + cos( ( time + p.y ) * 0.2f ) ) * 10.0 ) * ( 1.0f - amount ) + level;
 		z = Max( 0.0f, z * amount ) + minZ;

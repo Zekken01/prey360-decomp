@@ -127,6 +127,7 @@ If a high order bit is clear, the point is outside the plane (definately negativ
 #define	LIGHT_CLIP_EPSILON		0.1f
 
 #define	MAX_CLIP_SIL_EDGES		2048
+static int	numShadowIndexes;
 static int	numClipSilEdges;
 static int	clipSilEdges[MAX_CLIP_SIL_EDGES][2];
 
@@ -142,7 +143,6 @@ static int	*remap;
 
 #define	MAX_SHADOW_INDEXES		0x18000
 #define	MAX_SHADOW_VERTS		0x18000
-static int	numShadowIndexes;
 static glIndex_t	shadowIndexes[MAX_SHADOW_INDEXES];
 static int	numShadowVerts;
 static idVec4	shadowVerts[MAX_SHADOW_VERTS];
