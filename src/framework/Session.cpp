@@ -4425,8 +4425,8 @@ void idSessionLocal::XenonSpinFrames( void ) {
 				break;
 			}
 		}
-		renderDevice.SetUnknown5D0( true );
 		com_frameTime = com_ticNumber * USERCMD_MSEC;
+		renderDevice.SetUnknown5D0( true );
 		session->Frame();
 		session->UpdateScreen( false );
 	}
@@ -4633,7 +4633,7 @@ void idSessionLocal::Draw() {
 #ifdef _XENON
 	// XENON: "Connecting" while a network game waits for its first snapshot
 	if ( idAsyncNetwork::IsActive() && !sessLocal.insideExecuteMapChange && !renderDevice.IsPresentBlocked()
-		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && !(byte)vxLive::GetInstance()->InLobby() && gameLocal.mpGame.spectateGui ) {
+		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && ( vxLive::GetInstance()->InLobby() & 0xFF ) == 0 && gameLocal.mpGame.spectateGui ) {
 		const char *text = common->GetLanguageDict()->GetString( "#str_04245" );
 		idUserInterface *gui = gameLocal.mpGame.spectateGui;
 		gui->SetStateString( "spectatetext0", text );
@@ -5032,9 +5032,9 @@ void idSessionLocal::RunGameTic() {
 
 	int end = Sys_Milliseconds();
 #ifdef _XENON
+	time_gameFrame += end - start;	// note time used for com_speeds
 	xenonFrameStats.gameTic = end - start;
 #endif
-	time_gameFrame += end - start;	// note time used for com_speeds
 
 #ifndef _XENON
 	// check for constency failure from a recorded command

@@ -724,9 +724,8 @@ vxSaveGame::PollLeaderboard
 =================
 */
 int vxSaveGame::PollLeaderboard( void ) {
-	DWORD	count;
-
 	if ( state == 0 ) {
+		DWORD count;
 		if ( !XHasOverlappedIoCompleted( &overlapped ) || GetTickCount() <= statsTime + 500 ) {
 			return -1;
 		}
@@ -807,6 +806,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 
 	if ( state == 1 ) {
 		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
 			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
 				CloseHandle( enumerator );
 				delete[] (byte *)stats;
@@ -837,6 +837,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 
 	if ( state == 2 ) {
 		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
 			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
 				CloseHandle( enumerator );
 				delete[] (byte *)stats;
@@ -856,6 +857,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 
 	if ( state == 3 ) {
 		if ( !enumerator || XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
 			if ( enumerator ) {
 				DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
 				if ( result == ERROR_FUNCTION_FAILED && count == 0 ) {
@@ -907,6 +909,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 
 	if ( state == 4 ) {
 		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
 			delete[] friends;
 			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
 				delete[] (byte *)stats;

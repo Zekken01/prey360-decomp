@@ -1337,8 +1337,8 @@ idParticleStage::ParticleColors
 void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) const {
 #ifdef _XENON	// XENON: blends the four channels as one vector and packs them as a D3DCOLOR
 	__declspec( align( 16 ) ) float scale[4] = { 255.0f / 4194304.0f, 255.0f / 4194304.0f, 255.0f / 4194304.0f, 255.0f / 4194304.0f };
-	__vector4 vFadeColor = __vor( __lvlx( (void *)&fadeColor, 0 ), __lvrx( (void *)&fadeColor, 16 ) );
 	__declspec( align( 16 ) ) float bias[4] = { 3.0f, 3.0f, 3.0f, 3.0f };
+	__vector4 vFadeColor = __vor( __lvlx( (void *)&fadeColor, 0 ), __lvrx( (void *)&fadeColor, 16 ) );
 	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 	__declspec( align( 16 ) ) float fadeFraction[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
 

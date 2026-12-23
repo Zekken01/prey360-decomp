@@ -530,6 +530,7 @@ void vxLive::AnswerSearch( netadr_t from, const idBitMsg &msg ) {
 	msg.ReadData( &searchNonce, sizeof( searchNonce ) );
 	if ( peers.Num() + 1 < lobbyPublicSlots + lobbyPrivateSlots ) {
 		outMsg.Init( buffer, sizeof( buffer ) );
+		outMsg.SetSize( 0 );
 		outMsg.WriteString( "SLQR" );
 		outMsg.WriteData( &searchNonce, sizeof( searchNonce ) );
 		outMsg.WriteLong( sizeof( local.wideName ) );
@@ -1228,8 +1229,8 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 			byte buffer[MAX_MESSAGE_SIZE];
 			outMsg.Init( buffer, sizeof( buffer ) );
 			outMsg.WriteString( "SFULL" );
-			to.type = NA_IP;
 			to.port = VX_PORT_CLIENT;
+			to.type = NA_IP;
 			*(DWORD *)to.ip = *(DWORD *)from.ip;
 			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 			return;
@@ -1245,12 +1246,12 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		peer->heardTime = Sys_Milliseconds();
 		peer->connectState = 2;
 		peer->inAddr.s_addr = clientAddr;
+		peer->team = nextTeam;
 		peer->xuid = xuid;
 		peer->clientNum = -1;
 		peer->score[0] = -1;
 		peer->score[1] = -1;
 		peer->score[2] = -1;
-		peer->team = nextTeam;
 		memcpy( &peer->xnaddr, &addr, sizeof( peer->xnaddr ) );
 		common->Printf( "LobbyConnect : New Client %s\n", peer->name );
 		peers.Append( peer );
@@ -1585,7 +1586,7 @@ void vxLive::HostFrame( void ) {
 				bool team = false;
 				local.team = 0;
 				for ( int i = 0; i < peers.Num(); i++ ) {
-					peers[i]->team = !team;
+					peers[i]->team = team ? 0 : 1;
 					team = !team;
 					xenonPlayerList.RemovePlayer( peers[i]->xuid );
 					xenonPlayerList.AddPlayer( peers[i]->name, peers[i]->xuid, peers[i]->team == 0 );
@@ -2086,8 +2087,8 @@ void vxLive::LobbyFrame( void ) {
 		msg.WriteData( &local.xnaddr, sizeof( local.xnaddr ) );
 		msg.WriteByte( local.privateSlot );
 		msg.WriteString( VX_LIVE_VERSION );
-		to.port = VX_PORT_HOST;
 		to.type = NA_IP;
+		to.port = VX_PORT_HOST;
 		*(DWORD *)to.ip = hostAddr.s_addr;
 		port0.SendPacket( to, msg.GetData(), msg.GetSize() );
 		break;
@@ -2926,8 +2927,8 @@ void vxLive::MatchEnd( void ) {
 		vxStatEntry_t *stats = xenonStats.GetStats( local.name );
 		vxStatsTask_t *statsTask = new vxStatsTask_t;
 		statsTask->unknown128 = true;
-		statsTask->leaving = false;
 		statsTask->xuid = local.xuid;
+		statsTask->leaving = false;
 		statsTask->skill[0].dwPropertyId = X_PROPERTY_RELATIVE_SCORE;
 		statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
 		statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
@@ -2996,8 +2997,8 @@ void vxLive::MatchEnd( void ) {
 				vxStatEntry_t *stats = xenonStats.GetStats( peers[i]->name );
 				vxStatsTask_t *statsTask = new vxStatsTask_t;
 				statsTask->unknown128 = true;
-				statsTask->leaving = false;
 				statsTask->xuid = peers[i]->xuid;
+				statsTask->leaving = false;
 				statsTask->skill[0].dwPropertyId = X_PROPERTY_RELATIVE_SCORE;
 				statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
 				statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
