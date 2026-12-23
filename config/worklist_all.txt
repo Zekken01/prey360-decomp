@@ -72,9 +72,7 @@
    5     84     80 82158948 ?SetInfo@hhFuncParmAccessor@@QAAXPBDPBVfunction_t@@ABV?$idList@VidStr@@@@@Z
    5     88     96 82155a78 ??_GhhReaction@@QAAPAXI@Z
    5    140    152 82778d30 ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
-   5    384    388 8274db90 ?SetBuffer@vxRenderDevice@@QAAXH@Z
    5    508    508 827f1288 ?Reset@vxStats@@QAAX_N@Z
-   5   2552   2552 827d2178 ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    5   3904   3904 827c7818 ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    6     36     56 8257e350 ?Tan@idMath@@SAMM@Z
    6     44     56 826ab070 ?WriteFloat@idBitMsgDelta@@QAAXM@Z

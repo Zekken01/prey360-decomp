@@ -2029,7 +2029,7 @@
 82746f18   0 NONE   RESOLVED ?IdentityMatrix@vxRenderDevice@@QAAXPAM@Z
 82747010   2 MULTI  RESOLVED ?FreeVertexDecls@vxRenderDevice@@QAAXXZ
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
-82749348  18 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
+82749348  21 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
 8274a0b0   3 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
@@ -2040,7 +2040,6 @@
 8274c388   3 MULTI  RESOLVED ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
 8274c520   3 MULTI  RESOLVED ?LoadVertexShader@vxRenderDevice@@QAAPAUD3DVertexShader@@HPBD@Z
 8274d828   3 NONE   CALLED   ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
-8274db90   9 NONE   CALLED   ?SetBuffer@vxRenderDevice@@QAAXH@Z
 8274e3b0   3 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
 8274ed70  26 NONE   CALLED   ?ReadLine@vxRenderDevice@@QAA_NABVidStr@@AAHAAV2@@Z
@@ -2141,8 +2140,8 @@
 827980b0   3 MULTI  RESOLVED ?LoadASE@idRenderModelStatic@@QAA_NPBD@Z
 82798110   3 MULTI  RESOLVED ?LoadMA@idRenderModelStatic@@QAA_NPBD@Z
 82798460   3 MULTI  RESOLVED ?DefaultDefinition@idMaterial@@UBAPBDXZ
-827a7660   9 NONE   CALLED   ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
-827a82c8  45 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
+827a7660   8 NONE   CALLED   ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
+827a82c8  44 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
 827a9f00   3 NONE   RESOLVED ?R_QsortImageSizes@@YAHPBX0@Z
 827aa580   0 NONE   PAIRED   ?AddCompressedImage@idImageManager@@QAAXPBD_N@Z
 827ad120   2 NONE   RESOLVED ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z

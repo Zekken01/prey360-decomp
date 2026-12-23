@@ -52,12 +52,12 @@ field              827a1a98   1728 ?CullInteractionByViewFrustum@idInteraction@@
 call               827a2640   1156 ?R_CreateLightTris@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@PBVidMaterial@@AAUsrfCullInfo_t@@@Z  +20c ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
 field              827a88e0    800 ?ActuallyLoadImage@idImage@@QAAX_N0@Z  +1a0 ?asteroidPool@SSDAsteroid@@1PAV1@A+0xd5c: retail -89548
 field              827ac268    352 ?CompleteBackgroundImageLoads@idImageManager@@QAAXXZ  +128 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4d158: retail -3204
+string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +438 b'486' retail b'ageScanComplete'
 string             827cccc0   2152 ?ReadSearchAnswer@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z  +694 b'%i' retail b' '
 field              827d9130     16 ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ  +8 ?client@idAsyncNetwork@@2VidAsyncClient@@A+0x64: retail +60
 field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z  +150 ?server@idAsyncNetwork@@2VidAsyncServer@@A+0x11594: retail -29208
 field              827e8d30    120 ?PacifierUpdate@idAsyncClient@@QAAXXZ  +18 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4d15c: retail -315770
 field              82809858    316 ?AddRecentPlayer@vxPlayerList@@QAAXPBD_K@Z  +d4 ?xenonPlayerList@@3VvxPlayerList@@A+0x664: retail +32
-string             82812a38   6068 ?LoadMapChange@idSessionLocal@@QAAX_N@Z  +a20 b'contentchars' retail b'ContentChars'
 field              82818440    160 ?SingleKeyFromBinding@idKeyInput@@SAPBDPBD_N@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4c4d4: retail +8
 field              828184e0    280 ?KeysFromBinding@idKeyInput@@SAPBDPBD@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4c8d4: retail +8
 field              8281e678   1080 ?BuildOSPath@idFileSystemLocal@@UAAPBDPBD00@Z  +224 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4ccd4: retail +8
