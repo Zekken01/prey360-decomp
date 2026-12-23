@@ -39,8 +39,10 @@ def collect(paths):
 # Retail's link order, read off the addresses of matched functions: its code and its constants run through
 # the objects backwards. The order matters beyond layout: LTCG uses the last-linked file's `static const
 # float X = 1.0f` for every literal 1.0f, and addresses constants near one another through a shared base.
+# id's video encoder (tools/compilers/roqvq) is linked although nothing calls it: its 24 calls of Mem_ClearedAlloc
+# decide how the linker inlines that function everywhere else. Dmap, renderbump and the AAS builder are not linked.
 # Within a folder files are in alphabetical order; Venom's own files (names are ours) sit where given.
-LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/compilers/aas", "renderer", "sys",
+LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/compilers", "renderer", "sys",
              "sys/win32", "ui", "game", "prey", "sound", "xdksamples"]
 LINK_AS = {"venom/vxplayerlist": ("framework", "keyinput2"), "venom/vxsavegame": ("framework", "session0"), "venom/vxstats": ("framework", "session_stats"),
            "venom/vxlive": ("venom", "1"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
