@@ -254,6 +254,7 @@ bool				g_rdRenderUncrop = false;
 idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
+float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 void *				xenonAutosaveBuffer = NULL;
 bool				loadingThreadActive = false;
 extern idCVar			ven_UseBinPaks;
@@ -261,7 +262,6 @@ extern idCVar			ven_CreateBinPaks;
 extern void			Cmd_God_f( const idCmdArgs &args );
 
 char				xenonNoSaving = 0;
-float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 #endif
 
