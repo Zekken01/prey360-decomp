@@ -3087,7 +3087,7 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 	if ( ven_UseBinPaks.GetBool() ) {
 		bool opened = fileSystem->VenomFileSystem60( pakName );
 		if ( IsMultiplayer() ) {
-			opened &= fileSystem->VenomFileSystem60( "contentchars" );
+			opened &= fileSystem->VenomFileSystem60( "ContentChars" );
 		}
 		if ( !opened ) {
 			xenonMenuReason.reason = 6;

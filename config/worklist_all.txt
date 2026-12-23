@@ -171,6 +171,7 @@
   24    256    308 8254a370 ??$RemoveContents@V?$idEntityPtr@VidEntityFx@@@@@hhUtils@@SAXAAV?$idList@V?$idEntityPtr@VidEntityFx@@@@@@_N@Z
   25     80    144 8269e848 ??0idSpring@@QAA@XZ
   25    316    316 82749420 ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
+  25   2300   2300 8280d538 ?UpdateProfile@idSessionLocal@@QAAHXZ
   26    756    756 8241be38 ?CheckForCompletion@vxSoundEmitter@@QAAXH@Z
   26   2140   2140 828dd550 ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ

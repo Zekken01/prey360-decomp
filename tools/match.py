@@ -44,12 +44,14 @@ def collect(paths):
 # Within a folder files are in alphabetical order; Venom's own files (names are ours) sit where given.
 LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/compilers", "renderer", "sys",
              "sys/win32", "ui", "game", "prey", "sound", "xdksamples"]
-LINK_AS = {"venom/vxplayerlist": ("framework", "keyinput2"), "venom/vxsavegame": ("framework", "session0"), "venom/vxstats": ("framework", "session_stats"),
+LINK_AS = {"venom/vxplayerlist": ("framework", "session1"), "venom/vxsavegame": ("framework", "session0"), "venom/vxstats": ("framework", "session_stats"),
            "venom/vxlive": ("venom", "1"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
            "venom/vxpak": ("venom", "4"), "venom/vxrenderdevice": ("renderer", "vx"),
            "venom/vxgamepad": ("sys", "a"), "xdksamples/cwavebankstream": ("sound", "0"),
            "xdksamples/peakmetereffect": ("sound", "1"), "venom/vxsoundcache": ("sound", "snd_cache"),
            "venom/vxsoundemitter": ("sound", "snd_emitter"), "venom/vxsoundsystem": ("sound", "snd_system"),
+           "venom/vxaudiohardware": ("sys/win32", "win_snd"), "sys/win32/win_main": ("sys/win32", "win_i"),
+           "renderer/model_beam_hh": ("renderer", "model_n"), "ui/translation": ("ui", "rvtranslation"),
            "venom/vxsoundwavefile": ("sound", "snd_wavefile"), "venom/vxsoundworld": ("sound", "snd_world")}
 
 

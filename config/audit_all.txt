@@ -21,6 +21,8 @@ field              826dc0f8   1524 ?Event_SetFOV@idCameraView@@IAAXMMMM@Z  +5ac 
 const              82721218   1212 ?DrawAlienTranslation@idSimpleWindow@@QAAXM_N@Z  +f8 __real@3d800000 retail 3cf83e10
 const              827216d8   1244 ?DrawAlienTranslation@idWindow@@UAAXM_N@Z  +f8 __real@3d800000 retail 3cf83e10
 string             82749880    688 ?FormatForInternalFormat@vxRenderDevice@@QAA?AW4_D3DFORMAT@@IVidStr@@@Z  +1bc b'ConvertASEToModelSurfaces: vertex miscount in ASE file %s' retail b' missing vertex data'
+field              8274ba00    236 ?DrawQuad@vxRenderDevice@@QAAXXZ  +48 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
+field              8274bf00    244 ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ  +4c ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
 string             8274dd18   1392 ?LoadBufferSizes@vxRenderDevice@@QAA_NABVidStr@@@Z  +90 b'VENBUFFER1.2' retail b'VenBuffer1.2'
 call               82755ed8     56 ?R_AllocStaticTriSurfShadowVerts@@YAXPAUsrfTriangles_s@@H@Z  +1c ?Alloc@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAPAUshadowCache_s@@H@Z placed 8212e008, retail calls 8212b6c0
 call               82755f10     56 ?R_AllocStaticTriSurfIndexes@@YAXPAUsrfTriangles_s@@H@Z  +1c ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28

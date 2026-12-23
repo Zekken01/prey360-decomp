@@ -1937,12 +1937,10 @@
 8271bc28   3 MULTI  RESOLVED ?Draw@hhSuperWindow@@UAAXHMM@Z
 8271bc30   1 MULTI  RESOLVED ??1hhSuperWindow@@UAA@XZ
 8271bfd0   3 MULTI  RESOLVED ?ResetSpline@hhSplineWindow@@UAAXXZ
-8271c538   3 MULTI  RESOLVED ?SetDefaults@hhSplineWindow@@UAAXXZ
 8271d310   3 NONE   RESOLVED ?RouteMouseCoords@idSliderWindow@@UAAPBDMM@Z
 82721c68   3 MULTI  RESOLVED ?MouseEnter@idMarkerWindow@@UAAXXZ
 82721c90   3 MULTI  RESOLVED ?MouseExit@idMarkerWindow@@UAAXXZ
 827225b8   3 MULTI  RESOLVED ?GetWinVarByName@idMarkerWindow@@UAAPAVidWinVar@@PBD_N@Z
-827225c0   3 MULTI  RESOLVED ?PostParse@idMarkerWindow@@UAAXXZ
 82723740   3 MULTI  RESOLVED ?VenomNumIds@idListGUILocal@@UBAHXZ
 82725038   3 MULTI  RESOLVED ?Draw@hhKeyWindow@@UAAXHMM@Z
 82725088   0 NONE   PAIRED   ??0hhKeyWindow@@QAA@PAVidUserInterfaceLocal@@@Z

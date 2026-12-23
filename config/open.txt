@@ -28,7 +28,7 @@
    0   13 82811e78   196/196   Session.obj                  ?Load@vxLoadScreens@@QAAXPBD@Z
    0   15 8274e3b0   244/244   vxRenderDevice.obj           ?Draw@vxVideoTexture@@QAAXH@Z
    0   21 8274ed70    81/81    vxRenderDevice.obj           ?ReadLine@vxRenderDevice@@QAA_NABVidStr@@AAHAAV2@@Z
-   0   53 8280d538   575/575   Session.obj                  ?UpdateProfile@idSessionLocal@@QAAHXZ
+   0   25 8280d538   575/575   Session.obj                  ?UpdateProfile@idSessionLocal@@QAAHXZ
    0   78 827d49d0  1149/1149  vxLive.obj                   ?ListResults@vxLive@@QAAXXZ
    1    1 82414d78   246/246   vxSoundWaveFile.obj          ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1    2 827c8a00  1715/1715  vxPak.obj                    ?MountContent@vxPak@@QAA_NKPA_K@Z
