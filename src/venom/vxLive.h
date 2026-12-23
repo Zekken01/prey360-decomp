@@ -106,6 +106,8 @@ struct vxSearchHosts_t {							// who hosts each match found, for the gamer card
 	int					results[VX_MAX_SEARCH_HOSTS];	// 0xA8
 };
 
+void					Net_WaitForTitleXnAddr( XNADDR *address );	// win_net.cpp. Name UNVERIFIED
+
 extern vxSearchHosts_t	xenonSearchHosts;				// 0x836D7E20
 extern bool			xenonMapKnown[64];				// 0x829D5054: whether this console has the map of each match found. Name UNVERIFIED
 

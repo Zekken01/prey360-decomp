@@ -459,8 +459,7 @@ bool vxLive::Init( void ) {
 		DebugBreak();
 		return false;
 	}
-	while ( XNetGetTitleXnAddr( &xnaddr ) == XNET_GET_XNADDR_PENDING ) {
-	}
+	Net_WaitForTitleXnAddr( &xnaddr );
 	inAddr.s_addr = 0;
 	local.controllerID = 0;
 	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
@@ -2600,8 +2599,7 @@ bool vxLive::InitLocalPlayer( void ) {
 		vxStats::GetInstance()->SetPlayerName( local.name );
 	}
 	MultiByteToWideChar( CP_ACP, 0, local.name, strlen( local.name ), local.wideName, strlen( local.name ) );
-	while ( !XNetGetTitleXnAddr( &xnaddr ) ) {
-	}
+	Net_WaitForTitleXnAddr( &xnaddr );
 	local.heardTime = 0;
 	local.xnaddr = xnaddr;
 	local.unknown68 = 0;

@@ -376,7 +376,8 @@ XENON: the servers are the Live matches found
 */
 void idAsyncClient::GetNETServers( void ) {			// 0x827E9418
 	ClearServers();
-	vxLive::GetInstance()->SearchMatches( serverList.GetListGUI() );
+	vxLive *live = vxLive::GetInstance();
+	live->SearchMatches( serverList.GetListGUI() );
 }
 
 /*
@@ -386,7 +387,8 @@ idAsyncClient::GetLANServers
 */
 void idAsyncClient::GetLANServers( void ) {			// 0x827E9458
 	ClearServers();
-	vxLive::GetInstance()->SearchSystemLink( serverList.GetListGUI() );
+	vxLive *live = vxLive::GetInstance();
+	live->SearchSystemLink( serverList.GetListGUI() );
 }
 #else
 /*
