@@ -52,7 +52,8 @@ LINK_AS = {"venom/vxplayerlist": ("framework", "keyinput2"), "venom/vxsavegame":
 
 
 def link_key(obj):
-    rel = os.path.relpath(os.path.abspath(obj), os.path.join(ROOT, "build", "obj")).replace("\\", "/").lower()
+    rel = os.path.relpath(os.path.abspath(obj), os.path.join(ROOT, "build")).replace("\\", "/").lower()
+    rel = rel.split("/", 1)[-1]  # below obj or another object folder
     rel = rel[:-4] if rel.endswith(".obj") else rel
     d, f = LINK_AS.get(rel) or (os.path.dirname(rel), os.path.basename(rel))
     top = d
@@ -123,9 +124,9 @@ def best_link(name, sym, rva, size):
 
 
 def _link_ref(name, objs):
-    """Link as retail was: from main, with functions nothing refers to removed (/OPT:REF). A function that
-    only dead code calls with an unknown argument would otherwise keep LTCG from folding constants, such
-    as the address of a global object passed as this."""
+    """Link as retail was: from main, with unreferenced COMDATs removed (/OPT:REF). The sources are compiled
+    with /Gy-, so only inline, template and compiler-generated functions go. This is the link that has to
+    become retail; the other two only help to place functions while callers still differ."""
     out = os.path.join(ROOT, "build", "link")
     rsp = os.path.join(out, name + ".rsp")
     with open(rsp, "w") as f:

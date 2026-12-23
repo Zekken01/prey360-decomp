@@ -1125,7 +1125,8 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 		declManager->FindMaterial( screenshot );
 		name = map;
 		if ( map != "" ) {
-			idStr path = "game/" + map;
+			idStr path = "game/";
+			path += map;
 			int numMaps = fileSystem->GetNumMaps();
 			for ( int i = 0; i < numMaps; i++ ) {
 				const idDict *dict = fileSystem->GetMapDecl( i );
@@ -1164,7 +1165,8 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 		declManager->FindMaterial( screenshot );
 		name = map;
 		if ( map != "" ) {
-			idStr path = "game/" + map;
+			idStr path = "game/";
+			path += map;
 			int numMaps = fileSystem->GetNumMaps();
 			for ( int i = 0; i < numMaps; i++ ) {
 				const idDict *dict = fileSystem->GetMapDecl( i );

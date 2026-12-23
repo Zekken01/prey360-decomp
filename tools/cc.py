@@ -12,16 +12,19 @@ import xdk
 # No /EHsc: Venom built everything without C++ unwind semantics. With /EHsc, constructors,
 # destructors and functions with idStr locals get unwind frames (a frame pointer in r31) that
 # retail does not have. try/catch still compiles (warning C4530).
-FLAGS = ["/nologo", "/c", "/GL", "/O2", "/Ob2", "/Oi", "/Ot", "/GF", "/GS-", "/Gy", "/GR", "/wd4530",
+# /Gy-: ordinary functions are not packaged as COMDATs, so /OPT:REF keeps those nothing calls (retail has some
+# 2,000) and drops only unused inline, template and generated ones. LTCG inlines by the callers that remain.
+FLAGS = ["/nologo", "/c", "/GL", "/O2", "/Ob2", "/Oi", "/Ot", "/GF", "/GS-", "/Gy-", "/GR", "/wd4530",
          "/W3", "/DWIN32", "/D_XBOX", "/D_XENON", "/DNDEBUG", "/D__DOOM__", "/DHUMANHEAD", "/D_DOTNET_2005",
          "/I" + os.path.join(xdk.ROOT, "build", "xdksamples")]
+OBJ_DIR = os.environ.get("OBJDIR", "obj")
 
 
 def obj_path(src):
     rel = os.path.relpath(os.path.abspath(src), os.path.join(xdk.ROOT, "src"))
     if rel.startswith(".."):  # build/xdksamples (tools/xdksamples.py)
         rel = os.path.relpath(os.path.abspath(src), os.path.join(xdk.ROOT, "build"))
-    return os.path.join(xdk.ROOT, "build", "obj", os.path.splitext(rel)[0] + ".obj")
+    return os.path.join(xdk.ROOT, "build", OBJ_DIR, os.path.splitext(rel)[0] + ".obj")
 
 
 # The Prey SDK projects compile with /Yu and no header name: everything up to `#pragma hdrstop` comes from the
