@@ -792,6 +792,8 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - **Order of globals.** The addresses of a file's globals decide which of them share a base register, so the order of declaration
   shows in the code. Plain uninitialised globals are laid out in reverse order of declaration, objects with constructors in
   order, and globals with an explicit zero in a separate later block. `tools/dataorder.py` compares every file with retail.
+- A reference to an array element (`const idPluecker &edge = cache[i];`), instead of writing `cache[i]` again, changes the operand order of the
+  sums and products that use it. It finished `CullLightByPortals`, `RotateTrmVertexThroughPolygon` and `AllocShadowVertexes`.
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 

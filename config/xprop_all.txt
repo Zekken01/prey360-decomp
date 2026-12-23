@@ -2030,7 +2030,6 @@
 82746d98   2 MULTI  RESOLVED ?FreeUnknownTextures@vxRenderDevice@@QAAXXZ
 82746f18   0 NONE   RESOLVED ?IdentityMatrix@vxRenderDevice@@QAAXPAM@Z
 82747010   2 MULTI  RESOLVED ?FreeVertexDecls@vxRenderDevice@@QAAXXZ
-82747a48   2 NONE   CALLED   ?AllocShadowVertexes@vxRenderDevice@@QAAXHPAUvxVertexStream_t@@PAPAX@Z
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
 82749348  18 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
@@ -2060,7 +2059,6 @@
 8275d810  36 MULTI  RESOLVED ?R_ClearedStaticAlloc@@YAPAXH@Z
 8275eea0   6 NONE   CALLED   ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
 827631b8  42 NONE   RESOLVED ?GL_State@@YAXH@Z
-82765580   3 NONE   CALLED   ?CullLightByPortals@idRenderWorldLocal@@QAA_NPBVidRenderLightLocal@@PBUportalStack_s@@@Z
 827699e8   3 NONE   RESOLVED ?ParseInterAreaPortals@idRenderWorldLocal@@QAAXPAVidLexer@@@Z
 8276bb60   3 MULTI  RESOLVED ?NumAreas@idRenderWorldLocal@@UBAHXZ
 8276ceb8   0 NONE   PAIRED   ?Filter@idStr@@QBA_NPBD_N@Z
@@ -2534,7 +2532,6 @@
 828dc8d0   3 MULTI  RESOLVED ?ServerSendReliableMessage@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
 828dd550   0 NONE   PAIRED   ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828dddb0   6 NONE   CALLED   ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
-828e1170   0 NONE   PAIRED   ?RotateTrmVertexThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmVertex_s@@H@Z
 828e1528   0 NONE   PAIRED   ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828e1dd0   2 NONE   CALLED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e4428   4 NONE   CALLED   ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z

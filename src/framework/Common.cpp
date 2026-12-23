@@ -2035,13 +2035,8 @@ int idCommonLocal::LocalizeSub( const char *fileName, idLangDict &langDict, bool
 			}
 		}
 		fileSystem->FreeFile( (void*)buffer );
-		// DECOMP: a switch, because the binary lays the printf out as the likely path
-		switch ( count ) {
-			case 0:
-				break;
-			default:
-				common->Printf( "  strings: %d\n", count );
-				break;
+		if ( count ) {
+			common->Printf( "  strings: %d\n", count );
 		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
@@ -2149,13 +2144,8 @@ int idCommonLocal::LocalizeGui( const char *fileName, idLangDict &langDict, bool
 			}
 		}
 		fileSystem->FreeFile( (void*)buffer );
-		// DECOMP: a switch, because the binary lays the printf out as the likely path
-		switch ( count ) {
-			case 0:
-				break;
-			default:
-				common->Printf( "  strings: %d\n", count );
-				break;
+		if ( count ) {
+			common->Printf( "  strings: %d\n", count );
 		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
