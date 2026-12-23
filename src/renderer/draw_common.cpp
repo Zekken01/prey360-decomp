@@ -1608,7 +1608,8 @@ ID_INLINE void RB_SetVertexParms( const newShaderStage_t *newStage, const float 
 		parm[1] = regs[ newStage->vertexParms[i][1] ];
 		parm[2] = regs[ newStage->vertexParms[i][2] ];
 		parm[3] = regs[ newStage->vertexParms[i][3] ];
-		renderDevice.GetDevice()->SetVertexShaderConstantF( 18 + i, parm, 1 );
+		int index = 18 + i;		// an int here gives the address arithmetic of retail
+		renderDevice.GetDevice()->SetVertexShaderConstantF( index, parm, 1 );
 	}
 }
 #endif

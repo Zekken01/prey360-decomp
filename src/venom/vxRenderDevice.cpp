@@ -21,6 +21,7 @@
 #include "../renderer/tr_local.h"
 #include "../framework/Session_local.h"
 #include "../game/anim/Anim.h"
+#include "vxLive.h"
 
 extern idAnimManager	animationLib;
 
@@ -3376,13 +3377,14 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 	angle2 = 1.0f;
 	float percentX = renderDevice.width * 0.01f;
 	float percentY = renderDevice.height * 0.01f;
-	h = percentY * 46.875f;
 	if ( r_aspectRatio.GetBool() ) {
+		h = percentY * 46.875f;
 		w = percentX * 46.875f;
 		x = percentX * 38.828125f;
 		y = percentY * 52.0833f;
 		w *= 0.5625f;
 	} else {
+		h = percentY * 46.875f;
 		w = percentX * 46.875f;
 		x = percentX * 35.449211f;
 		y = percentY * 52.0833f;
@@ -3449,7 +3451,11 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 		angle2 += 0.015f;
 		renderDevice.Present();
 		renderDevice.ReleaseThreadOwnership( 68306 );
-		idAsyncNetwork::LoadingPacifier();
+		// idAsyncNetwork::LoadingPacifier, written out: the linker inlines a plain function here only when this is its one caller
+		if ( !uiReloadingGuis ) {
+			idAsyncNetwork::server.RunLoading();
+		}
+		vxLive::GetInstance()->RunFrame();
 		Sleep( 30 );
 	}
 	ExitThread( 1 );
