@@ -2432,7 +2432,8 @@ void	idImage::ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd ) 
 			}
 			// images that were waiting for this one share its texture
 			shareCount++;
-			for ( idImage *image = globalImages->imageHashTable[ imgName.FileNameHash() ]; image; image = image->hashNext ) {
+			int hash = imgName.FileNameHash();
+			for ( idImage *image = globalImages->imageHashTable[ hash ]; image; image = image->hashNext ) {
 				if ( imgName.Icmp( image->imgName ) == 0 && image->shareMode == 1 ) {
 					image->ShareTextures( this );
 				}
@@ -2529,7 +2530,16 @@ void idImage::PurgeImage() {
 				texture4 = NULL;
 				unknown4A = false;
 				d3dLoaded = false;
-				ReleaseSharedTextures();
+				switch ( shareMode ) {
+				case 0:
+					DecShareCount();
+					break;
+				case 1:
+					if ( sharedImage ) {
+						sharedImage->ReleaseSharedTextures();
+					}
+					break;
+				}
 			} else {
 				if ( renderDevice.GetUnknown00() ) {
 					renderDevice.UnbindTextures();
