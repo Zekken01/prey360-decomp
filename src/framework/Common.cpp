@@ -2035,11 +2035,11 @@ int idCommonLocal::LocalizeSub( const char *fileName, idLangDict &langDict, bool
 			}
 		}
 		fileSystem->FreeFile( (void*)buffer );
-		if ( count ) {
-			common->Printf( "  strings: %d\n", count );
-		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
+	}
+	if ( count ) {
+		common->Printf( "  strings: %d\n", count );
 	}
 	return count;
 }
@@ -2144,11 +2144,11 @@ int idCommonLocal::LocalizeGui( const char *fileName, idLangDict &langDict, bool
 			}
 		}
 		fileSystem->FreeFile( (void*)buffer );
-		if ( count ) {
-			common->Printf( "  strings: %d\n", count );
-		}
 	} else {
 		common->Warning( "Couldn't load: %s\n", fileName );
+	}
+	if ( count ) {
+		common->Printf( "  strings: %d\n", count );
 	}
 	return count;
 }
