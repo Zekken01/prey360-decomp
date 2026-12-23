@@ -805,11 +805,13 @@ void vxLive::RemovePeer( int num ) {
 		statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
 		statsTask->skill[1].dwPropertyId = X_PROPERTY_SESSION_TEAM;
 		statsTask->skill[1].value.type = XUSER_DATA_TYPE_INT32;
+		int team;
 		if ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ) {
-			statsTask->skill[1].value.nData = idStr::Hash( cvarSystem->GetCVarString( "ui_team" ) );
+			team = idStr::Hash( cvarSystem->GetCVarString( "ui_team" ) );
 		} else {
-			statsTask->skill[1].value.nData = idStr::Hash( local.name );
+			team = idStr::Hash( local.name );
 		}
+		statsTask->skill[1].value.nData = team;
 		statsTask->stats[0].dwPropertyId = 0x2000000D;
 		statsTask->stats[0].value.type = XUSER_DATA_TYPE_INT64;
 		statsTask->stats[0].value.i64Data = 0;
