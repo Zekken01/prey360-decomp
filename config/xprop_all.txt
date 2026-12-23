@@ -2197,8 +2197,8 @@
 827e34c8   4 NONE   RESOLVED ?ExecuteMapChange@idAsyncServer@@QAAXXZ
 827e54c8   3 MULTI  RESOLVED ?ListServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e55d0   3 MULTI  RESOLVED ?Reconnect_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
-827e59f8   0 MULTI  PAIRED   ?GetNETServers@idAsyncNetwork@@SAXXZ
-827e5a38   3 MULTI  CALLED   ?GetLANServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
+827e59f8   0 MULTI  RESOLVED ?GetNETServers@idAsyncNetwork@@SAXXZ
+827e5a38   3 MULTI  RESOLVED ?GetLANServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e5a78   3 MULTI  RESOLVED ?NextMap_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e5e40   2 MULTI  RESOLVED ?UpdateTime@idAsyncClient@@AAAHH@Z
 827e62d8   1 MULTI  RESOLVED ?ClosePort@idAsyncClient@@QAAXXZ

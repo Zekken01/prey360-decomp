@@ -25,8 +25,6 @@
    2     28     32 8243ae08 ?Save@?$idEntityPtr@VidAI@@@@QBAXPAVidSaveGame@@@Z
    2     36     40 82124af0 floorf
    2     48     48 8215cb58 ?GetSuperclass@idClass@@QBAPBDXZ
-   2     68     64 827e59f8 ?GetNETServers@idAsyncNetwork@@SAXXZ
-   2     68     64 827e5a38 ?GetLANServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
    2    312    312 82747400 ?CreateTexture@vxRenderDevice@@QAAXHHHPAVidImage@@W4_D3DFORMAT@@H@Z
    2    456    456 8270c110 ?Time@idWindow@@IAAXXZ
    2    552    552 827a6750 ?PurgeImage@idImage@@QAAXXZ
