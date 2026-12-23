@@ -46,6 +46,7 @@
    3     88     92 82161190 ?Clear@?$hhCycleList@VidVec3@@@@QAAXXZ
    3     88     96 82158590 ??_GidRegister@@QAAPAXI@Z
    3     92     80 82155a28 ??_GidRoutingCache@@QAAPAXI@Z
+   3    508    508 827f1288 ?Reset@vxStats@@QAAX_N@Z
    3    888    888 827f43a0 ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
    3   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
    3   1504   1504 826e83c0 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
@@ -72,7 +73,6 @@
    5     84     80 82158948 ?SetInfo@hhFuncParmAccessor@@QAAXPBDPBVfunction_t@@ABV?$idList@VidStr@@@@@Z
    5     88     96 82155a78 ??_GhhReaction@@QAAPAXI@Z
    5    140    152 82778d30 ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
-   5    508    508 827f1288 ?Reset@vxStats@@QAAX_N@Z
    5   3904   3904 827c7818 ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    6     36     56 8257e350 ?Tan@idMath@@SAMM@Z
    6     44     56 826ab070 ?WriteFloat@idBitMsgDelta@@QAAXM@Z
@@ -162,6 +162,7 @@
   22     68    132 82537a18 ??0hhViewedModel@@QAA@XZ
   22     96     68 8231bdd0 ??1idEditEntities@@QAA@XZ
   22     96     68 8231bdd0 ??1idModList@@QAA@XZ
+  22    168    116 8274ecf8 ?ClearPrecacheLists@vxRenderDevice@@QAAHABVidStr@@@Z
   22   5704   5704 828effe8 ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
   23    148    132 8215e288 ??0hhTriggerZone@@QAA@XZ
   23    248    288 82120128 ?Clear@idStrPool@@QAAXXZ
@@ -170,7 +171,6 @@
   25     80    144 8269e848 ??0idSpring@@QAA@XZ
   25    316    316 82749420 ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
   25   2300   2300 8280d538 ?UpdateProfile@idSessionLocal@@QAAHXZ
-  26    756    756 8241be38 ?CheckForCompletion@vxSoundEmitter@@QAAXH@Z
   26   2140   2140 828dd550 ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ
   28    172    168 82158f00 ?GetPriorSiblingNode@?$idHierarchy@VidTypeInfo@@@@ABAPAV1@XZ

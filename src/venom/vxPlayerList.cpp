@@ -117,7 +117,7 @@ BOOL vxPlayerList::CheckTalking( char player ) {
 vxPlayerList::FindPlayer
 ===========
 */
-char vxPlayerList::FindPlayer( XUID xuid ) {
+__declspec( noinline ) char vxPlayerList::FindPlayer( XUID xuid ) {	// retail keeps the calls; the source form is a guess
 	for ( char i = 0; i < xenonPlayerList.numPlayers; i++ ) {
 		if ( xuid == xenonPlayerList.xuids[i] ) {
 			return i;
