@@ -2773,6 +2773,20 @@ void idAsyncServer::PacifierUpdate( void ) {
 #endif
 }
 
+#ifdef _XENON
+/*
+==================
+idAsyncServer::RunLoading
+
+The loading screen's thread keeps answering out of band messages. Name UNVERIFIED
+==================
+*/
+void idAsyncServer::RunLoading( void ) {		// 0x827E33E0
+	UpdateTime( 100 );
+	ProcessConnectionLessMessages();
+}
+#endif
+
 /*
 ==================
 idAsyncServer::PrintOOB

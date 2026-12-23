@@ -171,6 +171,9 @@ public:
 	void				DropClient( int clientNum, const char *reason );
 
 	void				PacifierUpdate( void );
+#ifdef _XENON
+	void				RunLoading( void );
+#endif
 
 	void				UpdateUI( int clientNum );
 

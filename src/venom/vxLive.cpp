@@ -66,6 +66,19 @@ XUID vxSearchHosts_t::FindHost( int result ) {
 
 /*
 ===========
+vxSearchHosts_t::Add
+===========
+*/
+void vxSearchHosts_t::Add( int result, XUID xuid ) {
+	if ( num < VX_MAX_SEARCH_HOSTS ) {
+		results[num] = result;
+		xuids[num] = xuid;
+		num++;
+	}
+}
+
+/*
+===========
 vxLive::GetInstance
 ===========
 */
@@ -995,7 +1008,7 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 	InitLocalPlayer();
 	if ( !joinedByInvite ) {
 		memcpy( &info194, &searchResult.info, sizeof( info194 ) );
-		publicSlots = searchResult.dwOpenPublicSlots + searchResult.dwFilledPublicSlots;
+		publicSlots = searchResult.dwFilledPublicSlots + searchResult.dwOpenPublicSlots;
 		privateSlots = searchResult.dwOpenPrivateSlots + searchResult.dwFilledPrivateSlots;
 		gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
 	} else {
@@ -2432,11 +2445,7 @@ void vxLive::ListResults( void ) {
 				} else {
 					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
 				}
-				if ( xenonSearchHosts.num < VX_MAX_SEARCH_HOSTS ) {
-					xenonSearchHosts.results[xenonSearchHosts.num] = i;
-					xenonSearchHosts.xuids[xenonSearchHosts.num] = hostXuid;
-					xenonSearchHosts.num++;
-				}
+				xenonSearchHosts.Add( i, hostXuid );
 			}
 			result++;
 		}

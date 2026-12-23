@@ -237,92 +237,6 @@ void vxUserState::SetAsyncState( int state, int code ) {
 }
 #endif
 
-#ifdef _XENON
-/*
-===============
-idSessionLocal::ReadProfileSettings
-
-XENON: name UNVERIFIED
-===============
-*/
-__declspec( noinline )	// XENON: retail keeps the call; the source form is a guess
-void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
-	const int *data = (const int *)buffer;
-
-	if ( data[0] == 6 ) {
-		cvarSystem->SetCVarInteger( "ui_modelNum", data[1] );
-		cvarSystem->SetCVarInteger( "ven_padSticks", data[2] );
-		cvarSystem->SetCVarInteger( "ven_padButtons", data[3] );
-		cvarSystem->SetCVarBool( "ui_padVibration", data[4] > 0 );
-		cvarSystem->SetCVarBool( "ui_autoSwitch", data[5] > 0 );
-		cvarSystem->SetCVarBool( "ui_autoCentre", data[6] > 0 );
-		cvarSystem->SetCVarBool( "ui_aimAssist", data[7] > 0 );
-		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", data[8] > 0 );
-		cvarSystem->SetCVarBool( "in_toggleCrouch", data[9] > 0 );
-		cvarSystem->SetCVarBool( "pm_viewbob", data[10] > 0 );
-		cvarSystem->SetCVarFloat( "in_yawspeed", *(const float *)&data[11] );
-		cvarSystem->SetCVarFloat( "in_pitchspeed", *(const float *)&data[12] );
-		cvarSystem->SetCVarFloat( "s_volume_db", *(const float *)&data[13] );
-		cvarSystem->SetCVarFloat( "s_Musicvolume_db", *(const float *)&data[14] );
-		cvarSystem->SetCVarFloat( "s_Speechvolume_dB", *(const float *)&data[15] );
-		cvarSystem->SetCVarFloat( "r_brightness", *(const float *)&data[16] );
-		cvarSystem->SetCVarFloat( "r_gamma", *(const float *)&data[17] );
-		cvarSystem->SetCVarInteger( "g_subtitles", data[18] );
-		int difficulty = data[20];
-		vxStats::GetInstance()->chaptersUnlocked = data[19];
-		if ( !difficulty || vxStats::GetInstance()->difficultyUnlocked < difficulty ) {
-			vxStats::GetInstance()->difficultyUnlocked = difficulty;
-		}
-		memcpy( &vxStats::GetInstance()->savedStats, &data[21], sizeof( vxStats::GetInstance()->savedStats ) );
-	}
-}
-
-static __forceinline void ProfileWriteInt( byte *&data, int value ) {
-	*(int *)data = value;
-	data += sizeof( value );
-}
-
-static __forceinline void ProfileWriteFloat( byte *&data, float value ) {
-	*(float *)data = value;
-	data += sizeof( value );
-}
-
-/*
-=================
-idSessionLocal::WriteProfileSettings
-
-XENON: the options and stats the profile keeps, version 6
-=================
-*/
-int idSessionLocal::WriteProfileSettings( void *buffer ) {
-	byte *data = (byte *)buffer;
-
-	ProfileWriteInt( data, 6 );
-	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "ui_modelNum" ) );
-	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "ven_padSticks" ) );
-	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "ven_padButtons" ) );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_padVibration" ) != false );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_autoCentre" ) != false );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ui_aimAssist" ) != false );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false );
-	ProfileWriteInt( data, cvarSystem->GetCVarBool( "pm_viewbob" ) != false );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "in_yawspeed" ) );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "in_pitchspeed" ) );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "s_volume_db" ) );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "s_Musicvolume_db" ) );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "s_Speechvolume_dB" ) );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_brightness" ) );
-	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_gamma" ) );
-	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "g_subtitles" ) );
-	ProfileWriteInt( data, vxStats::GetInstance()->chaptersUnlocked & 0xFF );
-	ProfileWriteInt( data, vxStats::GetInstance()->difficultyUnlocked );
-	memcpy( data, &vxStats::GetInstance()->savedStats, sizeof( vxStats::GetInstance()->savedStats ) );
-	return 0xAC;
-}
-
-#endif
 int					g_rdRenderCrop[3];	// HUMANHEAD: crop width, height, power of two
 #ifndef _XENON
 static float		e3_rdFadeScreen;			// HUMANHEAD: E3 render-demo fade (Mac binary)
@@ -2695,6 +2609,23 @@ void idSessionLocal::TimeCmdDemo( const char *demoName ) {
 }
 #endif
 
+#ifdef _XENON
+/*
+===============
+idSessionLocal::UseGamePad, UseMenuPad
+
+What the gamepad's sticks and buttons drive. Names UNVERIFIED
+===============
+*/
+void idSessionLocal::UseGamePad( void ) {		// 0x82807CB0
+	win32.gamepad->SetMenuActive( false );
+}
+
+void idSessionLocal::UseMenuPad( void ) {		// 0x82807CC8
+	win32.gamepad->SetMenuActive( true );
+}
+#endif
+
 /*
 ===============
 idSessionLocal::UnloadMap
@@ -3306,7 +3237,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 	uiManager->DeAlloc( guiLoading );
 
 	common->Printf( "*--- Map Loaded Successfully ---*\n" );	// HUMANHEAD
-	win32.gamepad->SetMenuActive( false );
+	UseGamePad();
 }
 #else
 void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
@@ -3550,7 +3481,7 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 
 	common->Printf( "*--- Map Loaded Successfully ---*\n" );	// HUMANHEAD
 #ifdef _XENON
-	win32.gamepad->SetMenuActive( false );
+	UseGamePad();
 #endif
 }
 #endif

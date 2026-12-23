@@ -9,6 +9,8 @@
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+extern idCVar		g_VenomInputControllerID;
+
 #include "vxPlayerList.h"
 
 /*
@@ -160,6 +162,58 @@ void vxPlayerList::SetScore( const char *name, int score, int numDeaths ) {
 			return;
 		}
 	}
+}
+
+/*
+===========
+vxPlayerList::ShowFeedbackReview
+===========
+*/
+void vxPlayerList::ShowFeedbackReview( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowPlayerReviewUI( controller, feedbackXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::ShowFeedbackGamerCard
+===========
+*/
+void vxPlayerList::ShowFeedbackGamerCard( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, feedbackXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::ShowDisplayGamerCard
+===========
+*/
+void vxPlayerList::ShowDisplayGamerCard( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, displayXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::ShowGamerCard
+===========
+*/
+void vxPlayerList::ShowGamerCard( int player ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, xuids[player] );
 }
 
 /*

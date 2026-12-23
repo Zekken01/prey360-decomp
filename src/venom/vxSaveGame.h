@@ -103,6 +103,7 @@ public:
 	int					HasRoom( void );						// 0x82807560
 	int					PollCreateAutosave( void );				// 0x828075C8
 	int					PollAutosaveDevice( void );				// 0x82807640
+	void				ShowGamerCard( int row );					// 0x828083D0: of a leaderboard row. Name UNVERIFIED
 	int					ReadLeaderboard( int row, int numRows );	// 0x82808410: row -1 is the local player's
 	int					PollLoad( int slot, void *buffer, int *size, BOOL *isCreator );	// 0x82808740
 	static void			StartLoad( int slot );					// 0x828089B0

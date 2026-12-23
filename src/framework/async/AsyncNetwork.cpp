@@ -237,8 +237,7 @@ idAsyncNetwork::LoadingPacifier
 */
 void idAsyncNetwork::LoadingPacifier( void ) {
 	if ( !uiReloadingGuis ) {
-		server.UpdateTime( 100 );
-		server.ProcessConnectionLessMessages();
+		server.RunLoading();
 	}
 	vxLive::GetInstance()->RunFrame();
 }

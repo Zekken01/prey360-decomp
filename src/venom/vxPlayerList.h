@@ -37,6 +37,10 @@ public:
 	const char *		GetDisplayName( char row );						// 0x82807EC0
 	void				SetScoreboardValue( const char *name, int value );	// 0x82807EE0
 	void				SetScore( const char *name, int score, int deaths );	// 0x82807F88
+	void				ShowFeedbackReview( int row );					// 0x82808040: the console's player review. Names of these four UNVERIFIED
+	void				ShowFeedbackGamerCard( int row );				// 0x82808078
+	void				ShowDisplayGamerCard( int row );				// 0x828080B0
+	void				ShowGamerCard( int player );					// 0x828080E8
 	void				SetReady( XUID xuid, int isReady );				// 0x82808120
 	BOOL				CheckTalking( XUID xuid );						// 0x82808178
 	void				SetTalking( XUID xuid, int isTalking );			// 0x828081F0
@@ -57,9 +61,7 @@ public:
 	int					GetNumPlayers( void ) const { return numPlayers; }
 	void				Clear( void ) { numPlayers = 0; }
 	const char *		GetName( char player ) const { return names[player].c_str(); }
-	XUID				GetXuid( int player ) const { return xuids[player]; }
 	XUID				GetDisplayXuid( int row ) const { return displayXuids[row]; }
-	XUID				GetFeedbackXuid( int row ) const { return feedbackXuids[row]; }
 	int					GetTeamScore( int team ) const { return teamScores[team]; }
 	int					GetScoreboardValue( int player ) const { return scoreboardValues[player]; }
 	int					GetUnknown888( char player ) const { return unknown888[player]; }

@@ -63,6 +63,37 @@ idCVar	idSessionLocal::gui_configServerRate( "gui_configServerRate", "0", CVAR_G
 
 // implements the setup for, and commands from, the main menu
 
+#ifdef _XENON
+/*
+==============
+ReadProfileFloat, WriteProfileFloat, ReadProfileInt, WriteProfileInt
+
+XENON: one value of the profile's settings. Names UNVERIFIED
+==============
+*/
+void ReadProfileFloat( const byte *&data, float &value ) {			// 0x827F3E70
+	value = *(const float *)data;
+	data += sizeof( value );
+}
+
+void WriteProfileFloat( byte *&data, float value, int &size ) {		// 0x827F3E88
+	*(float *)data = value;
+	data += sizeof( value );
+	size += sizeof( value );
+}
+
+void ReadProfileInt( const byte *&data, int &value ) {				// 0x827F3EA8
+	value = *(const int *)data;
+	data += sizeof( value );
+}
+
+void WriteProfileInt( byte *&data, int value, int &size ) {			// 0x827F3EC0
+	*(int *)data = value;
+	data += sizeof( value );
+	size += sizeof( value );
+}
+
+#endif
 /*
 ==============
 idSessionLocal::GetActiveMenu
@@ -183,7 +214,7 @@ void idSessionLocal::StartMenu( bool playIntro ) {
 			if ( playIntro ) {
 				g_VenomInputLatched.SetBool( false );
 			} else {
-				win32.gamepad->SetMenuActive( true );
+				UseMenuPad();
 			}
 			vxLive::GetInstance()->EndSession( true, false );
 			break;
@@ -321,7 +352,7 @@ void idSessionLocal::ExitMenu( void ) {
 		sw->UnPause();
 	}
 #ifdef _XENON
-	win32.gamepad->SetMenuActive( false );
+	UseGamePad();
 #endif
 }
 
@@ -566,6 +597,106 @@ char *WideToChar( char *dest, const WCHAR *src ) {		// 0x827F4370
 }
 
 /*
+===============
+idSessionLocal::ReadProfileSettings
+
+XENON: name UNVERIFIED
+===============
+*/
+void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
+	const byte *data = (const byte *)buffer;
+	int version;
+
+	ReadProfileInt( data, version );
+	if ( version == 6 ) {
+		int value, chapters, difficulty;
+		float level;
+
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarInteger( "ui_modelNum", value );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarInteger( "ven_padSticks", value );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarInteger( "ven_padButtons", value );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "ui_padVibration", value > 0 );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "ui_autoSwitch", value > 0 );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "ui_autoCentre", value > 0 );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "ui_aimAssist", value > 0 );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", value > 0 );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "in_toggleCrouch", value > 0 );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarBool( "pm_viewbob", value > 0 );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "in_yawspeed", level );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "in_pitchspeed", level );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "s_volume_db", level );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "s_Musicvolume_db", level );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "s_Speechvolume_dB", level );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "r_brightness", level );
+		ReadProfileFloat( data, level );
+		cvarSystem->SetCVarFloat( "r_gamma", level );
+		ReadProfileInt( data, value );
+		cvarSystem->SetCVarInteger( "g_subtitles", value );
+		ReadProfileInt( data, chapters );
+		ReadProfileInt( data, difficulty );
+		vxStats::GetInstance()->chaptersUnlocked = chapters;
+		if ( !difficulty || vxStats::GetInstance()->difficultyUnlocked < difficulty ) {
+			vxStats::GetInstance()->difficultyUnlocked = difficulty;
+		}
+		memcpy( &vxStats::GetInstance()->savedStats, data, sizeof( vxStats::GetInstance()->savedStats ) );
+	}
+}
+
+/*
+=================
+idSessionLocal::WriteProfileSettings
+
+XENON: the options and stats the profile keeps, version 6
+=================
+*/
+int idSessionLocal::WriteProfileSettings( void *buffer ) {
+	byte *data = (byte *)buffer;
+	int size = 0;
+
+	WriteProfileInt( data, 6, size );
+	WriteProfileInt( data, cvarSystem->GetCVarInteger( "ui_modelNum" ), size );
+	WriteProfileInt( data, cvarSystem->GetCVarInteger( "ven_padSticks" ), size );
+	WriteProfileInt( data, cvarSystem->GetCVarInteger( "ven_padButtons" ), size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "ui_padVibration" ) != false, size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false, size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "ui_autoCentre" ) != false, size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "ui_aimAssist" ) != false, size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false, size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false, size );
+	WriteProfileInt( data, cvarSystem->GetCVarBool( "pm_viewbob" ) != false, size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "in_yawspeed" ), size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "in_pitchspeed" ), size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "s_volume_db" ), size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "s_Musicvolume_db" ), size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "s_Speechvolume_dB" ), size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "r_brightness" ), size );
+	WriteProfileFloat( data, cvarSystem->GetCVarFloat( "r_gamma" ), size );
+	WriteProfileInt( data, cvarSystem->GetCVarInteger( "g_subtitles" ), size );
+	WriteProfileInt( data, vxStats::GetInstance()->chaptersUnlocked & 0xFF, size );
+	WriteProfileInt( data, vxStats::GetInstance()->difficultyUnlocked, size );
+	memcpy( data, &vxStats::GetInstance()->savedStats, sizeof( vxStats::GetInstance()->savedStats ) );
+	size += sizeof( vxStats::GetInstance()->savedStats );
+	return size;
+}
+
+
+/*
 ==============
 xenonMenuReason_t::GetString
 
@@ -688,52 +819,32 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			int row = guiActive->State().GetInt( "lobbyList_sel_0" );
 			int player = xenonPlayerList.GetRow( row );
-			DWORD user = g_VenomInputControllerID.GetInteger();
-			if ( user == -1 ) {
-				user = 0;
-			}
-			XShowGamerCardUI( user, xenonPlayerList.GetXuid( player ) );
+			xenonPlayerList.ShowGamerCard( player );
 		}
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_showGamerCard2" ) ) {
 		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			int row = guiActive->State().GetInt( "scoreList_sel_0" );
-			DWORD user = g_VenomInputControllerID.GetInteger();
-			if ( user == -1 ) {
-				user = 0;
-			}
-			XShowGamerCardUI( user, xenonPlayerList.GetDisplayXuid( row ) );
+			xenonPlayerList.ShowDisplayGamerCard( row );
 		}
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_showGamerCard3" ) ) {
 		if ( !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			int row = guiActive->State().GetInt( "feedbackList_sel_0" );
-			DWORD user = g_VenomInputControllerID.GetInteger();
-			if ( user == -1 ) {
-				user = 0;
-			}
-			XShowGamerCardUI( user, xenonPlayerList.GetFeedbackXuid( row ) );
+			xenonPlayerList.ShowFeedbackGamerCard( row );
 		}
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_submitPlayerReview" ) ) {
 		int row = guiActive->State().GetInt( "feedbackList_sel_0" );
-		DWORD user = g_VenomInputControllerID.GetInteger();
-		if ( user == -1 ) {
-			user = 0;
-		}
-		XShowPlayerReviewUI( user, xenonPlayerList.GetFeedbackXuid( row ) );
+		xenonPlayerList.ShowFeedbackReview( row );
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_showLeaderboardGamerCard" ) ) {
 		int row = guiActive->State().GetInt( "statsList1a_sel_0" );
-		DWORD user = g_VenomInputControllerID.GetInteger();
-		if ( user == -1 ) {
-			user = 0;
-		}
-		XShowGamerCardUI( user, xenonSaveGame.GetRow( row )->xuid );
+		xenonSaveGame.ShowGamerCard( row );
 	}
 
 	if ( !idStr::Icmp( cmd, "venom_leaderboardUp" ) ) {

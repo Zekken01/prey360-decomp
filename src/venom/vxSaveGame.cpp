@@ -326,6 +326,15 @@ int vxSaveGame::PollAutosaveDevice( void ) {
 
 /*
 =================
+vxSaveGame::ShowGamerCard
+=================
+*/
+void vxSaveGame::ShowGamerCard( int row ) {
+	XShowGamerCardUI( ActiveController(), rows[row].xuid );
+}
+
+/*
+=================
 vxSaveGame::ReadLeaderboard
 
 Starts reading ten rows of the leaderboard the flags select

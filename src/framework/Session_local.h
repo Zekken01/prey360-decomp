@@ -413,6 +413,10 @@ public:
 
 	void				ExecuteMapChange( bool noFadeWipe = false );
 	void				UnloadMap();
+#ifdef _XENON
+	void				UseGamePad( void );
+	void				UseMenuPad( void );
+#endif
 
 	// return true if we actually waiting on an auth reply
 	bool				MaybeWaitOnCDKey( void );
