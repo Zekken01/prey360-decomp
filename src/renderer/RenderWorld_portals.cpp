@@ -646,6 +646,20 @@ bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
 	return mapFile->FindEntity( target ) != NULL;
 }
 
+#ifdef _XENON
+/*
+================
+R_PlaneDistance
+
+XENON: the plane distance in double precision, as CullLightByPortals has it in retail. Name UNVERIFIED
+================
+*/
+static ID_INLINE double R_PlaneDistance( const idPlane &plane, const idVec3 &point ) {
+	const float *p = plane.ToFloatPtr();
+	return (double)p[0] * point.x + (double)p[1] * point.y + (double)p[2] * point.z + p[3];
+}
+#endif
+
 /*
 ================
 CullLightByPortals
@@ -671,7 +685,11 @@ bool idRenderWorldLocal::CullLightByPortals( const idRenderLightLocal *light, co
 			// so the planes that have the view origin on the negative
 			// side will be the "back" faces of the light, which must have
 			// some fragment inside the portalStack to be visible
+#ifdef _XENON
+			if ( R_PlaneDistance( light->frustum[i], tr.viewDef->renderView.vieworg ) >= 0.0f ) {
+#else
 			if ( light->frustum[i].Distance( tr.viewDef->renderView.vieworg ) >= 0 ) {
+#endif
 				continue;
 			}
 
@@ -709,8 +727,12 @@ bool idRenderWorldLocal::CullLightByPortals( const idRenderLightLocal *light, co
 		// check against frustum planes
 		for ( i = 0; i < ps->numPortalPlanes - 1; i++ ) {
 			for ( j = 0; j < tri->numVerts; j++ ) {
+#ifdef _XENON
+				if ( R_PlaneDistance( ps->portalPlanes[i], tri->verts[j].xyz ) < 0.0f ) {
+#else
 				d = ps->portalPlanes[i].Distance( tri->verts[j].xyz );
 				if ( d < 0.0f ) {
+#endif
 					break;	// point is inside this plane
 				}
 			}
