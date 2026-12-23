@@ -460,14 +460,15 @@ void HH_DeformRippleCenter( const viewDef_t *view, const renderEntity_t *ent, sr
 	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
 	float time = speed * tr.frameShaderTime;
 	idVec3 center = ent->bounds.GetCenter();
-	float invRadius = 1.0f / ( ent->bounds[1] - center ).LengthFast();
+	float radius = ( ent->bounds[1] - center ).LengthFast();
+	float invRadius = 1.0f / radius;
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		idVec3 v;
 		v = tri->verts[i].xyz - center;
 		float falloff = 1.0f - v.LengthFast() * invRadius;
 		float len = v.ToVec2().NormalizeFast();
-		v.ToVec2() *= idMath::Sin( v.z * ( invRadius * idMath::TWO_PI ) + time ) * falloff * falloff * amplitude + len;
+		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + time ) * falloff * falloff * amplitude + len;
 		tri->verts[i].xyz = v + center;
 	}
 }

@@ -29,6 +29,9 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../renderer/Image.h"
+#endif
 #include "DeviceContext.h"
 #include "Window.h"
 #include "UserInterfaceLocal.h"
@@ -75,6 +78,11 @@ idSimpleWindow::idSimpleWindow(idWindow *win) {
 		background->SetImageClassifications( 1 );	// just for resource tracking
 	}
 	backGroundName.SetMaterialPtr(&background);
+#ifdef _XENON	// XENON: the image is loaded again when the window is drawn
+	if ( win->delayLoad ) {
+		background->GetStage( 0 )->texture.image->PurgeImage();
+	}
+#endif
 
 // 
 //  added parent
