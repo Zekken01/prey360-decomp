@@ -488,13 +488,7 @@ idAsyncNetwork::GetLANServers_f
 ==================
 */
 void idAsyncNetwork::GetLANServers_f( const idCmdArgs &args ) {
-#ifdef _XENON
-	client.ClearServers();
-	vxLive *live = vxLive::GetInstance();
-	live->SearchSystemLink( client.serverList.GetListGUI() );
-#else
 	client.GetLANServers();
-#endif
 }
 
 /*
@@ -563,14 +557,7 @@ idAsyncNetwork::GetNETServers
 ==================
 */
 void idAsyncNetwork::GetNETServers( ) {
-#ifdef _XENON
-	// XENON: the servers are the Live matches found
-	client.serverList.Clear();
-	vxLive *live = vxLive::GetInstance();
-	live->SearchMatches( client.serverList.GetListGUI() );
-#else
 	client.GetNETServers();
-#endif
 }
 
 /*

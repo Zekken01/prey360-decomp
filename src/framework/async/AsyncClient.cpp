@@ -366,6 +366,29 @@ void idAsyncClient::GetServerInfo( const char *address ) {
 	GetServerInfo( adr );
 }
 
+#ifdef _XENON
+/*
+==================
+idAsyncClient::GetNETServers
+
+XENON: the servers are the Live matches found
+==================
+*/
+void idAsyncClient::GetNETServers( void ) {			// 0x827E9418
+	ClearServers();
+	vxLive::GetInstance()->SearchMatches( serverList.GetListGUI() );
+}
+
+/*
+==================
+idAsyncClient::GetLANServers
+==================
+*/
+void idAsyncClient::GetLANServers( void ) {			// 0x827E9458
+	ClearServers();
+	vxLive::GetInstance()->SearchSystemLink( serverList.GetListGUI() );
+}
+#else
 /*
 ==================
 idAsyncClient::GetLANServers
@@ -427,6 +450,7 @@ void idAsyncClient::GetNETServers( void ) {
 		clientPort.SendPacket( adr, msg.GetData(), msg.GetSize() );
 	}
 }
+#endif
 
 /*
 ==================
