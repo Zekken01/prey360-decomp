@@ -527,8 +527,9 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   `strcpy`, `Mem_ClearedAlloc` is `XMemAlloc` and `XMemSet`. Vertex colors are stored in reverse byte order.
 - **String pool:** every `idStrPool` function takes one global critical section (0x82E3C8A8, created first in `main`),
   and lookups skip NULL entries. `idDict` inlines all of it.
-- **Main decomp sync:** source merged with prey-decomp `00a5e3a` (2026-12-21) by three-way merge against the
-  import point `0de8b9d`. Mac-only forms that differ from retail stay behind `#ifdef _XENON`.
+- **Main decomp sync:** source merged with prey-decomp `75e087d` (2026-12-22, all 7,688 functions of the Mac build match) by
+  three-way merge against the previous sync point. Where a Mac function already matched here in another form, or the
+  2006 change only moves code, the 360 form stays; single idioms are ported to open functions instead. Mac-only forms that differ from retail stay behind `#ifdef _XENON`.
 
 ## Target
 
@@ -581,7 +582,7 @@ This is the biggest open risk. First task: confirm with a small `/GL` test (comp
 
 ## Source bases
 
-Reuse [prey-decomp](https://github.com/Zekken01/prey-decomp) (Mac 1.2, game 100% matching, engine 98%) as the starting point.
+Reuse [prey-decomp](https://github.com/Zekken01/prey-decomp) (Mac 1.2, all functions matching) as the starting point.
 Its `src/` is Doom 3 GPL + Prey SDK, corrected against a real binary. Expect these differences:
 
 1. **Version.** 360 build is 2006-06-08, before PC 1.0 retail (July 2006) and well before Mac 1.2 (Dec 2006).
@@ -770,7 +771,6 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - `R_DeriveLightData`: four forms of the direction set-up for parallel lights.
 - `R_BeamNormalize` is not 0x82869C80.
 - `vxPak::Open`: retail keeps the constructor loop of a local array of four strings; ours is unrolled in every form tried.
-- `PlaneSide`: array and variable forms, helper functions and shorter mask lifetimes.
 - `idAudioBufferXenon`'s constructor: about 15 store orders.
 
 ### Menus, GUI scripts and gamepad input

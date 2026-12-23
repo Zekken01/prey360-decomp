@@ -146,8 +146,6 @@ idRenderModel *idRenderWorldLocal::ParseModel( idLexer *src ) {
 			model->InitEmpty( va( "_area%i", numPortalAreas - 1 ) );
 		} else {
 			model->InitEmpty( "_area1" );
-		} else {
-			model->InitEmpty( va( "_area%i", numPortalAreas - 1 ) );
 		}
 #endif
 	} else {
@@ -446,16 +444,14 @@ void idRenderWorldLocal::ParseNodes( idLexer *src ) {
 		src->Parse1DMatrix( 4, node->plane.ToFloatPtr() );
 		node->children[0] = src->ParseInt();
 		node->children[1] = src->ParseInt();
-		if ( !append ) {
-			continue;
-		}
-		// node numbers move up by one
-		if ( node->children[0] > 0 ) {
-			node->children[0]++;
-		}
-		bool move = node->children[1] > 0;
-		if ( move != false ) {
-			node->children[1]++;
+		if ( append ) {
+			// node numbers move up by one
+			if ( node->children[0] > 0 ) {
+				node->children[0]++;
+			}
+			if ( node->children[1] > 0 ) {
+				node->children[1]++;
+			}
 		}
 	}
 
@@ -531,13 +527,13 @@ far below the world. Written from the Mac binary.
 */
 void idRenderWorldLocal::ClearWorld_TwoAreas() {
 	numPortalAreas = 2;
-	portalAreas = (portalArea_t *)R_ClearedStaticAlloc( numPortalAreas * sizeof( portalAreas[0] ) );
+	portalAreas = (portalArea_t *)R_ClearedStaticAlloc( sizeof( portalAreas[0] ) * 2 );
 	areaScreenRect = (idScreenRect *) R_ClearedStaticAlloc( numPortalAreas * sizeof( idScreenRect ) );
 
 	SetupAreaRefs();
 
 	numAreaNodes = 1;
-	areaNodes = (areaNode_t *)R_ClearedStaticAlloc( numAreaNodes * sizeof( areaNodes[0] ) );
+	areaNodes = (areaNode_t *)R_ClearedStaticAlloc( sizeof( areaNodes[0] ) );
 	areaNodes[0].plane = idPlane( 0.0f, 0.0f, 1.0f, -100000.0f );
 	areaNodes[0].children[0] = -2;
 	areaNodes[0].children[1] = -1;

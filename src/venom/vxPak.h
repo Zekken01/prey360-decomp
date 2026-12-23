@@ -67,11 +67,11 @@ public:
 // the object; retail only reads them for category 1 entries.
 typedef struct vxPakImageParms_s {
 	byte				filter;							// textureFilter_t
-	bool				allowDownSize;
 	byte				repeat;							// textureRepeat_t
 	byte				depth;							// textureDepth_t
-	bool				highRes;
 	byte				cubeMap;						// cubeFiles_t
+	bool				allowDownSize;
+	bool				highRes;
 } vxPakImageParms_t;
 
 // The paks one map needs: up to ten files in each of six categories. Category N
