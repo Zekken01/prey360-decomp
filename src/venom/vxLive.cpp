@@ -283,7 +283,7 @@ void vxLive::SendPeerInfo( netadr_t from, const idBitMsg &msg ) {
 	netadr_t to;
 	to.port = VX_PORT_CLIENT;
 	to.type = NA_IP;
-	*(DWORD *)to.ip = *(DWORD *)from.ip;
+	memcpy( to.ip, from.ip, sizeof( to.ip ) );
 	outMsg.Init( buffer, sizeof( buffer ) );
 	outMsg.WriteString( "IR" );
 	if ( local.xuid == xuid ) {
