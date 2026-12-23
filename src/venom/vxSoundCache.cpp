@@ -155,7 +155,7 @@ vxSoundCache::EndLevelLoad
 Free all samples marked as unused
 ====================
 */
-void vxSoundCache::EndLevelLoad() {
+void vxSoundCache::EndLevelLoad( const char *mapString ) {	// HUMANHEAD: argument unused
 	int	useCount, purgeCount;
 	common->Printf( "----- vxSoundCache::EndLevelLoad -----\n" );
 

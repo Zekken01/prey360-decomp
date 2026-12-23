@@ -713,7 +713,7 @@ public:
 	void					ReloadSounds( bool force );							// 0x8241E1E8
 
 	void					BeginLevelLoad();									// 0x8241D5E0
-	void					EndLevelLoad();										// 0x8241D4C0
+	void					EndLevelLoad( const char *mapString );									// 0x8241D4C0
 
 	void					PrintMemInfo( MemInfo_t *mi );
 
