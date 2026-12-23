@@ -51,7 +51,7 @@ LINK_AS = {"venom/vxplayerlist": ("framework", "session1"), "venom/vxsavegame": 
            "xdksamples/peakmetereffect": ("sound", "1"), "venom/vxsoundcache": ("sound", "snd_cache"),
            "venom/vxsoundemitter": ("sound", "snd_emitter"), "venom/vxsoundsystem": ("sound", "snd_system"),
            "venom/vxaudiohardware": ("sys/win32", "win_snd"), "sys/win32/win_main": ("sys/win32", "win_i"),
-           "renderer/model_beam_hh": ("renderer", "model_n"), "ui/translation": ("ui", "rvtranslation"),
+           "renderer/model_beam_hh": ("renderer", "model_n"), "ui/translation": ("ui", "rvtranslation"), "renderer/tr_hhdeform": ("ui", "~"),
            "venom/vxsoundwavefile": ("sound", "snd_wavefile"), "venom/vxsoundworld": ("sound", "snd_world")}
 
 

@@ -40,7 +40,7 @@ extern idCVar r_skipGuiShaders;		// 1 = don't render any gui elements on surface
 idUserInterfaceManagerLocal	uiManagerLocal;
 idUserInterfaceManager *	uiManager = &uiManagerLocal;
 #ifdef _XENON
-bool						uiReloadingGuis;	// XENON: set while Reload runs. Name UNVERIFIED
+bool						uiReloadingGuis = false;	// XENON: set while Reload runs. Name UNVERIFIED
 #endif
 
 /*

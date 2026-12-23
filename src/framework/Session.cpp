@@ -85,6 +85,7 @@ extern idCVar		g_VenomInputControllerID;
 vxSaveGame			xenonSaveGame;		// 0x836D0258
 vxLoadScreens		xenonLoadScreens;	// 0x836D3E80
 vxPlayerList		xenonPlayerList;	// 0x836D7528: see vxPlayerList.h
+vxSearchHosts_t		xenonSearchHosts;	// 0x836D7E20: see vxLive.h
 vxUserState			xenonUserState;		// 0x836D7F18: see vxUserState.h
 
 /*
@@ -253,15 +254,13 @@ bool				g_rdRenderUncrop = false;
 #ifdef _XENON
 idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
-xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
+xenonMenuReason_t	xenonMenuReason;	// XENON: see Session_local.h
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 void *				xenonAutosaveBuffer = NULL;
-bool				loadingThreadActive = false;
 extern idCVar			ven_UseBinPaks;
 extern idCVar			ven_CreateBinPaks;
 extern void			Cmd_God_f( const idCmdArgs &args );
 
-char				xenonNoSaving = 0;
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 #endif
 

@@ -1046,9 +1046,7 @@ typedef struct {
 	int						nodeNum;
 } areaStack_t;
 
-// 0x82A3B480: the collision code's TraceThroughAxialBSPTree_r keeps its stack in the same buffer.
-// Name and size UNVERIFIED
-int xenonTreeStack[4832];
+extern int xenonTreeStack[];		// win_main.cpp's
 
 // XENON: walks the nodes with a stack instead of recursion. Name UNVERIFIED
 void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds, int *areas, int *numAreas, int maxAreas ) const {

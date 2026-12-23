@@ -32,6 +32,19 @@ static ID_INLINE int FloatBits( float f ) {
 
 extern idCVar		r_aspectRatio;
 
+// XENON: the linker lays these out from the last to the first, so their order is retail's (0x82A3AC70 to 0x82A3B430)
+vxBackEndCache_t	backEndCache;		// 0x82A3B3C0, right behind the timings
+vxFrameStats_t	xenonFrameStats;	// Venom timings (see vxRenderDevice.h)
+static char			pixelCountBuffer[256];	// 0x82A3B2A0
+static D3DGAMMARAMP gammaRamp;		// 0x82A3ACA0
+// the video being played. Names UNVERIFIED
+CRITICAL_SECTION	deviceOwnershipLock;	// 0x82A3AC84: see AcquireThreadOwnership
+IXAudioSourceVoice *	videoVoice;				// 0x82A3AC80
+static bool			videoMuted;				// 0x82A3AC7C
+DWORD				videoStartTime;			// 0x82A3AC78
+DWORD					videoTicks;				// 0x82A3AC74
+float				videoTime;				// 0x82A3AC70: seconds
+
 bool				startupScreensActive = true;	// 0x8298C595
 vxRenderSettings	renderSettings;		// 0x83C23E88
 
@@ -300,7 +313,7 @@ void vxRenderDevice::SetProjectionMatrix( const float *m ) {
 	device->SetVertexShaderConstantF( 36, (const float *)&transposed, 4 );
 }
 
-const float vxIdentityMatrix[16] = {
+float vxIdentityMatrix[16] = {
 	1, 0, 0, 0,
 	0, 1, 0, 0,
 	0, 0, 1, 0,
@@ -1434,17 +1447,13 @@ static D3DRENDERSTATETYPE allRenderStates[86] = {
 	D3DRS_PRESENTINTERVAL, D3DRS_PRESENTIMMEDIATETHRESHOLD,
 };
 
-// the video being played. Names UNVERIFIED
-CRITICAL_SECTION	deviceOwnershipLock;	// 0x82A3AC84: see AcquireThreadOwnership
-IXAudioSourceVoice *	videoVoice;				// 0x82A3AC80
-bool					videoMuted;				// 0x82A3AC7C
-DWORD				videoStartTime;			// 0x82A3AC78
-DWORD					videoTicks;				// 0x82A3AC74
-float				videoTime;				// 0x82A3AC70: seconds
 float				videoSkipTime = 0.0f;	// 0x82E81E0C
 
 // which thread may use the device (see AcquireThreadOwnership)
+bool				backEndCommandsRun = false;		// 0x82E81DE4
 bool				deviceThreadOwnership = false;	// 0x82E81DE5
+bool				loadingThreadActive = false;	// 0x82E81DE6
+char				xenonNoSaving = 0;				// 0x82E81DE7
 
 /*
 ================
@@ -2020,8 +2029,6 @@ vxRenderDevice::ApplyGamma
 R_SetColorMappings with the D3D gamma ramp, when r_brightness or r_gamma changed.
 ================
 */
-static D3DGAMMARAMP gammaRamp;		// 0x82A3ACA0
-
 void vxRenderDevice::ApplyGamma( float unused ) {
 	float brightness = r_brightness.GetFloat();
 	float gamma = r_gamma.GetFloat();
@@ -2979,9 +2986,7 @@ vxRenderDevice::SetBuffer
 Starts a frame: clears it and loads the constants every shader uses.
 ================
 */
-D3DCOLOR			xenonClearColor;		// 0x840FAA6C. UNVERIFIED name
 static idStr		pixelCountText;			// 0x829B87D0
-static char			pixelCountBuffer[256];	// 0x82A3B2A0
 
 						// c15-c31, the CONSTANTS_BASE_PLUS_ defines
 static const float pixelShaderConstants[17][4] = {	// 0x8205D3D0
@@ -3014,6 +3019,7 @@ const float vertexShaderConstants[4][4] = {	// 0x82091938
 };
 
 void vxRenderDevice::SetBuffer( int buffer ) {
+	static D3DCOLOR xenonClearColor;	// 0x840FAA6C. UNVERIFIED name
 	D3DVECTOR4 *constants;
 
 	unknown40 = true;

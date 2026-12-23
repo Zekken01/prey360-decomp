@@ -47,6 +47,8 @@ XENON: maps an XInput keyboard virtual key (chatpad or USB keyboard) to a keyNum
 Digits pass through, letters become lower case.
 ===========
 */
+int		xenonMouseEvents = 0;	// 0x82E81E1C: only ever cleared. Name UNKNOWN
+
 int IN_XenonMapKey( int key ) {
 	switch ( key ) {
 		case VK_CANCEL:
@@ -384,6 +386,7 @@ Sys_PollMouseInputEvents
 ====================
 */
 int Sys_PollMouseInputEvents( void ) {
+	xenonMouseEvents = 0;
 	return 0;
 }
 

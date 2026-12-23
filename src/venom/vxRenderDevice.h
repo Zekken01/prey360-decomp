@@ -633,7 +633,7 @@ ID_INLINE void vxRenderDevice::SetMaterialPixelShader( int value ) {
 	}
 }
 
-extern const float		vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
+extern float			vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
 
 // Venom's timings, in milliseconds. Struct and member names UNVERIFIED.

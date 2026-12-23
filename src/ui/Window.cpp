@@ -151,7 +151,7 @@ const char *idWindow::ScriptNames[] = {
 };
 
 #ifdef _XENON
-int xenonTipWindowSave;			// XENON: 1 while the TipWindowShow window saves or restores its time line (0x82E8202C). Name UNVERIFIED
+int xenonTipWindowSave = 0;			// XENON: 1 while the TipWindowShow window saves or restores its time line (0x82E8202C). Name UNVERIFIED
 int xenonPadState[10];		// XENON: per gamepad control, used by HandleEvent (0x82E7CB80). Name UNVERIFIED
 static int xenonCodeArmed = 0;		// XENON: the left shoulder button is held (0x82E82030). Name UNVERIFIED
 static int xenonEventDepth = 0;	// XENON: nesting of HandleEvent (0x82E82034). Name UNVERIFIED

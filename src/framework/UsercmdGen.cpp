@@ -429,9 +429,11 @@ idCVar quickWeaponCVar3( "QuickWeaponCVar3", "-1", CVAR_GAME | CVAR_NOCHEAT | CV
 #define QUICK_WEAPON_STORE_MSEC	500
 
 static idCVar *	quickWeaponCVars[NUM_QUICK_WEAPONS] = { &quickWeaponCVar0, &quickWeaponCVar1, &quickWeaponCVar2, &quickWeaponCVar3 };
-byte			quickWeaponButtons;						// 0x82E81D2F: bits 4-7 are the D-pad, the low bits count them
-int				quickWeaponHeld[NUM_QUICK_WEAPONS];		// 0x82E81D94
-int				quickWeaponStoreTime[NUM_QUICK_WEAPONS];	// 0x82E81DA4
+int				xenonMenuButtonDelay = 0;				// 0x82E81D90: tics to ignore buttons after the main menu closes (set to 30 by
+										// the menu "close" command, so the button that closed it does not also fire). Name UNKNOWN
+byte			quickWeaponButtons = 0;					// 0x82E81D2F: bits 4-7 are the D-pad, the low bits count them
+int				quickWeaponHeld[NUM_QUICK_WEAPONS] = { 0 };		// 0x82E81D94
+int				quickWeaponStoreTime[NUM_QUICK_WEAPONS] = { 0 };	// 0x82E81DA4
 
 #define IN_TURN_SPEED		"0.75"						// scales the right stick, not degrees per second
 #else
@@ -737,11 +739,6 @@ void idUsercmdGenLocal::JoystickMove( void ) {
 idUsercmdGenLocal::CmdButtons
 ==============
 */
-#ifdef _XENON
-// XENON: tics to ignore buttons after the main menu closes (set to 30 by the menu "close"
-// command, so the button that closed it does not also fire). Name UNKNOWN.
-int xenonMenuButtonDelay = 0;
-#endif
 
 void idUsercmdGenLocal::CmdButtons( void ) {
 	int		i;
@@ -1079,7 +1076,7 @@ idUsercmdGenLocal::Mouse
 ===================
 */
 #ifdef _XENON
-static int	xenonMouseEvents;	// 0x82E81E1C: only ever cleared. Name UNKNOWN.
+extern int	xenonMouseEvents;	// win_input.cpp's
 void idUsercmdGenLocal::Mouse( void ) {
 	xenonMouseEvents = 0;
 }

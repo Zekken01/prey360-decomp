@@ -1081,8 +1081,9 @@ XALLOC_ATTRIBUTES	mem_attributes16;
 DWORD				mem_xallocAttributes;
 DWORD				mem_xallocAttributes16;
 
+bool				mem_attributesSet = false;	// 0x82E81D2C. As a static it changes the register order in every inlined copy
+
 static void Mem_SetAttributes( void ) {
-	static bool mem_attributesSet;	// function-local: a file-scope static changes register order in every inlined copy
 
 	if ( mem_attributesSet ) {
 		return;

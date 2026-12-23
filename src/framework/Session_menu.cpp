@@ -555,6 +555,18 @@ static char xenonStartLevels[5][32] = {		// 0x82994930
 	"base\\game\\harvestera",
 	"base\\game\\lotad",
 };
+
+// the pad layouts the menu offers, see vxGamepad.h
+int			xenonPadStickConfigs[XENON_PAD_STICK_CONFIGS][XENON_PAD_STICKS] = { { 2, 8 }, { 8, 2 }, { 8, 2 }, { 2, 8 } };
+int			xenonPadSwapSticks[XENON_PAD_STICK_CONFIGS] = { 0, 1, 0, 1 };
+int			xenonPadButtonConfigs[XENON_PAD_BUTTON_CONFIGS][XENON_PAD_BUTTONS] = {
+	{ 5, 6, 4, 7, 1, 2, 10, 3 },
+	{ 4, 6, 5, 7, 1, 2, 10, 3 },
+	{ 5, 10, 4, 3, 1, 2, 6, 7 },
+	{ 4, 10, 5, 3, 1, 2, 6, 7 },
+	{ 2, 1, 4, 5, 7, 6, 10, 3 },
+	{ 4, 5, 2, 1, 7, 6, 10, 3 },
+};
 int					xenonConceptArt;		// 0x829D4DC4: which picture of the concept art gallery shows
 
 // XENON: every single player level, for the menu's level list. Name UNVERIFIED

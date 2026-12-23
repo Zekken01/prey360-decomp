@@ -37,8 +37,6 @@ If you have questions concerning this license or the applicable additional terms
 backEndState_t	backEnd;
 frameData_t		*frameData;
 #ifdef _XENON
-vxFrameStats_t	xenonFrameStats;	// Venom timings (see vxRenderDevice.h)
-vxBackEndCache_t	backEndCache;		// 0x82A3B3C0, right behind the timings
 #endif
 
 

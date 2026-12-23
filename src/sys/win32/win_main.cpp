@@ -86,15 +86,26 @@ Win32Vars_t	win32;
 static char		sys_cmdline[MAX_STRING_CHARS];
 
 // not a hard limit, just what we keep track of for debugging
+#ifdef _XENON
+// The linker lays these out from the last to the first, so their order is retail's (0x82A3B44C to 0x82E3CA80)
+CRITICAL_SECTION	strPoolLock;	// see StrPool.h; initialized first in main (0x82E3C8A8)
+#endif
 xthreadInfo *g_threads[MAX_THREADS];
 
 int g_thread_count = 0;
 
-static sysMemoryStats_t exeLaunchMemoryStats;
-
 #ifdef _XENON
-CRITICAL_SECTION	strPoolLock;	// see StrPool.h; initialized first in main (0x82E3C8A8)
+#define	MAX_QUED_EVENTS		256
+sysEvent_t	eventQue[MAX_QUED_EVENTS];
+
+// 0x82A3B480, 4 MB: the node stack of idRenderWorldLocal::BoundsInAreasStack and TraceThroughAxialBSPTree_r. Name UNVERIFIED
+int			xenonTreeStack[0x100000];
+
+// which kind of screen is being drawn, see the enum in DeviceContext.h (0x82A3B47C)
+int			xenonTextMode;
 #endif
+
+static sysMemoryStats_t exeLaunchMemoryStats;
 static	xthreadInfo	threadInfo;
 static	HANDLE		hTimer;
 
@@ -829,10 +840,12 @@ EVENT LOOP
 ========================================================================
 */
 
+#ifndef _XENON
 #define	MAX_QUED_EVENTS		256
+sysEvent_t	eventQue[MAX_QUED_EVENTS];
+#endif
 #define	MASK_QUED_EVENTS	( MAX_QUED_EVENTS - 1 )
 
-sysEvent_t	eventQue[MAX_QUED_EVENTS];
 int			eventHead = 0;
 int			eventTail = 0;
 

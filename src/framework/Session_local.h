@@ -509,6 +509,8 @@ extern idSessionLocal	sessLocal;
 #ifdef _XENON
 // XENON: Venom globals the session and frame code share. Names UNVERIFIED
 struct xenonMenuReason_t {
+						xenonMenuReason_t( void ) { reason = -1; param = 0; }
+
 	int					reason;				// why the start menu was opened: 6 sign-in change, 9 storage, 11 invite, -1 none
 	int					param;
 

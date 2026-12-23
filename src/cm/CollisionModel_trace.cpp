@@ -833,7 +833,7 @@ typedef struct cm_traceStack_s {
 	idVec3		p1, p2;
 } cm_traceStack_t;
 
-extern int	xenonTreeStack[];		// RenderWorld.cpp's
+extern int	xenonTreeStack[];		// win_main.cpp's
 
 // XENON: walks the tree with a stack instead of recursion. The far side is pushed last, so unlike
 // the original this traces the far side of a node first.

@@ -747,8 +747,6 @@ void idDeviceContext::SetFontByScale(float scale) {
 }
 
 #ifdef _XENON
-// XENON: which kind of screen is being drawn, see the enum in DeviceContext.h (0x82A3B47C)
-int		xenonTextMode = TEXTMODE_GUI;
 // XENON: the HUD is being drawn with a wide aspect ratio (0x82E82024)
 int		xenonWideHud = 0;
 

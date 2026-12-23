@@ -852,3 +852,19 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   caller, inlined or removed, probably passed a variable.
 - No gain: `vxLive::MatchEnd`, `vxStats::Reset` (store order left), `vxPakFile::SetPath`, `ReadProfileSettings`,
   `PollLeaderboard`.
+
+### Data layout: the linker's rules, read off retail
+
+Which base register and which order of address loads a function gets depends on where its globals are, so the data has to be
+laid out as in retail. `tools/dataregion.py` lists the globals out of place (17 of about 1,880 now, mostly the last rule).
+
+- Zero data without an initialiser: last declaration first. With an explicit `= 0`/`= false`: first declaration first, in a
+  region of its own. A `bool` without an initialiser and without `static` goes to yet another region.
+- Objects whose constructor the linker can fold into constants stand among the cvars with their values in the file
+  (`xenonMenuReason` is `{ -1, 0 }` there). Objects with an empty constructor stand behind `sessLocal`.
+- Later small globals fill the gaps that alignment leaves, whatever file they are in. A lone small global far from its file is
+  usually this (Game_local's `gameExport` lies before `win32`) and not a sign that it belongs to another file.
+- A symbol that no file defines is at address zero in a link with `/FORCE`. Linking without `/FORCE` and with the XDK
+  libraries lists them in a second (`backEndCache` and `backEndCommandsRun` were missing).
+- A global used in inlined code (`mem_attributesSet`) must be a plain global: as a `static` it changes the register order in
+  every copy.
