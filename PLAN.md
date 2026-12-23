@@ -868,3 +868,25 @@ laid out as in retail. `tools/dataregion.py` lists the globals out of place (17 
   libraries lists them in a second (`backEndCache` and `backEndCommandsRun` were missing).
 - A global used in inlined code (`mem_attributesSet`) must be a plain global: as a `static` it changes the register order in
   every copy.
+
+### Swapped operands: count the named locals
+
+The code generator numbers the variables of a function and orders the operands of commutative instructions by that number
+modulo 32. Identical inlined loops can therefore have different operand orders, and one named, initialised local more or
+less anywhere in the function turns some of them around. Only the total counts, not the place. About 22 of the open functions
+differ in nothing else.
+
+- `tools/swapsig.py` counts the operands that stand in the other order than in retail; `tools/localshift.py` tries extra
+  locals. The small link used for it has to show the same swaps as the whole program (`str.cpp`, `heap.cpp`, `lib.cpp`,
+  `dict.cpp`, `lexer.cpp` and `token.cpp` are often enough; then a trial takes two seconds).
+- `vxPak::BuildMapList`: one shared `vxPakMap *map` and 25, 26 or 30 further locals (mod 32) leave 1 of 205 operands wrong;
+  a variable per block, as now, leaves 9.
+- `vxPak::MountContent`: 1 to 9 locals fewer than now give all operands in the small link.
+
+Other levers of this round:
+
+- An inlined accessor instead of the member (`GetUnknown42()`) changes the order of scratch registers
+  (`vxRenderDevice::StopLoadingScreen`).
+- Two calls in two branches that the compiler joined count as two call sites, and the linker then keeps a function out of
+  line that it would inline for one (`vxUserState::SigninChanged` and `SetGamertag`).
+- Methods of Venom's singletons often name the global itself (`xenonUserState.`, `xenonPlayerList.`) instead of `this`.

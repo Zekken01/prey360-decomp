@@ -81,8 +81,6 @@
 82124db8   4 MULTI  RESOLVED ??$idListSortComparePaths@PAVidStr@@@@YAHPBQAVidStr@@0@Z
 82124e28   3 MULTI  RESOLVED ?ArgCompletion_FileName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
-82125390   2 NONE   CALLED   ?SetGamertag@vxUserState@@QAAXPBD@Z
-82125400   5 NONE   CALLED   ?ClearPrecacheList@idImageManager@@QAAXXZ
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
 82125b40  15 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
@@ -2031,7 +2029,6 @@
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
 8274a0b0   3 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
-8274af58   3 NONE   CALLED   ?StopLoadingScreen@vxRenderDevice@@QAAXXZ
 8274bff8   0 NONE   PAIRED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
 8274c2b0  12 MULTI  RESOLVED ?SetPixelShaderConstant@vxRenderDevice@@QAAXHPBMH@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
