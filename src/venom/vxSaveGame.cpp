@@ -18,11 +18,11 @@
 static const DWORD		profileSettingIds[] = { XPROFILE_TITLE_SPECIFIC1 };
 static DWORD			selectorCookie;			// 0x82994AC8
 
-XOVERLAPPED				xenonProfileOverlapped;
-XUSER_READ_PROFILE_SETTING_RESULT *	xenonProfileResult;
+byte					xenonProfileData[1024];		// 0x829D4DC8
+DWORD					xenonProfileSize;			// 0x829D4DC0
 static XUID				statsXuids[VX_LEADERBOARD_ROWS + 1];
-DWORD					xenonProfileSize;
-byte					xenonProfileData[1024];
+XUSER_READ_PROFILE_SETTING_RESULT *	xenonProfileResult;	// 0x829D4D64
+XOVERLAPPED				xenonProfileOverlapped;
 
 /*
 =================

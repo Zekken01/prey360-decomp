@@ -1418,16 +1418,16 @@ static D3DRENDERSTATETYPE allRenderStates[86] = {
 };
 
 // the video being played. Names UNVERIFIED
-float				videoTime;				// 0x82A3AC70: seconds
-DWORD					videoTicks;				// 0x82A3AC74
-DWORD				videoStartTime;			// 0x82A3AC78
-bool					videoMuted;				// 0x82A3AC7C
+CRITICAL_SECTION	deviceOwnershipLock;	// 0x82A3AC84: see AcquireThreadOwnership
 IXAudioSourceVoice *	videoVoice;				// 0x82A3AC80
-float				videoSkipTime;			// 0x82E81E0C
+bool					videoMuted;				// 0x82A3AC7C
+DWORD				videoStartTime;			// 0x82A3AC78
+DWORD					videoTicks;				// 0x82A3AC74
+float				videoTime;				// 0x82A3AC70: seconds
+float				videoSkipTime = 0.0f;	// 0x82E81E0C
 
 // which thread may use the device (see AcquireThreadOwnership)
-CRITICAL_SECTION	deviceOwnershipLock;	// 0x82A3AC84
-bool				deviceThreadOwnership;	// 0x82E81DE5
+bool				deviceThreadOwnership = false;	// 0x82E81DE5
 
 /*
 ================

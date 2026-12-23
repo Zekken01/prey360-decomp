@@ -81,8 +81,11 @@ idCVar	e3_demoIndex( "e3_demoIndex", "0", CVAR_INTEGER, "" );
 idSessionLocal		sessLocal;
 #ifdef _XENON
 extern idCVar		g_VenomInputControllerID;
-vxUserState			xenonUserState;		// XENON: see vxUserState.h
-vxPlayerList		xenonPlayerList;	// XENON: see vxPlayerList.h
+// XENON: the order is retail's; it sets the addresses, which the menu code shares base registers by
+vxSaveGame			xenonSaveGame;		// 0x836D0258
+vxLoadScreens		xenonLoadScreens;	// 0x836D3E80
+vxPlayerList		xenonPlayerList;	// 0x836D7528: see vxPlayerList.h
+vxUserState			xenonUserState;		// 0x836D7F18: see vxUserState.h
 
 /*
 ===============
@@ -251,15 +254,13 @@ bool				g_rdRenderUncrop = false;
 idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 xenonMenuReason_t	xenonMenuReason = { -1, 0 };	// XENON: see Session_local.h
-vxSaveGame			xenonSaveGame;
-vxLoadScreens		xenonLoadScreens;
-void *				xenonAutosaveBuffer;
-bool				loadingThreadActive;
+void *				xenonAutosaveBuffer = NULL;
+bool				loadingThreadActive = false;
 extern idCVar			ven_UseBinPaks;
 extern idCVar			ven_CreateBinPaks;
 extern void			Cmd_God_f( const idCmdArgs &args );
 
-char				xenonNoSaving;
+char				xenonNoSaving = 0;
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 #endif

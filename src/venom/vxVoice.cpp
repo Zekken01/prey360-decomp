@@ -16,13 +16,13 @@ extern idCVar		g_VenomInputControllerID;
 vxVoice				xenonVoice;
 
 // XENON: counters, never read. Retail 0x82E81DB8 to 0x82E81DD0; names are UNVERIFIED
-int					vxVoiceUnknown0;
-int					vxVoiceBytesSent;
-int					vxVoiceBytesReceived;
-int					vxVoiceUnknown1;
-int					vxVoiceUnknown2;
-int					vxVoiceUnknown3;
-int					vxVoiceUnknown4;
+int					vxVoiceUnknown0 = 0;
+int					vxVoiceBytesSent = 0;
+int					vxVoiceBytesReceived = 0;
+int					vxVoiceUnknown1 = 0;
+int					vxVoiceUnknown2 = 0;
+int					vxVoiceUnknown3 = 0;
+int					vxVoiceUnknown4 = 0;
 
 /*
 ===========

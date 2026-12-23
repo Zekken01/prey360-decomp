@@ -139,10 +139,10 @@ int				com_frameTime;			// time for the current frame in milliseconds
 int				com_frameNumber;		// variable frame number
 volatile int	com_ticNumber;			// 60 hz tics
 int				com_editors;			// currently opened editor(s)
-bool			com_editorActive;		//  true if an editor has focus
 #ifdef _XENON
 bool			xenonMapChangeFailed;	// XENON: 0x829D2711: ExecuteMapChange could not open the map's pak. Name UNVERIFIED
 #endif
+bool			com_editorActive;		//  true if an editor has focus
 
 #if defined( _WIN32 ) && !defined( _XENON )	// XENON: no editor window messages on the 360
 HWND			com_hwndMsg = NULL;
@@ -1817,9 +1817,10 @@ void idCommonLocal::InitLanguageDict( void ) {
 }
 
 #ifdef _XENON
-OVERLAPPED *		langOverlapped;		// 0x829D26FC
-HANDLE			langFile;			// 0x829D2700
+int				lastTicMsec;		// 0x829D2708
 char *			langBuffer;			// 0x829D2704
+HANDLE			langFile;			// 0x829D2700
+OVERLAPPED *		langOverlapped;		// 0x829D26FC
 
 /*
 ===============
@@ -3225,7 +3226,9 @@ void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int length
 	strcpy( dst, result );
 }
 
+#ifndef _XENON
 int	lastTicMsec;
+#endif
 
 void idCommonLocal::SingleAsyncTic( void ) {
 	// main thread code can prevent this from happening while modifying

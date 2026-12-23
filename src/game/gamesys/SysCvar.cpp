@@ -73,13 +73,13 @@ idCVar g_showValidSoundAreas(		"g_showValidSoundAreas",		"0",			CVAR_GAME | CVAR
 idCVar g_testModelPitch(			"g_testModelPitch",				"0",			CVAR_GAME | CVAR_FLOAT, "pitch of angle of test model" );
 idCVar g_printDDA(					"g_printDDA",					"0",			CVAR_GAME | CVAR_BOOL,			"Prints DDA information to the console" );
 #if GOLD
+idCVar g_maxEntitiesWarning(		"g_maxEntitiesWarning",			"0",			CVAR_GAME | CVAR_INTEGER,		"max number of entities before warning is displayed" );
 idCVar g_trackDDA(					"g_trackDDA",					"0",			CVAR_GAME | CVAR_BOOL,			"Whether to track detailed statistics as the player goes through a level" );
 idCVar g_dumpDDA(					"g_dumpDDA",					"0",			CVAR_GAME | CVAR_BOOL,			"Whether to automatically dump DDA tracking statistics on level change" );
-idCVar g_maxEntitiesWarning(		"g_maxEntitiesWarning",			"0",			CVAR_GAME | CVAR_INTEGER,		"max number of entities before warning is displayed" );
 #else
+idCVar g_maxEntitiesWarning(		"g_maxEntitiesWarning",			"3596",			CVAR_GAME | CVAR_INTEGER,		"max number of entities before warning is displayed" );
 idCVar g_trackDDA(					"g_trackDDA",					"1",			CVAR_GAME | CVAR_BOOL,			"Whether to track detailed statistics as the player goes through a level" );
 idCVar g_dumpDDA(					"g_dumpDDA",					"0",			CVAR_GAME | CVAR_BOOL,			"Whether to automatically dump DDA tracking statistics on level change" );
-idCVar g_maxEntitiesWarning(		"g_maxEntitiesWarning",			"3596",			CVAR_GAME | CVAR_INTEGER,		"max number of entities before warning is displayed" );
 #endif
 idCVar g_showEntityCount(			"g_showEntityCount",			"0",			CVAR_GAME | CVAR_BOOL,			"1=show entity count" );
 idCVar g_expensiveMS(				"g_expensiveMS",				"0.1",			CVAR_GAME | CVAR_FLOAT,			"ms of think to be considered expensive by debugger" );
