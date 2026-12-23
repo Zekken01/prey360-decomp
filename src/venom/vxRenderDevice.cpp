@@ -118,9 +118,9 @@ bool vxRenderDevice::AcquireThreadOwnership( int owner ) {
 	DWORD threadId = GetCurrentThreadId();
 	if ( threadId != ownerThreadId ) {
 		EnterCriticalSection( &deviceOwnershipLock );
+		threadOwned = true;
 		ownerId = owner;
 		ownerThreadId = threadId;
-		threadOwned = true;
 		device->AcquireThreadOwnership();
 	}
 	return true;
@@ -3124,18 +3124,18 @@ void vxRenderDevice::LegalScreen( void ) {
 	float elapsed;
 
 	do {
-		AcquireThreadOwnership( 0 );
-		SetBuffer( 0 );
+		renderDevice.AcquireThreadOwnership( 0 );
+		renderDevice.SetBuffer( 0 );
 		int now = Sys_Milliseconds();
 		int time = now - start;
 		elapsed = time;
 		if ( elapsed > 2900.0f ) {
 			fadeOut = true;
 		}
-		SetScreenStates( false );
+		renderDevice.SetScreenStates( false );
 		if ( legal && legal->texture ) {
-			BindTexture( legal );
-			DrawFullScreenQuad();
+			renderDevice.BindTexture( legal );
+			renderDevice.DrawFullScreenQuad();
 		}
 		if ( fadeIn || fadeOut ) {
 			DWORD color;
@@ -3157,15 +3157,15 @@ void vxRenderDevice::LegalScreen( void ) {
 				color = ( ( (byte)( fraction * 255.0f ) ) << 24 ) | 0x00FFFFFF;
 			}
 			if ( black && black->texture ) {
-				BindTexture( black );
-				DrawRotatedQuad( width, height, 0.0f, 0.0f, 0.0f, false, color );
+				renderDevice.BindTexture( black );
+				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, color );
 			}
 			if ( time >= 100 ) {
 				fadeIn = false;
 			}
 		}
-		Present();
-		ReleaseThreadOwnership( 0 );
+		renderDevice.Present();
+		renderDevice.ReleaseThreadOwnership( 0 );
 	} while ( elapsed < 3000.0f );
 }
 
@@ -3194,7 +3194,6 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 
 	if ( r_aspectRatio.GetBool() ) {
 		x = renderDevice.width * 0.5f;
-		y = renderDevice.height * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.85f;
 		textW = renderDevice.width * 0.41666f;
@@ -3202,9 +3201,9 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		textY = renderDevice.height * 0.6641f;
 		w *= 0.5625f;
 		textW *= 0.5625f;
+		y = renderDevice.height * 0.5f;
 	} else {
 		x = renderDevice.width * 0.5f;
-		y = renderDevice.height * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.01f;
 		textW = renderDevice.width * 0.41666f;
@@ -3213,6 +3212,7 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
+		y = renderDevice.height * 0.5f;
 	}
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
@@ -3399,7 +3399,6 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 	angle2 = 0.0f;
 	if ( r_aspectRatio.GetBool() ) {
 		x = renderDevice.width * 0.5f;
-		y = renderDevice.height * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.85f;
 		textW = renderDevice.width * 0.41666f;
@@ -3407,9 +3406,9 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		textY = renderDevice.height * 0.6641f;
 		w *= 0.5625f;
 		textW *= 0.5625f;
+		y = renderDevice.height * 0.5f;
 	} else {
 		x = renderDevice.width * 0.5f;
-		y = renderDevice.height * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.01f;
 		textW = renderDevice.width * 0.41666f;
@@ -3418,6 +3417,7 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
+		y = renderDevice.height * 0.5f;
 	}
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
