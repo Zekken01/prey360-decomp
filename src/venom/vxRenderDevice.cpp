@@ -49,6 +49,21 @@ idCVar ven_currentImage( "ven_currentImage", "", CVAR_RENDERER, "" );
 
 /*
 ================
+vxRenderDevice::SetPixelShader / SetVertexShader
+
+For the shaders a material names; see SetMaterialPixelShader.
+================
+*/
+void vxRenderDevice::SetPixelShader( int index ) {		// 0x82746900
+	BindPixelShader( index );
+}
+
+void vxRenderDevice::SetVertexShader( int index ) {		// 0x82746950
+	BindVertexShader( index );
+}
+
+/*
+================
 vxRenderDevice::SetScissor
 
 Takes an OpenGL-style rectangle (origin at the bottom left), x == 32000 means none.
@@ -1136,7 +1151,8 @@ void vxRenderDevice::AllocShadowVertexes( int numVerts, vxVertexStream_t *stream
 			stream->numVertexes = numVerts;
 			stream->stride = shadowBuffers[shadowCurrent].stride;
 			shadowMapped = (byte *)shadowMapped + numVerts * sizeof( shadowCache_t );
-			shadowBuffers[shadowCurrent].used += numVerts;
+			int &total = shadowBuffers[shadowCurrent].used;
+			total += numVerts;
 			return;
 		}
 	}
@@ -3122,10 +3138,11 @@ void vxRenderDevice::Shutdown( void ) {
 ================
 vxRenderDevice::SetScreenStates
 
-What all the screens draw with; the two loading screens also reset the color mask and programs.
+What the start-up screens draw with. The two loading threads have it written out, with the color mask and
+the programs reset as well.
 ================
 */
-ID_INLINE void vxRenderDevice::SetScreenStates( bool loading ) {
+ID_INLINE void vxRenderDevice::SetScreenStates( void ) {
 	SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
 	SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
 	SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MIPFILTER );
@@ -3135,18 +3152,11 @@ ID_INLINE void vxRenderDevice::SetScreenStates( bool loading ) {
 	SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
 	cullMode = D3DCULL_NONE;
 	SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-	if ( loading ) {
-		renderDevice.SetColorMask( true, true, true, true );
-	}
 	EnableTexCoordArray( TRUE );
 	EnableVertexColor( TRUE );
 	SetUnknown34( FALSE );
 	SetTextureEnabled( FALSE );
 	SetUnknown3C( FALSE );
-	if ( loading ) {
-		backEndCache.vertexShader = NULL;
-		backEndCache.pixelShader = NULL;
-	}
 	SetFixedVertexShader();
 	SetFixedPixelShader();
 	SetVertexDecl();
@@ -3178,7 +3188,7 @@ void vxRenderDevice::LegalScreen( void ) {
 		if ( elapsed > 2900.0f ) {
 			fadeOut = true;
 		}
-		renderDevice.SetScreenStates( false );
+		renderDevice.SetScreenStates();
 		if ( legal && legal->texture ) {
 			renderDevice.BindTexture( legal );
 			renderDevice.DrawFullScreenQuad();
@@ -3268,7 +3278,7 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 	while ( startupScreensActive && renderDevice.IsPresentBlocked() ) {
 		renderDevice.AcquireThreadOwnership( 68305 );
 		renderDevice.SetBuffer( 0 );
-		renderDevice.SetScreenStates( false );
+		renderDevice.SetScreenStates();
 		if ( spinner ) {
 			renderDevice.BindTexture( spinner );
 		}
@@ -3392,7 +3402,31 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 		backEndCache.boundTextures[1] = NULL;
 		renderDevice.device->SetTexture( 0, renderDevice.resolveTexture );
 		backEndCache.boundTextures[0] = renderDevice.resolveTexture;
-		renderDevice.SetScreenStates( true );
+		renderDevice.SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
+		renderDevice.SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
+		renderDevice.SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MIPFILTER );
+		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+		renderDevice.SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );
+		renderDevice.SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );
+		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+		renderDevice.cullMode = D3DCULL_NONE;
+		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+		backEndCache.r = true;
+		backEndCache.g = true;
+		backEndCache.b = true;
+		backEndCache.a = true;
+		renderDevice.SetRenderState( D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALL );
+		renderDevice.EnableTexCoordArray( TRUE );
+		renderDevice.EnableVertexColor( TRUE );
+		renderDevice.SetUnknown34( FALSE );
+		renderDevice.SetTextureEnabled( FALSE );
+		renderDevice.SetUnknown3C( FALSE );
+		backEndCache.vertexShader = NULL;
+		backEndCache.pixelShader = NULL;
+		renderDevice.SetFixedVertexShader();
+		renderDevice.SetFixedPixelShader();
+		renderDevice.SetVertexDecl();
+		renderDevice.ApplyTransforms();
 		renderDevice.DrawFullScreenQuad();
 		if ( spinner ) {
 			renderDevice.BindTexture( spinner );
@@ -3472,7 +3506,31 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 	while ( loadingThreadActive ) {
 		renderDevice.AcquireThreadOwnership( 68307 );
 		renderDevice.SetBuffer( 0 );
-		renderDevice.SetScreenStates( true );
+		renderDevice.SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
+		renderDevice.SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
+		renderDevice.SetSamplerState( 0, D3DTEXF_LINEAR, D3DSAMP_MIPFILTER );
+		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+		renderDevice.SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );
+		renderDevice.SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );
+		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+		renderDevice.cullMode = D3DCULL_NONE;
+		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+		backEndCache.r = true;
+		backEndCache.g = true;
+		backEndCache.b = true;
+		backEndCache.a = true;
+		renderDevice.SetRenderState( D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALL );
+		renderDevice.EnableTexCoordArray( TRUE );
+		renderDevice.EnableVertexColor( TRUE );
+		renderDevice.SetUnknown34( FALSE );
+		renderDevice.SetTextureEnabled( FALSE );
+		renderDevice.SetUnknown3C( FALSE );
+		backEndCache.vertexShader = NULL;
+		backEndCache.pixelShader = NULL;
+		renderDevice.SetFixedVertexShader();
+		renderDevice.SetFixedPixelShader();
+		renderDevice.SetVertexDecl();
+		renderDevice.ApplyTransforms();
 		if ( spinner ) {
 			renderDevice.BindTexture( spinner );
 		}

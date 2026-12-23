@@ -193,6 +193,8 @@ public:
 	void				SetVertexShaderIndex( int value );
 	int					GetPixelShaderIndex( void ) const { return pixelShaderIndex; }
 	void				SetPixelShaderIndex( int value );
+	void				SetMaterialVertexShader( int value );
+	void				SetMaterialPixelShader( int value );
 	D3DVertexShader * &	GetVertexShader( int index ) { return vertexShaders[index]; }
 	D3DPixelShader * &	GetPixelShader( int index ) { return pixelShaders[index]; }
 	idVec4 &			GetVertexConstant( int index ) { return vertexConstants[index]; }
@@ -319,7 +321,7 @@ public:
 	D3DFORMAT			FormatForInternalFormat( unsigned int internalFormat, idStr name );	// 0x82749880
 	static int			MipLevels( const idImage *image, int width, int height );	// 0x82749B30
 	bool				DumpCubeTexture( idImage *image );	// 0x82749838
-	void				SetScreenStates( bool loading );			// inlined in the loading screens
+	void				SetScreenStates( void );			// inlined in the loading screens
 						// keeps a vertex shader constant until the caller sends them together. Name UNVERIFIED
 	void				SetVertexConstant( int index, const float *data ) { for ( int i = 0; i < 4; i++ ) { vertexConstants[index][i] = data[i]; } }
 	void				SetPixelShaderConstant( int index, const float *data, int count );	// 0x8274C2B0: UNVERIFIED name
@@ -337,6 +339,8 @@ public:
 	void				SetColorMask( bool r, bool g, bool b, bool a );	// 0x8274AED0: UNVERIFIED name
 	void				SetAlphaFunc( D3DCMPFUNC func, float ref );	// 0x8274ACD8: alpha test function and reference. UNVERIFIED name
 	void				SetColor( float r, float g, float b, float a );	// 0x8274DA90: the current vertex color (qglColor4f). UNVERIFIED name
+	static void			BindVertexShader( int index );		// the two inlined forms. Names UNVERIFIED
+	static void			BindPixelShader( int index );
 	static void			SetVertexShader( int index );		// 0x82746950: UNVERIFIED names for these six
 	static void			SetPixelShader( int index );		// 0x82746900
 	void				SetDefaultVertexShader( void );			// 0x82746AA0
@@ -566,19 +570,20 @@ extern vxRenderDevice	renderDevice;
 
 /*
 ================
-vxRenderDevice::SetVertexShader / SetPixelShader
+vxRenderDevice::BindVertexShader / BindPixelShader
 
-Bind one of the material programs' shaders, skipping the call if it is bound already.
+Bind one of the material programs' shaders, skipping the call if it is bound already. SetVertexShader and
+SetPixelShader are the same as functions.
 ================
 */
-ID_INLINE void vxRenderDevice::SetVertexShader( int index ) {
+ID_INLINE void vxRenderDevice::BindVertexShader( int index ) {
 	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
 		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
 	}
 	backEndCache.vertexShader = renderDevice.vertexShaders[index];
 }
 
-ID_INLINE void vxRenderDevice::SetPixelShader( int index ) {
+ID_INLINE void vxRenderDevice::BindPixelShader( int index ) {
 	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
 		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
 	}
@@ -589,17 +594,39 @@ ID_INLINE void vxRenderDevice::SetPixelShader( int index ) {
 ================
 vxRenderDevice::SetVertexShaderIndex / SetPixelShaderIndex
 
-Select a material program, -1 for the fixed function replacements, and bind its shader.
+Select one of the material programs, -1 for the fixed function replacements, and bind its shader. For a program
+named by a material see SetMaterialVertexShader.
 ================
 */
 ID_INLINE void vxRenderDevice::SetVertexShaderIndex( int value ) {
+	vertexShaderIndex = value;
+	if ( vertexShaderIndex > 0 ) {
+		BindVertexShader( vertexShaderIndex );
+	}
+}
+
+ID_INLINE void vxRenderDevice::SetPixelShaderIndex( int value ) {
+	pixelShaderIndex = value;
+	if ( pixelShaderIndex > 0 ) {
+		BindPixelShader( pixelShaderIndex );
+	}
+}
+
+/*
+================
+vxRenderDevice::SetMaterialVertexShader / SetMaterialPixelShader
+
+The same for a program named by a material: retail calls the binding functions there. Names UNVERIFIED
+================
+*/
+ID_INLINE void vxRenderDevice::SetMaterialVertexShader( int value ) {
 	vertexShaderIndex = value;
 	if ( vertexShaderIndex > 0 ) {
 		SetVertexShader( vertexShaderIndex );
 	}
 }
 
-ID_INLINE void vxRenderDevice::SetPixelShaderIndex( int value ) {
+ID_INLINE void vxRenderDevice::SetMaterialPixelShader( int value ) {
 	pixelShaderIndex = value;
 	if ( pixelShaderIndex > 0 ) {
 		SetPixelShader( pixelShaderIndex );

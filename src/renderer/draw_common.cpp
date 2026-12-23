@@ -1706,7 +1706,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 			renderDevice.EnableVertexColor( TRUE );
 			renderDevice.SetUnknown34( FALSE );
 
-			renderDevice.SetVertexShaderIndex( newStage->vertexProgram );
+			renderDevice.SetMaterialVertexShader( newStage->vertexProgram );
 
 			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
 				float	parm[4];
@@ -1723,7 +1723,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 					newStage->fragmentProgramImages[i]->Bind();
 				}
 			}
-			renderDevice.SetPixelShaderIndex( newStage->fragmentProgram );
+			renderDevice.SetMaterialPixelShader( newStage->fragmentProgram );
 
 			// HUMANHEAD: fragment program parameters
 			for ( int i = 0 ; i < newStage->numFragmentParms ; i++ ) {

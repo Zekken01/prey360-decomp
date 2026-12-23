@@ -264,8 +264,8 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 
 	renderDevice.SetPixelShaderConstant( 0, din->diffuseColor.ToFloatPtr(), 1 );
 
-	renderDevice.SetVertexShaderIndex( din->customStage->vertexProgram );
-	renderDevice.SetPixelShaderIndex( din->customStage->fragmentProgram );
+	renderDevice.SetMaterialVertexShader( din->customStage->vertexProgram );
+	renderDevice.SetMaterialPixelShader( din->customStage->fragmentProgram );
 
 	for ( i = 0; i < din->customStage->numVertexParms; i++ ) {
 		const float *regs = din->surf->shaderRegisters;
