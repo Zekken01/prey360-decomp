@@ -42,6 +42,7 @@
    2   1312   1312 8287b5e0 ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
    2   3860   3860 826c45b0 ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    2   5244   5244 828b17a8 ?Set@idDict@@QAAXPBD0@Z
+   3      4     16 82499618 ?Damage@hhProjectileCocoon@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
    3     20     20 827cbb40 ?ClientInLobby@vxLive@@QAAHXZ
    3     32     28 82128540 ?IsValid@idFrustum@@QBA_NXZ
    3     40     36 824b04b0 ?AmmoRequired@hhWeapon@@QBAHXZ
@@ -147,7 +148,6 @@
   12     68    104 82160230 ??1idSpring@@UAA@XZ
   12     76    104 82157bc8 ??1hhSpiritProxy@@UAA@XZ
   12    168    216 82125cc8 ??0idStr@@QAA@PBD@Z
-  12    304    288 827736e8 ?Shutdown@idRenderSystemLocal@@UAAXXZ
   12    852    856 82904a60 ?TraceThroughAxialBSPTree_r@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@MMAAVidVec3@@2@Z
   12    932    932 828cb168 ?R_CalcPointCull@@YAXPBUsrfTriangles_s@@QBVidPlane@@PAG@Z
   13     68     64 82740fc8 ?Net_SockadrToNetadr@@YAXPAUsockaddr@@PAUnetadr_t@@@Z
@@ -160,10 +160,10 @@
   13   2440   2440 827c0090 ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
   14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
   14    204    260 821278e8 ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
+  14    672    676 827c8758 ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
   14   1060   1060 8276fe28 ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
   14   3428   3428 82853df0 ?LocalizeGui@idCommonLocal@@QAAHPBDAAVidLangDict@@_N@Z
   15    156    164 827850a0 ?getI1@@YAHPAVidFile@@@Z
-  15    548    584 826bf960 ?Shutdown@idGameLocal@@UAAXXZ
   15   5064   5064 8244d8e0 ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
   15   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
   16     84    108 8215d310 ??0hhZone@@QAA@XZ
@@ -182,7 +182,6 @@
   18   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
   18   5616   5616 828b4a10 ?Copy@idDict@@QAAXABV1@@Z
   19    568    568 8286d2e8 ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
-  19    672    676 827c8758 ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
   19    848    808 824add58 ?InitSystem@hhBeamSystem@@UAAXPBD@Z
   19   2192   2192 82859e40 ?Frame@idCommonLocal@@UAAXXZ
   20     92     68 82651ec8 ?LinkTo@?$idScriptVariable@M$03M@@QAAXAAVidScriptObject@@PBD@Z
@@ -196,10 +195,9 @@
   22     96     68 8231bdd0 ??1idEditEntities@@QAA@XZ
   22     96     68 8231bdd0 ??1idModList@@QAA@XZ
   22    168    116 8274ecf8 ?ClearPrecacheLists@vxRenderDevice@@QAAHABVidStr@@@Z
+  22   5704   5704 828effe8 ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
   23    148    132 8215e288 ??0hhTriggerZone@@QAA@XZ
   23    248    288 82120128 ?Clear@idStrPool@@QAAXXZ
-  23   2748   2736 826b4290 ?ClientProcessReliableMessage@idGameLocal@@UAAXHABVidBitMsg@@@Z
-  23   5704   5704 828effe8 ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
   24    216    212 82749348 ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   24    256    308 8254a370 ??$RemoveContents@V?$idEntityPtr@VidEntityFx@@@@@hhUtils@@SAXAAV?$idList@V?$idEntityPtr@VidEntityFx@@@@@@_N@Z
   24    272    272 8286beb0 ?TransformJoints@idSIMD_Xenon@@UAIXPAVidJointMat@@PBHHH@Z
@@ -214,7 +212,6 @@
   27   1648   1652 828103e8 ?Draw@idSessionLocal@@QAAXXZ
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ
   28    172    168 82158f00 ?GetPriorSiblingNode@?$idHierarchy@VidTypeInfo@@@@ABAPAV1@XZ
-  28    436    416 82769848 ?ParseNodes@idRenderWorldLocal@@QAAXPAVidLexer@@@Z
   30    468    496 827758b0 ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
   30   1048   1048 82765580 ?CullLightByPortals@idRenderWorldLocal@@QAA_NPBVidRenderLightLocal@@PBUportalStack_s@@@Z
   31   1800   1908 82851148 ?Error@idCommonLocal@@UAAXPBDZZ
@@ -225,6 +222,5 @@
   34   6796   6860 827c8a00 ?MountContent@vxPak@@QAA_NKPA_K@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
   36    420    420 828327e0 ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
-  37     92    200 8250d468 ?CreateInstance@hhPoker@@SAPAVidClass@@XZ
   37    132    196 824eae48 ??0hhSpring@@QAA@XZ
   38   3456   3456 827d5e58 ?MatchEnd@vxLive@@QAAXXZ

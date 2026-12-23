@@ -4,7 +4,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
 
 ## Findings so far
 
-- **Flags:** Prey SDK 2005 Release settings match exactly: `/O2 /Ob2 /Oi /Ot /GF /GS- /Gy /GR` plus `/GL`.
+- **Flags:** Prey SDK 2005 Release settings match exactly: `/O2 /Ob2 /Oi /Ot /GF /GS- /Gy- /GR` plus `/GL`.
 - **One image, no GAME_DLL:** game and engine are linked together. Retail has `TestGameAPI` (only built
   without GAME_DLL), and the engine globals (`common`, `cvarSystem`...) are scattered engine variables, not
   the game DLL's block. Everything is compiled with the same defines (`WIN32 _XBOX _XENON NDEBUG __DOOM__
@@ -758,6 +758,17 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - If a swapped operand survives every change to the caller, look inside the inlined function:
   `idMath::ACos16` uses `Sqrt`, not `sqrt`.
 - `idVec3::ToNormal` has no test for the zero vector on the 360.
+- **Retail is one link with `/Gy-` and `/OPT:REF` from `main`.** Without `/Gy` an ordinary function is not a COMDAT, so
+  `/OPT:REF` keeps it even when nothing calls it, and only unused inline, template and generated functions go. LTCG
+  inlines by the callers that are left, so this decides much of the inlining. With the flag one single link
+  (`all_ref`) reproduces 15,135 functions (5.13 MB); the export-all and plain links only help to place the rest and
+  a function counts as finished only when it is equal in `all_ref`.
+- The function list in `config/` is wrong in places: exception data or the next small function is counted in, and
+  some leaf functions are split in two (0x8260C108 and 0x82420ED0 are two examples). Compare code, not sizes.
+- Source forms that change registers or operand order in this compiler: `idStr p = "x" + s` against
+  `p = "x"; p += s` (moves registers through the whole function); `x = x + y` against `x += y` (operands of `fadds`);
+  `.c_str()` against the implicit conversion (operands of `lbzx`/`stbx`); `v.x` against `v[0]` in inline headers
+  (order of float sums in the callers); a call result named before it is tested; two loops that share one `int i`.
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 
