@@ -6,7 +6,7 @@ Every row is compared over the whole length of our function, first at its own ad
 around it from which our function would still reach the row.
 
 Values that depend on where things are linked are masked: the operands of lis, what is added to a register
-loaded by lis, calls and jump tables (by offset). Strings and global offsets are therefore NOT checked
+loaded by lis, calls and jump tables (by offset). Floating point constants are compared by value. Strings and global offsets are therefore NOT checked
 here (tools/audit.py does that), and a row that calls a function of another name is reported as such.
 
 Usage: python tools/real.py [rem.txt] [link base] [--fix]
@@ -39,14 +39,28 @@ def trim(w):
     return w
 
 
+def constant(img, va, n):
+    """The bytes at an address of the read-only data, else nothing."""
+    for s in img.sections:
+        if s.name == ".rdata" and s.rva <= va - img.image_base <= s.rva + min(s.vsize, s.rsize) - n:
+            return img.read(va, n)
+    return b""
+
+
 def text(img, a, n, names):
-    """Instructions as text: branches inside by offset, calls by name, jump tables by offset, addresses masked."""
+    """Instructions as text: branches inside by offset, calls by name, jump tables by offset, addresses masked,
+    floats that are loaded from a known address by value (retail and our link lay the constants out differently)."""
     raw = img.read(a, 4 * n)
     words = struct.unpack(">%dI" % (len(raw) // 4), raw)
-    out, calls, hi, at = [], [], set(), {}     # hi: registers loaded by lis; at: the same at branch targets
+    out, calls = [], []
+    hi, at = {}, {}     # hi: the address in a register, as far as lis and addi give it; at: the same at branch targets
     for i, x in enumerate(dis(raw, a)):
         x = x.split("#")[0].strip()
-        hi |= at.get(i, set())
+        if i and re.match(r"(b|blr|bctr)( |$)", last):
+            hi = {}
+        last = x
+        for r, v in at.get(i, {}).items():
+            hi.setdefault(r, v)
         if a <= words[i] < a + 4 * n and words[i] % 4 == 0:
             out.append("table +%d" % ((words[i] - a) // 4))
             continue
@@ -55,25 +69,39 @@ def text(img, a, n, names):
         if m and x[0] == "b":
             t = int(m[1], 16)
             if a <= t < a + 4 * n:
-                at.setdefault((t - a) // 4, set()).update(hi)
+                for r, v in hi.items():
+                    at.setdefault((t - a) // 4, {}).setdefault(r, v)
                 out.append(x.replace(m[0], "+%d" % ((t - a) // 4)))
             else:
                 out.append(x.replace(m[0], "@"))
                 calls.append((i, names.get(t, "?")))
-            if p[0].startswith("bl"):
-                hi -= {"r%d" % r for r in range(3, 13)} | {"r0"}
+            if p[0] == "bl":
+                hi = {r: v for r, v in hi.items() if int(r[1:]) > 13}
             continue
+        if p[0] == "bctrl":
+            hi = {r: v for r, v in hi.items() if int(r[1:]) > 13}
         if p[0] == "lis":
-            hi.add(p[1])
+            hi[p[1]] = (int(p[2], 0) << 16) & 0xFFFFFFFF
             out.append("lis %s, A" % p[1])
             continue
-        m = re.match(r"(\w+) (\w+), \S+\((r\d+)\)$", x)
-        if m and m[3] in hi:
-            x = "%s %s, A(%s)" % m.groups()
-        elif p[0] in ("addi", "addic", "ori") and p[2] in hi:
+        new = None
+        m = re.match(r"(\w+) (\w+), (\S+)\((r\d+)\)$", x)
+        if m and hi.get(m[4]):
+            v = (hi[m[4]] + int(m[3], 0)) & 0xFFFFFFFF
+            f = constant(img, v, 4 if m[1] == "lfs" else 8) if m[1] in ("lfs", "lfd") else b""
+            if len(f) >= 4:
+                x = "%s %s, =%s" % (m[1], m[2], f.hex())
+            else:
+                x = "%s %s, A(%s)" % (m[1], m[2], m[4])
+        elif p[0] in ("addi", "ori") and hi.get(p[2]):
+            new = hi[p[2]] + int(p[3], 0) & 0xFFFFFFFF
             x = "%s %s, %s, A" % (p[0], p[1], p[2])
+        elif p[0] == "mr" and hi.get(p[2]):
+            new = hi[p[2]]
         if len(p) > 1 and p[0][:2] != "st" and p[0][:3] != "cmp":
-            hi.discard(p[1])
+            hi.pop(p[1], None)
+            if new:
+                hi[p[1]] = new
         out.append(x)
     return out, calls
 

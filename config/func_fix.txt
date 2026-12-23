@@ -240,6 +240,7 @@
 8287cfa0 1108 ?UpSamplePCMTo44kHz@idSIMD_Generic@@UAIXPAMPBFHHH@Z
 8287eff8 656 ?Dot@idSIMD_Generic@@UAIXAAMPBM1H@Z
 8288de28 52 ?Lerp@hhMath@@SAMMMM@Z
+8288de60 172 ?MidPointLerp@hhMath@@SAMMMMM@Z
 8288e000 64 ?Lerp@hhMath@@SAMABVidVec2@@M@Z
 82896eb0 208 ?GetBounds@idWinding2D@@QBAXQAVidVec2@@@Z
 828974f0 288 ?GetAxialBevel@@YA_NABVidVec3@@0ABVidVec2@@AAV1@@Z
@@ -259,6 +260,8 @@
 828b7350 36 ?GetTotalSize@idMsgQueue@@QBAHXZ
 828b7678 376 ?ReadBits@idBitMsg@@QBAHH@Z
 828bb020 72 ?CalculateScale@hhUtils@@SAMMMM@Z
+828bb6b8 112 ?RandomSign@hhUtils@@SAMXZ
+828c11a8 252 ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c3068 248 ?GetButtonRect@hhTabControlWindow@@QAA?AVidRectangle@@PAVidWindow@@@Z
 828c4df0 32 ?GetCurrentSel@idListWindow@@AAAHXZ
 828c4e10 136 ?ClearSelection@idListWindow@@AAAXH@Z
