@@ -61,9 +61,9 @@ HH_DeformMelt
 void HH_DeformMelt( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
 	float amount = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
 	float wave = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	float minZ = ent->bounds[0].z;
+	float minZ = ent->bounds[0][2];
 	float time = 5.0f * tr.frameShaderTime;
-	float height = minZ + amount * ( ent->bounds[1].z - minZ );
+	float height = minZ + amount * ( ent->bounds[1][2] - minZ );
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		idVec3 v;
@@ -204,13 +204,13 @@ void HH_DeformDeathEffect( const viewDef_t *view, const renderEntity_t *ent, srf
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		p = tri->verts[i].xyz * ent->axis;
-		float z = (float)( ( sin( ( time + p.x ) * 0.2f ) + cos( ( time + p.y ) * 0.2f ) ) * 10.0 ) * ( 1.0f - amount ) + level;
+		float z = (float)( ( sin( ( time + p[0] ) * 0.2f ) + cos( ( time + p.y ) * 0.2f ) ) * 10.0 ) * ( 1.0f - amount ) + level;
 		z = Max( 0.0f, z * amount ) + minZ;
 		if ( p.z > z ) {
 			idVec3 start = ent->origin + p;
 			p.z = z;
 			if ( r_debugDeformations.GetBool() && view && view->renderWorld ) {
-				view->renderWorld->DebugArrow( colorWhite, start, ent->origin + p, 1, 0 );
+				view->renderWorld->DebugArrow( colorWhite, start, p + ent->origin, 1, 0 );
 			}
 			tri->verts[i].xyz = p * ent->axis.Inverse();
 		}
@@ -317,7 +317,7 @@ void HH_DeformPinchPoint( const viewDef_t *view, const renderEntity_t *ent, srfT
 	idVec3 center = bounds.GetCenter();
 	idVec3 pinch( pinchX, center.y, center.z );
 	idVec3 offset( vec3_origin.x - pinch.x, vec3_origin.y - pinch.y, vec3_origin.z - pinch.z );
-	idVec3 end = ( center + idVec3( bounds[1].x, 0.0f, 0.0f ) ) * ent->axis;
+	idVec3 end = ent->axis * ( center + idVec3( bounds[1][0], 0.0f, 0.0f ) );
 	idVec3 start = ( center + idVec3( bounds[0].x, 0.0f, 0.0f ) ) * ent->axis;
 
 	if ( r_debugDeformations.GetBool() && view && view->renderWorld ) {
@@ -346,7 +346,8 @@ void HH_DeformPinchPoint( const viewDef_t *view, const renderEntity_t *ent, srfT
 			p.y *= scale;
 			p.z *= scale;
 		}
-		tri->verts[i].xyz = p - offset;
+		p -= offset;
+		tri->verts[i].xyz = p;
 	}
 }
 
@@ -522,7 +523,8 @@ void HH_DeformAlphaGlow( const viewDef_t *view, const renderEntity_t *ent, srfTr
 		float f = 1.0f - ( tri->verts[i].xyz - center ).LengthFast() * invRadius;
 		float s = ( idMath::Sin( i + time * 8.0f ) + 1.0f ) * 0.5f;
 		float val = s * f * glow;
-		val = val * f * 255.0f;
+		val *= f;
+		val *= 255.0f;
 		byte c = (byte)idMath::ClampFloat( 0.0f, 255.0f, val );
 		*(dword *)tri->verts[i].color = ( c << 24 ) + ( c << 16 ) + ( c << 8 ) + c;
 		tri->verts[i].xyz += tri->verts[i].normal * pulse;
@@ -571,9 +573,10 @@ void HH_DeformPod( const viewDef_t *view, const renderEntity_t *ent, srfTriangle
 	float offset = ( ent->origin.x + ent->origin.y + ent->origin.z ) * 0.2f;
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
-		idVec3 v = tri->verts[i].xyz * scale;
+		idVec3 v;
+		v = tri->verts[i].xyz * scale;
 		float len = v.ToVec2().NormalizeFast();
-		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + offset + time ) * 1.1f + len;
+		v.ToVec2() *= idMath::Sin( v[2] * ( idMath::TWO_PI / radius ) + offset + time ) * 1.1f + len;
 		tri->verts[i].xyz = v;
 	}
 }
