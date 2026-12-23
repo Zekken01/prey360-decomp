@@ -1299,9 +1299,8 @@ guiPoint_t	idRenderWorldLocal::GuiTrace( qhandle_t entityHandle, const idVec3 st
 		cursor = bestPoint - origin;
 
 		axisLen[0] = axis[0].Length();
-		axisLen[1] = axis[1].Length();
-
 		pt.x = ( cursor * axis[0] ) / ( axisLen[0] * axisLen[0] );
+		axisLen[1] = axis[1].Length();
 		pt.y = ( cursor * axis[1] ) / ( axisLen[1] * axisLen[1] );
 		pt.frac = best;
 		pt.guiId = shader->GetEntityGui();

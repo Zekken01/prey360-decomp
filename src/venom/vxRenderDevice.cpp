@@ -853,7 +853,7 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 				tri->xenonGeometry.indexes.primitiveCount = num / 3;
 				tri->xenonGeometry.indexes.startIndex = batchIndexBuffers[batchIndexCurrent].used;
 				tri->xenonGeometry.indexes.baseVertexIndex = tri->ambientSurface->xenonGeometry.indexes.baseVertexIndex;
-				tri->xenonGeometry.vertexes = tri->ambientSurface->xenonGeometry.vertexes;
+				memcpy( &tri->xenonGeometry.vertexes, &tri->ambientSurface->xenonGeometry.vertexes, sizeof( tri->xenonGeometry.vertexes ) );
 				tri->bufferUsage = 2;
 				batchIndexBuffers[batchIndexCurrent].used += num;
 				offset += num * 4;
@@ -1410,6 +1410,10 @@ DWORD				videoStartTime;			// 0x82A3AC78
 bool					videoMuted;				// 0x82A3AC7C
 IXAudioSourceVoice *	videoVoice;				// 0x82A3AC80
 float				videoSkipTime;			// 0x82E81E0C
+
+// which thread may use the device (see AcquireThreadOwnership)
+CRITICAL_SECTION	deviceOwnershipLock;	// 0x82A3AC84
+bool				deviceThreadOwnership;	// 0x82E81DE5
 
 /*
 ================
@@ -2536,27 +2540,28 @@ void vxRenderDevice::UploadTexture( idImage *image, unsigned int level, byte *da
 	D3DLOCKED_RECT rect;
 	( (D3DTexture *)image->texture )->LockRect( level, &rect, NULL, 0 );
 	byte *dest = (byte *)rect.pBits;
+	byte *source = data;
 	int destPitch = rect.Pitch;
 	if ( level == 0 && !image->unknown4A ) {
-		byte *p = data;
 		for ( int i = 0; i < h * w; i++ ) {
 			byte swapped[4];
-			swapped[3] = p[2];
-			swapped[2] = p[1];
-			swapped[0] = p[3];
-			swapped[1] = p[0];
-			*(int *)p = *(int *)swapped;
-			p += 4;
+			swapped[3] = source[2];
+			swapped[2] = source[1];
+			swapped[0] = source[3];
+			swapped[1] = source[0];
+			*(int *)source = *(int *)swapped;
+			source += 4;
 		}
+		source = data;
 	}
 	if ( pitch == destPitch ) {
-		memcpy( dest, data, bytes );
+		memcpy( dest, source, bytes );
 		image->unknown48 = 0;
 	} else {
 		for ( int i = 0; i < h; i++ ) {
-			memcpy( dest, data, pitch );
+			memcpy( dest, source, pitch );
 			dest += destPitch;
-			data += pitch;
+			source += pitch;
 		}
 		image->unknown48 = 1;
 	}
@@ -2945,8 +2950,9 @@ static const float pixelShaderConstants[17][4] = {	// 0x8205D3D0
 	{ 0.2f, 0.95f, 0.0f, 0.0f },
 };
 
-						// c60-c63, CONSTANTS_BASE
-static const float vertexShaderConstants[4][4] = {	// 0x82091938
+						// c60-c63, CONSTANTS_BASE. Not static: retail has it away from the pooled constants
+extern const float vertexShaderConstants[4][4];
+const float vertexShaderConstants[4][4] = {	// 0x82091938
 	{ 0.0f, 0.5f, 0.0f, 1.0f },
 	{ 1.0f, 0.0f, 0.0f, 1.0f },
 	{ 1.0f, 0.02f, 0.0f, 0.0f },
