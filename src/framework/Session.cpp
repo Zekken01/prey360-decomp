@@ -141,14 +141,12 @@ void vxUserState::SigninChanged( BOOL notify ) {
 		xenonUserState.signinChanged = 1;
 		xenonUserState.signinState = state;
 	}
-	const char *tag;
 	if ( state == eXUserSigninState_NotSignedIn ) {
-		tag = "";
+		xenonUserState.SetGamertag( "" );
 	} else {
 		XUserGetName( controller, name, sizeof( name ) );
-		tag = name;
+		xenonUserState.SetGamertag( name );
 	}
-	xenonUserState.SetGamertag( tag );
 }
 
 /*

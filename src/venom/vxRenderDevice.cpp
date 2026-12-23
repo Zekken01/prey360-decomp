@@ -1863,7 +1863,7 @@ Waits for the loading-screen thread and takes the device back.
 */
 void vxRenderDevice::StopLoadingScreen( void ) {
 	loadingThreadActive = false;
-	while ( unknown42 ) {
+	while ( GetUnknown42() ) {
 		Sleep( 5 );
 	}
 	AcquireThreadOwnership( 0 );

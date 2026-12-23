@@ -22,10 +22,7 @@ public:
 	void				SetLiveConnected( int connected );					// 0x828069D0
 	void				SetAsyncState( int state, int code );				// 0x82806BD8
 
-	void				SetGamertag( const char *name ) {					// 0x82125390
-							gamertagChanged |= ( gamertag != name );
-							gamertag = name;
-						}
+	void				SetGamertag( const char *name );					// 0x82125390
 
 	void				SetLanguage( int value ) { language = value; }		// Name UNVERIFIED
 
@@ -65,5 +62,10 @@ public:
 };
 
 extern vxUserState		xenonUserState;
+
+inline void vxUserState::SetGamertag( const char *name ) {
+	xenonUserState.gamertagChanged |= ( xenonUserState.gamertag.Cmp( name ) != 0 );
+	xenonUserState.gamertag = name;
+}
 
 #endif /* !__VXUSERSTATE_H__ */

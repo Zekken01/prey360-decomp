@@ -118,6 +118,26 @@ def main():
         q = l.split(None, 3)
         cov[int(q[0], 16)] = (int(q[1]), q[2], q[3].strip())
     rnames = {a: c[2] for a, c in cov.items() if c[2] != "-"}
+    # other names for the same address, and other addresses for the same name: a row can carry the wrong one of two twins
+    alt, homes = {}, {}
+    for a, c in cov.items():
+        if c[1] == "OURS":
+            homes.setdefault(c[2], set()).add(a)
+    for f, k in (("pairs.txt", 0), ("match_all.txt", 1)):
+        for l in open(os.path.join(ROOT, "config", f)):
+            q = l.split()
+            if len(q) > k + 1 and re.match(r"[0-9a-f]{8}$", q[k]) and q[-1][0] in "?_":
+                alt.setdefault(int(q[k], 16), set()).add(q[-1])
+                homes.setdefault(q[-1], set()).add(int(q[k], 16))
+
+    def same(sym, at):
+        """our function sym is equal to retail at this address; its length in instructions, or 0"""
+        if sym not in ours:
+            return 0
+        a, n = ours[sym]
+        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)), img.image_base)
+        return len(w) if text(img, a, len(w), onames)[0] == text(orig, at, len(w), rnames)[0] else 0
+
     equal, real, fix, gone = [], [], [], 0
     for l in open(rem):
         q = l.split()
@@ -152,6 +172,14 @@ def main():
                 found = row + 4, cy
         if found and found[0] != row and cov.get(found[0], (0, "", sym))[1:] not in (("OURS", sym), ("UNKNOWN", "-"), ("PAIRED", sym), ("", sym)):
             found = None    # a function of the same shape in front of it, which is placed already
+        if not found:
+            other = [t for t in alt.get(row, ()) if t != sym and same(t, row)]
+            if other:
+                equal.append("%08x %s  is %s" % (row, sym, other[0]))
+                continue
+            if any(h < row < h + 4 * same(sym, h) + 8 for h in homes.get(sym, ()) if h < row):
+                equal.append("%08x %s  is its end" % (row, sym))
+                continue
         if found:
             start, cy = found
             odd = ["calls %s, retail %s" % (x[1], y[1]) for x, y in zip(cx, cy)

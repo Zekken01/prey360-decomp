@@ -408,8 +408,7 @@ public:
 #ifdef _XENON	// XENON: UNVERIFIED names for these three
 	void				VenomMarkImages( void );		// 0x827A9258: keeps all images but the credits
 	void				VenomPurgeImages( void );		// 0x827A92D8: purges the images that are not kept
-	__declspec( noinline )							// XENON: retail keeps the calls; the source form is a guess
-	void				ClearPrecacheList( void ) { precacheList.Empty(); }	// 0x82125400
+	void				ClearPrecacheList( void );	// 0x82125400
 #endif
 
 	// reloads all apropriate images after a vid_restart
@@ -562,6 +561,16 @@ public:
 };
 
 extern idImageManager	*globalImages;		// pointer to global list for the rest of the system
+
+#ifdef _XENON
+extern idImageManager	imageManager;		// Image_init.cpp's
+
+// uses the global itself, like vxUserState::SetGamertag
+__declspec( noinline )						// XENON: retail keeps the calls; the source form is a guess
+inline void idImageManager::ClearPrecacheList( void ) {
+	imageManager.precacheList.Empty();
+}
+#endif
 
 int MakePowerOfTwo( int num );
 
