@@ -1287,13 +1287,17 @@ Mem_ClearedAlloc
 */
 void *Mem_ClearedAlloc( const int size ) {
 #ifdef _XENON
+	// XENON: leaves early out of a do block, so callers do not inline its start
 	Mem_SetAttributes();
-	if ( !size ) {
-		return NULL;
-	}
-	void *mem = XMemAlloc( size, mem_xallocAttributes );
-	XMemSet( mem, 0, size );
-	return mem;
+	do {
+		if ( !size ) {
+			break;
+		}
+		void *mem = XMemAlloc( size, mem_xallocAttributes );
+		XMemSet( mem, 0, size );
+		return mem;
+	} while ( 0 );
+	return NULL;
 #else
 	void *mem = Mem_Alloc( size );
 	SIMDProcessor->Memset( mem, 0, size );
