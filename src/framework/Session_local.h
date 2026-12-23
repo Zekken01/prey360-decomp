@@ -414,6 +414,7 @@ public:
 	void				ExecuteMapChange( bool noFadeWipe = false );
 #ifdef _XENON
 	void				LoadMapChange( bool noFadeWipe );
+	void				ClearSubtitles( void );
 #endif
 	void				UnloadMap();
 #ifdef _XENON

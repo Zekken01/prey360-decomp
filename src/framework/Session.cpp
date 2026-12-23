@@ -2897,6 +2897,22 @@ void idSessionLocal::SetBytesNeededForMapLoad( const char *mapName, int bytesNee
 
 /*
 ===============
+idSessionLocal::ClearSubtitles
+
+XENON: inlined. The loop has to come from a function: a loop written in LoadMapChange makes the linker inline the calls
+behind it, which retail does not. Name UNVERIFIED
+===============
+*/
+void idSessionLocal::ClearSubtitles( void ) {
+	for ( int i = 0; i < 4; i++ ) {
+		subtitles[i].unknown00 = 0;
+		subtitles[i].endTime = 0;
+		subtitles[i].alpha = 0.0f;
+	}
+}
+
+/*
+===============
 idSessionLocal::ExecuteMapChange
 
 Performs the initialization of a game based on mapSpawnData, used for both single
@@ -3074,12 +3090,7 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 	EnsureDeathwalkMapExists();
 	AddDeathwalkServerInfo();
 
-	// clear subtitles
-	for ( i = 0; i < 4; i++ ) {
-		subtitles[i].unknown00 = 0;
-		subtitles[i].endTime = 0;
-		subtitles[i].alpha = 0.0f;
-	}
+	ClearSubtitles();
 	// HUMANHEAD END
 
 	currentMapName = fullMapName;

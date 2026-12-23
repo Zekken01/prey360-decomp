@@ -2896,21 +2896,19 @@ XENON: Venom's per-frame handling of the autosave, sign-in changes, accepted
 invites and a removed controller. Inlined into Frame in retail
 =================
 */
-static __forceinline void XenonFrame( void ) {
-	vxSaveGame &save = xenonSaveGame;
-
+static ID_INLINE void XenonFrame( vxUserState &user, vxSaveGame &save ) {
 	if ( save.unknown3C11 && save.Poll() ) {
 		save.unknown3C11 = false;
 	}
 
 	if ( sessLocal.mapSpawned ) {
-		if ( xenonUserState.systemUIOpen ) {
+		if ( user.systemUIOpen ) {
 			return;
 		}
 		if ( save.autosavePending ) {
 			int result = save.Begin( 7, xenonAutosaveBuffer, sessLocal.currentMapName.c_str() );
 			if ( result == -1 || result == -2 ) {
-				xenonUserState.unknown6C = 1;
+				user.unknown6C = 1;
 			}
 			if ( result == 1 ) {
 				save.Write( xenonAutosaveBuffer, sessLocal.WriteProfileSettings( xenonAutosaveBuffer ) );
@@ -2922,21 +2920,21 @@ static __forceinline void XenonFrame( void ) {
 			Mem_Free( xenonAutosaveBuffer );
 			xenonAutosaveBuffer = NULL;
 		}
-		if ( xenonUserState.unknown6C ) {
+		if ( user.unknown6C ) {
 			xenonMenuReason.reason = 9;
-			xenonUserState.unknown6C = 0;
+			user.unknown6C = 0;
 			xenonMenuReason.param = 0;
 			sessLocal.StartMenu( false );
 		}
-		if ( xenonUserState.signinChanged ) {
-			if ( xenonUserState.signinToggled ) {
+		if ( user.signinChanged ) {
+			if ( user.signinToggled ) {
 				int controller = g_VenomInputControllerID.GetInteger();
 				xenonNoSaving = 0;
 				if ( controller < 0 ) {
 					g_VenomInputControllerID.SetInteger( -2 - controller );
 				}
 				xenonMenuReason.reason = 6;
-				xenonUserState.signinToggled = 0;
+				user.signinToggled = 0;
 				xenonMenuReason.param = 6;
 				vxLive::GetInstance()->LeaveSession();
 				if ( !renderDevice.IsPresentBlocked() ) {
@@ -2947,9 +2945,9 @@ static __forceinline void XenonFrame( void ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
 				cmdSystem->ExecuteCommandBuffer();
 			}
-			xenonUserState.SigninChanged( false );
+			user.SigninChanged( false );
 		}
-		if ( xenonUserState.inviteAccepted ) {
+		if ( user.inviteAccepted ) {
 			if ( idAsyncNetwork::IsActive() ) {
 				vxLive *live = vxLive::GetInstance();
 				live->local.state = 0;
@@ -2961,7 +2959,7 @@ static __forceinline void XenonFrame( void ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
 				cmdSystem->ExecuteCommandBuffer();
 			} else if ( xenonMenuReason.reason != 5 ) {
-				xenonUserState.inviteAccepted = 0;
+				user.inviteAccepted = 0;
 				if ( sessLocal.mapSpawned && sessLocal.guiActive ) {
 					if ( sessLocal.guiActive == sessLocal.guiRestartMenu ) {
 						xenonMenuReason.reason = -1;
@@ -2977,8 +2975,8 @@ static __forceinline void XenonFrame( void ) {
 				}
 			}
 		}
-		if ( xenonUserState.controllerRemoved && !sessLocal.guiActive ) {
-			xenonUserState.controllerRemoved = false;
+		if ( user.controllerRemoved && !sessLocal.guiActive ) {
+			user.controllerRemoved = false;
 			if ( idAsyncNetwork::IsActive() ) {
 				idAsyncNetwork::ExecuteSessionCommand( "game_startmenu" );
 			} else {
@@ -2986,25 +2984,25 @@ static __forceinline void XenonFrame( void ) {
 			}
 		}
 	} else {
-		if ( xenonUserState.systemUIOpen || sessLocal.guiActive != sessLocal.guiRestartMenu ) {
+		if ( user.systemUIOpen || sessLocal.guiActive != sessLocal.guiRestartMenu ) {
 			return;
 		}
-		if ( xenonUserState.inviteAccepted && sessLocal.guiActive ) {
+		if ( user.inviteAccepted && sessLocal.guiActive ) {
 			xenonMenuReason.reason = -1;
 			xenonMenuReason.param = 0;
 			XenonDisconnect();
-		} else if ( xenonUserState.signinToggled ) {
+		} else if ( user.signinToggled ) {
 			int controller = g_VenomInputControllerID.GetInteger();
 			xenonNoSaving = 0;
 			if ( controller < 0 ) {
 				g_VenomInputControllerID.SetInteger( -2 - controller );
 			}
 			xenonMenuReason.reason = 6;
-			xenonUserState.signinToggled = 0;
+			user.signinToggled = 0;
 			xenonMenuReason.param = 6;
 			vxLive::GetInstance()->LeaveSession();
 			XenonDisconnect();
-			xenonUserState.SigninChanged( false );
+			user.SigninChanged( false );
 		}
 	}
 }
@@ -3042,7 +3040,7 @@ void idCommonLocal::Frame( void ) {
 		if ( wasActive && !idAsyncNetwork::IsActive() ) {
 			return;
 		}
-		XenonFrame();
+		XenonFrame( xenonUserState, xenonSaveGame );
 #else
 		idAsyncNetwork::RunFrame();
 #endif
