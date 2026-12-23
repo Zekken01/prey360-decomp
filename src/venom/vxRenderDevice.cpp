@@ -662,8 +662,8 @@ void vxRenderDevice::CreateTexture( int width, int height, int levels, idImage *
 	}
 	if ( SUCCEEDED( device->CreateTexture( width, height, levels, 0, format, D3DPOOL_MANAGED, (D3DTexture **)&image->texture, NULL ) ) ) {
 		image->d3dWidth = width;
-		image->d3dHeight = height;
 		image->d3dMemory = 0;
+		image->d3dHeight = height;
 		image->d3dLevels = image->texture->GetLevelCount();
 		textureMemory += image->d3dMemory;
 		numTextures++;
@@ -2097,10 +2097,18 @@ void vxRenderDevice::DrawRotatedQuad( float w, float h, float x, float y, float 
 		float right = x + wc;
 		float top = y - hs;
 		float bottom = y + hs;
-		v[0].xyz.Set( left - ws, top - hc, 0.0f );
-		v[1].xyz.Set( right - ws, bottom - hc, 0.0f );
-		v[2].xyz.Set( right + ws, bottom + hc, 0.0f );
-		v[3].xyz.Set( left + ws, top + hc, 0.0f );
+		v[0].xyz.x = left - ws;
+		v[1].xyz.x = right - ws;
+		v[2].xyz.x = right + ws;
+		v[3].xyz.x = left + ws;
+		v[0].xyz.y = top - hc;
+		v[1].xyz.y = bottom - hc;
+		v[2].xyz.y = bottom + hc;
+		v[3].xyz.y = top + hc;
+		v[0].xyz.z = 0.0f;
+		v[1].xyz.z = 0.0f;
+		v[2].xyz.z = 0.0f;
+		v[3].xyz.z = 0.0f;
 	} else {
 		double s = vxSin( angle );
 		double c = vxCos( angle );
@@ -3155,10 +3163,10 @@ Three seconds, with a short fade from and to black.
 void vxRenderDevice::LegalScreen( void ) {
 	bool fadeIn = true;
 	bool fadeOut = false;
-	int fadeOutStart = 0;
 	idImage *legal = globalImages->legalImage;
 	idImage *black = globalImages->blackImage;
 	int start = Sys_Milliseconds();
+	int fadeOutStart = 0;
 	float elapsed;
 
 	do {
@@ -3239,7 +3247,6 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		textY = renderDevice.height * 0.6641f;
 		w *= 0.5625f;
 		textW *= 0.5625f;
-		y = renderDevice.height * 0.5f;
 	} else {
 		x = renderDevice.width * 0.5f;
 		w = renderDevice.width * 0.85f;
@@ -3250,8 +3257,8 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
-		y = renderDevice.height * 0.5f;
 	}
+	y = renderDevice.height * 0.5f;
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
 	idImage *mask = globalImages->loadMaskImage;
@@ -3444,7 +3451,6 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		textY = renderDevice.height * 0.6641f;
 		w *= 0.5625f;
 		textW *= 0.5625f;
-		y = renderDevice.height * 0.5f;
 	} else {
 		x = renderDevice.width * 0.5f;
 		w = renderDevice.width * 0.85f;
@@ -3455,8 +3461,8 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
-		y = renderDevice.height * 0.5f;
 	}
+	y = renderDevice.height * 0.5f;
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
 	idImage *mask = globalImages->loadMaskImage;
