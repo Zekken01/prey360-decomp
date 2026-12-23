@@ -2877,7 +2877,6 @@ void vxRenderDevice::DrawBlurred( int pass ) {
 vxRenderDevice::DumpCubeTexture
 ================
 */
-__declspec( noinline )	// XENON: retail keeps the calls; the source form is a guess
 bool vxRenderDevice::DumpCubeTexture( idImage *image ) {
 	common->Printf( "--- Venom Cube DDS Out Skipped --- image: %s\n", image->imgName.c_str() );
 	return true;

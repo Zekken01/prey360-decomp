@@ -957,28 +957,13 @@ void vxLive::CheckTimeouts( void ) {
 }
 
 /*
-===========
-vxLive::JoinMatch
-===========
-*/
-bool vxLive::JoinMatch( int result, bool invited ) {
-	union {
-		XSESSION_SEARCHRESULT searchResult;
-		XINVITE_INFO invite;
-	};
-	int gameType;
+================
+vxLive::SelectStatsViews
 
-	xenonPlayerList.Clear();
-	local.controllerID = g_VenomInputControllerID.GetInteger();
-	joinedByInvite = invited;
-	local.privateSlot = invited;
-	AsyncStarted( 3 );
-	isHost = false;
-	ranked = cvarSystem->GetCVarBool( "si_RankedMatch" );
-	if ( invited ) {
-		ranked = false;
-	}
-	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+The leaderboards for the kind of match. Inlined; name UNVERIFIED
+================
+*/
+ID_INLINE void vxLive::SelectStatsViews( bool teams ) {
 	if ( teams ) {
 		if ( ranked ) {
 			statsViews[0] = 8;
@@ -1004,6 +989,32 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 			skillView = 0xFFFE0002;
 		}
 	}
+}
+
+/*
+===========
+vxLive::JoinMatch
+===========
+*/
+bool vxLive::JoinMatch( int result, bool invited ) {
+	union {
+		XSESSION_SEARCHRESULT searchResult;
+		XINVITE_INFO invite;
+	};
+	int gameType;
+
+	xenonPlayerList.Clear();
+	local.controllerID = g_VenomInputControllerID.GetInteger();
+	joinedByInvite = invited;
+	local.privateSlot = invited;
+	AsyncStarted( 3 );
+	isHost = false;
+	ranked = cvarSystem->GetCVarBool( "si_RankedMatch" );
+	if ( invited ) {
+		ranked = false;
+	}
+	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	SelectStatsViews( teams );
 	session130 = INVALID_HANDLE_VALUE;
 	session180 = INVALID_HANDLE_VALUE;
 	if ( !joinedByInvite ) {
@@ -1461,31 +1472,7 @@ bool vxLive::HostMatch( void ) {
 	int numPublic = maxPlayers - numPrivate;
 	ranked = cvarSystem->GetCVarBool( "si_rankedMatch" );
 	bool teams = ( type == 3 );
-	if ( teams ) {
-		if ( ranked ) {
-			statsViews[0] = 8;
-			statsViews[1] = 11;
-			statsViews[2] = 7;
-			skillView = 0xFFFF0003;
-		} else {
-			statsViews[0] = 6;
-			statsViews[1] = 5;
-			statsViews[2] = 4;
-			skillView = 0xFFFE0003;
-		}
-	} else {
-		if ( ranked ) {
-			statsViews[0] = 9;
-			statsViews[1] = 2;
-			statsViews[2] = 3;
-			skillView = 0xFFFF0002;
-		} else {
-			statsViews[0] = 14;
-			statsViews[1] = 1;
-			statsViews[2] = 10;
-			skillView = 0xFFFE0002;
-		}
-	}
+	SelectStatsViews( teams );
 	hostXnaddr = xnaddr;
 	unknown58 = unknown28;
 	map = mapIndex;

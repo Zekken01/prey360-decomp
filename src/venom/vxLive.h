@@ -163,6 +163,7 @@ public:
 	void				RemovePeer( int num );			// 0x827CDD38: drops a player from the match
 	void				CheckTimeouts( void );			// 0x827CE730
 	bool				JoinMatch( int result, bool invited );	// 0x827CEB80
+	void				SelectStatsViews( bool teams );
 	bool				JoinSystemLink( int result );	// 0x827CEFE0
 	void				ReadQuit( netadr_t from, const idBitMsg &msg );			// 0x827CF2C0
 	void				ReadPeerInfo( netadr_t from, const idBitMsg &msg );		// 0x827CF350: what SendPeerInfo answered
