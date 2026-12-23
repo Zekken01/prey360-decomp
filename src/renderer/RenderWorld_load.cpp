@@ -279,8 +279,8 @@ idRenderModel *idRenderWorldLocal::ParseShadowModel( idLexer *src ) {
 		tri->xenonGeometry.vertexes.firstVertex = 0;
 		if ( tri->xenonGeometry.indexes.indexSize == 2 ) {
 			unsigned short *shortIndexes = new unsigned short[tri->numIndexes];
-			for ( j = 0 ; j < tri->numIndexes ; j++ ) {
-				shortIndexes[j] = tri->indexes[j];
+			for ( int k = 0 ; k < tri->numIndexes ; k++ ) {
+				shortIndexes[k] = tri->indexes[k];
 			}
 			memcpy( indexData, shortIndexes, tri->numIndexes * sizeof( unsigned short ) );
 			delete[] shortIndexes;
