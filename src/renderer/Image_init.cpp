@@ -2627,6 +2627,15 @@ void idImageManager::PrintMemInfo( MemInfo_t *mi ) {
 
 #ifdef _XENON
 /*
+================
+idImageManager::ClearPrecacheList
+================
+*/
+void idImageManager::ClearPrecacheList( void ) {
+	precacheList.Empty();
+}
+
+/*
 ===============
 idImageManager::AddToPrecacheList
 ===============

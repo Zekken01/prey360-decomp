@@ -86,9 +86,10 @@ void vxStats::Reset( bool full ) {
 		achievementsRead = false;
 		readFailed = true;
 	}
+	byte *p = unknown170;
 	arcadeAwarded = false;
 	unknownC14 = 0;
-	memset( unknown170, 0, sizeof( unknown170 ) );
+	memset( p, 0, sizeof( unknown170 ) );
 	memset( &current, 0, sizeof( current ) );
 	current.local = true;
 	memset( achievements, 0, sizeof( achievements ) );

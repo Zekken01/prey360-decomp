@@ -551,11 +551,11 @@ void vxSoundEmitter::CheckForCompletion( int current44kHzTime ) {
 				}
 			}
 
+			hasActive = true;
+
 			if ( chan->parms.shakes > 0.0f ) {
 				hasShakes = true;
 			}
-
-			hasActive = true;
 		}
 	}
 
