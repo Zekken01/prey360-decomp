@@ -3360,6 +3360,21 @@ void vxRenderDevice::StartLoadingScreen( idSessionLocal *session ) {
 
 /*
 ================
+LoadingIdle
+
+XENON: what idAsyncNetwork::LoadingPacifier does, for LoadingScreenThread alone. The linker inlines the plain function
+there only when it has no other caller. UNVERIFIED name
+================
+*/
+static ID_INLINE void LoadingIdle( void ) {
+	if ( !uiReloadingGuis ) {
+		idAsyncNetwork::server.RunLoading();
+	}
+	vxLive::GetInstance()->RunFrame();
+}
+
+/*
+================
 vxRenderDevice::LoadingScreenThread
 
 Two rings that turn over the last frame of the game.
@@ -3451,11 +3466,7 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 		angle2 += 0.015f;
 		renderDevice.Present();
 		renderDevice.ReleaseThreadOwnership( 68306 );
-		// idAsyncNetwork::LoadingPacifier, written out: the linker inlines a plain function here only when this is its one caller
-		if ( !uiReloadingGuis ) {
-			idAsyncNetwork::server.RunLoading();
-		}
-		vxLive::GetInstance()->RunFrame();
+		LoadingIdle();
 		Sleep( 30 );
 	}
 	ExitThread( 1 );
