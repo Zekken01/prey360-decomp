@@ -2030,7 +2030,6 @@
 82746d98   2 MULTI  RESOLVED ?FreeUnknownTextures@vxRenderDevice@@QAAXXZ
 82746f18   0 NONE   RESOLVED ?IdentityMatrix@vxRenderDevice@@QAAXPAM@Z
 82747010   2 MULTI  RESOLVED ?FreeVertexDecls@vxRenderDevice@@QAAXXZ
-82747400   3 NONE   CALLED   ?CreateTexture@vxRenderDevice@@QAAXHHHPAVidImage@@W4_D3DFORMAT@@H@Z
 82747a48   2 NONE   CALLED   ?AllocShadowVertexes@vxRenderDevice@@QAAXHPAUvxVertexStream_t@@PAPAX@Z
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
 82749348  18 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
