@@ -2633,6 +2633,14 @@ const char *vxLive::MapName( int map ) {
 
 /*
 ===========
+vxLive::vxLive
+===========
+*/
+vxLive::vxLive( void ) {
+}
+
+/*
+===========
 vxLive::MapContent
 ===========
 */

@@ -110,6 +110,8 @@ extern bool			xenonMapKnown[64];				// 0x829D5054: whether this console has the 
 
 class vxLive {
 public:
+						vxLive( void );
+
 	static vxLive *		GetInstance( void );			// 0x827D4490
 	bool				Init( void );					// 0x827D4688
 	void				RunFrame( void );				// 0x827D9020: run by idAsyncNetwork::RunFrame. UNVERIFIED names

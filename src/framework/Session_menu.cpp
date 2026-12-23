@@ -1832,58 +1832,58 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			if ( guiActive->State().GetBool( "lanSet" ) ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "LANScan" );
 			} else {
-				idAsyncNetwork::client.serverList.NetScan( );
+				idAsyncNetwork::GetServerList()->NetScan( );
 			}
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "FilterServers" ) ) {
-			idAsyncNetwork::client.serverList.ApplyFilter( );
+			idAsyncNetwork::GetServerList()->ApplyFilter( );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortServerName" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_SERVERNAME );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_SERVERNAME );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortPB" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_PUNKBUSTER );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_PUNKBUSTER );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortLocked" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_LOCKED );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_LOCKED );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortGame" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_GAME );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_GAME );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortPlayers" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_PLAYERS );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_PLAYERS );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortPing" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_PING );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_PING );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortGameType" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_GAMETYPE );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_GAMETYPE );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "sortMap" ) ) {
-			idAsyncNetwork::client.serverList.SetSorting( SORT_MAP );
+			idAsyncNetwork::GetServerList()->SetSorting( SORT_MAP );
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "serverList" ) ) {
-			idAsyncNetwork::client.serverList.GUIUpdateSelected();
+			idAsyncNetwork::GetServerList()->GUIUpdateSelected();
 			continue;
 		}
 
@@ -3109,7 +3109,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				vcmd = args.Argv( icmd++ );
 			}
 			// filtering PB based on enabled/disabled
-			idAsyncNetwork::client.serverList.ApplyFilter( );
+			idAsyncNetwork::GetServerList()->ApplyFilter( );
 			continue;
 		}
 
