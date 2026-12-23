@@ -724,7 +724,8 @@ void HH_DeformWindBlast( const viewDef_t *view, const renderEntity_t *ent, srfTr
 		idVec3 v;
 		v = tri->verts[i].xyz;
 		float len = v.NormalizeFast();
-		tri->verts[i].xyz *= mat;
+		const idMat3 &m = mat;		// the reference decides the operand order of the last sum
+		tri->verts[i].xyz *= m;
 		tri->verts[i].xyz += idVec3( len / height * gust, 0.0f, 0.0f );
 	}
 }

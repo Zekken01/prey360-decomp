@@ -726,9 +726,12 @@ bool idRenderWorldLocal::CullLightByPortals( const idRenderLightLocal *light, co
 
 		// check against frustum planes
 		for ( i = 0; i < ps->numPortalPlanes - 1; i++ ) {
+#ifdef _XENON
+			const idPlane &plane = ps->portalPlanes[i];
+#endif
 			for ( j = 0; j < tri->numVerts; j++ ) {
 #ifdef _XENON
-				if ( R_PlaneDistance( ps->portalPlanes[i], tri->verts[j].xyz ) < 0.0f ) {
+				if ( R_PlaneDistance( plane, tri->verts[j].xyz ) < 0.0f ) {
 #else
 				d = ps->portalPlanes[i].Distance( tri->verts[j].xyz );
 				if ( d < 0.0f ) {
