@@ -169,3 +169,13 @@
 8260d700 ?AnimName@idAnimBlend@@QBAPBDXZ
 8260d760 ?AnimFullName@idAnimBlend@@QBAPBDXZ
 825e40a0 ?TranslationWithExceptions@idClip@@QAA_NAAUtrace_s@@ABVidVec3@@1PAVidEntity@@PBVidClipModel@@ABVidMat3@@HPBV4@@Z
+82487950 ?HidePlayerIcons@hhSpiritProxy@@QAAXXZ
+82487958 ?SetFling@hhMPDeathProxy@@QAAXABVidVec3@@0@Z
+826f97d8 ?SetState@idActor@@QAAXPBD@Z
+82700d58 ?CallStartup@idWindow@@QAAXXZ
+82700d80 ?SetParent@idWindow@@QAAXPAV1@@Z
+8272ae38 ??1SSDAstronaut@@UAA@XZ
+829083c8 ??__EquickWeaponCVar0@@YAXXZ
+82908438 ??__EquickWeaponCVar1@@YAXXZ
+829084a8 ??__EquickWeaponCVar2@@YAXXZ
+82908518 ??__EquickWeaponCVar3@@YAXXZ
