@@ -1140,12 +1140,7 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 		dist = distance;
 	}
 
-	bool inRange;
-	if ( chan->parms.maxDistance == 0.0f || global || dist < chan->parms.maxDistance ) {
-		inRange = true;
-	} else {
-		inRange = false;
-	}
+	bool inRange = chan->parms.maxDistance == 0.0f || global || dist < chan->parms.maxDistance;
 
 	if ( !subtitleActive[ch] ) {
 		if ( !inRange ) {

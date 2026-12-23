@@ -563,7 +563,9 @@ void vxSoundWorld::ResolveOrigin( const int stackDepth, const soundPortalTrace_t
 			occlusions++;
 			idVec3 portalSrc = rw->GetGamePortalSrc( re.portalHandle );
 			idVec3 portalDst = rw->GetGamePortalDst( re.portalHandle );
-			ResolveOrigin( stackDepth+1, &newStack, otherArea, dist+(portalSrc-soundOrigin).LengthFast()+occlusionDistance, occlusions, portalDst, def );
+			idVec3 ptlen = portalSrc - soundOrigin;
+			float ptlenLength = ptlen.LengthFast();
+			ResolveOrigin( stackDepth+1, &newStack, otherArea, dist+ptlenLength+occlusionDistance, occlusions, portalDst, def );
 			continue;
 		}
 
