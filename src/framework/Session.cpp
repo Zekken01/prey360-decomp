@@ -2905,7 +2905,7 @@ Exits with mapSpawned = true
 ===============
 */
 #ifdef _XENON
-void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
+void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 	int		i;
 
 	xenonMapChangeFailed = false;
@@ -3046,21 +3046,22 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 		fileSystem->VenomFileSystem58();
 	}
 	fileSystem->VenomFileSystem57( pakName );
+	bool opened = true;
 	if ( ven_UseBinPaks.GetBool() ) {
-		bool opened = fileSystem->VenomFileSystem60( pakName );
+		opened = fileSystem->VenomFileSystem60( pakName );
 		if ( IsMultiplayer() ) {
 			opened &= fileSystem->VenomFileSystem60( "contentchars" );
 		}
-		if ( !opened ) {
-			xenonMenuReason.reason = 6;
-			xenonMenuReason.param = 5;
-			renderDevice.SetPresentDisabled( false );
-			renderDevice.AcquireThreadOwnership( 0 );
-			vxLive::GetInstance()->EndSession( true, false );
-			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
-			xenonMapChangeFailed = true;
-			return;
-		}
+	}
+	if ( !opened ) {
+		xenonMenuReason.reason = 6;
+		xenonMenuReason.param = 5;
+		renderDevice.SetPresentDisabled( false );
+		renderDevice.AcquireThreadOwnership( 0 );
+		vxLive::GetInstance()->EndSession( true, false );
+		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+		xenonMapChangeFailed = true;
+		return;
 	}
 
 	if ( renderSettings.mapName == "game/roadhouse" ) {
@@ -3238,6 +3239,18 @@ void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {
 
 	common->Printf( "*--- Map Loaded Successfully ---*\n" );	// HUMANHEAD
 	UseGamePad();
+}
+
+/*
+===============
+idSessionLocal::ExecuteMapChange
+
+XENON: retail has the body in a function of its own, which every caller reaches directly. Which of the two has this name is
+UNVERIFIED.
+===============
+*/
+void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {		// 0x828141F0
+	LoadMapChange( noFadeWipe );
 }
 #else
 void idSessionLocal::ExecuteMapChange( bool noFadeWipe ) {

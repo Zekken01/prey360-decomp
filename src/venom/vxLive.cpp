@@ -417,9 +417,12 @@ vxLive::OnSystemUI
 */
 void vxLive::OnSystemUI( BOOL open ) {
 	xenonUserState.systemUIOpen = open;
-	if ( xenonUserState.unknown24 == 0 && !open ) {
+	do {	// leaves early, so the linker does not inline the start alone
+		if ( xenonUserState.unknown24 != 0 || open ) {
+			break;
+		}
 		xenonUserState.unknown24 = 1;
-	}
+	} while ( 0 );
 }
 
 /*

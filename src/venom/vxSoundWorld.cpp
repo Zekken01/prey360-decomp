@@ -990,7 +990,11 @@ void vxSoundWorld::ReadFromSaveGame( idFile *savefile ) {
 	savefile->ReadInt( savedSoundTime );
 
 	// we will adjust the sound starting times from those saved with the demo
-	currentSoundTime = soundSystemLocal.GetHardwareTime();
+	if ( soundSystemLocal.snd_audio_hw ) {
+		currentSoundTime = soundSystemLocal.CurrentSoundTime;
+	} else {
+		currentSoundTime = idMath::FtoiFast( (float)Sys_Milliseconds() * 176.4f );	// GetCurrent44kHzTime, which retail expands only here
+	}
 	soundTimeOffset = currentSoundTime - savedSoundTime;
 
 	// at the end of the level load we unpause the sound world and adjust the sound starting times once more

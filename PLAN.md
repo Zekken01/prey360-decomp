@@ -783,6 +783,12 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   inlined it. `tools/orphans.py` lists them.
 - `memcpy( &c, *text, sizeof( c ) )` with a separate pointer step orders a compare before the store of the pointer;
   `*(*text)++` stores first (`vxPak::ReadLine`).
+- **Inlining seems to follow the estimated frequency of the block.** Each early exit (`return`, `continue`) makes the code behind it
+  colder, and below a threshold plain functions stay calls. In `HandleMainMenuCommands` string destructors are inlined up to the
+  lobby code and called after it. In the 360 body of `ExecuteMapChange` (0x82812A38) retail calls `Sys_Milliseconds` at all four
+  places, ours at one. The test for a missing pak outside of `if ( ven_UseBinPaks )` gave that one. Dead code behind a stub, plain static helpers and
+  other loop forms do not change it.
+- 0x828141F0 is a one-instruction function that jumps to that body, so `ExecuteMapChange` is two functions.
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 

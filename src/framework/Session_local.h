@@ -412,6 +412,9 @@ public:
 	void				SetBytesNeededForMapLoad( const char *mapName, int bytesNeeded );
 
 	void				ExecuteMapChange( bool noFadeWipe = false );
+#ifdef _XENON
+	void				LoadMapChange( bool noFadeWipe );
+#endif
 	void				UnloadMap();
 #ifdef _XENON
 	void				UseGamePad( void );

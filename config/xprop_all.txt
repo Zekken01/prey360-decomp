@@ -763,7 +763,6 @@
 8231bef0   0 NONE   PAIRED   ?GetUnsignedLongValue@idToken@@QAAKXZ
 8231c080   9 MULTI  RESOLVED ?SetOrder@?$idCurve_BSpline@VidVec3@@@@UAAXH@Z
 824104a0   3 NONE   CALLED   ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
-82412798   3 NONE   CALLED   ?ReadFromSaveGame@vxSoundWorld@@UAAXPAVidFile@@@Z
 82414d78   3 NONE   CALLED   ?ReadMMIOXMA@idWaveFile@@AAAHXZ
 824157a0   3 MULTI  RESOLVED ?GetSubNameFromIndex@vxSoundSystem@@UAAPBDH@Z
 824157d8   3 MULTI  RESOLVED ?GetDefaultDeviceName@vxSoundSystem@@UAAPBDXZ
@@ -1995,7 +1994,6 @@
 82740be8   3 MULTI  RESOLVED ?Unlock@idAudioHardwareXenon@@UAA_NPAXI@Z
 82740c40   0 NONE   PAIRED   ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
 82740da0   0 NONE   PAIRED   ??1idTimeLineEvent@@QAA@XZ
-82740fc8   0 NONE   PAIRED   ?Net_SockadrToNetadr@@YAXPAUsockaddr@@PAUnetadr_t@@@Z
 827416e0   1 MULTI  RESOLVED ??1idPort@@UAA@XZ
 82742e78   3 MULTI  RESOLVED ?StartProcess@idSysLocal@@UAAXPBD_N@Z
 827430d8   6 MULTI  RESOLVED ?Sys_Error@@YAXPBDZZ
@@ -2232,7 +2230,8 @@
 8280fcf0   3 MULTI  RESOLVED ?ToggleHelp_f@@YAXABVidCmdArgs@@@Z
 82811618   3 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 82811e78   3 NONE   CALLED   ?Load@vxLoadScreens@@QAAXPBD@Z
-82812a38  13 NONE   CALLED   ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
+82812a38  16 NONE   CALLED   ?LoadMapChange@idSessionLocal@@QAAX_N@Z
+828141f0   0 MULTI  RESOLVED ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
 82818a70   3 MULTI  RESOLVED ?BackgroundDownload@idFileSystemLocal@@UAAXPAUbackgroundDownload_s@@@Z
 82818a78   3 MULTI  RESOLVED ?StartBackgroundDownloadThread@idFileSystemLocal@@UAAXXZ
 82828660   3 MULTI  RESOLVED ?Timestamp@idFile_InZip@@UAAIXZ

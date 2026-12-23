@@ -141,7 +141,6 @@
   12    852    856 82904a60 ?TraceThroughAxialBSPTree_r@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@MMAAVidVec3@@2@Z
   12   3060   3060 82854b58 ?LocalizeSub@idCommonLocal@@QAAHPBDAAVidLangDict@@_N@Z
   12   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
-  13     68     64 82740fc8 ?Net_SockadrToNetadr@@YAXPAUsockaddr@@PAUnetadr_t@@@Z
   13    180    192 82157860 ?Alloc@?$idBlockAlloc@UclipLink_s@@$0EAA@@@QAAPAUclipLink_s@@XZ
   13    784    784 82811e78 ?Load@vxLoadScreens@@QAAXPBD@Z
   13   2440   2440 827c0090 ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z

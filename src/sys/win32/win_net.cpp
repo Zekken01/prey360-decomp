@@ -156,9 +156,9 @@ Net_SockadrToNetadr
 ====================
 */
 void Net_SockadrToNetadr( struct sockaddr *s, netadr_t *a ) {
-	unsigned int ip = ((struct sockaddr_in *)s)->sin_addr.s_addr;
-	*(unsigned int *)&a->ip = ip;
+	// XENON: the callers copy the address
 	if (s->sa_family == AF_INET) {
+		unsigned int ip = ((struct sockaddr_in *)s)->sin_addr.s_addr;
 		a->port = htons( ((struct sockaddr_in *)s)->sin_port );
 		// we store in network order, that loopback test is host order..
 		ip = ntohl( ip );
@@ -328,6 +328,7 @@ int NET_IPSocket( const char *net_interface, int port, netadr_t *bound_to ) {
 	if ( bound_to ) {
 		int len = sizeof( address );
 		getsockname( newsocket, (sockaddr *)&address, &len );
+		*(unsigned int *)&bound_to->ip = address.sin_addr.s_addr;
 		Net_SockadrToNetadr( (sockaddr *)&address, bound_to );
 	}
 
@@ -602,6 +603,7 @@ bool Net_GetUDPPacket( int netSocket, netadr_t &net_from, char *data, int &size,
 	} else
 #endif
 	{
+		*(unsigned int *)&net_from.ip = ((struct sockaddr_in *)&from)->sin_addr.s_addr;
 		Net_SockadrToNetadr( &from, &net_from );
 	}
 
@@ -795,6 +797,7 @@ bool Sys_StringToNetAdr( const char *s, netadr_t *a, bool doDNSResolve ) {
 		return false;
 	}
 	
+	*(unsigned int *)&a->ip = ((struct sockaddr_in *)&sadr)->sin_addr.s_addr;
 	Net_SockadrToNetadr( &sadr, a );
 	return true;
 #endif
