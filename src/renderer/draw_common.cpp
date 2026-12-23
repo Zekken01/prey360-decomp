@@ -1577,6 +1577,26 @@ void RB_DrawGlowOverlay( void ) {
 
 /*
 ==================
+RB_SetVertexParms
+
+XENON: inlined in RB_STD_T_RenderShaderPasses. With the loop written out there, the linker inlines more of the
+calls behind it than retail has. UNVERIFIED name
+==================
+*/
+#ifdef _XENON
+ID_INLINE void RB_SetVertexParms( const newShaderStage_t *newStage, const float *regs ) {
+	for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
+		float	parm[4];
+		parm[0] = regs[ newStage->vertexParms[i][0] ];
+		parm[1] = regs[ newStage->vertexParms[i][1] ];
+		parm[2] = regs[ newStage->vertexParms[i][2] ];
+		parm[3] = regs[ newStage->vertexParms[i][3] ];
+		renderDevice.GetDevice()->SetVertexShaderConstantF( 18 + i, parm, 1 );
+	}}
+#endif
+
+/*
+==================
 RB_STD_T_RenderShaderPasses
 
 This is also called for the generated 2D rendering
@@ -1708,14 +1728,8 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 
 			renderDevice.SetMaterialVertexShader( newStage->vertexProgram );
 
-			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
-				float	parm[4];
-				parm[0] = regs[ newStage->vertexParms[i][0] ];
-				parm[1] = regs[ newStage->vertexParms[i][1] ];
-				parm[2] = regs[ newStage->vertexParms[i][2] ];
-				parm[3] = regs[ newStage->vertexParms[i][3] ];
-				renderDevice.GetDevice()->SetVertexShaderConstantF( 18 + i, parm, 1 );
-			}
+			RB_SetVertexParms( newStage, regs );
+
 
 			for ( int i = 0 ; i < newStage->numFragmentProgramImages ; i++ ) {
 				if ( newStage->fragmentProgramImages[i] ) {

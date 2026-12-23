@@ -3014,19 +3014,17 @@ const float vertexShaderConstants[4][4] = {	// 0x82091938
 };
 
 void vxRenderDevice::SetBuffer( int buffer ) {
-	D3DCOLOR color;
 	D3DVECTOR4 *constants;
 
 	unknown40 = true;
 	if ( renderSettings.fillMode == D3DFILL_WIREFRAME ) {
-		color = D3DCOLOR_ARGB( 255, 64, 64, 64 );
+		xenonClearColor = D3DCOLOR_ARGB( 255, 64, 64, 64 );
 	} else if ( renderSettings.overrideClearColor ) {
-		color = renderSettings.clearColor;
+		xenonClearColor = renderSettings.clearColor;
 	} else {
-		color = 0;
+		xenonClearColor = 0;
 	}
-	xenonClearColor = color;
-	device->Clear( 0, NULL, D3DCLEAR_TARGET, color, 1.0f, 1 );
+	device->Clear( 0, NULL, D3DCLEAR_TARGET, xenonClearColor, 1.0f, 1 );
 	ApplyGamma( 1.0f );
 
 	device->GpuOwnPixelShaderConstantF( 12, 20 );
@@ -3254,7 +3252,7 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		h = renderDevice.height * 0.85f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
-		textY = renderDevice.height * 0.6641f;
+		textY = renderDevice.height * ( 66.41f / 100.0f );
 		w *= 0.5625f;
 		textW *= 0.5625f;
 	} else {
@@ -3263,7 +3261,7 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		h = renderDevice.height * 0.01f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
-		textY = renderDevice.height * 0.6641f;
+		textY = renderDevice.height * ( 66.41f / 100.0f );
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
@@ -3482,7 +3480,7 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		h = renderDevice.height * 0.85f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
-		textY = renderDevice.height * 0.6641f;
+		textY = renderDevice.height * ( 66.41f / 100.0f );
 		w *= 0.5625f;
 		textW *= 0.5625f;
 	} else {
@@ -3491,7 +3489,7 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		h = renderDevice.height * 0.01f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
-		textY = renderDevice.height * 0.6641f;
+		textY = renderDevice.height * ( 66.41f / 100.0f );
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
@@ -3525,8 +3523,6 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		renderDevice.SetUnknown34( FALSE );
 		renderDevice.SetTextureEnabled( FALSE );
 		renderDevice.SetUnknown3C( FALSE );
-		backEndCache.vertexShader = NULL;
-		backEndCache.pixelShader = NULL;
 		renderDevice.SetFixedVertexShader();
 		renderDevice.SetFixedPixelShader();
 		renderDevice.SetVertexDecl();
