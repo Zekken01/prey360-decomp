@@ -853,7 +853,9 @@ idStr vxPak::ReadLine( char **text ) {
 	bool more = true;
 
 	while ( more ) {
-		char c = *(*text)++;
+		char c;
+		memcpy( &c, *text, sizeof( c ) );
+		*text += sizeof( c );
 		if ( c != '\n' ) {
 			line += c;
 		} else {

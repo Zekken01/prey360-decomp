@@ -775,6 +775,14 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   and stores, and changes nothing else. Generated code does not depend on the rest of the image: of 12,872 functions of
   equal size in two of our links 28 differed, nearly all with changed source.
 - A repeated 4-instruction epilogue in the middle of a function is an explicit `return` at the end of that block.
+- **Saved registers swapped with otherwise equal code:** a value has one more use than in our source, one that leaves no
+  instruction. It passes through the parameter of an inlined member (`vxPak::OpenPakFile` finished three pak loaders) or
+  goes to a call as an unused argument that already sits in its register (`vxSoundCache::EndLevelLoad( mapstring )`).
+  Calls to empty functions do not have this effect.
+- **Uncalled functions in retail are evidence.** Because of `/Gy-` a helper stays in the image although every caller
+  inlined it. `tools/orphans.py` lists them.
+- `memcpy( &c, *text, sizeof( c ) )` with a separate pointer step orders a compare before the store of the pointer;
+  `*(*text)++` stores first (`vxPak::ReadLine`).
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 

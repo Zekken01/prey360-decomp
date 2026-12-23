@@ -774,7 +774,6 @@
 82415a18   2 MULTI  RESOLVED ?CleanSoundName@@YAXPBDPADH@Z
 82415ac0   3 MULTI  RESOLVED ?PrintMemInfo@vxSoundSystem@@UAAXPAUMemInfo_t@@@Z
 82415c68   0 NONE   RESOLVED ?ProcessSample@SoundFX_Lowpass@@UAAXPAM0@Z
-82417910   3 NONE   CALLED   ?EndLevelLoad@vxSoundSystem@@UAAXPBD@Z
 82418500   3 MULTI  RESOLVED ?GetParms@idSoundShader@@UBAPBUsoundShaderParms_t@@XZ
 82418558   3 MULTI  RESOLVED ?GetMaxDistance@idSoundShader@@UBAMXZ
 82418560   3 MULTI  RESOLVED ?GetMinDistance@idSoundShader@@UBAMXZ
@@ -2068,6 +2067,7 @@
 82754d90   3 NONE   RESOLVED ?R_ReverseTriangles@@YAXPAUsrfTriangles_s@@@Z
 827599f0   7 NONE   RESOLVED ?RB_ClearDebugText@@YAXH@Z
 8275a2a8   0 ?      PAIRED   __unwind$2534290
+8275abd8  15 MULTI  RESOLVED ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z
 8275d7b0  37 MULTI  RESOLVED ?R_ClearedFrameAlloc@@YAPAXH@Z
 8275d810  36 MULTI  RESOLVED ?R_ClearedStaticAlloc@@YAPAXH@Z
 8275eea0   6 NONE   CALLED   ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
@@ -2167,7 +2167,6 @@
 827aa580   0 NONE   PAIRED   ?AddCompressedImage@idImageManager@@QAAXPBD_N@Z
 827ad120   2 NONE   RESOLVED ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z
 827ad6b0   2 MULTI  RESOLVED ?R_DefaultImage@@YAXPAVidImage@@@Z
-827af990   3 NONE   CALLED   ?RB_T_Shadow@@YAXPBUdrawSurf_s@@@Z
 827b1ac0   3 NONE   CALLED   ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
 827b1f38   3 NONE   CALLED   ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
 827b35a8   2 NONE   CALLED   ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
@@ -2184,25 +2183,20 @@
 827b5150   1 MULTI  RESOLVED ??1idCinematic@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
 827b7510   3 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
-827bff00  15 NONE   CALLED   ?ReadLine@vxPak@@QAA?AVidStr@@PAPAD@Z
-827c0090   9 NONE   CALLED   ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
+827bff00  33 NONE   CALLED   ?ReadLine@vxPak@@QAA?AVidStr@@PAPAD@Z
+827c0090  18 NONE   CALLED   ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
 827c0f98   5 NONE   CALLED   ?BuildMapList@vxPak@@QAA_NXZ
-827c59c8   0 NONE   PAIRED   ?LoadPak3@vxPak@@QAA_NPBD_N@Z
-827c5dd8   3 NONE   CALLED   ?LoadPak1@vxPak@@QAA_NPBD_N@Z
-827c61e8   3 NONE   CALLED   ?LoadPak0@vxPak@@QAA_NPBD_N@Z
 827c7818   2 NONE   CALLED   ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
 827c8758   3 NONE   CALLED   ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
 827c8a00   3 NONE   CALLED   ?MountContent@vxPak@@QAA_NKPA_K@Z
 827ca8e8   9 NONE   CALLED   ?Open@vxPak@@QAA_NPBD@Z
 827cb2b8   3 NONE   CALLED   ?SetPath@vxPakFile@@QAAXPBD_N@Z
-827cbb40   0 NONE   PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
+827cbb40   0 ?      PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
 827cc230   3 NONE   CALLED   ?SendPeerInfo@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
-827cc758   3 NONE   CALLED   ?AnswerSearch@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827cdd38   9 NONE   CALLED   ?RemovePeer@vxLive@@QAAXH@Z
 827ceb80   0 NONE   PAIRED   ?JoinMatch@vxLive@@QAA_NH_N@Z
 827cf708   3 NONE   CALLED   ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827d2178   3 NONE   CALLED   ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
-827d3ae8   0 NONE   PAIRED   ?SplitAwards@vxLive@@QAAXPAUvxAward_t@@H@Z
 827d4680   3 MULTI  RESOLVED ?ListLiveServers_f@@YAXABVidCmdArgs@@@Z
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
@@ -2212,7 +2206,7 @@
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
 827dd620   2 MULTI  RESOLVED ?GetClientTimeSinceLastInput@idAsyncServer@@QBAHH@Z
 827dd670   2 MULTI  RESOLVED ?GetClientTimeSinceLastPacket@idAsyncServer@@QBAHH@Z
-827dd778   5 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
+827dd778   7 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
 827de718   0 NONE   RESOLVED ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z
 827e2e98   4 NONE   RESOLVED ?ConnectionlessMessage@idAsyncServer@@AAA_NUnetadr_t@@ABVidBitMsg@@@Z
 827e34c8   4 NONE   RESOLVED ?ExecuteMapChange@idAsyncServer@@QAAXXZ
@@ -2232,6 +2226,7 @@
 827f10e0   0 MULTI  RESOLVED ?GetInstance@vxStats@@SAPAV1@XZ
 827f1288   3 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
 827f3c28   3 NONE   RESOLVED ?LevelStarted@vxStats@@QAAXPBD_N@Z
+827f43a0   0 NONE   PAIRED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 827fd7f0  10 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 82806e58   0 MULTI  RESOLVED ?GetDeaths@vxPlayerList@@QAAHD@Z
@@ -2250,7 +2245,6 @@
 8280d538   0 NONE   PAIRED   ?UpdateProfile@idSessionLocal@@QAAHXZ
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
 8280fcf0   3 MULTI  RESOLVED ?ToggleHelp_f@@YAXABVidCmdArgs@@@Z
-828103e8   6 NONE   CALLED   ?Draw@idSessionLocal@@QAAXXZ
 82811618   3 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 82811e78   3 NONE   CALLED   ?Load@vxLoadScreens@@QAAXPBD@Z
 82812a38  13 NONE   CALLED   ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
@@ -2310,7 +2304,7 @@
 828327e0   3 NONE   CALLED   ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
 82832988   3 MULTI  RESOLVED ?DefaultDefinition@idDeclParticle@@UBAPBDXZ
 82833958   3 NONE   RESOLVED ?ParticleOrigin@idParticleStage@@QBAXPAUparticleGen_t@@AAVidVec3@@@Z
-82834478   3 NONE   CALLED   ?ParticleVerts@idParticleStage@@QBAHPAUparticleGen_t@@VidVec3@@PAVidDrawVert@@@Z
+82834478   3 NONE   RESOLVED ?ParticleVerts@idParticleStage@@QBAHPAUparticleGen_t@@VidVec3@@PAVidDrawVert@@@Z
 82834b48   3 NONE   RESOLVED ?GetStageBounds@idDeclParticle@@AAAXPAVidParticleStage@@PAVidDrawVert@@@Z
 828357b8   2 NONE   CALLED   ?RebuildTextSource@idDeclAF@@AAA_NXZ
 82836b58   3 MULTI  RESOLVED ?Print@idDeclLocal@@MBAXXZ
@@ -2403,7 +2397,6 @@
 82870a28   3 MULTI  RESOLVED ?MatX_LowerTriangularSolve@idSIMD_Xenon@@UAIXABVidMatX@@PAMPBMHH@Z
 828712a8   3 MULTI  RESOLVED ?MatX_TransposeMultiplyMatX@idSIMD_Xenon@@UAIXAAVidMatX@@ABV2@1@Z
 828735a8   3 MULTI  RESOLVED ?MatX_MultiplyMatX@idSIMD_Xenon@@UAIXAAVidMatX@@ABV2@1@Z
-82875e18   3 NONE   CALLED   ?NormalizeTangents@idSIMD_Xenon@@UAIXPAVidDrawVert@@H@Z
 82876328   3 MULTI  RESOLVED ?DeriveUnsmoothedTangents@idSIMD_Xenon@@UAIXPAVidDrawVert@@PBUdominantTri_s@@H@Z
 82876468   3 MULTI  RESOLVED ?MatX_TransposeMultiplySubVecX@idSIMD_Xenon@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
 82876fc0   3 MULTI  RESOLVED ?MatX_TransposeMultiplyAddVecX@idSIMD_Xenon@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
@@ -2550,7 +2543,6 @@
 828d1a10   0 NONE   RESOLVED ?R_CreatePrivateShadowCache@@YAXPAUsrfTriangles_s@@@Z
 828d8f5c   0 ?      PAIRED   __catch$2552208
 828dbad0   0 MULTI  RESOLVED ??1vxVoice@@QAA@XZ
-828dc178   3 NONE   CALLED   ?BuildMessage@vxVoice@@QAAH_K@Z
 828dc558   3 MULTI  RESOLVED ?ClientGetIncomingRate@idNetworkSystem@@UAAHXZ
 828dc590   3 MULTI  RESOLVED ?ClientGetOutgoingRate@idNetworkSystem@@UAAHXZ
 828dc610   3 MULTI  RESOLVED ?ClientGetPrediction@idNetworkSystem@@UAAHXZ
@@ -2662,7 +2654,7 @@
 82907be0   3 MULTI  RESOLVED ??__E?com_minTics@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907c50   4 MULTI  RESOLVED ??__E?com_showTics@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907cc0   5 MULTI  RESOLVED ??__E?com_fixedTic@idSessionLocal@@2VidCVar@@A@@YAXXZ
-82907d30   3 MULTI  RESOLVED ??__E?com_skipGameDraw@idSessionLocal@@2VidCVar@@A@@YAXXZ
+82907d30   4 MULTI  RESOLVED ??__E?com_skipGameDraw@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907da0   5 MULTI  RESOLVED ??__E?com_wipeSeconds@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907e10   3 MULTI  RESOLVED ??__E?com_guid@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82907e80   4 MULTI  RESOLVED ??__E?g_subtitles@idSessionLocal@@2VidCVar@@A@@YAXXZ
@@ -2837,7 +2829,7 @@
 8290d3a8   5 MULTI  RESOLVED ??__Er_lightScale@@YAXXZ
 8290d418   5 MULTI  RESOLVED ??__Er_lightSourceRadius@@YAXXZ
 8290d488   5 MULTI  RESOLVED ??__Er_flareSize@@YAXXZ
-8290d4f8   3 MULTI  RESOLVED ??__Er_useExternalShadows@@YAXXZ
+8290d4f8   5 MULTI  RESOLVED ??__Er_useExternalShadows@@YAXXZ
 8290d568   4 MULTI  RESOLVED ??__Er_useOptimizedShadows@@YAXXZ
 8290d5d8   4 MULTI  RESOLVED ??__Er_useScissor@@YAXXZ
 8290d648   3 MULTI  RESOLVED ??__Er_useCombinerDisplayLists@@YAXXZ
@@ -4857,7 +4849,7 @@
 82933138   3 MULTI  RESOLVED ??__F?com_minTics@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82933150   2 MULTI  RESOLVED ??__F?com_showTics@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82933168   2 MULTI  RESOLVED ??__F?com_fixedTic@idSessionLocal@@2VidCVar@@A@@YAXXZ
-82933180   3 MULTI  RESOLVED ??__F?com_skipGameDraw@idSessionLocal@@2VidCVar@@A@@YAXXZ
+82933180   2 MULTI  RESOLVED ??__F?com_skipGameDraw@idSessionLocal@@2VidCVar@@A@@YAXXZ
 82933198   2 MULTI  RESOLVED ??__F?com_wipeSeconds@idSessionLocal@@2VidCVar@@A@@YAXXZ
 829331b0   3 MULTI  RESOLVED ??__F?com_guid@idSessionLocal@@2VidCVar@@A@@YAXXZ
 829331c8   2 MULTI  RESOLVED ??__F?g_subtitles@idSessionLocal@@2VidCVar@@A@@YAXXZ

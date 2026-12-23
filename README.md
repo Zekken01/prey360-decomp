@@ -10,20 +10,20 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 XDK libraries, which are linked in as shipped and never need decompiling, that is almost nine tenths of
 the code there is to write (94%).
 
-![done](https://img.shields.io/badge/done-62.9%25-brightgreen) ![close](https://img.shields.io/badge/close-4.2%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.1%25-red)
+![done](https://img.shields.io/badge/done-63.1%25-brightgreen) ![close](https://img.shields.io/badge/close-4.0%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.1%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 62.9% | 17,498 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,453 are already byte-identical). |
-| **Close** | 4.2% | 151 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 63.1% | 17,517 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,457 are already byte-identical). |
+| **Close** | 4.0% | 141 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 0.1% | 89 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
+| **Not started** | 0.1% | 80 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
-retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,217 functions, 5.18 MB, are equal there.
-About 150 functions (358 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
+retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,235 functions, 5.19 MB, are equal there.
+About 140 functions (346 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
@@ -122,6 +122,9 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/hiloref.py` | Lists retail code that builds an address range with `lis` + displacement (finds the users of a global or a struct member at a known address). |
 | `tools/callers.py` | Lists the retail functions that call or branch to an address, and data that points at it (vtables, event tables). |
 | `tools/vtcmp.py` | Compares every retail vtable with ours slot by slot (through matched function names) to find interfaces whose virtuals moved. |
+| `tools/orphans.py` | Lists retail functions that nothing calls: helpers of the original source that every caller inlined. |
+| `tools/scope.py` | Moves local variables between their block and the top of a function, to fix swapped operands. |
+| `tools/fastperm.py` | Compares and searches one function without linking, up to 25 trials a second. |
 | `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
 | `tools/commuted.py` | Lists functions that differ from retail only in commutative operand order. They still count as not matching. |
 | `tools/campaign.py` | Tries the declaration variants of `localorder.py` on every near-miss function at once, one variant each per full link. |
