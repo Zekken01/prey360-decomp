@@ -501,7 +501,7 @@ void hhPoker::EvaluateHand(bool score) {
 		}
 #ifdef _XENON
 		if (PlayerCredits >= 250) {
-			xenonStats.AwardPokerAchievement();
+			vxStats::GetInstance()->AwardPokerAchievement();
 		}
 #endif
 	}

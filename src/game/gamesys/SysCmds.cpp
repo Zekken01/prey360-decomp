@@ -484,7 +484,7 @@ void Cmd_God_f( const idCmdArgs &args ) {
 		player->godmode = true;
 		msg = "godmode ON\n";
 #ifdef _XENON
-		xenonStats.Suspend();	// no achievements for cheaters
+		vxStats::GetInstance()->Suspend();	// no achievements for cheaters
 #endif
 	}
 

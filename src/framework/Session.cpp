@@ -198,16 +198,16 @@ void vxUserState::CodeButton( int button, idSessionLocal *session ) {
 			int accepted = 0;
 			switch ( i ) {
 				case 0:
-					xenonStats.Suspend();
+					vxStats::GetInstance()->Suspend();
 				case 1:
 					codeDifficulty = 2;
 					codeChapters = 0xFF;
-					xenonStats.Suspend();
+					vxStats::GetInstance()->Suspend();
 					accepted = 1;
 					break;
 				case 2:
 					codeChapters = 0xFF;
-					xenonStats.Suspend();
+					vxStats::GetInstance()->Suspend();
 					accepted = 1;
 					break;
 			}
@@ -269,11 +269,11 @@ void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 		cvarSystem->SetCVarFloat( "r_gamma", *(const float *)&data[17] );
 		cvarSystem->SetCVarInteger( "g_subtitles", data[18] );
 		int difficulty = data[20];
-		xenonStats.chaptersUnlocked = data[19];
-		if ( !difficulty || xenonStats.difficultyUnlocked < difficulty ) {
-			xenonStats.difficultyUnlocked = difficulty;
+		vxStats::GetInstance()->chaptersUnlocked = data[19];
+		if ( !difficulty || vxStats::GetInstance()->difficultyUnlocked < difficulty ) {
+			vxStats::GetInstance()->difficultyUnlocked = difficulty;
 		}
-		memcpy( &xenonStats.savedStats, &data[21], sizeof( xenonStats.savedStats ) );
+		memcpy( &vxStats::GetInstance()->savedStats, &data[21], sizeof( vxStats::GetInstance()->savedStats ) );
 	}
 }
 
@@ -316,9 +316,9 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_brightness" ) );
 	ProfileWriteFloat( data, cvarSystem->GetCVarFloat( "r_gamma" ) );
 	ProfileWriteInt( data, cvarSystem->GetCVarInteger( "g_subtitles" ) );
-	ProfileWriteInt( data, xenonStats.chaptersUnlocked & 0xFF );
-	ProfileWriteInt( data, xenonStats.difficultyUnlocked );
-	memcpy( data, &xenonStats.savedStats, sizeof( xenonStats.savedStats ) );
+	ProfileWriteInt( data, vxStats::GetInstance()->chaptersUnlocked & 0xFF );
+	ProfileWriteInt( data, vxStats::GetInstance()->difficultyUnlocked );
+	memcpy( data, &vxStats::GetInstance()->savedStats, sizeof( vxStats::GetInstance()->savedStats ) );
 	return 0xAC;
 }
 
@@ -2229,19 +2229,19 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 	}
 
 	if ( xenonUnknownC0 == -1 ) {
-		xenonStats.Reset( true );
+		vxStats::GetInstance()->Reset( true );
 		g_subtitles.SetBool( xenonUserState.language != XC_LANGUAGE_ENGLISH );
-		xenonStats.chaptersUnlocked = 0;
-		xenonStats.difficultyUnlocked = 0;
+		vxStats::GetInstance()->chaptersUnlocked = 0;
+		vxStats::GetInstance()->difficultyUnlocked = 0;
 		guiMainMenu->SetStateBool( "venomExistingSave", false );
 		if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
 			cvarSystem->SetCVarInteger( "ven_autosave", 1 );
 			xenonUnknownC0 = 0;
-			xenonStats.unknownBA4 = false;
-			xenonStats.StartReadAchievements();
+			vxStats::GetInstance()->unknownBA4 = false;
+			vxStats::GetInstance()->StartReadAchievements();
 			return false;
 		}
-		xenonStats.unknownBA4 = true;
+		vxStats::GetInstance()->unknownBA4 = true;
 		if ( fileSystem->VenomStartContent( controller ) ) {
 			xenonUnknownC0 = 9;
 			return false;
@@ -2383,7 +2383,7 @@ notReady:
 
 	float scale = ( cvarSystem->GetCVarFloat( "in_yawspeed" ) - 0.3f ) / 0.9f;
 	cvarSystem->SetCVarFloat( "ven_MoveAccelMax", scale * 3.0f + 1.0f );
-	xenonStats.ReadAchievements();
+	vxStats::GetInstance()->ReadAchievements();
 	xenonUnknownC0 = -1;
 	return true;
 }
@@ -2402,10 +2402,10 @@ bool idSessionLocal::WriteSaveGame( void *buffer, int *size ) {		// 0x82811BE0
 
 	file->WriteString( GAME_NAME );
 	file->WriteInt( SAVEGAME_VERSION );
-	file->WriteInt( xenonStats.suspended != false );
-	file->WriteInt( xenonStats.unknownC14 );
-	file->WriteInt( xenonStats.unknownC0D != false );
-	file->WriteInt( xenonStats.unknownC0E != false );
+	file->WriteInt( vxStats::GetInstance()->suspended != false );
+	file->WriteInt( vxStats::GetInstance()->unknownC14 );
+	file->WriteInt( vxStats::GetInstance()->unknownC0D != false );
+	file->WriteInt( vxStats::GetInstance()->unknownC0E != false );
 
 	idStr mapName;
 	mapName = mapSpawnData.serverInfo.GetString( "si_map" );
@@ -2460,18 +2460,18 @@ bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
 	// once achievements are off, or anything was unlocked by cheating, they stay off
 	savegameFile->ReadInt( value );
 	if ( value ) {
-		xenonStats.Suspend();
+		vxStats::GetInstance()->Suspend();
 	} else if ( ( xenonUserState.codeChapters & 0xFFFF ) || xenonUserState.codeDifficulty ) {
-		xenonStats.Suspend();
+		vxStats::GetInstance()->Suspend();
 	} else {
-		xenonStats.Resume();
+		vxStats::GetInstance()->Resume();
 	}
 	savegameFile->ReadInt( value );
-	xenonStats.unknownC14 = value;
+	vxStats::GetInstance()->unknownC14 = value;
 	savegameFile->ReadInt( value );
-	xenonStats.unknownC0D = value > 0;
+	vxStats::GetInstance()->unknownC0D = value > 0;
 	savegameFile->ReadInt( value );
-	xenonStats.unknownC0E = value > 0;
+	vxStats::GetInstance()->unknownC0E = value > 0;
 
 	savegameFile->ReadString( saveMap );
 

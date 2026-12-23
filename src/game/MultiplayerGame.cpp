@@ -3463,24 +3463,24 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		}
 		if ( gameLocal.gameType != GAME_TDM ) {
 			if ( evt == MSG_SUICIDE ) {
-				xenonStats.RemoveKill( victim );
+				vxStats::GetInstance()->RemoveKill( victim );
 			} else {
-				xenonStats.AddKill( killer );
+				vxStats::GetInstance()->AddKill( killer );
 			}
 		} else {
 			if ( evt == MSG_SUICIDE ) {
-				xenonStats.RemoveTeamKill( victim );
+				vxStats::GetInstance()->RemoveTeamKill( victim );
 			} else {
-				xenonStats.AddTeamKill( killer );
+				vxStats::GetInstance()->AddTeamKill( killer );
 			}
 		}
-		xenonStats.AddDeath( victim );
-		xenonStats.LearnProjectile( inflictor->GetName(), inflictorDef );
+		vxStats::GetInstance()->AddDeath( victim );
+		vxStats::GetInstance()->LearnProjectile( inflictor->GetName(), inflictorDef );
 		if ( evt != MSG_SUICIDE ) {
-			xenonStats.AddWeaponKill( inflictorDef, killer );
-			xenonStats.CheckKillAchievements();
+			vxStats::GetInstance()->AddWeaponKill( inflictorDef, killer );
+			vxStats::GetInstance()->CheckKillAchievements();
 		} else {
-			xenonStats.AddSuicide( victim );
+			vxStats::GetInstance()->AddSuicide( victim );
 		}
 	}
 #endif

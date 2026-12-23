@@ -357,7 +357,7 @@ void hhBlackJack::AssessScores()
 	}
 #ifdef _XENON
 	if (PlayerCredits >= 250) {
-		xenonStats.AwardBlackJackAchievement();
+		vxStats::GetInstance()->AwardBlackJackAchievement();
 	}
 #endif
 }

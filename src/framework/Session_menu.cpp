@@ -630,7 +630,7 @@ static __forceinline BOOL XenonLevelUnlocked( int level ) {
 		if ( g_wicked.GetBool() ) {
 			bit <<= 4;
 		}
-		if ( !( bit & xenonStats.chaptersUnlocked ) && !( bit & xenonUserState.codeChapters ) ) {
+		if ( !( bit & vxStats::GetInstance()->chaptersUnlocked ) && !( bit & xenonUserState.codeChapters ) ) {
 			return FALSE;
 		}
 	}
@@ -814,7 +814,7 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 
 	if ( !idStr::Icmp( cmd, "venom_CheckConceptArtLock" ) ) {
 		int gallery = atoi( args.Argv( icmd++ ) );
-		if ( gallery > xenonStats.difficultyUnlocked && gallery > xenonUserState.codeDifficulty ) {
+		if ( gallery > vxStats::GetInstance()->difficultyUnlocked && gallery > xenonUserState.codeDifficulty ) {
 			guiActive->HandleNamedEvent( va( "venom_DenyConcept%d", gallery ) );
 		} else {
 			guiActive->HandleNamedEvent( va( "venom_PermitConcept%d", gallery ) );

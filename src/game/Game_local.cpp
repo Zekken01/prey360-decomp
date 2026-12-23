@@ -1673,7 +1673,7 @@ bool idGameLocal::InitFromSaveGame( const char *mapName, idRenderWorld *renderWo
 	idStr map = mapName;
 	map.StripFileExtension();
 	map.StripPath();
-	xenonStats.LevelStarted( map, false );
+	vxStats::GetInstance()->LevelStarted( map, false );
 #endif
 	return true;
 }

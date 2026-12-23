@@ -2585,7 +2585,7 @@ bool vxLive::InitLocalPlayer( void ) {
 		sprintf( local.name, "Bennett" );
 	} else {
 		cvarSystem->SetCVarString( "ui_name", local.name );
-		xenonStats.SetPlayerName( local.name );
+		vxStats::GetInstance()->SetPlayerName( local.name );
 	}
 	MultiByteToWideChar( CP_ACP, 0, local.name, strlen( local.name ), local.wideName, strlen( local.name ) );
 	while ( !XNetGetTitleXnAddr( &xnaddr ) ) {
@@ -2878,11 +2878,11 @@ void vxLive::MatchEnd( void ) {
 	common->Printf( "***************\n MATCH END \n********************\n" );
 	if ( ranked ) {
 		for ( i = 0; i < peers.Num(); i++ ) {
-			vxStatEntry_t *stats = xenonStats.GetStats( peers[i]->name );
+			vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( peers[i]->name );
 			awards[i].score = 0 > stats->kills ? 0 : stats->kills;
 			awards[i].deaths = stats->deaths;
 		}
-		vxStatEntry_t *stats = xenonStats.GetStats( local.name );
+		vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( local.name );
 		awards[i].score = 0 > stats->kills ? 0 : stats->kills;
 		awards[i].deaths = stats->deaths;
 	} else {
@@ -2924,7 +2924,7 @@ void vxLive::MatchEnd( void ) {
 			local.state = 8;
 		}
 	} else {
-		vxStatEntry_t *stats = xenonStats.GetStats( local.name );
+		vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( local.name );
 		vxStatsTask_t *statsTask = new vxStatsTask_t;
 		statsTask->unknown128 = true;
 		statsTask->xuid = local.xuid;
@@ -2985,16 +2985,16 @@ void vxLive::MatchEnd( void ) {
 			xenonPlayerList.SetScore( local.name, local.score[0], local.score[1] );
 		} else {
 			if ( local.score[3] == 1 ) {
-				xenonStats.AwardRankedAchievement();
+				vxStats::GetInstance()->AwardRankedAchievement();
 			}
 			for ( i = 0; i < peers.Num(); i++ ) {
-				stats = xenonStats.GetStats( peers[i]->name );
+				stats = vxStats::GetInstance()->GetStats( peers[i]->name );
 				xenonPlayerList.SetScore( peers[i]->name, stats->kills, stats->deaths );
 			}
-			stats = xenonStats.GetStats( local.name );
+			stats = vxStats::GetInstance()->GetStats( local.name );
 			xenonPlayerList.SetScore( local.name, stats->kills, stats->deaths );
 			for ( i = 0; i < peers.Num(); i++ ) {
-				vxStatEntry_t *stats = xenonStats.GetStats( peers[i]->name );
+				vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( peers[i]->name );
 				vxStatsTask_t *statsTask = new vxStatsTask_t;
 				statsTask->unknown128 = true;
 				statsTask->xuid = peers[i]->xuid;
@@ -3057,7 +3057,7 @@ void vxLive::MatchEnd( void ) {
 		}
 	}
 	local.clientNum = -1;
-	xenonStats.MatchFinished( ranked );
+	vxStats::GetInstance()->MatchFinished( ranked );
 	if ( ranked ) {
 		unknown2048 = true;
 	}
@@ -3236,7 +3236,7 @@ bool vxLive::HostGame( void ) {
 		SessionFailed();
 		return false;
 	}
-	xenonStats.StartMatch( ranked );
+	vxStats::GetInstance()->StartMatch( ranked );
 	xenonPlayerList.ClearFeedback();
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		xenonPlayerList.AddFeedbackPlayer( peers[i]->name, peers[i]->xuid );
@@ -3292,7 +3292,7 @@ void vxLive::JoinGame( void ) {
 	*(DWORD *)adr.ip = hostAddr.s_addr;
 	idAsyncNetwork::client.ConnectToServer( adr );
 	local.state = 3;
-	xenonStats.StartMatch( ranked );
+	vxStats::GetInstance()->StartMatch( ranked );
 	xenonPlayerList.ClearFeedback();
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		xenonPlayerList.AddFeedbackPlayer( peers[i]->name, peers[i]->xuid );

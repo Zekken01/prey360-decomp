@@ -522,7 +522,7 @@ void hhArcadeGame::CheckForCollisions(MovingGamePiece &piece) {
 	}
 #ifdef _XENON
 	if (score >= 15000) {
-		xenonStats.AwardArcadeAchievement();
+		vxStats::GetInstance()->AwardArcadeAchievement();
 	}
 #endif
 }

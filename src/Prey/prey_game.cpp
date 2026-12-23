@@ -150,7 +150,7 @@ void hhGameLocal::InitFromNewMap( const char *mapName, idRenderWorld *renderWorl
 	idStr map = mapName;
 	map.StripFileExtension();
 	map.StripPath();
-	xenonStats.LevelStarted( map, gameLocal.isMultiplayer );
+	vxStats::GetInstance()->LevelStarted( map, gameLocal.isMultiplayer );
 #endif
 }
 

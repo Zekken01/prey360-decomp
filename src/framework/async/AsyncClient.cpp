@@ -1076,8 +1076,8 @@ void idAsyncClient::ProcessReliableServerMessages( void ) {
 #ifdef _XENON
 					// XENON: the server ended the match: hands the scores to the Live code and goes back to the lobby, as
 					// idMultiplayerGame::Run does
-					if ( xenonStats.savedStats.rankedMatches >= 10 ) {
-						xenonStats.AwardAchievement( 21 );
+					if ( vxStats::GetInstance()->savedStats.rankedMatches >= 10 ) {
+						vxStats::GetInstance()->AwardAchievement( 21 );
 					}
 					session->Stop();
 					xenonMenuReason.reason = 1;
@@ -2387,8 +2387,8 @@ idAsyncClient::CheckTimeout
 bool idAsyncClient::CheckTimeout( void ) {
 	if ( lastPacketTime > 0 && ( lastPacketTime + idAsyncNetwork::clientServerTimeout.GetInteger()*1000 < clientTime ) ) {
 #ifdef _XENON
-		if ( xenonStats.savedStats.rankedMatches >= 10 ) {
-			xenonStats.AwardAchievement( 21 );
+		if ( vxStats::GetInstance()->savedStats.rankedMatches >= 10 ) {
+			vxStats::GetInstance()->AwardAchievement( 21 );
 		}
 		vxLive::GetInstance()->EndSession( true, false );
 #else

@@ -599,7 +599,7 @@ void hhTarget_EndLevel::Event_Activate(idEntity *activator) {
 	idStr map = gameLocal.GetMapName();
 	map.StripFileExtension();
 	map.StripPath();
-	xenonStats.LevelCompleted( map, g_wicked.GetBool() );
+	vxStats::GetInstance()->LevelCompleted( map, g_wicked.GetBool() );
 #endif
 	if ( spawnArgs.GetString( "nextMap", "", nextMap ) ) {
 
