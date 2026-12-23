@@ -442,11 +442,7 @@ __forceinline int idBounds::PlaneSide( const idPlane &plane, const float epsilon
 }
 
 __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
-	__vector4 mask;
-	mask.u[0] = 0xFFFFFFFF;
-	mask.u[1] = 0xFFFFFFFF;
-	mask.u[2] = 0xFFFFFFFF;
-	mask.u[3] = 0;
+	__declspec( align( 16 ) ) unsigned int mask[4] = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0 };
 	__vector4 half = { 0.5f, 0.5f, 0.5f, 0.5f };
 	__vector4 pointW = { 0.0f, 0.0f, 0.0f, 1.0f };
 	__vector4 one = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -457,8 +453,8 @@ __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
 	__vector4 b0 = __lvrx( (void *)&b[0], 16 );
 	b0 = __vor( b0, __lvlx( (void *)&b[0], 0 ) );
 	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
-	b0 = __vand( b0, mask );
-	b1 = __vand( b1, mask );
+	b0 = __vand( b0, __lvx( mask, 0 ) );
+	b1 = __vand( b1, __lvx( mask, 0 ) );
 	__vector4 vPlane = __lvrx( (void *)&plane, 16 );
 	vPlane = __vor( vPlane, __lvlx( (void *)&plane, 0 ) );
 
