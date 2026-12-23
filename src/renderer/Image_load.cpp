@@ -1840,72 +1840,74 @@ CheckPrecompressedCubeImage
 XENON: like CheckPrecompressedImage for the six faces of a cube image. Name UNVERIFIED
 ================
 */
-__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 bool idImage::CheckPrecompressedCubeImage( bool fullLoad ) {
-	if ( !glConfig.isInitialized || !glConfig.textureCompressionAvailable ) {
-		return false;
-	}
+	do {	// keeps the function whole, as in SetPolygonOffset
+		if ( !glConfig.isInitialized || !glConfig.textureCompressionAvailable ) {
+			break;
+		}
 
-	if ( depth == TD_BUMP && globalImages->image_useNormalCompression.GetInteger() != 2 ) {
-		return false;
-	}
-
-	char filename[MAX_IMAGE_NAME];
-	ImageProgramStringToCompressedFileName( imgName, filename );
-
-	// get the file timestamp
-	ID_TIME_T precompTimestamp;
-	fileSystem->ReadFile( filename, NULL, &precompTimestamp );
-
-	if ( precompTimestamp == FILE_NOT_FOUND_TIMESTAMP ) {
-		return false;
-	}
-
-	if ( !generatorFunction && timestamp != FILE_NOT_FOUND_TIMESTAMP ) {
-		if ( precompTimestamp < timestamp ) {
-			// The image has changed after being precompressed
+		if ( depth == TD_BUMP && globalImages->image_useNormalCompression.GetInteger() != 2 ) {
 			return false;
 		}
-	}
 
-	timestamp = precompTimestamp;
+		char filename[MAX_IMAGE_NAME];
+		ImageProgramStringToCompressedFileName( imgName, filename );
 
-	idFile *f;
+		// get the file timestamp
+		ID_TIME_T precompTimestamp;
+		fileSystem->ReadFile( filename, NULL, &precompTimestamp );
 
-	f = fileSystem->OpenFileRead( filename );
-	if ( !f ) {
-		return false;
-	}
+		if ( precompTimestamp == FILE_NOT_FOUND_TIMESTAMP ) {
+			return false;
+		}
 
-	int	len = f->Length();
-	if ( len < sizeof( ddsFileHeader_t ) ) {
+		if ( !generatorFunction && timestamp != FILE_NOT_FOUND_TIMESTAMP ) {
+			if ( precompTimestamp < timestamp ) {
+				// The image has changed after being precompressed
+				return false;
+			}
+		}
+
+		timestamp = precompTimestamp;
+
+		idFile *f;
+
+		f = fileSystem->OpenFileRead( filename );
+		if ( !f ) {
+			return false;
+		}
+
+		int	len = f->Length();
+		if ( len < sizeof( ddsFileHeader_t ) ) {
+			fileSystem->CloseFile( f );
+			return false;
+		}
+
+		byte *data = (byte *)R_StaticAlloc( len );
+
+		f->Read( data, len );
+
 		fileSystem->CloseFile( f );
-		return false;
-	}
 
-	byte *data = (byte *)R_StaticAlloc( len );
+		unsigned long magic = LittleLong( *(unsigned long *)data );
+		ddsFileHeader_t	*_header = (ddsFileHeader_t *)(data + 4);
+		int ddspf_dwFlags = LittleLong( _header->ddspf.dwFlags );
 
-	f->Read( data, len );
+		if ( magic != DDS_MAKEFOURCC('D', 'D', 'S', ' ')) {
+			common->Printf( "CheckPrecompressedImage( %s ): magic != 'DDS '\n", imgName.c_str() );
+			R_StaticFree( data );
+			return false;
+		}
 
-	fileSystem->CloseFile( f );
+		if ( !renderDevice.GetShadersDisabled() ) {
+			UploadPrecompressedCubeImage( data, len );
+		}
 
-	unsigned long magic = LittleLong( *(unsigned long *)data );
-	ddsFileHeader_t	*_header = (ddsFileHeader_t *)(data + 4);
-	int ddspf_dwFlags = LittleLong( _header->ddspf.dwFlags );
-
-	if ( magic != DDS_MAKEFOURCC('D', 'D', 'S', ' ')) {
-		common->Printf( "CheckPrecompressedImage( %s ): magic != 'DDS '\n", imgName.c_str() );
 		R_StaticFree( data );
-		return false;
-	}
 
-	if ( !renderDevice.GetShadersDisabled() ) {
-		UploadPrecompressedCubeImage( data, len );
-	}
-
-	R_StaticFree( data );
-
-	return true;
+		return true;
+	} while ( 0 );
+	return false;
 }
 #endif
 

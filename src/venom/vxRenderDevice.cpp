@@ -251,7 +251,6 @@ void vxRenderDevice::EnableTexGen( int coord ) {
 vxRenderDevice::SetPolygonOffset
 ================
 */
-__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 void vxRenderDevice::SetPolygonOffset( float factor, float units ) {
 	renderDevice.depthBias = units * ( 1.0f / 16777216.0f );
 	backEndCache.depthBias = renderDevice.depthBias;
@@ -1486,20 +1485,22 @@ vxRenderDevice::DrawVideoFrame
 Returns true once the video has finished.
 ================
 */
-__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 bool vxRenderDevice::DrawVideoFrame( IXMediaXmvPlayer *player ) {
 	XMEDIA_PLAYBACK_STATUS status;
 
 	player->GetStatus( &status );
-	if ( status.Status == XMEDIA_PLAYER_STOPPED ) {
-		return true;
-	}
-	renderDevice.device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
-	player->RenderNextFrame( 0, NULL );
-	renderDevice.device->Present( NULL, NULL, NULL, NULL );
-	videoTicks = GetTickCount() - videoStartTime;
-	videoTime = videoTicks * 0.001f;
-	return false;
+	do {	// keeps the function whole, as in SetPolygonOffset
+		if ( status.Status == XMEDIA_PLAYER_STOPPED ) {
+			break;
+		}
+		renderDevice.device->Clear( 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 1 );
+		player->RenderNextFrame( 0, NULL );
+		renderDevice.device->Present( NULL, NULL, NULL, NULL );
+		videoTicks = GetTickCount() - videoStartTime;
+		videoTime = videoTicks * 0.001f;
+		return false;
+	} while ( 0 );
+	return true;
 }
 
 /*
@@ -2661,85 +2662,86 @@ vxVideoTexture::Draw
 Decodes the next frame and draws it into the texture.
 ================
 */
-__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 void vxVideoTexture::Draw( int unused ) {
-	if ( stopped ) {
-		return;
-	}
+	do {	// keeps the function whole, as in SetPolygonOffset
+		if ( stopped ) {
+			break;
+		}
 
-	D3DDevice *device = renderDevice.device;
-	device->SetTexture( 0, NULL );
-	backEndCache.boundTextures[0] = NULL;
-	device->SetTexture( 1, NULL );
-	backEndCache.boundTextures[1] = NULL;
-	device->SetTexture( 2, NULL );
-	backEndCache.boundTextures[2] = NULL;
+		D3DDevice *device = renderDevice.device;
+		device->SetTexture( 0, NULL );
+		backEndCache.boundTextures[0] = NULL;
+		device->SetTexture( 1, NULL );
+		backEndCache.boundTextures[1] = NULL;
+		device->SetTexture( 2, NULL );
+		backEndCache.boundTextures[2] = NULL;
 
-	D3DLOCKED_RECT y;
-	D3DLOCKED_RECT u;
-	D3DLOCKED_RECT v;
-	yTexture->LockRect( 0, &y, NULL, 0 );
-	uTexture->LockRect( 0, &u, NULL, 0 );
-	vTexture->LockRect( 0, &v, NULL, 0 );
+		D3DLOCKED_RECT y;
+		D3DLOCKED_RECT u;
+		D3DLOCKED_RECT v;
+		yTexture->LockRect( 0, &y, NULL, 0 );
+		uTexture->LockRect( 0, &u, NULL, 0 );
+		vTexture->LockRect( 0, &v, NULL, 0 );
 
-	int ySize = descriptors[current].dwHeight * y.Pitch;
-	int uvSize = ( descriptors[current].dwHeight / 2 ) * u.Pitch;
-	XMEDIA_VIDEO_FRAME frame;
-	ZeroMemory( &frame, sizeof( frame ) );
-	frame.videoFormat = XMEDIA_VIDEO_FORMAT_I420;
-	frame.dwFlags = 0;
-	frame.lTimeToPresent = 0;
-	frame.i420.pvYBuffer = y.pBits;
-	frame.i420.pvUBuffer = u.pBits;
-	frame.i420.pvVBuffer = v.pBits;
-	frame.i420.dwYBufferSize = ySize;
-	frame.i420.dwUBufferSize = uvSize;
-	frame.i420.dwVBufferSize = uvSize;
-	frame.i420.dwYPitch = y.Pitch;
-	frame.i420.dwUPitch = u.Pitch;
-	frame.i420.dwVPitch = v.Pitch;
-	if ( FAILED( players[current]->GetNextFrame( &frame ) ) ) {
+		int ySize = descriptors[current].dwHeight * y.Pitch;
+		int uvSize = ( descriptors[current].dwHeight / 2 ) * u.Pitch;
+		XMEDIA_VIDEO_FRAME frame;
+		ZeroMemory( &frame, sizeof( frame ) );
+		frame.videoFormat = XMEDIA_VIDEO_FORMAT_I420;
+		frame.dwFlags = 0;
+		frame.lTimeToPresent = 0;
+		frame.i420.pvYBuffer = y.pBits;
+		frame.i420.pvUBuffer = u.pBits;
+		frame.i420.pvVBuffer = v.pBits;
+		frame.i420.dwYBufferSize = ySize;
+		frame.i420.dwUBufferSize = uvSize;
+		frame.i420.dwVBufferSize = uvSize;
+		frame.i420.dwYPitch = y.Pitch;
+		frame.i420.dwUPitch = u.Pitch;
+		frame.i420.dwVPitch = v.Pitch;
+		if ( FAILED( players[current]->GetNextFrame( &frame ) ) ) {
+			yTexture->UnlockRect( 0 );
+			uTexture->UnlockRect( 0 );
+			vTexture->UnlockRect( 0 );
+			return;
+		}
 		yTexture->UnlockRect( 0 );
 		uTexture->UnlockRect( 0 );
 		vTexture->UnlockRect( 0 );
-		return;
-	}
-	yTexture->UnlockRect( 0 );
-	uTexture->UnlockRect( 0 );
-	vTexture->UnlockRect( 0 );
 
-	device->SetTexture( 0, yTexture );
-	backEndCache.boundTextures[0] = yTexture;
-	device->SetTexture( 1, uTexture );
-	backEndCache.boundTextures[1] = uTexture;
-	device->SetTexture( 2, vTexture );
-	backEndCache.boundTextures[2] = vTexture;
-	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
-	renderDevice.cullMode = D3DCULL_NONE;
-	renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-	for ( int i = 0; i < 2; i++ ) {
-		renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSU );
-		renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSV );
-		renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
-		renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
-	}
-	renderDevice.SetVertexDecl();
-	renderDevice.ApplyTransforms();
-	device->SetVertexShader( renderDevice.videoVertexShader );
-	backEndCache.vertexShader = renderDevice.videoVertexShader;
-	device->SetPixelShader( renderDevice.videoPixelShader );
-	backEndCache.pixelShader = renderDevice.videoPixelShader;
+		device->SetTexture( 0, yTexture );
+		backEndCache.boundTextures[0] = yTexture;
+		device->SetTexture( 1, uTexture );
+		backEndCache.boundTextures[1] = uTexture;
+		device->SetTexture( 2, vTexture );
+		backEndCache.boundTextures[2] = vTexture;
+		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+		renderDevice.cullMode = D3DCULL_NONE;
+		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+		for ( int i = 0; i < 2; i++ ) {
+			renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSU );
+			renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSV );
+			renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
+			renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
+		}
+		renderDevice.SetVertexDecl();
+		renderDevice.ApplyTransforms();
+		device->SetVertexShader( renderDevice.videoVertexShader );
+		backEndCache.vertexShader = renderDevice.videoVertexShader;
+		device->SetPixelShader( renderDevice.videoPixelShader );
+		backEndCache.pixelShader = renderDevice.videoPixelShader;
 
-	D3DSurface *backBuffer;
-	device->GetRenderTarget( 0, &backBuffer );
-	device->SetRenderTarget( 0, renderTarget );
-	renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
-	renderDevice.DrawFullScreenQuad();
-	renderDevice.device->Resolve( 0, NULL, texture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
-	device->SetRenderTarget( 0, backBuffer );
-	backBuffer->Release();
-	renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+		D3DSurface *backBuffer;
+		device->GetRenderTarget( 0, &backBuffer );
+		device->SetRenderTarget( 0, renderTarget );
+		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
+		renderDevice.DrawFullScreenQuad();
+		renderDevice.device->Resolve( 0, NULL, texture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+		device->SetRenderTarget( 0, backBuffer );
+		backBuffer->Release();
+		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+	} while ( 0 );
 }
 
 /*
