@@ -2913,6 +2913,27 @@ void idSessionLocal::ClearSubtitles( void ) {
 
 /*
 ===============
+idSessionLocal::SetClientInfo / SpawnClients
+
+XENON: inlined in LoadMapChange, which matches retail only with these two loops in functions (see ClearSubtitles). Names
+UNVERIFIED
+===============
+*/
+ID_INLINE void idSessionLocal::SetClientInfo( void ) {
+	for ( int i = 0; i < numClients; i++ ) {
+		game->SetUserInfo( i, mapSpawnData.userInfo[i], idAsyncNetwork::client.IsActive(), false );
+		game->SetPersistentPlayerInfo( i, mapSpawnData.persistentPlayerInfo[i] );
+	}
+}
+
+ID_INLINE void idSessionLocal::SpawnClients( void ) {
+	for ( int i = 0; i < numClients; i++ ) {
+		game->SpawnPlayer( i );
+	}
+}
+
+/*
+===============
 idSessionLocal::ExecuteMapChange
 
 Performs the initialization of a game based on mapSpawnData, used for both single
@@ -3063,22 +3084,21 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 		fileSystem->VenomFileSystem58();
 	}
 	fileSystem->VenomFileSystem57( pakName );
-	bool opened = true;
 	if ( ven_UseBinPaks.GetBool() ) {
-		opened = fileSystem->VenomFileSystem60( pakName );
+		bool opened = fileSystem->VenomFileSystem60( pakName );
 		if ( IsMultiplayer() ) {
 			opened &= fileSystem->VenomFileSystem60( "contentchars" );
 		}
-	}
-	if ( !opened ) {
-		xenonMenuReason.reason = 6;
-		xenonMenuReason.param = 5;
-		renderDevice.SetPresentDisabled( false );
-		renderDevice.AcquireThreadOwnership( 0 );
-		vxLive::GetInstance()->EndSession( true, false );
-		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
-		xenonMapChangeFailed = true;
-		return;
+		if ( !opened ) {
+			xenonMenuReason.reason = 6;
+			xenonMenuReason.param = 5;
+			renderDevice.SetPresentDisabled( false );
+			renderDevice.AcquireThreadOwnership( 0 );
+			vxLive::GetInstance()->EndSession( true, false );
+			cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+			xenonMapChangeFailed = true;
+			return;
+		}
 	}
 
 	if ( renderSettings.mapName == "game/roadhouse" ) {
@@ -3124,10 +3144,7 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 	memset( &mapSpawnData.mapSpawnUsercmd, 0, sizeof( mapSpawnData.mapSpawnUsercmd ) );
 
 	// set the user info
-	for ( i = 0; i < numClients; i++ ) {
-		game->SetUserInfo( i, mapSpawnData.userInfo[i], idAsyncNetwork::client.IsActive(), false );
-		game->SetPersistentPlayerInfo( i, mapSpawnData.persistentPlayerInfo[i] );
-	}
+	SetClientInfo();
 
 	// load and spawn all other entities ( from a savegame possibly )
 	if ( loadingSaveGame && savegameFile ) {
@@ -3147,9 +3164,7 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 
 	if ( !idAsyncNetwork::IsActive() && !loadingSaveGame ) {
 		// spawn players
-		for ( i = 0; i < numClients; i++ ) {
-			game->SpawnPlayer( i );
-		}
+		SpawnClients();
 	}
 
 	// actually load the media

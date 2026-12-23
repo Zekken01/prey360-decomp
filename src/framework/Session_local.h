@@ -415,6 +415,8 @@ public:
 #ifdef _XENON
 	void				LoadMapChange( bool noFadeWipe );
 	void				ClearSubtitles( void );
+	void				SetClientInfo( void );
+	void				SpawnClients( void );
 #endif
 	void				UnloadMap();
 #ifdef _XENON
