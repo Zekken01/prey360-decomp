@@ -111,6 +111,7 @@ public:
 	bool				ContentDevicesConnected( void );	// 0x827BDFD0
 	bool				BuildMapList( void );			// 0x827C0F98
 	void				MarkAllFiles( bool keep );		// 0x827BE0C0: sets the keep flag on every open pak file (LTCG made a keep = true copy)
+	HANDLE				OpenPakFile( const char *path, DWORD access, DWORD share, DWORD disposition, DWORD attributes );	// 0x827BDF88: inlined everywhere
 	int					ReadInt( char **text );			// 0x827BDFA8: inlined everywhere
 	int					OpenFileSize( vxPakFile *file );	// 0x827BE1B8: the file's size, or -1
 	static void			GetLine( char **line, char **text );	// 0x827BE038

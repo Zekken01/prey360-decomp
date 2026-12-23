@@ -150,7 +150,7 @@ bool vxPak::Open( const char *name ) {
 		for ( int cat = 0; cat < VX_PAK_CATEGORIES; cat++ ) {
 			for ( i = 0; i < map->GetNumFiles( cat ); i++ ) {
 				idStr file = map->GetFile( i, cat );
-				HANDLE handle = CreateFile( file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+				HANDLE handle = OpenPakFile( file, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 				if ( handle != INVALID_HANDLE_VALUE ) {
 					unknownB4 += GetFileSize( handle, NULL );
 					CloseHandle( handle );
@@ -498,6 +498,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 			} else {
 				contentState = CONTENT_CLOSE;
 			}
+			return false;
 		}
 	} else if ( contentState == CONTENT_DEFS ) {
 		if ( declManager->FinishFileLoad( DECL_ENTITYDEF ) ) {
@@ -509,6 +510,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 			path.Replace( ".def", ".mtr" );
 			declManager->StartFileLoad( path.c_str() );
 			contentState = CONTENT_MATERIALS;
+			return false;
 		}
 	} else if ( contentState == CONTENT_MATERIALS ) {
 		if ( declManager->FinishFileLoad( DECL_MATERIAL ) ) {
@@ -522,6 +524,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 			path.Replace( "ENGLISH", cvarSystem->GetCVarString( "sys_lang" ) );
 			Com_StartLanguageLoad( path.c_str() );
 			contentState = CONTENT_STRINGS;
+			return false;
 		}
 	} else if ( contentState == CONTENT_STRINGS ) {
 		if ( Com_FinishLanguageLoad() ) {
@@ -572,6 +575,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 			xenonContentEnabled[atoi( number.c_str() )] = ( license & 2 ) != 0;
 		}
 		contentState = CONTENT_CLOSE;
+		return false;
 	} else if ( contentState == CONTENT_MAP ) {
 		GetLine( &contentLine, &contentPos );
 		idStr path;
@@ -748,6 +752,18 @@ void vxPak::CloseFiles( bool all ) {
 	unknown90 = 0;
 	missingFiles.Empty();
 	progress = 0.0f;
+}
+
+/*
+===========
+vxPak::OpenPakFile
+
+Inlined in every caller. Only the attributes are used; the meaning of the three parameters before them and the names
+are UNVERIFIED.
+===========
+*/
+HANDLE vxPak::OpenPakFile( const char *path, DWORD access, DWORD share, DWORD disposition, DWORD attributes ) {	// 0x827BDF88
+	return CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, attributes, NULL );
 }
 
 /*
@@ -1174,7 +1190,7 @@ vxPak::LoadPak3
 ===========
 */
 bool vxPak::LoadPak3( const char *path, bool unused ) {
-	HANDLE handle = CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle == INVALID_HANDLE_VALUE ) {
 		return false;
 	}
@@ -1218,7 +1234,7 @@ vxPak::LoadPak1
 ===========
 */
 bool vxPak::LoadPak1( const char *path, bool unused ) {
-	HANDLE handle = CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle == INVALID_HANDLE_VALUE ) {
 		return false;
 	}
@@ -1262,7 +1278,7 @@ vxPak::LoadPak0
 ===========
 */
 bool vxPak::LoadPak0( const char *path, bool unused ) {
-	HANDLE handle = CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle == INVALID_HANDLE_VALUE ) {
 		return false;
 	}
@@ -1307,7 +1323,7 @@ vxPak::LoadPak2
 ===========
 */
 bool vxPak::LoadPak2( const char *path, bool unused ) {
-	HANDLE handle = CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle == INVALID_HANDLE_VALUE ) {
 		return false;
 	}
@@ -1361,7 +1377,7 @@ findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const ch
 		*out = NULL;
 		return FIND_NO;
 	}
-	HANDLE handle = CreateFile( pakPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	HANDLE handle = OpenPakFile( pakPath, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle != INVALID_HANDLE_VALUE ) {
 		idStr unused1;
 		idStr header;
@@ -1583,7 +1599,7 @@ Retail never closes the handle.
 */
 int vxPak::OpenFileSize( vxPakFile *file ) {
 	const char *path = file->name.c_str();
-	HANDLE handle = CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, fileAttributes, NULL );
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle != INVALID_HANDLE_VALUE ) {
 		file->size = GetFileSize( handle, NULL );
 		return file->size;
