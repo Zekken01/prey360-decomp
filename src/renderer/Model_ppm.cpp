@@ -56,7 +56,8 @@ swapped in place. Name UNVERIFIED
 */
 static ID_INLINE void PPM_SwapLong( void *data ) {
 	byte *b = (byte *)data;
-	*(int *)data = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+	int *out = (int *)data;
+	*out = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
 }
 
 /*

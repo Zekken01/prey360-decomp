@@ -58,7 +58,7 @@ void hhRenderModelBeam::UpdateSurface( const struct renderEntity_s *ent, const i
 
 	if ( tri->verts == NULL ) {
 		R_AllocStaticTriSurfVerts( tri, tri->numVerts );
-		for ( i = 0; i < deformInfo->numSourceVerts; i++ ) {
+		for ( int i = 0; i < deformInfo->numSourceVerts; i++ ) {
 			tri->verts[i].xyz = verts[i].xyz;
 			tri->verts[i].st = verts[i].st;
 		}
@@ -79,7 +79,7 @@ void hhRenderModelBeam::UpdateSurface( const struct renderEntity_s *ent, const i
 	}
 
 	idVec3 pos;
-	for ( i = 0; i < declBeam->numNodes; i++ ) {
+	for ( int i = 0; i < declBeam->numNodes; i++ ) {
 		pos = beam->nodes[i];
 		v[i + declBeam->numNodes].xyz = pos;
 		v[i].xyz = pos + offset1;
