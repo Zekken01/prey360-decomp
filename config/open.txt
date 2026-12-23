@@ -6,6 +6,7 @@
    0    1 827a7660   362/362   Image_load.obj               ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
    0    1 828b17a8  1311/1311  Dict.obj                     ?Set@idDict@@QAAXPBD0@Z
    0    1 828c0e08    72/72    tr_hhdeform.obj              ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
+   0    1 828cc520   212/212   ?                            ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
    0    2 826c45b0   965/965   Game_local.obj               ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    0    2 82747400    78/78    vxRenderDevice.obj           ?CreateTexture@vxRenderDevice@@QAAXHHHPAVidImage@@W4_D3DFORMAT@@H@Z
    0    2 828e1170   238/238   CollisionModel_rotate.obj    ?RotateTrmVertexThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmVertex_s@@H@Z
@@ -30,16 +31,15 @@
    0   78 827d49d0  1149/1149  vxLive.obj                   ?ListResults@vxLive@@QAAXXZ
    1    1 82414d78   246/246   vxSoundWaveFile.obj          ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1    2 827c8a00  1715/1715  vxPak.obj                    ?MountContent@vxPak@@QAA_NKPA_K@Z
+   1    3 828cd2a0   309/309   ?                            ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z
    1   25 82164518    58/58    CWavebankStream.obj          ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAAXII@Z
    2   -1 826f97d8    16/14    Anim_Blend.obj               ?GetFirstChild@idAnimator@@QBA?AW4jointHandle_t@@PBD@Z
    2    2 8270c110   114/114   Window.obj                   ?Time@idWindow@@IAAXXZ
    2    2 8277b058   657/657   ModelDecal.obj               ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
    2    2 82899930   192/192   Winding.obj                  ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
-   2    4 828c1a80   510/510   tr_hhdeform.obj              ?HH_DeformDeathEffect@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    2    7 82898d90   112/112   Winding.obj                  ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
    2   13 827c0090   610/610   vxPak.obj                    ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
-   2   34 828cc520   212/212   ?                            ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
    3    5 827d2178   638/638   vxLive.obj                   ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    3   28 8241be38   189/189   vxSoundEmitter.obj           ?CheckForCompletion@vxSoundEmitter@@QAAXH@Z
    4    3 828c2418   175/175   tr_hhdeform.obj              ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
@@ -59,9 +59,7 @@
    6   31 827ceb80   280/280   vxLive.obj                   ?JoinMatch@vxLive@@QAA_NH_N@Z
    7   -1 8274db90    96/97    vxRenderDevice.obj           ?SetBuffer@vxRenderDevice@@QAAXH@Z
    7    7 828cb168   233/233   ?                            ?R_CalcPointCull@@YAXPBUsrfTriangles_s@@QBVidPlane@@PAG@Z
-   7   65 828cd2a0   309/309   ?                            ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z
    8   -1 82125400    21/23    Session.obj                  ?ClearPrecacheList@idImageManager@@QAAXXZ
-   8   -1 828081f0    20/25    vxPlayerList.obj             ?SetTalking@vxPlayerList@@QAAX_KH@Z
    8    9 82859e40   548/548   Common.obj                   ?Frame@idCommonLocal@@UAAXXZ
    8   15 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    8   26 828e1528   554/554   CollisionModel_rotate.obj    ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
@@ -84,7 +82,7 @@
   20   28 828effe8  1426/1426  Frustum.obj                  ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
   22   -1 827b1ac0   301/286   draw_common.obj              ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
   22   74 828cec40   884/884   tr_lightrun.obj              ?R_DeriveLightData@@YAXPAVidRenderLightLocal@@@Z
-  23   -1 828ccd88   199/200   ?                            ?R_ClipTriangleToLight@@YA_NABVidVec3@@00HQBVidPlane@@@Z
+  23   -1 828081f0     8/25    vxPlayerList.obj             ?SetTalking@vxPlayerList@@QAAX_KH@Z
   25   -1 82749348    54/53    vxRenderDevice.obj           ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
   25   -1 8280c3c0    79/54    Session.obj                  ?SigninChanged@vxUserState@@QAAXH@Z
@@ -92,10 +90,10 @@
   25   26 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
   27   -1 82164010    36/55    CWavebankStream.obj          ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAA_NI_N@Z
-  29   -1 828cc870   323/325   ?                            ?R_AddClipSilEdges@@YAXXZ
   29   94 8259fc60   247/247   Physics_RigidBody.obj        ?CheckForCollisions@idPhysics_RigidBody@@MAA_NMAAUrigidBodyPState_s@@AAUtrace_s@@@Z
   30   72 824104a0   348/348   vxSoundWorld.obj             ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
   33   -1 821279f0    90/91    ModelDecal.obj               ??4srfTriangles_s@@QAAAAU0@ABU0@@Z
+  33   -1 828cd778   512/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   35  164 8242d630  1265/1265  game_monster_ai.obj          ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
   37   -1 82869c80    37/4     ?                            ?R_BeamNormalize@@YAXAAVidVec3@@@Z
   37   38 82740798    96/96    vxAudioHardware.obj          ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z
@@ -104,7 +102,6 @@
   40   -1 8212d918    94/90    tr_trisurf.obj               ?Shutdown@?$idDynamicBlockAlloc@VidPlane@@$0CAAAA@$0EAA@@@QAAXXZ
   44   -1 8241af20   351/352   vxSoundEmitter.obj           ?UpdateSubtitle@vxSoundEmitter@@QAAXH@Z
   48   45 8241ef10    95/95    CWavebankStream.obj          ?Initialize@CStreamVoice@@QAAJPAVCWavebankStream@@HK@Z
-  51   -1 828cd778   510/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   60   -1 8274fc78   498/497   vxRenderDevice.obj           ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
   62   -1 827b35a8   422/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   67   -1 8241eb68    88/26    CWavebankStream.obj          ?GetFormat@CWavebankStream@@QAAJKPAUXAUDIOSOURCEFORMAT@@@Z
@@ -126,5 +123,5 @@
  382   -1 82812a38  1583/1517  Session.obj                  ?LoadMapChange@idSessionLocal@@QAAX_N@Z
  496   -1 82418bd0  1128/1126  snd_shader.obj               ?ParseShader@idSoundShader@@AAA_NAAVidLexer@@@Z
  777   -1 8286e720   771/768   Simd_Xenon.obj               ?DeriveTangents@idSIMD_Xenon@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z
-2130   -1 827fd7f0  8686/8679  Session_menu.obj             ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
+2139   -1 827fd7f0  8686/8679  Session_menu.obj             ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 2368   -1 8282f588  2368/1     DeclPreyBeam.obj             ?Parse@hhDeclBeam@@UAA_NPBDH@Z

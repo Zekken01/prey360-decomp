@@ -2507,7 +2507,6 @@
 828b6000 152 NONE   CALLED   ??4idDict@@QAAAAV0@ABV0@@Z
 828c0e08   3 NONE   CALLED   ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c11a8   3 NONE   RESOLVED ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
-828c1a80   3 NONE   CALLED   ?HH_DeformDeathEffect@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c2418   3 NONE   CALLED   ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c32a0   3 MULTI  RESOLVED ?SetDefaults@hhTabControlWindow@@UAAXXZ
 828c4260  20 MULTI  RESOLVED ?SetToRegs@idRegisterList@@QAAXPAM@Z
@@ -2541,7 +2540,7 @@
 828e1dd0   2 NONE   CALLED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e4428   4 NONE   CALLED   ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e7580   9 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
-828e76f0  35 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
+828e76f0  38 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
 828e8168   3 MULTI  RESOLVED ?ToAngularVelocity@idMat3@@QBA?AVidVec3@@XZ
 828effe8   3 NONE   CALLED   ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
 828f1eb8   9 NONE   CALLED   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z

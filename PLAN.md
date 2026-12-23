@@ -789,6 +789,9 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   places, ours at one. The test for a missing pak outside of `if ( ven_UseBinPaks )` gave that one. Dead code behind a stub, plain static helpers and
   other loop forms do not change it.
 - 0x828141F0 is a one-instruction function that jumps to that body, so `ExecuteMapChange` is two functions.
+- **Order of globals.** The addresses of a file's globals decide which of them share a base register, so the order of declaration
+  shows in the code. Plain uninitialised globals are laid out in reverse order of declaration, objects with constructors in
+  order, and globals with an explicit zero in a separate later block. `tools/dataorder.py` compares every file with retail.
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 

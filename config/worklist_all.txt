@@ -66,7 +66,6 @@
    4   1048   1048 82765580 ?CullLightByPortals@idRenderWorldLocal@@QAA_NPBVidRenderLightLocal@@PBUportalStack_s@@@Z
    4   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
    4   1304   1304 827ec940 ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ
-   4   2040   2040 828c1a80 ?HH_DeformDeathEffect@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    4   2192   2192 82859e40 ?Frame@idCommonLocal@@UAAXXZ
    4   5408   5408 82745078 ?Update@vxGamepad@@QAAXXZ
    5     52     36 8265dde8 ?WriteDeltaFloat@idBitMsgDelta@@QAAXMM@Z
@@ -162,7 +161,6 @@
   17     76     68 8231bdd0 ??1signalList_t@@QAA@XZ
   17    128     64 82774840 ?InitOpenGL@idRenderSystemLocal@@UAAXXZ
   17   1404   1408 8241af20 ?UpdateSubtitle@vxSoundEmitter@@QAAXH@Z
-  17   2044   2044 828cd778 ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   18   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
   18   5616   5616 828b4a10 ?Copy@idDict@@QAAXABV1@@Z
   20     92     68 82651ec8 ?LinkTo@?$idScriptVariable@M$03M@@QAAXAAVidScriptObject@@PBD@Z
@@ -193,3 +191,4 @@
   34   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
   37    132    196 824eae48 ??0hhSpring@@QAA@XZ
+  39   2048   2044 828cd778 ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z

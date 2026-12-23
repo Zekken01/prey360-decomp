@@ -1095,7 +1095,8 @@ bool vxPak::AddFile( vxPakFile *file, bool loaded ) {
 			return false;
 		}
 	}
-	if ( IsNewFile( file ) ) {
+	bool isNew = IsNewFile( file );
+	if ( isNew ) {
 		switch ( file->category ) {
 			case 0:
 				files0.Append( file );

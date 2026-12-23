@@ -16,14 +16,14 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 63.2% | 17,544 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,629 are already byte-identical). |
-| **Close** | 3.9% | 127 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 63.2% | 17,545 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,629 are already byte-identical). |
+| **Close** | 3.9% | 126 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
 | **Not started** | 0.1% | 67 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
-retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,258 functions, 5.20 MB, are equal there.
-About 130 functions (335 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
+retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,261 functions, 5.21 MB, are equal there.
+About 130 functions (331 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
@@ -122,6 +122,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/hiloref.py` | Lists retail code that builds an address range with `lis` + displacement (finds the users of a global or a struct member at a known address). |
 | `tools/callers.py` | Lists the retail functions that call or branch to an address, and data that points at it (vtables, event tables). |
 | `tools/vtcmp.py` | Compares every retail vtable with ours slot by slot (through matched function names) to find interfaces whose virtuals moved. |
+| `tools/dataorder.py` | Lists source files whose global variables stand in another order than in retail. |
 | `tools/orphans.py` | Lists retail functions that nothing calls: helpers of the original source that every caller inlined. |
 | `tools/scope.py` | Moves local variables between their block and the top of a function, to fix swapped operands. |
 | `tools/fastperm.py` | Compares and searches one function without linking, up to 25 trials a second. |
