@@ -26,13 +26,13 @@ from match import ROOT, ORIG
 REACH = 400     # how far before a row its function may start, in instructions
 
 
-def trim(w):
+def trim(w, unresolved):
     """Our function without what the map counts in: padding and the exception words of the next function."""
     w = list(w)
     while w:
         if w[-1] == 0:
             w.pop()
-        elif len(w) > 2 and w[-2] == 0x88000000:    # the unresolved __CxxFrameHandler, then its table
+        elif len(w) > 2 and w[-2] == unresolved:    # the unresolved __CxxFrameHandler, then its table
             del w[-2:]
         else:
             break
@@ -128,7 +128,7 @@ def main():
             gone += 1
             continue
         a, n = ours[sym]
-        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)))
+        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)), img.image_base)
         n = len(w)
         ops = [x >> 26 for x in w if not a <= x < a + 4 * n]
         X, cx = text(img, a, n, onames)
