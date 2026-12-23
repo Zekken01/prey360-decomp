@@ -423,8 +423,8 @@ __forceinline int idBounds::PlaneSide( const idPlane &plane, const float epsilon
 	__vector4 center = __vaddfp( b0, b1 );
 	b1 = __vmulfp( b1, vPlane );
 	center = __vmaddfp( half, center, pointW );
-	b1 = __vnmsubfp( center, vPlane, b1 );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
+	b1 = __vnmsubfp( center, vPlane, b1 );
 	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
 	b1 = __vandc( b1, signMask );
