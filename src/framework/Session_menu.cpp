@@ -44,7 +44,7 @@ If you have questions concerning this license or the applicable additional terms
 
 #ifdef _XENON
 extern int xenonPadState[10];	// Window.cpp
-extern class idWindow *xenonSavedFocus;	// GuiScript.cpp
+void Script_ClearSavedFocus( void );	// GuiScript.cpp
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
 extern idCVar g_VenomInputLatched;	// Common.cpp
 #endif
@@ -124,7 +124,7 @@ void idSessionLocal::StartMenu( bool playIntro ) {
 	soundSystem->SetPlayingSoundWorld( menuSoundWorld );
 
 	SetGUI( guiMainMenu, NULL );
-	xenonSavedFocus = NULL;
+	Script_ClearSavedFocus();
 	guiMainMenu->SetStateString( "versionNumber", va( "Internal Version : %s", VX_LIVE_VERSION ) );
 	guiMainMenu->SetStateBool( "tommyIsDead", game->GetPersistentPlayerInfo( 0 ).GetInt( "health" ) <= 0 || game->PlayerIsDeathwalking() );
 	guiMainMenu_ScoreList->Clear();

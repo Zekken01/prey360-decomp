@@ -156,7 +156,11 @@ void hhForce_Converge::SetRestoreTime( float time ) {
 	restoreTime = idMath::ClampFloat(0.02f, time, time);
 }
 
+#ifdef _XENON	// XENON: retail 0x82578158
+void hhForce_Converge::SetTarget(const idVec3 &newTarget) {
+#else
 void hhForce_Converge::SetTarget(idVec3 newTarget) {	// MACPORT: by value, as in the Mac binary's symbol
+#endif
 	target = newTarget;
 }
 

@@ -193,12 +193,12 @@ void Script_RegisterButton( idWindow *window, idList<idGSWinVar> *src ) {
 		if ( win ) {
 			if ( win->win ) {
 				if ( win->win->background ) {
-					win->win->dc->buttonIcons[num] = win->win->background;
+					win->win->dc->SetButtonIcon( num, win->win->background );
 				}
 			} else if ( win->simp ) {
 				idSimpleWindow *simp = win->simp;
 				if ( simp->background ) {
-					simp->dc->buttonIcons[num] = simp->background;
+					simp->dc->SetButtonIcon( num, simp->background );
 				}
 			}
 		}
@@ -859,3 +859,16 @@ void idGuiScriptList::ReadFromSaveGame( idFile *savefile ) {
 		list[i]->ReadFromSaveGame( savefile );
 	}
 }
+
+#ifdef _XENON
+/*
+=========================
+Script_ClearSavedFocus
+
+Forgets the window that pushFocus has stored (0x82725280). Name UNVERIFIED
+=========================
+*/
+void Script_ClearSavedFocus( void ) {
+	xenonSavedFocus = NULL;
+}
+#endif

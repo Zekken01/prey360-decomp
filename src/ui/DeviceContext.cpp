@@ -925,6 +925,30 @@ void idDeviceContext::SetSize(float width, float height) {
 	}
 }
 
+#ifdef _XENON
+/*
+=============
+idDeviceContext::IsButton
+
+XENON: true at a gamepad button icon in a text (0x8273BCE0). Name UNVERIFIED
+=============
+*/
+int idDeviceContext::IsButton( const char *text ) {
+	return *text == BUTTON_ESCAPE;
+}
+
+/*
+=============
+idDeviceContext::SetButtonIcon
+
+XENON: retail 0x8273BCD0. Name UNVERIFIED
+=============
+*/
+void idDeviceContext::SetButtonIcon( int num, const idMaterial *icon ) {
+	buttonIcons[num] = icon;
+}
+#endif
+
 int idDeviceContext::CharWidth( const char c, float scale ) {
 	glyphInfo_t *glyph;
 	float		useScale;
@@ -1266,9 +1290,9 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
 		buff[len++] = *p++;
 		buff[len] = '\0';
 		// update the width
-		if ( len > 1 && buff[len - 2] == BUTTON_ESCAPE ) {
+		if ( len > 1 && IsButton( &buff[len - 2] ) ) {
 			textWidth += useFont->glyphs['X'].imageHeight * useFont->glyphScale * textScale * 2.5f;
-		} else if ( buff[len - 1] != BUTTON_ESCAPE && buff[len - 1] != C_COLOR_ESCAPE && ( len <= 1 || buff[len - 2] != C_COLOR_ESCAPE ) ) {
+		} else if ( !IsButton( &buff[len - 1] ) && buff[len - 1] != C_COLOR_ESCAPE && ( len <= 1 || buff[len - 2] != C_COLOR_ESCAPE ) ) {
 			textWidth += useFont->glyphs[ (const unsigned char)buff[len - 1] ].xSkip * useFont->glyphScale * textScale;
 		}
 	}
