@@ -52,6 +52,7 @@
    3   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
    3   1504   1504 826e83c0 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
    3   1560   1560 827a82c8 ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
+   3   1680   1688 82751be0 ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    3   2212   2212 827e9ca0 ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
    3   3072   3072 827cf708 ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    4     60     60 82605368 ?Divide@idCompiler@@AAAMMM@Z
@@ -108,7 +109,6 @@
    8    100    104 824cc648 ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
    8    112     80 8257e3b0 ?SetReturnType@idTypeDef@@QAAXPAV1@@Z
    8    420    420 828327e0 ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
-   8   1680   1688 82751be0 ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    8   2996   2988 828b6000 ??4idDict@@QAAAAV0@ABV0@@Z
    8   4260   4260 8280a0e8 ?PollLeaderboard@vxSaveGame@@QAAHXZ
    9     64     68 8277dec8 ?SetAngles@idEntity@@QAAXABVidAngles@@@Z
@@ -156,6 +156,7 @@
   17     72     60 8248db38 ??0block_s@?$idBlockAlloc@UentityState_s@@$0BAA@@@QAA@XZ
   17     76     68 8231bdd0 ??1signalList_t@@QAA@XZ
   17    128     64 82774840 ?InitOpenGL@idRenderSystemLocal@@UAAXXZ
+  17   2044   2044 828cd778 ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   18   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
   18   5616   5616 828b4a10 ?Copy@idDict@@QAAXABV1@@Z
   20     92     68 82651ec8 ?LinkTo@?$idScriptVariable@M$03M@@QAAXAAVidScriptObject@@PBD@Z
@@ -185,4 +186,3 @@
   34   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
   37    132    196 824eae48 ??0hhSpring@@QAA@XZ
-  39   2048   2044 828cd778 ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z

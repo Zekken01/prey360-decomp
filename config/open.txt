@@ -1,6 +1,7 @@
    0    1 825affa0  3879/3879  Physics_Parametric.obj       ?Evaluate@idPhysics_Parametric@@UAA_NHH@Z
    0    1 826eee08   556/556   AF.obj                       ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    0    1 8274a0b0   138/138   vxRenderDevice.obj           ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
+   0    1 82751be0   422/422   vxRenderDevice.obj           ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    0    1 8275eea0   624/624   ?                            ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
    0    1 827a7660   362/362   Image_load.obj               ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
    0    1 828b17a8  1311/1311  Dict.obj                     ?Set@idDict@@QAAXPBD0@Z
@@ -22,7 +23,6 @@
    0    6 827a82c8   390/390   Image_load.obj               ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
    0    6 827ec940   326/326   UsercmdGen.obj               ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ
    0    7 8274af58    39/39    vxRenderDevice.obj           ?StopLoadingScreen@vxRenderDevice@@QAAXXZ
-   0    9 82751be0   422/422   vxRenderDevice.obj           ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    0    9 827c0f98  4748/4748  vxPak.obj                    ?BuildMapList@vxPak@@QAA_NXZ
    0    9 8280b190   235/235   vxSaveGame.obj               ?PollSlotNames@vxSaveGame@@QAAHXZ
    0   10 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
@@ -70,6 +70,7 @@
   14  103 827b3bf0   172/172   draw_arb2.obj                ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   15   13 828327e0   105/105   DeclParticle.obj             ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
   16   78 8274fc78   497/497   vxRenderDevice.obj           ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
+  17   20 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   17   44 827d5e58   864/864   vxLive.obj                   ?MatchEnd@vxLive@@QAAXXZ
   18   17 8292da88    27/27    ?                            ??__EAA_MinDist@@YAXXZ
   18   17 8292dc48    27/27    ?                            ??__E?Type@hhWeaponFireController@@2VidTypeInfo@@A@@YAXXZ
@@ -89,7 +90,6 @@
   27   -1 82164010    36/55    CWavebankStream.obj          ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAA_NI_N@Z
   29   94 8259fc60   247/247   Physics_RigidBody.obj        ?CheckForCollisions@idPhysics_RigidBody@@MAA_NMAAUrigidBodyPState_s@@AAUtrace_s@@@Z
   33   -1 821279f0    90/91    ModelDecal.obj               ??4srfTriangles_s@@QAAAAU0@ABU0@@Z
-  33   -1 828cd778   512/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   35  164 8242d630  1265/1265  game_monster_ai.obj          ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
   37   -1 82869c80    37/4     ?                            ?R_BeamNormalize@@YAXAAVidVec3@@@Z
   37   38 82740798    96/96    vxAudioHardware.obj          ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z

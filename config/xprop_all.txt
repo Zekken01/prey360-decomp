@@ -2180,7 +2180,7 @@
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
 827dd620   2 MULTI  RESOLVED ?GetClientTimeSinceLastInput@idAsyncServer@@QBAHH@Z
 827dd670   2 MULTI  RESOLVED ?GetClientTimeSinceLastPacket@idAsyncServer@@QBAHH@Z
-827dd778   7 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
+827dd778  10 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
 827de718   0 NONE   RESOLVED ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z
 827e2e98   4 NONE   RESOLVED ?ConnectionlessMessage@idAsyncServer@@AAA_NUnetadr_t@@ABVidBitMsg@@@Z
 827e34c8   4 NONE   RESOLVED ?ExecuteMapChange@idAsyncServer@@QAAXXZ

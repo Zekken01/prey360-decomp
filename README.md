@@ -16,9 +16,9 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 63.5% | 17,558 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,638 are already byte-identical). |
+| **Done** | 63.5% | 17,559 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,638 are already byte-identical). |
 | **Close** | 3.6% | 113 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
-| **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
+| **XDK libraries** | 32.8% | 6,658 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
 | **Not started** | 0.1% | 67 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
