@@ -55,9 +55,11 @@ field              827d9130     16 ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ
 field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXHABVidBitMsg@@@Z  +150 ?server@idAsyncNetwork@@2VidAsyncServer@@A+0x11594: retail -29208
 field              827e8d30    120 ?PacifierUpdate@idAsyncClient@@QAAXXZ  +18 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4d15c: retail -315770
 field              82809858    316 ?AddRecentPlayer@vxPlayerList@@QAAXPBD_K@Z  +d4 ?xenonPlayerList@@3VvxPlayerList@@A+0x664: retail +32
+string             82812a38   6068 ?LoadMapChange@idSessionLocal@@QAAX_N@Z  +a20 b'contentchars' retail b'ContentChars'
 field              82818440    160 ?SingleKeyFromBinding@idKeyInput@@SAPBDPBD_N@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4c4d4: retail +8
 field              828184e0    280 ?KeysFromBinding@idKeyInput@@SAPBDPBD@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4c8d4: retail +8
 field              8281e678   1080 ?BuildOSPath@idFileSystemLocal@@UAAPBDPBD00@Z  +224 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4ccd4: retail +8
+string             82859e40   2192 ?Frame@idCommonLocal@@UAAXXZ  +5bc b'expected comma or brace' retail b'_currentRender'
 field              828c11a8    252 ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z  +64 ?tr@@3VidRenderSystemLocal@@A+0x5a4: retail +2870808
 field              828c2278    412 ?HH_DeformVibrate@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z  +58 ?tr@@3VidRenderSystemLocal@@A+0x5a4: retail +2870808
 call               828c2938    480 ?HH_UpdateSurface@idRenderModelStatic@@IAAXPBUviewDef_s@@PBUrenderEntity_s@@PAUmodelSurface_s@@H@Z  +140 ?Alloc@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAPAVidDrawVert@@H@Z placed 8212e008, retail calls 8212a390

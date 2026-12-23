@@ -82,7 +82,7 @@
 82124e28   3 MULTI  RESOLVED ?ArgCompletion_FileName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
 82125390   2 NONE   CALLED   ?SetGamertag@vxUserState@@QAAXPBD@Z
-82125400   3 NONE   CALLED   ?ClearPrecacheList@idImageManager@@QAAXXZ
+82125400   5 NONE   CALLED   ?ClearPrecacheList@idImageManager@@QAAXXZ
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
 82125b40  15 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
@@ -2143,7 +2143,6 @@
 827980b0   3 MULTI  RESOLVED ?LoadASE@idRenderModelStatic@@QAA_NPBD@Z
 82798110   3 MULTI  RESOLVED ?LoadMA@idRenderModelStatic@@QAA_NPBD@Z
 82798460   3 MULTI  RESOLVED ?DefaultDefinition@idMaterial@@UBAPBDXZ
-827a6750  27 NONE   CALLED   ?PurgeImage@idImage@@QAAXXZ
 827a7660   9 NONE   CALLED   ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
 827a82c8  45 NONE   CALLED   ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
 827a9f00   3 NONE   RESOLVED ?R_QsortImageSizes@@YAHPBX0@Z
@@ -2227,8 +2226,6 @@
 8280fcf0   3 MULTI  RESOLVED ?ToggleHelp_f@@YAXABVidCmdArgs@@@Z
 82811618   3 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 82811e78   3 NONE   CALLED   ?Load@vxLoadScreens@@QAAXPBD@Z
-82812a38  16 NONE   CALLED   ?LoadMapChange@idSessionLocal@@QAAX_N@Z
-828141f0   0 MULTI  RESOLVED ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
 82818a70   3 MULTI  RESOLVED ?BackgroundDownload@idFileSystemLocal@@UAAXPAUbackgroundDownload_s@@@Z
 82818a78   3 MULTI  RESOLVED ?StartBackgroundDownloadThread@idFileSystemLocal@@UAAXXZ
 82828660   3 MULTI  RESOLVED ?Timestamp@idFile_InZip@@UAAIXZ
@@ -2331,8 +2328,6 @@
 8284f588   3 MULTI  RESOLVED ?SetGamePadRumble@idCommonLocal@@UAAXHH@Z
 828501c0   3 MULTI  RESOLVED ?Com_StartBuild_f@@YAXABVidCmdArgs@@@Z
 82851148   6 NONE   CALLED   ?Error@idCommonLocal@@UAAXPBDZZ
-82853df0   6 NONE   CALLED   ?LocalizeGui@idCommonLocal@@QAAHPBDAAVidLangDict@@_N@Z
-82854b58   6 NONE   CALLED   ?LocalizeSub@idCommonLocal@@QAAHPBDAAVidLangDict@@_N@Z
 82855b48   3 MULTI  RESOLVED ?Com_LocalizeGuis_f@@YAXABVidCmdArgs@@@Z
 82855fb0   3 MULTI  RESOLVED ?Com_LocalizeSubs_f@@YAXABVidCmdArgs@@@Z
 82856c80   2 NONE   CALLED   ?SetMachineSpec@idCommonLocal@@QAAXXZ
@@ -2340,7 +2335,6 @@
 82857298   1 MULTI  RESOLVED ?Com_SetMachineSpec_f@@YAXABVidCmdArgs@@@Z
 82857298   3 MULTI  RESOLVED ?Com_ReloadLanguage_f@@YAXABVidCmdArgs@@@Z
 82859d5c   0 ?      PAIRED   __unwind$2557043
-82859e40   3 NONE   CALLED   ?Frame@idCommonLocal@@UAAXXZ
 8285a6d8   0 ?      PAIRED   __catch$2433883
 828677c8   0 NONE   PAIRED   ?SetString@idCVar@@QAAXPBD@Z
 828677c8   3 MULTI  RESOLVED ?VenomFreeMap@idCollisionModelManagerLocal@@UAAXXZ
@@ -2587,7 +2581,7 @@
 829067e0   4 MULTI  RESOLVED ??__Ecom_developer@@YAXXZ
 82906850   3 MULTI  RESOLVED ??__Ecom_allowConsole@@YAXXZ
 829068c0   4 MULTI  RESOLVED ??__Ecom_speeds@@YAXXZ
-82906930   3 MULTI  RESOLVED ??__Ecom_showFPS@@YAXXZ
+82906930   4 MULTI  RESOLVED ??__Ecom_showFPS@@YAXXZ
 829069a0   3 MULTI  RESOLVED ??__Ecom_showCopyright@@YAXXZ
 82906a10   3 MULTI  RESOLVED ??__Ecom_showMemoryUsage@@YAXXZ
 82906a80   4 MULTI  RESOLVED ??__Ecom_showAsyncStats@@YAXXZ
@@ -4785,7 +4779,7 @@
 82932bf8   2 MULTI  RESOLVED ??__Fcom_developer@@YAXXZ
 82932c10   3 MULTI  RESOLVED ??__Fcom_allowConsole@@YAXXZ
 82932c28   2 MULTI  RESOLVED ??__Fcom_speeds@@YAXXZ
-82932c40   3 MULTI  RESOLVED ??__Fcom_showFPS@@YAXXZ
+82932c40   2 MULTI  RESOLVED ??__Fcom_showFPS@@YAXXZ
 82932c58   3 MULTI  RESOLVED ??__Fcom_showCopyright@@YAXXZ
 82932c70   3 MULTI  RESOLVED ??__Fcom_showMemoryUsage@@YAXXZ
 82932c88   2 MULTI  RESOLVED ??__Fcom_showAsyncStats@@YAXXZ

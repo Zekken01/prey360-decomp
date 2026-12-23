@@ -783,11 +783,16 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   inlined it. `tools/orphans.py` lists them.
 - `memcpy( &c, *text, sizeof( c ) )` with a separate pointer step orders a compare before the store of the pointer;
   `*(*text)++` stores first (`vxPak::ReadLine`).
-- **Inlining seems to follow the estimated frequency of the block.** Each early exit (`return`, `continue`) makes the code behind it
-  colder, and below a threshold plain functions stay calls. In `HandleMainMenuCommands` string destructors are inlined up to the
-  lobby code and called after it. In the 360 body of `ExecuteMapChange` (0x82812A38) retail calls `Sys_Milliseconds` at all four
-  places, ours at one. The test for a missing pak outside of `if ( ven_UseBinPaks )` gave that one. Dead code behind a stub, plain static helpers and
-  other loop forms do not change it.
+- **Loops written in a function change which calls behind them are inlined.** In the 360 body of `ExecuteMapChange` (`LoadMapChange`, 6 KB)
+  retail calls `Sys_Milliseconds`, `GetBytesNeededForMapLoad` and `AcquireThreadOwnership`, and ours inlined them until three loops were moved
+  into small functions (`ClearSubtitles`, `SetClientInfo`, `SpawnClients`). Then the whole function matched. In `HandleMainMenuCommands` the
+  branches before a call matter as well; the form there is not found yet. Dead code behind a stub does not count.
+- **A short block behind the return that jumps back** comes from a test whose result is known on that path. In `LocalizeGui` and
+  `LocalizeSub` the count is printed after the `if`/`else`; on the failure path it is 0, so the compiler skips the test.
+- **Stores that come later than ours** can mean that the object is a parameter of an inlined function: `idCommonLocal::Frame` matched when
+  Venom's frame step got `xenonUserState` and `xenonSaveGame` as references.
+- Some last differences depend on data addresses. `R_AddSilEdges` and `R_CreateShadowVolumeInFrustum` are equal when the objects are linked
+  in another order, so they need retail's data layout and no source change.
 - 0x828141F0 is a one-instruction function that jumps to that body, so `ExecuteMapChange` is two functions.
 - **Order of globals.** The addresses of a file's globals decide which of them share a base register, so the order of declaration
   shows in the code. Plain uninitialised globals are laid out in reverse order of declaration, objects with constructors in
@@ -799,11 +804,6 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 
 ### Tried without success
 
-- `idCommonLocal::LocalizeGui` and `LocalizeSub` (6.5 KB together): in the full link everything is equal except that retail puts the
-  "Couldn't load" branch behind the return and jumps back. 14 forms (two tests, `do` block, `goto`, `switch`, early returns, loading in a
-  test of its own) keep it in place or change more.
-- Open question: in these two, in the 360 body of `ExecuteMapChange`, in `HandleMainMenuCommands` and in `RB_T_FillDepthBuffer`, retail treats a branch as less
-  frequent than our build does (code moved out of line, calls not inlined). There may be one common cause.
 - The last swapped operands of `vxPak::MountContent` (1), `vxLive::ReadJoin` (3), `idCommonLocal::Error` (4) and
   `HandleSaveGameMenuCommand` (9) do not react to where variables are declared.
 - `vxPak::BuildMapList` (9 swapped operands): only the number of `vxPakMap *` locals matters, not which blocks have their own. The counts
