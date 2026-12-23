@@ -8,21 +8,22 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 
 **About 63% of the retail executable is decompiled and matching.** Leaving out Microsoft's
 XDK libraries, which are linked in as shipped and never need decompiling, that is almost nine tenths of
-the code there is to write (93%).
+the code there is to write (94%).
 
-![done](https://img.shields.io/badge/done-62.7%25-brightgreen) ![close](https://img.shields.io/badge/close-4.4%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.1%25-red)
+![done](https://img.shields.io/badge/done-62.9%25-brightgreen) ![close](https://img.shields.io/badge/close-4.2%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.1%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 62.7% | 17,476 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,445 are already byte-identical). |
-| **Close** | 4.4% | 172 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 62.9% | 17,490 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,438 are already byte-identical). |
+| **Close** | 4.2% | 158 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
 | **Not started** | 0.1% | 90 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
-retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,135 functions, 5.13 MB, are equal there.
+retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,186 functions, 5.16 MB, are equal there.
+About 200 functions (376 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once

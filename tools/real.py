@@ -11,7 +11,7 @@ here (tools/audit.py does that), and a row that calls a function of another name
 
 Usage: python tools/real.py [rem.txt] [link base] [--fix]
 rem.txt: lines "<structural> <registers>r <va> <size> <ours>/<retail> <object> <symbol>" (default build/rem.txt)
-link base: .pe and .map of the link (default build/snap/all_gy)
+link base: .pe and .map of the link (default build/snap/all_ref)
 Writes build/equal_rows.txt and build/real.txt; with --fix also config/func_fix.txt: "<va> <size> <symbol>",
 the true start and size of the rows that are equal but split by the list: they start elsewhere or are longer.
 Rows with the right start that only take in padding or exception words at the end are not in that file.
@@ -109,7 +109,7 @@ def text(img, a, n, names):
 def main():
     arg = [a for a in sys.argv[1:] if a[0] != "-"]
     rem = arg[0] if arg else os.path.join(ROOT, "build", "rem.txt")
-    base = arg[1] if len(arg) > 1 else os.path.join(ROOT, "build", "snap", "all_gy")
+    base = arg[1] if len(arg) > 1 else os.path.join(ROOT, "build", "snap", "all_ref")
     orig, img = pe.Image(ORIG), pe.Image(base + ".pe")
     fs = map_functions(open(base + ".map", encoding="latin1").read(), img)
     ours, onames = {s: (a, n) for a, n, s in fs}, {a: s for a, n, s in fs}
