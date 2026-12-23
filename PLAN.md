@@ -799,6 +799,13 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 
 ### Tried without success
 
+- `idCommonLocal::LocalizeGui` and `LocalizeSub` (6.5 KB together): in the full link everything is equal except that retail puts the
+  "Couldn't load" branch behind the return and jumps back. 14 forms (two tests, `do` block, `goto`, `switch`, early returns, loading in a
+  test of its own) keep it in place or change more.
+- Open question: in these two, in the 360 body of `ExecuteMapChange`, in `HandleMainMenuCommands` and in `RB_T_FillDepthBuffer`, retail treats a branch as less
+  frequent than our build does (code moved out of line, calls not inlined). There may be one common cause.
+- The last swapped operands of `vxPak::MountContent` (1), `vxLive::ReadJoin` (3), `idCommonLocal::Error` (4) and
+  `HandleSaveGameMenuCommand` (9) do not react to where variables are declared.
 - `vxPak::BuildMapList` (9 swapped operands): only the number of `vxPakMap *` locals matters, not which blocks have their own. The counts
   tried between 3 and 68 leave 5 to 28 swaps, the best with 20 locals.
 - `vxRenderDevice::SetTextureMatrix` and `SetModelViewMatrix`: 14 ways to load the matrix; retail forms the three row addresses before the
