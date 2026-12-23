@@ -267,6 +267,8 @@ idSIMD_Xenon::Dot
 void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane *src, const int count ) {
 	__declspec( align( 16 ) ) float normalVec[4];
 	int i;
+	float *d = dst;
+	const idPlane *s = src;
 
 	normalVec[0] = constant[0];
 	normalVec[1] = constant[1];
@@ -274,12 +276,11 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane
 	normalVec[3] = 0.0f;
 
 	if ( count > 8 ) {
-		float *d = dst;
-		const idPlane *s = src;
+		i = 0;
 		int n = count - ( count % 8 );
 		__vector4 normal = __lvx( normalVec, 0 );
 
-		for ( i = 0; i < n; i += 8 ) {
+		for ( ; i < n; i += 8 ) {
 			__vector4 v0 = __lvx( s, 0 );
 			__vector4 v1 = __lvx( s, 16 );
 			__vector4 v2 = __lvx( s, 32 );
@@ -329,10 +330,9 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane
 			__stvewx( v0, &dst[i], 0 );
 		}
 	} else {
-		__vector4 normal = __lvx( normalVec, 0 );
 		for ( i = 0; i < count; i++ ) {
 			__vector4 v0 = __lvx( &src[i], 0 );
-			v0 = __vaddfp( __vmsum3fp( normal, v0 ), __vspltw( v0, 3 ) );
+			v0 = __vaddfp( __vmsum3fp( __lvx( normalVec, 0 ), v0 ), __vspltw( v0, 3 ) );
 			__stvewx( v0, &dst[i], 0 );
 		}
 	}
@@ -3061,12 +3061,12 @@ idSIMD_Xenon::TransformJoints
 ============
 */
 void VPCALL idSIMD_Xenon::TransformJoints( idJointMat *jointMats, const int *parents, const int firstJoint, const int lastJoint ) {
-	__vector4 mask;
+	__declspec( align( 16 ) ) dword mask[4];
 
-	mask.u[0] = 0;
-	mask.u[1] = 0;
-	mask.u[2] = 0;
-	mask.u[3] = 0xffffffff;
+	mask[0] = 0;
+	mask[1] = 0;
+	mask[2] = 0;
+	mask[3] = 0xffffffff;
 
 	for ( int i = firstJoint; i <= lastJoint; i++ ) {
 		const float *parent = jointMats[parents[i]].ToFloatPtr();
@@ -3079,9 +3079,9 @@ void VPCALL idSIMD_Xenon::TransformJoints( idJointMat *jointMats, const int *par
 		__vector4 p1 = __lvx( parent + 4, 0 );
 		__vector4 p2 = __lvx( parent + 8, 0 );
 
-		__vector4 r0 = __vmaddfp( j0, __vspltw( p0, 0 ), __vand( p0, mask ) );
-		__vector4 r1 = __vmaddfp( j0, __vspltw( p1, 0 ), __vand( p1, mask ) );
-		__vector4 r2 = __vmaddfp( j0, __vspltw( p2, 0 ), __vand( p2, mask ) );
+		__vector4 r0 = __vmaddfp( j0, __vspltw( p0, 0 ), __vand( p0, __lvx( mask, 0 ) ) );
+		__vector4 r1 = __vmaddfp( j0, __vspltw( p1, 0 ), __vand( p1, __lvx( mask, 0 ) ) );
+		__vector4 r2 = __vmaddfp( j0, __vspltw( p2, 0 ), __vand( p2, __lvx( mask, 0 ) ) );
 		r0 = __vmaddfp( j1, __vspltw( p0, 1 ), r0 );
 		r1 = __vmaddfp( j1, __vspltw( p1, 1 ), r1 );
 		r2 = __vmaddfp( j1, __vspltw( p2, 1 ), r2 );

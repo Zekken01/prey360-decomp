@@ -522,7 +522,8 @@ void HH_DeformAlphaGlow( const viewDef_t *view, const renderEntity_t *ent, srfTr
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		float f = 1.0f - ( tri->verts[i].xyz - center ).LengthFast() * invRadius;
 		float s = ( idMath::Sin( i + time * 8.0f ) + 1.0f ) * 0.5f;
-		float val = s * f * glow;
+		float val = s * f;
+		val *= glow;
 		val *= f;
 		val *= 255.0f;
 		byte c = (byte)idMath::ClampFloat( 0.0f, 255.0f, val );
