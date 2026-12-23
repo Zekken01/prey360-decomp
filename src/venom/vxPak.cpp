@@ -170,19 +170,19 @@ bool vxPak::Open( const char *name ) {
 			device->Present( NULL, NULL, NULL, NULL );
 		}
 		for ( i = 0; i < map->GetNumFiles( 1 ); i++ ) {
-			idStr file = map->GetFile( i, 1 );
+			idStr file = map->files[1][i];
 			if ( !LoadPak1( file, false ) ) {
 				loaded = false;
 			}
 		}
 		for ( i = 0; i < map->GetNumFiles( 3 ); i++ ) {
-			idStr file = map->GetFile( i, 3 );
+			idStr file = map->files[3][i];
 			if ( !LoadPak3( file, false ) ) {
 				loaded = false;
 			}
 		}
 		for ( i = 0; i < map->GetNumFiles( 2 ); i++ ) {
-			idStr file = map->GetFile( i, 2 );
+			idStr file = map->files[2][i];
 			if ( !LoadPak2( file, false ) ) {
 				loaded = false;
 			}
