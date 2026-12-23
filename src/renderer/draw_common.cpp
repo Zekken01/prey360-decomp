@@ -1344,7 +1344,7 @@ void RB_SetProgramEnvironment( void ) {
 	parm[2] = backEnd.viewDef->renderView.vieworg[2];
 	parm[3] = 1.0;
 	renderDevice.SetVertexConstant( 1, parm );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 0, renderDevice.GetVertexConstant( 0 ).ToFloatPtr(), 2 );
+	renderDevice.SendVertexConstants( 0, 2 );
 }
 #else
 void RB_SetProgramEnvironment( void ) {
@@ -1453,7 +1453,7 @@ void RB_SetProgramEnvironmentSpace( void ) {
 	parm[2] = space->modelMatrix[10];
 	parm[3] = space->modelMatrix[14];
 	renderDevice.SetVertexConstant( 8, parm );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 5, renderDevice.GetVertexConstant( 5 ).ToFloatPtr(), 4 );
+	renderDevice.SendVertexConstants( 5, 4 );
 }
 #else
 void RB_SetProgramEnvironmentSpace( void ) {

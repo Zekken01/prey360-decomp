@@ -323,6 +323,11 @@ public:
 						// keeps a vertex shader constant until the caller sends them together. Name UNVERIFIED
 	void				SetVertexConstant( int index, const float *data ) { for ( int i = 0; i < 4; i++ ) { vertexConstants[index][i] = data[i]; } }
 	void				SetPixelShaderConstant( int index, const float *data, int count );	// 0x8274C2B0: UNVERIFIED name
+						// these upload what SetVertexConstant and GetPixelConstant have collected. Names UNVERIFIED
+	void				SendPixelConstants( void );							// 0x8274C290: the first three
+	void				SendVertexConstants( int index, int count );		// 0x8274C318
+	void				SetVertexShaderConstant( int index, const float *data, int count );	// 0x8274C358
+	bool				PurgeLegalImage( void );							// 0x8274DB30
 						// binds an image's texture to the first unit
 	void				BindTexture( class idImage *image );	// inlined
 	void				Present( void );					// 0x8274EB78

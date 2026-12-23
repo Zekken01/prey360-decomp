@@ -206,16 +206,6 @@ void vxRenderDevice::SetStencilFunc( D3DCMPFUNC func, DWORD ref, DWORD mask ) {
 
 /*
 ================
-vxRenderDevice::SetPixelShaderConstant
-
-================
-*/
-void vxRenderDevice::SetPixelShaderConstant( int index, const float *data, int count ) {
-	device->SetPixelShaderConstantF( index, data, count );
-}
-
-/*
-================
 vxRenderDevice::EnableTexCoordArray
 ================
 */
@@ -421,6 +411,30 @@ void vxRenderDevice::FreeFixedPixelShaders( void ) {
 	RELEASE_D3D( unknownPixelShader610 );
 	RELEASE_D3D( unknownPixelShader614 );
 	RELEASE_D3D( defaultPixelShader );
+}
+
+/*
+================
+vxRenderDevice::SendPixelConstants / SetPixelShaderConstant / SendVertexConstants / SetVertexShaderConstant
+
+The Send functions upload what the caller has put into pixelConstants and vertexConstants; the callers have
+them inlined. Names UNVERIFIED.
+================
+*/
+void vxRenderDevice::SendPixelConstants( void ) {				// 0x8274C290
+	renderDevice.device->SetPixelShaderConstantF( 0, renderDevice.pixelConstants[0].ToFloatPtr(), 3 );
+}
+
+void vxRenderDevice::SetPixelShaderConstant( int index, const float *data, int count ) {	// 0x8274C2B0
+	device->SetPixelShaderConstantF( index, data, count );
+}
+
+void vxRenderDevice::SendVertexConstants( int index, int count ) {	// 0x8274C318
+	renderDevice.device->SetVertexShaderConstantF( index, renderDevice.vertexConstants[index].ToFloatPtr(), count );
+}
+
+void vxRenderDevice::SetVertexShaderConstant( int index, const float *data, int count ) {	// 0x8274C358
+	renderDevice.device->SetVertexShaderConstantF( index, data, count );
 }
 
 /*
@@ -2583,6 +2597,22 @@ void vxRenderDevice::BeginShadowPass( float *unknown ) {
 	device->SetPixelShader( NULL );
 	ApplyTransforms();
 	ApplyRenderStates();
+}
+
+/*
+================
+vxRenderDevice::PurgeLegalImage
+
+The start-up screen's image is not needed any more; main has this inlined. Name UNVERIFIED
+================
+*/
+bool vxRenderDevice::PurgeLegalImage( void ) {				// 0x8274DB30
+	renderDevice.device->SetTexture( 0, NULL );
+	backEndCache.boundTextures[0] = NULL;
+	if ( globalImages->legalImage ) {
+		globalImages->legalImage->PurgeImage();
+	}
+	return true;
 }
 
 /*

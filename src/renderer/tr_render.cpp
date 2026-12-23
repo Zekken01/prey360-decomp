@@ -618,11 +618,9 @@ void RB_BindVariableStageImage( const textureStage_t *texture, const float *shad
 
 		// XENON: the two in-game videos play into one texture
 		if ( strstr( texture->cinematic->VenomGetFileName(), "picnic" ) ) {
-			renderDevice.GetVideoTexture()->current = 0;
-			renderDevice.GetVideoTexture()->stopped = false;
+			renderDevice.SelectVideoTexture( 0 );
 		} else {
-			renderDevice.GetVideoTexture()->current = 1;
-			renderDevice.GetVideoTexture()->stopped = false;
+			renderDevice.SelectVideoTexture( 1 );
 		}
 
 		if ( cin.image ) {

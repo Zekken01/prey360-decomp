@@ -117,13 +117,13 @@ void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, negOneOne );
 		break;
 	}
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, renderDevice.GetVertexConstant( PP_LIGHT_ORIGIN ).ToFloatPtr(), 13 );
+	renderDevice.SendVertexConstants( PP_LIGHT_ORIGIN, 13 );
 
 	// set the constant colors
 	XenonCopyConstant( renderDevice.GetPixelConstant( 0 ), din->diffuseColor );
 	XenonCopyConstant( renderDevice.GetPixelConstant( 1 ), din->specularColor );
 	XenonCopyConstant( renderDevice.GetPixelConstant( 2 ), din->specularParms );
-	renderDevice.GetDevice()->SetPixelShaderConstantF( 0, renderDevice.GetPixelConstant( 0 ).ToFloatPtr(), 3 );
+	renderDevice.SendPixelConstants();
 
 	// set the textures
 

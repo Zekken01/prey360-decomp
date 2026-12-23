@@ -1395,11 +1395,7 @@ void __cdecl main() {
 	renderDevice.AcquireThreadOwnership( 0 );
 
 	// the startup screen is done with its image
-	renderDevice.GetDevice()->SetTexture( 0, NULL );
-	backEndCache.boundTextures[0] = NULL;
-	if ( globalImages->legalImage ) {
-		globalImages->legalImage->PurgeImage();
-	}
+	renderDevice.PurgeLegalImage();
 
 	// main game loop
 	while( 1 ) {

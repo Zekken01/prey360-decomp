@@ -893,6 +893,20 @@ bool Sys_CompareNetAdrBase( const netadr_t a, const netadr_t b ) {
 	return false;
 }
 
+#ifdef _XENON
+/*
+==================
+Net_WaitForTitleXnAddr
+
+XENON: waits until the console has its address. vxLive has the same loop; nothing calls this. Name UNVERIFIED
+==================
+*/
+void Net_WaitForTitleXnAddr( XNADDR *address ) {			// 0x82740E00
+	while ( XNetGetTitleXnAddr( address ) == XNET_GET_XNADDR_PENDING ) {
+	}
+}
+#endif
+
 //=============================================================================
 
 
