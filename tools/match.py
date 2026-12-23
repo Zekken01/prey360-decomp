@@ -67,6 +67,10 @@ def link_key(obj):
     return (LINK_DIRS.index(top), d[len(top):], late, f)
 
 
+XDK_LIBS = ("xapilib.lib d3d9.lib d3dx9.lib xgraphics.lib xboxkrnl.lib xnet.lib xaudio.lib x3daudio.lib xmedia.lib xmp.lib "
+            "xhv.lib xonline.lib xact.lib libcMT.lib libcpMT.lib oldnames.lib")
+
+
 def _link(name, out, rsp, extra, ref=False):
     if os.environ.get("REUSE") and os.path.exists(os.path.join(out, name + ".pe")):  # re-match only
         return pe.Image(os.path.join(out, name + ".pe")), open(os.path.join(out, name + ".map"), encoding="latin1").read()
@@ -75,10 +79,11 @@ def _link(name, out, rsp, extra, ref=False):
             os.remove(os.path.join(out, name + ext))
     # LINKLIBS: XDK libraries to link as well, e.g. "d3d9ltcg.lib xaudioltcg.lib" (their LTCG builds let
     # the linker inline and register-allocate across calls into them, as retail's link did).
+    # LINKLIBS=all links the libraries retail has; the reference link then gets 29 more functions right.
     libs = []
     if os.environ.get("LINKLIBS"):
         libdir = os.path.normpath(os.path.join(ROOT, "..", "xdk2732", "xdk", "XDK", "lib", "xbox"))
-        libs = ["/LIBPATH:" + libdir] + os.environ["LINKLIBS"].split()
+        libs = ["/LIBPATH:" + libdir] + os.environ["LINKLIBS"].replace("all", XDK_LIBS).split()
     mode = ["/OPT:REF"] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF"]
     rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra + libs +
                       ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
