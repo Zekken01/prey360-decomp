@@ -486,6 +486,7 @@ public:
 	void				ReadProfileSettings( const void *buffer );	// XENON: 0x827F43A0. Names of these six UNVERIFIED
 	void				LoadTestGui( int map, int string, int category );	// XENON: 0x82810A60: shows a loading screen in guiTest
 	int					Autosave( void );				// XENON: 0x828126D0
+	int					ProfileStep( int controller );
 	int					UpdateProfile( void );				// XENON: 0x8280D538: one step of loading the signed-in player's settings; true when done
 	bool				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
 	bool				ReadSaveGame( void *buffer, int *size );	// XENON: 0x82815F38

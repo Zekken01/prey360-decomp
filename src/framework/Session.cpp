@@ -2129,7 +2129,7 @@ defaults, pick the autosave, and mount the downloaded content. Returns true once
 Name UNVERIFIED
 ===============
 */
-int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
+ID_INLINE int idSessionLocal::ProfileStep( int controller ) {		// name UNVERIFIED; inlined
 	static const DWORD settingIds[5] = {		// 0x8207EA74
 		XPROFILE_GAMER_CONTROL_SENSITIVITY,
 		XPROFILE_GAMER_ACTION_AUTO_AIM,
@@ -2138,10 +2138,6 @@ int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
 		XPROFILE_GAMER_YAXIS_INVERSION,
 	};
 
-	int controller = g_VenomInputControllerID.GetInteger();
-	if ( controller == -1 ) {
-		controller = 0;
-	}
 
 	if ( xenonUnknownC0 == -1 ) {
 		vxStats::GetInstance()->Reset( true );
@@ -2301,6 +2297,10 @@ notReady:
 	vxStats::GetInstance()->ReadAchievements();
 	xenonUnknownC0 = -1;
 	return true;
+}
+
+int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
+	return ProfileStep( XenonActiveController() );
 }
 
 /*
