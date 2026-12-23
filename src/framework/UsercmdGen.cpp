@@ -810,7 +810,7 @@ void idUsercmdGenLocal::MakeCurrent( void ) {
 #ifdef _XENON
 	int		j;
 	int		slots[NUM_QUICK_WEAPONS];
-	byte	buttons, count;
+	byte	count;
 #endif
 
 	oldAngles = viewangles;
@@ -838,25 +838,25 @@ void idUsercmdGenLocal::MakeCurrent( void ) {
 #ifdef _XENON
 		// XENON: the D-pad's weapon slots. Tapping a direction selects its weapon; holding it for half a
 		// second stores the current weapon there. The HUD shows the slots whose weapon the player holds.
-		buttons = 0;
+		quickWeaponButtons = 0;
 		count = 0;
 		if ( keyState[K_JOY9] ) {
-			buttons |= 0x10;
+			quickWeaponButtons |= 0x10;
 			count++;
 		}
 		if ( keyState[K_JOY10] ) {
-			buttons |= 0x20;
+			quickWeaponButtons |= 0x20;
 			count++;
 		}
 		if ( keyState[K_JOY11] ) {
-			buttons |= 0x40;
+			quickWeaponButtons |= 0x40;
 			count++;
 		}
 		if ( keyState[K_JOY12] ) {
-			buttons |= 0x80;
+			quickWeaponButtons |= 0x80;
 			count++;
 		}
-		quickWeaponButtons = buttons | count;
+		quickWeaponButtons |= count;
 
 		hhPlayer *player = static_cast<hhPlayer *>( gameLocal.GetLocalPlayer() );
 		if ( player ) {

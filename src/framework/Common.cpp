@@ -1996,8 +1996,9 @@ int idCommonLocal::LocalizeSub( const char *fileName, idLangDict &langDict, bool
 						if ( src.ReadToken( &token ) ) {
 							src.GetLastWhiteSpace( ws );
 							out += ws;
-							for ( int j = 0; token[j]; j++ ) {
-								if ( token[j] < 0 ) {
+							const byte *text = (const byte *)token.c_str();
+							for ( int j = 0; text[j]; j++ ) {
+								if ( text[j] >= 0x80 ) {
 									common->Warning( "The line '%s' has one or more illegal ascii characters! (starting at %s)", token.c_str(), &token[j] );
 									break;
 								}
@@ -2969,9 +2970,8 @@ static __forceinline void XenonFrame( void ) {
 				cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
 				cmdSystem->ExecuteCommandBuffer();
 			} else if ( xenonMenuReason.reason != 5 ) {
-				bool spawned = sessLocal.mapSpawned;
 				xenonUserState.inviteAccepted = 0;
-				if ( spawned && sessLocal.guiActive ) {
+				if ( sessLocal.mapSpawned && sessLocal.guiActive ) {
 					if ( sessLocal.guiActive == sessLocal.guiRestartMenu ) {
 						xenonMenuReason.reason = -1;
 						xenonMenuReason.param = 0;

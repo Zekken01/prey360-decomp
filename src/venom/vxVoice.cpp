@@ -463,7 +463,7 @@ int vxVoice::BuildMessage( XUID xuid ) {
 	msg.WriteByte( 4 );
 	msg.WriteString( "VDP" );
 	msg.WriteData( &xuid, sizeof( xuid ) );
-	msg.WriteLong( sendSize );
+	msg.WriteBits( sendSize, 32 );
 	msg.WriteData( &chunk, sendSize );
 	return sendSize;
 }

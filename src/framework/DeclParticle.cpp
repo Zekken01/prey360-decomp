@@ -1170,7 +1170,7 @@ int	idParticleStage::ParticleVerts( particleGen_t *g, idVec3 origin, idDrawVert 
 			idVec3	forwardDir;
 			g->renderEnt->axis.ProjectVector( g->renderView->viewaxis[0], forwardDir );
 
-			up -= ( up * forwardDir ) * forwardDir;
+			up -= forwardDir * ( up * forwardDir );
 
 			up.Normalize();
 

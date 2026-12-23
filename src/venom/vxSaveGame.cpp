@@ -1083,7 +1083,8 @@ int vxSaveGame::PollSlotNames( void ) {
 		return 0;
 	}
 	int controller = ActiveController();
-	while ( true ) {
+	bool done = false;
+	while ( !done ) {
 		if ( state == 0 ) {
 			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
 				break;

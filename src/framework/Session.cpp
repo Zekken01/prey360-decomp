@@ -4633,7 +4633,7 @@ void idSessionLocal::Draw() {
 #ifdef _XENON
 	// XENON: "Connecting" while a network game waits for its first snapshot
 	if ( idAsyncNetwork::IsActive() && !sessLocal.insideExecuteMapChange && !renderDevice.IsPresentBlocked()
-		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && ( vxLive::GetInstance()->InLobby() & 0xFF ) == 0 && gameLocal.mpGame.spectateGui ) {
+		&& gameLocal.mpGame.GetGameState() == idMultiplayerGame::INACTIVE && !vxLive::GetInstance()->InLobby() && gameLocal.mpGame.spectateGui ) {
 		const char *text = common->GetLanguageDict()->GetString( "#str_04245" );
 		idUserInterface *gui = gameLocal.mpGame.spectateGui;
 		gui->SetStateString( "spectatetext0", text );

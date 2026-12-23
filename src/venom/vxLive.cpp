@@ -79,7 +79,7 @@ vxLive *vxLive::GetInstance( void ) {
 vxLive::InLobby
 ===========
 */
-int vxLive::InLobby( void ) {
+byte vxLive::InLobby( void ) {
 	if ( isHost ) {
 		return hostState == 2;
 	}
@@ -91,7 +91,7 @@ int vxLive::InLobby( void ) {
 vxLive::ClientInLobby
 ===========
 */
-int vxLive::ClientInLobby( void ) {
+byte vxLive::ClientInLobby( void ) {
 	return local.state == 2;
 }
 
@@ -536,10 +536,12 @@ void vxLive::AnswerSearch( netadr_t from, const idBitMsg &msg ) {
 		outMsg.WriteLong( sizeof( local.wideName ) );
 		outMsg.WriteData( local.name, sizeof( local.wideName ) );
 		outMsg.WriteLong( peers.Num() + 1 );
-		outMsg.WriteLong( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) );
+		int gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+		outMsg.WriteBits( gameType, 32 );
 		outMsg.WriteLong( map );
 		outMsg.WriteData( &info194, sizeof( info194 ) );
-		outMsg.WriteLong( cvarSystem->GetCVarInteger( "si_maxPlayers" ) );
+		int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
+		outMsg.WriteBits( maxPlayers, 32 );
 		outMsg.WriteData( &qosData, sizeof( qosData ) );
 		outMsg.WriteString( VX_LIVE_VERSION );
 		outMsg.WriteData( &local.contentMask, sizeof( local.contentMask ) );
@@ -1229,8 +1231,8 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 			byte buffer[MAX_MESSAGE_SIZE];
 			outMsg.Init( buffer, sizeof( buffer ) );
 			outMsg.WriteString( "SFULL" );
-			to.port = VX_PORT_CLIENT;
 			to.type = NA_IP;
+			to.port = VX_PORT_CLIENT;
 			*(DWORD *)to.ip = *(DWORD *)from.ip;
 			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 			return;
@@ -2280,9 +2282,8 @@ void vxLive::SplitAwards( vxAward_t *awards, int num ) {
 	if ( sum == 0.0f ) {
 		return;
 	}
-	float scale = 1.0f / sum;
 	for ( int i = 0; i < num; i++ ) {
-		float award = scale * shares[i] * pot;
+		float award = shares[i] / sum * pot;
 		if ( awards[i].score == best ) {
 			award *= 1.1f;
 		}
