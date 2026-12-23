@@ -255,10 +255,13 @@ void vxRenderDevice::SetPolygonOffset( float factor, float units ) {
 	renderDevice.depthBias = units * ( 1.0f / 16777216.0f );
 	backEndCache.depthBias = renderDevice.depthBias;
 	backEndCache.slopeScaleDepthBias = renderDevice.slopeScaleDepthBias;
-	if ( renderDevice.polygonOffsetEnabled ) {
+	do {	// with a plain if the linker inlines the start of this function in its callers, which retail does not have
+		if ( !renderDevice.polygonOffsetEnabled ) {
+			break;
+		}
 		renderDevice.SetRenderState( D3DRS_DEPTHBIAS, FloatBits( renderDevice.depthBias ) );
 		renderDevice.SetRenderState( D3DRS_SLOPESCALEDEPTHBIAS, FloatBits( renderDevice.slopeScaleDepthBias ) );
-	}
+	} while ( 0 );
 }
 
 /*
