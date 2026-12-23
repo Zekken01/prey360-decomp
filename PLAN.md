@@ -797,6 +797,11 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 
 ### Tried without success
 
+- `vxPak::BuildMapList` (9 swapped operands): only the number of `vxPakMap *` locals matters, not which blocks have their own. The counts
+  tried between 3 and 68 leave 5 to 28 swaps, the best with 20 locals.
+- `vxRenderDevice::SetTextureMatrix` and `SetModelViewMatrix`: 14 ways to load the matrix; retail forms the three row addresses before the
+  offsets.
+- `vxPak::PrecacheImage`: retail compares the first extension with two pointers; 10 forms of the test give one pointer and a difference.
 - `idRenderWorldLocal::CullLightByPortals`: retail computes the plane distance in double precision; double constants and a double variable still give single-precision code.
 - `idCollisionModelManagerLocal::ChopWindingListWithBrush`: retail steps pointers in the first loop.
 - The base and index order of `peers[i]` in `vxLive::SendPeerInfo`, `ToggleReady` and `RemovePeer`.

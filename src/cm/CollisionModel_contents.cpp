@@ -162,7 +162,7 @@ int idCollisionModelManagerLocal::ContentsTrm( trace_t *results, const idVec3 &s
 			tw.vertices[i].p *= trmAxis;
 		}
 	}
-	for ( int i = 0; i < tw.numVerts; i++ ) {
+	for ( i = 0; i < tw.numVerts; i++ ) {
 		// set trm at start position
 		tw.vertices[i].p += tw.start;
 	}
