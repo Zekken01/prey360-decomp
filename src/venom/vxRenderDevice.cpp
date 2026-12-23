@@ -251,6 +251,7 @@ void vxRenderDevice::EnableTexGen( int coord ) {
 vxRenderDevice::SetPolygonOffset
 ================
 */
+__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 void vxRenderDevice::SetPolygonOffset( float factor, float units ) {
 	renderDevice.depthBias = units * ( 1.0f / 16777216.0f );
 	backEndCache.depthBias = renderDevice.depthBias;
@@ -1485,6 +1486,7 @@ vxRenderDevice::DrawVideoFrame
 Returns true once the video has finished.
 ================
 */
+__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 bool vxRenderDevice::DrawVideoFrame( IXMediaXmvPlayer *player ) {
 	XMEDIA_PLAYBACK_STATUS status;
 
@@ -1605,19 +1607,19 @@ void vxRenderDevice::CreateQuadBuffer( void ) {
 	quadBuffer->Lock( 0, 0, (void **)&v, 0 );
 	v[0].xyz = idVec3( -0.5f, -0.5f, 0.0f );
 	v[0].st[0] = 0.0f;
-	*(int *)v[0].color = -1;
+	*(DWORD *)v[0].color = 0xFFFFFFFF;
 	v[0].st[1] = 0.0f;
 	v[1].xyz = idVec3( width - 0.5f, -0.5f, 0.0f );
 	v[1].st[0] = 1.0f;
-	*(int *)v[1].color = -1;
+	*(DWORD *)v[1].color = 0xFFFFFFFF;
 	v[1].st[1] = 0.0f;
 	v[2].xyz = idVec3( width - 0.5f, height - 0.5f, 0.0f );
 	v[2].st[0] = 1.0f;
-	*(int *)v[2].color = -1;
+	*(DWORD *)v[2].color = 0xFFFFFFFF;
 	v[2].st[1] = 1.0f;
 	v[3].xyz = idVec3( -0.5f, height - 0.5f, 0.0f );
 	v[3].st[0] = 0.0f;
-	*(int *)v[3].color = -1;
+	*(DWORD *)v[3].color = 0xFFFFFFFF;
 	v[3].st[1] = 1.0f;
 	quadBuffer->Unlock();
 }
@@ -2479,13 +2481,14 @@ vxRenderDevice::DumpTexture
 ================
 */
 void vxRenderDevice::DumpTexture( idStr path, idImage *image ) {
-	if ( renderSettings.dumpTextures && image ) {
-		idStr name;
-		char fileName[256];
-		image->imgName.ExtractFileName( name );
-		sprintf( fileName, "%s%s.dds", path.c_str(), name.c_str() );
-		D3DXSaveTextureToFile( fileName, D3DXIFF_DDS, image->texture, NULL );
+	if ( !renderSettings.dumpTextures || !image ) {
+		return;
 	}
+	idStr name;
+	char fileName[256];
+	image->imgName.ExtractFileName( name );
+	sprintf( fileName, "%s%s.dds", path.c_str(), name.c_str() );
+	D3DXSaveTextureToFile( fileName, D3DXIFF_DDS, image->texture, NULL );
 }
 
 /*
@@ -2535,8 +2538,7 @@ void vxRenderDevice::UploadTexture( idImage *image, unsigned int level, byte *da
 	int destPitch = rect.Pitch;
 	if ( level == 0 && !image->unknown4A ) {
 		byte *p = data;
-		int numPixels = w * h;
-		for ( int i = 0; i < numPixels; i++ ) {
+		for ( int i = 0; i < h * w; i++ ) {
 			byte swapped[4];
 			swapped[3] = p[2];
 			swapped[2] = p[1];
@@ -2659,6 +2661,7 @@ vxVideoTexture::Draw
 Decodes the next frame and draws it into the texture.
 ================
 */
+__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 void vxVideoTexture::Draw( int unused ) {
 	if ( stopped ) {
 		return;
@@ -2813,6 +2816,7 @@ void vxRenderDevice::DrawBlurred( int pass ) {
 vxRenderDevice::DumpCubeTexture
 ================
 */
+__declspec( noinline )	// XENON: retail keeps the calls; the source form is a guess
 bool vxRenderDevice::DumpCubeTexture( idImage *image ) {
 	common->Printf( "--- Venom Cube DDS Out Skipped --- image: %s\n", image->imgName.c_str() );
 	return true;
@@ -2949,6 +2953,7 @@ static const float vertexShaderConstants[4][4] = {	// 0x82091938
 
 void vxRenderDevice::SetBuffer( int buffer ) {
 	D3DCOLOR color;
+	D3DVECTOR4 *constants;
 
 	unknown40 = true;
 	if ( renderSettings.fillMode == D3DFILL_WIREFRAME ) {
@@ -2963,8 +2968,9 @@ void vxRenderDevice::SetBuffer( int buffer ) {
 	ApplyGamma( 1.0f );
 
 	device->GpuOwnPixelShaderConstantF( 12, 20 );
-	device->GpuDisownPixelShaderConstantF( 12, 20 );
-	memcpy( &device->m_Constants.PixelShaderF[15], pixelShaderConstants, sizeof( pixelShaderConstants ) );
+	device->BeginPixelShaderConstantF1( 15, &constants, 17 );
+	memcpy( constants, pixelShaderConstants, sizeof( pixelShaderConstants ) );
+	device->EndPixelShaderConstantF1();
 	device->GpuOwnVertexShaderConstantF( 28, 4 );
 	device->GpuOwnVertexShaderConstantF( 32, 4 );
 	device->GpuOwnVertexShaderConstantF( 40, 4 );

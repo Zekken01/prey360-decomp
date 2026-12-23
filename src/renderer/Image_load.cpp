@@ -612,6 +612,7 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 					   textureFilter_t filterParm, bool allowDownSizeParm, 
 					   textureRepeat_t repeatParm, textureDepth_t depthParm ) {
 	bool	preserveBorder;
+	int		levels = 0;
 	byte		*scaledBuffer;
 	int			scaled_width, scaled_height;
 	byte		*shrunk;
@@ -765,7 +766,6 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 		}
 	}
 #ifdef _XENON
-	int levels = 0;
 	if ( renderDevice.IsPresentBlocked() ) {
 		renderDevice.AcquireThreadOwnership( 0 );
 	}
@@ -1840,6 +1840,7 @@ CheckPrecompressedCubeImage
 XENON: like CheckPrecompressedImage for the six faces of a cube image. Name UNVERIFIED
 ================
 */
+__declspec( noinline )	// XENON: retail keeps the calls whole; the source form is a guess
 bool idImage::CheckPrecompressedCubeImage( bool fullLoad ) {
 	if ( !glConfig.isInitialized || !glConfig.textureCompressionAvailable ) {
 		return false;
@@ -3097,6 +3098,7 @@ idImage::ReleaseSharedTextures / DecShareCount / ShareTextures
 XENON: images with the same source share one set of D3D textures; the owner counts its borrowers.
 ==================
 */
+__declspec( noinline )	// XENON: retail keeps the calls; the source form is a guess
 void idImage::ReleaseSharedTextures() {
 	switch ( shareMode ) {
 	case 0:
