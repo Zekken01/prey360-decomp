@@ -838,3 +838,17 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   volatile pointer, so the value is loaded where the test stands. A plain comparison lets the load move.
 - `if ( c ) { F( x, 1 ); } else { F( x, 0 ); }` becomes one call with a branch around the argument; `F( x, c ? 1 : 0 )`
   becomes `cntlzw` arithmetic.
+
+### Notes for the next session (117 to 115 open functions)
+
+- A flag that retail normalises with `clrlwi` after it was set in branches is a plain `a || b || c` expression, not an
+  `if`/`else` (`vxSoundEmitter::UpdateSubtitle`).
+- A length passed as an argument can need a named vector and a named length, as in the function's other branch
+  (`vxSoundWorld::ResolveOrigin`: equal in a test link, but still open in the full build).
+- `backEndCache` is only declared `extern` in our source, so our links put it at address zero. Retail has it at 0x82A3B3C0,
+  behind the frame timings. The definition is being tested in the working copy `prey360-w2` (uncommitted there). Other
+  symbols that nothing defines should be listed the same way.
+- `vxPlayerList::SetTalking`: ours loses the `isTalking` test because both callers pass 1. Retail kept it, so a further
+  caller, inlined or removed, probably passed a variable.
+- No gain: `vxLive::MatchEnd`, `vxStats::Reset` (store order left), `vxPakFile::SetPath`, `ReadProfileSettings`,
+  `PollLeaderboard`.

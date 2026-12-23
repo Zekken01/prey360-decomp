@@ -82,7 +82,7 @@
 82124e28   3 MULTI  RESOLVED ?ArgCompletion_FileName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
 82125390   2 NONE   CALLED   ?SetGamertag@vxUserState@@QAAXPBD@Z
-82125400   2 NONE   CALLED   ?ClearPrecacheList@idImageManager@@QAAXXZ
+82125400   5 NONE   CALLED   ?ClearPrecacheList@idImageManager@@QAAXXZ
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
 82125b40  15 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
@@ -785,7 +785,6 @@
 82419ec8   3 MULTI  RESOLVED ?CurrentAmplitude@vxSoundEmitter@@UAAMH@Z
 82419f00   3 MULTI  RESOLVED ?Index@vxSoundEmitter@@UBAHXZ
 8241a0e8   3 MULTI  RESOLVED ?VoicePacketDone@@YAXPBUXAUDIOVOICEPACKETCALLBACK@@@Z
-8241af20   6 NONE   CALLED   ?UpdateSubtitle@vxSoundEmitter@@QAAXH@Z
 8241e248   3 MULTI  RESOLVED ?AddRef@CPeakMeterEffect@@UAAKXZ
 8241e280   3 MULTI  RESOLVED ?GetContext@CPeakMeterEffect@@UAAJPAPAX@Z
 8241ea40   0 NONE   PAIRED   ??0?$idList@PAVidAI@@@@QAA@H@Z
@@ -2041,7 +2040,6 @@
 8274d828   3 NONE   CALLED   ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
 8274e3b0   3 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
-8274ecf8   5 NONE   CALLED   ?ClearPrecacheLists@vxRenderDevice@@QAAHABVidStr@@@Z
 8274ed70  26 NONE   CALLED   ?ReadLine@vxRenderDevice@@QAA_NABVidStr@@AAHAAV2@@Z
 8274f7b0   0 NONE   PAIRED   ?LegalScreen@vxRenderDevice@@QAAXXZ
 8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
