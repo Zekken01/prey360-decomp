@@ -4728,7 +4728,7 @@ MASKED 8241d000    176 ?MakeDefault@idSoundSample@@QAAXXZ
 MASKED 8241d180    576 ??0vxSoundCache@@QAA@XZ
 MASKED 8241d3c0    164 ?PurgeSoundSample@idSoundSample@@QAAXXZ
 MASKED 8241d468     84 ??1idSoundSample@@QAA@XZ
-MASKED 8241d4c0    284 ?EndLevelLoad@vxSoundCache@@QAAXXZ
+MASKED 8241d4c0    284 ?EndLevelLoad@vxSoundCache@@QAAXPBD@Z
 MASKED 8241d5e0    104 ?BeginLevelLoad@vxSoundCache@@QAAXXZ
 MASKED 8241d648    228 ?GetNewTimeStamp@idSoundSample@@QBAIXZ
 MASKED 8241d730    196 ??1vxSoundCache@@QAA@XZ
