@@ -82,7 +82,7 @@
 82124e28   3 MULTI  RESOLVED ?ArgCompletion_FileName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
 82125390   2 NONE   CALLED   ?SetGamertag@vxUserState@@QAAXPBD@Z
-82125400   0 NONE   PAIRED   ?ClearPrecacheList@idImageManager@@QAAXXZ
+82125400   3 NONE   CALLED   ?ClearPrecacheList@idImageManager@@QAAXXZ
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
 82125b40  15 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
@@ -582,7 +582,7 @@
 82161128  60 MULTI  RESOLVED ?SetBuddy@idWindow@@UAAXPAV1@@Z
 82161128  63 MULTI  RESOLVED ?HasAction@idWindow@@UAAXXZ
 82161128  63 MULTI  RESOLVED ?HasScripts@idWindow@@UAAXXZ
-82161128  70 MULTI  RESOLVED ??0idVec3@@QAA@XZ
+82161128  72 MULTI  RESOLVED ??0idVec3@@QAA@XZ
 82161128  78 MULTI  RESOLVED ?GetPilotInput@idActor@@UAAXAAVusercmd_t@@AAVidAngles@@@Z
 82161128  78 MULTI  RESOLVED ?UpdateOrientation@idActor@@UAAXABVidAngles@@@Z
 82161128 918 MULTI  RESOLVED ?ClearTalonTargetType@idEntity@@UAAXXZ
@@ -931,9 +931,6 @@
 824a8580   3 MULTI  RESOLVED ?GetType@hhFireController@@UBAPAVidTypeInfo@@XZ
 824aa5f8   3 MULTI  RESOLVED ?NoInterpEvaluate@@YAMAAMM@Z
 824ac8b8   3 MULTI  RESOLVED ?GetType@hhBeamSystem@@UBAPAVidTypeInfo@@XZ
-824add58   3 NONE   CALLED   ?InitSystem@hhBeamSystem@@UAAXPBD@Z
-824ae598   3 MULTI  RESOLVED ?NodeLinearToTarget@hhBeam@@QAAXXZ
-824ae898   3 MULTI  RESOLVED ?SplineLinearToTarget@hhBeam@@QAAXXZ
 824b04b0   0 NONE   PAIRED   ?AmmoRequired@hhWeapon@@QBAHXZ
 824b0580   0 NONE   PAIRED   ?AltAmmoRequired@hhWeapon@@QBAHXZ
 824b0640  24 MULTI  RESOLVED ?ClientPredictionThink@hhWeapon@@UAAXXZ
@@ -1234,7 +1231,6 @@
 82560320   1 MULTI  RESOLVED ??0hhDebrisSpawner@@QAA@XZ
 82560430   3 MULTI  RESOLVED ?EnemyDead@hhDeathWraith@@MAAXXZ
 82560438   3 MULTI  RESOLVED ?GetType@hhDeathWraith@@UBAPAVidTypeInfo@@XZ
-82561f00   3 MULTI  RESOLVED ?Damage@hhDeathWraith@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 825627c0   3 NONE   RESOLVED ??0hhDDAProbability@@QAA@XZ
 82566358   3 MULTI  RESOLVED ?GetType@hhDamageTester@@UBAPAVidTypeInfo@@XZ
 82566aa0   3 MULTI  RESOLVED ?GetType@hhConsoleAlarm@@UBAPAVidTypeInfo@@XZ
@@ -2047,7 +2043,6 @@
 82747400   3 NONE   CALLED   ?CreateTexture@vxRenderDevice@@QAAXHHHPAVidImage@@W4_D3DFORMAT@@H@Z
 82747a48   2 NONE   CALLED   ?AllocShadowVertexes@vxRenderDevice@@QAAXHPAUvxVertexStream_t@@PAPAX@Z
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
-82748c68   2 NONE   CALLED   ?CreateQuadBuffer@vxRenderDevice@@QAAXXZ
 82749348  18 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
@@ -2061,11 +2056,9 @@
 8274c520   3 MULTI  RESOLVED ?LoadVertexShader@vxRenderDevice@@QAAPAUD3DVertexShader@@HPBD@Z
 8274d828   3 NONE   CALLED   ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
 8274db90   9 NONE   CALLED   ?SetBuffer@vxRenderDevice@@QAAXH@Z
-8274e3b0   1 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
+8274e3b0   3 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
-8274ecf8   3 NONE   CALLED   ?ClearPrecacheLists@vxRenderDevice@@QAAHABVidStr@@@Z
 8274ed70  26 NONE   CALLED   ?ReadLine@vxRenderDevice@@QAA_NABVidStr@@AAHAAV2@@Z
-8274f498   0 NONE   PAIRED   ?DumpTexture@vxRenderDevice@@QAAXVidStr@@PAVidImage@@@Z
 8274f580   3 NONE   CALLED   ?UploadTexture@vxRenderDevice@@QAAXPAVidImage@@IPAE@Z
 8274f7b0   0 NONE   PAIRED   ?LegalScreen@vxRenderDevice@@QAAXXZ
 8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
@@ -2137,8 +2130,8 @@
 82784940   3 MULTI  RESOLVED ?compare_shaders@@YAHPAUst_lwPlugin@@0@Z
 82784990   3 MULTI  RESOLVED ?compare_textures@@YAHPAUst_lwTexture@@0@Z
 827850a0   0 NONE   PAIRED   ?getI1@@YAHPAVidFile@@@Z
-827850a0 122 MULTI  RESOLVED ?getU4@@YAIPAVidFile@@@Z
-82785148 169 MULTI  RESOLVED ?getU2@@YAGPAVidFile@@@Z
+827850a0 126 MULTI  RESOLVED ?getU4@@YAIPAVidFile@@@Z
+82785148 177 MULTI  RESOLVED ?getU2@@YAGPAVidFile@@@Z
 827851f0   6 MULTI  RESOLVED ?getI4@@YAHPAVidFile@@@Z
 82785298  33 MULTI  RESOLVED ?getI2@@YAFPAVidFile@@@Z
 82787100   3 MULTI  RESOLVED ?lwFree@@YAXPAX@Z
@@ -2192,7 +2185,7 @@
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
 827b7510   3 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
 827bff00  15 NONE   CALLED   ?ReadLine@vxPak@@QAA?AVidStr@@PAPAD@Z
-827c0090   7 NONE   CALLED   ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
+827c0090   9 NONE   CALLED   ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
 827c0f98   5 NONE   CALLED   ?BuildMapList@vxPak@@QAA_NXZ
 827c59c8   0 NONE   PAIRED   ?LoadPak3@vxPak@@QAA_NPBD_N@Z
 827c5dd8   3 NONE   CALLED   ?LoadPak1@vxPak@@QAA_NPBD_N@Z
@@ -2201,7 +2194,7 @@
 827c8758   3 NONE   CALLED   ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
 827c8a00   3 NONE   CALLED   ?MountContent@vxPak@@QAA_NKPA_K@Z
 827ca8e8   9 NONE   CALLED   ?Open@vxPak@@QAA_NPBD@Z
-827cb2b8   1 NONE   CALLED   ?SetPath@vxPakFile@@QAAXPBD_N@Z
+827cb2b8   3 NONE   CALLED   ?SetPath@vxPakFile@@QAAXPBD_N@Z
 827cbb40   0 NONE   PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
 827cc230   3 NONE   CALLED   ?SendPeerInfo@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827cc758   3 NONE   CALLED   ?AnswerSearch@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
@@ -2307,7 +2300,6 @@
 82829598  24 MULTI  RESOLVED ?ReadInt@idFile@@UAAHAAH@Z
 8282a910   0 ?      PAIRED   ?Com_EditSounds_f@@YAXABVidCmdArgs@@@Z
 8282a988   1 MULTI  RESOLVED ?JournalLevel@idEventLoop@@QBAHXZ
-8282aa90   2 NONE   CALLED   ?GetRealEvent@idEventLoop@@AAA?AUsysEvent_s@@XZ
 8282b2d8   3 MULTI  RESOLVED ?Paste@idEditField@@QAAXXZ
 8282bbc0   3 MULTI  RESOLVED ?DefaultDefinition@idDeclTable@@UBAPBDXZ
 8282c680   3 MULTI  RESOLVED ?DefaultDefinition@idDeclSkin@@UBAPBDXZ
@@ -2383,7 +2375,6 @@
 8286ab80   3 MULTI  RESOLVED ?MixSoundTwoSpeakerStereo@idSIMD_Xenon@@UAIXPAMPBMHQBM2@Z
 8286ad60   3 MULTI  RESOLVED ?MixSoundTwoSpeakerMono@idSIMD_Xenon@@UAIXPAMPBMHQBM2@Z
 8286af50   3 NONE   RESOLVED ?UpSampleOGGTo44kHz@idSIMD_Xenon@@UAIXPAMPBQBMHHH@Z
-8286beb0   3 NONE   CALLED   ?TransformJoints@idSIMD_Xenon@@UAIXPAVidJointMat@@PBHHH@Z
 8286c748   3 MULTI  RESOLVED ?Zero16@idSIMD_Xenon@@UAIXPAMH@Z
 8286c758   3 MULTI  RESOLVED ?Memset@idSIMD_Xenon@@UAIXPAXHH@Z
 8286c768   3 MULTI  RESOLVED ?Memcpy@idSIMD_Xenon@@UAIXPAXPBXH@Z
@@ -2491,8 +2482,8 @@
 8289ee68   3 MULTI  RESOLVED ?ShowMemoryUsage_f@idStr@@SAXABVidCmdArgs@@@Z
 8289fa38   0 NONE   PAIRED   ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
 8289fa38 235 MULTI  RESOLVED ?FreeData@idStr@@QAAXXZ
-828a2408  47 MULTI  RESOLVED ?Warning@idParser@@QBAXPBDZZ
-828a2478 163 MULTI  RESOLVED ?Error@idParser@@QBAXPBDZZ
+828a2408  51 MULTI  RESOLVED ?Warning@idParser@@QBAXPBDZZ
+828a2478 181 MULTI  RESOLVED ?Error@idParser@@QBAXPBDZZ
 828a3478   3 MULTI  RESOLVED ?Directive_venom_demoend@idParser@@AAAHXZ
 828a34e8   3 MULTI  RESOLVED ?Directive_unlocalise@idParser@@AAAHXZ
 828a3558   3 MULTI  RESOLVED ?Directive_endwidescreenonly@idParser@@AAAHXZ
@@ -2520,9 +2511,9 @@
 828a9ce8   1 MULTI  RESOLVED ?LittleShort@@YAFF@Z
 828acb08  48 MULTI  RESOLVED ?SkipUntilString@idLexer@@QAAHPBD@Z
 828acdf0  25 MULTI  RESOLVED ?ExpectAnyToken@idLexer@@QAAHPAVidToken@@@Z
-828ad2e0 800 MULTI  RESOLVED ?ExpectTokenString@idLexer@@QAAHPBD@Z
+828ad2e0 804 MULTI  RESOLVED ?ExpectTokenString@idLexer@@QAAHPBD@Z
 828ad630  31 MULTI  RESOLVED ?ParseBool@idLexer@@QAA_NXZ
-828ad728 318 MULTI  RESOLVED ?ParseInt@idLexer@@QAAHXZ
+828ad728 324 MULTI  RESOLVED ?ParseInt@idLexer@@QAAHXZ
 828ae0e0   0 NONE   PAIRED   ?Clear@?$idList@VidAttachInfo@@@@QAAXXZ
 828af548   3 MULTI  RESOLVED ?Mem_DumpCompressed_f@@YAXABVidCmdArgs@@@Z
 828af550   3 MULTI  RESOLVED ?Mem_Dump_f@@YAXABVidCmdArgs@@@Z
@@ -2538,7 +2529,6 @@
 828b4a10  51 NONE   CALLED   ?Copy@idDict@@QAAXABV1@@Z
 828b6000 152 NONE   CALLED   ??4idDict@@QAAAAV0@ABV0@@Z
 828c0e08   3 NONE   CALLED   ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
-828c0fa8   3 NONE   CALLED   ?HH_DeformAlphaGlow@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c11a8   3 NONE   RESOLVED ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c1a80   3 NONE   CALLED   ?HH_DeformDeathEffect@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c2418   3 NONE   CALLED   ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z

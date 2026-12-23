@@ -769,6 +769,12 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   `p = "x"; p += s` (moves registers through the whole function); `x = x + y` against `x += y` (operands of `fadds`);
   `.c_str()` against the implicit conversion (operands of `lbzx`/`stbx`); `v.x` against `v[0]` in inline headers
   (order of float sums in the callers); a call result named before it is tested; two loops that share one `int i`.
+- The linker can inline only the start of a function into its callers (a call plus an early size test). A test that leaves
+  early out of a `do { } while ( 0 )` block keeps the function whole, as in `Mem_ClearedAlloc` and `SetPolygonOffset`.
+- Where a variable is declared (inside each loop or at the top of the function) decides the operand order of indexed loads
+  and stores, and changes nothing else. Generated code does not depend on the rest of the image: of 12,872 functions of
+  equal size in two of our links 28 differed, nearly all with changed source.
+- A repeated 4-instruction epilogue in the middle of a function is an explicit `return` at the end of that block.
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 

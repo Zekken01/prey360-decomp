@@ -16,14 +16,14 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 62.9% | 17,490 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,438 are already byte-identical). |
-| **Close** | 4.2% | 158 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 62.9% | 17,498 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,453 are already byte-identical). |
+| **Close** | 4.2% | 151 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,659 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 0.1% | 90 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
+| **Not started** | 0.1% | 89 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
-retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,186 functions, 5.16 MB, are equal there.
-About 200 functions (376 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
+retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,217 functions, 5.18 MB, are equal there.
+About 150 functions (358 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
