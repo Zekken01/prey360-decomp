@@ -2890,6 +2890,7 @@ Shows the results, and on Live writes every player's leaderboard rows
 ===========
 */
 void vxLive::MatchEnd( void ) {
+	vxStatEntry_t *stats;
 	vxAward_t awards[VX_MAX_PLAYERS];
 	DWORD result;
 	int i;
@@ -2897,11 +2898,11 @@ void vxLive::MatchEnd( void ) {
 	common->Printf( "***************\n MATCH END \n********************\n" );
 	if ( ranked ) {
 		for ( i = 0; i < peers.Num(); i++ ) {
-			vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( peers[i]->name );
+			stats = vxStats::GetInstance()->GetStats( peers[i]->name );
 			awards[i].score = 0 > stats->kills ? 0 : stats->kills;
 			awards[i].deaths = stats->deaths;
 		}
-		vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( local.name );
+		stats = vxStats::GetInstance()->GetStats( local.name );
 		awards[i].score = 0 > stats->kills ? 0 : stats->kills;
 		awards[i].deaths = stats->deaths;
 	} else {
@@ -2943,7 +2944,7 @@ void vxLive::MatchEnd( void ) {
 			local.state = 8;
 		}
 	} else {
-		vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( local.name );
+		stats = vxStats::GetInstance()->GetStats( local.name );
 		vxStatsTask_t *statsTask = new vxStatsTask_t;
 		statsTask->unknown128 = true;
 		statsTask->xuid = local.xuid;
@@ -3013,14 +3014,14 @@ void vxLive::MatchEnd( void ) {
 			stats = vxStats::GetInstance()->GetStats( local.name );
 			xenonPlayerList.SetScore( local.name, stats->kills, stats->deaths );
 			for ( i = 0; i < peers.Num(); i++ ) {
-				vxStatEntry_t *stats = vxStats::GetInstance()->GetStats( peers[i]->name );
+				stats = vxStats::GetInstance()->GetStats( peers[i]->name );
 				vxStatsTask_t *statsTask = new vxStatsTask_t;
 				statsTask->unknown128 = true;
-				statsTask->xuid = peers[i]->xuid;
 				statsTask->leaving = false;
+				statsTask->xuid = peers[i]->xuid;
 				statsTask->skill[0].dwPropertyId = X_PROPERTY_RELATIVE_SCORE;
-				statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
 				statsTask->skill[0].value.nData = stats->kills + stats->kills / ( stats->deaths + 1 );
+				statsTask->skill[0].value.type = XUSER_DATA_TYPE_INT32;
 				statsTask->skill[1].dwPropertyId = X_PROPERTY_SESSION_TEAM;
 				statsTask->skill[1].value.type = XUSER_DATA_TYPE_INT32;
 				statsTask->skill[1].value.nData = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 ? peers[i]->team : idStr::Hash( peers[i]->name );

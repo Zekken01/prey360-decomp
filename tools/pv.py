@@ -54,7 +54,7 @@ def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),q
                 if rc: return name,'ERR '+' / '.join([l for l in txt.split('\n') if 'error' in l][:2])[-260:],[]
                 objs.append(o)
             pairs=[(cc.obj_path(s),o) for s,o in zip(srcs,objs)]+[((os.path.abspath(c) if c.endswith('.obj') else cc.obj_path(c)),)*2 for c in comps]
-            if REF:   # retail's link order: the data addresses depend on it
+            if REF or export:   # retail's link order: the data addresses depend on it
                 from match import link_key
                 pairs.sort(key=lambda x:link_key(x[0]))
             rsp=os.path.abspath(d+'/t.rsp'); open(rsp,'w').write('\n'.join('"%s"'%o for _,o in pairs))
