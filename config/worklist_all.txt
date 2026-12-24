@@ -160,7 +160,6 @@
   18   5616   5616 828b4a10 ?Copy@idDict@@QAAXABV1@@Z
   20     92     68 82651ec8 ?LinkTo@?$idScriptVariable@M$03M@@QAAXAAVidScriptObject@@PBD@Z
   21     92     68 8231bdd0 ??1aseModel_s@@QAA@XZ
-  21    324    324 8274ed70 ?ReadLine@vxRenderDevice@@QAA_NABVidStr@@AAHAAV2@@Z
   21    384    384 82740798 ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z
   22     68    132 82537a18 ??0hhViewedModel@@QAA@XZ
   22     96     68 8231bdd0 ??1idEditEntities@@QAA@XZ

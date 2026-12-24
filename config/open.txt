@@ -27,7 +27,6 @@
    0   10 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
    0   13 82811e78   196/196   Session.obj                  ?Load@vxLoadScreens@@QAAXPBD@Z
    0   15 8274e3b0   244/244   vxRenderDevice.obj           ?Draw@vxVideoTexture@@QAAXH@Z
-   0   21 8274ed70    81/81    vxRenderDevice.obj           ?ReadLine@vxRenderDevice@@QAA_NABVidStr@@AAHAAV2@@Z
    0   25 8280d538   575/575   Session.obj                  ?UpdateProfile@idSessionLocal@@QAAHXZ
    0   78 827d49d0  1149/1149  vxLive.obj                   ?ListResults@vxLive@@QAAXXZ
    1    1 82414d78   246/246   vxSoundWaveFile.obj          ?ReadMMIOXMA@idWaveFile@@AAAHXZ

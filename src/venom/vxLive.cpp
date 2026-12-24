@@ -1022,7 +1022,8 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 	if ( invited ) {
 		ranked = false;
 	}
-	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	int type = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+	bool teams = ( type == 3 );
 	SelectStatsViews( teams );
 	session130 = INVALID_HANDLE_VALUE;
 	session180 = INVALID_HANDLE_VALUE;

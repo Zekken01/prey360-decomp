@@ -799,6 +799,12 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   order, and globals with an explicit zero in a separate later block. `tools/dataorder.py` compares every file with retail.
 - A reference to an array element (`const idPluecker &edge = cache[i];`), instead of writing `cache[i]` again, changes the operand order of the
   sums and products that use it. It finished `CullLightByPortals`, `RotateTrmVertexThroughPolygon` and `AllocShadowVertexes`.
+- `idStr` has two `operator[]`: the const one returns a value, the other a reference, and they give other registers. `vxRenderDevice::ReadLine`
+  became equal when its `const idStr &` parameter became `idStr &`. For lists of pointers the two compile alike.
+- When every caller passes the same constant (or the same `this`), the linker drops that parameter from the function it keeps. A function that
+  still takes it in retail has a caller that passes something else: `ResolveTo` is called on `this` in `Present` with 2, and
+  `SetVertexShaderConstant` with a count that is not 1 (13, in `RB_ARB2_DrawInteraction`).
+- Compile only the files in `config/files_*.txt`: the link takes every object in `build/obj`, and five strays cost 23 functions once.
 - The three links inline differently. Retail lies between the plain link and the one with `/OPT:REF`, so a
   function whose only difference is an inlined or a called helper can be right in the source already.
 
@@ -814,7 +820,10 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - `idRenderWorldLocal::CullLightByPortals`: retail computes the plane distance in double precision; double constants and a double variable still give single-precision code.
 - `idCollisionModelManagerLocal::ChopWindingListWithBrush`: retail steps pointers in the first loop.
 - The base and index order of `peers[i]` in `vxLive::SendPeerInfo`, `ToggleReady` and `RemovePeer`.
-- `vxVideoTexture::Draw`: about 27 variants and field orders; only registers differ.
+- `vxVideoTexture::Draw`: about 55 variants and field orders; only registers differ. Retail takes the register of the zero for `ZeroMemory`
+  before those of the sizes, yet clearing earlier in the source changes the structure.
+- `RB_ARB2_DrawInteraction`: 25 ways to copy the constants. Retail gives each word its own register, as in compiler-generated assignments.
+- `idDeclFile::ParseBuffer`: 14 forms; retail spills `buffer` and keeps the text "Missing decl name" in a register.
 - `HH_DeformRipple`, `HH_DeformMelt`, `HH_DeformPinchPoint`: about 140 forms; one or two swapped operands are left in each.
 - `R_DeriveLightData`: four forms of the direction set-up for parallel lights.
 - `R_BeamNormalize` is not 0x82869C80.

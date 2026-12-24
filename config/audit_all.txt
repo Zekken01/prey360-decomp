@@ -5,19 +5,17 @@ string             82164fe0    104 ?ArgCompletion_SoundName@idCmdSystem@@SAXABVi
 call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z  +14 ??0logic_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z placed 821639e8, retail calls 822e3148
 field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?gameLocal@@3VhhGameLocal@@A+0x488c: retail -10152
 field              824bcf88    560 ?SetGravityOnZone@hhGravityZone@@UAAXAAVidVec3@@@Z  +180 ?com_consoleLines@@3PAVidCmdArgs@@A+0x3748: retail -10144
-field              824e5fa0    464 ?Event_LandAnim@hhTalon@@QAAXXZ  +ec ?Type@hhItemAutomatic@@2VidTypeInfo@@A+0x40: retail +22440
 call               82506fc8    256 ?Spawn@hhArtificialPortal@@QAAXXZ  +e8 ?SetPortalState@hhArtificialPortal@@QAAX_N0@Z placed 825070c8, retail calls 82506f78
 field              8252f290     24 ?GetScoreboardValue@vxPlayerList@@QBAHH@Z  +8 ?xenonPlayerList@@3VvxPlayerList@@A+0x0: retail +5694868
-field              8254df68   1084 ?LowerHandOrWeapon@hhHand@@QAAHPAVhhPlayer@@@Z  +2f8 ?gameLocal@@3VhhGameLocal@@A+0x41dcd8: retail +22432
-field              82571ae0   1508 ?CheckForCollisions@hhArcadeGame@@QAAXAAVMovingGamePiece@@@Z  +5c4 ?Type@hhItemAutomatic@@2VidTypeInfo@@A+0x37: retail +22440
+field              8254df68   1084 ?LowerHandOrWeapon@hhHand@@QAAHPAVhhPlayer@@@Z  +2f8 ?gameLocal@@3VhhGameLocal@@A+0x420d18: retail +10080
 field              8259a7c8    500 ?GetAngularVelocity@idPhysics_RigidBody@@UBAABVidVec3@@H@Z  +18 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3ba60: retail +8
 field              825bfcb0    760 ?GetBounds@idPhysics_AF@@UBAABVidBounds@@H@Z  +1c ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3ba7c: retail +8
-field              825c0010   1544 ?TestIfAtRest@idPhysics_AF@@AAA_NM@Z  +4c4 ?gameLocal@@3VhhGameLocal@@A+0x4f44: retail -43104
+field              825c0010   1544 ?TestIfAtRest@idPhysics_AF@@AAA_NM@Z  +4c4 ?gameLocal@@3VhhGameLocal@@A+0x7f84: retail -55456
 field              825f2800   1852 ?Cmd_KillMonsters_f@@YAXABVidCmdArgs@@@Z  +1ac ?gameLocal@@3VhhGameLocal@@A+0x420000: retail +65536
 call               825fc5d8    916 ?Alloc@idEvent@@SAPAV1@PBVidEventDef@@HPAD@Z  +e0 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
 call               825fc970   1132 ?Restore@idEvent@@SAXPAVidRestoreGame@@@Z  +224 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z placed 8212e008, retail calls 821591f8
 string             8267fbe0   1952 ?PrintDeathMessageEvent@idMultiplayerGame@@QAAXHW4msg_evt_t@1@HHH@Z  +310 b'^3%s^1%s^0' retail b'^3%s^0%s^0'
-field              82682f68    744 ?ExecuteVote@idMultiplayerGame@@QAAXXZ  +6c ?gameLocal@@3VhhGameLocal@@A+0x50c8: retail -43104
+field              82682f68    744 ?ExecuteVote@idMultiplayerGame@@QAAXXZ  +6c ?gameLocal@@3VhhGameLocal@@A+0x8108: retail -55456
 field              826b7808   1856 ?ProjectDecal@idGameLocal@@QAAXABVidVec3@@0M_NMPBDM@Z  +4c ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3bab0: retail +8
 field              8271f698   1140 ?SetupTransforms@idSimpleWindow@@IAAXMM@Z  +18 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3bc2c: retail +8
 const              82721218   1212 ?DrawAlienTranslation@idSimpleWindow@@QAAXM_N@Z  +f8 __real@3d800000 retail 3cf83e10
@@ -64,7 +62,6 @@ field              827de718    420 ?SendReliableGameMessage@idAsyncServer@@QAAXH
 field              827e3320    192 ?PacifierUpdate@idAsyncServer@@QAAXXZ  +10 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x552dc: retail -348921
 field              827e8d30    120 ?PacifierUpdate@idAsyncClient@@QAAXXZ  +18 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4d15c: retail -315770
 field              82809858    316 ?AddRecentPlayer@vxPlayerList@@QAAXPBD_K@Z  +d4 ?xenonPlayerList@@3VvxPlayerList@@A+0x664: retail +32
-field              82817568    636 ?ProcessEvent@idSessionLocal@@UAA_NPBUsysEvent_s@@@Z  +244 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x5b424: retail +22448
 field              82818440    160 ?SingleKeyFromBinding@idKeyInput@@SAPBDPBD_N@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4c4d4: retail +8
 field              828184e0    280 ?KeysFromBinding@idKeyInput@@SAPBDPBD@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4c8d4: retail +8
 field              8281e678   1080 ?BuildOSPath@idFileSystemLocal@@UAAPBDPBD00@Z  +224 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x4ccd4: retail +8
@@ -75,7 +72,7 @@ call               828c2938    480 ?HH_UpdateSurface@idRenderModelStatic@@IAAXPB
 call,field         828cd2a0   1236 ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z  +2a0 ?R_ClipTriangleToLight@@YA_NABVidVec3@@00HQBVidPlane@@@Z placed 827a10d8, retail calls 828ccd88
 call               828f9160   1796 ?LoadPPM@idRenderModelStatic@@QAA_NPBD@Z  +284 ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
 field              828fb720    184 ?StringFromContents@idCollisionModelManagerLocal@@ABAPBDH@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b654: retail +8
-field              828fe150    244 ?HandleEvent@idBindWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z  +bc ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b748: retail +22448
+field              828fe150    244 ?HandleEvent@idBindWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z  +bc ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3e788: retail +10096
 call               82900f70   1216 ?R_CreateTurboShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@AAUsrfCullInfo_t@@@Z  +14c ?Alloc@?$idDynamicBlockAlloc@UshadowCache_s@@$0EAAAA@$0EAA@@@QAAPAUshadowCache_s@@H@Z placed 8212e008, retail calls 8212b6c0
 call               82901430    744 ?R_CreateVertexProgramTurboShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@AAUsrfCullInfo_t@@@Z  +15c ?Alloc@?$idDynamicBlockAlloc@H$0EAAAA@$0EAA@@@QAAPAHH@Z placed 8212e008, retail calls 8212ad28
 field              82922cb0     32 ??__EEV_GetDDAValue@@YAXXZ  +18 ?EV_DamagePlayer@@3VidEventDef@@B+0x100: retail -13576
