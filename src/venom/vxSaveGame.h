@@ -80,22 +80,9 @@ public:
 	int					ToggleFilter( int flags );				// 0x82806F70: returns leaderboardFlags
 	int					Begin( int slot, void *buffer, const char *mapName );	// 0x82807050: 1 when done, -1/-2 on failure
 	int					DeviceRemoved( void );					// 0x82807288
-	int					UseLoadDevice( void ) {					// 0x82807368: false if it was removed
-							device = loadDevice;
-							return !DeviceRemoved();
-						}
-	int					UseAutosaveDevice( void ) {				// 0x828073A0
-							device = autosaveDevice;
-							return !DeviceRemoved();
-						}
-	void				ScrollRows( int step ) {
-							firstRow += step;
-							if ( firstRow >= totalRows ) {
-								firstRow = totalRows - 1;
-							} else if ( firstRow < 0 ) {
-								firstRow = 0;
-							}
-						}
+	int					UseLoadDevice( void );					// 0x82807368: false if it was removed
+	int					UseAutosaveDevice( void );				// 0x828073A0
+	void				ScrollRows( int step );					// 0x82807030
 	int					FindAutosave( void );					// 0x828072F0
 	int					Poll( void );							// 0x828073E8: nonzero once no write is pending
 	int					PollEnumerate( int *count );			// 0x82807438
@@ -130,7 +117,7 @@ public:
 	XCONTENT_DATA *		GetContent( int num ) { return &content[num]; }
 	const char *		GetMapName( int num ) const { return mapNames[num].c_str(); }
 	void				ClearLoadDevice( void ) { loadDevice = -1; }
-	void				SetUnknown3C11( bool value ) { unknown3C11 = value; }
+	void				SetUnknown3C11( bool value );			// 0x828073D8
 	void				SetLeaderboardFlags( int flags ) { leaderboardFlags = flags; }
 	void				SetLeaderboardView( int view ) { leaderboardFlags = ( leaderboardFlags & ~VX_LB_VIEW_MASK ) | view; }
 	int					GetFirstRow( void ) const { return firstRow; }

@@ -88,7 +88,7 @@ void ReadProfileInt( const byte *&data, int &value ) {				// 0x827F3EA8
 }
 
 void WriteProfileInt( byte *&data, int value, int &size ) {			// 0x827F3EC0
-	*(int *)data = value;
+	*(int *)data = value;		// the separate copy (0x827F3EC0) loads data again after this; no form suits it and WriteProfileSettings
 	data += sizeof( value );
 	size += sizeof( value );
 }
@@ -666,7 +666,7 @@ void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 		if ( !difficulty || vxStats::GetInstance()->difficultyUnlocked < difficulty ) {
 			vxStats::GetInstance()->difficultyUnlocked = difficulty;
 		}
-		memcpy( &vxStats::GetInstance()->savedStats, data, sizeof( vxStats::GetInstance()->savedStats ) );
+		vxStats::GetInstance()->LoadStats( data );
 	}
 }
 
@@ -702,8 +702,7 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 	WriteProfileInt( data, cvarSystem->GetCVarInteger( "g_subtitles" ), size );
 	WriteProfileInt( data, vxStats::GetInstance()->chaptersUnlocked & 0xFF, size );
 	WriteProfileInt( data, vxStats::GetInstance()->difficultyUnlocked, size );
-	memcpy( data, &vxStats::GetInstance()->savedStats, sizeof( vxStats::GetInstance()->savedStats ) );
-	size += sizeof( vxStats::GetInstance()->savedStats );
+	size += vxStats::GetInstance()->SaveStats( data );
 	return size;
 }
 

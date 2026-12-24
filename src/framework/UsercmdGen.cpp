@@ -1076,9 +1076,8 @@ idUsercmdGenLocal::Mouse
 ===================
 */
 #ifdef _XENON
-extern int	xenonMouseEvents;	// win_input.cpp's
 void idUsercmdGenLocal::Mouse( void ) {
-	xenonMouseEvents = 0;
+	Sys_PollMouseInputEvents();		// always 0 here, so nothing is left of the loop
 }
 #else
 void idUsercmdGenLocal::Mouse( void ) {

@@ -40,11 +40,11 @@ typedef enum {
 	CONTENT_CLOSE
 } vxContentState_t;
 
-// One open pak file. Fields UNVERIFIED.
-class vxPakFile {
+// One open pak file. The class name is from retail's RTTI, the fields are UNVERIFIED.
+class CVenomPakEntry {
 public:
-						vxPakFile( void );				// 0x827CB228
-	virtual				~vxPakFile( void );				// 0x827CB1B8
+						CVenomPakEntry( void );				// 0x827CB228
+	virtual				~CVenomPakEntry( void );				// 0x827CB1B8
 
 	void				FreeBuffer( void );				// 0x827CB0F0
 	bool				CopyData( const byte *data, int length );	// 0x827CB150: copies length bytes from data + offset
@@ -62,17 +62,22 @@ public:
 	bool				keep;							// 0x3C: CloseFiles( false ) leaves the file open. UNVERIFIED
 };
 
-// Image parameters PrecacheImage reads right after a texture's vxPakFile (0x40).
-// The loaders only allocate plain vxPakFiles, so these bytes are past the end of
-// the object; retail only reads them for category 1 entries.
-typedef struct vxPakImageParms_s {
-	byte				filter;							// textureFilter_t
-	byte				repeat;							// textureRepeat_t
-	byte				depth;							// textureDepth_t
-	byte				cubeMap;						// cubeFiles_t
-	bool				allowDownSize;
-	bool				highRes;
-} vxPakImageParms_t;
+// A texture with the parameters it is loaded with. The class name is from retail's RTTI, the fields are UNVERIFIED.
+// The loaders only allocate plain CVenomPakEntry objects, so PrecacheImage reads past their end; it does so only for
+// entries of category 1.
+class CVenomPakTextureEntry : public CVenomPakEntry {
+public:
+	virtual				~CVenomPakTextureEntry( void );	// 0x828FB238
+
+	byte				filter;							// 0x40: textureFilter_t
+	byte				repeat;							// 0x41: textureRepeat_t
+	byte				depth;							// 0x42: textureDepth_t
+	byte				cubeMap;						// 0x43: cubeFiles_t
+	bool				allowDownSize;					// 0x44
+	bool				highRes;						// 0x45
+	int					unknown48;						// UNKNOWN
+	CVenomPakEntry *	unknown4C;						// deleted with the entry; its class is UNKNOWN, only that it has a virtual destructor
+};
 
 // The paks one map needs: up to ten files in each of six categories. Category N
 // holds <map>.BPakN; multiplayer maps add Multiplayer\MPCommon.BPakN as well.
@@ -113,37 +118,37 @@ public:
 	void				MarkAllFiles( bool keep );		// 0x827BE0C0: sets the keep flag on every open pak file (LTCG made a keep = true copy)
 	HANDLE				OpenPakFile( const char *path, DWORD access, DWORD share, DWORD disposition, DWORD attributes );	// 0x827BDF88: inlined everywhere
 	int					ReadInt( char **text );			// 0x827BDFA8: inlined everywhere
-	int					OpenFileSize( vxPakFile *file );	// 0x827BE1B8: the file's size, or -1
+	int					OpenFileSize( CVenomPakEntry *file );	// 0x827BE1B8: the file's size, or -1
 	static void			GetLine( char **line, char **text );	// 0x827BE038
 	idStr				WideToStr( const WCHAR *wide );	// 0x827BE438
 	static void			ParseQuoted( char **text, idStr &out );	// 0x827BFBF0
 	idStr				ReadLine( char **text );		// 0x827BFF00
 	int					ReadLineInt( char **text );		// 0x827BFFB0
 	vxPakMap *			FindMap( const idStr &name );	// 0x827C0F08: first map whose name starts with name
-	bool				IsNewFile( vxPakFile *file );	// 0x827BEE68: false if its set already has the file
-	bool				CloseFile( vxPakFile *file );	// 0x827BF120: closes the open file with the same name
+	bool				IsNewFile( CVenomPakEntry *file );	// 0x827BEE68: false if its set already has the file
+	bool				CloseFile( CVenomPakEntry *file );	// 0x827BF120: closes the open file with the same name
 	int					GetFileCategory( const char *file );	// 0x827BF620: BPak index from the extension
-	bool				AddFile( vxPakFile *file, bool loaded );	// 0x827C0090: adds an open file to its set
-	idStr				GetRelativePath( vxPakFile *file );	// 0x827C0A18: path under Base\; textures lose dds\ and become .tga
+	bool				AddFile( CVenomPakEntry *file, bool loaded );	// 0x827C0090: adds an open file to its set
+	idStr				GetRelativePath( CVenomPakEntry *file );	// 0x827C0A18: path under Base\; textures lose dds\ and become .tga
 	idStr				GetFullPath( const char *file );	// 0x827C0C80
 	bool				LoadPak0( const char *path, bool unused );	// 0x827C61E8: reads a .BPak0 file. UNVERIFIED names
 	bool				LoadPak1( const char *path, bool unused );	// 0x827C5DD8
 	bool				LoadPak2( const char *path, bool unused );	// 0x827CA4D0
 	bool				LoadPak3( const char *path, bool unused );	// 0x827C59C8
-	findFile_t			FindFile( vxPakFile **out, const char *file, bool unused );	// 0x827C7020: an open pak entry, or a single read from a front end pak
-	findFile_t			ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused );	// 0x827C6628
+	findFile_t			FindFile( CVenomPakEntry **out, const char *file, bool unused );	// 0x827C7020: an open pak entry, or a single read from a front end pak
+	findFile_t			ReadSingleFile( CVenomPakEntry **out, const char *pakPath, const char *file, int category, bool unused );	// 0x827C6628
 	int					ListFiles( const char *directory, const char *extension, idStrList &list );	// 0x827C7818
-	bool				PrecacheImage( vxPakFile *file );	// 0x827C8758: loads a texture entry through the image manager
+	bool				PrecacheImage( CVenomPakEntry *file );	// 0x827C8758: loads a texture entry through the image manager
 
-	idList<vxPakFile *>	files0;							// 0x00: open files of BPak0
+	idList<CVenomPakEntry *>	files0;							// 0x00: open files of BPak0
 	int					bytes0;							// 0x10: their total size
-	idList<vxPakFile *>	files1;							// 0x14: BPak1
+	idList<CVenomPakEntry *>	files1;							// 0x14: BPak1
 	int					bytes1;							// 0x24
-	idList<vxPakFile *>	files2;							// 0x28: BPak2
+	idList<CVenomPakEntry *>	files2;							// 0x28: BPak2
 	int					bytes2;							// 0x38
-	idList<vxPakFile *>	files3;							// 0x3C: BPak3
+	idList<CVenomPakEntry *>	files3;							// 0x3C: BPak3
 	int					bytes3;							// 0x4C
-	idList<vxPakFile *>	unknown50;						// 0x50: element type UNKNOWN
+	idList<CVenomPakEntry *>	unknown50;						// 0x50: element type UNKNOWN
 	int					unknown60;
 	idList<vxContent *>	contentPacks;					// 0x64: read through the file system (slots 66, 67)
 	int					unknown74;						// UNKNOWN

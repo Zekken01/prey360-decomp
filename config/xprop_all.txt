@@ -91,7 +91,7 @@
 82125df8   3 MULTI  RESOLVED ??_GidUsercmdGenLocal@@UAAPAXI@Z
 82126408   0 NONE   PAIRED   ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
 82126408   3 MULTI  RESOLVED ??_GidNetworkSystem@@UAAPAXI@Z
-82126730   0 MULTI  RESOLVED ??_GvxPakFile@@UAAPAXI@Z
+82126730   0 MULTI  RESOLVED ??_GCVenomPakEntry@@UAAPAXI@Z
 82126830   3 MULTI  RESOLVED ??_GidAASFileLocal@@UAAPAXI@Z
 82126c08   3 MULTI  RESOLVED ??_GidAASFile@@UAAPAXI@Z
 82126e30   3 MULTI  RESOLVED ??_GidAASFileManager@@UAAPAXI@Z
@@ -2157,13 +2157,13 @@
 827b5150   1 MULTI  RESOLVED ??1idCinematic@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
 827b7510   3 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
-827c0090  18 NONE   CALLED   ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
+827c0090  18 NONE   CALLED   ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
 827c0f98   5 NONE   CALLED   ?BuildMapList@vxPak@@QAA_NXZ
 827c7818   2 NONE   CALLED   ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
-827c8758   3 NONE   CALLED   ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
+827c8758   3 NONE   CALLED   ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
 827c8a00   3 NONE   CALLED   ?MountContent@vxPak@@QAA_NKPA_K@Z
 827ca8e8   9 NONE   CALLED   ?Open@vxPak@@QAA_NPBD@Z
-827cb2b8   3 NONE   CALLED   ?SetPath@vxPakFile@@QAAXPBD_N@Z
+827cb2b8   3 NONE   CALLED   ?SetPath@CVenomPakEntry@@QAAXPBD_N@Z
 827cbb40   0 ?      PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
 827ceb80   0 NONE   PAIRED   ?JoinMatch@vxLive@@QAA_NH_N@Z
 827cf708   3 NONE   CALLED   ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z

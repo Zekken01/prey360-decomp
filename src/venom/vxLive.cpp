@@ -957,6 +957,16 @@ void vxLive::CheckTimeouts( void ) {
 
 /*
 ================
+vxLive::SetClientNum
+================
+*/
+void vxLive::SetClientNum( int num ) {
+	local.clientNum = num;
+	common->Printf( "ClientNum: %d\n", num );
+}
+
+/*
+================
 vxLive::SelectStatsViews
 
 The leaderboards for the kind of match. Inlined; name UNVERIFIED

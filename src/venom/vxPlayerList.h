@@ -60,7 +60,7 @@ public:
 	int					GetNumRows( void ) const { return numRows; }
 	int					GetNumPlayers( void ) const { return numPlayers; }
 	void				Clear( void ) { numPlayers = 0; }
-	const char *		GetName( char player ) const { return names[player].c_str(); }
+	const char *		GetName( char player ) const;					// 0x82807EC0
 	XUID				GetDisplayXuid( int row ) const { return displayXuids[row]; }
 	int					GetTeamScore( int team ) const { return teamScores[team]; }
 	int					GetScoreboardValue( int player ) const { return scoreboardValues[player]; }

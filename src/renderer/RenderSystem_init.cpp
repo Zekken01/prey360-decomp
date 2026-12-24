@@ -698,6 +698,14 @@ static bool R_GetModeInfo( int *width, int *height, int mode ) {
 }
 
 
+#ifdef _XENON
+// file scope: retail addresses the four through one register
+static const char vendor[] = "vendor BOLLOX";
+static const char renderer[] = "renderer BOLLOX";
+static const char version[] = "version BOLLOX";
+static const char extensions[] = "extensions BOLLOX";
+#endif
+
 /*
 ==================
 R_InitOpenGL
@@ -767,10 +775,6 @@ void R_InitOpenGL( void ) {
 	// get our config strings
 #ifdef _XENON
 	// XENON: no OpenGL driver to ask
-	static const char vendor[] = "vendor BOLLOX";
-	static const char renderer[] = "renderer BOLLOX";
-	static const char version[] = "version BOLLOX";
-	static const char extensions[] = "extensions BOLLOX";
 	glConfig.vendor_string = vendor;
 	glConfig.renderer_string = renderer;
 	glConfig.version_string = version;

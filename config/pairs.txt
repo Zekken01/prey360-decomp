@@ -20,9 +20,9 @@
 827d7990 ?SearchSystemLink@vxLive@@QAAXPAVidListGUI@@@Z
 827cb938 ?AddFile@vxPakMap@@QAA_NPBDI@Z
 827cba90 ?AddFile@vxPakMap@@QAA_NABVidStr@@I@Z
-827be1b8 ?OpenFileSize@vxPak@@QAAHPAVvxPakFile@@@Z
+827be1b8 ?OpenFileSize@vxPak@@QAAHPAVCVenomPakEntry@@@Z
 827be438 ?WideToStr@vxPak@@QAA?AVidStr@@PB_W@Z
-827c0a18 ?GetRelativePath@vxPak@@QAA?AVidStr@@PAVvxPakFile@@@Z
+827c0a18 ?GetRelativePath@vxPak@@QAA?AVidStr@@PAVCVenomPakEntry@@@Z
 827c59c8 ?LoadPak3@vxPak@@QAA_NPBD_N@Z
 82806e58 ?GetDeaths@vxPlayerList@@QAAHD@Z
 82806e78 ?GetScore@vxPlayerList@@QAAHD@Z
@@ -100,7 +100,7 @@
 8269f3a8 ?Event_SetShader@idLight@@IAAXPBD@Z
 826cb3b8 ?Event_SetDeformation@idEntity@@QAAXHMM@Z
 82725650 ?WriteToSaveGame@idGuiScriptList@@QAAXPAVidFile@@@Z
-82126730 ??_GvxPakFile@@UAAPAXI@Z
+82126730 ??_GCVenomPakEntry@@UAAPAXI@Z
 82422800 ?Event_InGravityZone@hhMonsterAI@@QAAXXZ
 82459c30 ?Event_GrabEnemy@hhGasbagSimple@@IAAXXZ
 82506f78 ?Event_SetPortalState@hhArtificialPortal@@IAAX_N0@Z
@@ -183,3 +183,9 @@
 827e9100 ?ClearServers@idAsyncClient@@QAAXXZ
 82812a38 ?LoadMapChange@idSessionLocal@@QAAX_N@Z
 828141f0 ?ExecuteMapChange@idSessionLocal@@QAAX_N@Z
+828df808 ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
+828e0968 ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
+82749560 ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
+827f3ec0 ?WriteProfileInt@@YAXAAPAEHAAH@Z
+82774028 ?R_InitOpenGL@@YAXXZ
+828fb238 ??1CVenomPakTextureEntry@@UAA@XZ

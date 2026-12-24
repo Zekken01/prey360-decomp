@@ -120,15 +120,11 @@ public:
 	void				GUIConfig( idUserInterface *pGUI, const char *name );
 #ifdef _XENON
 						// after a GUI reload. Name UNVERIFIED
-	void				GUIReconfig( idUserInterface *pGUI, const char *name ) {
-							if ( listGUI ) {
-								listGUI->Config( pGUI, name );
-							}
-						}
+	void				GUIReconfig( idUserInterface *pGUI, const char *name );	// 0x827D9140
 #endif
 						// update the GUI fields with information about the currently selected server
 	void				GUIUpdateSelected( void );
-	idListGUI *			GetListGUI( void ) const { return listGUI; }	// XENON. UNVERIFIED name
+	idListGUI *			GetListGUI( void ) const;		// XENON: 0x827D9130. UNVERIFIED name
 
 	void				Shutdown( );
 

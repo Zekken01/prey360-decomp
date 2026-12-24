@@ -14,7 +14,7 @@
    0    3 827e9ca0   553/553   AsyncClient.obj              ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
    0    4 82745078  1352/1352  vxGamepad.obj                ?Update@vxGamepad@@QAAXXZ
    0    4 82777378   862/862   ModelOverlay.obj             ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
-   0    4 827c0090   610/610   vxPak.obj                    ?AddFile@vxPak@@QAA_NPAVvxPakFile@@_N@Z
+   0    4 827c0090   610/610   vxPak.obj                    ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
    0    4 82851148   477/477   Common.obj                   ?Error@idCommonLocal@@UAAXPBDZZ
    0    4 828e1528   554/554   CollisionModel_rotate.obj    ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
    0    4 828e4428   854/854   CollisionModel_contents.obj  ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
@@ -52,7 +52,7 @@
    6    9 8276fe28   265/265   RenderWorld.obj              ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
    6   10 8280a0e8  1065/1065  vxSaveGame.obj               ?PollLeaderboard@vxSaveGame@@QAAHXZ
    6   14 827b1f38   620/620   draw_common.obj              ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
-   6   17 827cb2b8   120/120   vxPak.obj                    ?SetPath@vxPakFile@@QAAXPBD_N@Z
+   6   17 827cb2b8   120/120   vxPak.obj                    ?SetPath@CVenomPakEntry@@QAAXPBD_N@Z
    6   31 827ceb80   280/280   vxLive.obj                   ?JoinMatch@vxLive@@QAA_NH_N@Z
    7    7 828cb168   233/233   ?                            ?R_CalcPointCull@@YAXPBUsrfTriangles_s@@QBVidPlane@@PAG@Z
    8   15 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
@@ -78,7 +78,7 @@
   22   74 828cec40   884/884   tr_lightrun.obj              ?R_DeriveLightData@@YAXPAVidRenderLightLocal@@@Z
   23   -1 828081f0     8/25    vxPlayerList.obj             ?SetTalking@vxPlayerList@@QAAX_KH@Z
   25   -1 82749348    54/53    vxRenderDevice.obj           ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
-  25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVvxPakFile@@@Z
+  25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
   25   25 82703a58   385/385   Window.obj                   ?SetupTransforms@idWindow@@QAAXMM@Z
   25   26 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z

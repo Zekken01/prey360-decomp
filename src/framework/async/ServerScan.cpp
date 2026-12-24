@@ -436,6 +436,26 @@ bool idServerScan::GetBestPing( networkServer_t &serv ) {
 
 /*
 ================
+idServerScan::GetListGUI
+================
+*/
+idListGUI *idServerScan::GetListGUI( void ) const {
+	return listGUI;
+}
+
+/*
+================
+idServerScan::GUIReconfig
+================
+*/
+void idServerScan::GUIReconfig( idUserInterface *pGUI, const char *name ) {
+	if ( listGUI ) {
+		listGUI->Config( pGUI, name );
+	}
+}
+
+/*
+================
 idServerScan::GUIConfig
 ================
 */

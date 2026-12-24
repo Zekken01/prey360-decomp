@@ -1099,7 +1099,7 @@ int idFileSystemLocal::ReadFile( const char *relativePath, void **buffer, ID_TIM
 
 #ifdef _XENON
 	if ( ven_UseBinPaks.GetBool() ) {
-		vxPakFile *file;
+		CVenomPakEntry *file;
 		switch ( pak.FindFile( &file, relativePath, false ) ) {
 		case FIND_NO:
 		case FIND_YES:
@@ -3537,7 +3537,7 @@ idFile *idFileSystemLocal::OpenFileRead( const char *relativePath, bool allowCop
 #ifdef _XENON
 	idStr path = relativePath;
 	if ( ven_UseBinPaks.GetBool() ) {
-		vxPakFile *file;
+		CVenomPakEntry *file;
 		findFile_t found = pak.FindFile( &file, relativePath, false );
 		switch ( found ) {
 		case FIND_NO:
@@ -3571,7 +3571,7 @@ idFile *idFileSystemLocal::OpenFileRead( const char *relativePath, bool allowCop
 			return NULL;
 		}
 	} else if ( ven_CreateBinPaks.GetBool() && allowCopyFiles ) {
-		vxPakFile *file = new vxPakFile;
+		CVenomPakEntry *file = new CVenomPakEntry;
 		file->SetPath( relativePath, true );
 		idStr unused = relativePath;
 		if ( !pak.AddFile( file, false ) && file != NULL ) {
@@ -4430,7 +4430,7 @@ idFileSystemLocal::FindFile
  findFile_t idFileSystemLocal::FindFile( const char *path, bool scheduleAddons ) {
 #ifdef _XENON
 	if ( ven_UseBinPaks.GetBool() ) {
-		vxPakFile *file;
+		CVenomPakEntry *file;
 		return (findFile_t)( this->pak.FindFile( &file, path, false ) == FIND_YES );
 	}
 #endif

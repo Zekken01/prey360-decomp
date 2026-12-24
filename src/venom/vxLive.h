@@ -190,7 +190,7 @@ public:
 	void				SearchMatches( idListGUI *gui );	// 0x827D77A8
 	void				SearchSystemLink( idListGUI *gui );	// 0x827D7990
 	bool				InitLocalPlayer( void );		// 0x827D7BD0: gamertag, XUID and address
-	void				SetClientNum( int num ) { local.clientNum = num; common->Printf( "ClientNum: %d\n", num ); }	// 0x827CBB58
+	void				SetClientNum( int num );			// 0x827CBB58
 	void				ClientHeard( int num );			// 0x827D3748: notes when a player's peer was last heard. UNVERIFIED names
 	void				StartSession( void );			// 0x827CD9E8: "XSession Started"
 	void				SessionFailed( void );			// 0x827D5C90: UNVERIFIED name

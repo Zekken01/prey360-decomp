@@ -113,6 +113,15 @@ BOOL vxPlayerList::CheckTalking( char player ) {
 }
 
 /*
+================
+vxPlayerList::GetName
+================
+*/
+const char *vxPlayerList::GetName( char player ) const {
+	return names[player].c_str();
+}
+
+/*
 ===========
 vxPlayerList::FindPlayer
 ===========

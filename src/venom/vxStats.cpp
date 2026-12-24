@@ -129,6 +129,15 @@ void vxStats::ClearPlayerName( void ) {
 }
 
 /*
+================
+vxStats::SetPlayerName
+================
+*/
+void vxStats::SetPlayerName( const char *name ) {
+	strncpy( playerName, name, sizeof( playerName ) );
+}
+
+/*
 ===========
 vxStats::SaveStats
 ===========
@@ -448,7 +457,7 @@ vxStats::AwardAchievement
 ===========
 */
 bool vxStats::AwardAchievement( int index ) {
-	if ( suspended && !idAsyncNetwork::IsActive() ) {
+	if ( Suspended() && !idAsyncNetwork::IsActive() ) {
 		return true;
 	}
 	RetryAchievements();
@@ -640,14 +649,10 @@ void vxStats::LevelCompleted( const char *map, bool wicked ) {
 		AwardAchievement( 43 );
 		if ( g_wicked.GetBool() ) {
 			AwardAchievement( 2 );
-			if ( difficultyUnlocked < 2 ) {
-				difficultyUnlocked = 2;
-			}
+			SetDifficultyUnlocked( 2 );
 		} else {
 			AwardAchievement( 8 );
-			if ( difficultyUnlocked < 1 ) {
-				difficultyUnlocked = 1;
-			}
+			SetDifficultyUnlocked( 1 );
 		}
 	}
 }

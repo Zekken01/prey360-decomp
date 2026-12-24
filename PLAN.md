@@ -345,7 +345,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   Its code is 0x827BDF88-0x827CBB1C (vxPak.cpp). Each map ships as <map>.BPak0..3; vxPak keeps one
   list of open files per BPak index. BuildMapList (0x827C0F98) is a fixed table of the 34 maps and
   the paks each loads (multiplayer maps add Multiplayer\MPCommon.BPak0..3). The ven_UseBinPaks cvar
-  switches the loader on. Matching: the pak file object (vxPakFile: buffer, copy, constructor and
+  switches the loader on. Matching: the pak file object (CVenomPakEntry: buffer, copy, constructor and
   destructor), closing files, the duplicate check, map entries, the content-device check, the
   text helpers (line, quoted string, integer line), the loading-screen pak. Retail calls Mem_Free
   through delete[], which LTCG leaves out of line; a direct Mem_Free call gets inlined.
@@ -354,7 +354,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   "VENOMBINPAK1.0", then three ints (data offset, file count, unused), then per file a name
   line and three integer lines (size, offset, a count). LoadPak0..3 read them; LoadPak2 also
   hands textures to the image manager (PrecacheImage, which reads image parameters past the
-  end of the 0x40-byte vxPakFile). The loaders are 4 bytes off retail: retail keeps the
+  end of the 0x40-byte CVenomPakEntry). The loaders are 4 bytes off retail: retail keeps the
   header pointer steps as separate adds.
   FindFile looks a name up in the open pak sets. With ven_AllowPakSingleFileReads set it
   falls back to ReadSingleFile, which reads just one entry out of guis.bpak0 or
@@ -364,7 +364,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   from register-order noise in inlined idStr compares. vxPak::FindFile returns a findFile_t.
   idFileSystemLocal::FindFile and OpenFileRead go through the pak when ven_UseBinPaks is set;
   OpenFileRead hands back an idFile_Memory copy of the pak entry and drops the entry once its
-  reference count (vxPakFile 0x38, unsigned) reaches zero. With ven_CreateBinPaks set and
+  reference count (CVenomPakEntry 0x38, unsigned) reaches zero. With ven_CreateBinPaks set and
   paks off, each opened file is recorded so the pak builder can list it. ReadFile and
   ListOSFiles (through vxPak::ListFiles) use the paks the same way.
 - cmp.py on a function the export-all link keeps separate can show a wrong size. Compare
@@ -433,7 +433,7 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   on a missing source.
 - Functions that differ only in the operand order of indexed loads, stores and adds
   (tools/commuted.py): the order follows the numbers LTCG gives a function's locals, so where a variable
-  is declared decides it: one `DWORD result;` shared by two calls, `vxPakFile *file;` at the top with
+  is declared decides it: one `DWORD result;` shared by two calls, `CVenomPakEntry *file;` at the top with
   `for ( int i` in each loop. Unused locals change nothing. tools/localorder.py searches such changes.
   Member accesses the compiler removes do count: LTCG numbers their addresses before dropping them.
   Where no declaration order gives retail's code, `XENON_REMOVED( member )` (sys_public.h) stands for such
@@ -850,7 +850,7 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   symbols that nothing defines should be listed the same way.
 - `vxPlayerList::SetTalking`: ours loses the `isTalking` test because both callers pass 1. Retail kept it, so a further
   caller, inlined or removed, probably passed a variable.
-- No gain: `vxLive::MatchEnd`, `vxStats::Reset` (store order left), `vxPakFile::SetPath`, `ReadProfileSettings`,
+- No gain: `vxLive::MatchEnd`, `vxStats::Reset` (store order left), `CVenomPakEntry::SetPath`, `ReadProfileSettings`,
   `PollLeaderboard`.
 
 ### Data layout: the linker's rules, read off retail
@@ -888,7 +888,7 @@ Scan of 89 open functions with 0 to 63 extra locals in whole-program links (`str
 | `idCollisionModelManagerLocal::TranslateTrmEdgeThroughPolygon` | 18+16 | 0+8 | 56 |
 | `hhWeaponFireController::DetermineAimAxis` | 70+3 | 13+3 | 50 to 55 |
 | `vxSaveGame::PollLeaderboard` | 4+4 | 0+4 | 2 or more |
-| `vxPakFile::SetPath` | 2+13 | 0+2 | 4, 12, 20, ... |
+| `CVenomPakEntry::SetPath` | 2+13 | 0+2 | 4, 12, 20, ... |
 | `HandleMainMenuCommands` | 19+597 | 8+445 | 62, 63 |
 
 So retail's source has more named values there, or the functions they inline have. It is not one general offset: with 32 more

@@ -198,6 +198,49 @@ int vxSaveGame::DeviceRemoved( void ) {
 }
 
 /*
+================
+vxSaveGame::ScrollRows
+================
+*/
+void vxSaveGame::ScrollRows( int step ) {
+	firstRow += step;
+	if ( firstRow >= totalRows ) {
+		firstRow = totalRows - 1;
+	} else if ( firstRow < 0 ) {
+		firstRow = 0;
+	}
+}
+
+/*
+================
+vxSaveGame::UseLoadDevice
+================
+*/
+int vxSaveGame::UseLoadDevice( void ) {
+	device = loadDevice;
+	return !DeviceRemoved();
+}
+
+/*
+================
+vxSaveGame::UseAutosaveDevice
+================
+*/
+int vxSaveGame::UseAutosaveDevice( void ) {
+	device = autosaveDevice;
+	return !DeviceRemoved();
+}
+
+/*
+================
+vxSaveGame::SetUnknown3C11
+================
+*/
+void vxSaveGame::SetUnknown3C11( bool value ) {
+	unknown3C11 = value;
+}
+
+/*
 =================
 vxSaveGame::FindAutosave
 =================

@@ -210,10 +210,10 @@ bool vxPak::OpenLoadingPak( void ) {
 
 /*
 ===========
-vxPakFile::vxPakFile
+CVenomPakEntry::CVenomPakEntry
 ===========
 */
-vxPakFile::vxPakFile( void ) : unknown04( false ) {
+CVenomPakEntry::CVenomPakEntry( void ) : unknown04( false ) {
 	category = 6;
 	offset = 0;
 	size = 0;
@@ -225,10 +225,10 @@ vxPakFile::vxPakFile( void ) : unknown04( false ) {
 
 /*
 ===========
-vxPakFile::~vxPakFile
+CVenomPakEntry::~CVenomPakEntry
 ===========
 */
-vxPakFile::~vxPakFile( void ) {
+CVenomPakEntry::~CVenomPakEntry( void ) {
 	size = 0;
 	offset = 0;
 	FreeBuffer();
@@ -236,10 +236,22 @@ vxPakFile::~vxPakFile( void ) {
 
 /*
 ===========
-vxPakFile::FreeBuffer
+CVenomPakTextureEntry::~CVenomPakTextureEntry
 ===========
 */
-void vxPakFile::FreeBuffer( void ) {
+CVenomPakTextureEntry::~CVenomPakTextureEntry( void ) {
+	if ( unknown4C ) {
+		delete unknown4C;
+		unknown4C = NULL;
+	}
+}
+
+/*
+===========
+CVenomPakEntry::FreeBuffer
+===========
+*/
+void CVenomPakEntry::FreeBuffer( void ) {
 	if ( buffer != NULL ) {
 		delete[] buffer;
 	}
@@ -248,10 +260,10 @@ void vxPakFile::FreeBuffer( void ) {
 
 /*
 ===========
-vxPakFile::CopyData
+CVenomPakEntry::CopyData
 ===========
 */
-bool vxPakFile::CopyData( const byte *data, int length ) {
+bool CVenomPakEntry::CopyData( const byte *data, int length ) {
 	FreeBuffer();
 	buffer = new byte[length];
 	if ( buffer != NULL ) {
@@ -265,10 +277,10 @@ bool vxPakFile::CopyData( const byte *data, int length ) {
 
 /*
 ===========
-vxPakFile::SetPath
+CVenomPakEntry::SetPath
 ===========
 */
-void vxPakFile::SetPath( const char *file, bool unused ) {
+void CVenomPakEntry::SetPath( const char *file, bool unused ) {
 	name = fileSystem->VenomBasePath();
 	name += "base\\";
 	name += file;
@@ -280,10 +292,10 @@ void vxPakFile::SetPath( const char *file, bool unused ) {
 
 /*
 ===========
-vxPakFile::SetName
+CVenomPakEntry::SetName
 ===========
 */
-void vxPakFile::SetName( const idStr &file, bool unused ) {
+void CVenomPakEntry::SetName( const idStr &file, bool unused ) {
 	XENON_REMOVED( category );
 	XENON_REMOVED( offset );
 	XENON_REMOVED( size );
@@ -296,10 +308,10 @@ void vxPakFile::SetName( const idStr &file, bool unused ) {
 
 /*
 ===========
-vxPakFile::GetFileName
+CVenomPakEntry::GetFileName
 ===========
 */
-idStr vxPakFile::GetFileName( void ) {
+idStr CVenomPakEntry::GetFileName( void ) {
 	idStr fileName;
 	idStr path = name;
 
@@ -674,7 +686,7 @@ void vxPak::CloseFiles( bool all ) {
 	int i;
 
 	for ( i = files0.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = files0[i];
+		CVenomPakEntry *file = files0[i];
 		if ( file != NULL ) {
 			if ( all ) {
 				bytes0 -= file->size;
@@ -692,7 +704,7 @@ void vxPak::CloseFiles( bool all ) {
 		}
 	}
 	for ( i = files1.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = files1[i];
+		CVenomPakEntry *file = files1[i];
 		if ( file != NULL ) {
 			if ( all ) {
 				bytes1 -= file->size;
@@ -710,7 +722,7 @@ void vxPak::CloseFiles( bool all ) {
 		}
 	}
 	for ( i = files2.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = files2[i];
+		CVenomPakEntry *file = files2[i];
 		if ( file != NULL ) {
 			if ( all ) {
 				bytes2 -= file->size;
@@ -728,7 +740,7 @@ void vxPak::CloseFiles( bool all ) {
 		}
 	}
 	for ( i = files3.Num() - 1; i >= 0; i-- ) {
-		vxPakFile *file = files3[i];
+		CVenomPakEntry *file = files3[i];
 		if ( file != NULL ) {
 			if ( all ) {
 				bytes3 -= file->size;
@@ -900,14 +912,14 @@ vxPakMap *vxPak::FindMap( const idStr &name ) {
 vxPak::IsNewFile
 ===========
 */
-bool vxPak::IsNewFile( vxPakFile *file ) {
+bool vxPak::IsNewFile( CVenomPakEntry *file ) {
 	int i;
 
 	if ( file != NULL ) {
 		switch ( file->category ) {
 			case 0:
 				for ( i = 0; i < files0.Num(); i++ ) {
-					vxPakFile *existing = files0[i];
+					CVenomPakEntry *existing = files0[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -916,7 +928,7 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 				return true;
 			case 1:
 				for ( i = 0; i < files1.Num(); i++ ) {
-					vxPakFile *existing = files1[i];
+					CVenomPakEntry *existing = files1[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -925,7 +937,7 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 				return true;
 			case 2:
 				for ( i = 0; i < files2.Num(); i++ ) {
-					vxPakFile *existing = files2[i];
+					CVenomPakEntry *existing = files2[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -934,7 +946,7 @@ bool vxPak::IsNewFile( vxPakFile *file ) {
 				return true;
 			case 3:
 				for ( i = 0; i < files3.Num(); i++ ) {
-					vxPakFile *existing = files3[i];
+					CVenomPakEntry *existing = files3[i];
 					if ( existing->name == file->name ) {
 						existing->unknown38 += file->unknown38;
 						return false;
@@ -953,8 +965,8 @@ vxPak::CloseFile
 The cases fall through in retail, so the search goes on into the later sets.
 ===========
 */
-bool vxPak::CloseFile( vxPakFile *file ) {
-	vxPakFile * existing;
+bool vxPak::CloseFile( CVenomPakEntry *file ) {
+	CVenomPakEntry * existing;
 
 	switch ( file->category ) {
 		case 0:
@@ -1083,7 +1095,7 @@ int vxPak::GetFileCategory( const char *file ) {
 vxPak::AddFile
 ===========
 */
-bool vxPak::AddFile( vxPakFile *file, bool loaded ) {
+bool vxPak::AddFile( CVenomPakEntry *file, bool loaded ) {
 	if ( !loaded ) {
 		file->category = GetFileCategory( file->name.c_str() );
 		file->unknown38 = 1;
@@ -1144,7 +1156,7 @@ bool vxPak::AddFile( vxPakFile *file, bool loaded ) {
 vxPak::GetRelativePath
 ===========
 */
-idStr vxPak::GetRelativePath( vxPakFile *file ) {
+idStr vxPak::GetRelativePath( CVenomPakEntry *file ) {
 	idStr path;
 	idStr name;
 	idStr base = fileSystem->VenomBasePath();
@@ -1214,7 +1226,7 @@ bool vxPak::LoadPak3( const char *path, bool unused ) {
 		int count = ReadInt( &text );
 		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
-			vxPakFile *file = new vxPakFile;
+			CVenomPakEntry *file = new CVenomPakEntry;
 			file->category = 3;
 			file->SetName( ReadLine( &text ), false );
 			file->size = ReadLineInt( &text );
@@ -1258,7 +1270,7 @@ bool vxPak::LoadPak1( const char *path, bool unused ) {
 		int count = ReadInt( &text );
 		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
-			vxPakFile *file = new vxPakFile;
+			CVenomPakEntry *file = new CVenomPakEntry;
 			file->category = 1;
 			file->SetName( ReadLine( &text ), false );
 			file->size = ReadLineInt( &text );
@@ -1303,7 +1315,7 @@ bool vxPak::LoadPak0( const char *path, bool unused ) {
 		int count = ReadInt( &text );
 		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
-			vxPakFile *file = new vxPakFile;
+			CVenomPakEntry *file = new CVenomPakEntry;
 			file->category = 0;
 			file->SetName( ReadLine( &text ), false );
 			file->size = ReadLineInt( &text );
@@ -1347,7 +1359,7 @@ bool vxPak::LoadPak2( const char *path, bool unused ) {
 		int count = ReadInt( &text );
 		ReadInt( &text );
 		for ( int i = 0; i < count; i++ ) {
-			vxPakFile *file = new vxPakFile;
+			CVenomPakEntry *file = new CVenomPakEntry;
 			file->category = 2;
 			file->SetName( ReadLine( &text ), false );
 			file->size = ReadLineInt( &text );
@@ -1375,7 +1387,7 @@ header is the "VENOMBINPAK1.0" line and three ints (index size, file count,
 unused).
 ===========
 */
-findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const char *file, int category, bool unused ) {
+findFile_t vxPak::ReadSingleFile( CVenomPakEntry **out, const char *pakPath, const char *file, int category, bool unused ) {
 	if ( !ven_AllowPakSingleFileReads.GetBool() ) {
 		*out = NULL;
 		return FIND_NO;
@@ -1406,7 +1418,7 @@ findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const ch
 				for ( int i = 0; i < count; i++ ) {
 					idStr entry = ReadLine( &text );
 					if ( entry.Find( name, false ) != -1 ) {
-						vxPakFile *pakFile = new vxPakFile;
+						CVenomPakEntry *pakFile = new CVenomPakEntry;
 						pakFile->category = category;
 						pakFile->SetName( entry, false );
 						pakFile->size = ReadLineInt( &text );
@@ -1462,8 +1474,8 @@ findFile_t vxPak::ReadSingleFile( vxPakFile **out, const char *pakPath, const ch
 vxPak::FindFile
 ===========
 */
-findFile_t vxPak::FindFile( vxPakFile **out, const char *file, bool unused ) {
-	vxPakFile * existing;
+findFile_t vxPak::FindFile( CVenomPakEntry **out, const char *file, bool unused ) {
+	CVenomPakEntry * existing;
 	int i;
 	int category = GetFileCategory( file );
 	idStr path = GetFullPath( file );
@@ -1545,25 +1557,25 @@ int vxPak::ListFiles( const char *directory, const char *extension, idStrList &l
 	int i;
 
 	for ( i = 0; i < files0.Num(); i++ ) {
-		vxPakFile *file = files0[i];
+		CVenomPakEntry *file = files0[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
 	for ( i = 0; i < files1.Num(); i++ ) {
-		vxPakFile *file = files1[i];
+		CVenomPakEntry *file = files1[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
 	for ( i = 0; i < files2.Num(); i++ ) {
-		vxPakFile *file = files2[i];
+		CVenomPakEntry *file = files2[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
 	for ( i = 0; i < files3.Num(); i++ ) {
-		vxPakFile *file = files3[i];
+		CVenomPakEntry *file = files3[i];
 		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
@@ -1576,14 +1588,14 @@ int vxPak::ListFiles( const char *directory, const char *extension, idStrList &l
 vxPak::PrecacheImage
 ===========
 */
-bool vxPak::PrecacheImage( vxPakFile *file ) {
+bool vxPak::PrecacheImage( CVenomPakEntry *file ) {
 	if ( file->category == 1 ) {
 		idStr ext;
 		idStr name = file->name;
 
 		name.ExtractFileExtension( ext );
 		if ( ext == "tga" || ext == "dds" || ext == "gbg" ) {
-			const vxPakImageParms_t *parms = (const vxPakImageParms_t *)( file + 1 );
+			const CVenomPakTextureEntry *parms = static_cast<const CVenomPakTextureEntry *>( file );
 			idStr path = GetRelativePath( file );
 			imageManager.ImageFromFile( path.c_str(), (textureFilter_t)parms->filter, parms->allowDownSize, (textureRepeat_t)parms->repeat,
 										(textureDepth_t)parms->depth, parms->highRes, (cubeFiles_t)parms->cubeMap );
@@ -1600,7 +1612,7 @@ vxPak::OpenFileSize
 Retail never closes the handle.
 ===========
 */
-int vxPak::OpenFileSize( vxPakFile *file ) {
+int vxPak::OpenFileSize( CVenomPakEntry *file ) {
 	const char *path = file->name.c_str();
 	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
 	if ( handle != INVALID_HANDLE_VALUE ) {
@@ -1616,7 +1628,7 @@ vxPak::MarkAllFiles
 ===========
 */
 void vxPak::MarkAllFiles( bool keep ) {
-	vxPakFile * file;
+	CVenomPakEntry * file;
 	for ( int i = 0; i < files0.Num(); i++ ) {
 		file = files0[i];
 		if ( file ) {
