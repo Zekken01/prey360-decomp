@@ -296,9 +296,6 @@ CVenomPakEntry::SetName
 ===========
 */
 void CVenomPakEntry::SetName( const idStr &file, bool unused ) {
-	XENON_REMOVED( category );
-	XENON_REMOVED( offset );
-	XENON_REMOVED( size );
 	name = file;
 	name.ToLower();
 	if ( name.Find( "/" ) != -1 ) {

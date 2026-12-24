@@ -6,7 +6,7 @@ operands usually declares its locals differently: one variable shared by two loo
 the top, or a local the original had and ours lacks. This tries such changes and links each one.
 
 Usage: python tools/localorder.py [-2 | -r a,b,c] <src.cpp> <companion sources,...|-> <symbol> <VA>
-  -r a,b,c  try statements the compiler removes instead: XENON_REMOVED( a ), then a and b, ... before each
+  -r a,b,c  diagnosis only, never for the source: try statements the compiler removes, a = a, then a and b, ... before each
       statement (a, b, c: different members, reachable everywhere in the function).
   -2  also try pairs of changes. The best variants are printed; the source is not changed.
   The best variant's function text is written to build/lo/best.txt.
@@ -116,7 +116,7 @@ def mutations(f):
 
 
 def removed(f, lvalues):
-    """Mutations that add statements the compiler removes, XENON_REMOVED( lvalue ), before each statement.
+    """Mutations that add statements the compiler removes, lvalue = lvalue, before each statement.
 
     LTCG numbers the address expressions of a function before it drops dead statements, so code that
     left no instructions behind still decides operand order. Only distinct addresses count."""
@@ -133,7 +133,7 @@ def removed(f, lvalues):
             continue
         t = re.match(r'^\t+', l).group(0)
         for n in range(1, len(lvalues) + 1):
-            L = lines[:k] + ['%sXENON_REMOVED( %s );' % (t, x) for x in lvalues[:n]] + lines[k:]
+            L = lines[:k] + ['%s%s = %s;' % (t, x, x) for x in lvalues[:n]] + lines[k:]
             out.append(('%d before line %d: %s' % (n, k + 1, l.strip()[:50]), head + '\n'.join(L)))
     return out
 

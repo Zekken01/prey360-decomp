@@ -14,15 +14,6 @@
 
 
 // Win32
-// XENON: stands for a member access in retail source that the compiler removed. It leaves no code, but LTCG
-// numbers the address before dropping it, and the numbers decide the operand order of add, lwzx, fmuls...
-// (tools/localorder.py -r). What the original statement was is UNKNOWN.
-#ifdef _XENON
-#define XENON_REMOVED( x )				x = x
-#else
-#define XENON_REMOVED( x )
-#endif
-
 #if defined(WIN32) || defined(_WIN32)
 
 #define	BUILD_STRING					"win-x86"

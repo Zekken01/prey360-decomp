@@ -436,8 +436,11 @@ Status (2026-12-17): toolchain confirmed, idLib builds for Xenon and is being ma
   is declared decides it: one `DWORD result;` shared by two calls, `CVenomPakEntry *file;` at the top with
   `for ( int i` in each loop. Unused locals change nothing. tools/localorder.py searches such changes.
   Member accesses the compiler removes do count: LTCG numbers their addresses before dropping them.
-  Where no declaration order gives retail's code, `XENON_REMOVED( member )` (sys_public.h) stands for such
-  a statement; `tools/localorder.py -r` searches the place and number. What the original said is UNKNOWN.
+  `tools/localorder.py -r` tries such statements as a diagnosis only. They must not go into the source: a filler that
+  makes the numbers come out right is not a match. `CVenomPakEntry::SetName` had three (`XENON_REMOVED`, `x = x`) from
+  2026-12-21 to 2026-12-24 and was counted as equal because of them. They are removed and the function is open again.
+  `SetName` and `SetPath` both become equal with the same three dead reads, so retail has something there that both share;
+  a common inlined helper for lower case and backslashes is not it (7 forms tried).
   Close: BuildMapList (operand order in the inlined idList::Append), the
   per-set flag pass, the wide-string converter. The vxPak constructor goes through stack temporaries
   in retail and is parked.

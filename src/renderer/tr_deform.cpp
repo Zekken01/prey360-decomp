@@ -939,12 +939,7 @@ static void R_JitterDeform( drawSurf_t *surf ) {
 	if ( flags & 2 ) {
 		offset.x = -1.0f;
 	}
-	// DECOMP: two locals that constant propagation removes; the SSA names they
-	// free put the second loop's exit test in the original's operand order.
-	float zero0 = 0.0f;
-	float zero1 = 0.0f;
-	offset.y = zero0;
-	offset.y = zero1;
+	offset.y = 0.0f;
 	if ( flags & 4 ) {
 		offset.y = 1.0f;
 	}

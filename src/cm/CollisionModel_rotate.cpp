@@ -11,6 +11,9 @@
 #pragma hdrstop
 
 #include "CollisionModel_local.h"
+#ifdef _XENON
+#include <xboxmath.h>
+#endif
 
 /*
 ===============================================================================
@@ -1040,71 +1043,74 @@ idCollisionModelManagerLocal::BoundsForRotation
 */
 void idCollisionModelManagerLocal::BoundsForRotation( const idVec3 &origin, const idVec3 &axis, const idVec3 &start, const idVec3 &end, idBounds &bounds ) {
 #ifdef _XENON
-	// the loop below for all three axes at once, with an estimate for the square root
-	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
-	__declspec( align( 16 ) ) float half[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
-	__declspec( align( 16 ) ) float epsilon[4] = { CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON, CM_BOX_EPSILON };
-
-	__vector4 vStart = __lvrx( (void *)&start, 12 );
-	vStart = __vsldoi( vStart, vStart, 4 );
-	vStart = __vor( vStart, __lvlx( (void *)&start, 0 ) );
-	__vector4 vOrigin = __lvrx( (void *)&origin, 12 );
+	XMVECTOR vStart = __lvlx( (void *)&start, 0 );
+	{
+		XMVECTOR right = __lvrx( (void *)&start, 12 );
+		right = __vsldoi( right, right, 4 );
+		vStart = __vor( right, vStart );
+	}
+	XMVECTOR vEpsilon;
+	vEpsilon.v[0] = CM_BOX_EPSILON;
+	vEpsilon.v[1] = CM_BOX_EPSILON;
+	vEpsilon.v[2] = CM_BOX_EPSILON;
+	vEpsilon.v[3] = CM_BOX_EPSILON;
+	XMVECTOR vOne = { 1.0f, 1.0f, 1.0f, 1.0f };
+	XMVECTOR vHalf;
+	vHalf.v[0] = 0.5f;
+	vHalf.v[1] = 0.5f;
+	vHalf.v[2] = 0.5f;
+	vHalf.v[3] = 0.5f;
+	XMVECTOR vOrigin = __lvrx( (void *)&origin, 12 );
 	vOrigin = __vsldoi( vOrigin, vOrigin, 4 );
 	vOrigin = __vor( vOrigin, __lvlx( (void *)&origin, 0 ) );
-	__vector4 vEnd = __lvrx( (void *)&end, 12 );
+	XMVECTOR vZero = __vspltisw( 0 );
+	XMVECTOR dir1 = __vsubfp( vStart, vOrigin );
+	XMVECTOR vEnd = __lvrx( (void *)&end, 12 );
 	vEnd = __vsldoi( vEnd, vEnd, 4 );
 	vEnd = __vor( vEnd, __lvlx( (void *)&end, 0 ) );
-	__vector4 vAxis = __lvrx( (void *)&axis, 12 );
+	XMVECTOR d1zxy = __vpermwi( dir1, 0x87 );
+	XMVECTOR vAxis = __lvrx( (void *)&axis, 12 );
 	vAxis = __vsldoi( vAxis, vAxis, 4 );
 	vAxis = __vor( vAxis, __lvlx( (void *)&axis, 0 ) );
-	__vector4 zero = __vspltisw( 0 );
-
-	__vector4 dir1 = __vsubfp( vStart, vOrigin );
-	__vector4 dir2 = __vsubfp( vEnd, vOrigin );
-	__vector4 middle = __vaddfp( vStart, vEnd );
-	__vector4 vMin = __vminfp( vStart, vEnd );
-	__vector4 vMax = __vmaxfp( vStart, vEnd );
-
-	// v1 = dir1.Cross( axis ), v2 = dir2.Cross( axis )
-	__vector4 axisZXY = __vpermwi( vAxis, 0x87 );
-	__vector4 axisYZX = __vpermwi( vAxis, 0x63 );
-	__vector4 v1 = __vmulfp( __vpermwi( dir1, 0x63 ), axisZXY );
-	__vector4 v2 = __vmulfp( __vpermwi( dir2, 0x63 ), axisZXY );
-	v1 = __vnmsubfp( __vpermwi( dir1, 0x87 ), axisYZX, v1 );
-	v2 = __vnmsubfp( __vpermwi( dir2, 0x87 ), axisYZX, v2 );
-
-	__vector4 radiusSqr = __vmsum3fp( dir1, dir1 );
-	radiusSqr = __vmulfp( radiusSqr, __vnmsubfp( vAxis, vAxis, __lvx( one, 0 ) ) );
-	__vector4 rsqrt = __vrsqrtefp( radiusSqr );
-
-	// if the derivative changes sign along an axis during the rotation from start to end
-	__vector4 change = __vor( __vand( __vcmpgtfp( zero, v1 ), __vcmpgtfp( v2, zero ) ), __vand( __vcmpgtfp( v1, zero ), __vcmpgtfp( zero, v2 ) ) );
-	__vector4 above = __vcmpgtfp( __vmulfp( middle, __lvx( half, 0 ) ), vOrigin );
-	__vector4 swap = __vcmpgtfp( vStart, vEnd );
-
-	__vector4 lower = __vsel( __vnmsubfp( rsqrt, radiusSqr, vOrigin ), vMin, above );
-	__vector4 upper = __vsel( vMax, __vmaddfp( rsqrt, radiusSqr, vOrigin ), above );
-	__vector4 maxs = __vsel( vEnd, vStart, swap );
-	__vector4 mins = __vsel( vStart, vEnd, swap );
-	maxs = __vsel( maxs, upper, change );
-	mins = __vsel( mins, lower, change );
-
-	// expand for epsilons
-	mins = __vsubfp( mins, __lvx( epsilon, 0 ) );
-	maxs = __vaddfp( maxs, __lvx( epsilon, 0 ) );
-
-	__vector4 minX = __vspltw( mins, 0 );
-	__vector4 minY = __vspltw( mins, 1 );
-	__vector4 minZ = __vspltw( mins, 2 );
-	__vector4 maxX = __vspltw( maxs, 0 );
-	__vector4 maxY = __vspltw( maxs, 1 );
-	__vector4 maxZ = __vspltw( maxs, 2 );
-	__stvewx( minX, &bounds[0], 0 );
-	__stvewx( minY, &bounds[0], 4 );
-	__stvewx( minZ, &bounds[0], 8 );
-	__stvewx( maxX, &bounds[1], 0 );
-	__stvewx( maxY, &bounds[1], 4 );
-	__stvewx( maxZ, &bounds[1], 8 );
+	XMVECTOR dir2 = __vsubfp( vEnd, vOrigin );
+	XMVECTOR sum = __vaddfp( vStart, vEnd );
+	XMVECTOR d2yzx = __vpermwi( dir2, 0x63 );
+	XMVECTOR axisZXY = __vpermwi( vAxis, 0x87 );
+	XMVECTOR vMin = __vminfp( vStart, vEnd );
+	XMVECTOR vMax = __vmaxfp( vStart, vEnd );
+	XMVECTOR axisYZX = __vpermwi( vAxis, 0x63 );
+	XMVECTOR lengthSqr = XMVector3Dot( dir1, dir1 );
+	XMVECTOR d1yzx = __vpermwi( dir1, 0x63 );
+	XMVECTOR d2zxy = __vpermwi( dir2, 0x87 );
+	XMVECTOR p1 = __vmulfp( axisZXY, d1yzx );
+	XMVECTOR p2 = __vmulfp( d2yzx, axisZXY );
+	XMVECTOR cross1 = __vnmsubfp( d1zxy, axisYZX, p1 );
+	XMVECTOR cross2 = __vnmsubfp( d2zxy, axisYZX, p2 );
+	XMVECTOR factor = __vnmsubfp( vAxis, vAxis, vOne );
+	XMVECTOR neg2 = __vcmpgtfp( vZero, cross2 );
+	XMVECTOR middle = __vmulfp( vHalf, sum );
+	XMVECTOR greater = __vcmpgtfp( vStart, vEnd );
+	XMVECTOR radiusSqr = __vmulfp( lengthSqr, factor );
+	XMVECTOR above = __vcmpgtfp( middle, vOrigin );
+	XMVECTOR pos1 = __vcmpgtfp( cross1, vZero );
+	XMVECTOR neg1 = __vcmpgtfp( vZero, cross1 );
+	XMVECTOR invRadius = __vrsqrtefp( radiusSqr );
+	XMVECTOR pos2 = __vcmpgtfp( cross2, vZero );
+	XMVECTOR maxs0 = __vsel( vEnd, vStart, greater );
+	XMVECTOR mins0 = __vsel( vStart, vEnd, greater );
+	XMVECTOR down = __vand( neg1, pos2 );
+	XMVECTOR up = __vand( pos1, neg2 );
+	XMVECTOR high = __vmaddfp( invRadius, radiusSqr, vOrigin );
+	XMVECTOR change = __vor( up, down );
+	XMVECTOR low = __vnmsubfp( invRadius, radiusSqr, vOrigin );
+	XMVECTOR lower = __vsel( low, vMin, above );
+	XMVECTOR upper = __vsel( vMax, high, above );
+	XMVECTOR maxs1 = __vsel( maxs0, upper, change );
+	XMVECTOR mins1 = __vsel( mins0, lower, change );
+	XMVECTOR maxs = __vaddfp( maxs1, vEpsilon );
+	XMVECTOR mins = __vsubfp( mins1, vEpsilon );
+	XMStoreFloat3( (XMFLOAT3 *)&bounds[0], mins );
+	XMStoreFloat3( (XMFLOAT3 *)&bounds[1], maxs );
 #else
 	int i;
 	float radiusSqr;
