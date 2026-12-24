@@ -151,6 +151,7 @@ typedef struct {
 class vxBatchList {
 public:
 						vxBatchList( void ) { num = 0; max = 2048; list = (srfTriangles_t **)malloc( max * sizeof( srfTriangles_t * ) ); }
+						~vxBatchList( void ) { if ( list ) { free( list ); } }
 
 	unsigned int		max;								// 0x00: allocated size of list
 	unsigned int		num;								// 0x04
