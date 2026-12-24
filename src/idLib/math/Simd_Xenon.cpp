@@ -265,20 +265,19 @@ idSIMD_Xenon::Dot
 ============
 */
 void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane *src, const int count ) {
-	__declspec( align( 16 ) ) float normalVec[4];
+	__vector4 vNormal;
 	int i;
+
+	vNormal.v[0] = constant[0];
+	vNormal.v[1] = constant[1];
+	vNormal.v[2] = constant[2];
+	vNormal.v[3] = 0.0f;
 	float *d = dst;
 	const idPlane *s = src;
-
-	normalVec[0] = constant[0];
-	normalVec[1] = constant[1];
-	normalVec[2] = constant[2];
-	normalVec[3] = 0.0f;
 
 	if ( count > 8 ) {
 		i = 0;
 		int n = count - ( count % 8 );
-		__vector4 normal = __lvx( normalVec, 0 );
 
 		for ( ; i < n; i += 8 ) {
 			__vector4 v0 = __lvx( s, 0 );
@@ -289,14 +288,14 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane
 			__vector4 v5 = __lvx( s, 80 );
 			__vector4 v6 = __lvx( s, 96 );
 			__vector4 v7 = __lvx( s, 112 );
-			__vector4 r0 = __vmsum3fp( normal, v0 );
-			__vector4 r1 = __vmsum3fp( normal, v1 );
-			__vector4 r2 = __vmsum3fp( normal, v2 );
-			__vector4 r3 = __vmsum3fp( normal, v3 );
-			__vector4 r4 = __vmsum3fp( normal, v4 );
-			__vector4 r5 = __vmsum3fp( normal, v5 );
-			__vector4 r6 = __vmsum3fp( normal, v6 );
-			__vector4 r7 = __vmsum3fp( normal, v7 );
+			__vector4 r0 = __vmsum3fp( vNormal, v0 );
+			__vector4 r1 = __vmsum3fp( vNormal, v1 );
+			__vector4 r2 = __vmsum3fp( vNormal, v2 );
+			__vector4 r3 = __vmsum3fp( vNormal, v3 );
+			__vector4 r4 = __vmsum3fp( vNormal, v4 );
+			__vector4 r5 = __vmsum3fp( vNormal, v5 );
+			__vector4 r6 = __vmsum3fp( vNormal, v6 );
+			__vector4 r7 = __vmsum3fp( vNormal, v7 );
 			v0 = __vspltw( v0, 3 );
 			v1 = __vspltw( v1, 3 );
 			v2 = __vspltw( v2, 3 );
@@ -326,13 +325,13 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane
 		}
 		for ( i = n; i < count; i++ ) {
 			__vector4 v0 = __lvx( &src[i], 0 );
-			v0 = __vaddfp( __vmsum3fp( normal, v0 ), __vspltw( v0, 3 ) );
+			v0 = __vaddfp( __vmsum3fp( vNormal, v0 ), __vspltw( v0, 3 ) );
 			__stvewx( v0, &dst[i], 0 );
 		}
 	} else {
 		for ( i = 0; i < count; i++ ) {
 			__vector4 v0 = __lvx( &src[i], 0 );
-			v0 = __vaddfp( __vmsum3fp( __lvx( normalVec, 0 ), v0 ), __vspltw( v0, 3 ) );
+			v0 = __vaddfp( __vmsum3fp( vNormal, v0 ), __vspltw( v0, 3 ) );
 			__stvewx( v0, &dst[i], 0 );
 		}
 	}
