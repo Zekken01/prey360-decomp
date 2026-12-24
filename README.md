@@ -143,6 +143,12 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 |---|---|
 | `src/` | Source, imported from [prey-decomp](https://github.com/Zekken01/prey-decomp) (Mac 1.2) and being adapted to the 360 build. Xenon changes are marked `XENON`. |
 | `tools/` | Build and comparison tools. |
+| `tools/objorder.py` | Compares the link order of the objects with retail. |
+| `tools/dataregion.py` | Lists globals that stand in another place or data region than in retail. |
+| `tools/variants.py` | Tries source variants of functions in whole-program links without changing the source files (uses `tools/pv.py`, `tools/near2.py`). |
+| `tools/swapsig.py` | Counts operands that stand in the other order than in retail. |
+| `tools/localshift.py` | Measures how many named locals a function is short of, from the operand order. |
+| `tools/fewer.py` | Tries natural rewrites with fewer named values. |
 | `config/` | File lists, match results, recovered vtables. |
 | `PLAN.md` | Plan, target facts and the findings log. |
 
