@@ -1,5 +1,5 @@
 # swapsig.py: where commutative operands stand in the other order than in retail
-import sys,re,difflib; sys.path.insert(0,'build'); sys.path.insert(0,'tools')
+import sys,re,difflib; sys.path.insert(0,'tools')
 import pv
 from near2 import dis
 COM={'lwzx':(1,2),'lhzx':(1,2),'lbzx':(1,2),'lhax':(1,2),'lfsx':(1,2),'ldx':(1,2),'stwx':(1,2),'stbx':(1,2),'sthx':(1,2),'stfsx':(1,2),'stdx':(1,2),'add':(1,2),'or':(1,2),'and':(1,2),'xor':(1,2),'mullw':(1,2),'fadds':(1,2),'fmuls':(1,2),'fadd':(1,2),'fmul':(1,2),

@@ -871,14 +871,39 @@ laid out as in retail. `tools/dataregion.py` lists the globals out of place (17 
 
 ### Swapped operands: count the named locals
 
-The code generator numbers the variables of a function and orders the operands of commutative instructions by that number
-modulo 32. Identical inlined loops can therefore have different operand orders, and one named, initialised local more or
-less anywhere in the function turns some of them around. Only the total counts, not the place. About 22 of the open functions
-differ in nothing else.
+The code generator numbers the variables of a function, and the order of the operands of commutative instructions depends on
+these numbers. Identical inlined loops can therefore have different operand orders, and one more named, initialised local
+turns some of them around. Mostly only the total counts, not the place. About 22 of the open functions differ in nothing else.
+The effect repeats about every 32 locals in some functions (every 8 in small ones) but not in all: in others it is a threshold.
+
+Scan of 89 open functions with 0 to 63 extra locals in whole-program links (`structural + register differences`):
+
+| Function | now | best | extra locals |
+|---|---|---|---|
+| `idGameLocal::InitFromSaveGame` | 0+2 | 0+0 | 16 or more |
+| `vxPak::MountContent` | 0+1 | 0+0 | 23 to 46, 55 to 63 |
+| `vxRenderDevice::LoadingScreenThread` | 0+1 | 0+0 | 12 to 15, 44 to 47 |
+| `GetObstacles` | 85+3 | 1+0 | 32, 33, 40 |
+| `hhMonsterAI::UpdateAnimationControllers` | 181+1 | 4+0 | 32 |
+| `idCollisionModelManagerLocal::TranslateTrmEdgeThroughPolygon` | 18+16 | 0+8 | 56 |
+| `hhWeaponFireController::DetermineAimAxis` | 70+3 | 13+3 | 50 to 55 |
+| `vxSaveGame::PollLeaderboard` | 4+4 | 0+4 | 2 or more |
+| `vxPakFile::SetPath` | 2+13 | 0+2 | 4, 12, 20, ... |
+| `HandleMainMenuCommands` | 19+597 | 8+445 | 62, 63 |
+
+So retail's source has more named values there, or the functions they inline have. It is not one general offset: with 32 more
+locals in every function of six files, 57 of 189 equal functions break. No compiler switch changes it (some 50 were tried;
+`/Zi` and `/Z7` neither). The filler locals of the scan are a measuring tool only and must not go into the source: what is
+missing has to be found. An unused object with a constructor (`idVec3 x;`) counts, an unused `int x;` does not.
 
 - `tools/swapsig.py` counts the operands that stand in the other order than in retail; `tools/localshift.py` tries extra
   locals. The small link used for it has to show the same swaps as the whole program (`str.cpp`, `heap.cpp`, `lib.cpp`,
   `dict.cpp`, `lexer.cpp` and `token.cpp` are often enough; then a trial takes two seconds).
+- `idList::Append` and `Insert` with `newsize -= newsize % granularity;` make `BuildMapList` equal in a small link (with one
+  shared `map`, `return num++` and 16 to 22 further locals), but a full build with that template lost 47 equal functions, so
+  the present form is right. Header changes have to be judged by a full build.
+- `tools/fewer.py` tries natural rewrites (values used once written in place, one variable for several scopes); none helped in
+  the eight functions tried. `tools/variants.py` tries any source variant in whole-program links.
 - `vxPak::BuildMapList`: one shared `vxPakMap *map` and 25, 26 or 30 further locals (mod 32) leave 1 of 205 operands wrong;
   a variable per block, as now, leaves 9.
 - `vxPak::MountContent`: 1 to 9 locals fewer than now give all operands in the small link.

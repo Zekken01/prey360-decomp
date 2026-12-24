@@ -1,0 +1,50 @@
+"""Try source variants of functions in whole-program links, without changing the source files.
+
+    from variants import *
+    program('src/a.cpp', [(symbol, retail address)], [('name', [(old text, new text)]), ('other', {'src/b.cpp': [(old, new)]})])
+
+Each variant compiles the changed files and links the program as retail was (from main, /OPT:REF, retail's object order; about
+a minute and a half). The result per function is "S+Rr(ours/retail)": S instructions differ in structure, R only in registers,
+then the lengths. A changed header only reaches the files of the variant, so test header changes with a full build.
+"""
+import difflib, os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT); sys.path.insert(0, 'tools')
+import pv
+from near2 import dis
+
+ALL = [f for l in ('idlib', 'engine', 'game') for f in open('config/files_%s.txt' % l).read().split()]
+
+
+def src(f):
+    return open(f, encoding='latin1', newline='').read().replace('\r\n', '\n')
+
+
+def _key(x):
+    y = re.sub(r'0x8[0-9a-f]{7}', 'A', x)
+    y = re.sub(r'\br(\d+)\b', lambda m: m[0] if m[1] == '1' else 'r', y)
+    return re.sub(r'-?0x[0-9a-f]+|(?<![rf\w])-?\d+', '#', y)
+
+
+def _regs(x):
+    return re.findall(r'\b[rf]\d+\b', x)
+
+
+def T(image, fs, sym, va, show, out):
+    if sym not in fs: return 'missing'
+    text = lambda im, a, n: [dis(im.read(a + i, 4), a + i).strip() for i in range(0, n - n % 4, 4)]
+    zero = lambda L: L[:max([i for i, x in enumerate(L) if not x.startswith('.long') or not re.match(r'\.long (0x)?0+$', x)] + [-1]) + 1]
+    v = int(va, 16); A = zero(text(image, *fs[sym])); B = zero(text(pv.R, v, pv.SZ[va])); k = r = 0; sp = []
+    for op, i, j, p, q in difflib.SequenceMatcher(None, [_key(x) for x in A], [_key(x) for x in B], False).get_opcodes():
+        if op == 'equal':
+            d = [z for z in range(j - i) if _regs(A[i + z]) != _regs(B[p + z])]; r += len(d); sp += ['%05x' % ((v + 4 * (p + z)) & 0xfffff) for z in d]
+        else:
+            k += max(j - i, q - p); sp.append('%05x:%d/%d' % ((v + 4 * p) & 0xfffff, j - i, q - p))
+    if show: out.append('     ' + ' '.join(sp[:show]))
+    return '%d+%dr(%d/%d)' % (k, r, len(A), len(B))
+
+
+def program(files, syms, variants, jobs=4, show=0, quiet=False):
+    pv.diff = T; pv.REF = True; fs = [files] if isinstance(files, str) else list(files)
+    fs += [g for g in dict.fromkeys(g for _, v in variants if isinstance(v, dict) for g in v) if g.endswith('.cpp') and g not in fs]
+    return pv.run(fs, ','.join(x for x in ALL if x not in fs), syms, variants, jobs=jobs, export=False, show=show, quiet=quiet)

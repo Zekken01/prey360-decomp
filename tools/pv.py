@@ -1,7 +1,7 @@
 # pv.py: parallel variants. run(srcs, companions, [(sym,va)], [(name, {file:[(old,new)]} or [(old,new)])], jobs=4, show=0, export=False, keep=None)
 # srcs: files compiled for every variant (first = default file for a plain list); each worker has its own hard-linked source tree.
 import sys,os,shutil,threading,struct,difflib
-sys.path.insert(0,'tools'); sys.path.insert(0,'build'); os.environ['MSYS2_ARG_CONV_EXCL']='*'
+sys.path.insert(0,'tools'); os.environ['MSYS2_ARG_CONV_EXCL']='*'
 from concurrent.futures import ThreadPoolExecutor
 import cc,xdk,pe
 from near2 import norm,R,dis,map_functions

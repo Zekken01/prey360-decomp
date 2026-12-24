@@ -12,7 +12,7 @@ linked alone. It has to show the same swaps as the whole program (tools/swapsig.
 """
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-os.chdir(ROOT); sys.path[:0] = ['tools', 'build']
+os.chdir(ROOT); sys.path.insert(0, 'tools')
 import pv, swapsig
 
 
