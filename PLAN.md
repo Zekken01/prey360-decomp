@@ -811,6 +811,14 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   that leaves no instructions. Ours touches it later, which costs 3 registers in each. What the code was is UNKNOWN; its declaration and file do not matter.
 - `idWaveFile::ReadMMIOXMA`: one branch. When the seek table is empty, retail jumps to the `return 0` that the missing table uses, ours to the one behind
   the loop. 20 forms of the exit do not change that.
+- Registers that rotate by one from some point on mean one temporary more or less before it. Two causes found in `UpdateProfile`: a direct
+  `return false` takes `r3` early, a jump to a common return does not (`tools/exits.py` shows which is which); and a copy of code that
+  the compiler later merges with an equal tail still uses up a register, where a `goto` does not.
+- What retail computes before a call and keeps in a register is a named variable: `streaming` and `permanent` finished
+  `idSoundShader::ParseShader` (51 structural differences).
+- Order of the fields when a structure is filled in: value before type, and one `stats` variable, finished `vxLive::MatchEnd`.
+- `StartupScreenThread` and `MapLoadingScreenThread`: in the layout block retail loads 0.5 first and computes h before w. 60 orders of the
+  statements do not give that.
 - Small links: `tools/context.py` finds, per open function, the few files that give the code of the whole program; `variants.quick()` then tests a
   variant in seconds instead of 100. `config/context.txt` has the functions that have one.
 - `idStr` has two `operator[]`: the const one returns a value, the other a reference, and they give other registers. `vxRenderDevice::ReadLine`

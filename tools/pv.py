@@ -1,6 +1,6 @@
 # pv.py: parallel variants. run(srcs, companions, [(sym,va)], [(name, {file:[(old,new)]} or [(old,new)])], jobs=4, show=0, export=False, keep=None)
 # srcs: files compiled for every variant (first = default file for a plain list); each worker has its own hard-linked source tree.
-import sys,os,shutil,threading,struct,difflib
+import sys,os,shutil,threading,struct,difflib,time
 sys.path.insert(0,'tools'); os.environ['MSYS2_ARG_CONV_EXCL']='*'
 from concurrent.futures import ThreadPoolExecutor
 import cc,xdk,pe
@@ -8,6 +8,13 @@ from near2 import norm,R,dis,map_functions
 ROOT=os.path.abspath('.')
 REF=False   # True: the link model of retail (needs all sources as companions)
 SZ={l.split(None,3)[0]:int(l.split(None,3)[1]) for l in open('config/coverage_all.txt')}
+def snap(p):
+    """an object from build/objsnap, the copy that a full build makes behind its compile step, unless build/obj has a newer one that is
+    complete: a full build that runs at the same time deletes and rewrites build/obj"""
+    q=p.replace(os.sep+'obj'+os.sep,os.sep+'objsnap'+os.sep)
+    if not os.path.exists(q): return p
+    try: return p if os.path.getmtime(p)>os.path.getmtime(q)+1 and time.time()-os.path.getmtime(p)>60 and not os.path.exists('build/compiling') else q
+    except OSError: return q
 def tree(d):
     if os.path.exists(d+'/src'): shutil.rmtree(d+'/src')
     shutil.copytree('src',d+'/src',copy_function=os.link)
@@ -53,7 +60,7 @@ def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),q
                 rc,txt=xdk.run('cl',fl+(['/D__IDLIB__'] if 'src/idLib' in s else [])+['/Fo'+o,os.path.abspath(d+'/'+s)],cwd=ROOT,timeout=600)
                 if rc: return name,'ERR '+' / '.join([l for l in txt.split('\n') if 'error' in l][:2])[-260:],[]
                 objs.append(o)
-            pairs=[(cc.obj_path(s),o) for s,o in zip(srcs,objs)]+[((os.path.abspath(c) if c.endswith('.obj') else cc.obj_path(c)),)*2 for c in comps]
+            pairs=[(cc.obj_path(s),o) for s,o in zip(srcs,objs)]+[(p,snap(p)) for p in ((os.path.abspath(c) if c.endswith('.obj') else cc.obj_path(c)) for c in comps)]
             if REF or export:   # retail's link order: the data addresses depend on it
                 from match import link_key
                 pairs.sort(key=lambda x:link_key(x[0]))

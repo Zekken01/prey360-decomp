@@ -779,7 +779,6 @@
 82418570   3 MULTI  RESOLVED ?DefaultDefinition@idSoundShader@@UBAPBDXZ
 82418598   3 NONE   RESOLVED ?GetSound@idSoundShader@@UBAPBDH@Z
 82418790   3 MULTI  RESOLVED ?GetDescription@idSoundShader@@UBAPBDXZ
-82418bd0   3 NONE   CALLED   ?ParseShader@idSoundShader@@AAA_NAAVidLexer@@@Z
 82419ea8   3 MULTI  RESOLVED ?CurrentVoiceAmplitude@vxSoundEmitter@@UAAMH@Z
 82419ec8   3 MULTI  RESOLVED ?CurrentAmplitude@vxSoundEmitter@@UAAMH@Z
 82419f00   3 MULTI  RESOLVED ?Index@vxSoundEmitter@@UBAHXZ
@@ -2172,7 +2171,6 @@
 827d4680   3 MULTI  RESOLVED ?ListLiveServers_f@@YAXABVidCmdArgs@@@Z
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
-827d5e58   6 NONE   CALLED   ?MatchEnd@vxLive@@QAAXXZ
 827d9130   1 MULTI  RESOLVED ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ
 827da3b0   0 NONE   RESOLVED ?EmitGetInfo@idServerScan@@AAAXAAUnetadr_t@@@Z
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
@@ -2195,10 +2193,10 @@
 827ec800   1 MULTI  RESOLVED ?Mouse@idUsercmdGenLocal@@AAAXXZ
 827f1030   0 NONE   PAIRED   ?ReadShort@idBitMsg@@QBAHXZ
 827f10e0   0 MULTI  RESOLVED ?GetInstance@vxStats@@SAPAV1@XZ
-827f1288   3 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
+827f1288   6 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
 827f3c28   3 NONE   RESOLVED ?LevelStarted@vxStats@@QAAXPBD_N@Z
 827f3ec0   0 NONE   PAIRED   ?WriteProfileInt@@YAXAAPAEHAAH@Z
-827f43a0   0 NONE   PAIRED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
+827f43a0   3 NONE   CALLED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 827fd7f0  10 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
 82806e58   0 MULTI  RESOLVED ?GetDeaths@vxPlayerList@@QAAHD@Z
@@ -2214,7 +2212,6 @@
 8280a0e8   0 NONE   PAIRED   ?PollLeaderboard@vxSaveGame@@QAAHXZ
 8280b190   0 NONE   PAIRED   ?PollSlotNames@vxSaveGame@@QAAHXZ
 8280bf00   3 NONE   RESOLVED ?TakeViewNotes_f@@YAXABVidCmdArgs@@@Z
-8280d538   0 NONE   PAIRED   ?UpdateProfile@idSessionLocal@@QAAHXZ
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
 8280fcf0   3 MULTI  RESOLVED ?ToggleHelp_f@@YAXABVidCmdArgs@@@Z
 82811618   3 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
@@ -2471,10 +2468,10 @@
 828a9cd8   1 MULTI  RESOLVED ?LittleLong@@YAHH@Z
 828a9ce8   1 MULTI  RESOLVED ?LittleShort@@YAFF@Z
 828acb08  48 MULTI  RESOLVED ?SkipUntilString@idLexer@@QAAHPBD@Z
-828acdf0  25 MULTI  RESOLVED ?ExpectAnyToken@idLexer@@QAAHPAVidToken@@@Z
-828ad2e0 804 MULTI  RESOLVED ?ExpectTokenString@idLexer@@QAAHPBD@Z
+828acdf0  28 MULTI  RESOLVED ?ExpectAnyToken@idLexer@@QAAHPAVidToken@@@Z
+828ad2e0 807 MULTI  RESOLVED ?ExpectTokenString@idLexer@@QAAHPBD@Z
 828ad630  31 MULTI  RESOLVED ?ParseBool@idLexer@@QAA_NXZ
-828ad728 324 MULTI  RESOLVED ?ParseInt@idLexer@@QAAHXZ
+828ad728 330 MULTI  RESOLVED ?ParseInt@idLexer@@QAAHXZ
 828ae0e0   0 NONE   PAIRED   ?Clear@?$idList@VidAttachInfo@@@@QAAXXZ
 828af548   3 MULTI  RESOLVED ?Mem_DumpCompressed_f@@YAXABVidCmdArgs@@@Z
 828af550   3 MULTI  RESOLVED ?Mem_Dump_f@@YAXABVidCmdArgs@@@Z

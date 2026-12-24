@@ -25,7 +25,6 @@
    0    9 8280b190   235/235   vxSaveGame.obj               ?PollSlotNames@vxSaveGame@@QAAHXZ
    0   13 82811e78   196/196   Session.obj                  ?Load@vxLoadScreens@@QAAXPBD@Z
    0   15 8274e3b0   244/244   vxRenderDevice.obj           ?Draw@vxVideoTexture@@QAAXH@Z
-   0   25 8280d538   575/575   Session.obj                  ?UpdateProfile@idSessionLocal@@QAAHXZ
    0   78 827d49d0  1149/1149  vxLive.obj                   ?ListResults@vxLive@@QAAXXZ
    1    1 82414d78   246/246   vxSoundWaveFile.obj          ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1    2 827c8a00  1715/1715  vxPak.obj                    ?MountContent@vxPak@@QAA_NKPA_K@Z
@@ -66,7 +65,6 @@
   15   13 828327e0   105/105   DeclParticle.obj             ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
   16   78 8274fc78   497/497   vxRenderDevice.obj           ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
   17   20 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
-  17   44 827d5e58   864/864   vxLive.obj                   ?MatchEnd@vxLive@@QAAXXZ
   18   17 8292da88    27/27    ?                            ??__EAA_MinDist@@YAXXZ
   18   17 8292dc48    27/27    ?                            ??__E?Type@hhWeaponFireController@@2VidTypeInfo@@A@@YAXXZ
   19   -1 82164600    70/69    CWavebankStream.obj          ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAAAAV12@PBDI@Z
@@ -99,6 +97,5 @@
  126   -1 828df808   109/108   CollisionModel_rotate.obj    ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
  145   -1 8283aaa0   382/383   DeclManager.obj              ?ParseBuffer@idDeclFile@@QAAHPBDI@Z
  194   -1 8273d478  1066/1061  DeviceContext.obj            ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z
- 496   -1 82418bd0  1128/1126  snd_shader.obj               ?ParseShader@idSoundShader@@AAA_NAAVidLexer@@@Z
  777   -1 8286e720   771/768   Simd_Xenon.obj               ?DeriveTangents@idSIMD_Xenon@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z
 2139   -1 827fd7f0  8686/8679  Session_menu.obj             ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
