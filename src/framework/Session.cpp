@@ -2182,7 +2182,9 @@ ID_INLINE int idSessionLocal::ProfileStep( int controller ) {		// name UNVERIFIE
 			xenonUnknownC0 = 4;
 			return false;
 		}
-		goto enumerate;
+		xenonSaveGame.StartEnumerate();
+		xenonUnknownC0 = 2;
+		return false;
 	} else if ( xenonUnknownC0 == 4 ) {
 		if ( !XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
 			return false;
@@ -2206,7 +2208,6 @@ ID_INLINE int idSessionLocal::ProfileStep( int controller ) {		// name UNVERIFIE
 		cvarSystem->SetCVarInteger( "ven_padSticks", xenonProfileResult->pSettings[3].data.nData != XPROFILE_ACTION_MOVEMENT_CONTROL_L_THUMBSTICK );
 		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", xenonProfileResult->pSettings[4].data.nData == XPROFILE_YAXIS_INVERSION_OFF );
 		::operator delete( xenonProfileResult );
-enumerate:
 		xenonSaveGame.StartEnumerate();
 		xenonUnknownC0 = 2;
 		return false;

@@ -67,9 +67,13 @@ def program(files, syms, variants, jobs=4, show=0, quiet=False):
     return pv.run(fs, ','.join(x for x in ALL if x not in fs), syms, variants, jobs=jobs, export=False, show=show, quiet=quiet)
 
 
-def quick(sym, variants, jobs=8, show=0, quiet=False):
-    """Variants of one open function in its small link (config/context.txt). Texts belong to the function's own file."""
+def quick(sym, variants, jobs=8, show=0, quiet=False, near=None):
+    """Variants of one open function in its small link (config/context.txt). Texts belong to the function's own file.
+    near=(file, context name): a link that is only close to the whole program; compare with the 'base' of the same run."""
     import context
+    if near:
+        l = next(x for x in open('config/open.txt') if sym in x.split()[-1]).split(); pv.diff = T; pv.REF = False
+        return pv.run([near[0]], ','.join(context.members(near[0], near[1], l[-1])), [(l[-1], l[2])], variants, jobs=jobs, export=True, show=show, quiet=quiet)
     for l in open('config/context.txt'):
         q = l.split(None, 3)
         if sym in q[0]: break
