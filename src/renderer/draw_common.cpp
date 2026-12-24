@@ -2222,7 +2222,7 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 		// HUMANHEAD: Prey dumps for 2D views too
 		if ( tr.backEndRenderer == BE_ARB2 ) {
 #ifdef _XENON
-			renderDevice.ResolveFrame();
+			renderDevice.ResolveTo( 2 );
 #endif
 			globalImages->currentRenderImage->CopyFramebuffer( backEnd.viewDef->viewport.x1,
 				backEnd.viewDef->viewport.y1,  backEnd.viewDef->viewport.x2 -  backEnd.viewDef->viewport.x1 + 1,

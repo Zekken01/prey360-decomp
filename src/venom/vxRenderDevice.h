@@ -251,8 +251,6 @@ public:
 							}
 						}
 	void				SetViewport( int x, int y, int w, int h );	// only the size is kept
-						// resolves the frame into resolveTexture
-	ID_INLINE void		ResolveFrame( void ) { device->Resolve( 0, NULL, resolveTexture, NULL, 0, 0, NULL, 0.0f, 0, NULL ); }
 						// qglDepthRange
 						// depth ranges for the depth hacks. Names UNVERIFIED
 	void				DepthRangeNormal( void );		// 0 to 1, RB_LeaveDepthHack
@@ -316,7 +314,7 @@ public:
 	bool				LoadBufferSizes( const idStr &path );	// 0x8274DD18
 	void				LoadMapBuffers( void );				// 0x82750440
 	int					ClearPrecacheLists( const idStr &map );	// 0x8274ECF8. Name UNVERIFIED
-	bool				ReadLine( const idStr &text, int &offset, idStr &line );	// 0x8274ED70
+	bool				ReadLine( idStr &text, int &offset, idStr &line );	// 0x8274ED70
 	bool				PrecacheMap( const idStr &map );	// 0x827513F8
 	D3DFORMAT			FormatForInternalFormat( unsigned int internalFormat, idStr name );	// 0x82749880
 	static int			MipLevels( const idImage *image, int width, int height );	// 0x82749B30

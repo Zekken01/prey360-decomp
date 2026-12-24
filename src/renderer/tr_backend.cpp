@@ -901,7 +901,7 @@ const void	RB_CopyRender( const void *data ) {
 
 #ifdef _XENON
 	// XENON: resolve the frame into the device's texture first
-	renderDevice.ResolveFrame();
+	renderDevice.ResolveTo( 2 );
 #endif
 
 	if (cmd->image) {

@@ -3058,7 +3058,7 @@ void vxRenderDevice::Present( void ) {
 		videoTexture->Draw( 0 );
 	}
 	if ( unknown5D0 ) {
-		ResolveFrame();
+		ResolveTo( 2 );
 	}
 	unknown40 = false;
 	device->GpuDisownVertexShaderConstantF( 40, 4 );
@@ -3722,7 +3722,7 @@ vxRenderDevice::ReadLine
 The next line of text without its line end; false at the end.
 ================
 */
-bool vxRenderDevice::ReadLine( const idStr &text, int &offset, idStr &line ) {
+bool vxRenderDevice::ReadLine( idStr &text, int &offset, idStr &line ) {
 	int length = 0;
 
 	line.Empty();
