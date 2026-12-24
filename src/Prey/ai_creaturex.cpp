@@ -386,6 +386,7 @@ void hhCreatureX::Event_ResetRechargeBeam() {
 }
 
 void hhCreatureX::Think() {
+	idVec3 laserDir;		// XENON: one variable for both lasers. The SDK declares it in each block; one gives retail's registers
 	PROFILE_SCOPE("AI", PROFMASK_NORMAL|PROFMASK_AI);
 	if (ai_skipThink.GetBool()) {
 		return;
@@ -560,7 +561,7 @@ void hhCreatureX::Think() {
 
 	if ( laserRight.IsValid() && bLaserRightActive ) {
 #ifdef _XENON
-		idVec3 laserDir = targetCurrent_R - laserRight->GetOrigin();
+		laserDir = targetCurrent_R - laserRight->GetOrigin();
 		laserDir.Normalize();
 		traceEnd = targetCurrent_R + 2000 * laserDir;
 #else
@@ -599,7 +600,7 @@ void hhCreatureX::Think() {
 
 	if ( laserLeft.IsValid() && bLaserLeftActive ) {
 #ifdef _XENON
-		idVec3 laserDir = targetCurrent_L - laserLeft->GetOrigin();
+		laserDir = targetCurrent_L - laserLeft->GetOrigin();
 		laserDir.Normalize();
 		traceEnd = targetCurrent_L + 2000 * laserDir;
 #else

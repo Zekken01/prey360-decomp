@@ -1727,6 +1727,7 @@ The host's HB message (see HostFrame), answered with HBR
 ===========
 */
 void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
+	int i;
 	int teamDamage = msg.ReadLong();
 	int fragLimit = msg.ReadLong();
 	int timeLimit = msg.ReadLong();
@@ -1749,10 +1750,10 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 	XUID xuid = 0;
 	hostHeardTime = Sys_Milliseconds();
 	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
-	for ( int i = 0; i < peers.Num(); i++ ) {
+	for ( i = 0; i < peers.Num(); i++ ) {
 		peers[i]->missing = true;
 	}
-	for ( int i = 0; i < num; i++ ) {
+	for ( i = 0; i < num; i++ ) {
 		msg.ReadData( &xuid, sizeof( xuid ) );
 		bool ready = msg.ReadByte() > 0;
 		int team = msg.ReadByte();
@@ -1789,7 +1790,7 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 			common->Printf( "HB with new Player Info (%u)\n", xuid );
 		}
 	}
-	for ( int i = 0; i < peers.Num(); i++ ) {
+	for ( i = 0; i < peers.Num(); i++ ) {
 		if ( peers[i]->missing ) {
 			common->Printf( "HB : Removing Client (%s)\n", peers[i]->name );
 			peers[i]->connectState = 3;
@@ -1813,7 +1814,7 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 				local.score[1] = 0;
 				local.score[2] = 0;
 				local.score[3] = 0;
-				for ( int i = 0; i < peers.Num(); i++ ) {
+				for ( i = 0; i < peers.Num(); i++ ) {
 					peers[i]->score[0] = 0;
 					peers[i]->score[1] = 0;
 					peers[i]->score[2] = 0;
