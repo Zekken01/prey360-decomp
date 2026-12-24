@@ -16,14 +16,14 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 63.8% | 17,591 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,640 are already byte-identical). |
-| **Close** | 3.3% | 98 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 63.8% | 17,592 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,640 are already byte-identical). |
+| **Close** | 3.3% | 99 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,658 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
-| **Not started** | 0.0% | 50 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
+| **Not started** | 0.0% | 48 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
 retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,317 functions, 5.26 MB, are equal there.
-About 94 functions (285 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
+About 95 functions (285 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once

@@ -53,6 +53,7 @@
    8   15 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    8   18 8276de10   132/132   RenderWorld.obj              ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
    9   -1 821643b8    25/29    CWavebankStream.obj          ?_Xlen@?$vector@KV?$allocator@K@std@@@std@@KAXXZ
+   9   -1 8290fbf8    32/28    ?                            ??__Even_fastDrawElements@@YAXXZ
    9   10 827b35a8   402/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   10   -1 8274d828   128/127   vxRenderDevice.obj           ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
   12   -1 827cb938    83/85    vxPak.obj                    ?AddFile@vxPakMap@@QAA_NPBDI@Z

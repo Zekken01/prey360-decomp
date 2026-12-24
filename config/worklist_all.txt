@@ -109,6 +109,7 @@
    9     80    100 828ffd98 ??1idFixedWinding@@UAA@XZ
    9     84     48 828afcf8 ?WriteNetadr@idBitMsg@@QAAXUnetadr_t@@@Z
    9     88    100 8277d110 ?SetSweptSpline@idSurface_SweptSpline@@QAAXPAV?$idCurve_Spline@VidVec4@@@@@Z
+   9    128    112 8290fbf8 ??__Even_fastDrawElements@@YAXXZ
    9    148    132 82725088 ??0hhKeyWindow@@QAA@PAVidUserInterfaceLocal@@@Z
    9    148    132 828fe720 ??0idBindWindow@@QAA@PAVidUserInterfaceLocal@@@Z
    9    180    180 82128b90 ?Alloc@?$idBlockAlloc@V?$idBTreeNode@V?$idDynamicBlock@VidPlane@@@@H@@$0IA@@@QAAPAV?$idBTreeNode@V?$idDynamicBlock@VidPlane@@@@H@@XZ

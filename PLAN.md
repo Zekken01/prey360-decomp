@@ -1021,7 +1021,7 @@ A function counts as equal when only addresses differ. Two checks look at what i
   death messages (retail replaced the colours `^1` and `^2` with `^0`), the alien text speed (1/33, one step per 30 Hz
   frame), the file id of the buffer sizes, the allowed path for map screenshots, sound name completion, and log lines.
 - `tools/inittable.py`: the static initialisers stand in link order, one per global object, so they list every cvar, event
-  and object with a constructor or destructor. Retail has 2,794. Ours now agree in 2,791 of them.
+  and object with a constructor or destructor. Retail has 2,794, ours 2,785, and 2,785 agree. The rest of retail's are the C runtime's and libraries' at both ends.
   - 34 cvars of the PC version do not exist on the 360 (`com_imageQuality`, `r_multiSamples`, `r_customWidth`, ...), nor do
     `DemoFile.cpp` and the Maya importer.
   - Six engine files include the game header (`DeclManager`, `Session_menu`, `vxVoice`, `vxContent`, `vxRenderDevice`, and

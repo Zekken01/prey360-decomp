@@ -82,3 +82,68 @@ def quick(sym, variants, jobs=8, show=0, quiet=False, near=None):
     va = next(x.split()[2] for x in open('config/open.txt') if x.split()[-1] == sym)
     pv.diff = T; pv.REF = False
     return pv.run([f], ','.join(context.members(f, name, sym)), [(sym, va)], variants, jobs=jobs, export=context.roots(sym), show=show, quiet=quiet)
+
+
+def multi(experiments, jobs=5, show=0):
+    """Variants of many functions in the same whole-program links: link n holds the n-th variant of every function.
+
+    experiments: [(symbol text, file, [('name', [(old, new)] or {file: [(old, new)]})])]; the unchanged source is link 0.
+    A variant that does not compile is dropped first. Functions influence each other little, but confirm a result alone.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    import shutil, threading
+    rows = [l.split() for l in open('config/open.txt')]
+    E = []
+    for t, f, V in experiments:
+        q = next((q for q in rows if t in q[-1]), None)
+        if q is None: print('not open:', t); continue
+        E.append((q[-1], q[2], f, [(n, e if isinstance(e, dict) else {f: e}) for n, e in V]))
+    base = 'build/mv%d' % os.getpid(); loc = threading.local(); count = [0]; lock = threading.Lock()
+
+    def ok(job):
+        s, n, e = job
+        if not hasattr(loc, 'd'):
+            with lock: count[0] += 1; loc.d = base + '/w%d' % count[0]
+            os.makedirs(loc.d); pv.tree(loc.d)
+        d = loc.d
+        try:
+            for f, ss in e.items():
+                raw = open(f, 'rb').read().decode('latin1'); crlf = '\r\n' in raw; t = raw.replace('\r\n', '\n')
+                for a, b in ss:
+                    if t.count(a) != 1: return 'SKIP %d %r' % (t.count(a), a[:50])
+                    t = t.replace(a, b)
+                os.remove(d + '/' + f); open(d + '/' + f, 'wb').write((t.replace('\n', '\r\n') if crlf else t).encode('latin1'))
+            for f in e:
+                if f.endswith('.h'): continue
+                fl = [x.replace(ROOT + os.sep + 'src', os.path.abspath(d + '/src')) for x in pv.cc.FLAGS]
+                fl += [] if any(g.endswith('.h') for g in e) else pv.cc.pch_flags(f, 'src/idLib' in f)
+                rc, txt = pv.xdk.run('cl', fl + (['/D__IDLIB__'] if 'src/idLib' in f else []) + ['/Fo' + os.path.abspath(d + '/x.obj'), os.path.abspath(d + '/' + f)], cwd=ROOT, timeout=600)
+                if rc: return 'ERR ' + ' / '.join([l for l in txt.split('\n') if 'error' in l][:2])[-220:]
+            return ''
+        finally:
+            for f in e:
+                if os.path.exists(d + '/' + f): os.remove(d + '/' + f)
+                os.link(f, d + '/' + f)
+
+    jobs_ = [(s, n, e) for s, va, f, V in E for n, e in V if e and any(e.values())]
+    try:
+        with ThreadPoolExecutor(8) as ex: bad = {(s, n): r for (s, n, e), r in zip(jobs_, ex.map(ok, jobs_)) if r}
+    finally: shutil.rmtree(base, ignore_errors=True)
+    E = [(s, va, f, [(n, e) for n, e in V if (s, n) not in bad]) for s, va, f, V in E]
+    links = []
+    for k in range(max(len(V) for *_, V in E)):
+        d = {}
+        for s, va, f, V in E:
+            if k < len(V):
+                for g, ss in V[k][1].items(): d.setdefault(g, []).extend(ss)
+        links.append((str(k), d))
+    files = list(dict.fromkeys([f for _, _, f, _ in E] + [g for _, d in links for g in d if g.endswith('.cpp')]))
+    R = program(files, [(s, va) for s, va, _, _ in E], [('base', {files[0]: []})] + links, jobs=jobs, quiet=True)
+    res = [r.split(' ') if r[:4] not in ('ERR ', 'SKIP', 'LINK') else [r[:60]] * len(E) for _, r in R]
+    for i, (s, va, f, V) in enumerate(E):
+        print('== %s  now %s' % (s[:90], res[0][i]))
+        for k, (n, e) in enumerate(V): print('   %-26s %s%s' % (n, res[k + 1][i], '' if res[k + 1][i] == res[0][i] else '   *'))
+        for (t, n), r in bad.items():
+            if t == s: print('   %-26s %s' % (n, r))
+    sys.stdout.flush()
+    return R
