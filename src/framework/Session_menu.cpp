@@ -2227,7 +2227,14 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 
 		// leaderboards
 		if ( !idStr::Icmp( cmd, "venom_clearStats" ) ) {
-			xenonSaveGame.SetLeaderboardFlags( ( cvarSystem->GetCVarBool( "si_rankedMatch" ) ? ( VX_LB_RANKED | VX_LB_BOARD_A | 4 ) : ( VX_LB_UNRANKED | VX_LB_BOARD_A | 4 ) ) | VX_LB_ALL_PLAYERS );
+			int flags;
+			if ( cvarSystem->GetCVarBool( "si_rankedMatch" ) ) {
+				flags = VX_LB_RANKED | VX_LB_BOARD_A | 4;
+			} else {
+				flags = VX_LB_UNRANKED | VX_LB_BOARD_A | 4;
+			}
+			flags |= VX_LB_ALL_PLAYERS;
+			xenonSaveGame.SetLeaderboardFlags( flags );
 			xenonSaveGame.SetFirstRow( 0 );
 			ClearStatsLists();
 		}
@@ -2479,7 +2486,8 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				guiMainMenu->SetStateString( "lobbyinfo1c", common->GetLanguageDict()->GetString( "#str_07186" ) );
 			} else {
 				for ( int i = 0; i < xenonNumMaps; i++ ) {
-					const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ i ] );
+					int num = xenonMaps[ i ];
+					const idDict *dict = fileSystem->GetMapDecl( num );
 					if ( dict ) {
 						const char *mapName = dict->GetString( "name" );
 						if ( mapName[0] == '\0' ) {
@@ -2757,7 +2765,11 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 					guiMainMenu->HandleNamedEvent( "ContentBad" );
 				} else {
 					int model = cvarSystem->GetCVarInteger( "ui_modelnum" );
-					if ( model > 13 && !( ( (ULONGLONG)1 << ( model - 14 ) ) & content ) ) {
+					ULONGLONG bit = 1;
+					if ( model > 13 ) {
+						bit <<= model - 14;
+					}
+					if ( model > 13 && !( bit & content ) ) {
 						guiMainMenu->HandleNamedEvent( "ContentWarning" );
 					} else if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 						cvarSystem->SetCVarBool( "net_LANServer", true );
