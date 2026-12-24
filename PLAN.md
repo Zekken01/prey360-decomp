@@ -799,6 +799,12 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   order, and globals with an explicit zero in a separate later block. `tools/dataorder.py` compares every file with retail.
 - A reference to an array element (`const idPluecker &edge = cache[i];`), instead of writing `cache[i]` again, changes the operand order of the
   sums and products that use it. It finished `CullLightByPortals`, `RotateTrmVertexThroughPolygon` and `AllocShadowVertexes`.
+- Where a local is declared counts: one at the top of the function is one variable, one in each of three blocks is three. This also holds for
+  inlined functions: one `entry` in `idStrPool::AllocString` finished `idDict::Set` and `idDict::operator=`, one `i` finished
+  `vxLive::ReadPlayerList`. `tools/hoist.py` tries it on the open functions.
+- Rewrites of SDK or Mac source that once came closer can be wrong now that other causes are fixed. Putting the original lines back took
+  `hhCreatureX::Think` from 6+4 to 2+0 and `CollisionBetweenEdgeBounds` from 59 to 19. Try the original first.
+- A stack that retail walks with a pointer and a counter can be `stack[depth]` in the source (`TraceThroughAxialBSPTree_r`).
 - `idStr` has two `operator[]`: the const one returns a value, the other a reference, and they give other registers. `vxRenderDevice::ReadLine`
   became equal when its `const idStr &` parameter became `idStr &`. For lists of pointers the two compile alike.
 - When every caller passes the same constant (or the same `this`), the linker drops that parameter from the function it keeps. A function that

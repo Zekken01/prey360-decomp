@@ -106,8 +106,8 @@ int idCollisionModelManagerLocal::CollisionBetweenEdgeBounds( cm_traceWork_t *tw
 		CM_RotateEdge( at, bt, tw->origin, tw->axis, tanHalfAngle );
 	}
 
-	dir1.Cross( at - tw->origin, tw->axis );
-	dir2.Cross( bt - tw->origin, tw->axis );
+	dir1 = (at - tw->origin).Cross( tw->axis );
+	dir2 = (bt - tw->origin).Cross( tw->axis );
 	if ( dir1 * dir1 > dir2 * dir2 ) {
 		dir = dir1;
 	}
@@ -137,7 +137,7 @@ int idCollisionModelManagerLocal::CollisionBetweenEdgeBounds( cm_traceWork_t *tw
 	}
 
 	// collision point on the edge at-bt
-	dir1.Cross( vd - vc, dir );
+	dir1 = (vd - vc).Cross( dir );
 	d = dir1 * vc;
 	d1 = dir1 * at - d;
 	d2 = dir1 * bt - d;

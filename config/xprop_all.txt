@@ -2168,7 +2168,7 @@
 827cbb40   0 ?      PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
 827ceb80   0 NONE   PAIRED   ?JoinMatch@vxLive@@QAA_NH_N@Z
 827cf708   3 NONE   CALLED   ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
-827d2178   3 NONE   CALLED   ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
+827d2178   3 NONE   RESOLVED ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827d4680   3 MULTI  RESOLVED ?ListLiveServers_f@@YAXABVidCmdArgs@@@Z
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
@@ -2485,11 +2485,10 @@
 828afcf8   0 NONE   PAIRED   ?WriteNetadr@idBitMsg@@QAAXUnetadr_t@@@Z
 828b1530 710 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  45 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
-828b17a8 1898 NONE   CALLED   ?Set@idDict@@QAAXPBD0@Z
+828b17a8 1895 NONE   RESOLVED ?Set@idDict@@QAAXPBD0@Z
 828b3758   3 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   3 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b4a10  51 NONE   CALLED   ?Copy@idDict@@QAAXABV1@@Z
-828b6000 152 NONE   CALLED   ??4idDict@@QAAAAV0@ABV0@@Z
 828c0e08   3 NONE   CALLED   ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c11a8   3 NONE   RESOLVED ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c2418   3 NONE   CALLED   ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
@@ -2539,8 +2538,7 @@
 828fe920   3 MULTI  RESOLVED ?PostParse@idRenderWindow@@UAAXXZ
 828ffd98   0 NONE   PAIRED   ??1idFixedWinding@@UAA@XZ
 82900d40   3 MULTI  RESOLVED ?SetDefaults@hhKeyBindWindow@@UAAXXZ
-82902848   0 NONE   PAIRED   ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
-82904a60   6 NONE   CALLED   ?TraceThroughAxialBSPTree_r@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@MMAAVidVec3@@2@Z
+82902848   2 NONE   CALLED   ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
 829051c0   4 MULTI  RESOLVED ??__Elcp_showFailures@@YAXXZ
 829059a8   1 MULTI  RESOLVED ??__E?tempPtr@idMatX@@0PAMA@@YAXXZ
 829059c8   1 MULTI  RESOLVED ??__E?tempPtr@idVecX@@0PAMA@@YAXXZ

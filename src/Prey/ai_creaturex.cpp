@@ -386,7 +386,6 @@ void hhCreatureX::Event_ResetRechargeBeam() {
 }
 
 void hhCreatureX::Think() {
-	idVec3 laserDir;		// XENON: one variable for both lasers. The SDK declares it in each block; one gives retail's registers
 	PROFILE_SCOPE("AI", PROFMASK_NORMAL|PROFMASK_AI);
 	if (ai_skipThink.GetBool()) {
 		return;
@@ -560,13 +559,7 @@ void hhCreatureX::Think() {
 	}
 
 	if ( laserRight.IsValid() && bLaserRightActive ) {
-#ifdef _XENON
-		laserDir = targetCurrent_R - laserRight->GetOrigin();
-		laserDir.Normalize();
-		traceEnd = targetCurrent_R + 2000 * laserDir;
-#else
 		traceEnd = targetCurrent_R + 2000 * (targetCurrent_R - laserRight->GetOrigin()).ToNormal();
-#endif
 		GetJointWorldTransform( spawnArgs.GetString("laser_bone_right"), boneOrigin, boneAxis );
 		gameLocal.clip.TracePoint( trace, laserRight->GetOrigin(), traceEnd, MASK_SHOT_RENDERMODEL, this );
 		if ( trace.fraction < 1.0f ) {
@@ -599,13 +592,7 @@ void hhCreatureX::Think() {
 	}
 
 	if ( laserLeft.IsValid() && bLaserLeftActive ) {
-#ifdef _XENON
-		laserDir = targetCurrent_L - laserLeft->GetOrigin();
-		laserDir.Normalize();
-		traceEnd = targetCurrent_L + 2000 * laserDir;
-#else
 		traceEnd = targetCurrent_L + 2000 * (targetCurrent_L - laserLeft->GetOrigin()).ToNormal();
-#endif
 		GetJointWorldTransform( spawnArgs.GetString("laser_bone_left"), boneOrigin, boneAxis );
 		gameLocal.clip.TracePoint( trace, laserLeft->GetOrigin(), traceEnd, MASK_SHOT_RENDERMODEL, this );
 		if ( trace.fraction < 1.0f ) {
