@@ -1098,8 +1098,9 @@ void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds
 			node = areaNodes + nodeNum;
 
 			// the normal's signs are not taken off, unlike idBounds::PlaneSide
+			const idVec3 &normal = node->plane.Normal();
 			float d1 = node->plane.Distance( center );
-			float d2 = extents * node->plane.Normal();
+			float d2 = extents * normal;
 
 			if ( d1 - d2 > ON_EPSILON ) {
 firstChild:
