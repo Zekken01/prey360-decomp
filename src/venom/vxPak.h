@@ -48,8 +48,8 @@ public:
 
 	void				FreeBuffer( void );				// 0x827CB0F0
 	bool				CopyData( const byte *data, int length );	// 0x827CB150: copies length bytes from data + offset
-	void				SetPath( const char *file, bool unused );	// 0x827CB2B8: <base path>base\<file>, lower case, backslashes
-	void				SetName( const idStr &file, bool unused );	// 0x827CB498: lower case, backslashes
+	void				SetPath( const char *file, bool addBasePath );	// 0x827CB2B8: [<base path>base\]<file>, lower case, backslashes. Every caller passes true
+	void				SetName( const idStr &file, bool addBasePath );	// 0x827CB498: the same for an idStr. Every caller passes false, so retail lacks the first branch
 	idStr				GetFileName( void );			// 0x827CB5A0: name without its path
 
 	bool				unknown04;

@@ -280,10 +280,14 @@ bool CVenomPakEntry::CopyData( const byte *data, int length ) {
 CVenomPakEntry::SetPath
 ===========
 */
-void CVenomPakEntry::SetPath( const char *file, bool unused ) {
-	name = fileSystem->VenomBasePath();
-	name += "base\\";
-	name += file;
+void CVenomPakEntry::SetPath( const char *file, bool addBasePath ) {
+	if ( addBasePath ) {
+		name = fileSystem->VenomBasePath();
+		name += "base\\";
+		name += file;
+	} else {
+		name = file;
+	}
 	name.ToLower();
 	if ( name.Find( "/" ) != -1 ) {
 		name.Replace( "/", "\\" );
@@ -295,8 +299,14 @@ void CVenomPakEntry::SetPath( const char *file, bool unused ) {
 CVenomPakEntry::SetName
 ===========
 */
-void CVenomPakEntry::SetName( const idStr &file, bool unused ) {
-	name = file;
+void CVenomPakEntry::SetName( const idStr &file, bool addBasePath ) {
+	if ( addBasePath ) {
+		name = fileSystem->VenomBasePath();
+		name += "base\\";
+		name += file;
+	} else {
+		name = file;
+	}
 	name.ToLower();
 	if ( name.Find( "/" ) != -1 ) {
 		name.Replace( "/", "\\" );
