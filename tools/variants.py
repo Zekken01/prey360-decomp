@@ -6,6 +6,11 @@
 Each variant compiles the changed files and links the program as retail was (from main, /OPT:REF, retail's object order; about
 a minute and a half). The result per function is "S+Rr(ours/retail)": S instructions differ in structure, R only in registers,
 then the lengths. A changed header only reaches the files of the variant, so test header changes with a full build.
+
+    quick(symbol, [('name', [(old, new)])])
+
+does the same for one open function in the small link that tools/context.py found for it, in seconds. It refuses functions
+without one. Confirm what it finds with program() or a full build.
 """
 import difflib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,3 +53,16 @@ def program(files, syms, variants, jobs=4, show=0, quiet=False):
     pv.diff = T; pv.REF = True; fs = [files] if isinstance(files, str) else list(files)
     fs += [g for g in dict.fromkeys(g for _, v in variants if isinstance(v, dict) for g in v) if g.endswith('.cpp') and g not in fs]
     return pv.run(fs, ','.join(x for x in ALL if x not in fs), syms, variants, jobs=jobs, export=False, show=show, quiet=quiet)
+
+
+def quick(sym, variants, jobs=8, show=0, quiet=False):
+    """Variants of one open function in its small link (config/context.txt). Texts belong to the function's own file."""
+    import context
+    for l in open('config/context.txt'):
+        q = l.split(None, 3)
+        if sym in q[0]: break
+    else: raise SystemExit('no small link for ' + sym)
+    sym, f, name = q[0], q[1], q[3].strip()
+    va = next(x.split()[2] for x in open('config/open.txt') if x.split()[-1] == sym)
+    pv.diff = T; pv.REF = False
+    return pv.run([f], ','.join(context.members(f, name, sym)), [(sym, va)], variants, jobs=jobs, export=True, show=show, quiet=quiet)

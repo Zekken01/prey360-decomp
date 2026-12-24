@@ -428,7 +428,7 @@ idCVar quickWeaponCVar3( "QuickWeaponCVar3", "-1", CVAR_GAME | CVAR_NOCHEAT | CV
 #define NUM_QUICK_WEAPONS		4
 #define QUICK_WEAPON_STORE_MSEC	500
 
-static idCVar *	quickWeaponCVars[NUM_QUICK_WEAPONS] = { &quickWeaponCVar0, &quickWeaponCVar1, &quickWeaponCVar2, &quickWeaponCVar3 };
+idCVar *		quickWeaponCVars[NUM_QUICK_WEAPONS] = { &quickWeaponCVar0, &quickWeaponCVar1, &quickWeaponCVar2, &quickWeaponCVar3 };
 int				xenonMenuButtonDelay = 0;				// 0x82E81D90: tics to ignore buttons after the main menu closes (set to 30 by
 										// the menu "close" command, so the button that closed it does not also fire). Name UNKNOWN
 byte			quickWeaponButtons = 0;					// 0x82E81D2F: bits 4-7 are the D-pad, the low bits count them
