@@ -2968,8 +2968,10 @@ void VPCALL idSIMD_Xenon::BlendJoints( idJointQuat *joints, const idJointQuat *b
 	}
 	for ( i = 0; i < numJoints; i++ ) {
 		int j = index[i];
-		idVec3 t( joints[j].t.x, joints[j].t.y, joints[j].t.z );
-		idVec3 bt( blendJoints[j].t.x, blendJoints[j].t.y, blendJoints[j].t.z );
+		const idVec3 &jt = joints[j].t;
+		const idVec3 &jb = blendJoints[j].t;
+		idVec3 t( jt.x, jt.y, jt.z );
+		idVec3 bt( jb.x, jb.y, jb.z );
 		t += lerp * ( bt - t );
 		joints[j].t.x = t.x;
 		joints[j].t.y = t.y;
