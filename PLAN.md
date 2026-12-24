@@ -805,6 +805,14 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - Rewrites of SDK or Mac source that once came closer can be wrong now that other causes are fixed. Putting the original lines back took
   `hhCreatureX::Think` from 6+4 to 2+0 and `CollisionBetweenEdgeBounds` from 59 to 19. Try the original first.
 - A stack that retail walks with a pointer and a counter can be `stack[depth]` in the source (`TraceThroughAxialBSPTree_r`).
+- Addresses that a loop hoists into registers stand in the reverse order of their first use in the loop, except tables that are
+  `static` and never written: those count as constants and come first. `quickWeaponCVars` without `static` finished `MakeCurrent`.
+- In the loops of `LegalScreen`, `StartupScreenThread` and `MapLoadingScreenThread` retail touches `backEndCache` before the ownership lock, in code
+  that leaves no instructions. Ours touches it later, which costs 3 registers in each. What the code was is UNKNOWN; its declaration and file do not matter.
+- `idWaveFile::ReadMMIOXMA`: one branch. When the seek table is empty, retail jumps to the `return 0` that the missing table uses, ours to the one behind
+  the loop. 20 forms of the exit do not change that.
+- Small links: `tools/context.py` finds, per open function, the few files that give the code of the whole program; `variants.quick()` then tests a
+  variant in seconds instead of 100. `config/context.txt` has the functions that have one.
 - `idStr` has two `operator[]`: the const one returns a value, the other a reference, and they give other registers. `vxRenderDevice::ReadLine`
   became equal when its `const idStr &` parameter became `idStr &`. For lists of pointers the two compile alike.
 - When every caller passes the same constant (or the same `this`), the linker drops that parameter from the function it keeps. A function that

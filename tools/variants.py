@@ -5,7 +5,7 @@
 
 Each variant compiles the changed files and links the program as retail was (from main, /OPT:REF, retail's object order; about
 a minute and a half). The result per function is "S+Rr(ours/retail)": S instructions differ in structure, R only in registers,
-then the lengths. A changed header only reaches the files of the variant, so test header changes with a full build.
+b branches go elsewhere, then the lengths. A changed header only reaches the files of the variant, so test header changes with a full build.
 
     quick(symbol, [('name', [(old, new)])])
 
@@ -45,8 +45,12 @@ def T(image, fs, sym, va, show, out):
             d = [z for z in range(j - i) if _regs(A[i + z]) != _regs(B[p + z])]; r += len(d); sp += ['%05x' % ((v + 4 * (p + z)) & 0xfffff) for z in d]
         else:
             k += max(j - i, q - p); sp.append('%05x:%d/%d' % ((v + 4 * p) & 0xfffff, j - i, q - p))
+    b = 0
+    if not k:   # same structure: do the branches inside the function go to the same places?
+        rel = lambda L, at: [int(m[1], 16) - at if m and at <= int(m[1], 16) < at + 4 * len(L) else None for m in (re.search(r'^b.*?(0x8[0-9a-f]{7})$', x) for x in L)]
+        d = [i for i, (x, y) in enumerate(zip(rel(A, fs[sym][0]), rel(B, v))) if x != y]; b = len(d); sp += ['b%05x' % ((v + 4 * i) & 0xfffff) for i in d]
     if show: out.append('     ' + ' '.join(sp[:show]))
-    return '%d+%dr(%d/%d)' % (k, r, len(A), len(B))
+    return '%d+%dr%s(%d/%d)' % (k, r, '+%db' % b if b else '', len(A), len(B))
 
 
 def program(files, syms, variants, jobs=4, show=0, quiet=False):
