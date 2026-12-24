@@ -2028,7 +2028,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 				idDict &dict = const_cast<idDict &>( static_cast<const idDeclEntityDef *>( decl )->dict );
 				// the player models of the downloaded content
 				for ( int i = 0; i < xenonContentNames.Num(); i++ ) {
-					char line[1024];
+					char line[256];
 					strcpy( line, xenonContentNames[ i ].c_str() );
 					char *p = line;
 					idStr key;
@@ -2700,7 +2700,19 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 
 		if ( !idStr::Icmp( cmd, "venom_inviteMatch" ) ) {
 			char name[32];
-			XenonSetServerName( name );
+			int controller = g_VenomInputControllerID.GetInteger();
+			if ( controller == -1 ) {
+				controller = 0;
+			}
+			if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+				XUserGetName( controller, name, 32 );
+				if ( !name[0] ) {
+					strcpy( name, "No Profile" );
+				}
+				cvarSystem->SetCVarString( "si_name", name );
+			} else {
+				cvarSystem->SetCVarString( "si_name", "No Profile" );
+			}
 			guiMainMenu->HandleNamedEvent( "ServerGood" );
 			vxLive::GetInstance()->JoinMatch( 0, true );
 		}

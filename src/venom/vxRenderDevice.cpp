@@ -56,7 +56,7 @@ ID_INLINE void vxRenderDevice::BindTexture( idImage *image ) {
 
 
 // XENON: Venom's renderer cvars. Their uses are not found yet
-idCVar ven_fastDrawElements( "ven_fastDrawElements", "1", CVAR_RENDERER | CVAR_BOOL, "", idCmdSystem::ArgCompletion_Boolean );
+idCVar ven_fastDrawElements( "ven_fastDrawElements", "1", CVAR_RENDERER | CVAR_BOOL, "" );
 idCVar ven_imageDimensionMask( "ven_imageDimensionMask", "0", CVAR_RENDERER | CVAR_INTEGER, "" );
 idCVar ven_currentImage( "ven_currentImage", "", CVAR_RENDERER, "" );
 idStr				xenonDrivePath( "d:\\" );	// 0x829C0CA0

@@ -4,7 +4,7 @@
     program('src/a.cpp', [(symbol, retail address)], [('name', [(old text, new text)]), ('other', {'src/b.cpp': [(old, new)]})])
 
 Each variant compiles the changed files and links the program as retail was (from main, /OPT:REF, retail's object order; about
-a minute and a half). The result per function is "S+Rr(ours/retail)": S instructions differ in structure, R only in registers,
+a minute and a half). The result per function is "S+Rr(ours/retail)": S instructions differ in structure, R only in registers or plain offsets,
 b branches go elsewhere, then the lengths. A changed header only reaches the files of the variant, so test header changes with a full build.
 
     quick(symbol, [('name', [(old, new)])])
@@ -44,13 +44,26 @@ def code(im, a, n):
     return L
 
 
+def _based(L):
+    """per instruction: does its number depend on an address (lis), directly or through a register made from one?"""
+    hi = set(); out = []
+    for x in L:
+        p = re.split(r'[ ,()]+', x.strip(') ')); use = set(p[1:] if p[0][:2] == 'st' or p[0][:3] == 'cmp' else p[2:])
+        dep = p[0] == 'lis' or bool(use & hi); out.append(dep)
+        if p[0] == 'bl' or p[0] == 'bctrl': hi = {r for r in hi if r[1:].isdigit() and int(r[1:]) > 13}
+        elif len(p) > 1 and p[0][:2] != 'st' and p[0][:3] != 'cmp' and p[0][0] != 'b':
+            hi.discard(p[1])
+            if p[0] == 'lis' or p[0] in ('addi', 'mr', 'ori', 'add') and dep: hi.add(p[1])
+    return out
+
+
 def T(image, fs, sym, va, show, out):
     if sym not in fs: return 'missing'
     zero = lambda L: L[:max([i for i, x in enumerate(L) if not x.startswith('.long') or not re.match(r'\.long (0x)?0+$', x)] + [-1]) + 1]
-    v = int(va, 16); A = zero(code(image, *fs[sym])); B = zero(code(pv.R, v, pv.SZ[va])); k = r = 0; sp = []
+    v = int(va, 16); A = zero(code(image, *fs[sym])); B = zero(code(pv.R, v, pv.SZ[va])); k = r = 0; sp = []; ba, bb = _based(A), _based(B)
     for op, i, j, p, q in difflib.SequenceMatcher(None, [_key(x) for x in A], [_key(x) for x in B], False).get_opcodes():
         if op == 'equal':
-            d = [z for z in range(j - i) if _regs(A[i + z]) != _regs(B[p + z])]; r += len(d); sp += ['%05x' % ((v + 4 * (p + z)) & 0xfffff) for z in d]
+            d = [z for z in range(j - i) if _regs(A[i + z]) != _regs(B[p + z]) or A[i + z] != B[p + z] and not ba[i + z] and not bb[p + z] and A[i + z][0] != 'b' and '.long' not in A[i + z]]; r += len(d); sp += ['%05x' % ((v + 4 * (p + z)) & 0xfffff) for z in d]
         else:
             k += max(j - i, q - p); sp.append('%05x:%d/%d' % ((v + 4 * p) & 0xfffff, j - i, q - p))
     b = 0
