@@ -189,3 +189,4 @@
 827f3ec0 ?WriteProfileInt@@YAXAAPAEHAAH@Z
 82774028 ?R_InitOpenGL@@YAXXZ
 828fb238 ??1CVenomPakTextureEntry@@UAA@XZ
+82910270 ??__ExenonUnknownList@@YAXXZ

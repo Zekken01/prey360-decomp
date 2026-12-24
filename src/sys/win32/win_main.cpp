@@ -83,6 +83,33 @@ idCVar Win32Vars_t::win_allowMultipleInstances( "win_allowMultipleInstances", "0
 
 Win32Vars_t	win32;
 
+// An object of 0xCFC0 bytes at 0x83C28048 that nothing uses but its constructor (0x82910270). Everything here is UNVERIFIED
+// except the sizes and which fields are cleared.
+struct vxUnknownEntry_t {
+						vxUnknownEntry_t( void ) { unknown08 = 0; text0C[0] = 0; unknown00 = 0; unknown04 = 0; unknown110 = 0; unknown10C = false; }
+
+	int					unknown00;
+	int					unknown04;
+	int					unknown08;
+	char				text0C[256];
+	bool				unknown10C;
+	int					unknown110;
+	byte				unknown114[0x20C];
+};
+
+class vxUnknownList {
+public:
+						vxUnknownList( void ) {}
+						~vxUnknownList( void ) {}
+
+	byte				unknown0000[0x494];
+	vxUnknownEntry_t	entries[64];
+	int					unknownCC94[2];
+	vxUnknownEntry_t	current;
+};
+vxUnknownList	xenonUnknownList;
+
+
 static char		sys_cmdline[MAX_STRING_CHARS];
 
 // not a hard limit, just what we keep track of for debugging
