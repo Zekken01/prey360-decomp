@@ -173,3 +173,4 @@
   34   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
   37    132    196 824eae48 ??0hhSpring@@QAA@XZ
+  39    660    660 8274bff8 ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z

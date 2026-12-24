@@ -773,7 +773,8 @@ static __forceinline BOOL XenonLevelUnlocked( int level ) {
 		if ( g_wicked.GetBool() ) {
 			bit <<= 4;
 		}
-		if ( !( bit & vxStats::GetInstance()->chaptersUnlocked ) && !( bit & xenonUserState.codeChapters ) ) {
+		vxStats *stats = vxStats::GetInstance();
+		if ( !( bit & stats->chaptersUnlocked ) && !( bit & xenonUserState.codeChapters ) ) {
 			return FALSE;
 		}
 	}

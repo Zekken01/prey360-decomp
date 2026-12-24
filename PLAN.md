@@ -1048,3 +1048,16 @@ instructions are now the same operations in the same order. What did it:
 
 `srfTriangles_t` holds the vertex stream and the index stream as two members, not one struct: retail's `operator=` copies 24 and
 36 bytes apart. A struct of 60 bytes would be copied with `memcpy`.
+
+### Later the same day
+
+- The scores of float-heavy functions were too high: other float registers counted as other instructions. With that fixed,
+  most of them are structurally equal, for example `GuiTrace` (0+9) and `TranslateTrmEdgeThroughPolygon` (0+26).
+- `tools/constpool.py`: the program uses the same 459 float constants as retail. Only their order differs in 39 places, by whole
+  functions, and that decides which constants share a base register (`StartupScreenThread`).
+- `vxRenderDevice::DrawRotatedQuad`: retail computes y before x and updates one value in place (`hs += y`). In that form the centered
+  branch has retail's operations in retail's order. A value that is assigned twice is not substituted into its uses, and that
+  sets the order of the stores.
+- `HandleSaveGameMenuCommand`: five spots are left, all operand orders. One more pointer variable before `deleteGame` fixes three of
+  them and breaks the five after it, so retail has one more there and one fewer behind it.
+- `tools/variants.py`: `multi()` tests variants of many functions in the same whole-program links.

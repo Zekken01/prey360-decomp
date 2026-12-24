@@ -27,7 +27,7 @@ def src(f):
 
 def _key(x):
     y = re.sub(r'0x8[0-9a-f]{7}', 'A', x)
-    y = re.sub(r'\br(\d+)\b', lambda m: m[0] if m[1] == '1' else 'r', y); y = re.sub(r'\bv\d+\b', 'v', y)
+    y = re.sub(r'\br(\d+)\b', lambda m: m[0] if m[1] == '1' else 'r', y); y = re.sub(r'\bv\d+\b', 'v', y); y = re.sub(r'\bf\d+\b', 'f', y)
     return re.sub(r'-?0x[0-9a-f]+|(?<![rf\w])-?\d+', '#', y)
 
 

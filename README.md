@@ -134,6 +134,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/inittable.py` | Aligns the static initialisers of both images: which cvars, events and globals exist, in what order, and which files include the game header. |
 | `tools/eventtable.py` | Compares every class's event-to-function table with retail's. |
 | `tools/frames.py` | Open functions whose stack frame has another size than in retail: a buffer or a variable is wrong. |
+| `tools/constpool.py` | Aligns the pooled float constants of both images. |
 | `tools/campaign.py` | Tries the declaration variants of `localorder.py` on every near-miss function at once, one variant each per full link. |
 | `tools/xdksamples.py` | Copies two sample classes from your XDK and applies Venom's changes to them. |
 | `tools/localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |
