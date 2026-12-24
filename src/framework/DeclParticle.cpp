@@ -28,6 +28,9 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "../idlib/precompiled.h"
 #pragma hdrstop
+#ifdef _XENON
+#include <xboxmath.h>
+#endif
 
 extern idCVar r_lowParticleDetail;	// HUMANHEAD bjk
 
@@ -1336,37 +1339,53 @@ idParticleStage::ParticleColors
 */
 void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) const {
 #ifdef _XENON	// XENON: blends the four channels as one vector and packs them as a D3DCOLOR
-	__declspec( align( 16 ) ) float scale[4] = { 255.0f / 4194304.0f, 255.0f / 4194304.0f, 255.0f / 4194304.0f, 255.0f / 4194304.0f };
-	__declspec( align( 16 ) ) float bias[4] = { 3.0f, 3.0f, 3.0f, 3.0f };
-	__vector4 vFadeColor = __vor( __lvlx( (void *)&fadeColor, 0 ), __lvrx( (void *)&fadeColor, 16 ) );
-	__declspec( align( 16 ) ) float one[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
-	__declspec( align( 16 ) ) float fadeFraction[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
-
+	XMVECTOR vScale;
+	vScale.v[0] = 255.0f / 4194304.0f;
+	vScale.v[1] = 255.0f / 4194304.0f;
+	vScale.v[2] = 255.0f / 4194304.0f;
+	vScale.v[3] = 255.0f / 4194304.0f;
+	XMVECTOR vFadeColor = XMLoadFloat4( (const XMFLOAT4 *)&fadeColor );
+	XMVECTOR vBias;
+	vBias.v[0] = 3.0f;
+	vBias.v[1] = 3.0f;
+	vBias.v[2] = 3.0f;
+	vBias.v[3] = 3.0f;
+	XMVECTOR vOne;
+	vOne.v[0] = 1.0f;
+	vOne.v[1] = 1.0f;
+	vOne.v[2] = 1.0f;
+	vOne.v[3] = 1.0f;
+	XMVECTOR vFraction;
+	vFraction.v[0] = 1.0f;
+	vFraction.v[1] = 0.0f;
+	vFraction.v[2] = 0.0f;
+	vFraction.v[3] = 0.0f;
 	if ( g->frac < fadeInFraction ) {
-		fadeFraction[0] *= ( g->frac / fadeInFraction );
+		vFraction.v[0] *= ( g->frac / fadeInFraction );
 	}
 	if ( 1.0f - g->frac < fadeOutFraction ) {
-		fadeFraction[0] *= ( ( 1.0f - g->frac ) / fadeOutFraction );
+		vFraction.v[0] *= ( ( 1.0f - g->frac ) / fadeOutFraction );
 	}
 	if ( fadeIndexFraction ) {
 		float	indexFrac = ( totalParticles - g->index ) / (float)totalParticles;
 		if ( indexFrac < fadeIndexFraction ) {
-			fadeFraction[0] *= indexFrac / fadeIndexFraction;
+			vFraction.v[0] *= indexFrac / fadeIndexFraction;
 		}
 	}
-
 	const float *source = ( entityColor ) ? g->renderEnt->shaderParms : color.ToFloatPtr();
-	__vector4 vColor = __vor( __lvlx( (void *)source, 0 ), __lvrx( (void *)source, 16 ) );
-	__vector4 vFade = __vspltw( *(__vector4 *)fadeFraction, 0 );
-	__vector4 v = __vmaddfp( vFadeColor, __vsubfp( *(__vector4 *)one, vFade ), __vmulfp( vColor, vFade ) );
-	v = __vpermwi( v, 0x93 );
-	v = __vmaddfp( v, *(__vector4 *)scale, *(__vector4 *)bias );
-	v = __vpkd3d( v, v, VPACK_D3DCOLOR, VPACK_32, 0 );
-	v = __vspltw( v, 3 );
-	__stvewx( v, verts[0].color, 0 );
-	__stvewx( v, verts[1].color, 0 );
-	__stvewx( v, verts[2].color, 0 );
-	__stvewx( v, verts[3].color, 0 );
+	XMVECTOR vColor = XMLoadFloat4( (const XMFLOAT4 *)source );
+	XMVECTOR vFade = __vspltw( vFraction, 0 );
+	XMVECTOR rest = __vsubfp( vOne, vFade );
+	XMVECTOR part = __vmulfp( vColor, vFade );
+	XMVECTOR blend = __vmaddfp( vFadeColor, rest, part );
+	XMVECTOR order = __vpermwi( blend, 0x93 );
+	XMVECTOR scaled = __vmaddfp( order, vScale, vBias );
+	XMVECTOR packed = __vpkd3d( scaled, scaled, VPACK_D3DCOLOR, VPACK_32, 0 );
+	XMVECTOR result = __vspltw( packed, 3 );
+	__stvewx( result, verts[0].color, 0 );
+	__stvewx( result, verts[1].color, 0 );
+	__stvewx( result, verts[2].color, 0 );
+	__stvewx( result, verts[3].color, 0 );
 #else
 	float	fadeFraction = 1.0f;
 

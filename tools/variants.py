@@ -15,7 +15,7 @@ without one. Confirm what it finds with program() or a full build.
 import difflib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT); sys.path.insert(0, 'tools')
-import pv
+import pv, vmx
 from near2 import dis
 
 ALL = [f for l in ('idlib', 'engine', 'game') for f in open('config/files_%s.txt' % l).read().split()]
@@ -27,12 +27,12 @@ def src(f):
 
 def _key(x):
     y = re.sub(r'0x8[0-9a-f]{7}', 'A', x)
-    y = re.sub(r'\br(\d+)\b', lambda m: m[0] if m[1] == '1' else 'r', y)
+    y = re.sub(r'\br(\d+)\b', lambda m: m[0] if m[1] == '1' else 'r', y); y = re.sub(r'\bv\d+\b', 'v', y)
     return re.sub(r'-?0x[0-9a-f]+|(?<![rf\w])-?\d+', '#', y)
 
 
 def _regs(x):
-    return re.findall(r'\b[rf]\d+\b', x)
+    return re.findall(r'\b[rfv]\d+\b', x)
 
 
 def code(im, a, n):
@@ -40,7 +40,7 @@ def code(im, a, n):
     L = []
     for i in range(0, n - n % 4, 4):
         b = im.read(a + i, 4); w = int.from_bytes(b, 'big')
-        L.append('.case %x' % (w - a) if a <= w < a + n and not w & 3 else dis(b, a + i).strip())
+        L.append('.case %x' % (w - a) if a <= w < a + n and not w & 3 else vmx.dis(w) or dis(b, a + i).strip())
     return L
 
 
