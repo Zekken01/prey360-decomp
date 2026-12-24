@@ -8,6 +8,7 @@
 ?Draw@vxVideoTexture@@QAAXH@Z src/venom/vxRenderDevice.cpp 2.1 calls1
 ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z src/game/ai/AI_pathing.cpp 21.4 calls2
 ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z src/renderer/tr_hhdeform.cpp 39.7 idlib
+?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z src/game/AF.cpp 21.5 calls3
 ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ src/framework/UsercmdGen.cpp 6.6 calls1
 ?MatchEnd@vxLive@@QAAXXZ src/venom/vxLive.cpp 38.2 calls3
 ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z src/venom/vxPak.cpp 0.7 calls1

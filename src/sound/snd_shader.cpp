@@ -182,8 +182,8 @@ bool idSoundShader::ParseShader( idLexer &src ) {
 	parms.profanityIndex = -1;
 	// HUMANHEAD END
 #ifdef _XENON
-	parms.minPitch = 0;
 	parms.maxPitch = 0;
+	parms.minPitch = 0;
 #endif
 
 	speakerMask = 0;
@@ -473,9 +473,11 @@ bool idSoundShader::ParseShader( idLexer &src ) {
 			if ( soundSystemLocal.soundCache && numEntries < maxSamples ) {
 				token.BackSlashesToSlashes();
 				idStr lang = cvarSystem->GetCVarString( "sys_lang" );	// HUMANHEAD: no per-language voice lookup
+				bool streaming = ( parms.soundShaderFlags & SSF_STREAMING ) != 0;
+				bool permanent = ( parms.soundShaderFlags & SSF_PERMANENT ) != 0;
 #ifdef _XENON
 				entries[ numEntries ] = soundSystemLocal.soundCache->FindSound( token.c_str(), onDemand,
-					( parms.soundShaderFlags & SSF_STREAMING ) != 0, ( parms.soundShaderFlags & SSF_PERMANENT ) != 0 );
+					streaming, permanent );
 #else
 				entries[ numEntries ] = soundSystemLocal.soundCache->FindSound( token.c_str(), onDemand );
 #endif
