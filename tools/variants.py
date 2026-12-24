@@ -35,11 +35,19 @@ def _regs(x):
     return re.findall(r'\b[rf]\d+\b', x)
 
 
+def code(im, a, n):
+    """the instructions of a function; words of a jump table (addresses inside the function) as .case <offset>"""
+    L = []
+    for i in range(0, n - n % 4, 4):
+        b = im.read(a + i, 4); w = int.from_bytes(b, 'big')
+        L.append('.case %x' % (w - a) if a <= w < a + n and not w & 3 else dis(b, a + i).strip())
+    return L
+
+
 def T(image, fs, sym, va, show, out):
     if sym not in fs: return 'missing'
-    text = lambda im, a, n: [dis(im.read(a + i, 4), a + i).strip() for i in range(0, n - n % 4, 4)]
     zero = lambda L: L[:max([i for i, x in enumerate(L) if not x.startswith('.long') or not re.match(r'\.long (0x)?0+$', x)] + [-1]) + 1]
-    v = int(va, 16); A = zero(text(image, *fs[sym])); B = zero(text(pv.R, v, pv.SZ[va])); k = r = 0; sp = []
+    v = int(va, 16); A = zero(code(image, *fs[sym])); B = zero(code(pv.R, v, pv.SZ[va])); k = r = 0; sp = []
     for op, i, j, p, q in difflib.SequenceMatcher(None, [_key(x) for x in A], [_key(x) for x in B], False).get_opcodes():
         if op == 'equal':
             d = [z for z in range(j - i) if _regs(A[i + z]) != _regs(B[p + z])]; r += len(d); sp += ['%05x' % ((v + 4 * (p + z)) & 0xfffff) for z in d]

@@ -6,12 +6,12 @@
    0    1 827a7660   362/362   Image_load.obj               ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
    0    1 828c0e08    72/72    tr_hhdeform.obj              ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    0    1 828cc520   212/212   ?                            ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
+   0    2 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
    0    2 826c45b0   965/965   Game_local.obj               ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    0    3 826e83c0   376/376   AFEntity.obj                 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
    0    3 8274f7b0   306/306   vxRenderDevice.obj           ?LegalScreen@vxRenderDevice@@QAAXXZ
    0    3 827cf708   768/768   vxLive.obj                   ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    0    3 827e9ca0   553/553   AsyncClient.obj              ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
-   0    4 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
    0    4 82745078  1352/1352  vxGamepad.obj                ?Update@vxGamepad@@QAAXXZ
    0    4 82777378   862/862   ModelOverlay.obj             ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
    0    4 827c0090   610/610   vxPak.obj                    ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
@@ -21,7 +21,6 @@
    0    5 827c7818   976/976   vxPak.obj                    ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    0    6 82781698   608/608   Model_md5.obj                ?ParseMesh@idMD5Mesh@@QAAXAAVidLexer@@HPBVidJointMat@@@Z
    0    6 827a82c8   390/390   Image_load.obj               ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
-   0    6 827ec940   326/326   UsercmdGen.obj               ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ
    0    9 827c0f98  4748/4748  vxPak.obj                    ?BuildMapList@vxPak@@QAA_NXZ
    0    9 8280b190   235/235   vxSaveGame.obj               ?PollSlotNames@vxSaveGame@@QAAHXZ
    0   13 82811e78   196/196   Session.obj                  ?Load@vxLoadScreens@@QAAXPBD@Z
@@ -39,6 +38,7 @@
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
    2    7 82898d90   112/112   Winding.obj                  ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
    3   -1 827f3ec0     8/9     Session_menu.obj             ?WriteProfileInt@@YAXAAPAEHAAH@Z
+   3   19 828e0968   261/261   CollisionModel_rotate.obj    ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
    4    2 828c2418   175/175   tr_hhdeform.obj              ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    4    6 8287b5e0   328/328   Simd_Xenon.obj               ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
    4   15 8244d8e0  1266/1266  ai_hunter_simple.obj         ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
@@ -59,7 +59,6 @@
    9   10 827b35a8   402/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   10   -1 8274d828   128/127   vxRenderDevice.obj           ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
   10   10 8286d2e8   142/142   Simd_Xenon.obj               ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
-  11   63 828e0968   261/261   CollisionModel_rotate.obj    ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
   12   -1 827cb938    83/85    vxPak.obj                    ?AddFile@vxPakMap@@QAA_NPBDI@Z
   12   34 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   14   -1 822e31b8    29/15    CWavebankStream.obj          ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z

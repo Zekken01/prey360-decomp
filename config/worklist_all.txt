@@ -62,7 +62,6 @@
    4     72     68 82746cd0 ?Clear@?$idList@VidRectangle@@@@QAAXXZ
    4     88     92 8260d700 ?NumSyncedAnims@idAnimBlend@@QBAHXZ
    4    120    136 829353c8 ??__FrenderDevice@@YAXXZ
-   4   1304   1304 827ec940 ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ
    4   2216   2216 828e1528 ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
    4   2440   2440 827c0090 ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
    4   3416   3416 828e4428 ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
@@ -138,6 +137,7 @@
   14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
   14    204    260 821278e8 ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
   14    672    676 827c8758 ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
+  14   1044   1044 828e0968 ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
   15    156    164 827850a0 ?getI1@@YAHPAVidFile@@@Z
   15    976    976 8274e3b0 ?Draw@vxVideoTexture@@QAAXH@Z
   15   5064   5064 8244d8e0 ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ

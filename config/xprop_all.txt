@@ -2193,7 +2193,6 @@
 827e65b0   1 MULTI  RESOLVED ?HandleGuiCommand@idAsyncClient@@CAPBDPBD@Z
 827e9ca0   2 NONE   CALLED   ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
 827ec800   1 MULTI  RESOLVED ?Mouse@idUsercmdGenLocal@@AAAXXZ
-827ec940   6 NONE   CALLED   ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ
 827f1030   0 NONE   PAIRED   ?ReadShort@idBitMsg@@QBAHXZ
 827f10e0   0 MULTI  RESOLVED ?GetInstance@vxStats@@SAPAV1@XZ
 827f1288   3 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
@@ -2641,7 +2640,7 @@
 829085d8   5 MULTI  RESOLVED ??__E?in_yawSpeed@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82908648   5 MULTI  RESOLVED ??__E?in_pitchSpeed@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 829086b8   4 MULTI  RESOLVED ??__E?in_freeLook@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
-82908728   3 MULTI  RESOLVED ??__E?in_toggleCrouch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
+82908728   4 MULTI  RESOLVED ??__E?in_toggleCrouch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82908798   3 MULTI  RESOLVED ??__E?in_toggleZoom@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82908808   5 MULTI  RESOLVED ??__E?sensitivity@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82908878   5 MULTI  RESOLVED ??__E?m_pitch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
@@ -4836,7 +4835,7 @@
 82933538   2 MULTI  RESOLVED ??__F?in_yawSpeed@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82933550   2 MULTI  RESOLVED ??__F?in_pitchSpeed@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82933568   2 MULTI  RESOLVED ??__F?in_freeLook@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
-82933580   3 MULTI  RESOLVED ??__F?in_toggleCrouch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
+82933580   2 MULTI  RESOLVED ??__F?in_toggleCrouch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 82933598   3 MULTI  RESOLVED ??__F?in_toggleZoom@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 829335b0   2 MULTI  RESOLVED ??__F?sensitivity@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ
 829335c8   2 MULTI  RESOLVED ??__F?m_pitch@idUsercmdGenLocal@@0VidCVar@@A@@YAXXZ

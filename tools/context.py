@@ -1,7 +1,8 @@
 """Find, for each open function, a small link that gives exactly the code of the whole-program link.
 
 A whole-program link takes 100 seconds, a small one 1 to 10. A small one is only good for testing if our function comes out
-of it as it does in build/snap/all_ref, so that is the condition here: same instructions and registers, addresses masked.
+of it as it does in build/snap/all_ref, so that is the condition here: same instructions and registers, addresses masked,
+or at least the same differences from retail.
 Contexts are tried from small to large: with the files that define what the function calls (one, two and three levels deep), the
 file alone, with idLib, with its directory, with both, with the neighbours too.
 Results go to config/context.txt: "<symbol> <file> <seconds> <context name>"; variants.quick() uses them.
@@ -92,9 +93,19 @@ def link(d, objs, sym):
 
 
 def lines(I, a, n):
-    L = [dis(I.read(a + i, 4), a + i).strip() for i in range(0, n - n % 4, 4)]
+    L = code(I, a, n)
     while L and re.match(r'\.long (0x)?0+$', L[-1]): L.pop()
     return [(_key(x), _regs(x)) for x in L]
+
+
+def against(L, want):
+    """the places in retail where L differs from it"""
+    import difflib
+    out = []
+    for op, i, j, p, q in difflib.SequenceMatcher(None, [x[0] for x in L], [x[0] for x in want], False).get_opcodes():
+        if op == 'equal': out += [('r', p + z, tuple(L[i + z][1])) for z in range(j - i) if L[i + z][1] != want[p + z][1]]
+        else: out.append((op, p, q, tuple(x[0] for x in L[i:j])))
+    return out
 
 
 def main():
@@ -106,12 +117,12 @@ def main():
     if os.path.exists(OUT): have = {l.split(None, 1)[0]: l for l in open(OUT)}
     obj = {}
     for f in ALL: obj.setdefault(os.path.basename(f)[:-4].lower(), []).append(f)
-    todo = []
+    todo = []; retail = {}
     for l in open('config/open.txt'):
         q = l.split(); s = q[-1]
         if text not in s or s not in whole or (s in have and '-all' not in av): continue
         c = obj.get(q[4][:-4].lower(), []) if q[4].endswith('.obj') else []
-        todo.append((s, c))
+        todo.append((s, c)); retail[s] = lines(pv.R, int(q[2], 16), 4 * int(q[3].split('/')[1]))
     # rows without an object: ask the map
     owner = {}
     for l in open('build/snap/all_ref.map', errors='replace'):
@@ -132,7 +143,7 @@ def main():
                 t0 = time.time(); I, fs = link(loc.d, [(cc.obj_path(x),) * 2 for x in [f] + l], s); dt = time.time() - t0
                 if I is None or s not in fs: continue
                 got = lines(I, *fs[s])
-                if got == want: return s, f, dt, name
+                if got == want or against(got, retail[s]) == against(want, retail[s]): return s, f, dt, name
                 k = sum(1 for a, b in zip(got, want) if a != b) + abs(len(got) - len(want))
                 if best is None or k < best[0]: best = (k, name)
         return s, c[0] if c else '-', -1, 'none best=%s' % (best,)
