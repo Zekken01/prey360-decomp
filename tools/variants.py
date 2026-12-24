@@ -75,10 +75,10 @@ def quick(sym, variants, jobs=8, show=0, quiet=False, near=None):
         l = next(x for x in open('config/open.txt') if sym in x.split()[-1]).split(); pv.diff = T; pv.REF = False
         return pv.run([near[0]], ','.join(context.members(near[0], near[1], l[-1])), [(l[-1], l[2])], variants, jobs=jobs, export=True, show=show, quiet=quiet)
     for l in open('config/context.txt'):
-        q = l.split(None, 3)
+        q = l.split()
         if sym in q[0]: break
     else: raise SystemExit('no small link for ' + sym)
     sym, f, name = q[0], q[1], q[3].strip()
     va = next(x.split()[2] for x in open('config/open.txt') if x.split()[-1] == sym)
     pv.diff = T; pv.REF = False
-    return pv.run([f], ','.join(context.members(f, name, sym)), [(sym, va)], variants, jobs=jobs, export=True, show=show, quiet=quiet)
+    return pv.run([f], ','.join(context.members(f, name, sym)), [(sym, va)], variants, jobs=jobs, export=context.roots(sym), show=show, quiet=quiet)
