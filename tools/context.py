@@ -3,8 +3,8 @@
 A whole-program link takes 100 seconds, a small one 1 to 10. A small one is only good for testing if our function comes out
 of it as it does in build/snap/all_ref, so that is the condition here: same instructions and registers, addresses masked,
 or at least the same differences from retail.
-Contexts are tried from small to large: the file alone, then with the files that define what the linker reports as missing, one to five
-levels deep. With -names, the older way: with the files that define what the function calls (one, two and three levels deep), the
+Contexts are tried from small to large: the file alone, then with the files of the functions it calls in our full link, one level, two and all;
+then the same with its callers as roots, and with the files its source names. -full also follows everything the linker reports as missing. With -names, the older way: with the files that define what the function calls (one, two and three levels deep), the
 file alone, with idLib, with its directory, with both, with the neighbours too.
 Results go to config/context.txt: "<symbol> <file> <seconds> <context name>"; variants.quick() uses them.
 
@@ -64,17 +64,41 @@ def owners():
             for f in byobj.get(q[-1].split(':')[-1][:-4].lower(), ()): OWNER.setdefault(q[1], set()).add(f)
 
 
-def callers(W, whole, wanted, most=6):
-    """{symbol: functions that call it in our full link}, for those with few callers"""
-    at = {whole[s][0]: s for s in wanted if s in whole}; out = {s: set() for s in wanted}
+TREE = {}       # function -> functions it calls, in our full link
+
+
+def calltree(W, whole):
+    at = {a: n for n, (a, z) in whole.items()}
     for n, (a, z) in whole.items():
         try: d = W.read(a, z)
         except Exception: continue
+        c = set()
         for i in range(0, len(d) - 3, 4):
             if d[i] >> 2 != 18: continue
             w = int.from_bytes(d[i:i + 4], 'big'); o = w & 0x3fffffc; o -= 0x4000000 if o & 0x2000000 else 0
-            if a + i + o in at and n != at[a + i + o]: out[at[a + i + o]].add(n)
+            m = at.get(a + i + o)
+            if m and m != n: c.add(m)
+        TREE[n] = c
+
+
+def callers(wanted, most=6):
+    """{symbol: functions that call it in our full link}, for those with few callers"""
+    out = {s: set() for s in wanted}
+    for n, c in TREE.items():
+        for m in c & out.keys(): out[m].add(n)
     return {s: sorted(c) for s, c in out.items() if 0 < len(c) <= most and all(x in OWNER for x in c)}
+
+
+def tree(f, sym, start=(), most=70):
+    """(name, files): the files of the functions called from sym, one level, two levels, all"""
+    have = {f, HELPER} | set(start); seen = {sym}; level = {sym}; last = None
+    for k in range(1, 40):
+        level = {c for n in level for c in TREE.get(n, ())} - seen; seen |= level
+        have |= {x for c in level for x in OWNER.get(c, ())}
+        now = sorted(have - {f, HELPER})
+        if len(now) > most: return
+        if (k <= 2 or not level) and now != last: last = now; yield 'link%s' % (k if level else 'all'), now
+        if not level: return
 
 
 def needed(d, files, sym):
@@ -190,7 +214,7 @@ def main():
     for l in open('build/snap/all_ref.map', errors='replace'):
         q = l.split()
         if len(q) > 3 and q[-1].endswith('.obj'): owner[q[1]] = q[-1].split(':')[-1]
-    index(); owners(); CALL = callers(W, whole, [t[0] for t in todo])
+    index(); owners(); calltree(W, whole); CALL = callers([t[0] for t in todo])
     loc = threading.local(); lock = threading.Lock(); base = os.path.abspath('build/ctx%d' % os.getpid())
 
     def one(t):
@@ -207,9 +231,15 @@ def main():
             def every():
                 yield from tries
                 if '-names' in av: return
+                named = sorted({x for n, l in contexts(f, fname(s)) if n == 'calls1' for x in l})
+                for n, l in tree(f, s): yield n, l, s
                 if up:
-                    for n, l in closures(loc.d, f, up, 3, 60, sorted({x for u in up for x in OWNER[u]} - {f, HELPER}) or [f]): yield n, l, up
-                for n, l in closures(loc.d, f, s, 3, 60): yield n, l, s
+                    own = sorted({x for u in up for x in OWNER[u]} - {f, HELPER}); yield 'link0', own, up
+                    for n, l in tree(f, s, own): yield n, l, up
+                if named:
+                    for n, l in tree(f, s, named): yield n, l, s
+                if '-full' in av:
+                    for n, l in closures(loc.d, f, s, 3, 60): yield n, l, s
             for name, l, root in every():
                 t0 = time.time(); I, fs = link(loc.d, [(cc.obj_path(x),) * 2 for x in [f] + l + [HELPER] * (HELPER != f and HELPER not in l)], root); dt = time.time() - t0
                 if I is None or s not in fs: continue

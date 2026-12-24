@@ -8,9 +8,9 @@ For the functions of config/open.txt (or the symbols that contain a given text) 
   hoist <name>     all block declarations of a name (same type) replaced by one at the top
   split <name>     a counter declared at the top replaced by one in every for statement
   all              every hoist that is possible
-compiles the file, links it with the whole program and prints the versions that come closer to retail.
+compiles the file, links it (small link if there is one, see context.py, else the whole program) and prints the versions that come closer to retail.
 
-Usage: python tools/hoist.py [-t text in the symbol] [-m most structural differences] [-j jobs]
+Usage: python tools/hoist.py [-t text in the symbol] [-m most structural differences] [-j jobs] [-small (only functions with a small link)] [-whole]
 """
 import os, re, subprocess, sys
 sys.path.insert(0, 'tools')
@@ -78,13 +78,16 @@ def main():
     text = opt('-t', ''); most = int(opt('-m', '8')); jobs = int(opt('-j', '5'))
     for g in ('idlib', 'game', 'engine'):
         FILES.extend(l.strip().replace('\\', '/') for l in open('config/files_%s.txt' % g) if l.strip() and 'xdksamples' not in l)
-    byfile = {}
+    small = {l.split()[0] for l in open('config/context.txt')} if os.path.exists('config/context.txt') else set(); byfile = {}
     for l in open('config/open.txt'):
         q = l.split()
         if text not in q[-1] or int(q[0]) > most: continue
         for f, body, h in find(q[-1]):
             v = versions(body, h)
-            if v: byfile.setdefault(f, []).append((q[-1], q[2], body, v))
+            if v and q[-1] in small and '-whole' not in av:
+                print('==', q[-1][:70], flush=True)
+                quick(q[-1], [('base', [])] + [(n, [(body, x)]) for n, x in v], jobs=jobs)
+            elif v and '-small' not in av: byfile.setdefault(f, []).append((q[-1], q[2], body, v))
             break
     for f, l in byfile.items():
         # versions of different functions of a file share a link

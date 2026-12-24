@@ -1,25 +1,48 @@
 ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z src/venom/vxAudioHardware.cpp 0.5 alone
 ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z build/xdksamples/CWavebankStream.cpp 1.2 alone
 ??4srfTriangles_s@@QAAAAU0@ABU0@@Z src/renderer/ModelDecal.cpp 0.5 alone
+?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z src/venom/vxPak.cpp 24.4 link1 src/framework/FileSystem.cpp;src/framework/CVarSystem.cpp;src/framework/CmdSystem.cpp;src/framework/Common.cpp;src/framework/DeclManager.cpp;src/framework/EventLoop.cpp;src/framework/File.cpp;src/framework/Session.cpp;src/framework/Unzip.cpp;src/game/Entity.cpp;src/game/Game_local.cpp;src/game/gamesys/Class.cpp;src/game/gamesys/SaveGame.cpp;src/game/gamesys/SysCvar.cpp;src/game/physics/Clip.cpp;src/game/physics/Physics.cpp;src/game/physics/Physics_Actor.cpp;src/game/physics/Physics_Base.cpp;src/game/physics/Push.cpp;src/idLib/BitMsg.cpp;src/idLib/Dict.cpp;src/idLib/Heap.cpp;src/idLib/Lexer.cpp;src/idLib/Lib.cpp;src/idLib/Parser.cpp;src/idLib/Str.cpp;src/idLib/containers/HashIndex.cpp;src/idLib/geometry/TraceModel.cpp;src/idLib/hashing/MD4.cpp;src/idLib/math/Angles.cpp;src/idLib/math/Math.cpp;src/idLib/math/Matrix.cpp;src/idLib/math/Rotation.cpp;src/idLib/math/Vector.cpp;src/renderer/Image_init.cpp;src/sys/sys_local.cpp;src/sys/win32/win_main.cpp;src/venom/vxContent.cpp;src/venom/vxLive.cpp;src/venom/vxRenderDevice.cpp ?LoadPak0@vxPak@@QAA_NPBD_N@Z ?LoadPak1@vxPak@@QAA_NPBD_N@Z ?LoadPak2@vxPak@@QAA_NPBD_N@Z ?LoadPak3@vxPak@@QAA_NPBD_N@Z ?OpenFileRead@idFileSystemLocal@@UAAPAVidFile@@PBD_N0@Z ?ReadSingleFile@vxPak@@QAA?AW4findFile_t@@PAPAVCVenomPakEntry@@PBD1H_N@Z
+?AddFile@vxPakMap@@QAA_NPBDI@Z src/venom/vxPak.cpp 1.8 link1 src/idLib/Str.cpp ?BuildMapList@vxPak@@QAA_NXZ ?MountContent@vxPak@@QAA_NKPA_K@Z
+?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z src/idLib/bv/Bounds.cpp 0.5 link2 src/idLib/math/Math.cpp;src/idLib/math/Rotation.cpp -
+?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z src/cm/CollisionModel_rotate.cpp 0.6 calls2
+?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z src/renderer/RenderWorld.cpp 0.9 link0 - ?BoundsInAreas@idRenderWorldLocal@@UBAHABVidBounds@@PAHH@Z
 ?BuildMapList@vxPak@@QAA_NXZ src/venom/vxPak.cpp 2.4 calls3
 ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z src/cm/CollisionModel_rotate.cpp 1.4 calls2
 ?Copy@idDict@@QAAXABV1@@Z src/idLib/Dict.cpp 3.0 calls2
 ?DeriveTangents@idSIMD_Xenon@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z src/idLib/math/Simd_Xenon.cpp 0.4 alone
 ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z src/idLib/math/Simd_Xenon.cpp 0.5 alone
 ?Draw@vxVideoTexture@@QAAXH@Z src/venom/vxRenderDevice.cpp 2.1 calls1
+?GetCurrentFirstDerivative@?$idCurve_NURBS@VidVec3@@@@UBA?AVidVec3@@M@Z src/game/Entity.cpp 14.1 alone
 ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z src/game/ai/AI_pathing.cpp 21.4 calls2
 ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z src/renderer/RenderWorld.cpp 48.8 calls3
 ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z src/renderer/tr_hhdeform.cpp 39.7 idlib
+?Initialize@CStreamVoice@@QAAJPAVCWavebankStream@@HK@Z build/xdksamples/CWavebankStream.cpp 0.8 link0 src/venom/vxSoundEmitter.cpp ?Open@CWavebankStream@@QAAJPBD@Z ?Start@vxSoundChannel@@QAAXXZ
+?ListResults@vxLive@@QAAXXZ src/venom/vxLive.cpp 1.3 link2 src/framework/Session.cpp;src/framework/async/AsyncClient.cpp;src/idLib/Dict.cpp;src/idLib/LangDict.cpp;src/idLib/Str.cpp;src/idLib/containers/HashIndex.cpp -
+?Load@vxLoadScreens@@QAAXPBD@Z src/framework/Session.cpp 1.1 link1 src/idLib/CmdArgs.cpp;src/idLib/Str.cpp ?Init@idSessionLocal@@UAAXXZ
 ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z src/game/AF.cpp 21.5 calls3
 ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ src/framework/UsercmdGen.cpp 6.6 calls1
 ?MatchEnd@vxLive@@QAAXXZ src/venom/vxLive.cpp 38.2 calls3
+?Open@vxPak@@QAA_NPBD@Z src/venom/vxPak.cpp 28.1 calls3
+?PollLeaderboard@vxSaveGame@@QAAHXZ src/venom/vxSaveGame.cpp 4.3 link0 src/framework/Session_menu.cpp ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
+?PollSlotNames@vxSaveGame@@QAAHXZ src/venom/vxSaveGame.cpp 1.2 link1 src/framework/Session_menu.cpp;src/idLib/Str.cpp ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z src/venom/vxPak.cpp 0.7 calls1
 ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z src/renderer/draw_arb2.cpp 24.8 calls1
+?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z src/renderer/draw_common.cpp 22.9 calls2
+?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z src/renderer/tr_stencilshadow.cpp 0.6 link0 - ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
+?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z src/idLib/geometry/Winding.cpp 0.4 link0 src/idLib/bv/Frustum.cpp ?ProjectionBounds@idFrustum@@QBA_NABVidWinding@@AAVidBounds@@@Z
 ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z src/venom/vxLive.cpp 20.5 calls3
 ?ReadMMIOXMA@idWaveFile@@AAAHXZ src/venom/vxSoundWaveFile.cpp 0.5 calls1
 ?Reset@vxStats@@QAAX_N@Z src/venom/vxStats.cpp 4.3 calls2
+?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z src/venom/vxSoundWorld.cpp 3.1 calls1
 ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z src/cm/CollisionModel_rotate.cpp 4.9 calls2
+?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z src/venom/vxRenderDevice.cpp 1.3 link0 src/renderer/draw_common.cpp;src/renderer/tr_render.cpp ?RB_CreateSingleDrawInteractions@@YAXPBUdrawSurf_s@@P6AXPBUdrawInteraction_t@@@Z@Z ?RB_RenderDrawSurfChainWithFunction@@YAXPBUdrawSurf_s@@P6AX0@Z@Z ?RB_RenderDrawSurfListWithFunction@@YAXPAPAUdrawSurf_s@@HP6AXPBU1@@Z@Z ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
 ?SetPath@CVenomPakEntry@@QAAXPBD_N@Z src/venom/vxPak.cpp 1.0 calls1
 ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z src/venom/vxRenderDevice.cpp 1.0 alone
+?Think@idAFEntity_VehicleSimple@@UAAXXZ src/game/AFEntity.cpp 24.0 link1 src/Prey/game_animatedentity.cpp;src/Prey/game_door.cpp;src/Prey/game_modeldoor.cpp;src/Prey/game_proxdoor.cpp;src/Prey/game_renderentity.cpp;src/Prey/game_utils.cpp;src/Prey/game_woundmanager.cpp;src/Prey/prey_animator.cpp;src/Prey/prey_game.cpp;src/Prey/prey_projectile.cpp;src/framework/Common.cpp;src/framework/DeclManager.cpp;src/game/AF.cpp;src/game/Entity.cpp;src/game/EntityAdditions.cpp;src/game/GameEdit.cpp;src/game/Game_local.cpp;src/game/Item.cpp;src/game/SmokeParticles.cpp;src/game/anim/Anim_Blend.cpp;src/game/gamesys/Class.cpp;src/game/gamesys/Event.cpp;src/game/gamesys/SaveGame.cpp;src/game/gamesys/SysCvar.cpp;src/game/physics/Clip.cpp;src/game/physics/Force_Constant.cpp;src/game/physics/Physics.cpp;src/game/physics/Physics_AF.cpp;src/game/physics/Physics_Actor.cpp;src/game/physics/Physics_Base.cpp;src/game/physics/Push.cpp;src/idLib/BitMsg.cpp;src/idLib/Dict.cpp;src/idLib/Str.cpp;src/idLib/containers/HashIndex.cpp;src/idLib/geometry/TraceModel.cpp;src/idLib/math/Angles.cpp;src/idLib/math/Math.cpp;src/idLib/math/Matrix.cpp;src/idLib/math/Rotation.cpp;src/idLib/math/Vector.cpp;src/renderer/ModelManager.cpp -
+?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z src/cm/CollisionModel_trace.cpp 1.2 linkall src/cm/CollisionModel_rotate.cpp;src/cm/CollisionModel_translate.cpp;src/idLib/math/Math.cpp;src/idLib/math/Rotation.cpp -
+?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z src/cm/CollisionModel_translate.cpp 2.9 calls1
 ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z src/cm/CollisionModel_translate.cpp 41.7 calls3
+?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ src/venom/vxRenderDevice.cpp 1.0 link0 src/renderer/RenderSystem.cpp ?EndFrame@idRenderSystemLocal@@UAAXPAH0@Z
+?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z src/venom/vxRenderDevice.cpp 1.1 link0 src/renderer/Image_load.cpp ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z ?UploadPrecompressedCubeImage@idImage@@QAAXPAEH@Z
 ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAAXII@Z build/xdksamples/CWavebankStream.cpp 1.4 alone
+?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAA_NI_N@Z build/xdksamples/CWavebankStream.cpp 0.6 link0 - ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAAAAV12@ABV12@II@Z ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAAAAV12@PBDI@Z
