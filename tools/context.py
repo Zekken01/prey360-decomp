@@ -68,9 +68,12 @@ def contexts(f, name=None):
     if d != 'idLib': yield 'dir+idlib', same + lib; yield 'near+idlib', near + lib
 
 
+HELPER = 'src/game/physics/Physics_Player.cpp'    # with it in the link, float constants share a base register as in the whole program; found by trying every file
+
+
 def members(f, name, sym):
     for n, l in contexts(f, fname(sym)):
-        if n == name: return l
+        if n == name: return l + [HELPER] * (HELPER != f and HELPER not in l)
 
 
 def fname(sym):
@@ -140,7 +143,7 @@ def main():
         want = lines(W, *whole[s]); best = None
         for f in c:
             for name, l in contexts(f, fname(s)):
-                t0 = time.time(); I, fs = link(loc.d, [(cc.obj_path(x),) * 2 for x in [f] + l], s); dt = time.time() - t0
+                t0 = time.time(); I, fs = link(loc.d, [(cc.obj_path(x),) * 2 for x in [f] + l + [HELPER] * (HELPER != f and HELPER not in l)], s); dt = time.time() - t0
                 if I is None or s not in fs: continue
                 got = lines(I, *fs[s])
                 if got == want or against(got, retail[s]) == against(want, retail[s]): return s, f, dt, name
