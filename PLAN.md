@@ -850,7 +850,9 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
 - `R_DeriveLightData`: four forms of the direction set-up for parallel lights.
 - `R_BeamNormalize` is not 0x82869C80.
 - `vxPak::Open`: retail keeps the constructor loop of a local array of four strings; ours is unrolled in every form tried.
-- `idAudioBufferXenon`'s constructor: about 15 store orders.
+- `idAudioBufferXenon`'s constructor: about 15 store orders, and a search over about 2,000 (`tools/orderclimb.py`): the best leaves 8 instructions
+  and is too scrambled to be the source. The order alone does not explain it.
+- `vxStats::Reset`: the order of its statements has no effect (`tools/orderclimb.py`).
 
 ### Menus, GUI scripts and gamepad input
 

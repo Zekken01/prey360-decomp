@@ -143,6 +143,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/callargs.py` | Lists what the callers of a retail function pass: a parameter our linker dropped has a caller that passes something else. |
 | `tools/exits.py` | Shows how a retail function returns, which tells a direct `return` from a jump to a common one. |
 | `tools/hoist.py` | Tries every local declared once at the top of a function or in each block. |
+| `tools/orderclimb.py` | Searches for the order of independent statements, for code that fills structures. |
 | `tools/swapsig.py` | Counts operands that stand in the other order than in retail. |
 | `tools/localshift.py` | Measures how many named locals a function is short of, from the operand order. |
 | `tools/fewer.py` | Tries natural rewrites with fewer named values. |
