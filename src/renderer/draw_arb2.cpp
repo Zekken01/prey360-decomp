@@ -231,6 +231,7 @@ Written from the Mac binary.
 */
 #ifdef _XENON
 void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
+	const float *regs;
 	int i;
 	float parm[4];
 
@@ -268,7 +269,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	renderDevice.SetMaterialPixelShader( din->customStage->fragmentProgram );
 
 	for ( i = 0; i < din->customStage->numVertexParms; i++ ) {
-		const float *regs = din->surf->shaderRegisters;
+		regs = din->surf->shaderRegisters;
 		parm[0] = regs[ din->customStage->vertexParms[i][0] ];
 		parm[1] = regs[ din->customStage->vertexParms[i][1] ];
 		parm[2] = regs[ din->customStage->vertexParms[i][2] ];
@@ -276,7 +277,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		renderDevice.SetVertexShaderConstant( 18 + i, parm, 1 );
 	}
 	for ( i = 0; i < din->customStage->numFragmentParms; i++ ) {
-		const float *regs = din->surf->shaderRegisters;
+		regs = din->surf->shaderRegisters;
 		parm[0] = regs[ din->customStage->fragmentParms[i][0] ];
 		parm[1] = regs[ din->customStage->fragmentParms[i][1] ];
 		parm[2] = regs[ din->customStage->fragmentParms[i][2] ];
