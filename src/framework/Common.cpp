@@ -87,8 +87,10 @@ idCVar g_VenomInputLatched( "g_VenomInputLatched", "0", CVAR_BOOL | CVAR_SYSTEM 
 idCVar g_VenomInputControllerID( "g_VenomInputControllerID", "-1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_ARCHIVE, "Used to define the player's controller" );
 // VENOM END
 #endif
-// XENON: retail has no com_imageQuality; kept until its users are checked against retail
+// XENON: retail has no com_imageQuality
+#ifndef _XENON	// not in the 360 build
 idCVar com_imageQuality( "com_imageQuality", "-1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_ARCHIVE, "hardware classification, -1 = not detected, 0 = low quality, 1 = medium quality, 2 = high quality" );
+#endif
 idCVar com_purgeAll( "com_purgeAll", "0", CVAR_BOOL | CVAR_SYSTEM | CVAR_ARCHIVE, "purge everything between level loads" );
 idCVar com_memoryMarker( "com_memoryMarker", "-1", CVAR_INTEGER | CVAR_SYSTEM | CVAR_INIT, "used as a marker for memory stats" );
 idCVar com_preciseTic( "com_preciseTic", "1", CVAR_BOOL | CVAR_SYSTEM, "run one game tick every async thread update" );
@@ -1678,6 +1680,7 @@ Com_ExecMachineSpecs_f
 void OSX_GetVideoCard( int& outVendorId, int& outDeviceId );
 bool OSX_GetCPUIdentification( int& cpuId, bool& oldArchitecture );
 #endif
+#ifndef _XENON
 void Com_ExecImageQuality_f( const idCmdArgs &args ) {
 	// MACOS_X: the Mac build sets only the downsize and high-res image cvars. Written from the Mac binary.
 	int quality = com_imageQuality.GetInteger();
@@ -1711,6 +1714,7 @@ void Com_ExecImageQuality_f( const idCmdArgs &args ) {
 		cvarSystem->SetCVarInteger( "image_ignoreHighQuality", 1, CVAR_ARCHIVE );
 	}
 }
+#endif
 
 /*
 =================
@@ -2760,7 +2764,9 @@ void idCommonLocal::InitCommands( void ) {
 	cmdSystem->AddCommand( "reloadEngine", Com_ReloadEngine_f, CMD_FL_SYSTEM, "reloads the engine down to including the file system" );
 #ifndef _XENON	// XENON: no machine spec or image quality commands
 	cmdSystem->AddCommand( "setMachineSpec", Com_SetMachineSpec_f, CMD_FL_SYSTEM, "detects system capabilities and sets com_machineSpec to appropriate value" );
+#ifndef _XENON
 	cmdSystem->AddCommand( "execImageQuality", Com_ExecImageQuality_f, CMD_FL_SYSTEM, "sets cvars based on com_imageQuality" );
+#endif
 #endif
 	cmdSystem->AddCommand( "writeBindings", Com_WriteBindings_f, CMD_FL_SYSTEM, "writes a bindings file" );	// HUMANHEAD
 
@@ -3134,6 +3140,9 @@ typedef struct {
 static const int MAX_ASYNC_STATS = 1024;
 // MACOS_X: the Mac build has no com_asyncStats; it times the async tics with asyncAccum
 idTimer	asyncAccum;	// DECOMP: a common symbol in the binary
+#ifdef _XENON
+idStr	pixelCountText;		// 0x829B87D0: retail has it among this file's data; vxRenderDevice::Present fills it
+#endif
 
 /*
 =================
@@ -3752,7 +3761,9 @@ void idCommonLocal::InitGame( void ) {
 	idCmdArgs args;
 	if ( sysDetect ) {
 		SetMachineSpec();
+#ifndef _XENON
 		Com_ExecImageQuality_f( args );
+#endif
 	}
 #endif
 
@@ -3858,7 +3869,9 @@ void idCommonLocal::InitGame( void ) {
 	// to mess with all the gl init at this point.. an old vid card will never qualify for 
 	if ( sysDetect ) {
 		SetMachineSpec();
+#ifndef _XENON
 		Com_ExecImageQuality_f( args );
+#endif
 		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "vid_restart partial\n" );	// MACOS_X
 		cvarSystem->SetCVarInteger( "s_numberOfSpeakers", 6 );
 		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "s_restart\n" );

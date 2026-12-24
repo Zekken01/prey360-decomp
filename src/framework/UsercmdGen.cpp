@@ -31,6 +31,11 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "Session_local.h"
 #ifdef _XENON
+// ahead of the game header, whose constants follow them in retail's initialiser table
+idCVar quickWeaponCVar0( "QuickWeaponCVar0", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD UP" );
+idCVar quickWeaponCVar1( "QuickWeaponCVar1", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD DOWN" );
+idCVar quickWeaponCVar2( "QuickWeaponCVar2", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD LEFT" );
+idCVar quickWeaponCVar3( "QuickWeaponCVar3", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD RIGHT" );
 #include "../game/Game_local.h"	// XENON: the quick weapons read the local player
 #endif
 
@@ -420,10 +425,6 @@ void idUsercmdGenLocal::SetGameSensitivityFactor( float factor ) {
 #ifdef _XENON
 // XENON: the weapon on each D-pad button. Tap to switch to it, hold to store the current weapon.
 // Variable names UNKNOWN.
-idCVar quickWeaponCVar0( "QuickWeaponCVar0", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD UP" );
-idCVar quickWeaponCVar1( "QuickWeaponCVar1", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD DOWN" );
-idCVar quickWeaponCVar2( "QuickWeaponCVar2", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD LEFT" );
-idCVar quickWeaponCVar3( "QuickWeaponCVar3", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD RIGHT" );
 
 #define NUM_QUICK_WEAPONS		4
 #define QUICK_WEAPON_STORE_MSEC	500

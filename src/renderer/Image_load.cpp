@@ -1440,9 +1440,11 @@ void idImage::WritePrecompressedImage() {
 
 	// HUMANHEAD: matches the lights/ rule in CheckPrecompressedImage, and savegame
 	// screenshots are never precompressed
+#ifndef _XENON
 	if ( com_imageQuality.GetInteger() >= 1 && imgName.Icmpn( "lights/", 7 ) == 0 ) {
 		return;
 	}
+#endif
 	if ( imgName.Icmpn( "savegames/", 10 ) == 0 ) {
 		return;
 	}

@@ -20,6 +20,9 @@ static idRandom randomMac;	// name from the binary
 
 idCVar r_skipDeformations( "r_skipDeformations", "0", CVAR_RENDERER | CVAR_BOOL, "skips dynamic model deformations" );
 idCVar r_debugDeformations( "r_debugDeformations", "0", CVAR_RENDERER | CVAR_BOOL, "generic var for deformation debugging" );
+#ifdef _XENON
+static idList<int>	unusedList;		// 0x829C1414: retail registers a list here that no code uses. Its element type is UNKNOWN
+#endif
 
 
 static const char *HH_InstanceName = "Instance";

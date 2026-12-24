@@ -20,7 +20,6 @@ src/framework/DeclParticle.cpp
 src/framework/DeclPreyBeam.cpp
 src/framework/DeclSkin.cpp
 src/framework/DeclTable.cpp
-src/framework/DemoFile.cpp
 src/framework/EditField.cpp
 src/framework/EventLoop.cpp
 src/framework/File.cpp

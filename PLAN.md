@@ -1012,3 +1012,19 @@ Prey's copies.
 `vxPlayerList::SetTalking` and `vxPakMap::AddFile( const char *, unsigned int )` keep tests in retail that our linker drops,
 because every call left in retail passes constants. The linker looks at all callers before `/OPT:REF` removes unused functions,
 so retail's source had one more caller, with a variable, in a function that was then removed. It cannot be recovered.
+
+### What address masking hides, and the initialiser table
+
+A function counts as equal when only addresses differ. Two checks look at what is behind the addresses:
+
+- `tools/literals.py`: strings and float constants. It found eleven functions with a wrong text or number, now corrected: the
+  death messages (retail replaced the colours `^1` and `^2` with `^0`), the alien text speed (1/33, one step per 30 Hz
+  frame), the file id of the buffer sizes, the allowed path for map screenshots, sound name completion, and log lines.
+- `tools/inittable.py`: the static initialisers stand in link order, one per global object, so they list every cvar, event
+  and object with a constructor or destructor. Retail has 2,794. Ours now agree in 2,791 of them.
+  - 34 cvars of the PC version do not exist on the 360 (`com_imageQuality`, `r_multiSamples`, `r_customWidth`, ...), nor do
+    `DemoFile.cpp` and the Maya importer.
+  - Six engine files include the game header (`DeclManager`, `Session_menu`, `vxVoice`, `vxContent`, `vxRenderDevice`, and
+    probably `vxGamepad` and `Translation`: the table only gives the position between two files).
+  - An object whose constructor folds to constants still registers its destructor, even an empty one, so an empty user
+    destructor is visible (`xenonMenuReason`, `xenonSearchHosts`).

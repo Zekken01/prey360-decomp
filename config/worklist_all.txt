@@ -60,7 +60,6 @@
    4     72     68 82316c70 ??_GidVarDef@@QAAPAXI@Z
    4     72     68 82746cd0 ?Clear@?$idList@VidRectangle@@@@QAAXXZ
    4     88     92 8260d700 ?NumSyncedAnims@idAnimBlend@@QBAHXZ
-   4    120    136 829353c8 ??__FrenderDevice@@YAXXZ
    4    656    656 828f1eb8 ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
    4   2216   2216 828e1528 ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
    4   2440   2440 827c0090 ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
@@ -140,8 +139,6 @@
   15    976    976 8274e3b0 ?Draw@vxVideoTexture@@QAAXH@Z
   15   5064   5064 8244d8e0 ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
   16     84    108 8215d310 ??0hhZone@@QAA@XZ
-  16    108    108 8292da88 ??__EAA_MinDist@@YAXXZ
-  16    108    108 8292dc48 ??__E?Type@hhWeaponFireController@@2VidTypeInfo@@A@@YAXXZ
   16    144    204 821227f8 ?RemoveAllEntities@idMapFile@@QAAXXZ
   16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
   16    528    528 8276de10 ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z

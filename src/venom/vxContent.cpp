@@ -10,6 +10,7 @@
 #pragma hdrstop
 
 #include "vxContent.h"
+#include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
 
 /*
 ===========

@@ -20,6 +20,7 @@
 #include <xmedia.h>
 #include "../renderer/tr_local.h"
 #include "../framework/Session_local.h"
+#include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
 #include "../game/anim/Anim.h"
 #include "vxLive.h"
 
@@ -53,13 +54,13 @@ ID_INLINE void vxRenderDevice::BindTexture( idImage *image ) {
 	backEndCache.boundTextures[0] = image->texture;
 }
 
-idStr				xenonDrivePath( "d:\\" );	// 0x829C0CA0
-vxRenderDevice		renderDevice;		// 0x83C24080
 
 // XENON: Venom's renderer cvars. Their uses are not found yet
 idCVar ven_fastDrawElements( "ven_fastDrawElements", "1", CVAR_RENDERER | CVAR_BOOL, "", idCmdSystem::ArgCompletion_Boolean );
 idCVar ven_imageDimensionMask( "ven_imageDimensionMask", "0", CVAR_RENDERER | CVAR_INTEGER, "" );
 idCVar ven_currentImage( "ven_currentImage", "", CVAR_RENDERER, "" );
+idStr				xenonDrivePath( "d:\\" );	// 0x829C0CA0
+vxRenderDevice		renderDevice;		// 0x83C24080
 
 /*
 ================
@@ -2986,7 +2987,7 @@ vxRenderDevice::SetBuffer
 Starts a frame: clears it and loads the constants every shader uses.
 ================
 */
-static idStr		pixelCountText;			// 0x829B87D0
+extern idStr		pixelCountText;			// Common.cpp
 
 						// c15-c31, the CONSTANTS_BASE_PLUS_ defines
 static const float pixelShaderConstants[17][4] = {	// 0x8205D3D0

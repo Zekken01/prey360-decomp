@@ -99,6 +99,7 @@ static const int VX_MAX_SEARCH_HOSTS	= 20;
 
 struct vxSearchHosts_t {							// who hosts each match found, for the gamer cards. Names UNVERIFIED
 						vxSearchHosts_t( void ) {}		// a constructor puts it behind xenonPlayerList (0x836D7E20)
+						~vxSearchHosts_t( void ) {}		// retail registers an empty one
 	XUID				FindHost( int result );			// 0x82806940: 0 if unknown
 	void				Add( int result, XUID xuid );	// 0x82806990
 

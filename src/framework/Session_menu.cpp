@@ -40,6 +40,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../venom/vxRenderDevice.h"
 #include "../venom/vxStats.h"
 #include "../venom/vxUserState.h"
+#include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
 #endif
 
 #ifdef _XENON

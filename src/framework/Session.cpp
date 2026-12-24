@@ -80,6 +80,8 @@ idCVar	e3_demoIndex( "e3_demoIndex", "0", CVAR_INTEGER, "" );
 
 idSessionLocal		sessLocal;
 #ifdef _XENON
+static idStr		mapCmdPreviousArg;	// 0x829B8EC0. HUMANHEAD: last map given to map/devmap
+xenonMenuReason_t	xenonMenuReason;	// 0x829B8EE0: see Session_local.h
 extern idCVar		g_VenomInputControllerID;
 // XENON: the order is retail's; it sets the addresses, which the menu code shares base registers by
 vxSaveGame			xenonSaveGame;		// 0x836D0258
@@ -252,7 +254,6 @@ bool				g_rdRenderUncrop = false;
 #ifdef _XENON
 idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
-xenonMenuReason_t	xenonMenuReason;	// XENON: see Session_local.h
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
 void *				xenonAutosaveBuffer = NULL;
 extern idCVar			ven_UseBinPaks;
@@ -330,7 +331,9 @@ void Session_RescanSI_f( const idCmdArgs &args ) {
 	}
 }
 
+#ifndef _XENON
 static idStr mapCmdPreviousArg;	// HUMANHEAD: last map given to map/devmap
+#endif
 
 /*
 ==================

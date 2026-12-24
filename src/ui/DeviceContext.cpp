@@ -42,6 +42,9 @@ idVec4 idDeviceContext::colorWhite;
 idVec4 idDeviceContext::colorNone;
 
 
+#ifdef _XENON
+static idStr	lastColor;		// XENON: before the cvars
+#endif
 idCVar gui_smallFontLimit( "gui_smallFontLimit", "0.10", CVAR_GUI | CVAR_ARCHIVE, "" );
 idCVar gui_mediumFontLimit( "gui_mediumFontLimit", "0.60", CVAR_GUI | CVAR_ARCHIVE, "" );
 
@@ -751,7 +754,9 @@ void idDeviceContext::SetFontByScale(float scale) {
 int		xenonWideHud = 0;
 
 // XENON: the color escape in effect where the last line ended; the next line starts with it (0x829C0F8C)
+#ifndef _XENON
 static idStr	lastColor;
+#endif
 
 /*
 =============

@@ -45,17 +45,26 @@ static void GfxInfo_f( void );
 const char *r_rendererArgs[] = { "best", "arb", "arb2", "Cg", "exp", "nv10", "nv20", "r200", NULL };
 
 // HUMANHEAD/MACPORT: cvar list recovered from the Mac binary's static initialiser (tools/cvars.py), in binary order
+#ifndef _XENON	// not in the 360 build
 idCVar r_inhibitFragmentProgram( "r_inhibitFragmentProgram", "0", CVAR_BOOL | CVAR_RENDERER, "ignore the fragment program extension" );
 idCVar r_glDriver( "r_glDriver", "", CVAR_RENDERER, "\"opengl32\", etc." );
+#endif
 idCVar r_useLightPortalFlow( "r_useLightPortalFlow", "1", CVAR_BOOL | CVAR_RENDERER, "use a more precise area reference determination" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_multiSamples( "r_multiSamples", "0", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "number of antialiasing samples" );
+#endif
 idCVar r_mode( "r_mode", "3", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "video mode number" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_displayRefresh( "r_displayRefresh", "0", CVAR_INTEGER | CVAR_RENDERER | CVAR_NOCHEAT | CVAR_ARCHIVE, "optional display refresh rate option for vid mode", 0.0f, 200.0f );
+#endif
 idCVar r_fullscreen( "r_fullscreen", "1", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "0 = windowed, 1 = full screen" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_customWidth( "r_customWidth", "720", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "custom screen width. set r_mode to -1 to activate" );
 idCVar r_customHeight( "r_customHeight", "486", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "custom screen height. set r_mode to -1 to activate" );
 idCVar r_singleTriangle( "r_singleTriangle", "0", CVAR_BOOL | CVAR_RENDERER, "only draw a single triangle per primitive" );
+#endif
 idCVar r_checkBounds( "r_checkBounds", "0", CVAR_BOOL | CVAR_RENDERER, "compare all surface bounds with precalculated ones" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_noBufferDword( "r_noBufferDword", "0", CVAR_BOOL | CVAR_RENDERER, "disable screenshot dword alignment" );
 idCVar r_useNV20MonoLights( "r_useNV20MonoLights", "1", CVAR_INTEGER | CVAR_RENDERER, "use pass optimization for mono lights" );
 idCVar r_useConstantMaterials( "r_useConstantMaterials", "1", CVAR_BOOL | CVAR_RENDERER, "use pre-calculated material registers if possible" );
@@ -63,16 +72,23 @@ idCVar r_useTripleTextureARB( "r_useTripleTextureARB", "1", CVAR_BOOL | CVAR_REN
 idCVar r_useSilRemap( "r_useSilRemap", "1", CVAR_BOOL | CVAR_RENDERER, "consider verts with the same XYZ, but different ST the same for shadows" );
 idCVar r_useNodeCommonChildren( "r_useNodeCommonChildren", "1", CVAR_BOOL | CVAR_RENDERER, "stop pushing reference bounds early when possible" );
 idCVar r_useShadowProjectedCull( "r_useShadowProjectedCull", "1", CVAR_BOOL | CVAR_RENDERER, "discard triangles outside light volume before shadowing" );
+#endif
 idCVar r_useShadowVertexProgram( "r_useShadowVertexProgram", "1", CVAR_BOOL | CVAR_RENDERER, "do the shadow projection in the vertex program on capable cards" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_useShadowSurfaceScissor( "r_useShadowSurfaceScissor", "1", CVAR_BOOL | CVAR_RENDERER, "scissor shadows by the scissor rect of the interaction surfaces" );
+#endif
 idCVar r_useInteractionTable( "r_useInteractionTable", "1", CVAR_BOOL | CVAR_RENDERER, "create a full entityDefs * lightDefs table to make finding interactions faster" );
 idCVar r_useTurboShadow( "r_useTurboShadow", "1", CVAR_BOOL | CVAR_RENDERER, "use the infinite projection with W technique for dynamic shadows" );
 idCVar r_useTwoSidedStencil( "r_useTwoSidedStencil", "1", CVAR_BOOL | CVAR_RENDERER, "do stencil shadows in one pass with different ops on each side" );
 idCVar r_useDeferredTangents( "r_useDeferredTangents", "1", CVAR_BOOL | CVAR_RENDERER, "defer tangents calculations after deform" );
 idCVar r_useCachedDynamicModels( "r_useCachedDynamicModels", "1", CVAR_BOOL | CVAR_RENDERER, "cache snapshots of dynamic models" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_useVertexBuffers( "r_useVertexBuffers", "1", CVAR_INTEGER | CVAR_RENDERER, "use ARB_vertex_buffer_object for vertexes", 0.0f, 1.0f, idCmdSystem::ArgCompletion_Integer<0,1> );
+#endif
 idCVar r_useIndexBuffers( "r_useIndexBuffers", "0", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "use ARB_vertex_buffer_object for indexes", 0.0f, 1.0f, idCmdSystem::ArgCompletion_Integer<0,1> );
+#ifndef _XENON	// not in the 360 build
 idCVar r_useStateCaching( "r_useStateCaching", "1", CVAR_BOOL | CVAR_RENDERER, "avoid redundant state changes in GL_*() calls" );
+#endif
 idCVar r_useInfiniteFarZ( "r_useInfiniteFarZ", "1", CVAR_BOOL | CVAR_RENDERER, "use the no-far-clip-plane trick" );
 idCVar r_znear( "r_znear", "3", CVAR_FLOAT | CVAR_RENDERER, "near Z clip plane distance", 0.001f, 100000.0f );
 idCVar r_ignoreGLErrors( "r_ignoreGLErrors", "1", CVAR_BOOL | CVAR_RENDERER, "ignore GL errors" );
@@ -230,19 +246,25 @@ idCVar r_glowAlphaChange( "r_glowAlphaChange", "0.85", CVAR_FLOAT | CVAR_RENDERE
 idCVar r_glowSteps( "r_glowSteps", "8", CVAR_INTEGER | CVAR_RENDERER, "steps used when blurring the glow texture" );
 idCVar r_glowStrength( "r_glowStrength", "0.5", CVAR_FLOAT | CVAR_RENDERER, "strength when drawing the final glow texture on screen" );
 idCVar r_skipGlowOverlay( "r_skipGlowOverlay", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "if true, skip drawing the glow overlay" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_normalizeBumpmap( "r_normalizeBumpmap", "1", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "per pixel renormalization of bumpmaps" );
 idCVar r_cubemapNormalize( "r_cubemapNormalize", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "use cubemaps to normalize" );
 idCVar r_correctSpecular( "r_correctSpecular", "1", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "per pixel half angle calculation" );
+#endif
 idCVar r_alphaToCoverage( "r_alphaToCoverage", "0", CVAR_BOOL | CVAR_RENDERER, "alpha to coverage transparency" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_shaderLevel( "r_shaderLevel", "0", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "level of shaders to use" );
+#endif
 idCVar r_showBatchSize( "r_showBatchSize", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "color tris based on batch size" );
 idCVar r_useFastSkinning( "r_useFastSkinning", "0", CVAR_INTEGER | CVAR_RENDERER | CVAR_ARCHIVE, "0 = normal, 1 = faster with tangents transformed, 2 = use single weight simple skinning" );
 idCVar r_lowWorldDetail( "r_lowWorldDetail", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "skip world detail objects" );
 idCVar r_lowParticleDetail( "r_lowParticleDetail", "0", CVAR_BOOL | CVAR_RENDERER | CVAR_ARCHIVE, "less detailed particles" );
 idCVar r_recalcParticleBounds( "r_recalcParticleBounds", "0", CVAR_BOOL | CVAR_RENDERER, "ignore precalculated particle bounds" );
+#ifndef _XENON	// not in the 360 build
 idCVar r_pbufferRender( "r_pbufferRender", "0", CVAR_BOOL | CVAR_RENDERER, "render to a pbuffer for hi-res screenshots" );
 idCVar r_pbufferRenderW( "r_pbufferRenderW", "3200", CVAR_INTEGER | CVAR_RENDERER, "pbuffer width" );
 idCVar r_pbufferRenderH( "r_pbufferRenderH", "2400", CVAR_INTEGER | CVAR_RENDERER, "pbuffer height" );
+#endif
 
 void ( APIENTRY * qglMultiTexCoord2fARB )( GLenum texture, GLfloat s, GLfloat t );
 void ( APIENTRY * qglMultiTexCoord2fvARB )( GLenum texture, GLfloat *st );
@@ -747,8 +769,10 @@ void R_InitOpenGL( void ) {
 		parms.width = glConfig.vidWidth;
 		parms.height = glConfig.vidHeight;
 		parms.fullScreen = r_fullscreen.GetBool();
+#ifndef _XENON
 		parms.displayHz = r_displayRefresh.GetInteger();
 		parms.multiSamples = r_multiSamples.GetInteger();
+#endif
 		parms.stereo = false;
 
 		if ( GLimp_Init( parms ) ) {
@@ -764,8 +788,10 @@ void R_InitOpenGL( void ) {
 		// and try again
 		r_mode.SetInteger( 3 );
 		r_fullscreen.SetInteger( 1 );
+#ifndef _XENON
 		r_displayRefresh.SetInteger( 0 );
 		r_multiSamples.SetInteger( 0 );
+#endif
 	}
 
 	// input and sound systems need to be tied to the new window
@@ -1284,12 +1310,14 @@ void R_Benchmark_f( const idCmdArgs &args ) {
 		common->Printf( "kpix: %4i  msec:%5.1f fps:%5.1f\n", kpix, msec, fps );
 	}
 
+#ifndef _XENON
 	// enable r_singleTriangle 1 while r_screenFraction is still at 10
 	r_singleTriangle.SetBool( 1 );
 	fps = R_RenderingFPS( &view );
 	msec = 1000.0 / fps;
 	common->Printf( "single tri  msec:%5.1f fps:%5.1f\n", msec, fps );
 	r_singleTriangle.SetBool( 0 );
+#endif
 	r_screenFraction.SetInteger( 100 );
 
 	// enable r_skipRenderContext 1
@@ -1359,11 +1387,15 @@ void R_ReadTiledPixels( int width, int height, byte *buffer, renderView_t *ref =
 
 			// HUMANHEAD: r_noBufferDword turns off the dword padding
 			int	row;
+#ifndef _XENON
 			if ( r_noBufferDword.GetBool() ) {
 				row = w * 3;
 			} else {
+#endif
 				row = ( w * 3 + 3 ) & ~3;		// OpenGL pads to dword boundaries
+#ifndef _XENON
 			}
+#endif
 
 			for ( int y = 0 ; y < h ; y++ ) {
 				memcpy( buffer + ( ( yo + y )* width + xo ) * 3,
@@ -1603,11 +1635,15 @@ void R_PBufferShot_f( const idCmdArgs &args ) {
 		}
 	}
 
+#ifndef _XENON
 	r_pbufferRender.SetBool( true );
+#endif
 	R_ScreenshotFilename( lastNumber, "screenshots/pbuffer", checkname );
 	console->Close();
 	GLW_PBufferWrite( checkname, samples );
+#ifndef _XENON
 	r_pbufferRender.SetBool( false );
+#endif
 	GLW_PBufferCurrent( false );
 }
 
@@ -2153,8 +2189,10 @@ void R_VidRestart_f( const idCmdArgs &args ) {
 		parms.width = glConfig.vidWidth;
 		parms.height = glConfig.vidHeight;
 		parms.fullScreen = ( forceWindow ) ? false : r_fullscreen.GetBool();
+#ifndef _XENON
 		parms.displayHz = r_displayRefresh.GetInteger();
 		parms.multiSamples = r_multiSamples.GetInteger();
+#endif
 		parms.stereo = false;
 		GLimp_SetScreenParms( parms );
 	}

@@ -37,7 +37,6 @@ src/game/ai/AI_events.cpp
 src/game/ai/AI_pathing.cpp
 src/game/anim/Anim.cpp
 src/game/anim/Anim_Blend.cpp
-src/game/anim/Anim_Import.cpp
 src/game/anim/Anim_Testmodel.cpp
 src/game/gamesys/Class.cpp
 src/game/gamesys/DebugGraph.cpp

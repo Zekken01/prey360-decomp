@@ -13,6 +13,7 @@
 
 #include "../sys/win32/win_local.h"
 #include "vxGamepad.h"
+#include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
 
 const char	xenonPadButtonKeys[XENON_PAD_BUTTONS][16] = { "JOY7", "JOY6", "JOY8", "JOY5", "JOY1", "JOY2", "JOY3", "JOY4" };
 const char	xenonPadStickKeys[XENON_PAD_STICKS][16] = { "JOY15", "JOY16" };
