@@ -93,12 +93,13 @@ idStrPool::AllocString
 ID_INLINE const idPoolStr *idStrPool::AllocString( const char *string ) {
 	int i, hash;
 	idPoolStr *poolStr;
+	const idPoolStr *entry;
 
 	STRPOOL_ENTER();
 	hash = poolHash.GenerateKey( string, caseSensitive );
 	if ( caseSensitive ) {
 		for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-			const idPoolStr *entry = pool[i];
+			entry = pool[i];
 			if ( entry && entry->Cmp( string ) == 0 ) {
 				entry->numUsers++;
 				STRPOOL_LEAVE();
@@ -107,7 +108,7 @@ ID_INLINE const idPoolStr *idStrPool::AllocString( const char *string ) {
 		}
 	} else {
 		for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-			const idPoolStr *entry = pool[i];
+			entry = pool[i];
 			if ( entry && entry->Icmp( string ) == 0 ) {
 				entry->numUsers++;
 				STRPOOL_LEAVE();
