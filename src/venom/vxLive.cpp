@@ -594,7 +594,7 @@ void vxLive::ReadSearchAnswer( netadr_t from, const idBitMsg &msg ) {
 		version = versionText;
 		msg.ReadData( &results[numResults].contentMask, sizeof( results[numResults].contentMask ) );
 		if ( version == VX_LIVE_VERSION ) {
-			line += "mtr_goodqos";
+			line += "mtr_goodQOS";
 			line += "\t";
 			if ( ( local.contentMask & results[numResults].contentMask ) == results[numResults].contentMask ) {
 				line += "mtr_blank";
@@ -607,7 +607,7 @@ void vxLive::ReadSearchAnswer( netadr_t from, const idBitMsg &msg ) {
 			line += va( "%i/%i\t", results[numResults].numPlayers, results[numResults].maxPlayers );
 			line += va( "%s", sessLocal.GetMapNameFromFilename( mapName ) );
 			line += "\t";
-			line += va( "%i", results[numResults].map );
+			line += va( " ", results[numResults].map );	// retail blanked the format
 			line += "\t";
 			xenonMapKnown[numResults] = MapIndex( mapName ) != -1;
 			resultsGUI->Add( numResults++, line );
@@ -3099,7 +3099,7 @@ void vxLive::TasksFrame( void ) {
 				SessionFailed();
 				return;
 			}
-			common->Printf( "Successfully %s (%u)\n", joinTasks[i]->joining ? "added" : "removed", joinTasks[i]->nameHash );
+			common->Printf( "Successfully %s (%u)", joinTasks[i]->joining ? "added" : "removed", joinTasks[i]->nameHash );
 			delete joinTasks[i];
 			joinTasks.RemoveIndex( i );
 			i = 0;

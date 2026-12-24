@@ -3484,7 +3484,7 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		case MSG_SUICIDE:
 			assert( parm1 >= 0 );
 			if (parm1 == gameLocal.localClientNum) {
-				formatting = "^3%s^1%s^0";
+				formatting = "^3%s^0%s^0";
 			}
 			else {
 				formatting = "%s^0%s";
@@ -3494,10 +3494,10 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		case MSG_KILLED:
 			assert( parm1 >= 0 && parm2 >= 0 );
 			if (parm1 == gameLocal.localClientNum) {
-				formatting = "^3%s^1%s^3%s^0";
+				formatting = "^3%s^0%s^3%s^0";
 			}
 			else if (parm2 == gameLocal.localClientNum) {
-				formatting = "^3%s^2%s^3%s^0";
+				formatting = "^3%s^0%s^3%s^0";
 			}
 			else {
 				formatting = "%s^0%s%s^0";
@@ -3507,10 +3507,10 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		case MSG_KILLEDTEAM:
 			assert( parm1 >= 0 && parm2 >= 0 );
 			if (parm1 == gameLocal.localClientNum) {
-				formatting = "^3%s^1%s^3%s^0";
+				formatting = "^3%s^0%s^3%s^0";
 			}
 			else if (parm2 == gameLocal.localClientNum) {
-				formatting = "^3%s^1%s^3%s^0";
+				formatting = "^3%s^0%s^3%s^0";
 			}
 			else {
 				formatting = "%s^0%s%s^0";
@@ -3520,10 +3520,10 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		case MSG_TELEFRAGGED:
 			assert( parm1 >= 0 && parm2 >= 0 );
 			if (parm1 == gameLocal.localClientNum) {
-				formatting = "^3%s^1%s^3%s^0";
+				formatting = "^3%s^0%s^3%s^0";
 			}
 			else if (parm2 == gameLocal.localClientNum) {
-				formatting = "^3%s^2%s^3%s^0";
+				formatting = "^3%s^0%s^3%s^0";
 			}
 			else {
 				formatting = "%s^0%s%s^0";
@@ -3533,7 +3533,7 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
 		case MSG_DIED:
 			assert( parm1 >= 0 );
 			if (parm1 == gameLocal.localClientNum) {
-				formatting = "^3%s^1%s^0";
+				formatting = "^3%s^0%s^0";
 			}
 			else {
 				formatting = "%s^0%s";

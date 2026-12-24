@@ -179,7 +179,7 @@ void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
 	int normalFont = dc->FindFont( "fonts" );
 	idVec4 color = foreColor;
 	color.w = alpha;
-	float time = gui->GetTime() * 0.0625f;
+	float time = gui->GetTime() * ( 1.0f / 33.0f );	// XENON: one step per 30 Hz frame; the PC has 0.0625f
 
 	if ( translated ) {
 		idVec3 offset;
@@ -240,7 +240,7 @@ void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
 	int normalFont = dc->FindFont( "fonts" );
 	idVec4 color = foreColor;
 	color.w = alpha;
-	float time = gui->GetTime() * 0.0625f;
+	float time = gui->GetTime() * ( 1.0f / 33.0f );	// XENON: one step per 30 Hz frame; the PC has 0.0625f
 
 	if ( translated ) {
 		idVec3 offset;

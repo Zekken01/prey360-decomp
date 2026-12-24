@@ -3178,7 +3178,11 @@ bool idFileSystemLocal::FileAllowedFromDir( const char *path ) {
 		return true;
 	}
 	// HUMANHEAD: loading screens extracted from addons (no objective tgas)
+#ifdef _XENON
+	if ( strstr( path, "guis/assets/splash/addon" ) == path &&
+#else
 	if ( strstr( path, "guis/assets/loading/addon" ) == path &&
+#endif
 		 !idStr::Cmp( path + l -4, ".tga" ) ) {
 		return true;
 	}

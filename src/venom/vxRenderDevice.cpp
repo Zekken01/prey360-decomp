@@ -3653,7 +3653,7 @@ bool vxRenderDevice::LoadBufferSizes( const idStr &path ) {
 		const char *p = (const char *)buffer;
 		memcpy( id, p, 12 );
 		id[12] = '\0';
-		if ( idStr::Cmp( id, "VENBUFFER1.2" ) == 0 ) {
+		if ( idStr::Cmp( id, "VenBuffer1.2" ) == 0 ) {
 			p += 12;
 			ParseQuotedInt( p, &numVertexBuffers );
 			ParseQuotedInt( p, &vertexRingSize );

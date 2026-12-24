@@ -1086,7 +1086,7 @@ void R_ARB2_Init( void ) {
 
 	common->Printf( "Available.\n" );
 
-	common->Printf( "---------------------------------\n" );
+	common->Printf( "--------------------------------------------\n" );
 
 	glConfig.allowARB2Path = true;
 }
