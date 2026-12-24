@@ -40,6 +40,7 @@
    2    2 82899930   192/192   Winding.obj                  ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
    2    7 82898d90   112/112   Winding.obj                  ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
+   3   -1 827f3ec0     8/9     Session_menu.obj             ?WriteProfileInt@@YAXAAPAEHAAH@Z
    3    5 827d2178   638/638   vxLive.obj                   ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    4    2 828c2418   175/175   tr_hhdeform.obj              ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    4    6 8287b5e0   328/328   Simd_Xenon.obj               ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
@@ -61,6 +62,7 @@
    9   11 827b35a8   402/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   10   -1 8274d828   128/127   vxRenderDevice.obj           ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
   10   10 8286d2e8   142/142   Simd_Xenon.obj               ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
+  11   63 828e0968   261/261   CollisionModel_rotate.obj    ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
   12   -1 827cb938    83/85    vxPak.obj                    ?AddFile@vxPakMap@@QAA_NPBDI@Z
   12   34 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   14   -1 822e31b8    29/15    CWavebankStream.obj          ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
@@ -100,6 +102,7 @@
   88  380 828e1dd0  2069/2069  CollisionModel_rotate.obj    ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
   92   -1 827ca8e8   459/449   vxPak.obj                    ?Open@vxPak@@QAA_NPBD@Z
  106   -1 828b6000   749/747   Dict.obj                     ??4idDict@@QAAAAV0@ABV0@@Z
+ 126   -1 828df808   109/108   CollisionModel_rotate.obj    ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
  145   -1 8283aaa0   382/383   DeclManager.obj              ?ParseBuffer@idDeclFile@@QAAHPBDI@Z
  194   -1 8273d478  1066/1061  DeviceContext.obj            ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z
  496   -1 82418bd0  1128/1126  snd_shader.obj               ?ParseShader@idSoundShader@@AAA_NAAVidLexer@@@Z

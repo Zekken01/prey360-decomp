@@ -915,3 +915,30 @@ Other levers of this round:
 - Two calls in two branches that the compiler joined count as two call sites, and the linker then keeps a function out of
   line that it would inline for one (`vxUserState::SigninChanged` and `SetGamertag`).
 - Methods of Venom's singletons often name the global itself (`xenonUserState.`, `xenonPlayerList.`) instead of `this`.
+
+### Functions retail keeps prove calls in its source
+
+In a link from `main` with `/OPT:REF` the linker drops an ordinary function that nothing reaches, but keeps one that is
+called and inlined everywhere. So a function that stands out of line in retail and is missing from our retail-like link was
+called somewhere in retail's source, where ours has it written out by hand or lacks the call. The list was 118 long, 107 now:
+compare `config/coverage_all.txt` with the map of `all_ref`.
+
+- Found this way: `vxStats::LoadStats`, `SaveStats` and `SetDifficultyUnlocked`, `idCmdSystemLocal::ExecuteCommandText`,
+  `Sys_PollMouseInputEvents`. Ten accessors that stand among a file's functions in retail are defined there, not in the class.
+- Still without a caller: `IsCompressedFormat`, `ResolveTo`, `SetVertexShaderConstant` and `WriteTGA` of the render device,
+  `vxLive::LeaveMatch`, `vxPakMap::NameStartsWith`, `idSessionLocal::XenonSpinFrames`, `Sys_ReturnKeyboardInputEvent`,
+  `GLimp_RenderThreadWrapper`, `Com_SetMachineSpec_f`, `idDeclAF::Save`, `idParser::SetPunctuations`, `idMat2::InverseSelf`,
+  `hhWeapon::AmmoRequired`.
+- Linker options were checked: `/DEBUG`, `/OPT:ICF`, `/PROFILE`, `/FIXED:NO`, the XDK libraries and objects with `/Z7` do not
+  change what is dropped; `/OPT:NOREF` keeps 6,800 functions that retail does not have.
+
+Other findings of this round:
+
+- RTTI has two of Venom's own class names, now used: `CVenomPakEntry` (was `vxPakFile`) and `CVenomPakTextureEntry`, whose
+  fields `vxPak::PrecacheImage` reads.
+- Strings that share one base register are file-scope arrays, not function-local ones (`R_InitOpenGL`).
+- Of the functions called unknown, a third are several small known functions in one row of the list. Not written yet: the
+  constructor at 0x82910270 of an unused global of 0xCDB0 bytes at 0x83C28048 (64 entries of 800 bytes and one more).
+- `BoundsForRotation` (0x828DF808) and `CollisionBetweenEdgeBounds` (0x828E0968) are written but were not tracked; they
+  differ in load and operand order.
+

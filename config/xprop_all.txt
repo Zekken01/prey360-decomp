@@ -91,7 +91,8 @@
 82125df8   3 MULTI  RESOLVED ??_GidUsercmdGenLocal@@UAAPAXI@Z
 82126408   0 NONE   PAIRED   ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
 82126408   3 MULTI  RESOLVED ??_GidNetworkSystem@@UAAPAXI@Z
-82126730   0 MULTI  RESOLVED ??_GCVenomPakEntry@@UAAPAXI@Z
+82126730   3 MULTI  RESOLVED ??_GCVenomPakEntry@@UAAPAXI@Z
+821267e0   3 MULTI  RESOLVED ??_GCVenomPakTextureEntry@@UAAPAXI@Z
 82126830   3 MULTI  RESOLVED ??_GidAASFileLocal@@UAAPAXI@Z
 82126c08   3 MULTI  RESOLVED ??_GidAASFile@@UAAPAXI@Z
 82126e30   3 MULTI  RESOLVED ??_GidAASFileManager@@UAAPAXI@Z
@@ -1241,7 +1242,6 @@
 825709f8   6 NONE   RESOLVED ?SmoothMovement@hhArcadeGame@@QAA?AVidVec2@@AAVMovingGamePiece@@@Z
 82573378   3 MULTI  RESOLVED ?GetType@hhAnimDriven@@UBAPAVidTypeInfo@@XZ
 82573718   3 MULTI  RESOLVED ?ClearAllAnims@hhAnimDriven@@QAAXXZ
-82573810   0 MULTI  RESOLVED ?strstr@@YAPADPADPBD@Z
 825747a0   3 MULTI  RESOLVED ?GetType@hhAnimated@@UBAPAVidTypeInfo@@XZ
 82574828  12 MULTI  RESOLVED ?Damage@hhAnimated@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 82575198   3 MULTI  RESOLVED ?GetType@hhAnimatedGui@@UBAPAVidTypeInfo@@XZ
@@ -2027,6 +2027,7 @@
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
 82749348  21 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
+82749560   0 NONE   PAIRED   ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
 8274a0b0   3 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
 8274bff8   0 NONE   PAIRED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
@@ -2197,6 +2198,7 @@
 827f10e0   0 MULTI  RESOLVED ?GetInstance@vxStats@@SAPAV1@XZ
 827f1288   3 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
 827f3c28   3 NONE   RESOLVED ?LevelStarted@vxStats@@QAAXPBD_N@Z
+827f3ec0   0 NONE   PAIRED   ?WriteProfileInt@@YAXAAPAEHAAH@Z
 827f43a0   0 NONE   PAIRED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 827fd7f0  10 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
@@ -2518,6 +2520,8 @@
 828dc8d0   3 MULTI  RESOLVED ?ServerSendReliableMessage@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
 828dd550   0 NONE   PAIRED   ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828dddb0   6 NONE   CALLED   ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
+828df808   0 NONE   PAIRED   ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
+828e0968   0 NONE   PAIRED   ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
 828e1528   0 NONE   PAIRED   ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828e1dd0   2 NONE   CALLED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e4428   4 NONE   CALLED   ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
