@@ -1028,3 +1028,23 @@ A function counts as equal when only addresses differ. Two checks look at what i
     probably `vxGamepad` and `Translation`: the table only gives the position between two files).
   - An object whose constructor folds to constants still registers its destructor, even an empty one, so an empty user
     destructor is visible (`xenonMenuReason`, `xenonSearchHosts`).
+
+### The main menu handler, and what it taught
+
+`HandleMainMenuCommands` (35 KB) went from 19 structural and 1,353 register differences to 0 and about 200. All 8,679
+instructions are now the same operations in the same order. What did it:
+
+- **Compare the stack frames** (`tools/frames.py`). Ours was 800 bytes too large: a line buffer of 1,024 bytes is 256 in retail,
+  and `venom_inviteMatch` writes the player name code out, where ours called the helper that only `venom_QuickMatch` uses.
+- **The inliner has a budget for the whole function.** Retail inlines the string destructors up to one point and calls
+  `FreeData` behind it. A slightly too small function inlines one more, and every register behind it shifts. The two
+  corrections above moved the limit to retail's place.
+- `x == 'R' ? 1 : 0` and `( n == 1 ) ? true : false` take one temporary more or less than the bare comparison. The scratch
+  registers go round in emission order, so one temporary shifts all that follow until the next call.
+- A value updated in place (`flags |= ...`, `bit <<= n`) keeps its register; one expression takes a new one at each step.
+- A name for an intermediate value (`const char *text = va( ... )`, `int num = xenonMaps[ i ]`) moves the stores around it.
+- Left there: three hoisted values are ranked differently (`""`, `xenonSaveGame`, 20), and the operand order in two inlined
+  `idStr::ToUpper` loops.
+
+`srfTriangles_t` holds the vertex stream and the index stream as two members, not one struct: retail's `operator=` copies 24 and
+36 bytes apart. A struct of 60 bytes would be copied with `memcpy`.

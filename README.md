@@ -16,14 +16,14 @@ The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 63.8% | 17,592 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,640 are already byte-identical). |
-| **Close** | 3.3% | 99 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 63.8% | 17,594 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,640 are already byte-identical). |
+| **Close** | 3.3% | 97 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,658 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
 | **Not started** | 0.0% | 48 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
-retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,317 functions, 5.26 MB, are equal there.
-About 95 functions (285 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
+retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,319 functions, 5.26 MB, are equal there.
+About 93 functions (284 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
@@ -133,6 +133,7 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/literals.py` | Compares every string and float constant that matched functions refer to. Byte comparison masks addresses, so a wrong text would not show there. |
 | `tools/inittable.py` | Aligns the static initialisers of both images: which cvars, events and globals exist, in what order, and which files include the game header. |
 | `tools/eventtable.py` | Compares every class's event-to-function table with retail's. |
+| `tools/frames.py` | Open functions whose stack frame has another size than in retail: a buffer or a variable is wrong. |
 | `tools/campaign.py` | Tries the declaration variants of `localorder.py` on every near-miss function at once, one variant each per full link. |
 | `tools/xdksamples.py` | Copies two sample classes from your XDK and applies Venom's changes to them. |
 | `tools/localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |

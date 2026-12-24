@@ -105,7 +105,6 @@
 82127428   3 MULTI  RESOLVED ??_GidSndWindow@@UAAPAXI@Z
 821274c8   1 MULTI  RESOLVED ??_GidRenderModel@@UAAPAXI@Z
 821278e8   0 NONE   PAIRED   ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
-821279f0   3 NONE   CALLED   ??4srfTriangles_s@@QAAAAU0@ABU0@@Z
 82127c40   3 MULTI  RESOLVED ??_GidRenderModelBeam@@UAAPAXI@Z
 82127c40   3 MULTI  RESOLVED ??_GidRenderModelMD3@@UAAPAXI@Z
 82127c40   3 MULTI  RESOLVED ??_GidRenderModelPrt@@UAAPAXI@Z
@@ -2915,7 +2914,7 @@
 8290faf0   5 MULTI  RESOLVED ??__E?r_vertexBufferMegs@idVertexCache@@0VidCVar@@A@@YAXXZ
 8290fb60   3 MULTI  RESOLVED ??__EvertexCache@@YAXXZ
 8290fbc0   1 MULTI  RESOLVED ??__ErenderSettings@@YAXXZ
-8290fbf8   3 NONE   CALLED   ??__Even_fastDrawElements@@YAXXZ
+8290fbf8   3 MULTI  RESOLVED ??__Even_fastDrawElements@@YAXXZ
 8290fc68   3 MULTI  RESOLVED ??__Even_imageDimensionMask@@YAXXZ
 8290fcd8   3 MULTI  RESOLVED ??__Even_currentImage@@YAXXZ
 8290fd88   1 MULTI  RESOLVED ??__ErenderDevice@@YAXXZ
@@ -5164,6 +5163,7 @@
 829352f8   3 MULTI  RESOLVED ??__F?r_vertexBufferMegs@idVertexCache@@0VidCVar@@A@@YAXXZ
 82935310   3 MULTI  RESOLVED ??__FvertexCache@@YAXXZ
 82935320   3 MULTI  RESOLVED ??__FrenderSettings@@YAXXZ
+82935330   3 MULTI  RESOLVED ??__Fven_fastDrawElements@@YAXXZ
 82935348   3 MULTI  RESOLVED ??__Fven_imageDimensionMask@@YAXXZ
 82935360   3 MULTI  RESOLVED ??__Fven_currentImage@@YAXXZ
 82935378   3 MULTI  RESOLVED ??__FxenonDrivePath@@YAXXZ
