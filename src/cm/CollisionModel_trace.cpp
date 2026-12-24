@@ -846,19 +846,18 @@ void idCollisionModelManagerLocal::TraceThroughAxialBSPTree_r( cm_traceWork_t *t
 	float		midf, midf2;
 	cm_traceStack_t	cur;
 	cm_traceStack_t	*stack = (cm_traceStack_t *)xenonTreeStack;
-	int			depth = 1;
+	int			depth = 0;
 
-	stack->node = node;
-	stack->p1f = p1f;
-	stack->p2f = p2f;
-	stack->p1 = p1;
-	stack->p2 = p2;
-	stack++;
+	stack[depth].node = node;
+	stack[depth].p1f = p1f;
+	stack[depth].p2f = p2f;
+	stack[depth].p1 = p1;
+	stack[depth].p2 = p2;
+	depth++;
 
 	while ( depth > 0 ) {
-		stack--;
 		depth--;
-		cur = *stack;
+		cur = stack[depth];
 
 		if ( !cur.node ) {
 			continue;
@@ -892,23 +891,21 @@ void idCollisionModelManagerLocal::TraceThroughAxialBSPTree_r( cm_traceWork_t *t
 		offset = tw->extents[cur.node->planeType];
 		// see which sides we need to consider
 		if ( t1 >= offset && t2 >= offset ) {
-			stack->node = cur.node->children[0];
-			stack->p1f = cur.p1f;
-			stack->p2f = cur.p2f;
-			stack->p1 = cur.p1;
-			stack->p2 = cur.p2;
-			stack++;
+			stack[depth].node = cur.node->children[0];
+			stack[depth].p1f = cur.p1f;
+			stack[depth].p2f = cur.p2f;
+			stack[depth].p1 = cur.p1;
+			stack[depth].p2 = cur.p2;
 			depth++;
 			continue;
 		}
 
 		if ( t1 < -offset && t2 < -offset ) {
-			stack->node = cur.node->children[1];
-			stack->p1f = cur.p1f;
-			stack->p2f = cur.p2f;
-			stack->p1 = cur.p1;
-			stack->p2 = cur.p2;
-			stack++;
+			stack[depth].node = cur.node->children[1];
+			stack[depth].p1f = cur.p1f;
+			stack[depth].p2f = cur.p2f;
+			stack[depth].p1 = cur.p1;
+			stack[depth].p2 = cur.p2;
 			depth++;
 			continue;
 		}
@@ -957,20 +954,18 @@ void idCollisionModelManagerLocal::TraceThroughAxialBSPTree_r( cm_traceWork_t *t
 		mid2[1] = cur.p1[1] + frac2*(cur.p2[1] - cur.p1[1]);
 		mid2[2] = cur.p1[2] + frac2*(cur.p2[2] - cur.p1[2]);
 
-		stack->node = cur.node->children[side];
-		stack->p1f = cur.p1f;
-		stack->p2f = midf;
-		stack->p1 = cur.p1;
-		stack->p2 = mid;
-		stack++;
+		stack[depth].node = cur.node->children[side];
+		stack[depth].p1f = cur.p1f;
+		stack[depth].p2f = midf;
+		stack[depth].p1 = cur.p1;
+		stack[depth].p2 = mid;
 		depth++;
 
-		stack->node = cur.node->children[side^1];
-		stack->p1f = midf2;
-		stack->p2f = cur.p2f;
-		stack->p1 = mid2;
-		stack->p2 = cur.p2;
-		stack++;
+		stack[depth].node = cur.node->children[side^1];
+		stack[depth].p1f = midf2;
+		stack[depth].p2f = cur.p2f;
+		stack[depth].p1 = mid2;
+		stack[depth].p2 = cur.p2;
 		depth++;
 	}
 }
