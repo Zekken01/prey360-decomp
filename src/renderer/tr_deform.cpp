@@ -64,13 +64,13 @@ static void R_FinishDeform( drawSurf_t *drawSurf, srfTriangles_t *newTri, idDraw
 #ifdef _XENON
 	void *indexes = NULL;
 	void *verts = NULL;
-	renderDevice.AllocVertexes( newTri->numVerts, &newTri->xenonGeometry.vertexes, &verts );
-	renderDevice.AllocIndexes( newTri->numIndexes, &newTri->xenonGeometry.indexes, &indexes );
+	renderDevice.AllocVertexes( newTri->numVerts, &newTri->xenonVertexes, &verts );
+	renderDevice.AllocIndexes( newTri->numIndexes, &newTri->xenonIndexes, &indexes );
 	// if we are out of dynamic buffers, leave it the way it is
 	if ( verts && indexes ) {
 		memcpy( verts, ac, newTri->numVerts * sizeof( idDrawVert ) );
 		memcpy( indexes, newTri->indexes, newTri->numIndexes * sizeof( newTri->indexes[0] ) );
-		newTri->xenonGeometry.indexes.baseVertexIndex = newTri->xenonGeometry.vertexes.firstVertex;
+		newTri->xenonIndexes.baseVertexIndex = newTri->xenonVertexes.firstVertex;
 		drawSurf->geo = newTri;
 	}
 #else

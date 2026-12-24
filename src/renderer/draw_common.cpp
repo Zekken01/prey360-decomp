@@ -1662,7 +1662,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 	}
 
 	// XENON: tests the vertex buffer instead of the ambient cache
-	if ( !tri->xenonGeometry.vertexes.buffer ) {
+	if ( !tri->xenonVertexes.buffer ) {
 		return;
 	}
 

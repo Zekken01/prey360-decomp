@@ -177,14 +177,14 @@ void idGuiModel::EmitSurface( guiModelSurface_t *surf, float modelMatrix[16], fl
 	if ( renderSettings.useGuiBuffers ) {
 		void *mappedIndexes = NULL;
 		void *mappedVerts = NULL;
-		renderDevice.AllocVertexes( surf->numVerts, &tri->xenonGeometry.vertexes, &mappedVerts );
-		renderDevice.AllocIndexes( surf->numIndexes, &tri->xenonGeometry.indexes, &mappedIndexes );
+		renderDevice.AllocVertexes( surf->numVerts, &tri->xenonVertexes, &mappedVerts );
+		renderDevice.AllocIndexes( surf->numIndexes, &tri->xenonIndexes, &mappedIndexes );
 		if ( !mappedVerts || !mappedIndexes ) {
 			return;
 		}
 		memcpy( mappedVerts, &verts[surf->firstVert], tri->numVerts * sizeof( tri->verts[0] ) );
 		memcpy( mappedIndexes, &indexes[surf->firstIndex], surf->numIndexes * sizeof( tri->indexes[0] ) );
-		tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
+		tri->xenonIndexes.baseVertexIndex = tri->xenonVertexes.firstVertex;
 		tri->bufferUsage = 8;
 	} else {
 #endif

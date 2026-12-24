@@ -83,10 +83,6 @@ typedef struct {
 	bool						loaded;					// 0x20
 } vxIndexStream_t;
 
-typedef struct {
-	vxVertexStream_t			vertexes;				// 0x00
-	vxIndexStream_t				indexes;				// 0x18
-} vxGeometry_t;
 #endif
 
 typedef struct srfTriangles_s {
@@ -105,7 +101,8 @@ typedef struct srfTriangles_s {
 	idDrawVert *				verts;					// vertices, allocated with special allocator
 #ifdef _XENON
 	// XENON: retail has 0x40 more bytes before numIndexes (numIndexes at 0x6C). Venom D3D data. UNKNOWN.
-	vxGeometry_t				xenonGeometry;			// 0x2C
+	vxVertexStream_t			xenonVertexes;			// 0x2C: two members, not one struct: retail's operator= copies them apart
+	vxIndexStream_t				xenonIndexes;			// 0x44
 	int							bufferUsage;			// 1 for static geometry, D3DUSAGE_DYNAMIC (0x200) for liquids. Name UNVERIFIED
 #endif
 
@@ -379,14 +376,15 @@ public:
 		xenonUnknown48 = false;
 		xenonUnknown54 = false;
 		// Venom's bug: the first memset was meant for the vertexes
-		memset( &xenonGeometry.indexes, 0, sizeof( xenonGeometry.vertexes ) );
-		memset( &xenonGeometry.indexes, 0, sizeof( xenonGeometry.indexes ) );
-		xenonGeometry.vertexes.buffer = NULL;
-		xenonGeometry.indexes.buffer = NULL;
+		memset( &xenonIndexes, 0, sizeof( xenonVertexes ) );
+		memset( &xenonIndexes, 0, sizeof( xenonIndexes ) );
+		xenonVertexes.buffer = NULL;
+		xenonIndexes.buffer = NULL;
 		xenonState = 0;
 	}
 
-	vxGeometry_t				xenonGeometry;			// 0x04: geometry for the whole model
+	vxVertexStream_t			xenonVertexes;			// 0x04: geometry for the whole model
+	vxIndexStream_t				xenonIndexes;			// 0x1C
 	int							xenonIndexOffset;		// 0x40: indexes placed so far while building
 	int							xenonVertexOffset;		// 0x44: vertexes placed so far while building
 	bool						xenonUnknown48;			// 0x48: set once the geometry is built, cleared on release

@@ -890,14 +890,14 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 			if ( tri->ambientSurface && tri->numIndexes * 4 + offset < batchIndexBufferSize ) {
 				int num = tri->numIndexes;
 				memcpy( batchIndexMapped, tri->indexes, num * 4 );
-				tri->xenonGeometry.indexes.buffer = batchIndexBuffers[batchIndexCurrent].buffer;
-				tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
-				tri->xenonGeometry.indexes.unknown08 = 0;
-				tri->xenonGeometry.indexes.numIndexes = num;
-				tri->xenonGeometry.indexes.primitiveCount = num / 3;
-				tri->xenonGeometry.indexes.startIndex = batchIndexBuffers[batchIndexCurrent].used;
-				tri->xenonGeometry.indexes.baseVertexIndex = tri->ambientSurface->xenonGeometry.indexes.baseVertexIndex;
-				memcpy( &tri->xenonGeometry.vertexes, &tri->ambientSurface->xenonGeometry.vertexes, sizeof( tri->xenonGeometry.vertexes ) );
+				tri->xenonIndexes.buffer = batchIndexBuffers[batchIndexCurrent].buffer;
+				tri->xenonIndexes.indexSize = sizeof( glIndex_t );
+				tri->xenonIndexes.unknown08 = 0;
+				tri->xenonIndexes.numIndexes = num;
+				tri->xenonIndexes.primitiveCount = num / 3;
+				tri->xenonIndexes.startIndex = batchIndexBuffers[batchIndexCurrent].used;
+				tri->xenonIndexes.baseVertexIndex = tri->ambientSurface->xenonIndexes.baseVertexIndex;
+				memcpy( &tri->xenonVertexes, &tri->ambientSurface->xenonVertexes, sizeof( tri->xenonVertexes ) );
 				tri->bufferUsage = 2;
 				batchIndexBuffers[batchIndexCurrent].used += num;
 				offset += num * 4;
@@ -906,8 +906,8 @@ void vxRenderDevice::FlushIndexBatches( void ) {
 				batchIndexUsedTotal += tri->numIndexes;
 			}
 		} else {
-			tri->xenonGeometry.vertexes.buffer = NULL;
-			tri->xenonGeometry.indexes.buffer = NULL;
+			tri->xenonVertexes.buffer = NULL;
+			tri->xenonIndexes.buffer = NULL;
 		}
 	}
 
@@ -1043,33 +1043,33 @@ bool vxRenderDevice::CopyToDynamicBuffers( srfTriangles_t *tri ) {
 
 	if ( vertexLocked ) {
 		if ( vertexBuffers[vertexCurrent].used + tri->numVerts < vertexCapacity ) {
-			tri->xenonGeometry.vertexes.firstVertex = vertexBuffers[vertexCurrent].used;
-			tri->xenonGeometry.vertexes.buffer = vertexBuffers[vertexCurrent].buffer;
-			tri->xenonGeometry.vertexes.numVertexes = tri->numVerts;
-			tri->xenonGeometry.vertexes.stride = vertexBuffers[vertexCurrent].stride;
+			tri->xenonVertexes.firstVertex = vertexBuffers[vertexCurrent].used;
+			tri->xenonVertexes.buffer = vertexBuffers[vertexCurrent].buffer;
+			tri->xenonVertexes.numVertexes = tri->numVerts;
+			tri->xenonVertexes.stride = vertexBuffers[vertexCurrent].stride;
 			memcpy( vertexMapped, tri->verts, tri->numVerts * sizeof( idDrawVert ) );
 			vertexMapped = (byte *)vertexMapped + tri->numVerts * sizeof( idDrawVert );
 			vertexBuffers[vertexCurrent].used += tri->numVerts;
 		} else {
 			ok = false;
-			tri->xenonGeometry.vertexes.buffer = NULL;
+			tri->xenonVertexes.buffer = NULL;
 		}
 	}
 
 	if ( indexLocked ) {
 		if ( indexBuffers[indexCurrent].used + tri->numIndexes < indexCapacity ) {
-			tri->xenonGeometry.indexes.indexSize = sizeof( glIndex_t );
-			tri->xenonGeometry.indexes.buffer = indexBuffers[indexCurrent].buffer;
-			tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
-			tri->xenonGeometry.indexes.startIndex = indexBuffers[indexCurrent].used;
-			tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
-			tri->xenonGeometry.indexes.baseVertexIndex = tri->xenonGeometry.vertexes.firstVertex;
+			tri->xenonIndexes.indexSize = sizeof( glIndex_t );
+			tri->xenonIndexes.buffer = indexBuffers[indexCurrent].buffer;
+			tri->xenonIndexes.numIndexes = tri->numIndexes;
+			tri->xenonIndexes.startIndex = indexBuffers[indexCurrent].used;
+			tri->xenonIndexes.primitiveCount = tri->numIndexes / 3;
+			tri->xenonIndexes.baseVertexIndex = tri->xenonVertexes.firstVertex;
 			memcpy( indexMapped, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
 			indexBuffers[indexCurrent].used += tri->numIndexes;
 			indexMapped = (byte *)indexMapped + tri->numIndexes * sizeof( glIndex_t );
 		} else {
 			ok = false;
-			tri->xenonGeometry.indexes.buffer = NULL;
+			tri->xenonIndexes.buffer = NULL;
 		}
 	}
 
@@ -1342,19 +1342,19 @@ XENON: draws a surface's prebuilt geometry as a triangle list. Name UNVERIFIED (
 ================
 */
 void vxRenderDevice::DrawGeometry( const srfTriangles_t *tri, D3DPRIMITIVETYPE type ) {
-	if ( !tri->xenonGeometry.vertexes.buffer || !tri->xenonGeometry.indexes.buffer ) {
+	if ( !tri->xenonVertexes.buffer || !tri->xenonIndexes.buffer ) {
 		return;
 	}
-	if ( currentVertexBuffer != tri->xenonGeometry.vertexes.buffer ) {
-		device->SetStreamSource( 0, tri->xenonGeometry.vertexes.buffer, 0, tri->xenonGeometry.vertexes.stride );
-		currentVertexBuffer = tri->xenonGeometry.vertexes.buffer;
+	if ( currentVertexBuffer != tri->xenonVertexes.buffer ) {
+		device->SetStreamSource( 0, tri->xenonVertexes.buffer, 0, tri->xenonVertexes.stride );
+		currentVertexBuffer = tri->xenonVertexes.buffer;
 	}
-	if ( currentIndexBuffer != tri->xenonGeometry.indexes.buffer ) {
-		device->SetIndices( tri->xenonGeometry.indexes.buffer );
-		currentIndexBuffer = tri->xenonGeometry.indexes.buffer;
+	if ( currentIndexBuffer != tri->xenonIndexes.buffer ) {
+		device->SetIndices( tri->xenonIndexes.buffer );
+		currentIndexBuffer = tri->xenonIndexes.buffer;
 	}
-	device->DrawIndexedPrimitive( type, tri->xenonGeometry.indexes.baseVertexIndex, 0, 0,
-										tri->xenonGeometry.indexes.startIndex, tri->xenonGeometry.indexes.primitiveCount );
+	device->DrawIndexedPrimitive( type, tri->xenonIndexes.baseVertexIndex, 0, 0,
+										tri->xenonIndexes.startIndex, tri->xenonIndexes.primitiveCount );
 }
 
 /*

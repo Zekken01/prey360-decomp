@@ -537,11 +537,11 @@ void idInteraction::FreeSurfaces( void ) {
 				if ( sint->lightTris != LIGHT_TRIS_DEFERRED ) {
 #ifdef _XENON
 					renderDevice.RemoveBatch( sint->lightTris );
-					if ( sint->lightTris->xenonGeometry.vertexes.loaded ) {
-						renderDevice.ReleaseVertexStream( &sint->lightTris->xenonGeometry.vertexes );
+					if ( sint->lightTris->xenonVertexes.loaded ) {
+						renderDevice.ReleaseVertexStream( &sint->lightTris->xenonVertexes );
 					}
-					if ( sint->lightTris->xenonGeometry.indexes.loaded ) {
-						renderDevice.ReleaseIndexStream( &sint->lightTris->xenonGeometry.indexes );
+					if ( sint->lightTris->xenonIndexes.loaded ) {
+						renderDevice.ReleaseIndexStream( &sint->lightTris->xenonIndexes );
 					}
 #endif
 					R_FreeStaticTriSurf( sint->lightTris );
@@ -553,11 +553,11 @@ void idInteraction::FreeSurfaces( void ) {
 				// model, not a generated interaction
 				if ( this->entityDef ) {
 #ifdef _XENON
-					if ( sint->shadowTris->xenonGeometry.vertexes.loaded ) {
-						renderDevice.ReleaseVertexStream( &sint->shadowTris->xenonGeometry.vertexes );
+					if ( sint->shadowTris->xenonVertexes.loaded ) {
+						renderDevice.ReleaseVertexStream( &sint->shadowTris->xenonVertexes );
 					}
-					if ( sint->shadowTris->xenonGeometry.indexes.loaded ) {
-						renderDevice.ReleaseIndexStream( &sint->shadowTris->xenonGeometry.indexes );
+					if ( sint->shadowTris->xenonIndexes.loaded ) {
+						renderDevice.ReleaseIndexStream( &sint->shadowTris->xenonIndexes );
 					}
 #endif
 					R_FreeStaticTriSurf( sint->shadowTris );
@@ -1280,12 +1280,12 @@ void idInteraction::AddActiveInteraction( void ) {
 			// XENON: copy the shadow volume into the dynamic rings
 			void *shadowIndexes = NULL;
 			void *shadowVertexes = NULL;
-			renderDevice.AllocShadowVertexes( shadowTris->numVerts, &shadowTris->xenonGeometry.vertexes, &shadowVertexes );
-			renderDevice.AllocIndexes( shadowTris->numIndexes, &shadowTris->xenonGeometry.indexes, &shadowIndexes );
+			renderDevice.AllocShadowVertexes( shadowTris->numVerts, &shadowTris->xenonVertexes, &shadowVertexes );
+			renderDevice.AllocIndexes( shadowTris->numIndexes, &shadowTris->xenonIndexes, &shadowIndexes );
 			if ( shadowVertexes && shadowIndexes ) {
 				memcpy( shadowVertexes, shadowTris->shadowCache->virtMem, shadowTris->shadowCache->size );
 				memcpy( shadowIndexes, shadowTris->indexes, shadowTris->numIndexes * sizeof( shadowTris->indexes[0] ) );
-				shadowTris->xenonGeometry.indexes.baseVertexIndex = shadowTris->xenonGeometry.vertexes.firstVertex;
+				shadowTris->xenonIndexes.baseVertexIndex = shadowTris->xenonVertexes.firstVertex;
 			}
 #endif
 		}

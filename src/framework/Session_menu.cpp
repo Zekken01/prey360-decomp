@@ -2200,7 +2200,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		if ( !idStr::Icmp( cmd, "venom_changeTeam" ) ) {
 			if ( !idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" ) && !cvarSystem->GetCVarBool( "si_rankedMatch" ) ) {
 				const char *team = cvarSystem->GetCVarString( "ui_team" );
-				vxLive::GetInstance()->SetTeam( team[0] == 'R' );
+				vxLive::GetInstance()->SetTeam( team[0] == 'R' ? 1 : 0 );
 			}
 		}
 
@@ -2286,7 +2286,8 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 					if ( row->rank > 0 ) {
 						sprintf( rank, "%d", row->rank );
 					}
-					guiMainMenu_StatsList1a->Add( i, va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column6, row->column7, row->rating ) );
+					const char *text = va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column6, row->column7, row->rating );
+					guiMainMenu_StatsList1a->Add( i, text );
 					guiMainMenu_StatsList1b->Add( i, va( "%s\t\t%s\t%d\t%s", rank, row->name.c_str(), row->skill, xenonSaveGame.SkillText( row->skill ) ) );
 					guiMainMenu_StatsList1c->Add( i, va( "%s\t\t%s\t%d\t%d\t%d", rank, row->name.c_str(), row->column2, row->column4, row->column3 ) );
 					guiMainMenu_StatsList1d->Add( i, va( "%s\t\t%s\t%d\t%d\t", rank, row->name.c_str(), row->column1, row->column5 ) );
@@ -2846,7 +2847,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_CardLock" ) ) {
-			xenonUserState.unknown8D = ( atoi( args.Argv( icmd++ ) ) == 1 );
+			xenonUserState.unknown8D = ( atoi( args.Argv( icmd++ ) ) == 1 ) ? true : false;
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_CardRemoved" ) ) {

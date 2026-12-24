@@ -642,10 +642,10 @@ R_ReferenceStaticTriSurfVerts
 void R_ReferenceStaticTriSurfVerts( srfTriangles_t *tri, const srfTriangles_t *reference ) {
 	tri->verts = reference->verts;
 #ifdef _XENON
-	tri->xenonGeometry.vertexes.buffer = reference->xenonGeometry.vertexes.buffer;
-	tri->xenonGeometry.vertexes.firstVertex = reference->xenonGeometry.vertexes.firstVertex;
-	tri->xenonGeometry.vertexes.numVertexes = reference->xenonGeometry.vertexes.numVertexes;
-	tri->xenonGeometry.vertexes.stride = reference->xenonGeometry.vertexes.stride;
+	tri->xenonVertexes.buffer = reference->xenonVertexes.buffer;
+	tri->xenonVertexes.firstVertex = reference->xenonVertexes.firstVertex;
+	tri->xenonVertexes.numVertexes = reference->xenonVertexes.numVertexes;
+	tri->xenonVertexes.stride = reference->xenonVertexes.stride;
 #endif
 }
 

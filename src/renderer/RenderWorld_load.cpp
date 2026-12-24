@@ -265,19 +265,19 @@ idRenderModel *idRenderWorldLocal::ParseShadowModel( idLexer *src ) {
 
 #ifdef _XENON
 	// Venom: static shadow volumes get their own vertex and index buffer
-	tri->xenonGeometry.vertexes.numVertexes = tri->numVerts;
-	tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
-	renderDevice.CreateShadowVertexStream( &tri->xenonGeometry.vertexes );
-	renderDevice.CreateIndexStream( &tri->xenonGeometry.indexes );
-	if ( tri->xenonGeometry.vertexes.buffer && tri->xenonGeometry.indexes.buffer ) {
+	tri->xenonVertexes.numVertexes = tri->numVerts;
+	tri->xenonIndexes.numIndexes = tri->numIndexes;
+	renderDevice.CreateShadowVertexStream( &tri->xenonVertexes );
+	renderDevice.CreateIndexStream( &tri->xenonIndexes );
+	if ( tri->xenonVertexes.buffer && tri->xenonIndexes.buffer ) {
 		void *vertexData;
 		void *indexData;
 
-		tri->xenonGeometry.vertexes.buffer->Lock( 0, 0, &vertexData, 0 );
-		tri->xenonGeometry.indexes.buffer->Lock( 0, 0, &indexData, 0 );
+		tri->xenonVertexes.buffer->Lock( 0, 0, &vertexData, 0 );
+		tri->xenonIndexes.buffer->Lock( 0, 0, &indexData, 0 );
 		memcpy( vertexData, tri->shadowVertexes, tri->numVerts * sizeof( shadowCache_t ) );
-		tri->xenonGeometry.vertexes.firstVertex = 0;
-		if ( tri->xenonGeometry.indexes.indexSize == 2 ) {
+		tri->xenonVertexes.firstVertex = 0;
+		if ( tri->xenonIndexes.indexSize == 2 ) {
 			unsigned short *shortIndexes = new unsigned short[tri->numIndexes];
 			for ( int k = 0 ; k < tri->numIndexes ; k++ ) {
 				shortIndexes[k] = tri->indexes[k];
@@ -287,14 +287,14 @@ idRenderModel *idRenderWorldLocal::ParseShadowModel( idLexer *src ) {
 		} else {
 			memcpy( indexData, tri->indexes, tri->numIndexes * sizeof( glIndex_t ) );
 		}
-		tri->xenonGeometry.indexes.baseVertexIndex = 0;
-		tri->xenonGeometry.indexes.unknown08 = 0;
-		tri->xenonGeometry.indexes.startIndex = 0;
-		tri->xenonGeometry.indexes.numIndexes = tri->numIndexes;
-		tri->xenonGeometry.indexes.primitiveCount = tri->numIndexes / 3;
+		tri->xenonIndexes.baseVertexIndex = 0;
+		tri->xenonIndexes.unknown08 = 0;
+		tri->xenonIndexes.startIndex = 0;
+		tri->xenonIndexes.numIndexes = tri->numIndexes;
+		tri->xenonIndexes.primitiveCount = tri->numIndexes / 3;
 		tri->bufferUsage = 0x800000;
-		tri->xenonGeometry.vertexes.buffer->Unlock();
-		tri->xenonGeometry.indexes.buffer->Unlock();
+		tri->xenonVertexes.buffer->Unlock();
+		tri->xenonIndexes.buffer->Unlock();
 	}
 #endif
 

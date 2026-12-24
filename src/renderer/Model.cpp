@@ -2438,20 +2438,20 @@ void idRenderModelStatic::VenomRenderModel1( void ) {
 		return;
 	}
 
-	xenonGeometry.vertexes.firstVertex = 0;
-	xenonGeometry.vertexes.numVertexes = numVerts;
-	xenonGeometry.indexes.unknown08 = 0;
-	xenonGeometry.indexes.startIndex = 0;
-	xenonGeometry.indexes.numIndexes = numIndexes;
-	xenonGeometry.indexes.primitiveCount = numIndexes / 3;
-	renderDevice.CreateVertexStream( &xenonGeometry.vertexes );
-	renderDevice.CreateIndexStream( &xenonGeometry.indexes );
+	xenonVertexes.firstVertex = 0;
+	xenonVertexes.numVertexes = numVerts;
+	xenonIndexes.unknown08 = 0;
+	xenonIndexes.startIndex = 0;
+	xenonIndexes.numIndexes = numIndexes;
+	xenonIndexes.primitiveCount = numIndexes / 3;
+	renderDevice.CreateVertexStream( &xenonVertexes );
+	renderDevice.CreateIndexStream( &xenonIndexes );
 
-	int indexSize = xenonGeometry.indexes.indexSize;
+	int indexSize = xenonIndexes.indexSize;
 	byte *vertexData;
 	byte *indexData;
-	xenonGeometry.vertexes.buffer->Lock( 0, 0, (void **)&vertexData, 0 );
-	xenonGeometry.indexes.buffer->Lock( 0, 0, (void **)&indexData, 0 );
+	xenonVertexes.buffer->Lock( 0, 0, (void **)&vertexData, 0 );
+	xenonIndexes.buffer->Lock( 0, 0, (void **)&indexData, 0 );
 	xenonIndexOffset = 0;
 	xenonVertexOffset = 0;
 
@@ -2469,32 +2469,32 @@ void idRenderModelStatic::VenomRenderModel1( void ) {
 			} else {
 				memcpy( indexData, surf->geometry->indexes, surf->geometry->numIndexes * sizeof( glIndex_t ) );
 			}
-			surf->geometry->xenonGeometry.vertexes.buffer = xenonGeometry.vertexes.buffer;
-			surf->geometry->xenonGeometry.vertexes.firstVertex = xenonVertexOffset;
-			surf->geometry->xenonGeometry.vertexes.numVertexes = surf->geometry->numVerts;
-			surf->geometry->xenonGeometry.vertexes.stride = xenonGeometry.vertexes.stride;
-			surf->geometry->xenonGeometry.indexes.buffer = xenonGeometry.indexes.buffer;
-			surf->geometry->xenonGeometry.indexes.loaded = false;
-			surf->geometry->xenonGeometry.indexes.baseVertexIndex = xenonVertexOffset;
-			surf->geometry->xenonGeometry.indexes.unknown08 = 0;
-			surf->geometry->xenonGeometry.indexes.startIndex = xenonIndexOffset;
-			surf->geometry->xenonGeometry.indexes.numIndexes = surf->geometry->numIndexes;
-			surf->geometry->xenonGeometry.indexes.primitiveCount = surf->geometry->numIndexes / 3;
-			surf->geometry->xenonGeometry.indexes.indexSize = xenonGeometry.indexes.indexSize;
+			surf->geometry->xenonVertexes.buffer = xenonVertexes.buffer;
+			surf->geometry->xenonVertexes.firstVertex = xenonVertexOffset;
+			surf->geometry->xenonVertexes.numVertexes = surf->geometry->numVerts;
+			surf->geometry->xenonVertexes.stride = xenonVertexes.stride;
+			surf->geometry->xenonIndexes.buffer = xenonIndexes.buffer;
+			surf->geometry->xenonIndexes.loaded = false;
+			surf->geometry->xenonIndexes.baseVertexIndex = xenonVertexOffset;
+			surf->geometry->xenonIndexes.unknown08 = 0;
+			surf->geometry->xenonIndexes.startIndex = xenonIndexOffset;
+			surf->geometry->xenonIndexes.numIndexes = surf->geometry->numIndexes;
+			surf->geometry->xenonIndexes.primitiveCount = surf->geometry->numIndexes / 3;
+			surf->geometry->xenonIndexes.indexSize = xenonIndexes.indexSize;
 			surf->geometry->bufferUsage = xenonUnknown50;
 			xenonVertexOffset += surf->geometry->numVerts;
 			xenonIndexOffset += surf->geometry->numIndexes;
 			vertexData += surf->geometry->numVerts * sizeof( idDrawVert );
 			indexData += surf->geometry->numIndexes * indexSize;
 		} else {
-			surf->geometry->xenonGeometry.vertexes.buffer = NULL;
-			memset( &surf->geometry->xenonGeometry.indexes, 0, sizeof( surf->geometry->xenonGeometry.indexes ) );
-			surf->geometry->xenonGeometry.indexes.buffer = NULL;
+			surf->geometry->xenonVertexes.buffer = NULL;
+			memset( &surf->geometry->xenonIndexes, 0, sizeof( surf->geometry->xenonIndexes ) );
+			surf->geometry->xenonIndexes.buffer = NULL;
 		}
 	}
 
-	xenonGeometry.vertexes.buffer->Unlock();
-	xenonGeometry.indexes.buffer->Unlock();
+	xenonVertexes.buffer->Unlock();
+	xenonIndexes.buffer->Unlock();
 	xenonUnknown48 = true;
 	xenonState = 1;
 }
@@ -2513,19 +2513,19 @@ void idRenderModelStatic::VenomRenderModel2( void ) {
 
 	for ( int i = 0 ; i < surfaces.Num() ; i++ ) {
 		srfTriangles_t *tri = surfaces[i].geometry;
-		if ( tri->xenonGeometry.vertexes.loaded ) {
-			renderDevice.ReleaseVertexStream( &tri->xenonGeometry.vertexes );
+		if ( tri->xenonVertexes.loaded ) {
+			renderDevice.ReleaseVertexStream( &tri->xenonVertexes );
 		}
-		if ( tri->xenonGeometry.indexes.loaded ) {
-			renderDevice.ReleaseIndexStream( &tri->xenonGeometry.indexes );
+		if ( tri->xenonIndexes.loaded ) {
+			renderDevice.ReleaseIndexStream( &tri->xenonIndexes );
 		}
 	}
 
-	if ( xenonGeometry.vertexes.buffer ) {
-		renderDevice.ReleaseVertexStream( &xenonGeometry.vertexes );
+	if ( xenonVertexes.buffer ) {
+		renderDevice.ReleaseVertexStream( &xenonVertexes );
 	}
-	if ( xenonGeometry.indexes.buffer ) {
-		renderDevice.ReleaseIndexStream( &xenonGeometry.indexes );
+	if ( xenonIndexes.buffer ) {
+		renderDevice.ReleaseIndexStream( &xenonIndexes );
 	}
 	xenonUnknown48 = false;
 
@@ -2547,7 +2547,7 @@ void idRenderModelStatic::VenomRenderModel3( void ) {
 		renderDevice.AcquireThreadOwnership( 0 );
 	}
 
-	if ( xenonState == 1 && xenonGeometry.vertexes.buffer ) {
+	if ( xenonState == 1 && xenonVertexes.buffer ) {
 		VenomRenderModel2();
 	}
 
