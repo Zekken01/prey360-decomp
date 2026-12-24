@@ -26,7 +26,6 @@
    2     48     48 8215cb58 ?GetSuperclass@idClass@@QBAPBDXZ
    2    456    456 8270c110 ?Time@idWindow@@IAAXXZ
    2    700    700 828c2418 ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
-   2   1312   1312 8287b5e0 ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
    2   1392   1392 824104a0 ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
    2   3860   3860 826c45b0 ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    2   6860   6860 827c8a00 ?MountContent@vxPak@@QAA_NKPA_K@Z
@@ -62,6 +61,7 @@
    4     72     68 82746cd0 ?Clear@?$idList@VidRectangle@@@@QAAXXZ
    4     88     92 8260d700 ?NumSyncedAnims@idAnimBlend@@QBAHXZ
    4    120    136 829353c8 ??__FrenderDevice@@YAXXZ
+   4    656    656 828f1eb8 ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
    4   2216   2216 828e1528 ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
    4   2440   2440 827c0090 ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
    4   3416   3416 828e4428 ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
@@ -93,7 +93,6 @@
    7     80     88 823139e0 ??4idWinFloat@@QAAAAV0@ABV0@@Z
    7    120    104 8291a2c8 ??0gameVersion_s@@QAA@XZ
    7    148    164 82869c80 ?R_BeamNormalize@@YAXAAVidVec3@@@Z
-   7    568    568 8286d2e8 ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
    7    932    932 828cb168 ?R_CalcPointCull@@YAXPBUsrfTriangles_s@@QBVidPlane@@PAG@Z
    7   2480   2480 827b1f38 ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
    8     36     64 82181df0 powf
@@ -104,7 +103,6 @@
    8     84     72 8231bef0 ?GetUnsignedLongValue@idToken@@QAAKXZ
    8    100    104 824cc648 ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
    8    112     80 8257e3b0 ?SetReturnType@idTypeDef@@QAAXPAV1@@Z
-   8    420    420 828327e0 ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
    8   4260   4260 8280a0e8 ?PollLeaderboard@vxSaveGame@@QAAHXZ
    9     64     68 8277dec8 ?SetAngles@idEntity@@QAAXABVidAngles@@@Z
    9     72     84 82477530 ??0hhSunbeamFireController@@QAA@XZ
@@ -145,7 +143,6 @@
   16    108    108 8292da88 ??__EAA_MinDist@@YAXXZ
   16    108    108 8292dc48 ??__E?Type@hhWeaponFireController@@2VidTypeInfo@@A@@YAXXZ
   16    144    204 821227f8 ?RemoveAllEntities@idMapFile@@QAAXXZ
-  16    480    480 827cb2b8 ?SetPath@CVenomPakEntry@@QAAXPBD_N@Z
   16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
   16    528    528 8276de10 ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
   17     72     52 8215f2e8 ??0SpeechTokens@hhAISpeechHandler@@QAA@XZ

@@ -978,3 +978,37 @@ Other findings of this round:
 - `BoundsForRotation` (0x828DF808) and `CollisionBetweenEdgeBounds` (0x828E0968) are written but were not tracked; they
   differ in load and operand order.
 
+### Parameters every caller passes as the same constant
+
+The linker propagates such a constant into the function and drops the code that depends on it. The dropped code has been
+numbered by then, so it still changes the order of operands and registers, exactly like the "missing locals" above. The
+register of the parameter is still loaded at every call, which is how to find them: `tools/constargs.py` lists them.
+
+- `CVenomPakEntry::SetPath( const char *, bool )` is always called with true and puts the base path in front;
+  `SetName( const idStr &, bool )` is always called with false and does not. With `if ( addBasePath ) { ... } else { ... }` in
+  both, both are equal. Such a branch needs a reason in the calls and in the code that is left; it must not be invented.
+- Still open with a constant parameter: `vxVideoTexture::Draw( 0 )`. Using it as frame flags, time, lock level or lock
+  flags, or render target index changes nothing; a branch that writes `current` changes the code but not the right way.
+- Test these in whole-program links. In a small link the function is exported, so its parameters are unknown.
+
+### Vector code
+
+- Venom wrote it with `XMVECTOR` values filled member by member (`v.v[0] = ...; v.v[1] = ...;`) and the inline functions of
+  `xboxmath.h` (`XMLoadFloat3`, `XMLoadFloat4`, `XMVector3Dot`), not with aligned float arrays and `__lvx`.
+  `idParticleStage::ParticleColors`, `idSIMD_Xenon::Dot` (planes) and `BlendJoints` are equal that way.
+- `BoundsForPointRotation` differs in two swapped register pairs, `BoundsForRotation` still in the order of instructions.
+- `tools/vmx.py` decodes the VMX128 instructions, which capstone does not know, and lists values by data flow.
+- A small link shares the base registers of float constants like the whole program only if `Physics_Player.cpp` is in it.
+  `tools/context.py` adds it to every link. Why is unknown.
+
+### Library code on the open list
+
+`std::length_error`'s constructor at 0x822E31B8 is byte-identical to the one in `libcpMT.lib` and lies among that library's
+functions, so it is library code and not Prey's. The other `std::` functions on the list lie in the link-time block and are
+Prey's copies.
+
+### Callers that are gone
+
+`vxPlayerList::SetTalking` and `vxPakMap::AddFile( const char *, unsigned int )` keep tests in retail that our linker drops,
+because every call left in retail passes constants. The linker looks at all callers before `/OPT:REF` removes unused functions,
+so retail's source had one more caller, with a variable, in a function that was then removed. It cannot be recovered.

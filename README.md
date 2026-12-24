@@ -10,20 +10,20 @@ The target is the retail `default.xex`, linked on 2006-06-08 with Xbox 360 XDK 2
 XDK libraries, which are linked in as shipped and never need decompiling, that is almost nine tenths of
 the code there is to write (95%).
 
-![done](https://img.shields.io/badge/done-63.7%25-brightgreen) ![close](https://img.shields.io/badge/close-3.4%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.0%25-red)
+![done](https://img.shields.io/badge/done-63.8%25-brightgreen) ![close](https://img.shields.io/badge/close-3.3%25-yellow) ![XDK](https://img.shields.io/badge/XDK%20libraries-32.8%25-lightgrey) ![not started](https://img.shields.io/badge/not%20started-0.0%25-red)
 
 The retail code is 8.47 MB in 24,297 functions. It splits like this:
 
 | State | Share of retail code | Functions | What it means |
 |---|---|---|---|
-| **Done** | 63.7% | 17,574 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,637 are already byte-identical). |
-| **Close** | 3.4% | 105 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
+| **Done** | 63.8% | 17,578 | Our source compiles to the same machine code as retail. Most differ only in addresses, which change once everything is linked in the same order (3,636 are already byte-identical). |
+| **Close** | 3.3% | 101 | We have the source and know which retail function it is, but the compiled code still differs: a struct layout, a changed line, or a Venom edit not found yet. |
 | **XDK libraries** | 32.8% | 6,658 | Microsoft's C runtime, D3D, XAudio and system libraries. Linked as shipped; nothing to write. |
 | **Not started** | 0.0% | 60 | Retail functions we have not tied to any source yet: small leftovers, most of them in the renderer and the network layer. |
 
 "Done" counts a function that is equal in any of three test links. The strictest measure is the one link built the way
-retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,307 functions, 5.25 MB, are equal there.
-About 101 functions (288 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
+retail was (compiled with `/Gy-`, linked from `main` with `/OPT:REF`): 15,311 functions, 5.26 MB, are equal there.
+About 97 functions (285 KB) still differ in it; `config/open.txt` lists them, and `tools/real.py` makes that list.
 
 "Done" and "Close" come from `tools/coverage.py`, which looks for each function of our linked image in
 retail. Retail keeps every copy of a repeated function (a header constant's initialiser is there once
@@ -128,6 +128,8 @@ python tools/quick.py - <symbol> <retail VA>                             # one f
 | `tools/fastperm.py` | Compares and searches one function without linking, up to 25 trials a second. |
 | `tools/firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
 | `tools/commuted.py` | Lists functions that differ from retail only in commutative operand order. They still count as not matching. |
+| `tools/constargs.py` | Lists parameters that every caller passes as the same constant: a branch that depends on one is missing from retail but still changes its code. |
+| `tools/padscan.py` | Diagnosis: how many more locals would make a function equal. The filler never goes into the source. |
 | `tools/campaign.py` | Tries the declaration variants of `localorder.py` on every near-miss function at once, one variant each per full link. |
 | `tools/xdksamples.py` | Copies two sample classes from your XDK and applies Venom's changes to them. |
 | `tools/localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |

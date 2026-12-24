@@ -2163,7 +2163,6 @@
 827c8758   3 NONE   CALLED   ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
 827c8a00   3 NONE   CALLED   ?MountContent@vxPak@@QAA_NKPA_K@Z
 827ca8e8   9 NONE   CALLED   ?Open@vxPak@@QAA_NPBD@Z
-827cb2b8   3 NONE   CALLED   ?SetPath@CVenomPakEntry@@QAAXPBD_N@Z
 827cbb40   0 ?      PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
 827ceb80   0 NONE   PAIRED   ?JoinMatch@vxLive@@QAA_NH_N@Z
 827cf708   3 NONE   CALLED   ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
@@ -2269,7 +2268,6 @@
 8282c698   3 MULTI  RESOLVED ?FreeData@idDeclSkin@@UAAXXZ
 8282cfe0   3 MULTI  RESOLVED ?DefaultDefinition@hhDeclBeam@@UBAPBDXZ
 8282cff0   3 NONE   RESOLVED ??0hhDeclBeam@@QAA@XZ
-828327e0   3 NONE   CALLED   ?ParticleColors@idParticleStage@@QBAXPAUparticleGen_t@@PAVidDrawVert@@@Z
 82832988   3 MULTI  RESOLVED ?DefaultDefinition@idDeclParticle@@UBAPBDXZ
 82833958   3 NONE   RESOLVED ?ParticleOrigin@idParticleStage@@QBAXPAUparticleGen_t@@AAVidVec3@@@Z
 82834478   3 NONE   RESOLVED ?ParticleVerts@idParticleStage@@QBAHPAUparticleGen_t@@VidVec3@@PAVidDrawVert@@@Z
@@ -2342,7 +2340,6 @@
 8286c918   3 MULTI  RESOLVED ?Clamp@idSIMD_Xenon@@UAIXPAMPBMMMH@Z
 8286cb70   3 MULTI  RESOLVED ?CmpLT@idSIMD_Xenon@@UAIXPAEEPBMMH@Z
 8286d0e8   3 MULTI  RESOLVED ?MinMax@idSIMD_Xenon@@UAIXAAM0PBMH@Z
-8286d2e8   3 NONE   CALLED   ?Dot@idSIMD_Xenon@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
 8286d520   3 MULTI  RESOLVED ?MulSub@idSIMD_Xenon@@UAIXPAMPBM1H@Z
 8286d6d8   3 MULTI  RESOLVED ?MulSub@idSIMD_Xenon@@UAIXPAMMPBMH@Z
 8286d868   3 MULTI  RESOLVED ?MulAdd@idSIMD_Xenon@@UAIXPAMPBM1H@Z
@@ -2379,7 +2376,6 @@
 8287afe8   3 MULTI  RESOLVED ?CreateSpecularTextureCoords@idSIMD_Xenon@@UAIXPAVidVec4@@ABVidVec3@@1PBVidDrawVert@@HPBHH@Z
 8287b1a0   3 MULTI  RESOLVED ?CreateTextureSpaceLightVectors@idSIMD_Xenon@@UAIXPAVidVec3@@ABV2@PBVidDrawVert@@HPBHH@Z
 8287b548   3 MULTI  RESOLVED ?ConvertJointMatsToJointQuats@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBVidJointMat@@H@Z
-8287b5e0   3 NONE   CALLED   ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
 8287bb70   3 MULTI  RESOLVED ?MixSoundSixSpeakerStereo@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
 8287c070   3 MULTI  RESOLVED ?MixSoundSixSpeakerMono@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
 8287c560   3 MULTI  RESOLVED ?MixSoundTwoSpeakerStereo@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
