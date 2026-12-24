@@ -354,8 +354,11 @@ int vxPakMap::GetNumFiles( unsigned int cat ) const {
 vxPakMap::NameStartsWith
 ===========
 */
-int vxPakMap::NameStartsWith( const char *text ) const {
-	return name.Find( text, false ) == 0;
+bool vxPakMap::NameStartsWith( const char *text ) const {
+	if ( name.Find( text, false ) == 0 ) {
+		return true;
+	}
+	return false;
 }
 
 /*
@@ -899,8 +902,7 @@ vxPak::FindMap
 vxPakMap *vxPak::FindMap( const idStr &name ) {
 	for ( int i = 0; i < maps.Num(); i++ ) {
 		vxPakMap *map = maps[i];
-		const bool &found = ( map->name.Find( name.c_str(), false ) == 0 );
-		if ( found ) {
+		if ( map->NameStartsWith( name.c_str() ) ) {
 			return maps[i];
 		}
 	}

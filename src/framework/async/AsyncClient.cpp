@@ -1134,13 +1134,7 @@ void idAsyncClient::ProcessReliableServerMessages( void ) {
 						}
 						vxLive::GetInstance()->SetScore( i, gameLocal.mpGame.playerState[ i ].fragCount, gameLocal.mpGame.playerState[ i ].wins, gameLocal.mpGame.playerState[ i ].teamFragCount, winner );
 					}
-					vxLive *live = vxLive::GetInstance();
-					if ( live->isHost ) {
-						live->hostState = 11;
-					} else {
-						live->local.state = 9;
-					}
-					live->MatchEnd();
+					vxLive::GetInstance()->LeaveMatch();
 					cmdSystem->BufferCommandText( CMD_EXEC_NOW, "Disconnect" );
 					idAsyncNetwork::Stop();
 #else

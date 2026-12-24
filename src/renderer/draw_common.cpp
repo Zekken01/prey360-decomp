@@ -1608,8 +1608,7 @@ ID_INLINE void RB_SetVertexParms( const newShaderStage_t *newStage, const float 
 		parm[1] = regs[ newStage->vertexParms[i][1] ];
 		parm[2] = regs[ newStage->vertexParms[i][2] ];
 		parm[3] = regs[ newStage->vertexParms[i][3] ];
-		int index = 18 + i;		// an int here gives the address arithmetic of retail
-		renderDevice.GetDevice()->SetVertexShaderConstantF( index, parm, 1 );
+		renderDevice.SetVertexShaderConstant( 18 + i, parm, 1 );
 	}
 }
 #endif
@@ -3348,7 +3347,7 @@ void RB_RenderGlowImage( const void *data ) {
 		return;
 	}
 
-	renderDevice.GetDevice()->Resolve( 0, NULL, renderDevice.GetUnknownTexture5D4(), NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.ResolveTo( 0 );
 	globalImages->glowScreenImage->CopyFramebuffer( 0, 0, cmd->width, cmd->height, false );
 	globalImages->glowScreenImage->Bind();
 
@@ -3385,7 +3384,7 @@ void RB_RenderGlowImage( const void *data ) {
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();
 
-	renderDevice.GetDevice()->Resolve( 0, NULL, renderDevice.GetUnknownTexture5D8(), NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.ResolveTo( 1 );
 	globalImages->glowCompositeImage->CopyFramebuffer( 0, 0, size, size, false );
 	globalImages->glowCompositeImage->Bind();
 	renderDevice.DrawBlurred( 1 );
@@ -3397,7 +3396,7 @@ void RB_RenderGlowImage( const void *data ) {
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();
 
-	renderDevice.GetDevice()->Resolve( 0, NULL, renderDevice.GetUnknownTexture5D8(), NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	renderDevice.ResolveTo( 1 );
 	GL_State( GLS_DEPTHFUNC_ALWAYS );
 }
 #else

@@ -273,7 +273,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		parm[1] = regs[ din->customStage->vertexParms[i][1] ];
 		parm[2] = regs[ din->customStage->vertexParms[i][2] ];
 		parm[3] = regs[ din->customStage->vertexParms[i][3] ];
-		renderDevice.GetDevice()->SetVertexShaderConstantF( 18 + i, parm, 1 );
+		renderDevice.SetVertexShaderConstant( 18 + i, parm, 1 );
 	}
 	for ( i = 0; i < din->customStage->numFragmentParms; i++ ) {
 		const float *regs = din->surf->shaderRegisters;
@@ -281,7 +281,7 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 		parm[1] = regs[ din->customStage->fragmentParms[i][1] ];
 		parm[2] = regs[ din->customStage->fragmentParms[i][2] ];
 		parm[3] = regs[ din->customStage->fragmentParms[i][3] ];
-		renderDevice.GetDevice()->SetPixelShaderConstantF( 8 + i, parm, 1 );
+		renderDevice.SetPixelShaderConstant( 8 + i, parm, 1 );
 	}
 
 	GL_SelectTextureNoClient( 2 );

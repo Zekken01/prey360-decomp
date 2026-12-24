@@ -1919,13 +1919,7 @@ void idMultiplayerGame::Run() {
 				xenonMenuReason.reason = 1;
 				xenonMenuReason.param = 0;
 			}
-			vxLive *live = vxLive::GetInstance();
-			if ( live->isHost ) {
-				live->hostState = 11;
-			} else {
-				live->local.state = 9;
-			}
-			live->MatchEnd();
+			vxLive::GetInstance()->LeaveMatch();
 			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "Disconnect" );
 			idAsyncNetwork::Stop();
 			NewState( WAITLOBBY );

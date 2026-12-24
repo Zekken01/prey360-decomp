@@ -93,7 +93,7 @@ public:
 	idStr				GetFile( int index, unsigned int cat ) const;	// 0x827CB840
 	bool				AddFile( const char *file, unsigned int cat );	// 0x827CB938
 	bool				AddFile( const idStr &file, unsigned int cat );	// 0x827CBA90 (LTCG copy for cat 1)
-	int					NameStartsWith( const char *text ) const;	// 0x827CB6B8, no callers. UNVERIFIED
+	bool				NameStartsWith( const char *text ) const;	// 0x827CB6B8
 
 	void				Clear( void ) { for ( int i = 0; i < VX_PAK_CATEGORIES + 1; i++ ) { numFiles[i] = 0; } }
 
