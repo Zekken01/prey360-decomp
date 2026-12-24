@@ -2152,7 +2152,7 @@ ID_INLINE int idSessionLocal::ProfileStep( int controller ) {		// name UNVERIFIE
 		vxStats::GetInstance()->unknownBA4 = true;
 		if ( fileSystem->VenomStartContent( controller ) ) {
 			xenonUnknownC0 = 9;
-			return false;
+			goto notReady;
 		}
 	} else if ( xenonUnknownC0 == 0 ) {
 		xenonUnknownC0 = xenonSaveGame.StartReadProfile() ? 1 : 3;
@@ -2240,7 +2240,7 @@ enumerate:
 		cvarSystem->SetCVarInteger( "ven_autosave", 2 );
 		if ( fileSystem->VenomStartContent( controller ) ) {
 			xenonUnknownC0 = 9;
-			return false;
+			goto notReady;
 		}
 	} else if ( xenonUnknownC0 == 6 ) {
 		int result = xenonSaveGame.PollAutosaveDevice();
