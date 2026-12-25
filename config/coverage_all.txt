@@ -10737,24 +10737,24 @@
 82503a68   1920 OURS    ?Event_PostSpawn@hhProxDoor@@UAAXXZ
 825041e8      8 OURS    ?CreateInstance@hhProxDoorTranslator@@SAPAVidClass@@XZ
 825041f0    148 OURS    ?CreateInstance@hhProxDoorTranslator@@SAPAVidClass@@XZ
-82504284      8 OURS    __catch$1740039 (a copy)
-8250428c     20 OURS    __catch$1740039 (a copy)
+82504284      8 OURS    __catch$1800863 (a copy)
+8250428c     20 OURS    __catch$1800863 (a copy)
 825042a0    140 OURS    ?Event_Activate@hhProxDoor@@QAAXPAVidEntity@@@Z
 82504330   1024 OURS    ?Restore@hhProxDoor@@QAAXPAVidRestoreGame@@@Z
 82504730    160 OURS    ??1hhProxDoor@@UAA@XZ
 825047d0    128 OURS    ??0hhProxDoor@@QAA@XZ
 82504850      8 OURS    ?CreateInstance@hhProxDoor@@SAPAVidClass@@XZ
 82504858     92 OURS    ?CreateInstance@hhProxDoor@@SAPAVidClass@@XZ
-825048b4      8 OURS    __catch$1739989 (a copy)
-825048bc     20 OURS    __catch$1739989 (a copy)
+825048b4      8 OURS    __catch$1740039 (a copy)
+825048bc     20 OURS    __catch$1740039 (a copy)
 825048d0      8 OURS    ?CreateInstance@hhProxDoorRotMaster@@SAPAVidClass@@XZ
 825048d8    196 OURS    ?CreateInstance@hhProxDoorRotMaster@@SAPAVidClass@@XZ
-8250499c      8 OURS    __catch$1739931 (a copy)
-825049a4     20 OURS    __catch$1739931 (a copy)
+8250499c      8 OURS    __catch$1739989 (a copy)
+825049a4     20 OURS    __catch$1739989 (a copy)
 825049b8      8 OURS    ?CreateInstance@hhProxDoorRotator@@SAPAVidClass@@XZ
 825049c0    152 OURS    ?CreateInstance@hhProxDoorRotator@@SAPAVidClass@@XZ
-82504a58      8 OURS    __catch$1689515 (a copy)
-82504a60     20 OURS    __catch$1689515 (a copy)
+82504a58      8 OURS    __catch$1739931 (a copy)
+82504a60     20 OURS    __catch$1739931 (a copy)
 82504a78   1068 OURS    ?Event_PostSpawn@hhProxDoorRotator@@UAAXXZ
 82504ea8   1112 OURS    ?ReadFromSnapshot@hhProxDoorRotMaster@@UAAXABVidBitMsgDelta@@@Z
 82505300    764 OURS    ?ReadFromSnapshot@hhProxDoorRotator@@UAAXABVidBitMsgDelta@@@Z
@@ -10764,8 +10764,8 @@
 82505c58     12 OURS    ?GetType@hhPortalFrame@@UBAPAVidTypeInfo@@XZ
 82505c68     40 OURS    ?Spawn@hhPortalFrame@@QAAXXZ
 82505c90    124 OURS    ?CreateInstance@hhPortalFrame@@SAPAVidClass@@XZ
-82505d0c      8 OURS    __catch$1689233 (a copy)
-82505d14     20 OURS    __catch$1689233 (a copy)
+82505d0c      8 OURS    __catch$1689515 (a copy)
+82505d14     20 OURS    __catch$1689515 (a copy)
 82505d28     32 OURS    ?Event_PortalSparkEnd@hhPortal@@IAAXXZ
 82505d48     52 OURS    ?CheckPortal@hhPortal@@UAA_NPBVidEntity@@H@Z
 82505d80     28 OURS    ?ClientPredictionThink@hhPortal@@UAAXXZ
@@ -10801,16 +10801,16 @@
 825098f8   1128 OURS    ?AttemptPortal@hhPortal@@QAA_NAAVidPlane@@PAVidEntity@@VidVec3@@2@Z
 82509d60      8 OURS    ?CreateInstance@hhArtificialPortal@@SAPAVidClass@@XZ
 82509d68    124 OURS    ?CreateInstance@hhArtificialPortal@@SAPAVidClass@@XZ
-82509de4      8 OURS    __catch$1688861 (a copy)
-82509dec     20 OURS    __catch$1688861 (a copy)
+82509de4      8 OURS    __catch$1689233 (a copy)
+82509dec     20 OURS    __catch$1689233 (a copy)
 82509e00    220 OURS    ?PortalProjectile@hhPortal@@QAAXPAVhhProjectile@@VidVec3@@1@Z
 82509ee0   2136 OURS    ?Think@hhPortal@@UAAXXZ
 8250a738    336 OURS    ??1hhPortal@@UAA@XZ
 8250a888    112 OURS    ??0hhPortal@@QAA@XZ
 8250a8f8      8 OURS    ?CreateInstance@hhPortal@@SAPAVidClass@@XZ
 8250a900     92 OURS    ?CreateInstance@hhPortal@@SAPAVidClass@@XZ
-8250a95c      8 OURS    __catch$772808 (a copy)
-8250a964     20 OURS    __catch$772808 (a copy)
+8250a95c      8 OURS    __catch$1688861 (a copy)
+8250a964     20 OURS    __catch$1688861 (a copy)
 8250a978     12 OURS    ?GetType@hhPoker@@UBAPAVidTypeInfo@@XZ
 8250a988     92 OURS    ?SuitOfMaxCount@hhPokerHand@@QAAHXZ
 8250a9e8     76 OURS    ?NumUniqueSuits@hhPokerHand@@QAAHXZ
@@ -10834,8 +10834,8 @@
 8250b9d0     84 OURS    ??0hhPokerHand@@QAA@XZ
 8250ba28      8 OURS    ?CreateInstance@hhPokerHand@@SAPAVidClass@@XZ
 8250ba30     92 OURS    ?CreateInstance@hhPokerHand@@SAPAVidClass@@XZ
-8250ba8c      8 OURS    __catch$1800529 (a copy)
-8250ba94     20 OURS    __catch$1800529 (a copy)
+8250ba8c      8 OURS    __catch$772808 (a copy)
+8250ba94     20 OURS    __catch$772808 (a copy)
 8250baa8   2872 OURS    ?BestHand@hhPoker@@QAAXM@Z
 8250c5e0     84 OURS    ?UpdateView@hhPoker@@QAAXXZ
 8250c638    248 OURS    ?DecBet@hhPoker@@QAAXXZ
@@ -10862,8 +10862,8 @@
 8250da28   1172 OURS    ?SpawnMine@hhPodSpawner@@UAAXXZ
 8250dec0      8 OURS    ?CreateInstance@hhPodSpawner@@SAPAVidClass@@XZ
 8250dec8    140 OURS    ?CreateInstance@hhPodSpawner@@SAPAVidClass@@XZ
-8250df54      8 OURS    __catch$1688403 (a copy)
-8250df5c     20 OURS    __catch$1688403 (a copy)
+8250df54      8 OURS    __catch$1800529 (a copy)
+8250df5c     20 OURS    __catch$1800529 (a copy)
 8250df70     12 OURS    ?GetType@hhPod@@UBAPAVidTypeInfo@@XZ
 8250df80    148 OURS    ?Restore@hhPod@@QAAXPAVidRestoreGame@@@Z
 8250e018    148 OURS    ?Save@hhPod@@QBAXPAVidSaveGame@@@Z
@@ -10878,8 +10878,8 @@
 8250e8e8    148 OURS    ??0hhPod@@QAA@XZ
 8250e980      8 OURS    ?CreateInstance@hhPod@@SAPAVidClass@@XZ
 8250e988     92 OURS    ?CreateInstance@hhPod@@SAPAVidClass@@XZ
-8250e9e4      8 OURS    __catch$1800168 (a copy)
-8250e9ec     20 OURS    __catch$1800168 (a copy)
+8250e9e4      8 OURS    __catch$1688403 (a copy)
+8250e9ec     20 OURS    __catch$1688403 (a copy)
 8250ea00      8 OURS    ?SetLetterBox@hhPlayerView@@QAAX_N@Z
 8250ea08    232 OURS    ?ApplyLetterBox@hhPlayerView@@IAAXPBUrenderView_s@@@Z
 8250eaf0     88 OURS    ?Hermite@@YAMMMMMM@Z
@@ -11091,8 +11091,8 @@
 8252a918    828 OURS    ??0hhPlayer@@QAA@XZ
 8252ac58      8 OURS    ?CreateInstance@hhPlayer@@SAPAVidClass@@XZ
 8252ac60     92 OURS    ?CreateInstance@hhPlayer@@SAPAVidClass@@XZ
-8252acbc      8 OURS    __catch$1687883 (a copy)
-8252acc4     20 OURS    __catch$1687883 (a copy)
+8252acbc      8 OURS    __catch$1800168 (a copy)
+8252acc4     20 OURS    __catch$1800168 (a copy)
 8252acd8     96 OURS    ??0hhArtificialPlayer@@QAA@XZ
 8252ad38      8 OURS    ?Event_Resurrect@hhPlayer@@IAAXXZ
 8252ad40   3840 OURS    ?ReadFromSnapshot@hhPlayer@@UAAXABVidBitMsgDelta@@@Z
@@ -11100,8 +11100,8 @@
 8252bf90   1436 OURS    ?StartSpiritWalk@hhPlayer@@QAAX_N_N@Z
 8252c530      8 OURS    ?CreateInstance@hhArtificialPlayer@@SAPAVidClass@@XZ
 8252c538     92 OURS    ?CreateInstance@hhArtificialPlayer@@SAPAVidClass@@XZ
-8252c594      8 OURS    __catch$1828263 (a copy)
-8252c59c     20 OURS    __catch$1828263 (a copy)
+8252c594      8 OURS    __catch$1687883 (a copy)
+8252c59c     20 OURS    __catch$1687883 (a copy)
 8252c5b0    308 OURS    ?ReadFromSnapshot@hhArtificialPlayer@@UAAXABVidBitMsgDelta@@@Z
 8252c6e8    536 OURS    ?Possess@hhPlayer@@UAAXPAVidEntity@@@Z
 8252c900    232 OURS    ?ToggleSpiritWalk@hhPlayer@@QAAXXZ
@@ -11123,14 +11123,14 @@
 8252dc38    216 OURS    ??1hhOrganTrigger@@UAA@XZ
 8252dd10      8 OURS    ?CreateInstance@hhOrganTrigger@@SAPAVidClass@@XZ
 8252dd18    132 OURS    ?CreateInstance@hhOrganTrigger@@SAPAVidClass@@XZ
-8252dd9c      8 OURS    __catch$1827482 (a copy)
-8252dda4     20 OURS    __catch$1827482 (a copy)
+8252dd9c      8 OURS    __catch$1828263 (a copy)
+8252dda4     20 OURS    __catch$1828263 (a copy)
 8252ddb8     12 OURS    ?GetType@hhNote@@UBAPAVidTypeInfo@@XZ
 8252ddc8    328 OURS    ?Spawn@hhNote@@QAAXXZ
 8252df10      8 OURS    ?CreateInstance@hhNote@@SAPAVidClass@@XZ
 8252df18    124 OURS    ?CreateInstance@hhNote@@SAPAVidClass@@XZ
-8252df94      8 OURS    __catch$1799702 (a copy)
-8252df9c     20 OURS    __catch$1799702 (a copy)
+8252df94      8 OURS    __catch$1827482 (a copy)
+8252df9c     20 OURS    __catch$1827482 (a copy)
 8252dfb0      4 OURS    ?Spawn@hhExplodeMoverOrigin@@QAAXXZ
 8252dfb8     12 OURS    ?GetType@hhExplodeMoverOrigin@@UBAPAVidTypeInfo@@XZ
 8252dfc8     12 OURS    ?GetType@hhExplodeMover@@UBAPAVidTypeInfo@@XZ
@@ -11151,22 +11151,22 @@
 8252ebf8    332 OURS    ?Restore@hhMoverWallwalk@@QAAXPAVidRestoreGame@@@Z
 8252ed48      8 OURS    ?CreateInstance@hhExplodeMoverOrigin@@SAPAVidClass@@XZ
 8252ed50    124 OURS    ?CreateInstance@hhExplodeMoverOrigin@@SAPAVidClass@@XZ
-8252edcc      8 OURS    __catch$1686182 (a copy)
-8252edd4     20 OURS    __catch$1686182 (a copy)
+8252edcc      8 OURS    __catch$1799702 (a copy)
+8252edd4     20 OURS    __catch$1799702 (a copy)
 8252ede8    100 OURS    ?DoneMoving@hhExplodeMover@@UAAXXZ
 8252ee50    500 OURS    ?Think@hhMoverWallwalk@@UAAXXZ
 8252f048      8 OURS    ?CreateInstance@hhMover@@SAPAVidClass@@XZ
 8252f050    124 OURS    ?CreateInstance@hhMover@@SAPAVidClass@@XZ
-8252f0cc      8 OURS    __catch$1686138 (a copy)
-8252f0d4     20 OURS    __catch$1686138 (a copy)
+8252f0cc      8 OURS    __catch$1686182 (a copy)
+8252f0d4     20 OURS    __catch$1686182 (a copy)
 8252f0e8      8 OURS    ?CreateInstance@hhExplodeMover@@SAPAVidClass@@XZ
 8252f0f0    140 OURS    ?CreateInstance@hhExplodeMover@@SAPAVidClass@@XZ
-8252f17c      8 OURS    __catch$1798875 (a copy)
-8252f184     20 OURS    __catch$1798875 (a copy)
+8252f17c      8 OURS    __catch$1686138 (a copy)
+8252f184     20 OURS    __catch$1686138 (a copy)
 8252f198      8 OURS    ?CreateInstance@hhMoverWallwalk@@SAPAVidClass@@XZ
 8252f1a0    192 OURS    ?CreateInstance@hhMoverWallwalk@@SAPAVidClass@@XZ
-8252f260      8 OURS    __catch$1739695 (a copy)
-8252f268     20 OURS    __catch$1739695 (a copy)
+8252f260      8 OURS    __catch$1798875 (a copy)
+8252f268     20 OURS    __catch$1798875 (a copy)
 8252f280     16 OURS    ?ValidateEntity@hhMoveable@@MAAPAVidEntity@@H@Z
 8252f290     24 OURS    ?GetTeamScore@vxPlayerList@@QBAHH@Z
 8252f2a8     72 OURS    ?DetermineNextChannel@hhMoveable@@MAAHXZ
@@ -11192,8 +11192,8 @@
 825310b0    108 OURS    ??0hhMoveable@@QAA@XZ
 82531120      8 OURS    ?CreateInstance@hhMoveable@@SAPAVidClass@@XZ
 82531128     92 OURS    ?CreateInstance@hhMoveable@@SAPAVidClass@@XZ
-82531184      8 OURS    __catch$1739638 (a copy)
-8253118c     20 OURS    __catch$1739638 (a copy)
+82531184      8 OURS    __catch$1739695 (a copy)
+8253118c     20 OURS    __catch$1739695 (a copy)
 825311a0     12 OURS    ?Event_StartAttack@hhMountedGun@@IAAXXZ
 825311b0     12 OURS    ?GetType@hhMountedGun@@UBAPAVidTypeInfo@@XZ
 825311c0     48 OURS    ?ReadyToFire@hhMountedGun@@IAA_NXZ
@@ -11244,8 +11244,8 @@
 82535160    264 OURS    ??0hhMountedGun@@QAA@XZ
 82535268      8 OURS    ?CreateInstance@hhMountedGun@@SAPAVidClass@@XZ
 82535270     92 OURS    ?CreateInstance@hhMountedGun@@SAPAVidClass@@XZ
-825352cc      8 OURS    __catch$1739591 (a copy)
-825352d4     20 OURS    __catch$1739591 (a copy)
+825352cc      8 OURS    __catch$1739638 (a copy)
+825352d4     20 OURS    __catch$1739638 (a copy)
 825352e8     12 OURS    ?GetType@hhModelToggle@@UBAPAVidTypeInfo@@XZ
 825352f8      8 OURS    ?SetRotationAmount@hhViewedModel@@QAAXM@Z
 82535300     12 OURS    ?GetType@hhViewedModel@@UBAPAVidTypeInfo@@XZ
@@ -11270,8 +11270,8 @@
 825379fc     20 OURS    __catch$1782267 (a copy)
 82537a10      8 OURS    ?CreateInstance@hhViewedModel@@SAPAVidClass@@XZ
 82537a18    132 OURS    ?CreateInstance@hhViewedModel@@SAPAVidClass@@XZ
-82537a9c      8 OURS    __catch$1861981 (a copy)
-82537aa4     20 OURS    __catch$1861981 (a copy)
+82537a9c      8 OURS    __catch$1739591 (a copy)
+82537aa4     20 OURS    __catch$1739591 (a copy)
 82537ab8     80 OURS    ?Event_PartBlocked@hhModelDoor@@IAAXPAVidEntity@@@Z
 82537b08      8 OURS    ?GetDefaultSurfaceType@idAnimatedEntity@@UBAHXZ (a copy)
 82537b10     12 OURS    ?GetType@hhModelDoor@@UBAPAVidTypeInfo@@XZ
@@ -11318,8 +11318,8 @@
 8253a2e0     68 OURS    ??0hhDoorTrigger@@IAA@XZ
 8253a328      8 OURS    ?CreateInstance@hhDoorTrigger@@SAPAVidClass@@XZ
 8253a330     92 OURS    ?CreateInstance@hhDoorTrigger@@SAPAVidClass@@XZ
-8253a38c      8 OURS    __catch$1796508 (a copy)
-8253a394     20 OURS    __catch$1796508 (a copy)
+8253a38c      8 OURS    __catch$1861981 (a copy)
+8253a394     20 OURS    __catch$1861981 (a copy)
 8253a3a8      8 OURS    ?ClientPredictionThink@hhModelDoor@@UAAXXZ
 8253a3b0    328 OURS    ?Event_Touch@hhModelDoor@@IAAXPAVidEntity@@PAUtrace_s@@@Z
 8253a4f8    176 OURS    ?Event_STATE_OpenBegin@hhModelDoor@@IAAXXZ
@@ -11328,8 +11328,8 @@
 8253a748    156 OURS    ??0hhModelDoor@@QAA@XZ
 8253a7e8      8 OURS    ?CreateInstance@hhModelDoor@@SAPAVidClass@@XZ
 8253a7f0     92 OURS    ?CreateInstance@hhModelDoor@@SAPAVidClass@@XZ
-8253a84c      8 OURS    __catch$1739541 (a copy)
-8253a854     20 OURS    __catch$1739541 (a copy)
+8253a84c      8 OURS    __catch$1796508 (a copy)
+8253a854     20 OURS    __catch$1796508 (a copy)
 8253a868   1024 OURS    ?Event_STATE_ClosedBegin@hhModelDoor@@IAAXXZ
 8253ac68     16 OURS    ?StartClosed@hhModelDoor@@IAAXXZ
 8253ac78   1280 OURS    ?Spawn@hhModelDoor@@QAAXXZ
@@ -11365,20 +11365,20 @@
 8253da98    416 OURS    ?Think@hhWallWalkable@@UAAXXZ
 8253dc38      8 OURS    ?CreateInstance@hhFuncEmitter@@SAPAVidClass@@XZ
 8253dc40    124 OURS    ?CreateInstance@hhFuncEmitter@@SAPAVidClass@@XZ
-8253dcbc      8 OURS    __catch$1827255 (a copy)
-8253dcc4     20 OURS    __catch$1827255 (a copy)
+8253dcbc      8 OURS    __catch$1739541 (a copy)
+8253dcc4     20 OURS    __catch$1739541 (a copy)
 8253dcd8      8 OURS    ?CreateInstance@hhWallWalkable@@SAPAVidClass@@XZ
 8253dce0    176 OURS    ?CreateInstance@hhWallWalkable@@SAPAVidClass@@XZ
-8253dd90      8 OURS    __catch$1796453 (a copy)
-8253dd98     20 OURS    __catch$1796453 (a copy)
+8253dd90      8 OURS    __catch$1827255 (a copy)
+8253dd98     20 OURS    __catch$1827255 (a copy)
 8253ddb0      8 OURS    ?CreateInstance@hhPathEmitter@@SAPAVidClass@@XZ
 8253ddb8    140 OURS    ?CreateInstance@hhPathEmitter@@SAPAVidClass@@XZ
-8253de44      8 OURS    __catch$1739406 (a copy)
-8253de4c     20 OURS    __catch$1739406 (a copy)
+8253de44      8 OURS    __catch$1796453 (a copy)
+8253de4c     20 OURS    __catch$1796453 (a copy)
 8253de60      8 OURS    ?CreateInstance@hhDeathWraithEnergy@@SAPAVidClass@@XZ
 8253de68    172 OURS    ?CreateInstance@hhDeathWraithEnergy@@SAPAVidClass@@XZ
-8253df14      8 OURS    __catch$1739350 (a copy)
-8253df1c     20 OURS    __catch$1739350 (a copy)
+8253df14      8 OURS    __catch$1739406 (a copy)
+8253df1c     20 OURS    __catch$1739406 (a copy)
 8253df30     28 OURS    ?Event_SpawnMine@hhMineSpawner@@IAAXXZ
 8253df50     24 OURS    ?WasSpawnedBy@hhMine@@QAA_NPAVidEntity@@@Z
 8253df68     12 OURS    ?GetType@hhMine@@UBAPAVidTypeInfo@@XZ
@@ -11409,12 +11409,12 @@
 8253fcb8    392 OURS    ?Event_Remove@hhMineSpawner@@MAAXXZ
 8253fe40     24 OURS    ?Event_ExplodedBy@hhMine@@IAAXPAVidEntity@@@Z
 8253fe58    168 OURS    ?CreateInstance@hhMine@@SAPAVidClass@@XZ
-8253ff00      8 OURS    __catch$1796389 (a copy)
-8253ff08     20 OURS    __catch$1796389 (a copy)
+8253ff00      8 OURS    __catch$1739350 (a copy)
+8253ff08     20 OURS    __catch$1739350 (a copy)
 8253ff20      8 OURS    ?CreateInstance@hhMineSpawner@@SAPAVidClass@@XZ
 8253ff28    124 OURS    ?CreateInstance@hhMineSpawner@@SAPAVidClass@@XZ
-8253ffa4      8 OURS    __catch$1685837 (a copy)
-8253ffac     20 OURS    __catch$1685837 (a copy)
+8253ffa4      8 OURS    __catch$1796389 (a copy)
+8253ffac     20 OURS    __catch$1796389 (a copy)
 8253ffc0     12 OURS    ?GetType@hhLightFixture@@UBAPAVidTypeInfo@@XZ
 8253ffd0    152 OURS    ?PresentModelDefChange@hhLightFixture@@IAAXXZ
 82540068     48 OURS    ?StillBound@hhLightFixture@@IAA_NPBVidLight@@@Z
@@ -11434,16 +11434,16 @@
 825408e0     76 OURS    ??1hhLightFixture@@UAA@XZ
 82540930      8 OURS    ?CreateInstance@hhLightFixture@@SAPAVidClass@@XZ
 82540938    200 OURS    ?CreateInstance@hhLightFixture@@SAPAVidClass@@XZ
-82540a00      8 OURS    __catch$1796237 (a copy)
-82540a08     20 OURS    __catch$1796237 (a copy)
+82540a00      8 OURS    __catch$1685837 (a copy)
+82540a08     20 OURS    __catch$1685837 (a copy)
 82540a20    144 OURS    ?StartAltSound@hhLight@@QAAXXZ
 82540ab0     12 OURS    ?GetType@hhLight@@UBAPAVidTypeInfo@@XZ
 82540ac0    200 OURS    ?Event_StartAltMode@hhLight@@IAAXXZ
 82540b88    324 OURS    ?Event_SetTargetHandles@hhLight@@IAAXXZ
 82540cd0      8 OURS    ?CreateInstance@hhLight@@SAPAVidClass@@XZ
 82540cd8    124 OURS    ?CreateInstance@hhLight@@SAPAVidClass@@XZ
-82540d54      8 OURS    __catch$1795732 (a copy)
-82540d5c     20 OURS    __catch$1795732 (a copy)
+82540d54      8 OURS    __catch$1796237 (a copy)
+82540d5c     20 OURS    __catch$1796237 (a copy)
 82540d70     12 OURS    ?GetType@hhJumpZone@@UBAPAVidTypeInfo@@XZ
 82540d80     64 OURS    ?Event_Disable@hhJumpZone@@MAAXXZ
 82540dc0    100 OURS    ?Restore@hhJumpZone@@QAAXPAVidRestoreGame@@@Z
@@ -11455,8 +11455,8 @@
 82541390    320 OURS    ?Event_Touch@hhJumpZone@@MAAXPAVidEntity@@PAUtrace_s@@@Z
 825414d0      8 OURS    ?CreateInstance@hhJumpZone@@SAPAVidClass@@XZ
 825414d8    124 OURS    ?CreateInstance@hhJumpZone@@SAPAVidClass@@XZ
-82541554      8 OURS    __catch$1739229 (a copy)
-8254155c     20 OURS    __catch$1739229 (a copy)
+82541554      8 OURS    __catch$1795732 (a copy)
+8254155c     20 OURS    __catch$1795732 (a copy)
 82541570      8 OURS    ?Event_SetNumTracks@hhJukeBox@@QAAXH@Z
 82541578    124 OURS    ?UpdateView@hhJukeBox@@QAAXXZ
 825415f8     36 OURS    ?ConsoleActivated@hhJukeBox@@UAAXXZ
@@ -11477,8 +11477,8 @@
 82541fa0    724 OURS    ?HandleSingleGuiCommand@hhJukeBox@@UAA_NPAVidEntity@@PAVidLexer@@@Z
 82542278      8 OURS    ?CreateInstance@hhJukeBoxSpeaker@@SAPAVidClass@@XZ
 82542280    160 OURS    ?CreateInstance@hhJukeBoxSpeaker@@SAPAVidClass@@XZ
-82542320      8 OURS    __catch$1794364 (a copy)
-82542328     20 OURS    __catch$1794364 (a copy)
+82542320      8 OURS    __catch$1739229 (a copy)
+82542328     20 OURS    __catch$1739229 (a copy)
 82542340    636 OURS    ?Think@hhJukeBox@@UAAXXZ
 825425c0      8 OURS    ?CreateInstance@hhJukeBox@@SAPAVidClass@@XZ
 825425c8    152 OURS    ?CreateInstance@hhJukeBox@@SAPAVidClass@@XZ
@@ -11503,8 +11503,8 @@
 82544770    164 OURS    ??0hhItemCabinet@@QAA@XZ
 82544818      8 OURS    ?CreateInstance@hhItemCabinet@@SAPAVidClass@@XZ
 82544820     92 OURS    ?CreateInstance@hhItemCabinet@@SAPAVidClass@@XZ
-8254487c      8 OURS    __catch$1794300 (a copy)
-82544884     20 OURS    __catch$1794300 (a copy)
+8254487c      8 OURS    __catch$1794364 (a copy)
+82544884     20 OURS    __catch$1794364 (a copy)
 82544898    256 OURS    ?Event_Activate@hhItemCabinet@@IAAXPAVidEntity@@@Z
 82544998    324 OURS    ?HandleSingleGuiCommand@hhItemCabinet@@MAA_NPAVidEntity@@PAVidLexer@@@Z
 82544ae0     12 OURS    ?GetType@hhItemAutomatic@@UBAPAVidTypeInfo@@XZ
@@ -11515,8 +11515,8 @@
 825459b0    156 OURS    ?Think@hhItemAutomatic@@UAAXXZ
 82545a50      8 OURS    ?CreateInstance@hhItemAutomatic@@SAPAVidClass@@XZ
 82545a58    124 OURS    ?CreateInstance@hhItemAutomatic@@SAPAVidClass@@XZ
-82545ad4      8 OURS    __catch$1739118 (a copy)
-82545adc     20 OURS    __catch$1739118 (a copy)
+82545ad4      8 OURS    __catch$1794300 (a copy)
+82545adc     20 OURS    __catch$1794300 (a copy)
 82545af0    120 OURS    ?UseAmmo@hhInventory@@UAA_NHH@Z
 82545b68    196 OURS    ?FindItem@hhInventory@@QAAPAVidDict@@PBD@Z
 82545c30    128 OURS    ?FindItem@hhInventory@@QAAPAVidDict@@PBV2@@Z
@@ -11545,8 +11545,8 @@
 82548e48    168 OURS    ?Spawn@hhHealthSpore@@QAAXXZ
 82548ef0      8 OURS    ?CreateInstance@hhHealthSpore@@SAPAVidClass@@XZ
 82548ef8    124 OURS    ?CreateInstance@hhHealthSpore@@SAPAVidClass@@XZ
-82548f74      8 OURS    __catch$1683999 (a copy)
-82548f7c     20 OURS    __catch$1683999 (a copy)
+82548f74      8 OURS    __catch$1739118 (a copy)
+82548f7c     20 OURS    __catch$1739118 (a copy)
 82548f90     68 OURS    ?SpawnFx@hhHealthBasin@@IAAXXZ
 82548fd8    900 OURS    ?Event_AppendFxToIdleList@hhHealthBasin@@IAAXPAVhhEntityFx@@@Z
 82549360    392 OURS    ?ActivatorVerified@hhHealthBasin@@IAA_NABV?$idEntityPtr@VidActor@@@@@Z
@@ -11566,8 +11566,8 @@
 8254a4a8     88 OURS    ??0hhHealthBasin@@QAA@XZ
 8254a500      8 OURS    ?CreateInstance@hhHealthBasin@@SAPAVidClass@@XZ
 8254a508     92 OURS    ?CreateInstance@hhHealthBasin@@SAPAVidClass@@XZ
-8254a564      8 OURS    __catch$1794245 (a copy)
-8254a56c     20 OURS    __catch$1794245 (a copy)
+8254a564      8 OURS    __catch$1683999 (a copy)
+8254a56c     20 OURS    __catch$1683999 (a copy)
 8254a580     12 OURS    ?GetType@hhControlHand@@UBAPAVidTypeInfo@@XZ
 8254a590    128 OURS    ?Restore@hhControlHand@@QAAXPAVidRestoreGame@@@Z
 8254a610    128 OURS    ?Save@hhControlHand@@QBAXPAVidSaveGame@@@Z
@@ -11580,8 +11580,8 @@
 8254acb0    156 OURS    ?Raise@hhControlHand@@UAAXXZ
 8254ad50      8 OURS    ?CreateInstance@hhControlHand@@SAPAVidClass@@XZ
 8254ad58    124 OURS    ?CreateInstance@hhControlHand@@SAPAVidClass@@XZ
-8254add4      8 OURS    __catch$1794175 (a copy)
-8254addc     20 OURS    __catch$1794175 (a copy)
+8254add4      8 OURS    __catch$1794245 (a copy)
+8254addc     20 OURS    __catch$1794245 (a copy)
 8254adf0    120 OURS    ?ReadFromSnapshot@hhControlHand@@UAAXABVidBitMsgDelta@@@Z
 8254ae68     40 OURS    ?Event_Raise@hhHand@@QAAXXZ
 8254ae90     76 OURS    ?Event_Ready@hhHand@@QAAXXZ
@@ -11622,8 +11622,8 @@
 8254ec30   1376 OURS    ?ReadFromSnapshot@hhHand@@UAAXABVidBitMsgDelta@@@Z
 8254f190      8 OURS    ?CreateInstance@hhHand@@SAPAVidClass@@XZ
 8254f198    164 OURS    ?CreateInstance@hhHand@@SAPAVidClass@@XZ
-8254f23c      8 OURS    __catch$1861898 (a copy)
-8254f244     20 OURS    __catch$1861898 (a copy)
+8254f23c      8 OURS    __catch$1794175 (a copy)
+8254f244     20 OURS    __catch$1794175 (a copy)
 8254f258     12 OURS    ?GetType@hhGun@@UBAPAVidTypeInfo@@XZ
 8254f268    388 OURS    ?Restore@hhGun@@QAAXPAVidRestoreGame@@@Z
 8254f3f0    388 OURS    ?Save@hhGun@@QBAXPAVidSaveGame@@@Z
@@ -11641,8 +11641,8 @@
 82550538    336 OURS    ?Killed@hhGun@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 82550688      8 OURS    ?CreateInstance@hhGun@@SAPAVidClass@@XZ
 82550690    132 OURS    ?CreateInstance@hhGun@@SAPAVidClass@@XZ
-82550714      8 OURS    __catch$1854763 (a copy)
-8255071c     20 OURS    __catch$1854763 (a copy)
+82550714      8 OURS    __catch$1861898 (a copy)
+8255071c     20 OURS    __catch$1861898 (a copy)
 82550730     32 OURS    ?IsValidFor@hhGuiHand@@UAA_NPAVhhPlayer@@@Z
 82550750     24 OURS    ?Spawn@hhGuiHand@@QAAXXZ
 82550768     12 OURS    ?GetType@hhGuiHand@@UBAPAVidTypeInfo@@XZ
@@ -11650,8 +11650,8 @@
 825507b8     72 OURS    ?WriteToSnapshot@hhGuiHand@@UBAXAAVidBitMsgDelta@@@Z
 82550800     40 OURS    ?Action@hhGuiHand@@UAAXXZ
 82550828    124 OURS    ?CreateInstance@hhGuiHand@@SAPAVidClass@@XZ
-825508a4      8 OURS    __catch$1792120 (a copy)
-825508ac     20 OURS    __catch$1792120 (a copy)
+825508a4      8 OURS    __catch$1854763 (a copy)
+825508ac     20 OURS    __catch$1854763 (a copy)
 825508c0     72 OURS    ?ReadFromSnapshot@hhGuiHand@@UAAXABVidBitMsgDelta@@@Z
 82550908     36 OURS    ?Event_CheckAgain@hhGravitySwitch@@QAAXXZ
 82550930    280 OURS    ?Event_Enable@hhGravitySwitch@@UAAXXZ
@@ -11666,8 +11666,8 @@
 825514d0   1112 OURS    ?Event_PostSpawn@hhGravitySwitch@@UAAXXZ
 82551928      8 OURS    ?CreateInstance@hhGravitySwitch@@SAPAVidClass@@XZ
 82551930    132 OURS    ?CreateInstance@hhGravitySwitch@@SAPAVidClass@@XZ
-825519b4      8 OURS    __catch$1825762 (a copy)
-825519bc     20 OURS    __catch$1825762 (a copy)
+825519b4      8 OURS    __catch$1792120 (a copy)
+825519bc     20 OURS    __catch$1792120 (a copy)
 825519d0    192 OURS    ?Damage@hhGravitySwitch@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 82551a90    224 OURS    ??1hhGravitySwitch@@UAA@XZ
 82551b70    444 OURS    ?TriggerAction@hhGravitySwitch@@UAAXPAVidEntity@@@Z
@@ -11684,8 +11684,8 @@
 825526f0     60 OURS    ?SetModel@hhGibbable@@UAAXPBD@Z
 82552730     16 OURS    ?Event_Activate@hhGibbable@@IAAXPAVidEntity@@@Z
 82552740    124 OURS    ?CreateInstance@hhGibbable@@SAPAVidClass@@XZ
-825527bc      8 OURS    __catch$768200 (a copy)
-825527c4     20 OURS    __catch$768200 (a copy)
+825527bc      8 OURS    __catch$1825762 (a copy)
+825527c4     20 OURS    __catch$1825762 (a copy)
 825527d8      8 OURS    ?NoRemoveWhenUnbound@hhFxInfo@@QBA_NXZ (a copy)
 825527e0      8 OURS    ?NoRemoveWhenUnbound@hhFxInfo@@QAAX_N@Z
 825527e8      8 OURS    ?Triggered@hhFxInfo@@QBA_NXZ (a copy)
@@ -11726,8 +11726,8 @@
 82552db8     96 OURS    ??0hhFxInfo@@QAA@XZ
 82552e18      8 OURS    ?CreateInstance@hhFxInfo@@SAPAVidClass@@XZ
 82552e20     92 OURS    ?CreateInstance@hhFxInfo@@SAPAVidClass@@XZ
-82552e7c      8 OURS    __catch$1791475 (a copy)
-82552e84     20 OURS    __catch$1791475 (a copy)
+82552e7c      8 OURS    __catch$768200 (a copy)
+82552e84     20 OURS    __catch$768200 (a copy)
 82552e98    196 OURS    ?ReadFromSnapshot@hhFxInfo@@UAAXABVidBitMsgDelta@@@Z
 82552f60    156 OURS    ?WriteToSnapshot@hhFxInfo@@UBAXAAVidBitMsgDelta@@@Z
 82553000    456 OURS    ?GetAxisFor@hhFxInfo@@QBA_NHAAVidVec3@@@Z
@@ -11763,8 +11763,8 @@
 82555600    800 OURS    ?ApplyImpulse@hhShuttleForceField@@UAAXPAVidEntity@@HABVidVec3@@1@Z
 82555920      8 OURS    ?CreateInstance@hhShuttleForceField@@SAPAVidClass@@XZ
 82555928    168 OURS    ?CreateInstance@hhShuttleForceField@@SAPAVidClass@@XZ
-825559d0      8 OURS    __catch$1682111 (a copy)
-825559d8     20 OURS    __catch$1682111 (a copy)
+825559d0      8 OURS    __catch$1791475 (a copy)
+825559d8     20 OURS    __catch$1791475 (a copy)
 825559f0      8 OURS    ?CreateInstance@hhForceField@@SAPAVidClass@@XZ
 825559f8    224 OURS    ?CreateInstance@hhForceField@@SAPAVidClass@@XZ
 82555ad8      8 OURS    __catch$1733669 (a copy)
@@ -11780,8 +11780,8 @@
 825561f8     72 OURS    ??0hhFixedPod@@QAA@XZ
 82556240      8 OURS    ?CreateInstance@hhFixedPod@@SAPAVidClass@@XZ
 82556248     92 OURS    ?CreateInstance@hhFixedPod@@SAPAVidClass@@XZ
-825562a4      8 OURS    __catch$1681087 (a copy)
-825562ac     20 OURS    __catch$1681087 (a copy)
+825562a4      8 OURS    __catch$1682111 (a copy)
+825562ac     20 OURS    __catch$1682111 (a copy)
 825562c0      8 OURS    ?Event_SpawnDebris@hhFixedPod@@IAAXXZ
 825562c8   1056 OURS    ?Spawn@hhFixedPod@@QAAXXZ
 825566e8     12 OURS    ?GetType@hhEntitySpawner@@UBAPAVidTypeInfo@@XZ
@@ -11792,8 +11792,8 @@
 82557230    124 OURS    ?Restore@hhEntitySpawner@@QAAXPAVidRestoreGame@@@Z
 825572b0      8 OURS    ?CreateInstance@hhEntitySpawner@@SAPAVidClass@@XZ
 825572b8     92 OURS    ?CreateInstance@hhEntitySpawner@@SAPAVidClass@@XZ
-82557314      8 OURS    __catch$1738450 (a copy)
-8255731c     20 OURS    __catch$1738450 (a copy)
+82557314      8 OURS    __catch$1681087 (a copy)
+8255731c     20 OURS    __catch$1681087 (a copy)
 82557330     12 OURS    ?GetType@hhEntityFx@@UBAPAVidTypeInfo@@XZ
 82557340     52 OURS    ?DormantBegin@hhEntityFx@@MAAXXZ
 82557378      8 OURS    ?Hide@hhEntityFx@@UAAXXZ
@@ -11813,8 +11813,8 @@
 82559230     80 OURS    ??0hhEntityFx@@QAA@XZ
 82559280      8 OURS    ?CreateInstance@hhEntityFx@@SAPAVidClass@@XZ
 82559288     92 OURS    ?CreateInstance@hhEntityFx@@SAPAVidClass@@XZ
-825592e4      8 OURS    __catch$1738336 (a copy)
-825592ec     20 OURS    __catch$1738336 (a copy)
+825592e4      8 OURS    __catch$1738450 (a copy)
+825592ec     20 OURS    __catch$1738450 (a copy)
 82559300     80 OURS    ?ReadFromSnapshot@hhEntityFx@@UAAXABVidBitMsgDelta@@@Z
 82559350     12 OURS    ?GetType@hhEnergyNode@@UBAPAVidTypeInfo@@XZ
 82559360    124 OURS    ?Restore@hhEnergyNode@@QAAXPAVidRestoreGame@@@Z
@@ -11829,8 +11829,8 @@
 82559d50     72 OURS    ??0hhEnergyNode@@QAA@XZ
 82559d98      8 OURS    ?CreateInstance@hhEnergyNode@@SAPAVidClass@@XZ
 82559da0     92 OURS    ?CreateInstance@hhEnergyNode@@SAPAVidClass@@XZ
-82559dfc      8 OURS    __catch$1681046 (a copy)
-82559e04     20 OURS    __catch$1681046 (a copy)
+82559dfc      8 OURS    __catch$1738336 (a copy)
+82559e04     20 OURS    __catch$1738336 (a copy)
 82559e18    144 OURS    ?ReadFromSnapshot@hhEnergyNode@@UAAXABVidBitMsgDelta@@@Z
 82559ea8     12 OURS    ?GetType@hhEgg@@UBAPAVidTypeInfo@@XZ
 82559eb8     12 OURS    ?GetType@hhEggSpawner@@UBAPAVidTypeInfo@@XZ
@@ -11852,12 +11852,12 @@
 8255b998    344 OURS    ?Ticker@hhEgg@@UAAXXZ
 8255baf0     24 OURS    ?Event_Activate@hhEggSpawner@@IAAXPAVidEntity@@@Z
 8255bb08    172 OURS    ?CreateInstance@hhEgg@@SAPAVidClass@@XZ
-8255bbb4      8 OURS    __catch$1680620 (a copy)
-8255bbbc     20 OURS    __catch$1680620 (a copy)
+8255bbb4      8 OURS    __catch$1681046 (a copy)
+8255bbbc     20 OURS    __catch$1681046 (a copy)
 8255bbd0      8 OURS    ?CreateInstance@hhEggSpawner@@SAPAVidClass@@XZ
 8255bbd8    124 OURS    ?CreateInstance@hhEggSpawner@@SAPAVidClass@@XZ
-8255bc54      8 OURS    __catch$1860808 (a copy)
-8255bc5c     20 OURS    __catch$1860808 (a copy)
+8255bc54      8 OURS    __catch$1680620 (a copy)
+8255bc5c     20 OURS    __catch$1680620 (a copy)
 8255bc70     20 OURS    ?IsEmpty@idInteraction@@QBA_NXZ
 8255bc88      8 OURS    ?ClientPredictionCollide@idProjectile@@SA_NPAVidEntity@@ABVidDict@@ABUtrace_s@@ABVidVec3@@_N@Z (a copy)
 8255bc90     48 OURS    ?Open@hhDoor@@UAAXXZ
@@ -11889,14 +11889,14 @@
 8255d8b8    128 OURS    ??1hhDoor@@UAA@XZ
 8255d938      8 OURS    ?CreateInstance@hhDoor@@SAPAVidClass@@XZ
 8255d940    176 OURS    ?CreateInstance@hhDoor@@SAPAVidClass@@XZ
-8255d9f0      8 OURS    __catch$1738184 (a copy)
-8255d9f8     20 OURS    __catch$1738184 (a copy)
+8255d9f0      8 OURS    __catch$1860808 (a copy)
+8255d9f8     20 OURS    __catch$1860808 (a copy)
 8255da10      4 OURS    ?Spawn@hhDockedGun@@QAAXXZ
 8255da18     12 OURS    ?GetType@hhDockedGun@@UBAPAVidTypeInfo@@XZ
 8255da28      8 OURS    ?CreateInstance@hhDockedGun@@SAPAVidClass@@XZ
 8255da30    124 OURS    ?CreateInstance@hhDockedGun@@SAPAVidClass@@XZ
-8255daac      8 OURS    __catch$1680564 (a copy)
-8255dab4     20 OURS    __catch$1680564 (a copy)
+8255daac      8 OURS    __catch$1738184 (a copy)
+8255dab4     20 OURS    __catch$1738184 (a copy)
 8255dac8     60 OURS    ?Event_Activate@hhDock@@IAAXPAVidEntity@@@Z
 8255db08     64 OURS    ?Restore@hhDock@@QAAXPAVidRestoreGame@@@Z
 8255db48     60 OURS    ?CreateInstance@hhDock@@SAPAVidClass@@XZ
@@ -11916,8 +11916,8 @@
 82560320     60 OURS    ??0hhDebrisSpawner@@QAA@XZ
 82560360      8 OURS    ?CreateInstance@hhDebrisSpawner@@SAPAVidClass@@XZ
 82560368    172 OURS    ?CreateInstance@hhDebrisSpawner@@SAPAVidClass@@XZ
-82560414      8 OURS    __catch$1738097 (a copy)
-8256041c     20 OURS    __catch$1738097 (a copy)
+82560414      8 OURS    __catch$1680564 (a copy)
+8256041c     20 OURS    __catch$1680564 (a copy)
 82560430      4 OURS    ?EnemyDead@hhDeathWraith@@MAAXXZ
 82560438     12 OURS    ?GetType@hhDeathWraith@@UBAPAVidTypeInfo@@XZ
 82560448    248 OURS    ?ExitAttackState@hhDeathWraith@@IAAXXZ
@@ -11941,8 +11941,8 @@
 825623f8    676 OURS    ?Think@hhDeathWraith@@UAAXXZ
 825626a0      8 OURS    ?CreateInstance@hhDeathWraith@@SAPAVidClass@@XZ
 825626a8    248 OURS    ?CreateInstance@hhDeathWraith@@SAPAVidClass@@XZ
-825627a0      8 OURS    __catch$1680509 (a copy)
-825627a8     20 OURS    __catch$1680509 (a copy)
+825627a0      8 OURS    __catch$1738097 (a copy)
+825627a8     20 OURS    __catch$1738097 (a copy)
 825627c0    100 OURS    ??0hhDDAProbability@@QAA@XZ
 82562828    148 OURS    ?ForceDifficulty@hhDDAManager@@QAAXM@Z
 825628c0      8 OURS    ?GetDifficulty@hhDDAManager@@QAAMXZ (a copy)
@@ -11976,8 +11976,8 @@
 82566818    392 OURS    ??1hhDamageTester@@UAA@XZ
 825669a0      8 OURS    ?CreateInstance@hhDamageTester@@SAPAVidClass@@XZ
 825669a8    220 OURS    ?CreateInstance@hhDamageTester@@SAPAVidClass@@XZ
-82566a84      8 OURS    __catch$1680395 (a copy)
-82566a8c     20 OURS    __catch$1680395 (a copy)
+82566a84      8 OURS    __catch$1680509 (a copy)
+82566a8c     20 OURS    __catch$1680509 (a copy)
 82566aa0     12 OURS    ?GetType@hhConsoleAlarm@@UBAPAVidTypeInfo@@XZ
 82566ab0     12 OURS    ?GetType@hhConsoleKeypad@@UBAPAVidTypeInfo@@XZ
 82566ac0     12 OURS    ?GetType@hhConsoleCountdown@@UBAPAVidTypeInfo@@XZ
@@ -12025,12 +12025,12 @@
 82569c70    168 OURS    ?Killed@hhConsole@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 82569d18     16 OURS    ?Event_CallGuiEvent@hhConsole@@IAAXPBD@Z
 82569d28    132 OURS    ?CreateInstance@hhConsoleAlarm@@SAPAVidClass@@XZ
-82569dac      8 OURS    __catch$1787385 (a copy)
-82569db4     20 OURS    __catch$1787385 (a copy)
+82569dac      8 OURS    __catch$1680395 (a copy)
+82569db4     20 OURS    __catch$1680395 (a copy)
 82569dc8      8 OURS    ?CreateInstance@hhConsoleKeypad@@SAPAVidClass@@XZ
 82569dd0    156 OURS    ?CreateInstance@hhConsoleKeypad@@SAPAVidClass@@XZ
-82569e6c      8 OURS    __catch$1800863
-82569e74     20 OURS    __catch$1800863
+82569e6c      8 OURS    __catch$1787385 (a copy)
+82569e74     20 OURS    __catch$1787385 (a copy)
 82569e88    328 OURS    ?Think@hhConsoleCountdown@@UAAXXZ
 82569fd0      8 OURS    ?CreateInstance@hhConsoleCountdown@@SAPAVidClass@@XZ
 82569fd8    168 OURS    ?CreateInstance@hhConsoleCountdown@@SAPAVidClass@@XZ

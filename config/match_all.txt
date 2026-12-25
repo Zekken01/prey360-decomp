@@ -1328,7 +1328,6 @@ EXACT  82568868      4 ?Event_StopCountdown@hhConsoleCountdown@@IAAXXZ
 EXACT  82568870      4 ?Event_SetCountdown@hhConsoleCountdown@@IAAXH@Z
 EXACT  82568c58     88 ?Restore@hhConsoleKeypad@@QAAXPAVidRestoreGame@@@Z
 EXACT  82568cb0    580 ?Restore@hhConsole@@QAAXPAVidRestoreGame@@@Z
-EXACT  82569e74     20 __catch$1800863
 EXACT  8256a570    196 ?Restore@hhSphereCilia@@QAAXPAVidRestoreGame@@@Z
 EXACT  8256a638    196 ?Save@hhSphereCilia@@QBAXPAVidSaveGame@@@Z
 EXACT  8256adf8      4 ?Event_Touch@hhSphereCilia@@IAAXPAVidEntity@@PAUtrace_s@@@Z
@@ -19699,6 +19698,7 @@ MULTI  824267fc     20 __catch$1799702
 MULTI  824267fc     20 __catch$1800168
 MULTI  824267fc     20 __catch$1800204
 MULTI  824267fc     20 __catch$1800529
+MULTI  824267fc     20 __catch$1800863
 MULTI  824267fc     20 __catch$1800943
 MULTI  824267fc     20 __catch$1801499
 MULTI  824267fc     20 __catch$1801622

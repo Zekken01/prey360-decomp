@@ -1097,3 +1097,9 @@ instructions are now the same operations in the same order. What did it:
   best), `idPlane::RayIntersection` (no better form), `idBounds::AxisProjection` (the present form is the best).
 - `tools/audit.py` found two functions that counted as equal and were not: `vxPlayerList::AddRecentPlayer` (retail moves 16
   entries, one past the end) and 0x827D9130, which is `idServerScan::GetChallenge`. `config/names.txt` holds such corrections.
+- The library order on retail's link line is `d3d9 d3dx9 xgraphics xnet xaudio libcpMT xonline libcMT xhv xapilib xmedia`, read off
+  the places of the library code and data. The entry point is the C runtime's startup, not `main`; with it the tables at the start
+  of the initialised data are retail's.
+- `idVec3::operator=` with `a[0]` instead of `a.x` loses 367 equal functions: the vector header is right as it is.
+- Sizes of our reference image against retail: read-only data 224 bytes less, initialised and zero data about 1.2 KB less, code
+  59 KB more (functions that retail's linker dropped).

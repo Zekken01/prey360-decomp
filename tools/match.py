@@ -69,8 +69,9 @@ def link_key(obj):
     return (LINK_DIRS.index(top), d[len(top):], late, f)
 
 
-XDK_LIBS = ("xapilib.lib d3d9.lib d3dx9.lib xgraphics.lib xboxkrnl.lib xnet.lib xaudio.lib x3daudio.lib xmedia.lib xmp.lib "
-            "xhv.lib xonline.lib xact.lib libcMT.lib libcpMT.lib oldnames.lib")
+# in the order of retail's link line, read off the places of the library code and data; the last five are not proven
+XDK_LIBS = ("d3d9.lib d3dx9.lib xgraphics.lib xnet.lib xaudio.lib libcpMT.lib xonline.lib libcMT.lib xhv.lib xapilib.lib "
+            "xmedia.lib xmp.lib x3daudio.lib xact.lib xboxkrnl.lib oldnames.lib")
 
 
 def library_args(names=XDK_LIBS):
@@ -142,7 +143,8 @@ def _link_ref(name, objs):
     rsp = os.path.join(out, name + ".rsp")
     with open(rsp, "w") as f:
         f.write("\n".join('"%s"' % os.path.abspath(o) for o in objs))
-    return _link(name, out, rsp, ["/ENTRY:main"], ref=True)
+    # with the libraries the entry point is the C runtime's, as in retail; without them there is only main
+    return _link(name, out, rsp, [] if os.environ.get("LINKLIBS", "all") else ["/ENTRY:main"], ref=True)
 
 
 def link(name, objs, plain=None):
