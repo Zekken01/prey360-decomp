@@ -70,7 +70,7 @@
   76   -1 8273fb40   600/598   DeviceContext.obj            ?DrawText@idDeviceContext@@QAAHPBDMHVidVec4@@VidRectangle@@_NH3PAV?$idList@H@@H@Z
   77  248 828dddb0  1686/1686  CollisionModel_translate.obj ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
   80   -1 82151940  1436/1434  Entity.obj                   ?GetCurrentFirstDerivative@?$idCurve_NURBS@VidVec3@@@@UBA?AVidVec3@@M@Z
-  82   -1 82752278   503/502   vxRenderDevice.obj           ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
+  81   -1 82752278   503/502   vxRenderDevice.obj           ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
   88  380 828e1dd0  2069/2069  CollisionModel_rotate.obj    ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
   92   -1 827ca8e8   459/449   vxPak.obj                    ?Open@vxPak@@QAA_NPBD@Z
  145   -1 8283aaa0   382/383   DeclManager.obj              ?ParseBuffer@idDeclFile@@QAAHPBDI@Z

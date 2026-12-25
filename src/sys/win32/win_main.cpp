@@ -126,7 +126,7 @@ int g_thread_count = 0;
 sysEvent_t	eventQue[MAX_QUED_EVENTS];
 
 // 0x82A3B480, 4 MB: the node stack of idRenderWorldLocal::BoundsInAreasStack and TraceThroughAxialBSPTree_r. Name UNVERIFIED
-int			xenonTreeStack[0x100000];
+__declspec( align( 128 ) ) int			xenonTreeStack[0x100000];
 
 // which kind of screen is being drawn, see the enum in DeviceContext.h (0x82A3B47C)
 int			xenonTextMode;

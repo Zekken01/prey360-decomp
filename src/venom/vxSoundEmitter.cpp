@@ -58,7 +58,7 @@ float idSoundFade::FadeDbAt44kHz( int current44kHz ) {
 
 //=====================================================================================
 
-static int activeVoices;			// 0x82E82400: how many source voices exist
+static int activeVoices = 0;			// 0x82E82400: how many source voices exist
 
 /*
 ===============

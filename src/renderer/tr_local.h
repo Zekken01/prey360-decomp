@@ -874,6 +874,9 @@ public:
 	class idGuiModel *		demoGuiModel;
 
 	unsigned short			gammaTable[256];	// brightness / gamma modify this
+#ifdef _XENON
+	int						unknown5A4[4];			// 0x5A4: UNKNOWN; retail's object is this much larger, and nothing uses it
+#endif
 };
 
 extern backEndState_t		backEnd;

@@ -1116,3 +1116,15 @@ instructions are now the same operations in the same order. What did it:
 - Left before 0x82995718: `quickWeaponCVars` before `userCmdStrings`; `nextChannel` (starts at 4) at 0x8299382C; `e3_rdFadeSoundLast`,
   `session`, `selectorCookie`, `fileSystem` stand together at 0x82994AC0, before the button code tables. Then MD4's padding before
   `idHashIndex::INVALID_INDEX`.
+
+### Offsets in the data section
+
+`python tools/datashift.py -places` counts the addresses that stand at the same offset in their section as in retail: 8,706 of 9,593
+in `.data` (2026-12-25). Rules learned on the way:
+
+- Objects whose constructor the linker folds run forward through the link order (`Math`, `Matrix`, trigonometry table, `Vector`,
+  the cvars ...). The trigonometry functions are a file of their own with a 128-byte aligned table.
+- A zero variable with an explicit `= 0` goes to a region of its own; one without fills the first alignment gap that it fits. A
+  missing or extra `= 0` therefore moves a variable by megabytes (`ip_socket`, `activeVoices`) and shifts everything behind it.
+- One 128-byte aligned zero variable (`xenonTreeStack`) sets the alignment of the whole zero data.
+- A file compiled without the precompiled header keeps a copy of every constant in the headers (`METERS_TO_DOOM`).

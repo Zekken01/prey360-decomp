@@ -1453,10 +1453,6 @@ static D3DRENDERSTATETYPE allRenderStates[86] = {
 float				videoSkipTime = 0.0f;	// 0x82E81E0C
 
 // which thread may use the device (see AcquireThreadOwnership)
-bool				backEndCommandsRun = false;		// 0x82E81DE4
-bool				deviceThreadOwnership = false;	// 0x82E81DE5
-bool				loadingThreadActive = false;	// 0x82E81DE6
-char				xenonNoSaving = 0;				// 0x82E81DE7
 
 /*
 ================

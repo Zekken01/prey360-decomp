@@ -39,11 +39,13 @@ def uses(im, a, n):
 
 def pairs(base):
     O, I = pe.Image('orig/default.pe'), pe.Image(base + '.pe'); text = open(base + '.map', encoding='latin1').read()
-    F = {s: (a, n) for a, n, s in map_functions(text, I)}; bad = {l.split()[-1] for l in open('config/open.txt')}
+    F = {s: (a, n) for a, n, s in map_functions(text, I, libraries=True)}; bad = {l.split()[-1] for l in open('config/open.txt')}
     P = collections.defaultdict(lambda: collections.defaultdict(set))
     code = [(s.rva + I.image_base, s.rva + I.image_base + s.vsize) for s in I.section('.text')]
-    for l in open('config/coverage_all.txt'):
-        q = l.split(None, 3)
+    rows = [l.split(None, 3) for l in open('config/coverage_all.txt')]
+    for l in open('config/libmatch.txt'):       # the libraries' functions, by name
+        q = l.split(None, 3); rows.append([q[0], q[1], 'OURS', q[3]])
+    for q in rows:
         if len(q) < 4 or q[2] != 'OURS': continue
         s = q[3].strip()
         if s in bad or s not in F: continue

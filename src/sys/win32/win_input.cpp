@@ -87,6 +87,8 @@ Digits pass through, letters become lower case.
 ===========
 */
 int		xenonMouseEvents = 0;	// 0x82E81E1C: only ever cleared. Name UNKNOWN
+char	unusedText0[255] = "";	// 0x82E81E20 and 0x82E81F20: nothing refers to them. Names UNKNOWN, file UNVERIFIED
+char	unusedText1[255] = "";
 
 int IN_XenonMapKey( int key ) {
 	switch ( key ) {

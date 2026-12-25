@@ -594,6 +594,7 @@ static int			xenonSaveSize = 0;			// 0x82E81D7C: of the save in xenonAutosaveBuf
 static int			xenonLoadTestMap = 0;		// 0x82E81D80
 static int			xenonLoadTestString = 0;	// 0x82E81D84
 static int			xenonLoadTestCategory = 0;	// 0x82E81D88
+void *				xenonAutosaveBuffer = NULL;	// 0x82E81D8C
 
 /*
 ==============

@@ -36,6 +36,14 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "cg_explicit.h"
 
+#ifdef _XENON
+// these four stand between Cinematic.cpp's and Model_md5.cpp's data in retail; this file is a guess
+bool				backEndCommandsRun = false;		// 0x82E81DE4
+bool				deviceThreadOwnership = false;	// 0x82E81DE5
+bool				loadingThreadActive = false;	// 0x82E81DE6
+char				xenonNoSaving = 0;				// 0x82E81DE7
+#endif
+
 CGcontext cg_context;
 
 static void cg_error_callback( void ) {

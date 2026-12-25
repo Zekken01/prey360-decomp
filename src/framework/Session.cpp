@@ -256,7 +256,7 @@ float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
-void *				xenonAutosaveBuffer = NULL;
+extern void *			xenonAutosaveBuffer;
 extern idCVar			ven_UseBinPaks;
 extern idCVar			ven_CreateBinPaks;
 extern void			Cmd_God_f( const idCmdArgs &args );

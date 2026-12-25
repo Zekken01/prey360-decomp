@@ -57,7 +57,7 @@ idCVar net_socksPassword( "net_socksPassword", "", CVAR_SYSTEM | CVAR_ARCHIVE, "
 
 static struct sockaddr	socksRelayAddr;
 
-static SOCKET	ip_socket;
+static SOCKET	ip_socket = 0;		// 0x82E82020
 static SOCKET	socks_socket;
 static char		socksBuf[4096];
 
