@@ -1119,7 +1119,7 @@ instructions are now the same operations in the same order. What did it:
 
 ### Offsets in the data section
 
-`python tools/datashift.py -places` counts the addresses that stand at the same offset in their section as in retail: 8,706 of 9,593
+`python tools/datashift.py -places` counts the addresses that stand at the same offset in their section as in retail: 8,706 or more of 9,593
 in `.data` (2026-12-25). Rules learned on the way:
 
 - Objects whose constructor the linker folds run forward through the link order (`Math`, `Matrix`, trigonometry table, `Vector`,

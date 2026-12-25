@@ -42,6 +42,9 @@ typedef struct debugLine_s {
 	int			lifeTime;
 } debugLine_t;
 
+#ifdef _XENON
+idVec4			rb_unused;		// 0x83985D68: 16 bytes that nothing refers to. Name and type UNKNOWN, file UNVERIFIED
+#endif
 debugLine_t		rb_debugLines[ MAX_DEBUG_LINES ];
 int				rb_numDebugLines = 0;
 int				rb_debugLineTime = 0;

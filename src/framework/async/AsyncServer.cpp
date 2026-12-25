@@ -2745,7 +2745,7 @@ void idAsyncServer::PacifierUpdate( void ) {
 
 #ifdef _XENON
 	// XENON: the loading screen's thread may be in here already
-	static bool updating;
+	static bool updating = false;
 	if ( updating ) {
 		return;
 	}
