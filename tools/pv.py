@@ -1,6 +1,6 @@
 # pv.py: parallel variants. run(srcs, companions, [(sym,va)], [(name, {file:[(old,new)]} or [(old,new)])], jobs=4, show=0, export=False, keep=None)
 # srcs: files compiled for every variant (first = default file for a plain list); each worker has its own hard-linked source tree.
-import sys,os,shutil,threading,struct,difflib,time
+import glob,sys,os,shutil,threading,struct,difflib,time
 sys.path.insert(0,'tools'); os.environ['MSYS2_ARG_CONV_EXCL']='*'
 from concurrent.futures import ThreadPoolExecutor
 import cc,xdk,pe
@@ -42,6 +42,8 @@ def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),q
         if not hasattr(loc,'d'):
             with L: cnt[0]+=1; loc.d=base+'/w%d'%cnt[0]
             os.makedirs(loc.d); tree(loc.d)
+            for g in glob.glob('build/xdksamples/*'):   # the XDK samples Venom changed, made by tools/xdksamples.py
+                os.makedirs(loc.d+'/build/xdksamples',exist_ok=True); os.link(g,loc.d+'/'+g.replace('\\','/'))
         d=loc.d; new={}
         for f,ss in subs.items():
             raw=open(f,'rb').read().decode('latin1'); crlf='\r\n' in raw; t=raw.replace('\r\n','\n')
@@ -67,7 +69,7 @@ def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),q
             rsp=os.path.abspath(d+'/t.rsp'); open(rsp,'w').write('\n'.join('"%s"'%o for _,o in pairs))
             for e in ('pe','exe','map'):
                 if os.path.exists(d+'/t.'+e): os.remove(d+'/t.'+e)
-            _,txt=xdk.run('link',['/nologo','/LTCG','/NODEFAULTLIB','/FORCE:UNRESOLVED','/OPT:NOICF','/IGNORE:4006,4088,4102,4197']+(['/ENTRY:main','/OPT:REF'] if REF else ['/NOENTRY','/DLL','/OPT:REF' if export else '/OPT:NOREF'])+(['/EXPORT:'+s for s in (export if isinstance(export,(list,tuple)) else [x for x,_ in syms])] if export else [])+list(extra)+['/OUT:t.exe','/MAP:t.map','@'+rsp],cwd=os.path.abspath(d),timeout=1800)
+            _,txt=xdk.run('link',['/nologo','/LTCG','/NODEFAULTLIB','/FORCE:UNRESOLVED','/OPT:NOICF','/IGNORE:4006,4088,4102,4197']+(['/ENTRY:main','/OPT:REF']+__import__('match').library_args() if REF else ['/NOENTRY','/DLL','/OPT:REF' if export else '/OPT:NOREF'])+(['/EXPORT:'+s for s in (export if isinstance(export,(list,tuple)) else [x for x,_ in syms])] if export else [])+list(extra)+['/OUT:t.exe','/MAP:t.map','@'+rsp],cwd=os.path.abspath(d),timeout=1800)
             if not os.path.exists(d+'/t.pe'): return name,'LINK '+txt[-200:],[]
             I=pe.Image(d+'/t.pe'); f={s:(a,z) for a,z,s in map_functions(open(d+'/t.map',encoding='latin1').read(),I)}
             out=[]; r=[]

@@ -336,7 +336,7 @@
 8215d440   3 MULTI  RESOLVED ??_GhhDamageTester@@UAAPAXI@Z
 8215d678  54 MULTI  RESOLVED ?TurnToward@hhMonsterAI@@UAA_NM@Z
 8215d7b8   3 MULTI  RESOLVED ??_GhhDebrisSpawner@@UAAPAXI@Z
-8215da60   6 MULTI  RESOLVED ?GetFireAxis@hhVehicle@@UAA?AVidMat3@@XZ
+8215da60   7 MULTI  RESOLVED ?GetFireAxis@hhVehicle@@UAA?AVidMat3@@XZ
 8215db18   3 MULTI  RESOLVED ??_GhhRailShuttle@@UAAPAXI@Z
 8215db18   3 MULTI  RESOLVED ??_GhhVehicle@@UAAPAXI@Z
 8215dc20   3 MULTI  RESOLVED ??_GhhDockedGun@@UAAPAXI@Z
@@ -515,7 +515,7 @@
 82160ce8   3 MULTI  RESOLVED ?VenomGetNumModels@idCollisionModelManagerLocal@@UAAHXZ
 82160ce8   3 MULTI  RESOLVED ?c_str@idWinBackground@@UBAPBDXZ
 82160ce8   9 MULTI  RESOLVED ?GetOrder@?$idCurve_BSpline@VidVec3@@@@UBAHXZ
-82160ce8  27 MULTI  RESOLVED ?GetProjectileDict@hhFireController@@UBAPBVidDict@@XZ
+82160ce8  28 MULTI  RESOLVED ?GetProjectileDict@hhFireController@@UBAPBVidDict@@XZ
 82160d98   9 MULTI  RESOLVED ?UnderScriptControl@hhPilotVehicleInterface@@UAAX_N@Z
 82160da0   9 MULTI  RESOLVED ?UnderScriptControl@hhPilotVehicleInterface@@UBA_NXZ
 82160da8   3 MULTI  RESOLVED ?GetHUD@hhPlayerVehicleInterface@@UBAPAVidUserInterface@@XZ
@@ -526,6 +526,10 @@
 821610d0   3 MULTI  RESOLVED ??_GhhWoundManagerAnimatedEntity@@UAAPAXI@Z
 821610d0   3 MULTI  RESOLVED ??_GhhWoundManagerRenderEntity@@UAAPAXI@Z
 82161128   1 MULTI  RESOLVED ??0idVec4@@QAA@XZ
+82161128   1 MULTI  RESOLVED ?FadeLocalRefSound@idSoundWorld@@UAAXMM@Z
+82161128   1 MULTI  RESOLVED ?PurgePrecompressed@idRenderModel@@UAAXXZ
+82161128   1 MULTI  RESOLVED ?SetLocalRefSoundVolume@idSoundWorld@@UAAXM@Z
+82161128   1 MULTI  RESOLVED ?StopShaderDirectly@idSoundWorld@@UAAXXZ
 82161128   3 MULTI  RESOLVED ??0idVec5@@QAA@XZ
 82161128   3 MULTI  RESOLVED ?EntityEncroaching@hhZone@@UAAXPAVidEntity@@@Z
 82161128   3 MULTI  RESOLVED ?EntityLeaving@hhZone@@UAAXPAVidEntity@@@Z
@@ -566,7 +570,7 @@
 82161128   6 MULTI  RESOLVED ?ThrustTowards@hhPilotVehicleInterface@@UAAXABVidVec3@@M@Z
 82161128   6 MULTI  RESOLVED ?Toggle@idEntityFx@@UAAXXZ
 82161128   9 MULTI  RESOLVED ?ActivateContactEntities@idPhysics@@UAAXXZ
-82161128   9 MULTI  RESOLVED ?ReleaseControl@hhVehicle@@UAAXXZ
+82161128  10 MULTI  RESOLVED ?ReleaseControl@hhVehicle@@UAAXXZ
 82161128  21 MULTI  RESOLVED ?IntersectBounds@idRenderModelStatic@@UAAXABVidBounds@@M@Z
 82161128  21 MULTI  RESOLVED ?OnHit@SSDEntity@@UAAXH@Z
 82161128  21 MULTI  RESOLVED ?OnStrikePlayer@SSDEntity@@UAAXXZ
@@ -701,6 +705,7 @@
 82165048   3 MULTI  RESOLVED ??_GidSoundSystem@@UAAPAXI@Z
 82165090   3 MULTI  RESOLVED ??_GvxSoundWorld@@UAAPAXI@Z
 821650e0   3 MULTI  RESOLVED ??_GidSoundWorld@@UAAPAXI@Z
+82165128   1 MULTI  RESOLVED ?GetLocalRefSoundVolume@idSoundWorld@@UAAMXZ
 82165128   3 MULTI  RESOLVED ?x@idWinInt@@UBAMXZ
 82172670   0 NONE   PAIRED   ?WriteDir@idBitMsg@@QAAXABVidVec3@@H@Z
 82181df0   0 NONE   PAIRED   powf
@@ -720,6 +725,7 @@
 822ab480   3 MULTI  RESOLVED ?Recharges@hhShuttleDock@@UBA_NXZ
 822ab480   6 MULTI  RESOLVED ?IsValidFor@hhHand@@UAA_NPAVhhPlayer@@@Z
 822ab480 891 MULTI  RESOLVED ?ShouldTouchTrigger@idEntity@@UBA_NPAV1@@Z
+822aed10   1 MULTI  RESOLVED ?LocalRefSoundIsPlaying@idSoundWorld@@UAA_NXZ
 822aed10   3 MULTI  RESOLVED ?AddFrameCommandExtra@idAnim@@UAA_NAAVidToken@@AAUframeCommand_t@@AAVidLexer@@AAVidStr@@@Z
 822aed10   3 MULTI  RESOLVED ?AllowsBoost@hhShuttleTransport@@UAA_NXZ
 822aed10   3 MULTI  RESOLVED ?AllowsExit@hhShuttleTransport@@UAA_NXZ
@@ -728,10 +734,10 @@
 822aed10   3 MULTI  RESOLVED ?GetMixBuffer@idAudioHardwareXenon@@UAAPAFXZ
 822aed10   3 MULTI  RESOLVED ?HasAmmo@hhTalon@@UAAHHH@Z
 822aed10   3 MULTI  RESOLVED ?IsTeleportDest@hhShuttleTransport@@UAA_NXZ
-822aed10   3 MULTI  RESOLVED ?Recharges@hhDock@@UBA_NXZ
 822aed10   3 MULTI  RESOLVED ?UseAmmo@hhTalon@@UAA_NHH@Z
 822aed10   3 MULTI  RESOLVED ?VenomFileSystem59@idFileSystemLocal@@UAAHXZ
 822aed10   3 MULTI  RESOLVED ?VerifyData@idTypeDef@@UBA_NPBD@Z
+822aed10   4 MULTI  RESOLVED ?Recharges@hhDock@@UBA_NXZ
 822aed10   6 MULTI  RESOLVED ?ForcedOpen@idDoor@@MAA_NXZ
 822aed10   6 MULTI  RESOLVED ?HasAmmo@hhWraith@@UAAHHH@Z
 822aed10   6 MULTI  RESOLVED ?RemoveWhenDone@idEntityFx@@UAA_NXZ
@@ -918,7 +924,7 @@
 824a1320   3 MULTI  RESOLVED ?GetType@hhItem@@UBAPAVidTypeInfo@@XZ
 824a3e78   3 MULTI  RESOLVED ?RegisterTalonTarget@hhGameLocal@@QAAXPAVidEntity@@@Z
 824a6a10   3 MULTI  RESOLVED ?Shutdown@hhGameLocal@@UAAXXZ
-824a8578   3 MULTI  RESOLVED ?CheckThirdPersonMuzzle@hhFireController@@UAA_NAAVidVec3@@AAVidMat3@@@Z
+824a8578   4 MULTI  RESOLVED ?CheckThirdPersonMuzzle@hhFireController@@UAA_NAAVidVec3@@AAVidMat3@@@Z
 824a8580   3 MULTI  RESOLVED ?GetType@hhFireController@@UBAPAVidTypeInfo@@XZ
 824aa5f8   3 MULTI  RESOLVED ?NoInterpEvaluate@@YAMAAMM@Z
 824ac8b8   3 MULTI  RESOLVED ?GetType@hhBeamSystem@@UBAPAVidTypeInfo@@XZ
@@ -1003,8 +1009,8 @@
 824cae78   9 NONE   RESOLVED ?TakeControl@hhPilotVehicleInterface@@UAAXPAVhhVehicle@@PAVidActor@@@Z
 824cb610  12 MULTI  RESOLVED ?ApplyImpulse@hhVehicle@@UAAXPAVidEntity@@HABVidVec3@@1@Z
 824cc648   0 NONE   PAIRED   ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
-824cc648   6 MULTI  RESOLVED ?SetVehicleModel@hhVehicle@@MAAXXZ
-824cc6b0   6 MULTI  RESOLVED ?SetConsoleModel@hhVehicle@@MAAXXZ
+824cc648   7 MULTI  RESOLVED ?SetVehicleModel@hhVehicle@@MAAXXZ
+824cc6b0   7 MULTI  RESOLVED ?SetConsoleModel@hhVehicle@@MAAXXZ
 824d4328   3 MULTI  RESOLVED ?GetType@hhTriggerTripwire@@UBAPAVidTypeInfo@@XZ
 824d8158   3 MULTI  RESOLVED ?GetType@hhMineTrigger@@UBAPAVidTypeInfo@@XZ
 824d8168   3 MULTI  RESOLVED ?GetType@hhTrigger_Event@@UBAPAVidTypeInfo@@XZ
@@ -2423,8 +2429,8 @@
 8288cda8   3 MULTI  RESOLVED ?CreateSpecularTextureCoords@idSIMD_Generic@@UAIXPAVidVec4@@ABVidVec3@@1PBVidDrawVert@@HPBHH@Z
 8288cf60   3 MULTI  RESOLVED ?CreateTextureSpaceLightVectors@idSIMD_Generic@@UAIXPAVidVec3@@ABV2@PBVidDrawVert@@HPBHH@Z
 8288d968   3 MULTI  RESOLVED ?ConvertJointMatsToJointQuats@idSIMD_Generic@@UAIXPAVidJointQuat@@PBVidJointMat@@H@Z
-8288f100   3 MULTI  RESOLVED ?GetMaxIterations@idLCP@@UAAHXZ
-8288f108   3 MULTI  RESOLVED ?SetMaxIterations@idLCP@@UAAXH@Z
+8288f100   4 MULTI  RESOLVED ?GetMaxIterations@idLCP@@UAAHXZ
+8288f108   4 MULTI  RESOLVED ?SetMaxIterations@idLCP@@UAAXH@Z
 8288f110   1 MULTI  RESOLVED ??0idLCP@@QAA@XZ
 8288f110   1 MULTI  RESOLVED ??1idLCP@@UAA@XZ
 82891ad0   0 NONE   PAIRED   ??0idLCP_Symmetric@@QAA@XZ

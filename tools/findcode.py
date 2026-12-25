@@ -21,8 +21,9 @@ def build(src, flags, work):
     return pe.Image(os.path.join(work, "t.pe")), open(os.path.join(work, "t.map"), encoding="latin1").read()
 
 
-def map_functions(mp, img):
-    """(va, size, name) for every code symbol in a link map. Leaf functions have no .pdata."""
+def map_functions(mp, img, libraries=False):
+    """(va, size, name) for every code symbol in a link map. Leaf functions have no .pdata.
+    Functions that come from a library (listed as "d3d9.lib:clear.obj") only with libraries=True."""
     secs, syms = {}, []
     for line in mp.splitlines():
         p = line.split()
@@ -31,16 +32,17 @@ def map_functions(mp, img):
             secs[int(sec, 16)] = int(off, 16) + int(p[1].rstrip("H"), 16)
         elif len(p) >= 5 and p[3] == "f" and ":" in p[0]:
             sec, off = p[0].split(":")
-            syms.append((int(sec, 16), int(off, 16), int(p[2], 16), p[1]))
+            syms.append((int(sec, 16), int(off, 16), int(p[2], 16), p[1], ":" in p[-1]))
     syms.sort()
     exact = dict(img.functions()) if img is not None else {}  # .pdata lengths are exact
     out = []
-    for i, (sec, off, va, name) in enumerate(syms):
+    for i, (sec, off, va, name, lib) in enumerate(syms):
         end = syms[i + 1][1] if i + 1 < len(syms) and syms[i + 1][0] == sec else secs.get(sec, off)
         size = end - off
         if va in exact and exact[va] <= size:
             size = exact[va]
-        out.append((va, size, name))
+        if libraries or not lib:
+            out.append((va, size, name))
     return out
 
 

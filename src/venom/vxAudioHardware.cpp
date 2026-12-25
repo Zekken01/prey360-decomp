@@ -153,48 +153,33 @@ idAudioBufferXenon::idAudioBufferXenon
 ===============
 */
 idAudioBufferXenon::idAudioBufferXenon( audioFormat_t *format ) {
-	XAUDIOCHANNELMAPENTRY channelMapEntries[XAUDIOSPEAKER_COUNT];
-	XAUDIOCHANNELMAP channelMap;
-	XAUDIOVOICEOUTPUTENTRY outputEntry;
-	XAUDIOVOICEOUTPUT output;
 	memset( &voiceInit, 0, sizeof( voiceInit ) );
 	voiceInit.Format.ChannelCount = format->numChannels;
-	voiceInit.pContext = this;
-	voiceInit.Format.SampleRate = 44100;
-	voiceInit.pVoiceOutput = &output;
-	voiceInit.MaxPacketCount = NUM_OUTPUT_BUFFERS;
 	voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_16BITPCM;
+	XAUDIOCHANNELMAPENTRY channelMapEntries[XAUDIOSPEAKER_COUNT] = {
+		{ XAUDIOSPEAKER_FRONTLEFT, XAUDIOSPEAKER_FRONTLEFT, 1.0f },
+		{ XAUDIOSPEAKER_FRONTRIGHT, XAUDIOSPEAKER_FRONTRIGHT, 1.0f },
+		{ XAUDIOSPEAKER_FRONTCENTER, XAUDIOSPEAKER_FRONTCENTER, 1.0f },
+		{ XAUDIOSPEAKER_LOWFREQUENCY, XAUDIOSPEAKER_LOWFREQUENCY, 1.0f },
+		{ XAUDIOSPEAKER_BACKLEFT, XAUDIOSPEAKER_BACKLEFT, 1.0f },
+		{ XAUDIOSPEAKER_BACKRIGHT, XAUDIOSPEAKER_BACKRIGHT, 1.0f },
+	};
+	XAUDIOCHANNELMAP channelMap = { XAUDIOSPEAKER_COUNT, channelMapEntries };
+	XAUDIOVOICEOUTPUTENTRY outputEntry;
+	outputEntry.pChannelMap = &channelMap;
+	outputEntry.pDestVoice = NULL;
+	XAUDIOVOICEOUTPUT output = { 1, &outputEntry };
+	voiceInit.Format.SampleRate = 44100;
 	voiceInit.Category = XAUDIOVOICECATEGORY_NONE;
 	voiceInit.Flags = 0;
 	voiceInit.MaxChannelMapEntryCount = 0;
+	voiceInit.MaxPacketCount = NUM_OUTPUT_BUFFERS;
 	voiceInit.pEffectChain = NULL;
+	voiceInit.pVoiceOutput = &output;
 	voiceInit.pfnPacketCompletionCallback = PacketCompletion;
 	voiceInit.pfnProcessCallback = NULL;
 	voiceInit.pfnPacketLoopCallback = NULL;
-	channelMapEntries[0].InputChannel = XAUDIOSPEAKER_FRONTLEFT;
-	channelMapEntries[0].OutputChannel = XAUDIOSPEAKER_FRONTLEFT;
-	channelMapEntries[0].Volume = 1.0f;
-	channelMapEntries[1].InputChannel = XAUDIOSPEAKER_FRONTRIGHT;
-	channelMapEntries[1].OutputChannel = XAUDIOSPEAKER_FRONTRIGHT;
-	channelMapEntries[1].Volume = 1.0f;
-	channelMapEntries[2].InputChannel = XAUDIOSPEAKER_FRONTCENTER;
-	channelMapEntries[2].OutputChannel = XAUDIOSPEAKER_FRONTCENTER;
-	channelMapEntries[2].Volume = 1.0f;
-	channelMapEntries[3].InputChannel = XAUDIOSPEAKER_LOWFREQUENCY;
-	channelMapEntries[3].OutputChannel = XAUDIOSPEAKER_LOWFREQUENCY;
-	channelMapEntries[3].Volume = 1.0f;
-	channelMapEntries[4].InputChannel = XAUDIOSPEAKER_BACKLEFT;
-	channelMapEntries[4].OutputChannel = XAUDIOSPEAKER_BACKLEFT;
-	channelMapEntries[4].Volume = 1.0f;
-	channelMapEntries[5].InputChannel = XAUDIOSPEAKER_BACKRIGHT;
-	channelMapEntries[5].OutputChannel = XAUDIOSPEAKER_BACKRIGHT;
-	channelMapEntries[5].Volume = 1.0f;
-	channelMap.EntryCount = XAUDIOSPEAKER_COUNT;
-	channelMap.paEntries = channelMapEntries;
-	outputEntry.pChannelMap = &channelMap;
-	outputEntry.pDestVoice = NULL;
-	output.EntryCount = 1;
-	output.paEntries = &outputEntry;
+	voiceInit.pContext = this;
 	XAudioCreateSourceVoice( &voiceInit, &voice );
 
 	for ( int i = 0; i < NUM_OUTPUT_BUFFERS; i++ ) {

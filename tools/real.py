@@ -26,13 +26,19 @@ from match import ROOT, ORIG
 REACH = 400     # how far before a row its function may start, in instructions
 
 
+def handler(mapfile, img):
+    """Address of __CxxFrameHandler in this link; the image base when the link leaves the libraries out."""
+    m = re.search(r"\s__CxxFrameHandler\s+([0-9a-f]{8})\s", open(mapfile, encoding="latin1").read())
+    return int(m[1], 16) if m and int(m[1], 16) else img.image_base
+
+
 def trim(w, unresolved):
     """Our function without what the map counts in: padding and the exception words of the next function."""
     w = list(w)
     while w:
         if w[-1] == 0:
             w.pop()
-        elif len(w) > 2 and w[-2] == unresolved:    # the unresolved __CxxFrameHandler, then its table
+        elif len(w) > 2 and w[-2] == unresolved:    # __CxxFrameHandler, then its table
             del w[-2:]
         else:
             break
@@ -111,8 +117,9 @@ def main():
     rem = arg[0] if arg else os.path.join(ROOT, "build", "rem.txt")
     base = arg[1] if len(arg) > 1 else os.path.join(ROOT, "build", "snap", "all_ref")
     orig, img = pe.Image(ORIG), pe.Image(base + ".pe")
-    fs = map_functions(open(base + ".map", encoding="latin1").read(), img)
+    fs = map_functions(open(base + ".map", encoding="latin1").read(), img, libraries=True)
     ours, onames = {s: (a, n) for a, n, s in fs}, {a: s for a, n, s in fs}
+    frame = handler(base + ".map", img)
     cov = {}
     for l in open(os.path.join(ROOT, "config", "coverage_all.txt")):
         q = l.split(None, 3)
@@ -135,7 +142,7 @@ def main():
         if sym not in ours:
             return 0
         a, n = ours[sym]
-        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)), img.image_base)
+        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)), frame)
         return len(w) if text(img, a, len(w), onames)[0] == text(orig, at, len(w), rnames)[0] else 0
 
     equal, real, fix, gone = [], [], [], 0
@@ -148,7 +155,7 @@ def main():
             gone += 1
             continue
         a, n = ours[sym]
-        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)), img.image_base)
+        w = trim(struct.unpack(">%dI" % (n // 4), img.read(a, n // 4 * 4)), frame)
         n = len(w)
         ops = [x >> 26 for x in w if not a <= x < a + 4 * n]
         X, cx = text(img, a, n, onames)

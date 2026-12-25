@@ -65,23 +65,35 @@ EDITS = {
          "        m_StreamVoice[ 0 ].Initialize( this, 0, 0 );\n        PrimeSound( 0 );\n    }", 1),
         (r"DeleteCriticalSection\( &m_CsRingBuffer \);",
          "if( m_pPhysicalBuffer )\n        XPhysicalFree( m_pPhysicalBuffer );", 1),
-        # GetFormat: XMA instead of a refusal
+        # GetFormat: XMA instead of a refusal, and one chain of tests with the assignments in each branch
         (r"        // Only PCM is supported now\n"
          r"        if\( (m_pWavebankData->CompactFormat|m_pDataEntry\[ dwEntry \]\.Format)\.wFormatTag != "
-         r"WAVEBANKMINIFORMAT_TAG_PCM \)\n            return S_FALSE;\n",
+         r"WAVEBANKMINIFORMAT_TAG_PCM \)\n            return S_FALSE;\n.*?"
+         r"        else\n            return S_FALSE;\n\s*pFormat->SampleRate = [^\n]*\n        pFormat->ChannelCount = [^\n]*\n",
          r"        if( \1.wFormatTag == WAVEBANKMINIFORMAT_TAG_XMA )\n        {\n"
          r"            pFormat->SampleType = XAUDIOSAMPLETYPE_XMA;\n"
          r"            pFormat->NumStreams = 1;\n"
          r"            pFormat->Stream[ 0 ].ChannelCount = \1.nChannels;\n"
          r"            pFormat->Stream[ 0 ].SampleRate = \1.nSamplesPerSec;\n"
-         r"            return S_OK;\n        }\n", 2),
+         r"        }\n"
+         r"        else if( \1.wBitsPerSample == WAVEBANKMINIFORMAT_BITDEPTH_8 )\n        {\n"
+         r"            pFormat->SampleType = XAUDIOSAMPLETYPE_8BITPCM;\n"
+         r"            pFormat->SampleRate = \1.nSamplesPerSec;\n"
+         r"            pFormat->ChannelCount = \1.nChannels;\n"
+         r"        }\n"
+         r"        else if( \1.wBitsPerSample == WAVEBANKMINIFORMAT_BITDEPTH_16 )\n        {\n"
+         r"            pFormat->SampleType = XAUDIOSAMPLETYPE_16BITPCM;\n"
+         r"            pFormat->SampleRate = \1.nSamplesPerSec;\n"
+         r"            pFormat->ChannelCount = \1.nChannels;\n"
+         r"        }\n"
+         r"        else\n            return S_FALSE;\n", 2),
         (r"PlayRegion\.dwLength;(\n\n    return S_OK;)", r"Duration;\1", 1),
         # CreateStream: Open has already made the voice
         (r"    for\( int i = 0; i < MAX_STREAMVOICE; \+\+i \)\n    \{\n        // if the class is not init.*?\n    \}\n",
          "    m_dwNumStreamVoice ++;\n    *pStreamVoice = &m_StreamVoice[ 0 ];\n", 1),
         # Initialize: every channel to its own speaker
-        (r"(    SourceVoiceInit\.MaxPacketCount = MAX_PACKETCOUNT;\n)",
-         r"""    XAUDIOCHANNELMAPENTRY ChannelMapEntries[ 6 ] =
+        (r"(    SourceVoiceInit\.pContext = this;\n)",
+         r"""\1    XAUDIOCHANNELMAPENTRY ChannelMapEntries[ 6 ] =
     {
         { 0, 0, 1.0f }, { 1, 1, 1.0f }, { 2, 2, 1.0f },
         { 3, 3, 1.0f }, { 4, 4, 1.0f }, { 5, 5, 1.0f },
@@ -89,8 +101,7 @@ EDITS = {
     XAUDIOCHANNELMAP ChannelMap = { 6, ChannelMapEntries };
     XAUDIOVOICEOUTPUTENTRY OutputEntry = { NULL, &ChannelMap };
     XAUDIOVOICEOUTPUT Output = { 1, &OutputEntry };
-
-\1    SourceVoiceInit.pVoiceOutput = &Output;
+    SourceVoiceInit.pVoiceOutput = &Output;
 """, 1),
     ],
 }
@@ -108,7 +119,7 @@ def samples():
 def generate(name, src):
     text = open(src, encoding="latin1", newline="").read().replace("\r", "")
     for pat, new, count in EDITS[name]:
-        text, n = re.subn(pat, new, text, flags=re.S if "init.*?" in pat else 0)
+        text, n = re.subn(pat, new, text, flags=re.S if ".*?" in pat else 0)
         if (count is None and not n) or (count is not None and n != count):
             raise SystemExit("%s: %r matched %d times, expected %s (different XDK?)" % (name, pat[:60], n, count))
     dst = os.path.join(OUT, name)
