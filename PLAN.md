@@ -1219,3 +1219,6 @@ A call that leaves no code still counts for the order. These follow from it; all
 - `vxPakMap` is a file of its own, behind `CVenomPakEntry`.
 - `idUsercmdGenLocal::Mouse` has id's loop, which the linker drops because the poll always returns 0. `Sys_GenerateEvents` calls the
   empty `Sys_PumpEvents`. `hhMath::Pow` calls the library's `pow` directly.
+- `idCmdSystemLocal::ExecNow_f` runs each line through `BufferCommandText( CMD_EXEC_NOW, line )`, and `Vstr_f` stands behind it.
+- Open: `DrawQuad`, `CloseVideo`, `DrawFullScreenQuad` and `BeginShadowPass` stand a pass later in retail than ours. All four reach
+  `D3DDevice::SetRenderState`, whose copy belongs to `draw_common.obj`, but so do functions that stand right.
