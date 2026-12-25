@@ -1222,3 +1222,15 @@ A call that leaves no code still counts for the order. These follow from it; all
 - `idCmdSystemLocal::ExecNow_f` runs each line through `BufferCommandText( CMD_EXEC_NOW, line )`, and `Vstr_f` stands behind it.
 - Open: `DrawQuad`, `CloseVideo`, `DrawFullScreenQuad` and `BeginShadowPass` stand a pass later in retail than ours. All four reach
   `D3DDevice::SetRenderState`, whose copy belongs to `draw_common.obj`, but so do functions that stand right.
+
+### What callers do to a function's own code
+
+The linker looks at all calls of a function before it compiles it, so a stand-alone copy can differ because of a caller:
+
+- `WriteProfileInt` reads the pointer again after the store when a caller passes its own parameter through a reference cast:
+  `WriteProfileInt( (byte *&)buffer, 6, size )`. With that it is equal, and so is `WriteProfileSettings`.
+- `vxPakMap::AddFile( const char *, unsigned int )` keeps the test `cat < 6` only if one call that can be reached passes a category the
+  linker does not know. With such a call it is equal. All 172 calls in retail end up with constants, so it must be one that is folded late
+  or removed. Tried: a variable, `cat++`, an inline helper, a caller that is dropped (no effect), loops over a table (break the caller).
+- `idMath::Sqrt` is `__fsqrts( x )`: `sqrt( x )` or `sqrtf( x )` lose 120 equal functions. `Floor`, `Ceil` and `Rint` make no difference
+  between `floorf` and `floor`.

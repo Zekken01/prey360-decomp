@@ -2,7 +2,7 @@
 ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z build/xdksamples/CWavebankStream.cpp 1.2 alone
 ??4srfTriangles_s@@QAAAAU0@ABU0@@Z src/renderer/ModelDecal.cpp 0.5 alone
 ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z src/venom/vxPak.cpp 24.4 link1 src/framework/FileSystem.cpp;src/framework/CVarSystem.cpp;src/framework/CmdSystem.cpp;src/framework/Common.cpp;src/framework/DeclManager.cpp;src/framework/EventLoop.cpp;src/framework/File.cpp;src/framework/Session.cpp;src/framework/Unzip.cpp;src/game/Entity.cpp;src/game/Game_local.cpp;src/game/gamesys/Class.cpp;src/game/gamesys/SaveGame.cpp;src/game/gamesys/SysCvar.cpp;src/game/physics/Clip.cpp;src/game/physics/Physics.cpp;src/game/physics/Physics_Actor.cpp;src/game/physics/Physics_Base.cpp;src/game/physics/Push.cpp;src/idLib/BitMsg.cpp;src/idLib/Dict.cpp;src/idLib/Heap.cpp;src/idLib/Lexer.cpp;src/idLib/Lib.cpp;src/idLib/Parser.cpp;src/idLib/Str.cpp;src/idLib/containers/HashIndex.cpp;src/idLib/geometry/TraceModel.cpp;src/idLib/hashing/MD4.cpp;src/idLib/math/Angles.cpp;src/idLib/math/Math.cpp;src/idLib/math/Matrix.cpp;src/idLib/math/Rotation.cpp;src/idLib/math/Vector.cpp;src/renderer/Image_init.cpp;src/sys/sys_local.cpp;src/sys/win32/win_main.cpp;src/venom/vxContent.cpp;src/venom/vxLive.cpp;src/venom/vxRenderDevice.cpp ?LoadPak0@vxPak@@QAA_NPBD_N@Z ?LoadPak1@vxPak@@QAA_NPBD_N@Z ?LoadPak2@vxPak@@QAA_NPBD_N@Z ?LoadPak3@vxPak@@QAA_NPBD_N@Z ?OpenFileRead@idFileSystemLocal@@UAAPAVidFile@@PBD_N0@Z ?ReadSingleFile@vxPak@@QAA?AW4findFile_t@@PAPAVCVenomPakEntry@@PBD1H_N@Z
-?AddFile@vxPakMap@@QAA_NPBDI@Z src/venom/vxPak.cpp 1.8 link1 src/idLib/Str.cpp ?BuildMapList@vxPak@@QAA_NXZ ?MountContent@vxPak@@QAA_NKPA_K@Z
+?AddFile@vxPakMap@@QAA_NPBDI@Z src/venom/vxPakMap.cpp 1.8 link1 src/idLib/Str.cpp ?BuildMapList@vxPak@@QAA_NXZ ?MountContent@vxPak@@QAA_NKPA_K@Z
 ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z src/idLib/bv/Bounds.cpp 0.5 link2 src/idLib/math/Math.cpp;src/idLib/math/Rotation.cpp -
 ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z src/cm/CollisionModel_rotate.cpp 0.6 calls2
 ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z src/renderer/RenderWorld.cpp 0.9 link0 - ?BoundsInAreas@idRenderWorldLocal@@UBAHABVidBounds@@PAHH@Z
@@ -23,8 +23,8 @@
 ?MakeCurrent@idUsercmdGenLocal@@AAAXXZ src/framework/UsercmdGen.cpp 6.6 calls1
 ?MatchEnd@vxLive@@QAAXXZ src/venom/vxLive.cpp 38.2 calls3
 ?Open@vxPak@@QAA_NPBD@Z src/venom/vxPak.cpp 28.1 calls3
-?PollLeaderboard@vxSaveGame@@QAAHXZ src/venom/vxSaveGame.cpp 4.3 link0 src/framework/Session_menu.cpp ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
-?PollSlotNames@vxSaveGame@@QAAHXZ src/venom/vxSaveGame.cpp 1.2 link1 src/framework/Session_menu.cpp;src/idLib/Str.cpp ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
+?PollLeaderboard@vxSaveGame@@QAAHXZ src/framework/Session.cpp 4.3 link0 src/framework/Session_menu.cpp ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
+?PollSlotNames@vxSaveGame@@QAAHXZ src/framework/Session.cpp 1.2 link1 src/framework/Session_menu.cpp;src/idLib/Str.cpp ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z src/venom/vxPak.cpp 0.7 calls1
 ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z src/renderer/draw_arb2.cpp 24.8 calls1
 ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z src/renderer/draw_common.cpp 22.9 calls2

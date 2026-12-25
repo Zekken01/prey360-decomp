@@ -84,6 +84,7 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `callforms.py` | Toggles equivalent call and access forms (`+=` or `.Append()`, `.x` or `[0]`) in open functions and reports what comes closer. |
 | `progress.py` | Writes the current numbers into the main README. |
 | `headerforms.py` | Toggles `v.x` and `v[0]` in the header functions that an open function inlines. |
+| `bench.py` | Full compile and link of a header change in a second working copy, in 2.5 minutes. |
 | `datashift.py` | Lists every place where our data stands at another distance than retail's: missing, extra, wrongly sized or misplaced globals. |
 | `codeshift.py` | The same for the code section: where ours has more or less code than retail between two matched functions. |
 | `surplus.py` | Functions of ours that no retail function is paired with. |
