@@ -18,7 +18,7 @@ for label, k in (("Game and engine, matching", "OURS"), ("Game and engine, not m
     text, n = re.subn(r"\| %s \| [\d,]+ \| [\d.]+%% \|" % re.escape(label), "| %s | %s | %.1f%% |" % (label, format(rows[k][0], ","), share(k)), text)
     assert n == 1, label
 done = 100 * share("OURS") / (100 - share("LIB"))
-text, n = re.subn(r"\*\*[\d.]+%\*\* of the code there is to write", "**%.0f%%** of the code there is to write" % done, text)
+text, n = re.subn(r"\*\*[\d.]+%\*\* of the code there is to write", "**%.1f%%** of the code there is to write" % done, text)
 assert n == 1
 open("README.md", "w", encoding="utf-8", newline="\n").write(text)
 print("%.1f%% matching, %.1f%% without the libraries" % (share("OURS"), done))
