@@ -1234,3 +1234,9 @@ The linker looks at all calls of a function before it compiles it, so a stand-al
   or removed. Tried: a variable, `cat++`, an inline helper, a caller that is dropped (no effect), loops over a table (break the caller).
 - `idMath::Sqrt` is `__fsqrts( x )`: `sqrt( x )` or `sqrtf( x )` lose 120 equal functions. `Floor`, `Ceil` and `Rint` make no difference
   between `floorf` and `floor`.
+- `tools/permute.py` must run without `-x` for functions whose `this` the linker folds to a global (`vxRenderDevice`, `vxSaveGame`, ...):
+  exported, `UnlockDynamicBuffers` starts at 169 differences instead of 1. The searches before 2026-12-25 used `-x` for all of them.
+- `idGameLocal::InitFromSaveGame`: the two swapped operands are in the list copy of the inlined `idMapFile` constructor. Ten natural
+  forms of the function (loop variables, the strings at its end, the dictionary's place) leave them or do harm.
+- `vxRenderDevice::UnlockDynamicBuffers`: about 600 forms of the three blocks (shared or own total, operand order, references, an inline
+  percent function) leave the one swapped operand in the vertex block.
