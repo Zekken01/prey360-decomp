@@ -556,29 +556,6 @@ extern vxRenderDevice	renderDevice;
 
 /*
 ================
-vxRenderDevice::BindVertexShader / BindPixelShader
-
-Bind one of the material programs' shaders, skipping the call if it is bound already. SetVertexShader and
-SetPixelShader are the same as functions. The D3D functions are called directly: the header's inline methods would
-belong to the first object that has them, and retail's order of code shows that they do not.
-================
-*/
-ID_INLINE void vxRenderDevice::BindVertexShader( int index ) {
-	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
-		D3DDevice_SetVertexShader( renderDevice.device, renderDevice.vertexShaders[index] );
-	}
-	backEndCache.vertexShader = renderDevice.vertexShaders[index];
-}
-
-ID_INLINE void vxRenderDevice::BindPixelShader( int index ) {
-	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
-		D3DDevice_SetPixelShader( renderDevice.device, renderDevice.pixelShaders[index] );
-	}
-	backEndCache.pixelShader = renderDevice.pixelShaders[index];
-}
-
-/*
-================
 vxRenderDevice::SetVertexShaderIndex / SetPixelShaderIndex
 
 Select one of the material programs, -1 for the fixed function replacements, and bind its shader. For a program

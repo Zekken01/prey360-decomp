@@ -24,6 +24,30 @@
 #include "../game/anim/Anim.h"
 #include "vxLive.h"
 
+/*
+================
+vxRenderDevice::BindVertexShader / BindPixelShader
+
+Bind one of the material programs' shaders, skipping the call if it is bound already. SetVertexShader and
+SetPixelShader are the same as functions. Retail has these inlined in draw_arb2.cpp and draw_common.cpp, but those
+objects do not mention the D3D functions, and there is no copy of these two: so they are inline functions of this file.
+================
+*/
+ID_INLINE void vxRenderDevice::BindVertexShader( int index ) {
+	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
+		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
+	}
+	backEndCache.vertexShader = renderDevice.vertexShaders[index];
+}
+
+ID_INLINE void vxRenderDevice::BindPixelShader( int index ) {
+	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
+		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
+	}
+	backEndCache.pixelShader = renderDevice.pixelShaders[index];
+}
+
+
 extern idAnimManager	animationLib;
 
 extern idCVar		r_aspectRatio;
@@ -2929,10 +2953,7 @@ void vxRenderDevice::FreePixelShaders( void ) {
 }
 
 void vxRenderDevice::SetVertexShader( int index ) {		// 0x82746950
-	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
-		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
-	}
-	backEndCache.vertexShader = renderDevice.vertexShaders[index];
+	BindVertexShader( index );
 }
 
 /*
@@ -2943,10 +2964,7 @@ For the shaders a material names; see SetMaterialPixelShader.
 ================
 */
 void vxRenderDevice::SetPixelShader( int index ) {		// 0x82746900
-	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
-		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
-	}
-	backEndCache.pixelShader = renderDevice.pixelShaders[index];
+	BindPixelShader( index );
 }
 
 /*

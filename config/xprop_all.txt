@@ -622,7 +622,6 @@
 82161128   2 MULTI  RESOLVED ?UpdateAxis@hhShuttleDock@@UAAXABVidMat3@@@Z
 82161128   2 MULTI  RESOLVED ?VenomFileSystem58@idFileSystemLocal@@UAAXXZ
 82161128   2 MULTI  RESOLVED ?Write@idAudioHardwareXenon@@UAAX_N@Z
-82161128   2 MULTI  RESOLVED ?_Doraise@exception@std@@MBAXXZ
 82161128   4 MULTI  RESOLVED ??0idVec2@@QAA@XZ
 82161128   4 MULTI  RESOLVED ?Action@hhHand@@UAAXXZ
 82161128   4 MULTI  RESOLVED ?AltFire@hhPilotVehicleInterface@@UAAX_N@Z
@@ -664,7 +663,7 @@
 82161128 612 MULTI  RESOLVED ?ClearTalonTargetType@idEntity@@UAAXXZ
 82161128 612 MULTI  RESOLVED ?ConsoleActivated@idEntity@@UAAXXZ
 82161128 632 MULTI  RESOLVED ?LockedGuiReleased@idEntity@@UAAXPAVhhPlayer@@@Z
-82161128 1243 MULTI  RESOLVED ?start_pass_downsample@D3DX@@YAXPAUjpeg_compress_struct@1@@Z
+82161128 1245 MULTI  RESOLVED ?_Doraise@exception@std@@MBAXXZ
 82161190   0 NONE   PAIRED   ?Clear@?$hhCycleList@VidVec3@@@@QAAXXZ
 821613d0   2 MULTI  RESOLVED ??_GhhAIWallwalkZone@@UAAPAXI@Z
 821613d0   2 MULTI  RESOLVED ??_GhhDockingZone@@UAAPAXI@Z
@@ -771,16 +770,12 @@
 821639a0   4 MULTI  RESOLVED ??_Gexception@std@@UAAPAXI@Z
 82163ae8   3 MULTI  RESOLVED ??_Glogic_error@std@@UAAPAXI@Z
 82163b38   1 MULTI  RESOLVED ??1length_error@std@@UAA@XZ
-82163b48   2 MULTI  RESOLVED ?_Doraise@bad_alloc@std@@MBAXXZ
-82163b48   2 MULTI  RESOLVED ?_Doraise@length_error@std@@MBAXXZ
-82163b48   5 MULTI  RESOLVED ?_Doraise@logic_error@std@@MBAXXZ
 82163b50   1 MULTI  RESOLVED ??_Elength_error@std@@UAAPAXI@Z
 82163b50   3 MULTI  RESOLVED ??_Glength_error@std@@UAAPAXI@Z
 82164810   3 MULTI  RESOLVED ??_GvxSoundEmitter@@UAAPAXI@Z
 821649c0   1 MULTI  RESOLVED ??_EidSoundEmitter@@UAAPAXI@Z
 821649c0   3 MULTI  RESOLVED ??_GidSoundEmitter@@UAAPAXI@Z
 82164a08   3 MULTI  RESOLVED ??_GidSoundShader@@UAAPAXI@Z
-82164bb0   3 MULTI  RESOLVED ??_GvxSoundSystem@@UAAPAXI@Z
 82165048   1 MULTI  RESOLVED ??_EidSoundSystem@@UAAPAXI@Z
 82165048   3 MULTI  RESOLVED ??_GidSoundSystem@@UAAPAXI@Z
 82165090   3 MULTI  RESOLVED ??_GvxSoundWorld@@UAAPAXI@Z
