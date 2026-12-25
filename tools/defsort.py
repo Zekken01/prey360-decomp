@@ -16,10 +16,10 @@ def chunks(s):
             else: continue
         t=re.sub(r'/\*.*?\*/','',t); t=t.split('//')[0]
         if '/*' in t: com=True; t=t.split('/*')[0]
-        if re.match(r'\s*#\s*if',t): cond+=1; st.append(depth); continue
-        if re.match(r'\s*#\s*el',t): depth=st[-1]; continue
+        if re.match(r'\s*#\s*if',t): cond+=1; st.append([depth,None]); continue
+        if re.match(r'\s*#\s*el',t): st[-1][1]=depth if st[-1][1] is None else st[-1][1]; depth=st[-1][0]; continue    # the first branch counts
         if re.match(r'\s*#\s*endif',t):
-            cond-=1; st.pop()
+            cond-=1; b=st.pop(); depth=b[1] if b[1] is not None else depth
             if cond==0 and depth==0: flush()
             continue
         if re.match(r'\s*#',t): 

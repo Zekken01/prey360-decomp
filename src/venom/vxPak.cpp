@@ -482,349 +482,6 @@ int vxPak::ListFiles( const char *directory, const char *extension, idStrList &l
 
 /*
 ===========
-vxPak::EnumerateContent
-===========
-*/
-bool vxPak::EnumerateContent( DWORD userIndex ) {
-	int i;
-	DWORD bufferSize;
-
-	if ( ven_UseBinPaks.GetBool() ) {
-		lastContentMask = contentMask;
-		contentMask = 0;
-		for ( i = contentPacks.Num() - 1; i >= 0; i-- ) {
-			vxContent *p = contentPacks[i];
-			if ( p != NULL ) {
-				delete p;
-				contentPacks.RemoveIndex( i );
-			}
-		}
-	}
-	BuildMapList();
-	xenonContentNames.Clear();
-	bufferSize = 0;
-	enumerator = INVALID_HANDLE_VALUE;
-	if ( XContentCreateEnumerator( userIndex, XCONTENTDEVICE_ANY, XCONTENTTYPE_MARKETPLACE, 0, 64, &bufferSize, &enumerator ) == ERROR_SUCCESS ) {
-		contentText = NULL;
-		contentRoot = NULL;
-		for ( i = 0; i < 32; i++ ) {
-			xenonContentEnabled[i] = true;
-		}
-		if ( bufferSize == sizeof( contents ) ) {
-			contentCount = 0;
-			memset( &enumOverlapped, 0, sizeof( enumOverlapped ) );
-			XEnumerate( enumerator, contents, sizeof( contents ), NULL, &enumOverlapped );
-			contentState = CONTENT_LISTING;
-			return true;
-		}
-		common->Error( "Unable to enumerate content packs - not enough memory to create buffer\n" );
-	}
-	return false;
-}
-
-/*
-===========
-vxPak::FindFile
-===========
-*/
-findFile_t vxPak::FindFile( CVenomPakEntry **out, const char *file, bool unused ) {
-	CVenomPakEntry * existing;
-	int i;
-	int category = GetFileCategory( file );
-	idStr path = GetFullPath( file );
-
-	switch ( category ) {
-		case 0:
-			for ( i = 0; i < files0.Num(); i++ ) {
-				existing = files0[i];
-				if ( existing != NULL && existing->name == path ) {
-					*out = existing;
-					return FIND_YES;
-				}
-			}
-			if ( ven_AllowPakSingleFileReads.GetBool() ) {
-				if ( path.Find( ".gui", false ) != -1 || path.Find( ".guifragment" ) == -1 ) {
-					return ReadSingleFile( out, "d:\\base\\paks\\guis.bpak0", path.c_str(), 0, false );
-				}
-			}
-			break;
-		case 1:
-			for ( i = 0; i < files1.Num(); i++ ) {
-				existing = files1[i];
-				if ( existing != NULL && existing->name == path ) {
-					*out = existing;
-					return FIND_YES;
-				}
-			}
-			if ( ven_AllowPakSingleFileReads.GetBool() ) {
-				if ( path.Find( "guis\\assets\\menu\\", false ) != -1 ||
-					path.Find( "guis\\assets\\loading\\", false ) != -1 ||
-					path.Find( "assets\\hawk4\\", false ) != -1 ||
-					path.Find( "assets\\hawk4\\credits\\", false ) != -1 ||
-					path.Find( "guis\\assets\\hawk4\\levelshots\\", false ) != -1 ||
-					path.Find( "guis\\assets\\hawk4\\loading\\", false ) != -1 ||
-					path.Find( "guis\\assets\\hawk4\\info_graphics\\", false ) != -1 ||
-					path.Find( "guis\\assets\\hawk4\\concept\\", false ) != -1 ||
-					path.Find( "textures\\interface\\", false ) != -1 ) {
-					return ReadSingleFile( out, "d:\\base\\paks\\FrontEndIndividual.bpak1", path.c_str(), 1, false );
-				}
-			}
-			break;
-		case 2:
-			for ( i = 0; i < files2.Num(); i++ ) {
-				existing = files2[i];
-				if ( existing != NULL && existing->name == path ) {
-					*out = existing;
-					return FIND_YES;
-				}
-			}
-			break;
-		case 3:
-			for ( i = 0; i < files3.Num(); i++ ) {
-				existing = files3[i];
-				if ( existing != NULL && existing->name == path ) {
-					*out = existing;
-					return FIND_YES;
-				}
-			}
-			if ( ven_AllowPakSingleFileReads.GetBool() ) {
-				if ( path.Find( "sound\\music\\maploads", false ) != -1 || path.Find( "sound\\guis\\hawk4", false ) != -1 ) {
-					return ReadSingleFile( out, "d:\\base\\paks\\FrontEndIndividual.bpak3", path.c_str(), 3, false );
-				}
-			}
-			break;
-	}
-	*out = NULL;
-	return FIND_NO;
-}
-
-/*
-===========
-vxPak::ReadSingleFile
-
-Reads one entry out of a .BPak file without opening the whole pak: the index
-is searched for the name, then only that entry's data is read. The 27 byte
-header is the "VENOMBINPAK1.0" line and three ints (index size, file count,
-unused).
-===========
-*/
-findFile_t vxPak::ReadSingleFile( CVenomPakEntry **out, const char *pakPath, const char *file, int category, bool unused ) {
-	if ( !ven_AllowPakSingleFileReads.GetBool() ) {
-		*out = NULL;
-		return FIND_NO;
-	}
-	HANDLE handle = OpenPakFile( pakPath, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
-	if ( handle != INVALID_HANDLE_VALUE ) {
-		idStr unused1;
-		idStr header;
-		idStr unused2;
-		const idStr &name = idStr( file );
-		DWORD bytesRead;
-		byte *data = new byte[27];
-		char *text = (char *)data;
-		if ( !ReadFile( handle, data, 27, &bytesRead, NULL ) ) {
-			CloseHandle( handle );
-			*out = NULL;
-			return FIND_NO;
-		}
-		header = ReadLine( &text );
-		if ( header == "VENOMBINPAK1.0" && bytesRead == 27 ) {
-			idStr unused3;
-			int indexSize = ReadInt( &text );
-			int count = ReadInt( &text );
-			delete[] data;
-			data = new byte[indexSize];
-			if ( ReadFile( handle, data, indexSize, &bytesRead, NULL ) && bytesRead == indexSize ) {
-				text = (char *)data;
-				for ( int i = 0; i < count; i++ ) {
-					idStr entry = ReadLine( &text );
-					if ( entry.Find( name, false ) != -1 ) {
-						CVenomPakEntry *pakFile = new CVenomPakEntry;
-						pakFile->category = category;
-						pakFile->SetName( entry, false );
-						pakFile->size = ReadLineInt( &text );
-						pakFile->offset = ReadLineInt( &text );
-						pakFile->unknown38 = ReadLineInt( &text );
-						int start = pakFile->offset;
-						DWORD offset = start + indexSize;
-						pakFile->offset = 0;
-						if ( SetFilePointer( handle, offset, NULL, FILE_BEGIN ) != offset ) {
-							CloseHandle( handle );
-							delete[] data;
-							*out = NULL;
-							return FIND_NO;
-						}
-						delete[] data;
-						int size = pakFile->size;
-						data = new byte[size];
-						if ( ReadFile( handle, data, size, &bytesRead, NULL ) && bytesRead == size ) {
-							pakFile->CopyData( data, size );
-							AddFile( pakFile, true );
-							delete[] data;
-							CloseHandle( handle );
-							*out = pakFile;
-							return FIND_YES;
-						}
-						delete pakFile;
-						*out = NULL;
-						return FIND_NO;
-					}
-					ReadLineInt( &text );
-					ReadLineInt( &text );
-					ReadLineInt( &text );
-				}
-				CloseHandle( handle );
-				delete[] data;
-				*out = NULL;
-				return FIND_NO;
-			}
-			CloseHandle( handle );
-			delete[] data;
-			*out = NULL;
-			return FIND_NO;
-		}
-		CloseHandle( handle );
-		delete[] data;
-	}
-	*out = NULL;
-	return FIND_NO;
-}
-
-/*
-===========
-vxPak::LoadPak0
-===========
-*/
-bool vxPak::LoadPak0( const char *path, bool unused ) {
-	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
-	if ( handle == INVALID_HANDLE_VALUE ) {
-		return false;
-	}
-	DWORD size = GetFileSize( handle, NULL );
-	idStr unused1;
-	idStr header;
-	idStr unused2;
-	byte *data = new byte[size];
-	char *text = (char *)data;
-	DWORD bytesRead;
-	if ( !ReadFile( handle, data, size, &bytesRead, NULL ) ) {
-		return false;
-	}
-	CloseHandle( handle );
-	header = ReadLine( &text );
-	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
-		idStr unused3;
-		byte *fileData = data + ReadInt( &text );
-		int count = ReadInt( &text );
-		ReadInt( &text );
-		for ( int i = 0; i < count; i++ ) {
-			CVenomPakEntry *file = new CVenomPakEntry;
-			file->category = 0;
-			file->SetName( ReadLine( &text ), false );
-			file->size = ReadLineInt( &text );
-			file->offset = ReadLineInt( &text );
-			file->unknown38 = ReadLineInt( &text );
-			file->CopyData( fileData, file->size );
-			if ( !AddFile( file, true ) ) {
-				delete file;
-			}
-		}
-		delete[] data;
-		return true;
-	}
-	return false;
-}
-
-/*
-===========
-vxPak::LoadPak1
-===========
-*/
-bool vxPak::LoadPak1( const char *path, bool unused ) {
-	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
-	if ( handle == INVALID_HANDLE_VALUE ) {
-		return false;
-	}
-	DWORD size = GetFileSize( handle, NULL );
-	idStr unused1;
-	idStr header;
-	idStr unused2;
-	byte *data = new byte[size];
-	char *text = (char *)data;
-	DWORD bytesRead;
-	if ( !ReadFile( handle, data, size, &bytesRead, NULL ) ) {
-		return false;
-	}
-	CloseHandle( handle );
-	header = ReadLine( &text );
-	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
-		byte *fileData = data + ReadInt( &text );
-		int count = ReadInt( &text );
-		ReadInt( &text );
-		for ( int i = 0; i < count; i++ ) {
-			CVenomPakEntry *file = new CVenomPakEntry;
-			file->category = 1;
-			file->SetName( ReadLine( &text ), false );
-			file->size = ReadLineInt( &text );
-			file->offset = ReadLineInt( &text );
-			file->unknown38 = ReadLineInt( &text );
-			file->CopyData( fileData, file->size );
-			if ( !AddFile( file, true ) ) {
-				delete file;
-			}
-		}
-		delete[] data;
-		return true;
-	}
-	return false;
-}
-
-/*
-===========
-vxPak::LoadPak3
-===========
-*/
-bool vxPak::LoadPak3( const char *path, bool unused ) {
-	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
-	if ( handle == INVALID_HANDLE_VALUE ) {
-		return false;
-	}
-	DWORD size = GetFileSize( handle, NULL );
-	idStr unused1;
-	idStr header;
-	idStr unused2;
-	byte *data = new byte[size];
-	char *text = (char *)data;
-	DWORD bytesRead;
-	if ( !ReadFile( handle, data, size, &bytesRead, NULL ) ) {
-		return false;
-	}
-	CloseHandle( handle );
-	header = ReadLine( &text );
-	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
-		byte *fileData = data + ReadInt( &text );
-		int count = ReadInt( &text );
-		ReadInt( &text );
-		for ( int i = 0; i < count; i++ ) {
-			CVenomPakEntry *file = new CVenomPakEntry;
-			file->category = 3;
-			file->SetName( ReadLine( &text ), false );
-			file->size = ReadLineInt( &text );
-			file->offset = ReadLineInt( &text );
-			file->unknown38 = ReadLineInt( &text );
-			file->CopyData( fileData, file->size );
-			if ( !AddFile( file, true ) ) {
-				delete file;
-			}
-		}
-		delete[] data;
-		return true;
-	}
-	return false;
-}
-
-/*
-===========
 vxPak::BuildMapList
 
 The maps on the disc and the pak files each one loads
@@ -1174,6 +831,349 @@ bool vxPak::BuildMapList( void ) {
 	}
 
 	return true;
+}
+
+/*
+===========
+vxPak::EnumerateContent
+===========
+*/
+bool vxPak::EnumerateContent( DWORD userIndex ) {
+	int i;
+	DWORD bufferSize;
+
+	if ( ven_UseBinPaks.GetBool() ) {
+		lastContentMask = contentMask;
+		contentMask = 0;
+		for ( i = contentPacks.Num() - 1; i >= 0; i-- ) {
+			vxContent *p = contentPacks[i];
+			if ( p != NULL ) {
+				delete p;
+				contentPacks.RemoveIndex( i );
+			}
+		}
+	}
+	BuildMapList();
+	xenonContentNames.Clear();
+	bufferSize = 0;
+	enumerator = INVALID_HANDLE_VALUE;
+	if ( XContentCreateEnumerator( userIndex, XCONTENTDEVICE_ANY, XCONTENTTYPE_MARKETPLACE, 0, 64, &bufferSize, &enumerator ) == ERROR_SUCCESS ) {
+		contentText = NULL;
+		contentRoot = NULL;
+		for ( i = 0; i < 32; i++ ) {
+			xenonContentEnabled[i] = true;
+		}
+		if ( bufferSize == sizeof( contents ) ) {
+			contentCount = 0;
+			memset( &enumOverlapped, 0, sizeof( enumOverlapped ) );
+			XEnumerate( enumerator, contents, sizeof( contents ), NULL, &enumOverlapped );
+			contentState = CONTENT_LISTING;
+			return true;
+		}
+		common->Error( "Unable to enumerate content packs - not enough memory to create buffer\n" );
+	}
+	return false;
+}
+
+/*
+===========
+vxPak::FindFile
+===========
+*/
+findFile_t vxPak::FindFile( CVenomPakEntry **out, const char *file, bool unused ) {
+	CVenomPakEntry * existing;
+	int i;
+	int category = GetFileCategory( file );
+	idStr path = GetFullPath( file );
+
+	switch ( category ) {
+		case 0:
+			for ( i = 0; i < files0.Num(); i++ ) {
+				existing = files0[i];
+				if ( existing != NULL && existing->name == path ) {
+					*out = existing;
+					return FIND_YES;
+				}
+			}
+			if ( ven_AllowPakSingleFileReads.GetBool() ) {
+				if ( path.Find( ".gui", false ) != -1 || path.Find( ".guifragment" ) == -1 ) {
+					return ReadSingleFile( out, "d:\\base\\paks\\guis.bpak0", path.c_str(), 0, false );
+				}
+			}
+			break;
+		case 1:
+			for ( i = 0; i < files1.Num(); i++ ) {
+				existing = files1[i];
+				if ( existing != NULL && existing->name == path ) {
+					*out = existing;
+					return FIND_YES;
+				}
+			}
+			if ( ven_AllowPakSingleFileReads.GetBool() ) {
+				if ( path.Find( "guis\\assets\\menu\\", false ) != -1 ||
+					path.Find( "guis\\assets\\loading\\", false ) != -1 ||
+					path.Find( "assets\\hawk4\\", false ) != -1 ||
+					path.Find( "assets\\hawk4\\credits\\", false ) != -1 ||
+					path.Find( "guis\\assets\\hawk4\\levelshots\\", false ) != -1 ||
+					path.Find( "guis\\assets\\hawk4\\loading\\", false ) != -1 ||
+					path.Find( "guis\\assets\\hawk4\\info_graphics\\", false ) != -1 ||
+					path.Find( "guis\\assets\\hawk4\\concept\\", false ) != -1 ||
+					path.Find( "textures\\interface\\", false ) != -1 ) {
+					return ReadSingleFile( out, "d:\\base\\paks\\FrontEndIndividual.bpak1", path.c_str(), 1, false );
+				}
+			}
+			break;
+		case 2:
+			for ( i = 0; i < files2.Num(); i++ ) {
+				existing = files2[i];
+				if ( existing != NULL && existing->name == path ) {
+					*out = existing;
+					return FIND_YES;
+				}
+			}
+			break;
+		case 3:
+			for ( i = 0; i < files3.Num(); i++ ) {
+				existing = files3[i];
+				if ( existing != NULL && existing->name == path ) {
+					*out = existing;
+					return FIND_YES;
+				}
+			}
+			if ( ven_AllowPakSingleFileReads.GetBool() ) {
+				if ( path.Find( "sound\\music\\maploads", false ) != -1 || path.Find( "sound\\guis\\hawk4", false ) != -1 ) {
+					return ReadSingleFile( out, "d:\\base\\paks\\FrontEndIndividual.bpak3", path.c_str(), 3, false );
+				}
+			}
+			break;
+	}
+	*out = NULL;
+	return FIND_NO;
+}
+
+/*
+===========
+vxPak::ReadSingleFile
+
+Reads one entry out of a .BPak file without opening the whole pak: the index
+is searched for the name, then only that entry's data is read. The 27 byte
+header is the "VENOMBINPAK1.0" line and three ints (index size, file count,
+unused).
+===========
+*/
+findFile_t vxPak::ReadSingleFile( CVenomPakEntry **out, const char *pakPath, const char *file, int category, bool unused ) {
+	if ( !ven_AllowPakSingleFileReads.GetBool() ) {
+		*out = NULL;
+		return FIND_NO;
+	}
+	HANDLE handle = OpenPakFile( pakPath, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
+	if ( handle != INVALID_HANDLE_VALUE ) {
+		idStr unused1;
+		idStr header;
+		idStr unused2;
+		const idStr &name = idStr( file );
+		DWORD bytesRead;
+		byte *data = new byte[27];
+		char *text = (char *)data;
+		if ( !ReadFile( handle, data, 27, &bytesRead, NULL ) ) {
+			CloseHandle( handle );
+			*out = NULL;
+			return FIND_NO;
+		}
+		header = ReadLine( &text );
+		if ( header == "VENOMBINPAK1.0" && bytesRead == 27 ) {
+			idStr unused3;
+			int indexSize = ReadInt( &text );
+			int count = ReadInt( &text );
+			delete[] data;
+			data = new byte[indexSize];
+			if ( ReadFile( handle, data, indexSize, &bytesRead, NULL ) && bytesRead == indexSize ) {
+				text = (char *)data;
+				for ( int i = 0; i < count; i++ ) {
+					idStr entry = ReadLine( &text );
+					if ( entry.Find( name, false ) != -1 ) {
+						CVenomPakEntry *pakFile = new CVenomPakEntry;
+						pakFile->category = category;
+						pakFile->SetName( entry, false );
+						pakFile->size = ReadLineInt( &text );
+						pakFile->offset = ReadLineInt( &text );
+						pakFile->unknown38 = ReadLineInt( &text );
+						int start = pakFile->offset;
+						DWORD offset = start + indexSize;
+						pakFile->offset = 0;
+						if ( SetFilePointer( handle, offset, NULL, FILE_BEGIN ) != offset ) {
+							CloseHandle( handle );
+							delete[] data;
+							*out = NULL;
+							return FIND_NO;
+						}
+						delete[] data;
+						int size = pakFile->size;
+						data = new byte[size];
+						if ( ReadFile( handle, data, size, &bytesRead, NULL ) && bytesRead == size ) {
+							pakFile->CopyData( data, size );
+							AddFile( pakFile, true );
+							delete[] data;
+							CloseHandle( handle );
+							*out = pakFile;
+							return FIND_YES;
+						}
+						delete pakFile;
+						*out = NULL;
+						return FIND_NO;
+					}
+					ReadLineInt( &text );
+					ReadLineInt( &text );
+					ReadLineInt( &text );
+				}
+				CloseHandle( handle );
+				delete[] data;
+				*out = NULL;
+				return FIND_NO;
+			}
+			CloseHandle( handle );
+			delete[] data;
+			*out = NULL;
+			return FIND_NO;
+		}
+		CloseHandle( handle );
+		delete[] data;
+	}
+	*out = NULL;
+	return FIND_NO;
+}
+
+/*
+===========
+vxPak::LoadPak0
+===========
+*/
+bool vxPak::LoadPak0( const char *path, bool unused ) {
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
+	if ( handle == INVALID_HANDLE_VALUE ) {
+		return false;
+	}
+	DWORD size = GetFileSize( handle, NULL );
+	idStr unused1;
+	idStr header;
+	idStr unused2;
+	byte *data = new byte[size];
+	char *text = (char *)data;
+	DWORD bytesRead;
+	if ( !ReadFile( handle, data, size, &bytesRead, NULL ) ) {
+		return false;
+	}
+	CloseHandle( handle );
+	header = ReadLine( &text );
+	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
+		idStr unused3;
+		byte *fileData = data + ReadInt( &text );
+		int count = ReadInt( &text );
+		ReadInt( &text );
+		for ( int i = 0; i < count; i++ ) {
+			CVenomPakEntry *file = new CVenomPakEntry;
+			file->category = 0;
+			file->SetName( ReadLine( &text ), false );
+			file->size = ReadLineInt( &text );
+			file->offset = ReadLineInt( &text );
+			file->unknown38 = ReadLineInt( &text );
+			file->CopyData( fileData, file->size );
+			if ( !AddFile( file, true ) ) {
+				delete file;
+			}
+		}
+		delete[] data;
+		return true;
+	}
+	return false;
+}
+
+/*
+===========
+vxPak::LoadPak1
+===========
+*/
+bool vxPak::LoadPak1( const char *path, bool unused ) {
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
+	if ( handle == INVALID_HANDLE_VALUE ) {
+		return false;
+	}
+	DWORD size = GetFileSize( handle, NULL );
+	idStr unused1;
+	idStr header;
+	idStr unused2;
+	byte *data = new byte[size];
+	char *text = (char *)data;
+	DWORD bytesRead;
+	if ( !ReadFile( handle, data, size, &bytesRead, NULL ) ) {
+		return false;
+	}
+	CloseHandle( handle );
+	header = ReadLine( &text );
+	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
+		byte *fileData = data + ReadInt( &text );
+		int count = ReadInt( &text );
+		ReadInt( &text );
+		for ( int i = 0; i < count; i++ ) {
+			CVenomPakEntry *file = new CVenomPakEntry;
+			file->category = 1;
+			file->SetName( ReadLine( &text ), false );
+			file->size = ReadLineInt( &text );
+			file->offset = ReadLineInt( &text );
+			file->unknown38 = ReadLineInt( &text );
+			file->CopyData( fileData, file->size );
+			if ( !AddFile( file, true ) ) {
+				delete file;
+			}
+		}
+		delete[] data;
+		return true;
+	}
+	return false;
+}
+
+/*
+===========
+vxPak::LoadPak3
+===========
+*/
+bool vxPak::LoadPak3( const char *path, bool unused ) {
+	HANDLE handle = OpenPakFile( path, GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, fileAttributes );
+	if ( handle == INVALID_HANDLE_VALUE ) {
+		return false;
+	}
+	DWORD size = GetFileSize( handle, NULL );
+	idStr unused1;
+	idStr header;
+	idStr unused2;
+	byte *data = new byte[size];
+	char *text = (char *)data;
+	DWORD bytesRead;
+	if ( !ReadFile( handle, data, size, &bytesRead, NULL ) ) {
+		return false;
+	}
+	CloseHandle( handle );
+	header = ReadLine( &text );
+	if ( header == "VENOMBINPAK1.0" && size == bytesRead ) {
+		byte *fileData = data + ReadInt( &text );
+		int count = ReadInt( &text );
+		ReadInt( &text );
+		for ( int i = 0; i < count; i++ ) {
+			CVenomPakEntry *file = new CVenomPakEntry;
+			file->category = 3;
+			file->SetName( ReadLine( &text ), false );
+			file->size = ReadLineInt( &text );
+			file->offset = ReadLineInt( &text );
+			file->unknown38 = ReadLineInt( &text );
+			file->CopyData( fileData, file->size );
+			if ( !AddFile( file, true ) ) {
+				delete file;
+			}
+		}
+		delete[] data;
+		return true;
+	}
+	return false;
 }
 
 /*

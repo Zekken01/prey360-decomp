@@ -91,5 +91,6 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `callgraph.py` | The calls before inlining, and the depth that decides the order of code. |
 | `runs.py` | Retail's order of one file's functions with the depths our source gives them. |
 | `sourceplace.py` | Which misplaced functions need another place in their file (`-w` moves them) and which another call structure. |
+| `liborder.py` | Order of the library objects in the code section, retail against ours. |
 | `defsort.py` | Sorts a file's definitions by retail's addresses. |
 | `dataalign.py` | Walks two blocks of initialised data together, ours and retail's, and prints where the contents part. |

@@ -20,7 +20,7 @@ field              825bb680    380 ?GetAbsBounds@idPhysics_AF@@UBAABVidBounds@@H
 field              825e1540   1104 ?ClipModelsTouchingBounds@idClip@@QBAHABVidBounds@@HPAPAVidClipModel@@H@Z  +128 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x37038: retail -8
 field              826484b0     68 ?GetPlane@idAASLocal@@UBAABVidPlane@@H@Z  +10 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x2098c: retail +1024
 field              826aa648    136 ?GetUniqueEntityName@idGameEdit@@UBAPBDPBD@Z  +20 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b038: retail -8
-const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fd3c6ef372fe950 retail 00000003
+const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fbe3779b97f4a7c retail 00000003
 field              82701f58    216 ?FindChildByName@idWindow@@QAAPAUdrawWin_t@@PBD@Z  +28 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b438: retail -8
 field              82702980   1972 ?EvaluateRegisters@idWindow@@IAAXPAM@Z  +30 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x20990: retail +1024
 field              8270b2b0    184 ?EvalRegs@idWindow@@QAAMH_N@Z  +40 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x20990: retail +1024
@@ -43,6 +43,7 @@ field              828095f0    280 ?XenonSpinFrames@idSessionLocal@@QAAXXZ  +a0 
 field              82818dd0    100 ?OSPathToRelativePath@idFileSystemLocal@@UAAPBDPBD@Z  +40 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x26ab8: retail -92544
 field              82837fe8    236 ?MakeDefault@idDeclLocal@@UAAXXZ  +50 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b650: retail -4
 field              82850510   1244 ?VPrintf@idCommonLocal@@UAAXPBDPAD@Z  +324 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b654: retail -4
+string             82859e40   2192 ?Frame@idCommonLocal@@UAAXXZ  +5bc b'_accum' retail b'_currentRender'
 field              8289ee80    132 ?va@@YAPADPBDZZ  +38 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x10138: retail +1024
 field              828a0078    420 ?FloatArrayToString@idStr@@SAPBDPBMHH@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x26eb8: retail -8
 field              828b6c88    208 ?Args@idCmdArgs@@QBAPBDHH_N@Z  +24 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x20138: retail +1024

@@ -1211,7 +1211,7 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 
 		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
 		localLight[3] = 0.0f;
-		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
+		renderDevice.SetVertexShaderConstant( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
 	}
 
 	tri = surf->geo;
@@ -3377,9 +3377,9 @@ void RB_RenderGlowImage( const void *data ) {
 	float steps[4] = { 1.0f, 2.0f, 3.0f, 4.0f };
 	float steps2[4] = { 5.0f, 6.0f, 7.0f, 8.0f };
 
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 18, sideways, 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps, 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps2, 1 );
+	renderDevice.SetVertexShaderConstant( 18, sideways, 1 );
+	renderDevice.SetVertexShaderConstant( 19, steps, 1 );
+	renderDevice.SetVertexShaderConstant( 20, steps2, 1 );
 	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();
@@ -3389,9 +3389,9 @@ void RB_RenderGlowImage( const void *data ) {
 	globalImages->glowCompositeImage->Bind();
 	renderDevice.DrawBlurred( 1 );
 
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 18, upAndDown, 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 19, steps, 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( 20, steps2, 1 );
+	renderDevice.SetVertexShaderConstant( 18, upAndDown, 1 );
+	renderDevice.SetVertexShaderConstant( 19, steps, 1 );
+	renderDevice.SetVertexShaderConstant( 20, steps2, 1 );
 	renderDevice.SetPixelShaderConstant( 8, weights, 1 );
 	renderDevice.SetPixelShaderConstant( 9, weights2, 1 );
 	renderDevice.DrawFullScreenQuad();

@@ -248,12 +248,12 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 	}
 
 	// load the vertex program parameters
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr(), 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_VIEW_ORIGIN, din->localViewOrigin.ToFloatPtr(), 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_PROJECT_S, din->lightProjection[0].ToFloatPtr(), 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_PROJECT_T, din->lightProjection[1].ToFloatPtr(), 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_PROJECT_Q, din->lightProjection[2].ToFloatPtr(), 1 );
-	renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_FALLOFF_S, din->lightProjection[3].ToFloatPtr(), 1 );
+	renderDevice.SetVertexShaderConstant( PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr(), 1 );
+	renderDevice.SetVertexShaderConstant( PP_VIEW_ORIGIN, din->localViewOrigin.ToFloatPtr(), 1 );
+	renderDevice.SetVertexShaderConstant( PP_LIGHT_PROJECT_S, din->lightProjection[0].ToFloatPtr(), 1 );
+	renderDevice.SetVertexShaderConstant( PP_LIGHT_PROJECT_T, din->lightProjection[1].ToFloatPtr(), 1 );
+	renderDevice.SetVertexShaderConstant( PP_LIGHT_PROJECT_Q, din->lightProjection[2].ToFloatPtr(), 1 );
+	renderDevice.SetVertexShaderConstant( PP_LIGHT_FALLOFF_S, din->lightProjection[3].ToFloatPtr(), 1 );
 
 	static const float zeroOne[4] = { 0, 1, 0, 0 };
 	static const float oneZero[4] = { 1, 0, 0, 0 };
@@ -261,13 +261,13 @@ void	RB_ARB2_CustomDrawInteraction( const drawInteraction_t *din ) {
 
 	switch ( din->vertexColor ) {
 	case SVC_IGNORE:
-		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_COLOR_MODULATE, zeroOne, 1 );
+		renderDevice.SetVertexShaderConstant( PP_COLOR_MODULATE, zeroOne, 1 );
 		break;
 	case SVC_MODULATE:
-		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_COLOR_MODULATE, oneZero, 1 );
+		renderDevice.SetVertexShaderConstant( PP_COLOR_MODULATE, oneZero, 1 );
 		break;
 	case SVC_INVERSE_MODULATE:
-		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_COLOR_MODULATE, negOneOne, 1 );
+		renderDevice.SetVertexShaderConstant( PP_COLOR_MODULATE, negOneOne, 1 );
 		break;
 	}
 

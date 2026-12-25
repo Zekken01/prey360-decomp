@@ -449,10 +449,7 @@ Sys_Quit
 */
 #ifdef _XENON
 void Sys_Quit( void ) {
-	// XENON: retail only frees Venom's buffer (inlined into idCommonLocal::Quit)
-	if ( win32.gamepad ) {
-		free( win32.gamepad );
-	}
+	Sys_ShutdownInput();	// XENON: nothing else (inlined into idCommonLocal::Quit)
 }
 #else
 void Sys_Quit( void ) {

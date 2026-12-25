@@ -1167,3 +1167,13 @@ What it showed:
 - Venom's own files stood in our source in exactly the reverse of retail's order. Turning them round made
   `LoadingScreenThread` equal, which no change to its own code had.
 - Static helpers of ours that retail does not have as copies are plain inline functions now. `SendVersionCheck` is empty.
+
+### What a file mentions
+
+- `static` functions of a header stand in retail beside the first user the compiler meets coming from the end of the file.
+  `tools/runs.py` on `vxRenderDevice.cpp` read this way gives the order of its parts.
+- Retail's `draw_arb2.obj` and `draw_common.obj` hold none of the Direct3D header's static functions, so these files set shader
+  constants through `renderDevice.SetVertexShaderConstant`, never through the device.
+- `tools/liborder.py` compares the order of library objects. An object is linked when something first needs it; retail needs
+  `d3d9:draw.obj` before `d3d9:shader.obj`.
+- `LoadingScreenThread` calls `idAsyncNetwork::LoadingPacifier`; the copy of it that stood in our source is gone.

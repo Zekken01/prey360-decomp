@@ -780,6 +780,7 @@
 821649c0   1 MULTI  RESOLVED ??_EidSoundEmitter@@UAAPAXI@Z
 821649c0   3 MULTI  RESOLVED ??_GidSoundEmitter@@UAAPAXI@Z
 82164a08   3 MULTI  RESOLVED ??_GidSoundShader@@UAAPAXI@Z
+82164bb0   3 MULTI  RESOLVED ??_GvxSoundSystem@@UAAPAXI@Z
 82165048   1 MULTI  RESOLVED ??_EidSoundSystem@@UAAPAXI@Z
 82165048   3 MULTI  RESOLVED ??_GidSoundSystem@@UAAPAXI@Z
 82165090   3 MULTI  RESOLVED ??_GvxSoundWorld@@UAAPAXI@Z
@@ -1690,7 +1691,6 @@
 82749560   0 NONE   PAIRED   ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
 8274a0b0   3 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
-8274aff8   2 NONE   CALLED   ?StartLoadingThread@vxRenderDevice@@QAAXPAX@Z
 8274bff8   0 NONE   PAIRED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
 8274c388   3 MULTI  RESOLVED ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
@@ -1700,6 +1700,7 @@
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
 8274f7b0   0 NONE   PAIRED   ?LegalScreen@vxRenderDevice@@QAAXXZ
 8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
+82751be0   2 NONE   CALLED   ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 82752278   2 NONE   CALLED   ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 8275a2a8   0 ?      PAIRED   __unwind$2534290
 8275abd8  15 MULTI  RESOLVED ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z
@@ -1818,7 +1819,7 @@
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
 827da3b0   0 NONE   RESOLVED ?EmitGetInfo@idServerScan@@AAAXAAUnetadr_t@@@Z
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
-827dd778   9 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
+827dd778   7 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
 827e34c8   7 NONE   RESOLVED ?ExecuteMapChange@idAsyncServer@@QAAXXZ
 827e48a8   3 MULTI  RESOLVED ?CheckNewVersion_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e54c8   3 MULTI  RESOLVED ?ListServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z

@@ -160,7 +160,7 @@ public:
 
 class vxRenderDevice {
 public:
-						vxRenderDevice( void ) : unknown00( 0 ) {}	// 0x8274B4A8
+						vxRenderDevice( void );						// 0x8274B4A8
 
 						// everything outside the class goes through these: the linker only finds out that every
 						// call is on the one device when no caller touches a member directly. Names UNVERIFIED

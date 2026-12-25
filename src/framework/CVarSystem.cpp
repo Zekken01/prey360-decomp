@@ -136,32 +136,6 @@ private:
 	static void				Restart_f( const idCmdArgs &args );
 };
 
-/*
-============
-idCVarSystemLocal::MenuResetFlaggedVariables
-
-HUMANHEAD: resets flagged cvars for the menus without going through Set, and
-leaves read-only and init cvars alone. Written from the Mac binary.
-============
-*/
-void idCVarSystemLocal::MenuResetFlaggedVariables( int flags ) {
-	for( int i = 0; i < cvars.Num(); i++ ) {
-		idInternalCVar *cvar = cvars[i];
-		if ( cvar->flags & flags ) {
-			if ( cvar->flags & ( CVAR_ROM | CVAR_INIT ) ) {
-				continue;
-			}
-#ifdef _XENON
-			cvar->Reset();
-#else
-			cvar->valueString = cvar->resetString;
-			cvar->value = cvar->valueString.c_str();
-			cvar->UpdateValue();
-#endif
-		}
-	}
-}
-
 
 /*
 ============
@@ -856,6 +830,32 @@ void idCVarSystemLocal::ResetFlaggedVariables( int flags ) {
 		idInternalCVar *cvar = cvars[i];
 		if ( cvar->GetFlags() & flags ) {
 			cvar->Set( NULL, true, true );
+		}
+	}
+}
+
+/*
+============
+idCVarSystemLocal::MenuResetFlaggedVariables
+
+HUMANHEAD: resets flagged cvars for the menus without going through Set, and
+leaves read-only and init cvars alone. Written from the Mac binary.
+============
+*/
+void idCVarSystemLocal::MenuResetFlaggedVariables( int flags ) {
+	for( int i = 0; i < cvars.Num(); i++ ) {
+		idInternalCVar *cvar = cvars[i];
+		if ( cvar->flags & flags ) {
+			if ( cvar->flags & ( CVAR_ROM | CVAR_INIT ) ) {
+				continue;
+			}
+#ifdef _XENON
+			cvar->Reset();
+#else
+			cvar->valueString = cvar->resetString;
+			cvar->value = cvar->valueString.c_str();
+			cvar->UpdateValue();
+#endif
 		}
 	}
 }

@@ -2735,6 +2735,20 @@ void idAsyncServer::RunFrame( void ) {
 	idAsyncNetwork::serverMaxClientRate.ClearModified();
 }
 
+#ifdef _XENON
+/*
+==================
+idAsyncServer::RunLoading
+
+The loading screen's thread keeps answering out of band messages. Name UNVERIFIED
+==================
+*/
+void idAsyncServer::RunLoading( void ) {		// 0x827E33E0
+	UpdateTime( 100 );
+	ProcessConnectionLessMessages();
+}
+#endif
+
 /*
 ==================
 idAsyncServer::PacifierUpdate
@@ -2772,20 +2786,6 @@ void idAsyncServer::PacifierUpdate( void ) {
 	updating = false;
 #endif
 }
-
-#ifdef _XENON
-/*
-==================
-idAsyncServer::RunLoading
-
-The loading screen's thread keeps answering out of band messages. Name UNVERIFIED
-==================
-*/
-void idAsyncServer::RunLoading( void ) {		// 0x827E33E0
-	UpdateTime( 100 );
-	ProcessConnectionLessMessages();
-}
-#endif
 
 /*
 ==================
