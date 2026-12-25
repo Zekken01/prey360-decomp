@@ -282,11 +282,6 @@ public:
 
 	// for save games.  Index will always be > 0
 	virtual	int				Index( void ) const = 0;
-#ifdef _XENON
-	// XENON: one more slot ends the retail vtable (vxSoundEmitter slot 14, 0x82419E50): false when a
-	// playing channel's shader has SSF_NOPORTALFLOW, like ShouldFlowThroughGamePortals on the PC
-	virtual bool			ShouldFlowThroughGamePortals( void ) = 0;
-#endif
 };
 
 // HUMANHEAD: also used by idRenderWorldLocal::SoundPortalFlow_r
@@ -480,6 +475,9 @@ public:
 	virtual void				SetSubtitleData(int subIndex, int subNum, const char *subText, float subTime, int subChannel) = 0;
 	virtual soundSub_t			*GetSubtitle(int subIndex, int subNum) = 0;
 	virtual soundSubtitleList_t *GetSubtitleList(int subIndex) = 0;
+#ifdef _XENON
+	virtual const char *	GetSubNameFromIndex( int subIndex ) = 0;	// slot 25 ends the retail vtable
+#endif
 	//HUMANHEAD END
 };
 

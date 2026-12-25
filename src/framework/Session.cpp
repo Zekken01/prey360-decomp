@@ -5455,6 +5455,7 @@ idSessionLocal::WriteCDKey
 ================
 */
 void idSessionLocal::WriteCDKey( void ) {
+#ifndef _XENON		// XENON: 0x82807918, an empty function
 	idStr filename;
 	idFile *f;
 	const char *OSPath;
@@ -5481,6 +5482,7 @@ void idSessionLocal::WriteCDKey( void ) {
 	}
 	f->Printf( "%s%s", xpkey, CDKEY_TEXT );
 	fileSystem->CloseFile( f );
+#endif
 #endif
 }
 

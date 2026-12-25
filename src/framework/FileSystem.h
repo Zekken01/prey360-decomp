@@ -288,6 +288,9 @@ public:
 	virtual bool			VenomFileSystem62( void ) = 0;
 	virtual bool			VenomStartContent( DWORD userIndex ) = 0;	// slot 63: lists the user's downloaded content. Names UNVERIFIED
 	virtual bool			VenomPollContent( DWORD userIndex, ULONGLONG *mask ) = 0;	// slot 64: mounts it; true once done
+	virtual void			VenomFileSystem65( void ) = 0;
+	virtual int				VenomFileSystem66( void ) = 0;
+	virtual int				VenomFileSystem67( int index ) = 0;
 #endif
 };
 

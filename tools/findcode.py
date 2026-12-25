@@ -37,7 +37,10 @@ def map_functions(mp, img, libraries=False):
     exact = dict(img.functions()) if img is not None else {}  # .pdata lengths are exact
     out = []
     for i, (sec, off, va, name, lib) in enumerate(syms):
-        end = syms[i + 1][1] if i + 1 < len(syms) and syms[i + 1][0] == sec else secs.get(sec, off)
+        j = i + 1
+        while j < len(syms) and syms[j][:2] == (sec, off):  # several names of one folded function
+            j += 1
+        end = syms[j][1] if j < len(syms) and syms[j][0] == sec else secs.get(sec, off)
         size = end - off
         if va in exact and exact[va] <= size:
             size = exact[va]

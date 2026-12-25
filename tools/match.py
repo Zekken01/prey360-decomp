@@ -89,8 +89,10 @@ def _link(name, out, rsp, extra, ref=False):
     # libraries the linker specialises it for our few callers. LINKLIBS= turns them off, or names others.
     use = os.environ.get("LINKLIBS", "all" if ref else "")
     libs = library_args(use.replace("all", XDK_LIBS)) if use else []
-    mode = ["/OPT:REF"] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF"]
-    rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/OPT:NOICF", "/IGNORE:4006,4088,4102,4197"] + extra + libs +
+    # Retail's linker folded equal packaged functions (550 deleting destructors of ours are 292 there); ordinary
+    # functions are not packaged (/Gy-), so those stay double. The other two links keep every copy apart.
+    mode = ["/OPT:REF", "/OPT:ICF"] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF"]
+    rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/IGNORE:4006,4088,4102,4197"] + extra + libs +
                       ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
     if not os.path.exists(os.path.join(out, name + ".pe")):
         sys.stderr.write(txt)

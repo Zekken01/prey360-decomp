@@ -2535,16 +2535,20 @@ idRenderSystemLocal::InitOpenGL
 void idRenderSystemLocal::InitOpenGL( void ) {
 	// if OpenGL isn't started, start it now
 	if ( !glConfig.isInitialized ) {
+#ifndef _XENON
 		int	err;
+#endif
 
 		R_InitOpenGL();
 
 		globalImages->ReloadAllImages();
 
+#ifndef _XENON
 		err = qglGetError();
 		if ( err != GL_NO_ERROR ) {
 			common->Printf( "glGetError() = 0x%x\n", err );
 		}
+#endif
 	}
 }
 

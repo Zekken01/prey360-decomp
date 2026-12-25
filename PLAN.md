@@ -1128,3 +1128,17 @@ in `.data` (2026-12-25). Rules learned on the way:
   missing or extra `= 0` therefore moves a variable by megabytes (`ip_socket`, `activeVoices`) and shifts everything behind it.
 - One 128-byte aligned zero variable (`xenonTreeStack`) sets the alignment of the whole zero data.
 - A file compiled without the precompiled header keeps a copy of every constant in the headers (`METERS_TO_DOOM`).
+
+### The image has retail's shape (2026-12-25)
+
+- **Link with `/OPT:REF /OPT:ICF`.** Retail's linker folded equal packaged functions; ordinary ones are not packaged (`/Gy-`)
+  and stay double, which had looked like `/OPT:NOICF`. The comparisons in the weeks before used `/OPT:NOICF`, which kept 1,100
+  more copies (58 KB).
+- With it the function table has retail's length exactly (16,362 entries), `.data` has the same size to the byte, and every
+  section behind `.text` starts where retail's does. `.text` is 584 bytes larger, `.rdata` 328 bytes smaller. Retail has one
+  more small section, `.XEXID`.
+- The rest of the code section is a matter of order: a folded or packaged function stands where the first object that has it
+  stands. `tools/codeshift.py` walks both sections side by side.
+- `tools/surplus.py` lists functions of ours without a partner in retail. The vtables (paired by class name) agree in length and
+  code in all 578 classes. Fixed on the way: three pure virtuals of `idFileSystem`, one of `idSoundSystem`, one too many in
+  `idSoundEmitter`, `InitOpenGL` without the `glGetError` report, `WriteCDKey` empty.
