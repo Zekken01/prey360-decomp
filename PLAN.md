@@ -1076,6 +1076,12 @@ instructions are now the same operations in the same order. What did it:
 - `tools/callforms.py` toggles these forms: `-climb` in a small link, `-whole -climb` in whole-program links.
 - `BoundsInAreasStack`: only mixed forms come close (0+2 with `maxs[0] - center[0]` and `maxs[1]`), so the real source is another.
 - `UploadCubeTexture`: one instruction is left, retail's `mullw.` for the loop count `size * size`; about 50 forms fail.
+- `BoundsInAreasStack`: 700 more forms (seven ways to write one distance, five the other, ten to fill `extents`, two for `center`) give 4+9 at best.
+- `HH_DeformWindBlast`: a zeroed vector `push` with `x` set gives 0+1. The last swapped operand is `push.x + xyz.x`; the same with `len`,
+  `v` or `push` declared elsewhere, computed earlier or split into steps. `v.Zero()` before `v` is set makes it equal but does nothing,
+  so it is not the source. A test of this function has to be a whole-program link: compiled alone the operand order is another.
+- Extra locals (1, 2 and the odd numbers to 27) in 19 renderer functions: `LoadingScreenThread` 0+0 with 13 and 15, `CreateOverlay` 0+2 from 11 on, no other
+  function comes near. `R_ParticleDeform` is best with none.
 
 ### Data layout: `tools/datashift.py`
 
