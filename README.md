@@ -48,7 +48,7 @@ The repository holds source code only: no game data, no original binaries and no
 All trademarks and copyrights belong to their owners. This project is not affiliated with or endorsed by any of them.
 
 - **Prey** (2006): Human Head Studios; published by 2K Games and 3D Realms. Xbox 360 version by Venom Games.
-- **Prey SDK**: Human Head Studios. Its code is used under the SDK's own licence ([`EULA.Development Kit.rtf`](https://github.com/Zekken01/prey-decomp/blob/mac-1.2/EULA.Development%20Kit.rtf)). The releases are archived on the [duke4ever Prey files page](https://duke4ever.altervista.org/prey/files.html).
+- **Prey SDK**: Human Head Studios. Its code is used under the SDK's own licence (`EULA.Development Kit.rtf`). The releases are archived on the [duke4ever Prey files page](https://duke4ever.altervista.org/prey/files.html).
 - **Doom 3**: id Software. Its source is released under the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html) at [github.com/id-Software/DOOM-3](https://github.com/id-Software/DOOM-3).
 - **PunkBuster**: Even Balance, Inc.
 - **[Ogg Vorbis](https://xiph.org/vorbis/)**: Xiph.Org Foundation.
