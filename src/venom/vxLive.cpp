@@ -937,7 +937,12 @@ void vxLive::ListResults( void ) {
 						}
 					}
 					if ( ( local.contentMask & contentMask ) == contentMask ) {
-						if ( !best || resultsQos->axnqosinfo[i].wRttMedInMsecs < resultsQos->axnqosinfo[quickResult].wRttMedInMsecs ) {
+						if ( best ) {
+							if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < resultsQos->axnqosinfo[quickResult].wRttMedInMsecs ) {
+							best = result;
+							quickResult = i;
+							}
+						} else {
 							best = result;
 							quickResult = i;
 						}

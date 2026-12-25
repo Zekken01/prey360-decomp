@@ -1136,7 +1136,6 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 		XSESSION_SEARCHRESULT searchResult;
 		XINVITE_INFO invite;
 	};
-	int gameType;
 
 	xenonPlayerList.Clear();
 	local.controllerID = XenonControllerID();
@@ -1161,7 +1160,7 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 		memcpy( &info194, &searchResult.info, sizeof( info194 ) );
 		publicSlots = searchResult.dwFilledPublicSlots + searchResult.dwOpenPublicSlots;
 		privateSlots = searchResult.dwFilledPrivateSlots + searchResult.dwOpenPrivateSlots;
-		gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+		XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) );
 	} else {
 		if ( XInviteGetAcceptedInfo( local.controllerID, &invite ) != ERROR_SUCCESS ) {
 			EndSession( false, false );
@@ -1171,10 +1170,9 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 		memcpy( &info194, &invite.hostInfo, sizeof( info194 ) );
 		publicSlots = 4;
 		privateSlots = 4;
-		gameType = 2;
 		local.privateSlot = invite.fFromGameInvite;
+		XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, 2 );
 	}
-	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, gameType );
 	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
 	sessionFlags = XSESSION_CREATE_USES_PRESENCE | XSESSION_CREATE_USES_MATCHMAKING | XSESSION_CREATE_USES_PEER_NETWORK;
 	if ( ranked ) {

@@ -51,7 +51,7 @@ def run(tool, args, cwd=None, timeout=120, check=False):
     try:
         p = subprocess.run([exe] + list(args), cwd=cwd, env=env(), stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
-                           creationflags=getattr(subprocess, 'IDLE_PRIORITY_CLASS', 0))  # leave the PC usable
+                           creationflags=getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))  # leave the PC usable
     except subprocess.TimeoutExpired as ex:
         out = (ex.output or b"").decode("mbcs", "replace")
         if check:
