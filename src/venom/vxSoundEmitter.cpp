@@ -132,80 +132,6 @@ void vxSoundChannel::ReleaseVoice( void ) {
 
 /*
 ===============
-vxSoundChannel::CreateVoice
-
-Makes a silent voice for the current sample, with a peak meter on it for lip sync.
-vxSoundWorld::AddChannelContribution turns the speakers up.
-===============
-*/
-void vxSoundChannel::CreateVoice( void ) {
-	XAUDIOCHANNELMAPENTRY entries[6] = {
-		{ 0, 0, 0.0f },
-		{ 0, 1, 0.0f },
-		{ 0, 2, 0.0f },
-		{ 0, 3, 0.0f },
-		{ 0, 4, 0.0f },
-		{ 0, 5, 0.0f },
-	};
-	XAUDIOCHANNELMAP map = { 6, entries };
-	XAUDIOVOICEOUTPUTENTRY outputEntry;
-	outputEntry.pChannelMap = &map;
-	outputEntry.pDestVoice = NULL;
-	XAUDIOVOICEOUTPUT output = { 1, &outputEntry };
-
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	if ( sourceVoice ) {
-		printf( "Active XAudio Contexts %u\n", --activeVoices );
-		sourceVoice->Stop( 0 );
-		sourceVoice->Release();
-		sourceVoice = NULL;
-	}
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-
-	if ( leadinSample->defaultSound ) {
-		memset( &voiceInit, 0, sizeof( voiceInit ) );
-		voiceInit.Format.NumStreams = 1;
-		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_16BITPCM;
-		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
-		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
-	} else {
-		memset( &voiceInit, 0, sizeof( voiceInit ) );
-		voiceInit.Format.NumStreams = 1;
-		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_XMA;
-		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
-		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
-	}
-
-	meterInit.dwNumChannels = leadinSample->objectInfo.nChannels;
-	meterInit.dwNumFramesStored = 1;
-	meterInit.EffectHeader.EffectId = 4;		// the peak meter's place in the effect table
-	meterInit.EffectHeader.pContext = NULL;
-
-	// NOTE: static, so every channel shares the first channel's meter settings
-	static LPCXAUDIOFXINIT effects[1] = { &meterInit.EffectHeader };
-	effectChain.EffectCount = 1;
-	effectChain.papEffects = effects;
-
-	voiceInit.MaxPitchShift = 1.0f;
-	voiceInit.Category = 0;
-	voiceInit.Flags = 0;
-	voiceInit.MaxChannelMapEntryCount = 0;
-	voiceInit.MaxPacketCount = 2;
-	voiceInit.pEffectChain = &effectChain;
-	voiceInit.pVoiceOutput = &output;
-	voiceInit.pfnPacketCompletionCallback = VoicePacketDone;
-	voiceInit.pfnProcessCallback = NULL;
-	voiceInit.pfnPacketLoopCallback = NULL;
-	voiceInit.pContext = this;
-	activeVoices++;
-
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	XAudioCreateSourceVoice( &voiceInit, &sourceVoice );
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
-
-/*
-===============
 vxSoundChannel::Start
 
 Called from vxSoundWorld::AddChannelContribution, once the channel's volumes are known.
@@ -300,38 +226,6 @@ void vxSoundChannel::Stop( void ) {
 	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
 }
 
-
-/*
-===============
-vxSoundChannel::Pause
-===============
-*/
-void vxSoundChannel::Pause( void ) {
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	if ( sourceVoice ) {
-		sourceVoice->Stop( XAUDIOSTOP_IMMEDIATE );
-	}
-	if ( stream ) {
-		stream->Pause();
-	}
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
-
-/*
-===============
-vxSoundChannel::Resume
-===============
-*/
-void vxSoundChannel::Resume( void ) {
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	if ( sourceVoice ) {
-		sourceVoice->Start( 0 );
-	}
-	if ( stream ) {
-		stream->Resume();
-	}
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
 
 /*
 ===============
@@ -949,6 +843,80 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 	Sys_LeaveCriticalSection();
 
 	return length;
+}
+
+/*
+===============
+vxSoundChannel::CreateVoice
+
+Makes a silent voice for the current sample, with a peak meter on it for lip sync.
+vxSoundWorld::AddChannelContribution turns the speakers up.
+===============
+*/
+void vxSoundChannel::CreateVoice( void ) {
+	XAUDIOCHANNELMAPENTRY entries[6] = {
+		{ 0, 0, 0.0f },
+		{ 0, 1, 0.0f },
+		{ 0, 2, 0.0f },
+		{ 0, 3, 0.0f },
+		{ 0, 4, 0.0f },
+		{ 0, 5, 0.0f },
+	};
+	XAUDIOCHANNELMAP map = { 6, entries };
+	XAUDIOVOICEOUTPUTENTRY outputEntry;
+	outputEntry.pChannelMap = &map;
+	outputEntry.pDestVoice = NULL;
+	XAUDIOVOICEOUTPUT output = { 1, &outputEntry };
+
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	if ( sourceVoice ) {
+		printf( "Active XAudio Contexts %u\n", --activeVoices );
+		sourceVoice->Stop( 0 );
+		sourceVoice->Release();
+		sourceVoice = NULL;
+	}
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+
+	if ( leadinSample->defaultSound ) {
+		memset( &voiceInit, 0, sizeof( voiceInit ) );
+		voiceInit.Format.NumStreams = 1;
+		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_16BITPCM;
+		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
+		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
+	} else {
+		memset( &voiceInit, 0, sizeof( voiceInit ) );
+		voiceInit.Format.NumStreams = 1;
+		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_XMA;
+		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
+		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
+	}
+
+	meterInit.dwNumChannels = leadinSample->objectInfo.nChannels;
+	meterInit.dwNumFramesStored = 1;
+	meterInit.EffectHeader.EffectId = 4;		// the peak meter's place in the effect table
+	meterInit.EffectHeader.pContext = NULL;
+
+	// NOTE: static, so every channel shares the first channel's meter settings
+	static LPCXAUDIOFXINIT effects[1] = { &meterInit.EffectHeader };
+	effectChain.EffectCount = 1;
+	effectChain.papEffects = effects;
+
+	voiceInit.MaxPitchShift = 1.0f;
+	voiceInit.Category = 0;
+	voiceInit.Flags = 0;
+	voiceInit.MaxChannelMapEntryCount = 0;
+	voiceInit.MaxPacketCount = 2;
+	voiceInit.pEffectChain = &effectChain;
+	voiceInit.pVoiceOutput = &output;
+	voiceInit.pfnPacketCompletionCallback = VoicePacketDone;
+	voiceInit.pfnProcessCallback = NULL;
+	voiceInit.pfnPacketLoopCallback = NULL;
+	voiceInit.pContext = this;
+	activeVoices++;
+
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	XAudioCreateSourceVoice( &voiceInit, &sourceVoice );
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
 }
 
 /*

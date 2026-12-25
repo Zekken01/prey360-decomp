@@ -344,7 +344,6 @@ void idCommonLocal::EndRedirect( void ) {
 }
 
 #if defined( _WIN32 ) && !defined( _XENON )	// XENON: no editor window messages on the 360
-
 /*
 ==================
 EnumWindowsProc
@@ -371,8 +370,8 @@ bool FindEditor( void ) {
 	EnumWindows( EnumWindowsProc, 0 );
 	return !( com_hwndMsg == NULL );
 }
-
 #endif
+
 
 /*
 ==================
@@ -1313,11 +1312,9 @@ void idCommonLocal::WriteConfiguration( void ) {
 	com_developer.SetBool( developer );
 }
 
-
-
+#ifdef ID_ALLOW_TOOLS
 //============================================================================
 
-#ifdef ID_ALLOW_TOOLS
 /*
 ==================
 Com_Editor_f
@@ -1630,12 +1627,19 @@ void Com_SetMachineSpec_f( const idCmdArgs &args ) {
 #ifndef _XENON	// XENON: no iTunes
 // HUMANHEAD: iTunes jukebox wrappers; the OSX_ functions live in the Mac sys code
 bool	OSX_PlayiTunesTrack( int track, idList<idVec3> &speakers );
+
 void	OSX_StopiTunesControlThread( void );
+
 void	OSX_StopiTunesTrack( void );
+
 void	OSX_PauseiTunesTrack( void );
+
 void	OSX_UnPauseiTunesTrack( void );
+
 float	OSX_GetCurrentAmplitude( void );
+
 int		OSX_GetNumiTunesTracks( void );
+
 void	OSX_SetiTunesJukeboxVolume( float volume );
 
 bool idCommonLocal::SetiTunesTrack( int track, idList<idVec3> &speakers ) {
@@ -1822,8 +1826,11 @@ void idCommonLocal::InitLanguageDict( void ) {
 
 #ifdef _XENON
 int				lastTicMsec;		// 0x829D2708
+
 char *			langBuffer;			// 0x829D2704
+
 HANDLE			langFile;			// 0x829D2700
+
 OVERLAPPED *		langOverlapped;		// 0x829D26FC
 
 /*
@@ -1841,32 +1848,6 @@ void Com_StartLanguageLoad( const char *path ) {
 	if ( langFile != INVALID_HANDLE_VALUE ) {
 		ReadFile( langFile, langBuffer, 2048, NULL, langOverlapped );
 	}
-}
-
-/*
-===============
-Com_FinishLanguageLoad
-
-False while the file is still loading.
-===============
-*/
-bool Com_FinishLanguageLoad( void ) {
-	if ( langFile != INVALID_HANDLE_VALUE ) {
-		DWORD length;
-		if ( GetOverlappedResult( langFile, langOverlapped, &length, FALSE ) ) {
-			CloseHandle( langFile );
-			langBuffer[length] = '\0';
-			commonLocal.languageDict.LoadBuffer( langBuffer );
-			delete[] langBuffer;
-			delete langOverlapped;
-		} else {
-			return false;
-		}
-	} else {
-		delete[] langBuffer;
-		delete langOverlapped;
-	}
-	return true;
 }
 #endif
 
@@ -2551,6 +2532,34 @@ void Com_LocalizeGuis_f( const idCmdArgs &args ) {
 	}
 }
 
+#ifdef _XENON
+/*
+===============
+Com_FinishLanguageLoad
+
+False while the file is still loading.
+===============
+*/
+bool Com_FinishLanguageLoad( void ) {
+	if ( langFile != INVALID_HANDLE_VALUE ) {
+		DWORD length;
+		if ( GetOverlappedResult( langFile, langOverlapped, &length, FALSE ) ) {
+			CloseHandle( langFile );
+			langBuffer[length] = '\0';
+			commonLocal.languageDict.LoadBuffer( langBuffer );
+			delete[] langBuffer;
+			delete langOverlapped;
+		} else {
+			return false;
+		}
+	} else {
+		delete[] langBuffer;
+		delete langOverlapped;
+	}
+	return true;
+}
+#endif
+
 void Com_LocalizeGuiParmsTest_f( const idCmdArgs &args ) {
 
 	common->SetRefreshOnPrint( true );
@@ -2887,7 +2896,7 @@ XenonDisconnect
 XENON: wipe, disconnect and run the disconnect now
 =================
 */
-static __forceinline void XenonDisconnect( void ) {
+ID_INLINE void XenonDisconnect( void ) {
 	sessLocal.StartWipe( "wipeMaterial", true );
 	sessLocal.CompleteWipe();
 	cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
@@ -2902,7 +2911,7 @@ XENON: Venom's per-frame handling of the autosave, sign-in changes, accepted
 invites and a removed controller. Inlined into Frame in retail
 =================
 */
-static ID_INLINE void XenonFrame( vxUserState &user, vxSaveGame &save ) {
+ID_INLINE void XenonFrame( vxUserState &user, vxSaveGame &save ) {
 	if ( save.unknown3C11 && save.Poll() ) {
 		save.unknown3C11 = false;
 	}

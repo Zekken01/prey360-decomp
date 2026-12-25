@@ -132,6 +132,24 @@ void idRenderModelManagerLocal::PrintModel_f( const idCmdArgs &args ) {
 	model->Print();
 }
 
+#ifdef _XENON
+/*
+=================
+idRenderModelManagerLocal::PrintMemInfo
+=================
+*/
+/*
+=================
+idRenderModelManagerLocal::VenomModelManager16
+=================
+*/
+void idRenderModelManagerLocal::VenomModelManager16( void ) {
+	for ( int i = 0; i < localModelManager.models.Num(); i++ ) {
+		localModelManager.models[i]->VenomRenderModel1();
+	}
+}
+#endif
+
 /*
 ==============
 idRenderModelManagerLocal::PrintAllModels_f
@@ -178,6 +196,46 @@ void idRenderModelManagerLocal::ListModels_f( const idCmdArgs &args ) {
 
 	common->Printf( "%i loaded models\n", inUse );
 	common->Printf( "total memory: %4.1fM\n", (float)totalMem / (1024*1024) );
+}
+
+/*
+=================
+idRenderModelManagerLocal::VenomModelManager26
+
+XENON: purges and deletes every model whose xenonUnknown54 flag is clear. Called
+by idSessionLocal::ExecuteMapChange. Name UNVERIFIED.
+=================
+*/
+void idRenderModelManagerLocal::VenomModelManager26( void ) {
+	int i;
+
+	for ( i = 0 ; i < models.Num() ; i++ ) {
+		idRenderModel *model = models[i];
+		if ( model && !static_cast<idRenderModelStatic *>( model )->xenonUnknown54 ) {
+			model->SetLevelLoadReferenced( false );
+			R_CheckForEntityDefsUsingModel( model );
+			model->PurgeModel();
+		}
+	}
+
+	R_PurgeTriSurfData( frameData );
+
+	for ( i = models.Num() - 1 ; i >= 0 ; i-- ) {
+		idRenderModel *model = models[i];
+		if ( model && !static_cast<idRenderModelStatic *>( model )->xenonUnknown54 ) {
+			idStr name = model->Name();
+			name.ToLower();
+			int key = hash.GenerateKey( model->Name(), false );
+			for ( int j = hash.First( key ) ; j != -1 ; j = hash.Next( j ) ) {
+				if ( idStr::Icmp( name, models[j]->Name() ) == 0 ) {
+					hash.Remove( key, j );
+					break;
+				}
+			}
+			models.Remove( model );
+			delete model;
+		}
+	}
 }
 
 /*
@@ -567,8 +625,7 @@ void idRenderModelManagerLocal::BeginLevelLoad() {
 	// XENON: tells the collision models, then marks the level load
 	collisionModelManager->VenomSetFlag( true );
 	insideLevelLoad = true;
-	return;
-#endif
+#else
 	insideLevelLoad = true;
 
 	for ( int i = 0 ; i < models.Num() ; i++ ) {
@@ -584,46 +641,7 @@ void idRenderModelManagerLocal::BeginLevelLoad() {
 
 	// purge unused triangle surface memory
 	R_PurgeTriSurfData( frameData );
-}
-
-/*
-=================
-idRenderModelManagerLocal::VenomModelManager26
-
-XENON: purges and deletes every model whose xenonUnknown54 flag is clear. Called
-by idSessionLocal::ExecuteMapChange. Name UNVERIFIED.
-=================
-*/
-void idRenderModelManagerLocal::VenomModelManager26( void ) {
-	int i;
-
-	for ( i = 0 ; i < models.Num() ; i++ ) {
-		idRenderModel *model = models[i];
-		if ( model && !static_cast<idRenderModelStatic *>( model )->xenonUnknown54 ) {
-			model->SetLevelLoadReferenced( false );
-			R_CheckForEntityDefsUsingModel( model );
-			model->PurgeModel();
-		}
-	}
-
-	R_PurgeTriSurfData( frameData );
-
-	for ( i = models.Num() - 1 ; i >= 0 ; i-- ) {
-		idRenderModel *model = models[i];
-		if ( model && !static_cast<idRenderModelStatic *>( model )->xenonUnknown54 ) {
-			idStr name = model->Name();
-			name.ToLower();
-			int key = hash.GenerateKey( model->Name(), false );
-			for ( int j = hash.First( key ) ; j != -1 ; j = hash.Next( j ) ) {
-				if ( idStr::Icmp( name, models[j]->Name() ) == 0 ) {
-					hash.Remove( key, j );
-					break;
-				}
-			}
-			models.Remove( model );
-			delete model;
-		}
-	}
+#endif
 }
 
 /*
@@ -699,23 +717,7 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 	common->Printf( "---------------------------------------------------\n" );
 }
 
-/*
-=================
-idRenderModelManagerLocal::PrintMemInfo
-=================
-*/
 #ifdef _XENON
-/*
-=================
-idRenderModelManagerLocal::VenomModelManager16
-=================
-*/
-void idRenderModelManagerLocal::VenomModelManager16( void ) {
-	for ( int i = 0; i < localModelManager.models.Num(); i++ ) {
-		localModelManager.models[i]->VenomRenderModel1();
-	}
-}
-
 /*
 =================
 idRenderModelManagerLocal::AddToPrecacheListStr

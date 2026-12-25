@@ -27,6 +27,7 @@
 82122428   1 MULTI  RESOLVED ??_EidCmdSystem@@UAAPAXI@Z
 82122428   3 MULTI  RESOLVED ??_GidCmdSystem@@UAAPAXI@Z
 82122470   3 MULTI  RESOLVED ?CanUseOpenAL@idCommonLocal@@UAA_NXZ
+82122518   3 MULTI  RESOLVED ??_GidCommonLocal@@UAAPAXI@Z
 821227c0   2 MULTI  RESOLVED ?IsActive@idAsyncNetwork@@SA_NXZ
 821227f8   0 NONE   PAIRED   ?RemoveAllEntities@idMapFile@@QAAXXZ
 821228c8   2 MULTI  RESOLVED ??$idListSortCompare@PBUcommandDef_s@@@@YAHPBQBUcommandDef_s@@0@Z
@@ -779,7 +780,6 @@
 821649c0   1 MULTI  RESOLVED ??_EidSoundEmitter@@UAAPAXI@Z
 821649c0   3 MULTI  RESOLVED ??_GidSoundEmitter@@UAAPAXI@Z
 82164a08   3 MULTI  RESOLVED ??_GidSoundShader@@UAAPAXI@Z
-82164bb0   3 MULTI  RESOLVED ??_GvxSoundSystem@@UAAPAXI@Z
 82165048   1 MULTI  RESOLVED ??_EidSoundSystem@@UAAPAXI@Z
 82165048   3 MULTI  RESOLVED ??_GidSoundSystem@@UAAPAXI@Z
 82165090   3 MULTI  RESOLVED ??_GvxSoundWorld@@UAAPAXI@Z
@@ -1511,7 +1511,6 @@
 826b8f90   6 MULTI  RESOLVED ?PrintMemInfo@idGameLocal@@UAAXPAUMemInfo_t@@@Z
 826b9228   6 MULTI  RESOLVED ?ThrottleUserInfo@idGameLocal@@UAAXXZ
 826b9c18   6 MULTI  RESOLVED ?StartMenu@idGameLocal@@UAAPAVidUserInterface@@XZ
-826c0bc8   3 NONE   CALLED   ?SendVersionCheck@idAsyncClient@@QAAX_N@Z
 826c45b0   6 NONE   CALLED   ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
 826c5df8   6 MULTI  RESOLVED ?Run@idEntityFx@@UAAXH@Z
 826c7c00 924 MULTI  RESOLVED ?SquishedByDoor@idEntity@@UAAXPAV1@@Z
@@ -1647,7 +1646,6 @@
 827409a8   1 MULTI  RESOLVED ??0idAudioHardware@@QAA@XZ
 827409a8   1 MULTI  RESOLVED ??1idAudioHardware@@UAA@XZ
 82740b68   0 NONE   PAIRED   ?Size@idTimeLineEvent@@QAAIXZ
-82740be8   3 MULTI  RESOLVED ?Unlock@idAudioHardwareXenon@@UAA_NPAXI@Z
 82740c40   0 NONE   PAIRED   ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
 82740da0   0 NONE   PAIRED   ??1idTimeLineEvent@@QAA@XZ
 827416e0   1 MULTI  RESOLVED ??1idPort@@UAA@XZ
@@ -1692,6 +1690,7 @@
 82749560   0 NONE   PAIRED   ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
 8274a0b0   3 NONE   CALLED   ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
+8274aff8   2 NONE   CALLED   ?StartLoadingThread@vxRenderDevice@@QAAXPAX@Z
 8274bff8   0 NONE   PAIRED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
 8274c388   3 MULTI  RESOLVED ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
@@ -1701,7 +1700,6 @@
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
 8274f7b0   0 NONE   PAIRED   ?LegalScreen@vxRenderDevice@@QAAXXZ
 8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
-82751be0   2 NONE   CALLED   ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 82752278   2 NONE   CALLED   ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 8275a2a8   0 ?      PAIRED   __unwind$2534290
 8275abd8  15 MULTI  RESOLVED ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z
@@ -1739,8 +1737,6 @@
 827783d0   3 MULTI  RESOLVED ?DefaultModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@XZ
 82778d30   0 NONE   PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
 82779038   0 ?      PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
-8277a3c8   3 MULTI  RESOLVED ?CheckModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
-8277a3d0   3 MULTI  RESOLVED ?FindModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277ca10   3 MULTI  RESOLVED ?IsLoaded@idRenderModelSprite@@UBA_NXZ
 8277ca18   3 MULTI  RESOLVED ?IsDynamicModel@idRenderModelSprite@@UBA?AW4dynamicModel_t@@XZ
 8277d028   0 NONE   PAIRED   ?GetDecalInfo@idMaterial@@QBA?AUdecalInfo_t@@XZ
@@ -1791,7 +1787,6 @@
 827a9f00   3 NONE   RESOLVED ?R_QsortImageSizes@@YAHPBX0@Z
 827aa580   0 NONE   PAIRED   ?AddCompressedImage@idImageManager@@QAAXPBD_N@Z
 827ad120   2 NONE   RESOLVED ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z
-827ad6b0   2 MULTI  RESOLVED ?R_DefaultImage@@YAXPAVidImage@@@Z
 827b1ac0   3 NONE   CALLED   ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
 827b1f38   3 NONE   CALLED   ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
 827b35a8   2 NONE   CALLED   ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
@@ -1823,13 +1818,13 @@
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
 827da3b0   0 NONE   RESOLVED ?EmitGetInfo@idServerScan@@AAAXAAUnetadr_t@@@Z
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
-827dd778  10 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
-827e34c8   4 NONE   RESOLVED ?ExecuteMapChange@idAsyncServer@@QAAXXZ
+827dd778   9 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
+827e34c8   7 NONE   RESOLVED ?ExecuteMapChange@idAsyncServer@@QAAXXZ
+827e48a8   3 MULTI  RESOLVED ?CheckNewVersion_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e54c8   3 MULTI  RESOLVED ?ListServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e55d0   3 MULTI  RESOLVED ?Reconnect_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e59f8   0 MULTI  RESOLVED ?GetNETServers@idAsyncNetwork@@SAXXZ
 827e5a38   3 MULTI  RESOLVED ?GetLANServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
-827e5a78   3 MULTI  RESOLVED ?NextMap_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e5e40   2 MULTI  RESOLVED ?UpdateTime@idAsyncClient@@AAAHH@Z
 827e62d8   1 MULTI  RESOLVED ?ClosePort@idAsyncClient@@QAAXXZ
 827e62e8   2 NONE   RESOLVED ?ProcessChallengeResponseMessage@idAsyncClient@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
@@ -1840,7 +1835,6 @@
 827f43a0   3 NONE   CALLED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 827fd7f0  10 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
-82807368   0 MULTI  RESOLVED ?UseLoadDevice@vxSaveGame@@QAAHXZ
 828073a0   0 MULTI  RESOLVED ?UseAutosaveDevice@vxSaveGame@@QAAHXZ
 82807918   3 MULTI  RESOLVED ?WriteCDKey@idSessionLocal@@UAAXXZ
 82807ce0   0 ?      PAIRED   ?EmitClientAuth@idSessionLocal@@UAAXXZ
@@ -1956,7 +1950,6 @@
 82856c80   2 NONE   CALLED   ?SetMachineSpec@idCommonLocal@@QAAXXZ
 82857298   1 MULTI  RESOLVED ??__FcommonLocal@@YAXXZ
 82857298   1 MULTI  RESOLVED ?Com_SetMachineSpec_f@@YAXABVidCmdArgs@@@Z
-82857298   3 MULTI  RESOLVED ?Com_ReloadLanguage_f@@YAXABVidCmdArgs@@@Z
 82859d5c   0 ?      PAIRED   __unwind$2557043
 8285a6d8   0 ?      PAIRED   __catch$2433883
 828677c8   0 NONE   PAIRED   ?SetString@idCVar@@QAAXPBD@Z

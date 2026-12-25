@@ -154,6 +154,16 @@ void Script_PopFocus( idWindow *window, idList<idGSWinVar> *src ) {
 
 /*
 =========================
+Script_NoSaving
+=========================
+*/
+void Script_NoSaving( idWindow *window, idList<idGSWinVar> *src ) {
+	idWinStr *parm = dynamic_cast<idWinStr*>( (*src)[0].var );
+	SetNoSaving( parm->c_str()[0] - '0' );
+}
+
+/*
+=========================
 Script_FlushImage
 
 Frees the background image of a window.
@@ -203,16 +213,6 @@ void Script_RegisterButton( idWindow *window, idList<idGSWinVar> *src ) {
 			}
 		}
 	}
-}
-
-/*
-=========================
-Script_NoSaving
-=========================
-*/
-void Script_NoSaving( idWindow *window, idList<idGSWinVar> *src ) {
-	idWinStr *parm = dynamic_cast<idWinStr*>( (*src)[0].var );
-	SetNoSaving( parm->c_str()[0] - '0' );
 }
 #endif
 

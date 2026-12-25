@@ -1142,3 +1142,28 @@ in `.data` (2026-12-25). Rules learned on the way:
 - `tools/surplus.py` lists functions of ours without a partner in retail. The vtables (paired by class name) agree in length and
   code in all 578 classes. Fixed on the way: three pure virtuals of `idFileSystem`, one of `idSoundSystem`, one too many in
   `idSoundEmitter`, `InitOpenGL` without the `glGetError` report, `WriteCDKey` empty.
+
+### The order of code gives the source structure (2026-12-25)
+
+The linker's code generator walks all functions again and again, from the last object of the link to the first and in each file
+from the last definition to the first, and emits a function once everything it calls is done. The output keeps each object's
+functions together in that order. `tools/callgraph.py` builds the calls before inlining (every file compiled with `/Od /Ob0`;
+a function whose address is taken and what the unwind tables call count too) and predicts 95% of our own link's order.
+
+- `tools/runs.py <file>` prints retail's order of a file's functions with the depth (pass) that our source gives each. Within a
+  pass the place in the file must fall. A restart from pass 1 is the start of another object. `tools/sourceplace.py -m <moves>`
+  says for every misplaced function whether another place in the file explains it (`-w` moves it) or whether its depth is wrong,
+  that is, whether our source calls something else than retail's.
+- `tools/moves.py` lists what stands elsewhere than in retail, comparing the two function tables by length alone.
+- `tools/defsort.py` sorts the definitions of a file whose original order is unknown by falling retail address.
+- An inline function belongs to the first object of the link that has it, so an accessor used in `Session.cpp` puts its callers
+  in `vxLive.cpp` a pass later than a direct member access.
+
+What it showed:
+
+- `Session.cpp`, `vxSaveGame`, `vxPlayerList`, `vxLoadScreens`, `vxUserState` and `vxSearchHosts_t` are one file.
+- `vxLive` is two files (the second has the lobby), `CVenomPakEntry`/`vxPakMap` and `CVenomPakTextureEntry` one each, `Sys_Init`
+  stands alone. With that the static initialisers agree with retail's one for one, 2,785 of 2,785.
+- Venom's own files stood in our source in exactly the reverse of retail's order. Turning them round made
+  `LoadingScreenThread` equal, which no change to its own code had.
+- Static helpers of ours that retail does not have as copies are plain inline functions now. `SendVersionCheck` is empty.

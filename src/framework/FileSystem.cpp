@@ -984,6 +984,37 @@ const char *idFileSystemLocal::OSPathToRelativePath( const char *OSPath ) {
 }
 #endif
 
+
+/*
+============
+idFileSystemLocal::CreateOSPath
+
+Creates any directories needed to store the given filename
+============
+*/
+void idFileSystemLocal::CreateOSPath( const char *OSPath ) {
+	char	*ofs;
+	
+	// make absolutely sure that it can't back up the path
+	// FIXME: what about c: ?
+	if ( strstr( OSPath, ".." ) || strstr( OSPath, "::" ) ) {
+#ifdef _DEBUG		
+		common->DPrintf( "refusing to create relative path \"%s\"\n", OSPath );
+#endif
+		return;
+	}
+
+	idStr path( OSPath );
+	for( ofs = &path[ 1 ]; *ofs ; ofs++ ) {
+		if ( *ofs == PATHSEPERATOR_CHAR ) {	
+			// create the directory
+			*ofs = 0;
+			Sys_Mkdir( path );
+			*ofs = PATHSEPERATOR_CHAR;
+		}
+	}
+}
+
 /*
 =====================
 idFileSystemLocal::RelativePathToOSPath
@@ -1905,37 +1936,6 @@ bool idDEntry::Matches(const char *directory, const char *extension) const {
 	return false;
 }
 
-
-/*
-============
-idFileSystemLocal::CreateOSPath
-
-Creates any directories needed to store the given filename
-============
-*/
-void idFileSystemLocal::CreateOSPath( const char *OSPath ) {
-	char	*ofs;
-	
-	// make absolutely sure that it can't back up the path
-	// FIXME: what about c: ?
-	if ( strstr( OSPath, ".." ) || strstr( OSPath, "::" ) ) {
-#ifdef _DEBUG		
-		common->DPrintf( "refusing to create relative path \"%s\"\n", OSPath );
-#endif
-		return;
-	}
-
-	idStr path( OSPath );
-	for( ofs = &path[ 1 ]; *ofs ; ofs++ ) {
-		if ( *ofs == PATHSEPERATOR_CHAR ) {	
-			// create the directory
-			*ofs = 0;
-			Sys_Mkdir( path );
-			*ofs = PATHSEPERATOR_CHAR;
-		}
-	}
-}
-
 /*
 ===============
 idDEntry::Init
@@ -2175,6 +2175,23 @@ int idFileSystemLocal::GetOSMask( void ) {
 	}
 	return ret;
 }
+
+#ifdef _XENON
+/*
+===========
+idFileSystemLocal::VenomFileSystem24
+===========
+*/
+bool idFileSystemLocal::VenomFileSystem24( const char *name ) {
+	idStr mapName = name;
+	mapName.StripPath();
+	mapName.StripFileExtension();
+	if ( pak.FindMap( mapName.c_str() ) ) {
+		return true;
+	}
+	return false;
+}
+#endif
 
 /*
 ============
@@ -3745,23 +3762,6 @@ idFile *idFileSystemLocal::OpenExplicitFileAppend( const char *OSPath, bool sync
 
 	return f;
 }
-
-#ifdef _XENON
-/*
-===========
-idFileSystemLocal::VenomFileSystem24
-===========
-*/
-bool idFileSystemLocal::VenomFileSystem24( const char *name ) {
-	idStr mapName = name;
-	mapName.StripPath();
-	mapName.StripFileExtension();
-	if ( pak.FindMap( mapName.c_str() ) ) {
-		return true;
-	}
-	return false;
-}
-#endif
 
 /*
 ===========

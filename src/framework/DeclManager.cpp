@@ -961,46 +961,6 @@ int idDeclFile::ParseBuffer( const char *buffer, unsigned int length ) {
 
 	return checksum;
 }
-
-/*
-================
-idDeclManager::StartFileLoad
-================
-*/
-void idDeclManager::StartFileLoad( const char *path ) {
-	loadBuffer = new char[0x4000];
-	loadOverlapped = new OVERLAPPED;
-	memset( loadOverlapped, 0, sizeof( OVERLAPPED ) );
-	loadFile = CreateFile( path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
-	if ( loadFile != INVALID_HANDLE_VALUE ) {
-		ReadFile( loadFile, loadBuffer, 0x4000, NULL, loadOverlapped );
-	}
-}
-
-/*
-================
-idDeclManager::FinishFileLoad
-================
-*/
-bool idDeclManager::FinishFileLoad( declType_t defaultType ) {
-	if ( loadFile != INVALID_HANDLE_VALUE ) {
-		DWORD length;
-		if ( GetOverlappedResult( loadFile, loadOverlapped, &length, FALSE ) ) {
-			CloseHandle( loadFile );
-			loadBuffer[length] = '\0';
-			idDeclFile file( "memory", defaultType );
-			file.ParseBuffer( loadBuffer, length );
-			delete loadOverlapped;
-			delete[] loadBuffer;
-		} else {
-			return false;
-		}
-	} else {
-		delete loadOverlapped;
-		delete[] loadBuffer;
-	}
-	return true;
-}
 #endif
 
 /*
@@ -2125,6 +2085,23 @@ const char *idDeclLocal::GetName( void ) const {
 	return name.c_str();
 }
 
+#ifdef _XENON
+/*
+================
+idDeclManager::StartFileLoad
+================
+*/
+void idDeclManager::StartFileLoad( const char *path ) {
+	loadBuffer = new char[0x4000];
+	loadOverlapped = new OVERLAPPED;
+	memset( loadOverlapped, 0, sizeof( OVERLAPPED ) );
+	loadFile = CreateFile( path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+	if ( loadFile != INVALID_HANDLE_VALUE ) {
+		ReadFile( loadFile, loadBuffer, 0x4000, NULL, loadOverlapped );
+	}
+}
+#endif
+
 /*
 =================
 idDeclLocal::GetType
@@ -2491,6 +2468,33 @@ outside level load, which is never purged. Written from the Mac binary.
 void idDeclLocal::MarkPurgable( bool purgable ) {
 	parsedOutsideLevelLoad = !purgable;
 }
+
+#ifdef _XENON
+/*
+================
+idDeclManager::FinishFileLoad
+================
+*/
+bool idDeclManager::FinishFileLoad( declType_t defaultType ) {
+	if ( loadFile != INVALID_HANDLE_VALUE ) {
+		DWORD length;
+		if ( GetOverlappedResult( loadFile, loadOverlapped, &length, FALSE ) ) {
+			CloseHandle( loadFile );
+			loadBuffer[length] = '\0';
+			idDeclFile file( "memory", defaultType );
+			file.ParseBuffer( loadBuffer, length );
+			delete loadOverlapped;
+			delete[] loadBuffer;
+		} else {
+			return false;
+		}
+	} else {
+		delete loadOverlapped;
+		delete[] loadBuffer;
+	}
+	return true;
+}
+#endif
 
 /*
 =================

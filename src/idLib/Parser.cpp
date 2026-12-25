@@ -244,6 +244,21 @@ define_t *idParser::CopyDefine( define_t *define ) {
 	return newdefine;
 }
 
+#ifdef _XENON
+// VENOM BEGIN
+/*
+================
+idParser::Directive_widescreenonly
+
+XENON: the block is skipped unless r_aspectRatio is set
+================
+*/
+int idParser::Directive_widescreenonly( void ) {
+	idParser::PushIndent( INDENT_WIDESCREENONLY, !cvarSystem->GetCVarBool( "r_aspectRatio" ) );
+	return true;
+}
+#endif
+
 /*
 ================
 idParser::FreeDefine
@@ -1040,22 +1055,6 @@ int idParser::Directive_undef( void ) {
 }
 
 #ifdef _XENON
-// VENOM BEGIN
-/*
-================
-idParser::Directive_venom_demo
-================
-*/
-int idParser::Directive_venom_demo( void ) {
-	signed long int value;
-
-	if ( !idParser::EvaluateDemoVersion( &value, NULL, true ) ) {
-		return false;
-	}
-	idParser::PushIndent( INDENT_VENOM_DEMO, value == 0 );
-	return true;
-}
-
 /*
 ================
 idParser::Directive_localise
@@ -1070,6 +1069,7 @@ int idParser::Directive_localise( void ) {
 	idParser::PushIndent( INDENT_LOCALISE, value == 0 );
 	return true;
 }
+
 // VENOM END
 #endif
 
@@ -1220,6 +1220,24 @@ void idParser::AddGlobalDefinesToSource( void ) {
 	}
 }
 
+#ifdef _XENON
+// VENOM BEGIN
+/*
+================
+idParser::Directive_venom_demo
+================
+*/
+int idParser::Directive_venom_demo( void ) {
+	signed long int value;
+
+	if ( !idParser::EvaluateDemoVersion( &value, NULL, true ) ) {
+		return false;
+	}
+	idParser::PushIndent( INDENT_VENOM_DEMO, value == 0 );
+	return true;
+}
+#endif
+
 /*
 ================
 idParser::Directive_if_def
@@ -1301,19 +1319,6 @@ int idParser::Directive_endif( void ) {
 }
 
 #ifdef _XENON
-// VENOM BEGIN
-/*
-================
-idParser::Directive_widescreenonly
-
-XENON: the block is skipped unless r_aspectRatio is set
-================
-*/
-int idParser::Directive_widescreenonly( void ) {
-	idParser::PushIndent( INDENT_WIDESCREENONLY, !cvarSystem->GetCVarBool( "r_aspectRatio" ) );
-	return true;
-}
-
 /*
 ================
 idParser::Directive_venom_demoend
@@ -1438,6 +1443,7 @@ int idParser::EvaluateLocalise( signed long int *intvalue, double *floatvalue, i
 	*intvalue = ( sessLocal.localiseLanguage == value );
 	return true;
 }
+
 // VENOM END
 #endif
 

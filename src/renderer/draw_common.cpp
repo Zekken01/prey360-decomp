@@ -1184,6 +1184,333 @@ void RB_STD_FillDepthBuffer( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 }
 
 
+
+/*
+==============================================================================
+
+BACK END RENDERING OF STENCIL SHADOWS
+
+==============================================================================
+*/
+
+/*
+=====================
+RB_T_Shadow
+
+the shadow volumes face INSIDE
+=====================
+*/
+#ifdef _XENON
+static void RB_T_Shadow( const drawSurf_t *surf ) {
+	const srfTriangles_t	*tri;
+
+	// set the light position if we are using a vertex program to project the rear surfaces
+	if ( tr.backEndRendererHasVertexPrograms && r_useShadowVertexProgram.GetBool()
+		&& surf->space != backEnd.currentSpace ) {
+		idVec4 localLight;
+
+		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
+		localLight[3] = 0.0f;
+		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
+	}
+
+	tri = surf->geo;
+
+	if ( !tri->shadowCache ) {
+		return;
+	}
+
+	// we always draw the sil planes, but we may not need to draw the front or rear caps
+	int	numIndexes;
+	bool external = false;
+
+	if ( !r_useExternalShadows.GetInteger() ) {
+		numIndexes = tri->numIndexes;
+	} else if ( r_useExternalShadows.GetInteger() == 2 ) { // force to no caps for testing
+		numIndexes = tri->numShadowIndexesNoCaps;
+	} else if ( !(surf->dsFlags & DSF_VIEW_INSIDE_SHADOW) ) { 
+		// if we aren't inside the shadow projection, no caps are ever needed needed
+		numIndexes = tri->numShadowIndexesNoCaps;
+		external = true;
+	} else if ( !backEnd.vLight->viewInsideLight && !(surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE) ) {
+		// if we are inside the shadow projection, but outside the light, and drawing
+		// a non-infinite shadow, we can skip some caps
+		if ( backEnd.vLight->viewSeesShadowPlaneBits & surf->geo->shadowCapPlaneBits ) {
+			// we can see through a rear cap, so we need to draw it, but we can skip the
+			// caps on the actual surface
+			numIndexes = tri->numShadowIndexesNoFrontCaps;
+		} else {
+			// we don't need to draw any caps
+			numIndexes = tri->numShadowIndexesNoCaps;
+		}
+		external = true;
+	} else {
+		// must draw everything
+		numIndexes = tri->numIndexes;
+	}
+
+	// debug visualization
+	if ( r_showShadows.GetInteger() ) {
+		if ( r_showShadows.GetInteger() == 3 ) {
+			if ( external ) {
+				renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+			} else {
+				// these are the surfaces that require the reverse
+				renderDevice.SetColor( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+			}
+		} else {
+			// draw different color for turboshadows
+			if ( surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE ) {
+				if ( numIndexes == tri->numIndexes ) {
+					renderDevice.SetColor( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				} else {
+					renderDevice.SetColor( 1/backEnd.overBright, 0.4/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				}
+			} else {
+				if ( numIndexes == tri->numIndexes ) {
+					renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				} else if ( numIndexes == tri->numShadowIndexesNoFrontCaps ) {
+					renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.6/backEnd.overBright, 1.0f );
+				} else {
+					renderDevice.SetColor( 0.6/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
+				}
+			}
+		}
+
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP );
+		renderDevice.SetStencilTestEnable( 0 );
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		renderDevice.SetStencilTestEnable( 1 );
+
+		return;
+	}
+
+	// HUMANHEAD: one-pass two-sided stencil when the card has it; mirrored
+	// views swap the increment and decrement, since their winding is flipped.
+	// Shadows we are inside of use depth-fail, the rest depth-pass.
+	if ( r_useTwoSidedStencil.GetBool() && glConfig.twoSidedStencilAvailable ) {
+		if ( backEnd.viewDef->isMirror ) {
+			if ( external ) {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR );
+			} else {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP );
+			}
+		} else {
+			if ( external ) {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR );
+			} else {
+				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
+			}
+		}
+		renderDevice.SetTwoSidedStencilEnable( 1 );
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		renderDevice.SetTwoSidedStencilEnable( 0 );
+		return;
+	}
+	if ( r_useTwoSidedStencil.GetBool() && glConfig.atiTwoSidedStencilAvailable ) {
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		return;
+	}
+
+	if ( external ) {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR );
+	} else {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP );
+	}
+	GL_Cull( CT_FRONT_SIDED );
+	RB_DrawShadowElementsWithCounters( tri, numIndexes );
+
+	if ( external ) {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR );
+	} else {
+		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
+	}
+	GL_Cull( CT_BACK_SIDED );
+	RB_DrawShadowElementsWithCounters( tri, numIndexes );
+}
+#else
+static void RB_T_Shadow( const drawSurf_t *surf ) {
+	const srfTriangles_t	*tri;
+
+	// set the light position if we are using a vertex program to project the rear surfaces
+	if ( tr.backEndRendererHasVertexPrograms && r_useShadowVertexProgram.GetBool()
+		&& surf->space != backEnd.currentSpace ) {
+		idVec4 localLight;
+
+		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
+		localLight.w = 0.0f;
+		qglProgramEnvParameter4fvARB( GL_VERTEX_PROGRAM_ARB, PP_LIGHT_ORIGIN, localLight.ToFloatPtr() );
+	}
+
+	tri = surf->geo;
+
+	if ( !tri->shadowCache ) {
+		return;
+	}
+
+	qglVertexPointer( 4, GL_FLOAT, sizeof( shadowCache_t ), vertexCache.Position(tri->shadowCache) );
+
+	// we always draw the sil planes, but we may not need to draw the front or rear caps
+	int	numIndexes;
+	bool external = false;
+
+	if ( !r_useExternalShadows.GetInteger() ) {
+		numIndexes = tri->numIndexes;
+	} else if ( r_useExternalShadows.GetInteger() == 2 ) { // force to no caps for testing
+		numIndexes = tri->numShadowIndexesNoCaps;
+	} else if ( !(surf->dsFlags & DSF_VIEW_INSIDE_SHADOW) ) { 
+		// if we aren't inside the shadow projection, no caps are ever needed needed
+		numIndexes = tri->numShadowIndexesNoCaps;
+		external = true;
+	} else if ( !backEnd.vLight->viewInsideLight && !(surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE) ) {
+		// if we are inside the shadow projection, but outside the light, and drawing
+		// a non-infinite shadow, we can skip some caps
+		if ( backEnd.vLight->viewSeesShadowPlaneBits & surf->geo->shadowCapPlaneBits ) {
+			// we can see through a rear cap, so we need to draw it, but we can skip the
+			// caps on the actual surface
+			numIndexes = tri->numShadowIndexesNoFrontCaps;
+		} else {
+			// we don't need to draw any caps
+			numIndexes = tri->numShadowIndexesNoCaps;
+		}
+		external = true;
+	} else {
+		// must draw everything
+		numIndexes = tri->numIndexes;
+	}
+
+	// set depth bounds
+	if( glConfig.depthBoundsTestAvailable && r_useDepthBoundsTest.GetBool() ) {
+		qglDepthBoundsEXT( surf->scissorRect.zmin, surf->scissorRect.zmax );
+	}
+
+	// debug visualization
+	if ( r_showShadows.GetInteger() ) {
+		if ( r_showShadows.GetInteger() == 3 ) {
+			if ( external ) {
+				qglColor3f( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright );
+			} else {
+				// these are the surfaces that require the reverse
+				qglColor3f( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright );
+			}
+		} else {
+			// draw different color for turboshadows
+			if ( surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE ) {
+				if ( numIndexes == tri->numIndexes ) {
+					qglColor3f( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright );
+				} else {
+					qglColor3f( 1/backEnd.overBright, 0.4/backEnd.overBright, 0.1/backEnd.overBright );
+				}
+			} else {
+				if ( numIndexes == tri->numIndexes ) {
+					qglColor3f( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright );
+				} else if ( numIndexes == tri->numShadowIndexesNoFrontCaps ) {
+					qglColor3f( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.6/backEnd.overBright );
+				} else {
+					qglColor3f( 0.6/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright );
+				}
+			}
+		}
+
+		qglStencilOp( GL_KEEP, GL_KEEP, GL_KEEP );
+		qglDisable( GL_STENCIL_TEST );
+		GL_Cull( CT_TWO_SIDED );
+		RB_DrawShadowElementsWithCounters( tri, numIndexes );
+		GL_Cull( CT_FRONT_SIDED );
+		qglEnable( GL_STENCIL_TEST );
+
+		return;
+	}
+
+	// HUMANHEAD: one-pass two-sided stencil when the card has it; mirrored
+	// views swap the increment and decrement, since their winding is flipped.
+	// Shadows we are inside of use depth-fail, the rest depth-pass.
+	if ( r_useTwoSidedStencil.GetBool() ) {
+		if ( glConfig.twoSidedStencilAvailable ) {
+			if ( backEnd.viewDef->isMirror ) {
+				qglActiveStencilFaceEXT( GL_BACK );
+				if ( external ) {
+					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilDecr );
+				} else {
+					qglStencilOp( GL_KEEP, tr.stencilIncr, GL_KEEP );
+				}
+				qglActiveStencilFaceEXT( GL_FRONT );
+				if ( external ) {
+					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilIncr );
+				} else {
+					qglStencilOp( GL_KEEP, tr.stencilDecr, GL_KEEP );
+				}
+			} else {
+				qglActiveStencilFaceEXT( GL_BACK );
+				if ( external ) {
+					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilIncr );
+				} else {
+					qglStencilOp( GL_KEEP, tr.stencilDecr, GL_KEEP );
+				}
+				qglActiveStencilFaceEXT( GL_FRONT );
+				if ( external ) {
+					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilDecr );
+				} else {
+					qglStencilOp( GL_KEEP, tr.stencilIncr, GL_KEEP );
+				}
+			}
+			qglEnable( GL_STENCIL_TEST_TWO_SIDE_EXT );
+			GL_Cull( CT_TWO_SIDED );
+			RB_DrawShadowElementsWithCounters( tri, numIndexes );
+			GL_Cull( CT_FRONT_SIDED );
+			qglDisable( GL_STENCIL_TEST_TWO_SIDE_EXT );
+			return;
+		}
+		if ( glConfig.atiTwoSidedStencilAvailable ) {
+			if ( backEnd.viewDef->isMirror ) {
+				if ( external ) {
+					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, GL_KEEP, tr.stencilIncr );
+					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, GL_KEEP, tr.stencilDecr );
+				} else {
+					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, tr.stencilDecr, GL_KEEP );
+					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, tr.stencilIncr, GL_KEEP );
+				}
+			} else {
+				if ( external ) {
+					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, GL_KEEP, tr.stencilIncr );
+					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, GL_KEEP, tr.stencilDecr );
+				} else {
+					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, tr.stencilDecr, GL_KEEP );
+					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, tr.stencilIncr, GL_KEEP );
+				}
+			}
+			GL_Cull( CT_TWO_SIDED );
+			RB_DrawShadowElementsWithCounters( tri, numIndexes );
+			GL_Cull( CT_FRONT_SIDED );
+			return;
+		}
+	}
+
+	if ( !external ) {
+		qglStencilOp( GL_KEEP, tr.stencilDecr, GL_KEEP );
+	} else {
+		qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilIncr );
+	}
+	GL_Cull( CT_FRONT_SIDED );
+	RB_DrawShadowElementsWithCounters( tri, numIndexes );
+
+	if ( external ) {
+		qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilDecr );
+	} else {
+		qglStencilOp( GL_KEEP, tr.stencilIncr, GL_KEEP );
+	}
+	GL_Cull( CT_BACK_SIDED );
+	RB_DrawShadowElementsWithCounters( tri, numIndexes );
+}
+#endif
+
+
 /*
 ==================
 RB_STD_LightScale
@@ -1486,92 +1813,6 @@ void RB_SetProgramEnvironmentSpace( void ) {
 	parm[2] = space->modelMatrix[10];
 	parm[3] = space->modelMatrix[14];
 	qglProgramEnvParameter4fvARB( GL_VERTEX_PROGRAM_ARB, 8, parm );
-}
-#endif
-
-/*
-==================
-RB_DrawGlowOverlay
-
-HUMANHEAD: adds the blurred glow image over the whole screen.
-Written from the Mac binary.
-==================
-*/
-#ifdef _XENON
-void RB_DrawGlowOverlay( void ) {
-	if ( !backEnd.viewDef->viewEntitys || backEnd.viewDef->isEditor || backEnd.viewDef->isSubview ) {
-		return;
-	}
-	if ( r_skipGlowOverlay.GetBool() || !globalImages->glowCompositeImage ) {
-		return;
-	}
-
-	RB_LogComment( "---------- RB_DrawGlowOverlay ----------\n" );
-
-	GL_State( GLS_DEPTHFUNC_ALWAYS );
-
-	backEnd.currentScissor = backEnd.viewDef->scissor;
-	renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
-		backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
-		backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
-		backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
-
-	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
-	renderDevice.SetColor( r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), 1.0f );
-
-	globalImages->glowCompositeImage->Bind();
-
-	renderDevice.SetFixedVertexShader();
-	renderDevice.SetFixedPixelShader();
-	renderDevice.SetVertexDecl();
-	renderDevice.ApplyTransforms();
-	renderDevice.EnableTexCoordArray( TRUE );
-	renderDevice.DrawFullScreenQuad();
-}
-#else
-void RB_DrawGlowOverlay( void ) {
-	if ( !backEnd.viewDef->viewEntitys || backEnd.viewDef->isEditor || backEnd.viewDef->isSubview ) {
-		return;
-	}
-	if ( r_skipGlowOverlay.GetBool() || !globalImages->glowCompositeImage ) {
-		return;
-	}
-
-	RB_LogComment( "---------- RB_DrawGlowOverlay ----------\n" );
-
-	GL_State( GLS_DEPTHFUNC_ALWAYS );
-
-	backEnd.currentScissor = backEnd.viewDef->scissor;
-	qglScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
-		backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
-		backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
-		backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
-
-	qglLoadIdentity();
-	qglMatrixMode( GL_PROJECTION );
-
-	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
-	qglColor3f( r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), r_glowStrength.GetFloat() );
-
-	qglPushMatrix();
-	qglLoadIdentity();
-	qglOrtho( 0, 1, 0, 1, -1, 1 );
-
-	globalImages->glowCompositeImage->Bind();
-
-	qglBegin( GL_QUADS );
-	qglTexCoord2f( 0, 0 );
-	qglVertex2f( 0, 0 );
-	qglTexCoord2f( 0, 1 );
-	qglVertex2f( 0, 1 );
-	qglTexCoord2f( 1, 1 );
-	qglVertex2f( 1, 1 );
-	qglTexCoord2f( 1, 0 );
-	qglVertex2f( 1, 0 );
-	qglEnd();
-
-	qglPopMatrix();
-	qglMatrixMode( GL_MODELVIEW );
 }
 #endif
 
@@ -2271,333 +2512,6 @@ int RB_STD_DrawShaderPasses( drawSurf_t **drawSurfs, int numDrawSurfs ) {
 	return i;
 }
 
-
-
-/*
-==============================================================================
-
-BACK END RENDERING OF STENCIL SHADOWS
-
-==============================================================================
-*/
-
-/*
-=====================
-RB_T_Shadow
-
-the shadow volumes face INSIDE
-=====================
-*/
-#ifdef _XENON
-static void RB_T_Shadow( const drawSurf_t *surf ) {
-	const srfTriangles_t	*tri;
-
-	// set the light position if we are using a vertex program to project the rear surfaces
-	if ( tr.backEndRendererHasVertexPrograms && r_useShadowVertexProgram.GetBool()
-		&& surf->space != backEnd.currentSpace ) {
-		idVec4 localLight;
-
-		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
-		localLight[3] = 0.0f;
-		renderDevice.GetDevice()->SetVertexShaderConstantF( PP_LIGHT_ORIGIN, localLight.ToFloatPtr(), 1 );
-	}
-
-	tri = surf->geo;
-
-	if ( !tri->shadowCache ) {
-		return;
-	}
-
-	// we always draw the sil planes, but we may not need to draw the front or rear caps
-	int	numIndexes;
-	bool external = false;
-
-	if ( !r_useExternalShadows.GetInteger() ) {
-		numIndexes = tri->numIndexes;
-	} else if ( r_useExternalShadows.GetInteger() == 2 ) { // force to no caps for testing
-		numIndexes = tri->numShadowIndexesNoCaps;
-	} else if ( !(surf->dsFlags & DSF_VIEW_INSIDE_SHADOW) ) { 
-		// if we aren't inside the shadow projection, no caps are ever needed needed
-		numIndexes = tri->numShadowIndexesNoCaps;
-		external = true;
-	} else if ( !backEnd.vLight->viewInsideLight && !(surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE) ) {
-		// if we are inside the shadow projection, but outside the light, and drawing
-		// a non-infinite shadow, we can skip some caps
-		if ( backEnd.vLight->viewSeesShadowPlaneBits & surf->geo->shadowCapPlaneBits ) {
-			// we can see through a rear cap, so we need to draw it, but we can skip the
-			// caps on the actual surface
-			numIndexes = tri->numShadowIndexesNoFrontCaps;
-		} else {
-			// we don't need to draw any caps
-			numIndexes = tri->numShadowIndexesNoCaps;
-		}
-		external = true;
-	} else {
-		// must draw everything
-		numIndexes = tri->numIndexes;
-	}
-
-	// debug visualization
-	if ( r_showShadows.GetInteger() ) {
-		if ( r_showShadows.GetInteger() == 3 ) {
-			if ( external ) {
-				renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
-			} else {
-				// these are the surfaces that require the reverse
-				renderDevice.SetColor( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
-			}
-		} else {
-			// draw different color for turboshadows
-			if ( surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE ) {
-				if ( numIndexes == tri->numIndexes ) {
-					renderDevice.SetColor( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
-				} else {
-					renderDevice.SetColor( 1/backEnd.overBright, 0.4/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
-				}
-			} else {
-				if ( numIndexes == tri->numIndexes ) {
-					renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
-				} else if ( numIndexes == tri->numShadowIndexesNoFrontCaps ) {
-					renderDevice.SetColor( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.6/backEnd.overBright, 1.0f );
-				} else {
-					renderDevice.SetColor( 0.6/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright, 1.0f );
-				}
-			}
-		}
-
-		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP );
-		renderDevice.SetStencilTestEnable( 0 );
-		GL_Cull( CT_TWO_SIDED );
-		RB_DrawShadowElementsWithCounters( tri, numIndexes );
-		GL_Cull( CT_FRONT_SIDED );
-		renderDevice.SetStencilTestEnable( 1 );
-
-		return;
-	}
-
-	// HUMANHEAD: one-pass two-sided stencil when the card has it; mirrored
-	// views swap the increment and decrement, since their winding is flipped.
-	// Shadows we are inside of use depth-fail, the rest depth-pass.
-	if ( r_useTwoSidedStencil.GetBool() && glConfig.twoSidedStencilAvailable ) {
-		if ( backEnd.viewDef->isMirror ) {
-			if ( external ) {
-				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR );
-			} else {
-				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP );
-			}
-		} else {
-			if ( external ) {
-				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR );
-			} else {
-				renderDevice.SetStencilOpSeparate( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
-			}
-		}
-		renderDevice.SetTwoSidedStencilEnable( 1 );
-		GL_Cull( CT_TWO_SIDED );
-		RB_DrawShadowElementsWithCounters( tri, numIndexes );
-		GL_Cull( CT_FRONT_SIDED );
-		renderDevice.SetTwoSidedStencilEnable( 0 );
-		return;
-	}
-	if ( r_useTwoSidedStencil.GetBool() && glConfig.atiTwoSidedStencilAvailable ) {
-		GL_Cull( CT_TWO_SIDED );
-		RB_DrawShadowElementsWithCounters( tri, numIndexes );
-		GL_Cull( CT_FRONT_SIDED );
-		return;
-	}
-
-	if ( external ) {
-		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR );
-	} else {
-		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR, D3DSTENCILOP_KEEP );
-	}
-	GL_Cull( CT_FRONT_SIDED );
-	RB_DrawShadowElementsWithCounters( tri, numIndexes );
-
-	if ( external ) {
-		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_KEEP, D3DSTENCILOP_DECR );
-	} else {
-		renderDevice.SetStencilOp( D3DSTENCILOP_KEEP, D3DSTENCILOP_INCR, D3DSTENCILOP_KEEP );
-	}
-	GL_Cull( CT_BACK_SIDED );
-	RB_DrawShadowElementsWithCounters( tri, numIndexes );
-}
-#else
-static void RB_T_Shadow( const drawSurf_t *surf ) {
-	const srfTriangles_t	*tri;
-
-	// set the light position if we are using a vertex program to project the rear surfaces
-	if ( tr.backEndRendererHasVertexPrograms && r_useShadowVertexProgram.GetBool()
-		&& surf->space != backEnd.currentSpace ) {
-		idVec4 localLight;
-
-		R_GlobalPointToLocal( surf->space->modelMatrix, backEnd.vLight->globalLightOrigin, localLight.ToVec3() );
-		localLight.w = 0.0f;
-		qglProgramEnvParameter4fvARB( GL_VERTEX_PROGRAM_ARB, PP_LIGHT_ORIGIN, localLight.ToFloatPtr() );
-	}
-
-	tri = surf->geo;
-
-	if ( !tri->shadowCache ) {
-		return;
-	}
-
-	qglVertexPointer( 4, GL_FLOAT, sizeof( shadowCache_t ), vertexCache.Position(tri->shadowCache) );
-
-	// we always draw the sil planes, but we may not need to draw the front or rear caps
-	int	numIndexes;
-	bool external = false;
-
-	if ( !r_useExternalShadows.GetInteger() ) {
-		numIndexes = tri->numIndexes;
-	} else if ( r_useExternalShadows.GetInteger() == 2 ) { // force to no caps for testing
-		numIndexes = tri->numShadowIndexesNoCaps;
-	} else if ( !(surf->dsFlags & DSF_VIEW_INSIDE_SHADOW) ) { 
-		// if we aren't inside the shadow projection, no caps are ever needed needed
-		numIndexes = tri->numShadowIndexesNoCaps;
-		external = true;
-	} else if ( !backEnd.vLight->viewInsideLight && !(surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE) ) {
-		// if we are inside the shadow projection, but outside the light, and drawing
-		// a non-infinite shadow, we can skip some caps
-		if ( backEnd.vLight->viewSeesShadowPlaneBits & surf->geo->shadowCapPlaneBits ) {
-			// we can see through a rear cap, so we need to draw it, but we can skip the
-			// caps on the actual surface
-			numIndexes = tri->numShadowIndexesNoFrontCaps;
-		} else {
-			// we don't need to draw any caps
-			numIndexes = tri->numShadowIndexesNoCaps;
-		}
-		external = true;
-	} else {
-		// must draw everything
-		numIndexes = tri->numIndexes;
-	}
-
-	// set depth bounds
-	if( glConfig.depthBoundsTestAvailable && r_useDepthBoundsTest.GetBool() ) {
-		qglDepthBoundsEXT( surf->scissorRect.zmin, surf->scissorRect.zmax );
-	}
-
-	// debug visualization
-	if ( r_showShadows.GetInteger() ) {
-		if ( r_showShadows.GetInteger() == 3 ) {
-			if ( external ) {
-				qglColor3f( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright );
-			} else {
-				// these are the surfaces that require the reverse
-				qglColor3f( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright );
-			}
-		} else {
-			// draw different color for turboshadows
-			if ( surf->geo->shadowCapPlaneBits & SHADOW_CAP_INFINITE ) {
-				if ( numIndexes == tri->numIndexes ) {
-					qglColor3f( 1/backEnd.overBright, 0.1/backEnd.overBright, 0.1/backEnd.overBright );
-				} else {
-					qglColor3f( 1/backEnd.overBright, 0.4/backEnd.overBright, 0.1/backEnd.overBright );
-				}
-			} else {
-				if ( numIndexes == tri->numIndexes ) {
-					qglColor3f( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright );
-				} else if ( numIndexes == tri->numShadowIndexesNoFrontCaps ) {
-					qglColor3f( 0.1/backEnd.overBright, 1/backEnd.overBright, 0.6/backEnd.overBright );
-				} else {
-					qglColor3f( 0.6/backEnd.overBright, 1/backEnd.overBright, 0.1/backEnd.overBright );
-				}
-			}
-		}
-
-		qglStencilOp( GL_KEEP, GL_KEEP, GL_KEEP );
-		qglDisable( GL_STENCIL_TEST );
-		GL_Cull( CT_TWO_SIDED );
-		RB_DrawShadowElementsWithCounters( tri, numIndexes );
-		GL_Cull( CT_FRONT_SIDED );
-		qglEnable( GL_STENCIL_TEST );
-
-		return;
-	}
-
-	// HUMANHEAD: one-pass two-sided stencil when the card has it; mirrored
-	// views swap the increment and decrement, since their winding is flipped.
-	// Shadows we are inside of use depth-fail, the rest depth-pass.
-	if ( r_useTwoSidedStencil.GetBool() ) {
-		if ( glConfig.twoSidedStencilAvailable ) {
-			if ( backEnd.viewDef->isMirror ) {
-				qglActiveStencilFaceEXT( GL_BACK );
-				if ( external ) {
-					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilDecr );
-				} else {
-					qglStencilOp( GL_KEEP, tr.stencilIncr, GL_KEEP );
-				}
-				qglActiveStencilFaceEXT( GL_FRONT );
-				if ( external ) {
-					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilIncr );
-				} else {
-					qglStencilOp( GL_KEEP, tr.stencilDecr, GL_KEEP );
-				}
-			} else {
-				qglActiveStencilFaceEXT( GL_BACK );
-				if ( external ) {
-					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilIncr );
-				} else {
-					qglStencilOp( GL_KEEP, tr.stencilDecr, GL_KEEP );
-				}
-				qglActiveStencilFaceEXT( GL_FRONT );
-				if ( external ) {
-					qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilDecr );
-				} else {
-					qglStencilOp( GL_KEEP, tr.stencilIncr, GL_KEEP );
-				}
-			}
-			qglEnable( GL_STENCIL_TEST_TWO_SIDE_EXT );
-			GL_Cull( CT_TWO_SIDED );
-			RB_DrawShadowElementsWithCounters( tri, numIndexes );
-			GL_Cull( CT_FRONT_SIDED );
-			qglDisable( GL_STENCIL_TEST_TWO_SIDE_EXT );
-			return;
-		}
-		if ( glConfig.atiTwoSidedStencilAvailable ) {
-			if ( backEnd.viewDef->isMirror ) {
-				if ( external ) {
-					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, GL_KEEP, tr.stencilIncr );
-					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, GL_KEEP, tr.stencilDecr );
-				} else {
-					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, tr.stencilDecr, GL_KEEP );
-					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, tr.stencilIncr, GL_KEEP );
-				}
-			} else {
-				if ( external ) {
-					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, GL_KEEP, tr.stencilIncr );
-					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, GL_KEEP, tr.stencilDecr );
-				} else {
-					qglStencilOpSeparateATI( GL_BACK, GL_KEEP, tr.stencilDecr, GL_KEEP );
-					qglStencilOpSeparateATI( GL_FRONT, GL_KEEP, tr.stencilIncr, GL_KEEP );
-				}
-			}
-			GL_Cull( CT_TWO_SIDED );
-			RB_DrawShadowElementsWithCounters( tri, numIndexes );
-			GL_Cull( CT_FRONT_SIDED );
-			return;
-		}
-	}
-
-	if ( !external ) {
-		qglStencilOp( GL_KEEP, tr.stencilDecr, GL_KEEP );
-	} else {
-		qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilIncr );
-	}
-	GL_Cull( CT_FRONT_SIDED );
-	RB_DrawShadowElementsWithCounters( tri, numIndexes );
-
-	if ( external ) {
-		qglStencilOp( GL_KEEP, GL_KEEP, tr.stencilDecr );
-	} else {
-		qglStencilOp( GL_KEEP, tr.stencilIncr, GL_KEEP );
-	}
-	GL_Cull( CT_BACK_SIDED );
-	RB_DrawShadowElementsWithCounters( tri, numIndexes );
-}
-#endif
-
 /*
 =====================
 RB_StencilShadowPass
@@ -3251,6 +3165,92 @@ static void RB_FogPass( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurf
 	GL_SelectTexture( 0 );
 	qglDisable( GL_TEXTURE_GEN_S );
 	qglDisable( GL_TEXTURE_GEN_T );
+}
+#endif
+
+/*
+==================
+RB_DrawGlowOverlay
+
+HUMANHEAD: adds the blurred glow image over the whole screen.
+Written from the Mac binary.
+==================
+*/
+#ifdef _XENON
+void RB_DrawGlowOverlay( void ) {
+	if ( !backEnd.viewDef->viewEntitys || backEnd.viewDef->isEditor || backEnd.viewDef->isSubview ) {
+		return;
+	}
+	if ( r_skipGlowOverlay.GetBool() || !globalImages->glowCompositeImage ) {
+		return;
+	}
+
+	RB_LogComment( "---------- RB_DrawGlowOverlay ----------\n" );
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS );
+
+	backEnd.currentScissor = backEnd.viewDef->scissor;
+	renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+		backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+		backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+		backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
+	renderDevice.SetColor( r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), 1.0f );
+
+	globalImages->glowCompositeImage->Bind();
+
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	renderDevice.SetVertexDecl();
+	renderDevice.ApplyTransforms();
+	renderDevice.EnableTexCoordArray( TRUE );
+	renderDevice.DrawFullScreenQuad();
+}
+#else
+void RB_DrawGlowOverlay( void ) {
+	if ( !backEnd.viewDef->viewEntitys || backEnd.viewDef->isEditor || backEnd.viewDef->isSubview ) {
+		return;
+	}
+	if ( r_skipGlowOverlay.GetBool() || !globalImages->glowCompositeImage ) {
+		return;
+	}
+
+	RB_LogComment( "---------- RB_DrawGlowOverlay ----------\n" );
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS );
+
+	backEnd.currentScissor = backEnd.viewDef->scissor;
+	qglScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+		backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+		backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+		backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+
+	qglLoadIdentity();
+	qglMatrixMode( GL_PROJECTION );
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS | GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
+	qglColor3f( r_glowStrength.GetFloat(), r_glowStrength.GetFloat(), r_glowStrength.GetFloat() );
+
+	qglPushMatrix();
+	qglLoadIdentity();
+	qglOrtho( 0, 1, 0, 1, -1, 1 );
+
+	globalImages->glowCompositeImage->Bind();
+
+	qglBegin( GL_QUADS );
+	qglTexCoord2f( 0, 0 );
+	qglVertex2f( 0, 0 );
+	qglTexCoord2f( 0, 1 );
+	qglVertex2f( 0, 1 );
+	qglTexCoord2f( 1, 1 );
+	qglVertex2f( 1, 1 );
+	qglTexCoord2f( 1, 0 );
+	qglVertex2f( 1, 0 );
+	qglEnd();
+
+	qglPopMatrix();
+	qglMatrixMode( GL_MODELVIEW );
 }
 #endif
 

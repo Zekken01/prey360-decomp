@@ -206,20 +206,7 @@ public:
 
 	bool				IsPresentBlocked( void ) const { return ( presentDisabled || loadingThreadActive ) ? true : false; }
 
-						// XENON: frees a model's vertex stream (inlined everywhere). Name UNVERIFIED
-	void				ReleaseVertexStream( vxVertexStream_t *stream ) {
-							if ( stream ) {
-								if ( stream->buffer ) {
-									stream->buffer->Release();
-									stream->buffer = NULL;
-									numVertexStreams--;
-									vertexStreamMemory -= stream->bytes;
-								}
-								stream->firstVertex = -1;
-								stream->numVertexes = -1;
-								stream->loaded = false;
-							}
-						}
+	void				ReleaseVertexStream( vxVertexStream_t *stream );	// 0x827476D0: frees a model's vertex stream. Name UNVERIFIED
 	bool				CreateVertexStream( vxVertexStream_t *stream );
 	bool				CreateShadowVertexStream( vxVertexStream_t *stream );
 	void				CreateBatchIndexBuffers( int numIndexes, int count );
@@ -572,19 +559,20 @@ extern vxRenderDevice	renderDevice;
 vxRenderDevice::BindVertexShader / BindPixelShader
 
 Bind one of the material programs' shaders, skipping the call if it is bound already. SetVertexShader and
-SetPixelShader are the same as functions.
+SetPixelShader are the same as functions. The D3D functions are called directly: the header's inline methods would
+belong to the first object that has them, and retail's order of code shows that they do not.
 ================
 */
 ID_INLINE void vxRenderDevice::BindVertexShader( int index ) {
 	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
-		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
+		D3DDevice_SetVertexShader( renderDevice.device, renderDevice.vertexShaders[index] );
 	}
 	backEndCache.vertexShader = renderDevice.vertexShaders[index];
 }
 
 ID_INLINE void vxRenderDevice::BindPixelShader( int index ) {
 	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
-		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
+		D3DDevice_SetPixelShader( renderDevice.device, renderDevice.pixelShaders[index] );
 	}
 	backEndCache.pixelShader = renderDevice.pixelShaders[index];
 }

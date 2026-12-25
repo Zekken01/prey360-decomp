@@ -16,6 +16,38 @@
 #include <CWavebankStream.h>
 
 /*
+===============
+vxSoundChannel::Pause
+===============
+*/
+ID_INLINE void vxSoundChannel::Pause( void ) {
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	if ( sourceVoice ) {
+		sourceVoice->Stop( XAUDIOSTOP_IMMEDIATE );
+	}
+	if ( stream ) {
+		stream->Pause();
+	}
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+}
+
+/*
+===============
+vxSoundChannel::Resume
+===============
+*/
+ID_INLINE void vxSoundChannel::Resume( void ) {
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	if ( sourceVoice ) {
+		sourceVoice->Start( 0 );
+	}
+	if ( stream ) {
+		stream->Resume();
+	}
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+}
+
+/*
 ==================
 vxSoundWorld::Init
 ==================
@@ -186,15 +218,6 @@ idSoundEmitter *vxSoundWorld::AllocSoundEmitter() {
 	}
 
 	return emitter;
-}
-
-/*
-===================
-vxSoundWorld::ClearAreaLocations
-===================
-*/
-void vxSoundWorld::ClearAreaLocations() {
-	areaLocations.Clear();
 }
 
 /*
@@ -1860,6 +1883,15 @@ void	vxSoundWorld::FadeSoundClasses( const int soundClass, const float to, const
 	fade->fadeStart44kHz = start44kHz;
 	fade->fadeEnd44kHz = start44kHz + length44kHz;
 	fade->fadeEndVolume = to;
+}
+
+/*
+===================
+vxSoundWorld::ClearAreaLocations
+===================
+*/
+void vxSoundWorld::ClearAreaLocations() {
+	areaLocations.Clear();
 }
 
 /*

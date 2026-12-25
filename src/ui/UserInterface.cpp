@@ -76,6 +76,35 @@ void idUserInterfaceManagerLocal::WritePrecacheCommands( idFile *f ) {
 	}
 }
 
+#ifdef _XENON
+/*
+==============
+idUserInterfaceManagerLocal::VenomPurgeGuis
+
+XENON: deletes every GUI except the menus, the loading and restart screens, the HUD, the
+subtitles and the debugger. Name UNKNOWN.
+==============
+*/
+void idUserInterfaceManagerLocal::VenomPurgeGuis( void ) {
+	for ( int i = guis.Num() - 1; i >= 0; i-- ) {
+		idUserInterfaceLocal *gui = guis[ i ];
+		if ( gui &&
+			idStr::Icmp( gui->Name(), "guis/mainmenu.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/widemenu.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/wloading.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/loading.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/restart.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/venom_map/wrestart.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/hud.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/subtitles.gui" ) &&
+			idStr::Icmp( gui->Name(), "guis/debugger.gui" ) ) {
+			guis.Remove( guis[ i ] );
+			delete gui;
+		}
+	}
+}
+#endif
+
 void idUserInterfaceManagerLocal::SetSize( float width, float height ) {
 	dc.SetSize( width, height );
 }
@@ -125,33 +154,6 @@ void idUserInterfaceManagerLocal::EndLevelLoad() {
 }
 
 #ifdef _XENON
-/*
-==============
-idUserInterfaceManagerLocal::VenomPurgeGuis
-
-XENON: deletes every GUI except the menus, the loading and restart screens, the HUD, the
-subtitles and the debugger. Name UNKNOWN.
-==============
-*/
-void idUserInterfaceManagerLocal::VenomPurgeGuis( void ) {
-	for ( int i = guis.Num() - 1; i >= 0; i-- ) {
-		idUserInterfaceLocal *gui = guis[ i ];
-		if ( gui &&
-			idStr::Icmp( gui->Name(), "guis/mainmenu.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/widemenu.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/venom_map/wloading.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/venom_map/loading.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/venom_map/restart.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/venom_map/wrestart.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/hud.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/subtitles.gui" ) &&
-			idStr::Icmp( gui->Name(), "guis/debugger.gui" ) ) {
-			guis.Remove( guis[ i ] );
-			delete gui;
-		}
-	}
-}
-
 /*
 ==============
 idUserInterfaceManagerLocal::VenomMarkGuis
@@ -627,6 +629,20 @@ void idUserInterfaceLocal::SetStateString( const char *varName, const char *valu
 	state.Set( varName, value );
 }
 
+
+void idUserInterfaceLocal::Redraw( int _time ) {
+	if ( r_skipGuiShaders.GetInteger() > 5 ) {
+		return;
+	}
+	if ( !loading && desktop ) {
+		time = _time;
+		translation = atof( State().GetString( "translationAlpha", "0" ) );	// HUMANHEAD
+		uiManagerLocal.dc.PushClipRect( uiManagerLocal.screenRect );
+		desktop->Redraw( 0, 0 );
+		uiManagerLocal.dc.PopClipRect();
+	}
+}
+
 void idUserInterfaceLocal::SetStateBool( const char *varName, const bool value ) {
 	state.SetBool( varName, value );
 }
@@ -669,20 +685,6 @@ void idUserInterfaceLocal::StateChanged( int _time, bool redraw ) {
 		} else {
 			interactive = false;
 		}
-	}
-}
-
-
-void idUserInterfaceLocal::Redraw( int _time ) {
-	if ( r_skipGuiShaders.GetInteger() > 5 ) {
-		return;
-	}
-	if ( !loading && desktop ) {
-		time = _time;
-		translation = atof( State().GetString( "translationAlpha", "0" ) );	// HUMANHEAD
-		uiManagerLocal.dc.PushClipRect( uiManagerLocal.screenRect );
-		desktop->Redraw( 0, 0 );
-		uiManagerLocal.dc.PopClipRect();
 	}
 }
 

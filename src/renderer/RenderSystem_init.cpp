@@ -1094,6 +1094,22 @@ void R_TestVideo_f( const idCmdArgs &args ) {
 #endif
 }
 
+/*
+===============
+R_TestMaterial_f
+
+HUMANHEAD: draws every surface with the named material; no argument
+turns it off. Written from the Mac binary.
+===============
+*/
+void R_TestMaterial_f( const idCmdArgs &args ) {
+	if ( args.Argc() != 2 ) {
+		tr.testMaterial = NULL;
+		return;
+	}
+	tr.testMaterial = declManager->FindMaterial( args.Argv( 1 ) );
+}
+
 static int R_QsortSurfaceAreas( const void *a, const void *b ) {
 	const idMaterial	*ea, *eb;
 	int	ac, bc;
@@ -2295,22 +2311,6 @@ static void R_ForceBuildImage_f( const idCmdArgs &args ) {
 		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
 	}
 #endif
-}
-
-/*
-===============
-R_TestMaterial_f
-
-HUMANHEAD: draws every surface with the named material; no argument
-turns it off. Written from the Mac binary.
-===============
-*/
-void R_TestMaterial_f( const idCmdArgs &args ) {
-	if ( args.Argc() != 2 ) {
-		tr.testMaterial = NULL;
-		return;
-	}
-	tr.testMaterial = declManager->FindMaterial( args.Argv( 1 ) );
 }
 
 /*

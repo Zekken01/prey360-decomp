@@ -49,140 +49,6 @@ static vxRumbleFrame_t rumbleEffects[][PAD_RUMBLE_FRAMES] = {		// 0x8298F198
 	{ { 1.0f, 0.8f, 1 }, { 1.0f, 0.4f, 1 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 }, { 0.0f, 0.0f, 0 } },
 };
 
-/*
-===========
-vxGamepad::vxGamepad
-===========
-*/
-vxGamepad::vxGamepad( void ) {
-	rumblePriority = -1;
-	oldButtons = 0;
-	unknown24 = 0;
-	menuActive = 0;
-	numKeystrokes = 0;
-	rumbleFrame = 0;
-	rumbleEffect = 0;
-	rumbleTime = 0;
-	g_VenomInputControllerID.SetInteger( -1 );
-	g_VenomInputLatched.SetBool( false );
-	memset( &state, 0, sizeof( state ) );
-	memset( axes, 0, sizeof( axes ) );
-	for ( int i = 0; i < NUM_PAD_AXES; i++ ) {
-		axisTime[i] = 0;
-		axisAccel[i] = 0.0f;
-	}
-}
-
-/*
-===========
-vxGamepad::SetMenuActive
-===========
-*/
-void vxGamepad::SetMenuActive( bool active ) {
-	menuActive = active;
-}
-
-/*
-===========
-vxGamepad::GetAxisAccel
-===========
-*/
-float vxGamepad::GetAxisAccel( int axis ) const {
-	switch( axis ) {
-		case 0:
-			return axisAccel[PAD_AXIS_LEFT_X];
-		case 1:
-			return axisAccel[PAD_AXIS_LEFT_Y];
-		case 2:
-			return axisAccel[PAD_AXIS_RIGHT_X];
-		case 3:
-			return axisAccel[PAD_AXIS_RIGHT_Y];
-	}
-	return 0.0f;
-}
-
-/*
-===========
-vxGamepad::GetAxis
-===========
-*/
-short vxGamepad::GetAxis( int axis ) const {
-	switch( axis ) {
-		case 0:
-			return axes[PAD_AXIS_LEFT_X] / 256;
-		case 1:
-			return axes[PAD_AXIS_LEFT_Y] / 256;
-		case 2:
-			return axes[PAD_AXIS_RIGHT_X] / 256;
-		case 3:
-			return axes[PAD_AXIS_RIGHT_Y] / 256;
-	}
-	return 0;
-}
-
-/*
-===========
-vxGamepad::SetRumble
-===========
-*/
-void vxGamepad::SetRumble( int effect, int priority ) {
-	if ( priority < rumblePriority ) {
-		return;
-	}
-	rumbleEffect = effect;
-	rumblePriority = priority;
-	if ( effect == 0 && g_VenomInputLatched.GetBool() ) {
-		XINPUT_VIBRATION vibration;
-		vibration.wLeftMotorSpeed = 0;
-		vibration.wRightMotorSpeed = 0;
-		XInputSetState( g_VenomInputControllerID.GetInteger(), &vibration );
-	}
-}
-
-/*
-===========
-vxGamepad::UpdateRumble
-===========
-*/
-void vxGamepad::UpdateRumble( void ) {
-	XINPUT_VIBRATION	vibration;
-	int					time;
-
-	if ( !g_VenomInputLatched.GetBool() ) {
-		rumbleEffect = 0;
-		rumbleFrame = 0;
-		return;
-	}
-
-	time = Sys_Milliseconds();
-	if ( time - rumbleTime < PAD_RUMBLE_MSEC ) {
-		return;
-	}
-	rumbleTime = time;
-
-	vibration.wLeftMotorSpeed = rumbleEffects[rumbleEffect][rumbleFrame].left * 65535.0f;
-	vibration.wRightMotorSpeed = rumbleEffects[rumbleEffect][rumbleFrame].right * 65535.0f;
-	if ( !cvarSystem->GetCVarBool( "ui_padVibration" ) || menuActive ) {
-		vibration.wLeftMotorSpeed = 0;
-		vibration.wRightMotorSpeed = 0;
-	}
-	XInputSetState( g_VenomInputControllerID.GetInteger(), &vibration );
-
-	switch( rumbleEffects[rumbleEffect][rumbleFrame].control ) {
-		case 0:
-			rumbleEffect = 0;
-			rumbleFrame = 0;
-			rumblePriority = -1;
-			break;
-		case 1:
-			rumbleFrame = ( rumbleFrame + 1 ) % 4;
-			break;
-		case 2:
-			rumbleFrame = 0;
-			break;
-	}
-}
-
 // Queues a key event and keeps it for the usercmd generator, which polls the pad itself.
 #define PAD_KEY( keyNum, down )										\
 	Sys_QueEvent( 0, SE_KEY, keyNum, down, 0, NULL );				\
@@ -262,6 +128,7 @@ void vxGamepad::UpdateRumble( void ) {
 		axisTime[axis] = Sys_Milliseconds();						\
 		axisAccel[axis] = 0.0f;										\
 	}
+
 
 /*
 ===========
@@ -355,4 +222,138 @@ void vxGamepad::Update( void ) {
 	}
 
 	oldButtons = state.Gamepad.wButtons;
+}
+
+/*
+===========
+vxGamepad::vxGamepad
+===========
+*/
+vxGamepad::vxGamepad( void ) {
+	rumblePriority = -1;
+	oldButtons = 0;
+	unknown24 = 0;
+	menuActive = 0;
+	numKeystrokes = 0;
+	rumbleFrame = 0;
+	rumbleEffect = 0;
+	rumbleTime = 0;
+	g_VenomInputControllerID.SetInteger( -1 );
+	g_VenomInputLatched.SetBool( false );
+	memset( &state, 0, sizeof( state ) );
+	memset( axes, 0, sizeof( axes ) );
+	for ( int i = 0; i < NUM_PAD_AXES; i++ ) {
+		axisTime[i] = 0;
+		axisAccel[i] = 0.0f;
+	}
+}
+
+/*
+===========
+vxGamepad::UpdateRumble
+===========
+*/
+void vxGamepad::UpdateRumble( void ) {
+	XINPUT_VIBRATION	vibration;
+	int					time;
+
+	if ( !g_VenomInputLatched.GetBool() ) {
+		rumbleEffect = 0;
+		rumbleFrame = 0;
+		return;
+	}
+
+	time = Sys_Milliseconds();
+	if ( time - rumbleTime < PAD_RUMBLE_MSEC ) {
+		return;
+	}
+	rumbleTime = time;
+
+	vibration.wLeftMotorSpeed = rumbleEffects[rumbleEffect][rumbleFrame].left * 65535.0f;
+	vibration.wRightMotorSpeed = rumbleEffects[rumbleEffect][rumbleFrame].right * 65535.0f;
+	if ( !cvarSystem->GetCVarBool( "ui_padVibration" ) || menuActive ) {
+		vibration.wLeftMotorSpeed = 0;
+		vibration.wRightMotorSpeed = 0;
+	}
+	XInputSetState( g_VenomInputControllerID.GetInteger(), &vibration );
+
+	switch( rumbleEffects[rumbleEffect][rumbleFrame].control ) {
+		case 0:
+			rumbleEffect = 0;
+			rumbleFrame = 0;
+			rumblePriority = -1;
+			break;
+		case 1:
+			rumbleFrame = ( rumbleFrame + 1 ) % 4;
+			break;
+		case 2:
+			rumbleFrame = 0;
+			break;
+	}
+}
+
+/*
+===========
+vxGamepad::SetRumble
+===========
+*/
+void vxGamepad::SetRumble( int effect, int priority ) {
+	if ( priority < rumblePriority ) {
+		return;
+	}
+	rumbleEffect = effect;
+	rumblePriority = priority;
+	if ( effect == 0 && g_VenomInputLatched.GetBool() ) {
+		XINPUT_VIBRATION vibration;
+		vibration.wLeftMotorSpeed = 0;
+		vibration.wRightMotorSpeed = 0;
+		XInputSetState( g_VenomInputControllerID.GetInteger(), &vibration );
+	}
+}
+
+/*
+===========
+vxGamepad::GetAxis
+===========
+*/
+short vxGamepad::GetAxis( int axis ) const {
+	switch( axis ) {
+		case 0:
+			return axes[PAD_AXIS_LEFT_X] / 256;
+		case 1:
+			return axes[PAD_AXIS_LEFT_Y] / 256;
+		case 2:
+			return axes[PAD_AXIS_RIGHT_X] / 256;
+		case 3:
+			return axes[PAD_AXIS_RIGHT_Y] / 256;
+	}
+	return 0;
+}
+
+/*
+===========
+vxGamepad::GetAxisAccel
+===========
+*/
+float vxGamepad::GetAxisAccel( int axis ) const {
+	switch( axis ) {
+		case 0:
+			return axisAccel[PAD_AXIS_LEFT_X];
+		case 1:
+			return axisAccel[PAD_AXIS_LEFT_Y];
+		case 2:
+			return axisAccel[PAD_AXIS_RIGHT_X];
+		case 3:
+			return axisAccel[PAD_AXIS_RIGHT_Y];
+	}
+	return 0.0f;
+}
+
+/*
+===========
+vxGamepad::SetMenuActive
+===========
+*/
+void vxGamepad::SetMenuActive( bool active ) {
+	menuActive = active;
 }

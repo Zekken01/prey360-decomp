@@ -165,7 +165,7 @@ int idWaveFile::OpenXMA( const char* strFileName, waveformatex_t* pwfx ) {
 // Name: idWaveFile::ReadMMIOXMA()
 // Desc: XENON: ReadMMIO() for an XMA file. Also loads the seek table.
 //-----------------------------------------------------------------------------
-static ID_INLINE void SwapLong( int &value ) {
+ID_INLINE void SwapLong( int &value ) {
 	value = LittleLong( value );
 }
 

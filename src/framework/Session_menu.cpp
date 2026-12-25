@@ -41,9 +41,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "../venom/vxStats.h"
 #include "../venom/vxUserState.h"
 #include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
-#endif
 
-#ifdef _XENON
 extern int xenonPadState[10];	// Window.cpp
 void Script_ClearSavedFocus( void );	// GuiScript.cpp
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
@@ -62,9 +60,9 @@ void	DisablePbSv( void );
 
 idCVar	idSessionLocal::gui_configServerRate( "gui_configServerRate", "0", CVAR_GUI | CVAR_ARCHIVE | CVAR_ROM | CVAR_INTEGER, "" );
 
+#ifdef _XENON
 // implements the setup for, and commands from, the main menu
 
-#ifdef _XENON
 /*
 ==============
 ReadProfileFloat, WriteProfileFloat, ReadProfileInt, WriteProfileInt
@@ -93,8 +91,8 @@ void WriteProfileInt( byte *&data, int value, int &size ) {			// 0x827F3EC0
 	data += sizeof( value );
 	size += sizeof( value );
 }
-
 #endif
+
 /*
 ==============
 idSessionLocal::GetActiveMenu
@@ -711,34 +709,6 @@ int idSessionLocal::WriteProfileSettings( void *buffer ) {
 }
 
 
-/*
-==============
-xenonMenuReason_t::GetString
-
-XENON: name UNVERIFIED
-==============
-*/
-const char *xenonMenuReason_t::GetString( void ) {		// 0x8280C1B0
-	switch ( xenonMenuReason.param ) {
-		case 0:
-			return common->GetLanguageDict()->GetString( "#str_16341" );
-		case 1:
-			return common->GetLanguageDict()->GetString( "#str_16340" );
-		case 2:
-			return common->GetLanguageDict()->GetString( "#str_16342" );
-		case 3:
-			return common->GetLanguageDict()->GetString( "#str_16346" );
-		case 4:
-			return common->GetLanguageDict()->GetString( "#str_16438" );
-		case 5:
-			return common->GetLanguageDict()->GetString( "#str_16448" );
-		case 6:
-			return common->GetLanguageDict()->GetString( "#str_16461" );
-		case 7:
-			return common->GetLanguageDict()->GetString( "#str_16462" );
-	}
-	return NULL;
-}
 
 /*
 ==============
@@ -747,7 +717,7 @@ XenonSetServerName
 XENON: the server is named after the player
 ==============
 */
-static __forceinline void XenonSetServerName( char *name ) {
+ID_INLINE void XenonSetServerName( char *name ) {
 	int controller = g_VenomInputControllerID.GetInteger();
 	if ( controller == -1 ) {
 		controller = 0;
@@ -770,7 +740,7 @@ XenonLevelUnlocked
 XENON: 0 is a new game, 1 to 4 the chapters
 ==============
 */
-static __forceinline BOOL XenonLevelUnlocked( int level ) {
+ID_INLINE BOOL XenonLevelUnlocked( int level ) {
 	if ( level > 0 ) {
 		int bit = 1 << ( level - 1 );
 		if ( g_wicked.GetBool() ) {
@@ -2224,7 +2194,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		if ( !idStr::Icmp( cmd, "updateEnumerateMarketplace" ) ) {
 			ULONGLONG mask;
 			if ( fileSystem->VenomPollContent( XenonActiveController(), &mask ) ) {
-				xenonUserState.unknown74 = 1;
+				xenonUserState.SetUnknown74( 1 );
 				guiMainMenu->HandleNamedEvent( "MarketPlaceDone2" );
 			}
 		}
@@ -3273,7 +3243,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			if ( XUserGetSigninState( XenonActiveController() ) == eXUserSigninState_NotSignedIn ) {
 				if ( xenonUserState.unknown24 == -1 ) {
 					XShowSigninUI( 1, 0 );
-					xenonUserState.unknown24 = 0;
+					xenonUserState.SetUnknown24( 0 );
 					guiActive->HandleNamedEvent( "ProfilePending" );
 				}
 			} else {
@@ -3283,7 +3253,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 
 		if ( !idStr::Icmp( cmd, "venom_waitForProfile" ) ) {
 			if ( xenonUserState.unknown24 == 1 ) {
-				xenonUserState.unknown24 = -1;
+				xenonUserState.SetUnknown24( -1 );
 				xenonUserState.SigninChanged( FALSE );
 				guiActive->HandleNamedEvent( "ProfileSelected" );
 			}
@@ -4615,3 +4585,40 @@ void idSessionLocal::SetCDKeyGuiVars( void ) {
 	guiMainMenu->SetStateString( "str_xpkey_state", "" );
 #endif
 }
+
+#ifdef _XENON
+/*
+===============
+idSessionLocal::GetMapNameFromFilename
+
+XENON: the translated name of a map file.
+===============
+*/
+const char *idSessionLocal::GetMapNameFromFilename( const char *mapName ) {
+	if ( mapName != NULL && mapName != "" ) {
+		idStr path = "";
+		if ( !idStr::Cmpn( mapName, "maps", 4 ) ) {
+			mapName += 5;
+		}
+		if ( idStr::Cmpn( mapName, "game", 4 ) ) {
+			path += "game/";
+		}
+		path += mapName;
+		path.BackSlashesToSlashes();
+		int numMaps = fileSystem->GetNumMaps();
+		for ( int i = 0; i < numMaps; i++ ) {
+			const idDict *dict = fileSystem->GetMapDecl( i );
+			idStr mapPath = dict->GetString( "path" );
+			if ( !path.Icmp( mapPath ) ) {
+				const char *name = dict->GetString( "name" );
+				if ( !name[0] ) {
+					name = dict->GetString( "path" );
+				}
+				return common->GetLanguageDict()->GetString( name );
+			}
+		}
+	}
+	common->Printf( "idSessionLocal::GetMapNameFromFilename -> UnknownMap: %s\n", mapName );
+	return common->GetLanguageDict()->GetString( "#str_07186" );
+}
+#endif

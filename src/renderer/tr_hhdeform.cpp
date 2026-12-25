@@ -22,10 +22,7 @@ idCVar r_skipDeformations( "r_skipDeformations", "0", CVAR_RENDERER | CVAR_BOOL,
 idCVar r_debugDeformations( "r_debugDeformations", "0", CVAR_RENDERER | CVAR_BOOL, "generic var for deformation debugging" );
 #ifdef _XENON
 static idList<int>	unusedList;		// 0x829C1414: retail registers a list here that no code uses. Its element type is UNKNOWN
-#endif
 
-
-#ifdef _XENON
 char				unusedDefault[8] = "default";	// 0x8298EDC0: nothing refers to it. Name UNKNOWN, file UNVERIFIED
 #endif
 static const char *HH_InstanceName = "Instance";
@@ -55,29 +52,6 @@ void HH_DeformSquish( const viewDef_t *view, const renderEntity_t *ent, srfTrian
 			if ( tri->verts[i].xyz.z > height ) {
 				tri->verts[i].xyz.z = height;
 			}
-		}
-	}
-}
-
-/*
-=================
-HH_DeformMelt
-=================
-*/
-void HH_DeformMelt( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
-	float amount = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
-	float wave = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	float minZ = ent->bounds[0][2];
-	float time = 5.0f * tr.frameShaderTime;
-	float height = minZ + amount * ( ent->bounds[1][2] - minZ );
-
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		idVec3 v;
-		v = tri->verts[i].xyz;
-		float newZ = ( (float)( ( sin( ( v.x + time ) * 0.2f ) + cos( ( v.y + time ) * 0.2f ) ) * wave ) * ( 1.0f - amount ) + height ) * amount;
-		newZ = newZ < 0.0f ? 0.0f : newZ;
-		if ( v.z > newZ ) {
-			tri->verts[i].xyz.z = newZ;
 		}
 	}
 }
@@ -251,66 +225,6 @@ void HH_DeformScale( const viewDef_t *view, const renderEntity_t *ent, srfTriang
 
 /*
 =================
-HH_DeformPortal
-
-Pulls the far side of the model in as the viewer approaches.
-=================
-*/
-void HH_DeformPortal( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
-	idBounds bounds;
-	bounds.Clear();
-	if ( !view ) {
-		return;
-	}
-
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		bounds.AddPoint( tri->verts[i].xyz );
-	}
-
-	idVec3 worldCenter = ent->origin + bounds.GetCenter() * ent->axis;
-
-	if ( r_debugDeformations.GetBool() && view->renderWorld ) {
-		view->renderWorld->DebugArrow( colorRed, worldCenter - idVec3( 0.0f, 0.0f, 10.0f ), worldCenter, 5, 0 );
-		view->renderWorld->DebugBounds( colorBlue, bounds, ent->origin, 0 );
-	}
-
-	idVec3 local = ( view->renderView.vieworg - ent->origin ) * ent->axis.Transpose() - bounds.GetCenter();
-
-	float scale = 1.0f;
-	for ( int j = 0; j < 3; j++ ) {
-		float f = 1.0f - ( fabsf( local[j] ) - ( bounds[1][j] - bounds[0][j] ) * 0.5f ) * 0.0625f;
-		scale = Min( idMath::ClampFloat( 0.1f, 1.0f, f ), scale );
-	}
-
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		if ( fabsf( tri->verts[i].xyz.x - bounds[1].x ) > ( bounds[1].x - bounds[0].x ) * 0.5f ) {
-			tri->verts[i].xyz.x = bounds[1].x + ( tri->verts[i].xyz.x - bounds[1].x ) * scale;
-		}
-	}
-}
-
-/*
-=================
-HH_DeformVibrate
-
-Applies a random near-identity matrix.
-=================
-*/
-void HH_DeformVibrate( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
-	float amount = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
-	idMat3 mat = mat3_identity;
-	for ( int i = 0; i < 3; i++ ) {
-		for ( int j = 0; j < 3; j++ ) {
-			mat[i][j] += randomMac.CRandomFloat() * amount;
-		}
-	}
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		tri->verts[i].xyz *= mat;
-	}
-}
-
-/*
-=================
 HH_DeformPinchPoint
 
 Squeezes the model toward a point on its x axis.
@@ -457,6 +371,53 @@ void HH_DeformSphere( const viewDef_t *view, const renderEntity_t *ent, srfTrian
 
 /*
 =================
+HH_DeformRipple
+
+Radial ripple travelling up the model's vertical axis.
+=================
+*/
+#ifdef _XENON
+void HH_DeformRipple( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
+	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
+	float radius = ent->bounds[1].LengthFast();
+	float time = speed * tr.frameShaderTime;
+
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		idVec3 v;
+		v = tri->verts[i].xyz;
+		float len = v.ToVec2().NormalizeFast();
+		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + time ) * amplitude + len;
+		tri->verts[i].xyz = v;
+	}
+}
+#else
+void HH_DeformRipple( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
+	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
+	float radius = ent->bounds[1].LengthFast();
+	float time = speed * tr.frameShaderTime;
+
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		idVec3 v = tri->verts[i].xyz;
+		float height = v.z;
+		v.z = 0.0f;
+		float len = 0.0f;
+		float sqrLen = v.LengthSqr();
+		if ( sqrLen != 0.0f ) {
+			float invLen = idMath::RSqrt( sqrLen );
+			v.x *= invLen;
+			v.y *= invLen;
+			len = sqrLen * invLen;
+		}
+		float r = idMath::Sin( height * idMath::TWO_PI / radius + time ) * amplitude + len;
+		tri->verts[i].xyz = idVec3( v.x * r, v.y * r, height );
+	}
+}
+#endif
+
+/*
+=================
 HH_DeformRippleCenter
 
 Ripple around the centre of the bounds, fading out toward the edge.
@@ -504,6 +465,47 @@ void HH_DeformRippleCenter( const viewDef_t *view, const renderEntity_t *ent, sr
 		}
 		float r = idMath::Sin( height * idMath::TWO_PI / radius + time ) * amplitude * falloff * falloff + len;
 		tri->verts[i].xyz = idVec3( v.x * r, v.y * r, height ) + center;
+	}
+}
+#endif
+
+/*
+=================
+HH_DeformPlantSway
+
+Bends the model along x or y, more the further a vertex is from the origin.
+=================
+*/
+#ifdef _XENON
+void HH_DeformPlantSway( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri, bool xAxis ) {
+	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
+	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
+	idVec3 dir = xAxis ? idVec3( 1.0f, 0.0f, 0.0f ) : idVec3( 0.0f, 1.0f, 0.0f );
+	float height = ent->bounds[1].LengthFast();
+	float sway = idMath::Sin( speed * tr.frameShaderTime );
+
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		idVec3 v;
+		v = tri->verts[i].xyz;
+		float len = v.NormalizeFast();
+		tri->verts[i].xyz += dir * ( len / height ) * sway * amplitude;
+	}
+}
+#else
+void HH_DeformPlantSway( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri, bool xAxis ) {
+	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
+	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
+	idVec3 dir = xAxis ? idVec3( 1.0f, 0.0f, 0.0f ) : idVec3( 0.0f, 1.0f, 0.0f );
+	float height = ent->bounds[1].LengthFast();
+	float sway = idMath::Sin( speed * tr.frameShaderTime );
+
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		float len = 0.0f;
+		float sqrLen = tri->verts[i].xyz.LengthSqr();
+		if ( sqrLen != 0.0f ) {
+			len = idMath::RSqrt( sqrLen ) * sqrLen;
+		}
+		tri->verts[i].xyz += dir * ( len / height ) * sway * amplitude;
 	}
 }
 #endif
@@ -615,91 +617,43 @@ void HH_DeformPod( const viewDef_t *view, const renderEntity_t *ent, srfTriangle
 
 /*
 =================
-HH_DeformRipple
+HH_DeformPortal
 
-Radial ripple travelling up the model's vertical axis.
+Pulls the far side of the model in as the viewer approaches.
 =================
 */
-#ifdef _XENON
-void HH_DeformRipple( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
-	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
-	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	float radius = ent->bounds[1].LengthFast();
-	float time = speed * tr.frameShaderTime;
-
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		idVec3 v;
-		v = tri->verts[i].xyz;
-		float len = v.ToVec2().NormalizeFast();
-		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + time ) * amplitude + len;
-		tri->verts[i].xyz = v;
+void HH_DeformPortal( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	idBounds bounds;
+	bounds.Clear();
+	if ( !view ) {
+		return;
 	}
-}
-#else
-void HH_DeformRipple( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
-	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
-	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	float radius = ent->bounds[1].LengthFast();
-	float time = speed * tr.frameShaderTime;
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
-		idVec3 v = tri->verts[i].xyz;
-		float height = v.z;
-		v.z = 0.0f;
-		float len = 0.0f;
-		float sqrLen = v.LengthSqr();
-		if ( sqrLen != 0.0f ) {
-			float invLen = idMath::RSqrt( sqrLen );
-			v.x *= invLen;
-			v.y *= invLen;
-			len = sqrLen * invLen;
+		bounds.AddPoint( tri->verts[i].xyz );
+	}
+
+	idVec3 worldCenter = ent->origin + bounds.GetCenter() * ent->axis;
+
+	if ( r_debugDeformations.GetBool() && view->renderWorld ) {
+		view->renderWorld->DebugArrow( colorRed, worldCenter - idVec3( 0.0f, 0.0f, 10.0f ), worldCenter, 5, 0 );
+		view->renderWorld->DebugBounds( colorBlue, bounds, ent->origin, 0 );
+	}
+
+	idVec3 local = ( view->renderView.vieworg - ent->origin ) * ent->axis.Transpose() - bounds.GetCenter();
+
+	float scale = 1.0f;
+	for ( int j = 0; j < 3; j++ ) {
+		float f = 1.0f - ( fabsf( local[j] ) - ( bounds[1][j] - bounds[0][j] ) * 0.5f ) * 0.0625f;
+		scale = Min( idMath::ClampFloat( 0.1f, 1.0f, f ), scale );
+	}
+
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		if ( fabsf( tri->verts[i].xyz.x - bounds[1].x ) > ( bounds[1].x - bounds[0].x ) * 0.5f ) {
+			tri->verts[i].xyz.x = bounds[1].x + ( tri->verts[i].xyz.x - bounds[1].x ) * scale;
 		}
-		float r = idMath::Sin( height * idMath::TWO_PI / radius + time ) * amplitude + len;
-		tri->verts[i].xyz = idVec3( v.x * r, v.y * r, height );
 	}
 }
-#endif
-
-/*
-=================
-HH_DeformPlantSway
-
-Bends the model along x or y, more the further a vertex is from the origin.
-=================
-*/
-#ifdef _XENON
-void HH_DeformPlantSway( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri, bool xAxis ) {
-	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
-	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	idVec3 dir = xAxis ? idVec3( 1.0f, 0.0f, 0.0f ) : idVec3( 0.0f, 1.0f, 0.0f );
-	float height = ent->bounds[1].LengthFast();
-	float sway = idMath::Sin( speed * tr.frameShaderTime );
-
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		idVec3 v;
-		v = tri->verts[i].xyz;
-		float len = v.NormalizeFast();
-		tri->verts[i].xyz += dir * ( len / height ) * sway * amplitude;
-	}
-}
-#else
-void HH_DeformPlantSway( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri, bool xAxis ) {
-	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
-	float amplitude = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	idVec3 dir = xAxis ? idVec3( 1.0f, 0.0f, 0.0f ) : idVec3( 0.0f, 1.0f, 0.0f );
-	float height = ent->bounds[1].LengthFast();
-	float sway = idMath::Sin( speed * tr.frameShaderTime );
-
-	for ( int i = 0; i < tri->numVerts; i++ ) {
-		float len = 0.0f;
-		float sqrLen = tri->verts[i].xyz.LengthSqr();
-		if ( sqrLen != 0.0f ) {
-			len = idMath::RSqrt( sqrLen ) * sqrLen;
-		}
-		tri->verts[i].xyz += dir * ( len / height ) * sway * amplitude;
-	}
-}
-#endif
 
 /*
 =================
@@ -762,6 +716,26 @@ void HH_DeformWindBlast( const viewDef_t *view, const renderEntity_t *ent, srfTr
 	}
 }
 #endif
+
+/*
+=================
+HH_DeformVibrate
+
+Applies a random near-identity matrix.
+=================
+*/
+void HH_DeformVibrate( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	float amount = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
+	idMat3 mat = mat3_identity;
+	for ( int i = 0; i < 3; i++ ) {
+		for ( int j = 0; j < 3; j++ ) {
+			mat[i][j] += randomMac.CRandomFloat() * amount;
+		}
+	}
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		tri->verts[i].xyz *= mat;
+	}
+}
 
 /*
 =================
@@ -855,6 +829,29 @@ void HH_DeformRays( const viewDef_t *view, const renderEntity_t *ent, srfTriangl
 	}
 }
 #endif
+
+/*
+=================
+HH_DeformMelt
+=================
+*/
+void HH_DeformMelt( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
+	float amount = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
+	float wave = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
+	float minZ = ent->bounds[0][2];
+	float time = 5.0f * tr.frameShaderTime;
+	float height = minZ + amount * ( ent->bounds[1][2] - minZ );
+
+	for ( int i = 0; i < tri->numVerts; i++ ) {
+		idVec3 v;
+		v = tri->verts[i].xyz;
+		float newZ = ( (float)( ( sin( ( v.x + time ) * 0.2f ) + cos( ( v.y + time ) * 0.2f ) ) * wave ) * ( 1.0f - amount ) + height ) * amount;
+		newZ = newZ < 0.0f ? 0.0f : newZ;
+		if ( v.z > newZ ) {
+			tri->verts[i].xyz.z = newZ;
+		}
+	}
+}
 
 /*
 =================

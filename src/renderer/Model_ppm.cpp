@@ -35,6 +35,7 @@ void PPM_GetPrecomputedFilename( const char *fileName, idStr &ppmName ) {
 	ppmName.SetFileExtension( "ppm" );
 }
 
+#ifndef _XENON
 /*
 ================
 PPM_WriteString
@@ -43,6 +44,7 @@ PPM_WriteString
 void PPM_WriteString( idFile *f, const char *string ) {
 	f->WriteString( string );
 }
+#endif
 
 #ifdef _XENON
 
@@ -54,7 +56,7 @@ XENON: the precomputed files are little endian. They are read in blocks and
 swapped in place. Name UNVERIFIED
 ================
 */
-static ID_INLINE void PPM_SwapLong( void *data ) {
+ID_INLINE void PPM_SwapLong( void *data ) {
 	byte *b = (byte *)data;
 	int *out = (int *)data;
 	*out = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
@@ -274,6 +276,7 @@ void idRenderModelStatic::DeletePPM( const char *fileName ) {
 	fileSystem->RemoveFile( ppmName );
 }
 
+#ifndef _XENON
 /*
 ================
 idRenderModelStatic::WritePPM
@@ -312,3 +315,4 @@ bool idRenderModelStatic::WritePPM( const char *fileName ) {
 	common->Printf( "Wrote precomputed model %s\n", ppmName.c_str() );
 	return true;
 }
+#endif

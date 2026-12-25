@@ -25,6 +25,9 @@ public:
 	void				SetGamertag( const char *name );					// 0x82125390
 
 	void				SetLanguage( int value ) { language = value; }		// Name UNVERIFIED
+	void				SetStorageChanged( int value ) { storageChanged = value; }	// these three: callers' place in retail needs a
+	void				SetUnknown74( int value ) { unknown74 = value; }	// function that Session.cpp uses too. Names UNVERIFIED
+	void				SetUnknown24( int value ) { unknown24 = value; }
 
 	void				SetInvite( int accepted, DWORD controller = 99 ) {	// 99 keeps the controller. Name UNVERIFIED
 							inviteAccepted = accepted;

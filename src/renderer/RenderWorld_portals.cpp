@@ -431,6 +431,45 @@ void idRenderWorldLocal::FloodLightThroughArea_r( idRenderLightLocal *light, int
 	}
 }
 
+/*
+===================
+GetAxisFromDict
+
+HUMANHEAD: as idGameLocal's spawn arg parsing, angle -1 and -2 point up and down
+===================
+*/
+idMat3 GetAxisFromDict( idDict &args ) {
+	idMat3 axis = mat3_identity;
+	if ( !args.GetMatrix( "rotation", "1 0 0 0 1 0 0 0 1", axis ) ) {
+		idAngles angles( ang_zero );
+		float angle = args.GetFloat( "angle" );
+		if ( angle == -1 ) {
+			angles[ 0 ] = -90.0f;
+		} else if ( angle == -2 ) {
+			angles[ 0 ] = 90.0f;
+		} else {
+			angles[ 0 ] = args.GetFloat( "pitch" );
+			angles[ 1 ] = angle;
+			angles[ 2 ] = args.GetFloat( "roll" );
+		}
+		axis = angles.ToMat3();
+	}
+	return axis;
+}
+
+void idRenderWorldLocal::PrecalculateValidSoundAreas( const idVec3 listenerPosition, const int listenerArea ) {
+	// HUMANHEAD: written from the Mac binary
+	int numAreas = NumAreas();
+	if ( !validSoundAreas || !soundAreaDistances ) {
+		return;
+	}
+	memset( validSoundAreas, 0, ( ( numAreas + 31 ) & ~31 ) >> 3 );
+	memset( soundAreaDistances, 0, numAreas * sizeof( float ) );
+	memset( soundAreaBounds, 0, numAreas * sizeof( idBounds ) );
+
+	SoundPortalFlow_r( 0, NULL, listenerArea, 0.0f, 0, listenerPosition );
+}
+
 
 /*
 =======================
@@ -619,33 +658,6 @@ void idRenderWorldLocal::AddAreaEntityRefs( int areaNum, const portalStack_t *ps
 	}
 }
 
-
-/*
-===================
-ShouldGenerateGamePortal
-
-HUMANHEAD: a spawnable entity whose portal target exists in the map
-===================
-*/
-bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
-	if ( args.GetBool( "noportal" ) ) {
-		return false;
-	}
-	if ( !args.GetString( "spawnclass", NULL ) ) {
-		return false;
-	}
-	const char *target = args.GetString( "cameratarget", NULL );
-	const char *buddy = args.GetString( "portal_buddy", NULL );
-	if ( args.GetBool( "portal" ) && buddy ) {
-		target = buddy;
-	}
-	target = args.GetString( "portalTarget", target );
-	if ( !target ) {
-		return false;
-	}
-	return mapFile->FindEntity( target ) != NULL;
-}
-
 #ifdef _XENON
 /*
 ================
@@ -654,7 +666,7 @@ R_PlaneDistance
 XENON: the plane distance in double precision, as CullLightByPortals has it in retail. Name UNVERIFIED
 ================
 */
-static ID_INLINE double R_PlaneDistance( const idPlane &plane, const idVec3 &point ) {
+ID_INLINE double R_PlaneDistance( const idPlane &plane, const idVec3 &point ) {
 	const float *p = plane.ToFloatPtr();
 	return (double)p[0] * point.x + (double)p[1] * point.y + (double)p[2] * point.z + p[3];
 }
@@ -817,6 +829,33 @@ void idRenderWorldLocal::AddAreaRefs( int areaNum, const portalStack_t *ps ) {
 	// add the models and lights, using more precise culling to the planes
 	AddAreaEntityRefs( areaNum, ps );
 	AddAreaLightRefs( areaNum, ps );
+}
+
+
+/*
+===================
+ShouldGenerateGamePortal
+
+HUMANHEAD: a spawnable entity whose portal target exists in the map
+===================
+*/
+bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
+	if ( args.GetBool( "noportal" ) ) {
+		return false;
+	}
+	if ( !args.GetString( "spawnclass", NULL ) ) {
+		return false;
+	}
+	const char *target = args.GetString( "cameratarget", NULL );
+	const char *buddy = args.GetString( "portal_buddy", NULL );
+	if ( args.GetBool( "portal" ) && buddy ) {
+		target = buddy;
+	}
+	target = args.GetString( "portalTarget", target );
+	if ( !target ) {
+		return false;
+	}
+	return mapFile->FindEntity( target ) != NULL;
 }
 
 /*
@@ -1014,6 +1053,34 @@ bool	idRenderWorldLocal::AreasAreConnected( int areaNum1, int areaNum2, portalCo
 	}
 
 	return portalAreas[areaNum1].connectedAreaNum[attribute] == portalAreas[areaNum2].connectedAreaNum[attribute];
+}
+
+
+
+/*
+================
+CullEntityByPortals
+
+Return true if the entity reference bounds do not intersect the current portal chain.
+================
+*/
+bool idRenderWorldLocal::CullEntityByPortals( const idRenderEntityLocal *entity, const portalStack_t *ps ) {
+
+	if ( !r_useEntityCulling.GetBool() ) {
+		return false;
+	}
+
+	// try to cull the entire thing using the reference bounds.
+	// we do not yet do callbacks or dynamic model creation,
+	// because we want to do all touching of the model after
+	// we have determined all the lights that may effect it,
+	// which optimizes cache usage
+	if ( R_CullLocalBox( entity->referenceBounds, entity->modelMatrix,
+							ps->numPortalPlanes, ps->portalPlanes ) ) {
+		return true;
+	}
+
+	return false;
 }
 
 
@@ -1295,34 +1362,6 @@ void idRenderWorldLocal::ShowPortals() {
 	}
 }
 
-
-
-/*
-================
-CullEntityByPortals
-
-Return true if the entity reference bounds do not intersect the current portal chain.
-================
-*/
-bool idRenderWorldLocal::CullEntityByPortals( const idRenderEntityLocal *entity, const portalStack_t *ps ) {
-
-	if ( !r_useEntityCulling.GetBool() ) {
-		return false;
-	}
-
-	// try to cull the entire thing using the reference bounds.
-	// we do not yet do callbacks or dynamic model creation,
-	// because we want to do all touching of the model after
-	// we have determined all the lights that may effect it,
-	// which optimizes cache usage
-	if ( R_CullLocalBox( entity->referenceBounds, entity->modelMatrix,
-							ps->numPortalPlanes, ps->portalPlanes ) ) {
-		return true;
-	}
-
-	return false;
-}
-
 /*
 ===============================================================================
 
@@ -1403,32 +1442,6 @@ void DictionaryForMapEnt( idMapEntity *mapEnt, idDict &dict ) {
 		dict.SetDefaults( &def->dict );
 	}
 	dict.Copy( mapEnt->epairs );
-}
-
-/*
-===================
-GetAxisFromDict
-
-HUMANHEAD: as idGameLocal's spawn arg parsing, angle -1 and -2 point up and down
-===================
-*/
-idMat3 GetAxisFromDict( idDict &args ) {
-	idMat3 axis = mat3_identity;
-	if ( !args.GetMatrix( "rotation", "1 0 0 0 1 0 0 0 1", axis ) ) {
-		idAngles angles( ang_zero );
-		float angle = args.GetFloat( "angle" );
-		if ( angle == -1 ) {
-			angles[ 0 ] = -90.0f;
-		} else if ( angle == -2 ) {
-			angles[ 0 ] = 90.0f;
-		} else {
-			angles[ 0 ] = args.GetFloat( "pitch" );
-			angles[ 1 ] = angle;
-			angles[ 2 ] = args.GetFloat( "roll" );
-		}
-		axis = angles.ToMat3();
-	}
-	return axis;
 }
 
 
@@ -1595,19 +1608,6 @@ void idRenderWorldLocal::RegisterGamePortals( idMapFile *mapFile ) {
 			common->Printf( "  GamePortal: area %d -> %d (%s)\n", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1], gamePortals[i].name.c_str() );
 		}
 	}
-}
-
-void idRenderWorldLocal::PrecalculateValidSoundAreas( const idVec3 listenerPosition, const int listenerArea ) {
-	// HUMANHEAD: written from the Mac binary
-	int numAreas = NumAreas();
-	if ( !validSoundAreas || !soundAreaDistances ) {
-		return;
-	}
-	memset( validSoundAreas, 0, ( ( numAreas + 31 ) & ~31 ) >> 3 );
-	memset( soundAreaDistances, 0, numAreas * sizeof( float ) );
-	memset( soundAreaBounds, 0, numAreas * sizeof( idBounds ) );
-
-	SoundPortalFlow_r( 0, NULL, listenerArea, 0.0f, 0, listenerPosition );
 }
 
 void idRenderWorldLocal::DrawValidSoundAreas( const idVec3 &source, const idMat3 &viewAxis ) {

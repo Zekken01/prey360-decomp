@@ -87,4 +87,9 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `datashift.py` | Lists every place where our data stands at another distance than retail's: missing, extra, wrongly sized or misplaced globals. |
 | `codeshift.py` | The same for the code section: where ours has more or less code than retail between two matched functions. |
 | `surplus.py` | Functions of ours that no retail function is paired with. |
+| `moves.py` | Functions that stand elsewhere in the code section than in retail, by the function tables alone. |
+| `callgraph.py` | The calls before inlining, and the depth that decides the order of code. |
+| `runs.py` | Retail's order of one file's functions with the depths our source gives them. |
+| `sourceplace.py` | Which misplaced functions need another place in their file (`-w` moves them) and which another call structure. |
+| `defsort.py` | Sorts a file's definitions by retail's addresses. |
 | `dataalign.py` | Walks two blocks of initialised data together, ours and retail's, and prints where the contents part. |

@@ -504,6 +504,23 @@ public:
 #endif
 };
 
+/*
+===============
+idSessionLocal::ClearSubtitles
+
+XENON: inlined. The loop has to come from a function: a loop written in LoadMapChange makes the linker inline the calls
+behind it, which retail does not. Name UNVERIFIED
+===============
+*/
+ID_INLINE void idSessionLocal::ClearSubtitles( void ) {
+	for ( int i = 0; i < 4; i++ ) {
+		subtitles[i].unknown00 = 0;
+		subtitles[i].endTime = 0;
+		subtitles[i].alpha = 0.0f;
+	}
+}
+
+
 extern idSessionLocal	sessLocal;
 
 #ifdef _XENON
@@ -520,7 +537,7 @@ struct xenonMenuReason_t {
 extern idCVar			g_VenomInputControllerID;	// Common.cpp
 
 // the controller that plays; 0 while none is chosen
-static __forceinline int XenonActiveController( void ) {
+ID_INLINE int XenonActiveController( void ) {
 	int controller = g_VenomInputControllerID.GetInteger();
 	if ( controller == -1 ) {
 		controller = 0;

@@ -50,7 +50,6 @@
    3   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
    3   1504   1504 826e83c0 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
    3   1560   1560 827a82c8 ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
-   3   1680   1688 82751be0 ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    3   2212   2212 827e9ca0 ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
    3   3072   3072 827cf708 ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    4     60     60 82605368 ?Divide@idCompiler@@AAAMMM@Z
@@ -102,6 +101,7 @@
    8     84     72 8231bef0 ?GetUnsignedLongValue@idToken@@QAAKXZ
    8    100    104 824cc648 ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
    8    112     80 8257e3b0 ?SetReturnType@idTypeDef@@QAAXPAV1@@Z
+   8    120    124 8274aff8 ?StartLoadingThread@vxRenderDevice@@QAAXPAX@Z
    8   4260   4260 8280a0e8 ?PollLeaderboard@vxSaveGame@@QAAHXZ
    9     64     68 8277dec8 ?SetAngles@idEntity@@QAAXABVidAngles@@@Z
    9     72     84 82477530 ??0hhSunbeamFireController@@QAA@XZ
@@ -118,13 +118,13 @@
   10     84    104 82740c40 ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
   10     92     72 82316728 ?GetString@idDict@@QBA_NPBD0PAPBD@Z
   10    180    188 826af0a8 ?Alloc@?$idBlockAlloc@UentityNetEvent_s@@$0CA@@@QAAPAUentityNetEvent_s@@XZ
-  10   1608   1608 827b35a8 ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   11     72    100 8280e7f8 ?GetInt@idDict@@QBAHPBD0@Z
   11     76     72 8229c940 ??0idToken@@QAA@PBV0@@Z
   11     84    120 82160190 ??1hhTractorBeam@@UAA@XZ
   11     96    112 828a67c8 ?AddDefine@idParser@@QAAHPBD@Z
   11    108    104 8213f9c0 ?ParseBracedExpression@idWindow@@IAAXPAVidParser@@@Z
   11   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
+  11   1608   1608 827b35a8 ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   12     68    104 82160230 ??1idSpring@@UAA@XZ
   12     76    104 82157bc8 ??1hhSpiritProxy@@UAA@XZ
   12    168    216 82125cc8 ??0idStr@@QAA@PBD@Z

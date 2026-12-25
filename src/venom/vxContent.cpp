@@ -12,20 +12,28 @@
 #include "vxContent.h"
 #include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
 
+
 /*
 ===========
-vxContent::Close
+vxContent::vxContent
 ===========
 */
-bool vxContent::Close( void ) {
-	if ( !isOpen ) {
-		return true;
+vxContent::vxContent( void ) {
+	isOpen = false;
+	userIndex = (DWORD)-1;
+	name.Empty();
+	root.Empty();
+}
+
+/*
+===========
+vxContent::~vxContent
+===========
+*/
+vxContent::~vxContent( void ) {
+	if ( isOpen ) {
+		Close();
 	}
-	if ( XContentClose( root.c_str(), NULL ) == ERROR_SUCCESS ) {
-		isOpen = false;
-		return true;
-	}
-	return false;
 }
 
 /*
@@ -46,23 +54,16 @@ bool vxContent::Open( XOVERLAPPED *overlapped ) {
 
 /*
 ===========
-vxContent::~vxContent
+vxContent::Close
 ===========
 */
-vxContent::~vxContent( void ) {
-	if ( isOpen ) {
-		Close();
+bool vxContent::Close( void ) {
+	if ( !isOpen ) {
+		return true;
 	}
-}
-
-/*
-===========
-vxContent::vxContent
-===========
-*/
-vxContent::vxContent( void ) {
-	isOpen = false;
-	userIndex = (DWORD)-1;
-	name.Empty();
-	root.Empty();
+	if ( XContentClose( root.c_str(), NULL ) == ERROR_SUCCESS ) {
+		isOpen = false;
+		return true;
+	}
+	return false;
 }

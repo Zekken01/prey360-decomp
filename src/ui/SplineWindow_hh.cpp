@@ -29,6 +29,20 @@ void hhSplineWindow::CommonInit() {
 	splinePoints = 5;
 }
 
+hhSplineWindow::hhSplineWindow( idDeviceContext *d, idUserInterfaceLocal *g ) : idWindow( d, g ) {
+	dc = d;
+	gui = g;
+	CommonInit();
+}
+
+hhSplineWindow::hhSplineWindow( idUserInterfaceLocal *g ) : idWindow( g ) {
+	gui = g;
+	CommonInit();
+}
+
+hhSplineWindow::~hhSplineWindow() {
+}
+
 void hhSplineWindow::Draw( int time, float x, float y ) {
 	if ( !text.Length() ) {
 		return;
@@ -64,20 +78,6 @@ void hhSplineWindow::Draw( int time, float x, float y ) {
 	} else {
 		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, textRect, !( flags & WIN_NOWRAP ) );
 	}
-}
-
-hhSplineWindow::hhSplineWindow( idDeviceContext *d, idUserInterfaceLocal *g ) : idWindow( d, g ) {
-	dc = d;
-	gui = g;
-	CommonInit();
-}
-
-hhSplineWindow::hhSplineWindow( idUserInterfaceLocal *g ) : idWindow( g ) {
-	gui = g;
-	CommonInit();
-}
-
-hhSplineWindow::~hhSplineWindow() {
 }
 
 void hhSplineWindow::SetDefaults( void ) {

@@ -2110,6 +2110,7 @@ idAsyncClient::SendVersionCheck
 ==================
 */
 void idAsyncClient::SendVersionCheck( bool fromMenu ) {
+#ifndef _XENON		// XENON: empty
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
 
@@ -2133,6 +2134,7 @@ void idAsyncClient::SendVersionCheck( bool fromMenu ) {
 	updateState = UPDATE_SENT;
 	updateSentTime = clientTime;
 	showUpdateMessage = fromMenu;
+#endif
 }
 
 #ifndef _XENON	// XENON: not in the 360 executable

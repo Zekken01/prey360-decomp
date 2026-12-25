@@ -85,7 +85,7 @@ XenonCopyConstant
 XENON: copies a constant as four words. Retail has it inlined; the name is UNVERIFIED.
 ==================
 */
-static ID_INLINE void XenonCopyConstant( idVec4 &constant, const idVec4 &value ) {
+ID_INLINE void XenonCopyConstant( idVec4 &constant, const idVec4 &value ) {
 	int *to = (int *)constant.ToFloatPtr();
 	const int *from = (const int *)value.ToFloatPtr();
 	to[0] = from[0];

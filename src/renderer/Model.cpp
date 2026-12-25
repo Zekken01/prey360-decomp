@@ -82,6 +82,76 @@ idRenderModelStatic::~idRenderModelStatic() {
 	PurgeModel();
 }
 
+#ifdef _XENON
+/*
+================
+idRenderModelStatic::VenomRenderModel3
+
+XENON: copies every surface into the dynamic rings, freeing the old geometry first if it was built.
+Name UNVERIFIED (0x827920A0).
+================
+*/
+void idRenderModelStatic::VenomRenderModel3( void ) {
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+
+	if ( xenonState == 1 && xenonVertexes.buffer ) {
+		VenomRenderModel2();
+	}
+
+	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
+		srfTriangles_t *tri = surfaces[i].geometry;
+		if ( tri ) {
+			renderDevice.CopyToDynamicBuffers( tri );
+			tri->bufferUsage = xenonUnknown50;
+		}
+	}
+
+	xenonState = 2;
+	xenonUnknown48 = true;
+
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+
+/*
+================
+idRenderModelStatic::VenomRenderModel2
+
+XENON: frees the D3D geometry of every surface and of the model itself. Name UNVERIFIED (0x82791EF0).
+================
+*/
+void idRenderModelStatic::VenomRenderModel2( void ) {
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+
+	for ( int i = 0 ; i < surfaces.Num() ; i++ ) {
+		srfTriangles_t *tri = surfaces[i].geometry;
+		if ( tri->xenonVertexes.loaded ) {
+			renderDevice.ReleaseVertexStream( &tri->xenonVertexes );
+		}
+		if ( tri->xenonIndexes.loaded ) {
+			renderDevice.ReleaseIndexStream( &tri->xenonIndexes );
+		}
+	}
+
+	if ( xenonVertexes.buffer ) {
+		renderDevice.ReleaseVertexStream( &xenonVertexes );
+	}
+	if ( xenonIndexes.buffer ) {
+		renderDevice.ReleaseIndexStream( &xenonIndexes );
+	}
+	xenonUnknown48 = false;
+
+	if ( renderDevice.IsPresentBlocked() ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+#endif
+
 /*
 ==============
 idRenderModelStatic::Print
@@ -114,6 +184,100 @@ void idRenderModelStatic::Print() const {
 		}
 	}	
 }
+
+#ifdef _XENON
+/*
+================
+idRenderModelStatic::VenomRenderModel1
+
+XENON: builds one D3D vertex buffer and one index buffer for the whole model and points every
+surface's geometry into them. Name UNVERIFIED (0x827915F8).
+================
+*/
+void idRenderModelStatic::VenomRenderModel1( void ) {
+	if ( !glConfig.isInitialized ) {
+		return;
+	}
+	if ( NumSurfaces() <= 0 ) {
+		return;
+	}
+	if ( xenonUnknown48 ) {
+		VenomRenderModel2();
+	}
+
+	int numVerts = 0;
+	int numIndexes = 0;
+	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
+		if ( surfaces[i].geometry->verts ) {
+			numVerts += surfaces[i].geometry->numVerts;
+			numIndexes += surfaces[i].geometry->numIndexes;
+		}
+	}
+	if ( !numVerts || !numIndexes ) {
+		return;
+	}
+
+	xenonVertexes.firstVertex = 0;
+	xenonVertexes.numVertexes = numVerts;
+	xenonIndexes.unknown08 = 0;
+	xenonIndexes.startIndex = 0;
+	xenonIndexes.numIndexes = numIndexes;
+	xenonIndexes.primitiveCount = numIndexes / 3;
+	renderDevice.CreateVertexStream( &xenonVertexes );
+	renderDevice.CreateIndexStream( &xenonIndexes );
+
+	int indexSize = xenonIndexes.indexSize;
+	byte *vertexData;
+	byte *indexData;
+	xenonVertexes.buffer->Lock( 0, 0, (void **)&vertexData, 0 );
+	xenonIndexes.buffer->Lock( 0, 0, (void **)&indexData, 0 );
+	xenonIndexOffset = 0;
+	xenonVertexOffset = 0;
+
+	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
+		modelSurface_t *surf = &surfaces[i];
+		if ( surf->geometry->numIndexes && surf->geometry->numVerts && surf->geometry->verts ) {
+			memcpy( vertexData, surf->geometry->verts, surf->geometry->numVerts * sizeof( idDrawVert ) );
+			if ( indexSize == 2 ) {
+				unsigned short *shortIndexes = new unsigned short[surf->geometry->numIndexes];
+				for ( int j = 0 ; j < surf->geometry->numIndexes ; j++ ) {
+					shortIndexes[j] = surf->geometry->indexes[j];
+				}
+				memcpy( indexData, shortIndexes, surf->geometry->numIndexes * sizeof( unsigned short ) );
+				delete[] shortIndexes;
+			} else {
+				memcpy( indexData, surf->geometry->indexes, surf->geometry->numIndexes * sizeof( glIndex_t ) );
+			}
+			surf->geometry->xenonVertexes.buffer = xenonVertexes.buffer;
+			surf->geometry->xenonVertexes.firstVertex = xenonVertexOffset;
+			surf->geometry->xenonVertexes.numVertexes = surf->geometry->numVerts;
+			surf->geometry->xenonVertexes.stride = xenonVertexes.stride;
+			surf->geometry->xenonIndexes.buffer = xenonIndexes.buffer;
+			surf->geometry->xenonIndexes.loaded = false;
+			surf->geometry->xenonIndexes.baseVertexIndex = xenonVertexOffset;
+			surf->geometry->xenonIndexes.unknown08 = 0;
+			surf->geometry->xenonIndexes.startIndex = xenonIndexOffset;
+			surf->geometry->xenonIndexes.numIndexes = surf->geometry->numIndexes;
+			surf->geometry->xenonIndexes.primitiveCount = surf->geometry->numIndexes / 3;
+			surf->geometry->xenonIndexes.indexSize = xenonIndexes.indexSize;
+			surf->geometry->bufferUsage = xenonUnknown50;
+			xenonVertexOffset += surf->geometry->numVerts;
+			xenonIndexOffset += surf->geometry->numIndexes;
+			vertexData += surf->geometry->numVerts * sizeof( idDrawVert );
+			indexData += surf->geometry->numIndexes * indexSize;
+		} else {
+			surf->geometry->xenonVertexes.buffer = NULL;
+			memset( &surf->geometry->xenonIndexes, 0, sizeof( surf->geometry->xenonIndexes ) );
+			surf->geometry->xenonIndexes.buffer = NULL;
+		}
+	}
+
+	xenonVertexes.buffer->Unlock();
+	xenonIndexes.buffer->Unlock();
+	xenonUnknown48 = true;
+	xenonState = 1;
+}
+#endif
 
 /*
 ==============
@@ -2405,165 +2569,3 @@ HUMANHEAD: written from the Mac binary
 void idRenderModelStatic::PurgePrecompressed() {
 	DeletePPM( name );
 }
-
-#ifdef _XENON
-/*
-================
-idRenderModelStatic::VenomRenderModel1
-
-XENON: builds one D3D vertex buffer and one index buffer for the whole model and points every
-surface's geometry into them. Name UNVERIFIED (0x827915F8).
-================
-*/
-void idRenderModelStatic::VenomRenderModel1( void ) {
-	if ( !glConfig.isInitialized ) {
-		return;
-	}
-	if ( NumSurfaces() <= 0 ) {
-		return;
-	}
-	if ( xenonUnknown48 ) {
-		VenomRenderModel2();
-	}
-
-	int numVerts = 0;
-	int numIndexes = 0;
-	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
-		if ( surfaces[i].geometry->verts ) {
-			numVerts += surfaces[i].geometry->numVerts;
-			numIndexes += surfaces[i].geometry->numIndexes;
-		}
-	}
-	if ( !numVerts || !numIndexes ) {
-		return;
-	}
-
-	xenonVertexes.firstVertex = 0;
-	xenonVertexes.numVertexes = numVerts;
-	xenonIndexes.unknown08 = 0;
-	xenonIndexes.startIndex = 0;
-	xenonIndexes.numIndexes = numIndexes;
-	xenonIndexes.primitiveCount = numIndexes / 3;
-	renderDevice.CreateVertexStream( &xenonVertexes );
-	renderDevice.CreateIndexStream( &xenonIndexes );
-
-	int indexSize = xenonIndexes.indexSize;
-	byte *vertexData;
-	byte *indexData;
-	xenonVertexes.buffer->Lock( 0, 0, (void **)&vertexData, 0 );
-	xenonIndexes.buffer->Lock( 0, 0, (void **)&indexData, 0 );
-	xenonIndexOffset = 0;
-	xenonVertexOffset = 0;
-
-	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
-		modelSurface_t *surf = &surfaces[i];
-		if ( surf->geometry->numIndexes && surf->geometry->numVerts && surf->geometry->verts ) {
-			memcpy( vertexData, surf->geometry->verts, surf->geometry->numVerts * sizeof( idDrawVert ) );
-			if ( indexSize == 2 ) {
-				unsigned short *shortIndexes = new unsigned short[surf->geometry->numIndexes];
-				for ( int j = 0 ; j < surf->geometry->numIndexes ; j++ ) {
-					shortIndexes[j] = surf->geometry->indexes[j];
-				}
-				memcpy( indexData, shortIndexes, surf->geometry->numIndexes * sizeof( unsigned short ) );
-				delete[] shortIndexes;
-			} else {
-				memcpy( indexData, surf->geometry->indexes, surf->geometry->numIndexes * sizeof( glIndex_t ) );
-			}
-			surf->geometry->xenonVertexes.buffer = xenonVertexes.buffer;
-			surf->geometry->xenonVertexes.firstVertex = xenonVertexOffset;
-			surf->geometry->xenonVertexes.numVertexes = surf->geometry->numVerts;
-			surf->geometry->xenonVertexes.stride = xenonVertexes.stride;
-			surf->geometry->xenonIndexes.buffer = xenonIndexes.buffer;
-			surf->geometry->xenonIndexes.loaded = false;
-			surf->geometry->xenonIndexes.baseVertexIndex = xenonVertexOffset;
-			surf->geometry->xenonIndexes.unknown08 = 0;
-			surf->geometry->xenonIndexes.startIndex = xenonIndexOffset;
-			surf->geometry->xenonIndexes.numIndexes = surf->geometry->numIndexes;
-			surf->geometry->xenonIndexes.primitiveCount = surf->geometry->numIndexes / 3;
-			surf->geometry->xenonIndexes.indexSize = xenonIndexes.indexSize;
-			surf->geometry->bufferUsage = xenonUnknown50;
-			xenonVertexOffset += surf->geometry->numVerts;
-			xenonIndexOffset += surf->geometry->numIndexes;
-			vertexData += surf->geometry->numVerts * sizeof( idDrawVert );
-			indexData += surf->geometry->numIndexes * indexSize;
-		} else {
-			surf->geometry->xenonVertexes.buffer = NULL;
-			memset( &surf->geometry->xenonIndexes, 0, sizeof( surf->geometry->xenonIndexes ) );
-			surf->geometry->xenonIndexes.buffer = NULL;
-		}
-	}
-
-	xenonVertexes.buffer->Unlock();
-	xenonIndexes.buffer->Unlock();
-	xenonUnknown48 = true;
-	xenonState = 1;
-}
-
-/*
-================
-idRenderModelStatic::VenomRenderModel2
-
-XENON: frees the D3D geometry of every surface and of the model itself. Name UNVERIFIED (0x82791EF0).
-================
-*/
-void idRenderModelStatic::VenomRenderModel2( void ) {
-	if ( renderDevice.IsPresentBlocked() ) {
-		renderDevice.AcquireThreadOwnership( 0 );
-	}
-
-	for ( int i = 0 ; i < surfaces.Num() ; i++ ) {
-		srfTriangles_t *tri = surfaces[i].geometry;
-		if ( tri->xenonVertexes.loaded ) {
-			renderDevice.ReleaseVertexStream( &tri->xenonVertexes );
-		}
-		if ( tri->xenonIndexes.loaded ) {
-			renderDevice.ReleaseIndexStream( &tri->xenonIndexes );
-		}
-	}
-
-	if ( xenonVertexes.buffer ) {
-		renderDevice.ReleaseVertexStream( &xenonVertexes );
-	}
-	if ( xenonIndexes.buffer ) {
-		renderDevice.ReleaseIndexStream( &xenonIndexes );
-	}
-	xenonUnknown48 = false;
-
-	if ( renderDevice.IsPresentBlocked() ) {
-		renderDevice.ReleaseThreadOwnership( 0 );
-	}
-}
-
-/*
-================
-idRenderModelStatic::VenomRenderModel3
-
-XENON: copies every surface into the dynamic rings, freeing the old geometry first if it was built.
-Name UNVERIFIED (0x827920A0).
-================
-*/
-void idRenderModelStatic::VenomRenderModel3( void ) {
-	if ( renderDevice.IsPresentBlocked() ) {
-		renderDevice.AcquireThreadOwnership( 0 );
-	}
-
-	if ( xenonState == 1 && xenonVertexes.buffer ) {
-		VenomRenderModel2();
-	}
-
-	for ( int i = 0 ; i < NumSurfaces() ; i++ ) {
-		srfTriangles_t *tri = surfaces[i].geometry;
-		if ( tri ) {
-			renderDevice.CopyToDynamicBuffers( tri );
-			tri->bufferUsage = xenonUnknown50;
-		}
-	}
-
-	xenonState = 2;
-	xenonUnknown48 = true;
-
-	if ( renderDevice.IsPresentBlocked() ) {
-		renderDevice.ReleaseThreadOwnership( 0 );
-	}
-}
-#endif

@@ -91,60 +91,184 @@ private:
 	idAudioBufferXenon *	buffer;
 };
 
+
 /*
 ===============
-idAudioBufferXenon::GetCurrentPosition
+idAudioHardware::Alloc
 ===============
 */
-bool idAudioBufferXenon::GetCurrentPosition( ulong *position ) {
-	if ( position != NULL ) {
-		*position = currentBuffer;
+idAudioHardware *idAudioHardware::Alloc() {
+	return new idAudioHardwareXenon;
+}
+
+/*
+===============
+idAudioHardwareXenon::idAudioHardwareXenon
+===============
+*/
+idAudioHardwareXenon::idAudioHardwareXenon() {
+	XAUDIOFXTABLE effectTable = { 0 };
+	XAUDIOENGINEINIT engineInit;
+
+	engineInit.pMasteringVoiceInit = NULL;
+	engineInit.MaxVoiceChannelCount = 2;
+	engineInit.pEffectTable = &effectTable;
+	engineInit.SubmixStageCount = 0;
+	engineInit.ThreadUsage = XAUDIOTHREADUSAGE_THREAD4 | XAUDIOTHREADUSAGE_THREAD5;
+
+	effectTable.EffectCount = sizeof( effectTableEntries ) / sizeof( effectTableEntries[0] );
+	effectTable.paEffects = effectTableEntries;
+	XAudioInitialize( &engineInit );
+
+	Initialize();
+}
+
+/*
+===============
+idAudioHardwareXenon::~idAudioHardwareXenon
+===============
+*/
+idAudioHardwareXenon::~idAudioHardwareXenon() {
+	delete buffer;
+	XAudioShutDown();
+}
+
+/*
+===============
+idAudioHardwareXenon::Lock
+===============
+*/
+bool idAudioHardwareXenon::Lock( void **pDSLockedBuffer, ulong *dwDSLockedBufferSize ) {
+	bool locked = buffer->Lock( pDSLockedBuffer );
+	if ( locked ) {
+		*dwDSLockedBufferSize = format.bufferSize;
+	} else {
+		*pDSLockedBuffer = NULL;
 	}
-	return true;
+	return locked;
 }
 
 /*
 ===============
-idAudioBufferXenon::PacketCompletion
+idAudioHardwareXenon::Unlock
 ===============
 */
-void CALLBACK idAudioBufferXenon::PacketCompletion( LPCXAUDIOVOICEPACKETCALLBACK data ) {
-	( (idAudioBufferXenon *)data->pVoiceContext )->numPending--;
+bool idAudioHardwareXenon::Unlock( void *pDSLockedBuffer, dword dwDSLockedBufferSize ) {
+	return buffer->Unlock();
 }
 
 /*
 ===============
-idAudioBufferXenon::SetVolume
+idAudioBufferXenon::~idAudioBufferXenon
 ===============
 */
-void idAudioBufferXenon::SetVolume( float x ) {
+idAudioBufferXenon::~idAudioBufferXenon() {
+	voice->FlushPackets();
+	for ( int i = 0; i < NUM_OUTPUT_BUFFERS; i++ ) {
+		delete[] (byte *)buffers[i].packet.pBuffer;
+	}
+	voice->Release();
 }
 
 /*
 ===============
-idAudioBufferXenon::IsSoundPlaying
+idAudioBufferXenon::Reset
 ===============
 */
-bool idAudioBufferXenon::IsSoundPlaying( void ) {
-	return true;
-}
-
-/*
-===============
-idAudioBufferXenon::Stop
-===============
-*/
-int idAudioBufferXenon::Stop( void ) {
+int idAudioBufferXenon::Reset( void ) {
+	voice->FlushPackets();
 	return 0;
 }
 
 /*
 ===============
-idAudioBufferXenon::Play
+idAudioBufferXenon::Lock
+
+  Returns the next buffer to fill, or none while both are queued.
 ===============
 */
-int idAudioBufferXenon::Play( dword dwPriority, dword dwFlags ) {
-	return 0;
+bool idAudioBufferXenon::Lock( void **buffer ) {
+	if ( numPending > 1 ) {
+		XAUDIOSOURCESTATE state;
+		if ( FAILED( voice->GetVoiceState( &state ) ) ) {
+			OutputDebugString( "Failed to get output string\n" );
+		}
+		if ( !( state & XAUDIOSOURCESTATE_STARTED ) ) {
+			if ( FAILED( voice->Start( 0 ) ) ) {
+				printf( "MAJOR ERROR" );
+			}
+		}
+		XAUDIOPACKETPOSITION position;
+		voice->GetPacketPosition( &position );
+		return false;
+	}
+
+	bool available = false;
+	*buffer = buffers[currentBuffer].packet.pBuffer;
+	if ( *buffer != NULL ) {
+		available = true;
+	}
+	return available;
+}
+
+/*
+===============
+idAudioBufferXenon::Unlock
+
+  Queues the filled buffer.
+===============
+*/
+bool idAudioBufferXenon::Unlock( void ) {
+	XAUDIOSOURCESTATE state;
+	if ( FAILED( voice->GetVoiceState( &state ) ) ) {
+		OutputDebugString( "Failed to get output string\n" );
+	}
+	voice->SubmitPacket( &buffers[currentBuffer].packet, XAUDIOSUBMITPACKET_DISCONTINUITY );
+	if ( !( state & XAUDIOSOURCESTATE_STARTED ) ) {
+		voice->Start( 0 );
+		XAudioSynchStart();
+	}
+	currentBuffer = ( currentBuffer + 1 ) % NUM_OUTPUT_BUFFERS;
+	numPending++;
+	return true;
+}
+
+/*
+===============
+idAudioHardwareXenon::GetCurrentPosition
+===============
+*/
+bool idAudioHardwareXenon::GetCurrentPosition( ulong *pdwCurrentWriteCursor ) {
+	if ( pdwCurrentWriteCursor == NULL ) {
+		return false;
+	}
+	*pdwCurrentWriteCursor = buffer->currentBuffer * format.bufferSize;
+	return true;
+}
+
+/*
+===============
+idAudioHardware::~idAudioHardware
+===============
+*/
+idAudioHardware::~idAudioHardware() {
+}
+
+/*
+===============
+idAudioHardwareXenon::Initialize
+===============
+*/
+bool idAudioHardwareXenon::Initialize( void ) {
+	format.bitsPerSample = 16;
+	format.numChannels = 6;
+	format.blockAlign = format.numChannels * format.bitsPerSample / 8;
+	format.bufferSize = MIXBUFFER_SAMPLES * format.blockAlign;
+
+	buffer = new idAudioBufferXenon( &format );
+
+	XAudioSynchStart();
+	return true;
 }
 
 /*
@@ -199,179 +323,56 @@ idAudioBufferXenon::idAudioBufferXenon( audioFormat_t *format ) {
 
 /*
 ===============
-idAudioHardwareXenon::Initialize
+idAudioBufferXenon::Play
 ===============
 */
-bool idAudioHardwareXenon::Initialize( void ) {
-	format.bitsPerSample = 16;
-	format.numChannels = 6;
-	format.blockAlign = format.numChannels * format.bitsPerSample / 8;
-	format.bufferSize = MIXBUFFER_SAMPLES * format.blockAlign;
-
-	buffer = new idAudioBufferXenon( &format );
-
-	XAudioSynchStart();
-	return true;
-}
-
-/*
-===============
-idAudioHardware::~idAudioHardware
-===============
-*/
-idAudioHardware::~idAudioHardware() {
-}
-
-/*
-===============
-idAudioHardwareXenon::GetCurrentPosition
-===============
-*/
-bool idAudioHardwareXenon::GetCurrentPosition( ulong *pdwCurrentWriteCursor ) {
-	if ( pdwCurrentWriteCursor == NULL ) {
-		return false;
-	}
-	*pdwCurrentWriteCursor = buffer->currentBuffer * format.bufferSize;
-	return true;
-}
-
-/*
-===============
-idAudioBufferXenon::Unlock
-
-  Queues the filled buffer.
-===============
-*/
-bool idAudioBufferXenon::Unlock( void ) {
-	XAUDIOSOURCESTATE state;
-	if ( FAILED( voice->GetVoiceState( &state ) ) ) {
-		OutputDebugString( "Failed to get output string\n" );
-	}
-	voice->SubmitPacket( &buffers[currentBuffer].packet, XAUDIOSUBMITPACKET_DISCONTINUITY );
-	if ( !( state & XAUDIOSOURCESTATE_STARTED ) ) {
-		voice->Start( 0 );
-		XAudioSynchStart();
-	}
-	currentBuffer = ( currentBuffer + 1 ) % NUM_OUTPUT_BUFFERS;
-	numPending++;
-	return true;
-}
-
-/*
-===============
-idAudioBufferXenon::Lock
-
-  Returns the next buffer to fill, or none while both are queued.
-===============
-*/
-bool idAudioBufferXenon::Lock( void **buffer ) {
-	if ( numPending > 1 ) {
-		XAUDIOSOURCESTATE state;
-		if ( FAILED( voice->GetVoiceState( &state ) ) ) {
-			OutputDebugString( "Failed to get output string\n" );
-		}
-		if ( !( state & XAUDIOSOURCESTATE_STARTED ) ) {
-			if ( FAILED( voice->Start( 0 ) ) ) {
-				printf( "MAJOR ERROR" );
-			}
-		}
-		XAUDIOPACKETPOSITION position;
-		voice->GetPacketPosition( &position );
-		return false;
-	}
-
-	bool available = false;
-	*buffer = buffers[currentBuffer].packet.pBuffer;
-	if ( *buffer != NULL ) {
-		available = true;
-	}
-	return available;
-}
-
-/*
-===============
-idAudioBufferXenon::Reset
-===============
-*/
-int idAudioBufferXenon::Reset( void ) {
-	voice->FlushPackets();
+int idAudioBufferXenon::Play( dword dwPriority, dword dwFlags ) {
 	return 0;
 }
 
 /*
 ===============
-idAudioBufferXenon::~idAudioBufferXenon
+idAudioBufferXenon::Stop
 ===============
 */
-idAudioBufferXenon::~idAudioBufferXenon() {
-	voice->FlushPackets();
-	for ( int i = 0; i < NUM_OUTPUT_BUFFERS; i++ ) {
-		delete[] (byte *)buffers[i].packet.pBuffer;
+int idAudioBufferXenon::Stop( void ) {
+	return 0;
+}
+
+/*
+===============
+idAudioBufferXenon::IsSoundPlaying
+===============
+*/
+bool idAudioBufferXenon::IsSoundPlaying( void ) {
+	return true;
+}
+
+/*
+===============
+idAudioBufferXenon::SetVolume
+===============
+*/
+void idAudioBufferXenon::SetVolume( float x ) {
+}
+
+/*
+===============
+idAudioBufferXenon::PacketCompletion
+===============
+*/
+void CALLBACK idAudioBufferXenon::PacketCompletion( LPCXAUDIOVOICEPACKETCALLBACK data ) {
+	( (idAudioBufferXenon *)data->pVoiceContext )->numPending--;
+}
+
+/*
+===============
+idAudioBufferXenon::GetCurrentPosition
+===============
+*/
+bool idAudioBufferXenon::GetCurrentPosition( ulong *position ) {
+	if ( position != NULL ) {
+		*position = currentBuffer;
 	}
-	voice->Release();
-}
-
-/*
-===============
-idAudioHardwareXenon::Unlock
-===============
-*/
-bool idAudioHardwareXenon::Unlock( void *pDSLockedBuffer, dword dwDSLockedBufferSize ) {
-	return buffer->Unlock();
-}
-
-/*
-===============
-idAudioHardwareXenon::Lock
-===============
-*/
-bool idAudioHardwareXenon::Lock( void **pDSLockedBuffer, ulong *dwDSLockedBufferSize ) {
-	bool locked = buffer->Lock( pDSLockedBuffer );
-	if ( locked ) {
-		*dwDSLockedBufferSize = format.bufferSize;
-	} else {
-		*pDSLockedBuffer = NULL;
-	}
-	return locked;
-}
-
-/*
-===============
-idAudioHardwareXenon::~idAudioHardwareXenon
-===============
-*/
-idAudioHardwareXenon::~idAudioHardwareXenon() {
-	delete buffer;
-	XAudioShutDown();
-}
-
-/*
-===============
-idAudioHardwareXenon::idAudioHardwareXenon
-===============
-*/
-idAudioHardwareXenon::idAudioHardwareXenon() {
-	XAUDIOFXTABLE effectTable = { 0 };
-	XAUDIOENGINEINIT engineInit;
-
-	engineInit.pMasteringVoiceInit = NULL;
-	engineInit.MaxVoiceChannelCount = 2;
-	engineInit.pEffectTable = &effectTable;
-	engineInit.SubmixStageCount = 0;
-	engineInit.ThreadUsage = XAUDIOTHREADUSAGE_THREAD4 | XAUDIOTHREADUSAGE_THREAD5;
-
-	effectTable.EffectCount = sizeof( effectTableEntries ) / sizeof( effectTableEntries[0] );
-	effectTable.paEffects = effectTableEntries;
-	XAudioInitialize( &engineInit );
-
-	Initialize();
-}
-
-/*
-===============
-idAudioHardware::Alloc
-===============
-*/
-idAudioHardware *idAudioHardware::Alloc() {
-	return new idAudioHardwareXenon;
+	return true;
 }

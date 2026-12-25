@@ -39,13 +39,12 @@ If you have questions concerning this license or the applicable additional terms
 #include "../venom/vxLive.h"
 #include "../sys/win32/win_local.h"
 #include "../venom/vxGamepad.h"
+#include "../venom/vxSaveGame.h"
 #endif
 #include "../renderer/tr_local.h"	// HUMANHEAD: LoadLoadingGui purges the save-game screenshot image
 #ifdef _XENON
 #include "../venom/vxRenderDevice.h"
-#endif
 
-#ifdef _XENON
 idCVar	ven_maxLogicUpdates( "ven_maxLogicUpdates", "0", CVAR_SYSTEM | CVAR_INTEGER, "Maximum number of logic updates" );
 #endif
 idCVar	idSessionLocal::com_showAngles( "com_showAngles", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
@@ -58,14 +57,11 @@ idCVar	idSessionLocal::com_showDemo( "com_showDemo", "0", CVAR_SYSTEM | CVAR_BOO
 idCVar	idSessionLocal::com_skipGameDraw( "com_skipGameDraw", "0", CVAR_SYSTEM | CVAR_BOOL, "" );
 #ifndef _XENON	// XENON: not in retail
 idCVar	idSessionLocal::com_aviDemoSamples( "com_aviDemoSamples", "16", CVAR_SYSTEM, "" );
-#endif
-#ifndef _XENON	// XENON: not in retail
+
 idCVar	idSessionLocal::com_aviDemoWidth( "com_aviDemoWidth", "256", CVAR_SYSTEM, "" );
-#endif
-#ifndef _XENON	// XENON: not in retail
+
 idCVar	idSessionLocal::com_aviDemoHeight( "com_aviDemoHeight", "256", CVAR_SYSTEM, "" );
-#endif
-#ifndef _XENON	// XENON: not in retail
+
 idCVar	idSessionLocal::com_aviDemoTics( "com_aviDemoTics", "2", CVAR_SYSTEM | CVAR_INTEGER, "", 1, 60 );
 #endif
 idCVar	idSessionLocal::com_wipeSeconds( "com_wipeSeconds", "1", CVAR_SYSTEM, "" );
@@ -81,87 +77,21 @@ idCVar	e3_demoIndex( "e3_demoIndex", "0", CVAR_INTEGER, "" );
 idSessionLocal		sessLocal;
 #ifdef _XENON
 static idStr		mapCmdPreviousArg;	// 0x829B8EC0. HUMANHEAD: last map given to map/devmap
+
 xenonMenuReason_t	xenonMenuReason;	// 0x829B8EE0: see Session_local.h
+
 extern idCVar		g_VenomInputControllerID;
+
 // XENON: the order is retail's; it sets the addresses, which the menu code shares base registers by
 vxSaveGame			xenonSaveGame;		// 0x836D0258
+
 vxLoadScreens		xenonLoadScreens;	// 0x836D3E80
+
 vxPlayerList		xenonPlayerList;	// 0x836D7528: see vxPlayerList.h
+
 vxSearchHosts_t		xenonSearchHosts;	// 0x836D7E20: see vxLive.h
+
 vxUserState			xenonUserState;		// 0x836D7F18: see vxUserState.h
-
-/*
-===============
-vxUserState::vxUserState
-===============
-*/
-vxUserState::vxUserState( void ) {
-	unknown24 = -1;
-	signinChanged = 0;
-	inviteAccepted = 0;
-	unknown5C = 1;
-	signinToggled = 0;
-	signinState = 0;
-	liveConnected = 1;
-	liveConnectionChanged = 0;
-	storageChanged = 0;
-	gamertag = "";
-	signinChanged = 0;
-	unknown78 = false;
-	for ( int i = 0; i < 6; i++ ) {
-		codeButtons[i] = -2;
-	}
-	asyncState = 3;
-	codeChapters = 0;
-	codeDifficulty = 0;
-	unknown70 = 1;
-}
-
-/*
-===============
-vxUserState::SigninChanged
-
-Reads the active controller's sign-in state and gamertag; with notify set, a change raises the flags
-===============
-*/
-void vxUserState::SigninChanged( BOOL notify ) {
-	char name[32];
-
-	int controller = g_VenomInputControllerID.GetInteger();
-	if ( controller == -1 ) {
-		controller = 0;
-	}
-	XUSER_SIGNIN_STATE state = XUserGetSigninState( controller );
-	if ( !notify ) {
-		xenonUserState.signinState = state;
-		xenonUserState.signinChanged = 0;
-		xenonUserState.signinToggled = 0;
-	} else if ( state != xenonUserState.signinState ) {
-		if ( state == eXUserSigninState_NotSignedIn || xenonUserState.signinState == eXUserSigninState_NotSignedIn ) {
-			xenonUserState.signinToggled = 1;
-		}
-		xenonUserState.signinChanged = 1;
-		xenonUserState.signinState = state;
-	}
-	if ( state == eXUserSigninState_NotSignedIn ) {
-		xenonUserState.SetGamertag( "" );
-	} else {
-		XUserGetName( controller, name, sizeof( name ) );
-		xenonUserState.SetGamertag( name );
-	}
-}
-
-/*
-===============
-vxUserState::SetLiveConnected
-===============
-*/
-void vxUserState::SetLiveConnected( int connected ) {
-	if ( liveConnected != connected ) {
-		liveConnectionChanged = 1;
-		liveConnected = connected;
-	}
-}
 
 // 0x82994AD0: hold the left shoulder in the main menu, press five directions, then the right shoulder
 static int xenonButtonCodes[3][6] = {
@@ -169,76 +99,6 @@ static int xenonButtonCodes[3][6] = {
 	{ 3, 2, 2, 0, 3, -1 },		// everything
 	{ 2, 1, 3, 0, 1, -1 }		// all chapters
 };
-
-/*
-===========
-vxUserState::CodeButton
-
--2 starts a new code, -1 checks it.
-===========
-*/
-void vxUserState::CodeButton( int button, idSessionLocal *session ) {
-	if ( button == -2 ) {
-		for ( int i = 0; i < 6; i++ ) {
-			codeButtons[i] = -2;
-		}
-		return;
-	}
-	for ( int i = 0; i < 5; i++ ) {
-		codeButtons[i] = codeButtons[i + 1];
-	}
-	codeButtons[5] = button;
-	if ( button != -1 ) {
-		return;
-	}
-	for ( int i = 0; i < 3; i++ ) {
-		int j;
-		for ( j = 0; j < 6; j++ ) {
-			if ( codeButtons[j] != xenonButtonCodes[i][j] ) {
-				break;
-			}
-		}
-		if ( j == 6 ) {
-			int accepted = 0;
-			switch ( i ) {
-				case 0:
-					vxStats::GetInstance()->Suspend();
-				case 1:
-					codeDifficulty = 2;
-					codeChapters = 0xFF;
-					vxStats::GetInstance()->Suspend();
-					accepted = 1;
-					break;
-				case 2:
-					codeChapters = 0xFF;
-					vxStats::GetInstance()->Suspend();
-					accepted = 1;
-					break;
-			}
-			if ( session ) {
-				if ( accepted ) {
-					session->menuSoundWorld->PlayShaderDirectly( "Venom_TalonAtk", -1 );
-				} else {
-					session->menuSoundWorld->PlayShaderDirectly( "Venom_Back", -1 );
-				}
-			}
-			return;
-		}
-	}
-}
-
-/*
-===============
-vxUserState::SetAsyncState
-===============
-*/
-void vxUserState::SetAsyncState( int state, int code ) {
-	xenonUserState.asyncState = state;
-	if ( state == 0 ) {
-		xenonUserState.asyncCode = code;
-		xenonUserState.unknown8C = false;
-	}
-}
 #endif
 
 #ifndef _XENON	// XENON: no render demos
@@ -277,6 +137,60 @@ void RandomizeStack( void ) {
 	int	fill = rand()&255;
 	for ( int i = 0 ; i < bytes ; i++ ) {
 		buf[i] = fill;
+	}
+}
+
+/*
+===============
+idSessionLocal::SetDeathwalkMapForMap
+
+HUMANHEAD: reads the deathwalk map name from the map's mapDef
+===============
+*/
+void idSessionLocal::SetDeathwalkMapForMap( void ) {
+	const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
+	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, mapName, false ) );
+	if ( !mapDef ) {
+		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
+	}
+	if ( mapDef ) {
+		deathwalkMap = mapDef->dict.GetString( "deathwalkmap" );
+	}
+	common->Printf( "Map: %s uses deathwalk map: %s\n", mapName, deathwalkMap );
+	if ( !idStr::Icmp( deathwalkMap, "none" ) ) {
+		deathwalkMap = NULL;
+	}
+	deathwalkMapExists = ( deathwalkMap != NULL );
+}
+
+
+/*
+===============
+idSessionLocal::EnsureDeathwalkMapExists
+
+HUMANHEAD: the deathwalk map is appended only if its .map and .proc exist
+===============
+*/
+void idSessionLocal::EnsureDeathwalkMapExists( void ) {
+	if ( !ShouldAppendLevel() ) {
+		return;
+	}
+	idStr fileName = GetDeathwalkMapName();
+	fileName.SetFileExtension( "map" );
+	idFile *file = fileSystem->OpenFileRead( fileName );
+	deathwalkMapExists = ( file != NULL );
+	fileSystem->CloseFile( file );
+	if ( !deathwalkMapExists ) {
+		common->Warning( "Not appending deathwalk map.  %s does not exist", fileName.c_str() );
+	}
+	if ( deathwalkMapExists ) {
+		fileName.SetFileExtension( "proc" );
+		file = fileSystem->OpenFileRead( fileName );
+		deathwalkMapExists = ( file != NULL );
+		fileSystem->CloseFile( file );
+		if ( !deathwalkMapExists ) {
+			common->Warning( "Not appending deathwalk map.  %s does not exist", fileName.c_str() );
+		}
 	}
 }
 
@@ -508,6 +422,41 @@ static void Sess_WritePrecache_f( const idCmdArgs &args ) {
 
 /*
 ===============
+idSessionLocal::PlayLoadingMusic
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idSessionLocal::PlayLoadingMusic( void ) {
+	if ( !g_levelLoadMusic.GetBool() ) {
+		return;
+	}
+	const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
+	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, mapName, false ) );
+	if ( !mapDef ) {
+		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
+	}
+	idStr music = mapDef->dict.GetString( "snd_loadmusic" );
+#ifdef _XENON
+	music = "Venom_LoadLoop";	// XENON: one loading loop for every map
+#endif
+	if ( soundSystem && music.Length() ) {
+		loadingMusicPlaying = true;
+		SetPlayingSoundWorld( false );
+		soundSystem->SetMute( false );
+		if ( menuSoundWorld ) {
+			if ( menuSoundWorld->IsPaused() ) {
+				menuSoundWorld->UnPause();
+			}
+			int readCount = fileSystem->GetReadCount();
+			menuSoundWorld->PlayShaderDirectly( music, -1 );
+			fileSystem->SetReadCount( readCount );
+		}
+	}
+	common->Printf( "Map: %s plays music: %s\n", mapName, music.c_str() );
+}
+
+/*
+===============
 idSessionLocal::MaybeWaitOnCDKey
 ===============
 */
@@ -519,8 +468,6 @@ bool idSessionLocal::MaybeWaitOnCDKey( void ) {
 	}
 	return false;
 }
-
-
 
 
 /*
@@ -746,6 +693,75 @@ idSessionLocal::~idSessionLocal
 idSessionLocal::~idSessionLocal() {
 }
 
+
+/*
+===================
+Session_PromptKey_f
+===================
+*/
+static void Session_PromptKey_f( const idCmdArgs &args ) {
+	const char	*retkey;
+	bool		valid[ 2 ];
+	static bool recursed = false;
+
+	if ( recursed ) {
+		common->Warning( "promptKey recursed - aborted" );
+		return;
+	}
+	recursed = true;
+
+	do {
+		// in case we're already waiting for an auth to come back to us ( may happen exceptionally )
+		if ( sessLocal.MaybeWaitOnCDKey() ) {
+			if ( sessLocal.CDKeysAreValid( true ) ) {
+				recursed = false;
+				return;
+			}
+		}
+		// the auth server may have replied and set an error message, otherwise use a default
+		const char *prompt_msg = sessLocal.GetAuthMsg();
+		if ( prompt_msg[ 0 ] == '\0' ) {
+			prompt_msg = common->GetLanguageDict()->GetString( "#str_04308" );
+		}
+		retkey = sessLocal.MessageBox( MSG_CDKEY, prompt_msg, common->GetLanguageDict()->GetString( "#str_04305" ), true, NULL, NULL, true );
+		if ( retkey ) {
+			if ( sessLocal.CheckKey( retkey, false, valid ) ) {
+				// if all went right, then we may have sent an auth request to the master ( unless the prompt is used during a net connect )
+				bool canExit = true;
+				if ( sessLocal.MaybeWaitOnCDKey() ) {
+					// wait on auth reply, and got denied, prompt again
+					if ( !sessLocal.CDKeysAreValid( true ) ) {
+						// server says key is invalid - MaybeWaitOnCDKey was interrupted by a CDKeysAuthReply call, which has set the right error message
+						// the invalid keys have also been cleared in the process
+						sessLocal.MessageBox( MSG_OK, sessLocal.GetAuthMsg(), common->GetLanguageDict()->GetString( "#str_04310" ), true, NULL, NULL, true );
+						canExit = false;
+					}
+				}
+				if ( canExit ) {
+#ifndef _XENON
+					// make sure that's saved on file
+					sessLocal.WriteCDKey();
+#endif
+					sessLocal.MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_04307" ), common->GetLanguageDict()->GetString( "#str_04305" ), true, NULL, NULL, true );
+					break;
+				}
+			} else {
+				// offline check sees key invalid
+				// build a message about keys being wrong. do not attempt to change the current key state though
+				// ( the keys may be valid, but user would have clicked on the dialog anyway, that kind of thing )
+				idStr msg;
+				idAsyncNetwork::BuildInvalidKeyMsg( msg, valid );
+				sessLocal.MessageBox( MSG_OK, msg, common->GetLanguageDict()->GetString( "#str_04310" ), true, NULL, NULL, true );
+			}
+		} else if ( args.Argc() == 2 && idStr::Icmp( args.Argv(1), "force" ) == 0 ) {
+			// cancelled in force mode
+			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "quit\n" );
+			cmdSystem->ExecuteCommandBuffer();
+		}
+	} while ( retkey );
+	recursed = false;
+}
+
 /*
 ===============
 idSessionLocal::Stop
@@ -906,37 +922,6 @@ bool	idSessionLocal::IsMultiplayer() {
 	return idAsyncNetwork::IsActive();
 }
 
-
-/*
-===============
-idSessionLocal::EnsureDeathwalkMapExists
-
-HUMANHEAD: the deathwalk map is appended only if its .map and .proc exist
-===============
-*/
-void idSessionLocal::EnsureDeathwalkMapExists( void ) {
-	if ( !ShouldAppendLevel() ) {
-		return;
-	}
-	idStr fileName = GetDeathwalkMapName();
-	fileName.SetFileExtension( "map" );
-	idFile *file = fileSystem->OpenFileRead( fileName );
-	deathwalkMapExists = ( file != NULL );
-	fileSystem->CloseFile( file );
-	if ( !deathwalkMapExists ) {
-		common->Warning( "Not appending deathwalk map.  %s does not exist", fileName.c_str() );
-	}
-	if ( deathwalkMapExists ) {
-		fileName.SetFileExtension( "proc" );
-		file = fileSystem->OpenFileRead( fileName );
-		deathwalkMapExists = ( file != NULL );
-		fileSystem->CloseFile( file );
-		if ( !deathwalkMapExists ) {
-			common->Warning( "Not appending deathwalk map.  %s does not exist", fileName.c_str() );
-		}
-	}
-}
-
 /*
 ================
 idSessionLocal::StartWipe
@@ -1089,24 +1074,6 @@ void idSessionLocal::SaveGUI( int time ) {
 
 /*
 ===============
-idSessionLocal::LoadGUI
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idSessionLocal::LoadGUI( const char *saveKey, const char *keyMaterial, bool keyWide, int time ) {
-	if ( guiSave ) {
-		guiSave->SetStateInt( "messagetype", 2 );
-		guiSave->SetStateString( "saveKey", saveKey ? saveKey : "" );
-		guiSave->SetStateString( "keyMaterial", keyMaterial ? keyMaterial : "" );
-		guiSave->SetStateBool( "keywide", keyWide );
-		guiSave->Redraw( com_frameTime );
-		saveGuiEndTime = time + com_frameTime;
-	}
-}
-
-
-/*
-===============
 idSessionLocal::ClearSaveGui
 HUMANHEAD: written from the Mac binary
 ===============
@@ -1192,30 +1159,6 @@ bool idSessionLocal::ProcessEvent( const sysEvent_t *event ) {
 	return false;
 }
 
-
-/*
-===============
-idSessionLocal::DrawWipeModel
-
-Draw the fade material over everything that has been drawn
-===============
-*/
-void	idSessionLocal::DrawWipeModel() {
-	int		latchedTic = com_ticNumber;
-
-	if (  wipeStartTic >= wipeStopTic ) {
-		return;
-	}
-
-	if ( !wipeHold && latchedTic >= wipeStopTic ) {
-		return;
-	}
-
-	float fade = ( float )( latchedTic - wipeStartTic ) / ( wipeStopTic - wipeStartTic );
-	renderSystem->SetColor4( 1, 1, 1, fade );
-	renderSystem->DrawStretchPic( 0, 0, 640, 480, 0, 0, 1, 1, wipeMaterial );
-}
-
 /*
 ================
 FindUnusedFileName
@@ -1250,9 +1193,7 @@ static void Session_DemoShot_f( const idCmdArgs &args ) {
 		sessLocal.DemoShot( va( "demos/shot_%s.demo", args.Argv(1) ) );
 	}
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_RecordDemo_f
@@ -1266,9 +1207,7 @@ static void Session_RecordDemo_f( const idCmdArgs &args ) {
 		sessLocal.StartRecordingRenderDemo( va( "demos/%s.demo", args.Argv(1) ) );
 	}
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_CompressDemo_f
@@ -1283,9 +1222,7 @@ static void Session_CompressDemo_f( const idCmdArgs &args ) {
 		common->Printf("use: CompressDemo <file> [scheme]\nscheme is the same as com_compressDemo, defaults to 2" );
 	}
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_StopRecordingDemo_f
@@ -1294,9 +1231,7 @@ Session_StopRecordingDemo_f
 static void Session_StopRecordingDemo_f( const idCmdArgs &args ) {
 	sessLocal.StopRecordingRenderDemo();
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_PlayDemo_f
@@ -1307,9 +1242,7 @@ static void Session_PlayDemo_f( const idCmdArgs &args ) {
 		sessLocal.StartPlayingRenderDemoWithSound( va( "demos/%s", args.Argv(1) ) );	// HUMANHEAD
 	}
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_TimeDemo_f
@@ -1320,9 +1253,7 @@ static void Session_TimeDemo_f( const idCmdArgs &args ) {
 		sessLocal.TimeRenderDemo( va( "demos/%s", args.Argv(1) ), ( args.Argc() > 2 ) );
 	}
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_TimeDemoQuit_f
@@ -1365,17 +1296,6 @@ static void Session_AVIDemo_f( const idCmdArgs &args ) {
 }
 #endif
 
-/*
-================
-ResetE3Demos_f
-HUMANHEAD: written from the Mac binary
-================
-*/
-void ResetE3Demos_f( const idCmdArgs &args ) {
-	e3_demoIndex.SetInteger( 0 );
-	e3_rdFadeScreen = 0.0f;
-}
-
 #ifdef _XENON
 /*
 ================
@@ -1406,83 +1326,7 @@ static void Session_ReloadTexture_f( const idCmdArgs &args ) {
 		}
 	}
 }
-
-/*
-================
-vxLoadScreens::Load
-
-Reads the list of loading screens. A line is one of
-	MAP <index> <name>
-	SECTION <title>
-	IMAGE <image>
-	RANGE <first map> <last map>
-	ENTRY <text>
-where the last three belong to the section above them.
-================
-*/
-void vxLoadScreens::Load( const char *fileName ) {
-	idFile *file = fileSystem->OpenFileRead( fileName );
-	char line[256];
-	int read;
-
-	numMaps = 0;
-	numScreens = -1;
-	do {
-		int i;
-		for ( i = 0; i < 256; i++ ) {
-			read = file->ReadChar( line[i] );
-			if ( !read || line[i] == '\n' || line[i] == '\r' ) {
-				line[i] = '\0';
-			}
-			if ( !line[i] ) {
-				break;
-			}
-		}
-		if ( i > 0 ) {
-			idCmdArgs args;
-			args.TokenizeString( line, false );
-			const char *key = args.Argv( 0 );
-			if ( !idStr::Icmp( key, "MAP" ) ) {
-				int num = atoi( args.Argv( 1 ) );
-				maps[num] = args.Argv( 2 );
-				if ( numMaps < num + 1 ) {
-					numMaps = num + 1;
-				}
-			} else if ( !idStr::Icmp( key, "SECTION" ) ) {
-				numScreens++;
-				screens[numScreens].numTexts = 0;
-				screens[numScreens].title = args.Argv( 1 );
-			} else if ( !idStr::Icmp( key, "IMAGE" ) ) {
-				screens[numScreens].image = args.Argv( 1 );
-			} else if ( !idStr::Icmp( key, "RANGE" ) ) {
-				screens[numScreens].firstMap = atoi( args.Argv( 1 ) );
-				screens[numScreens].lastMap = atoi( args.Argv( 2 ) );
-			} else if ( !idStr::Icmp( key, "ENTRY" ) ) {
-				screens[numScreens].texts[screens[numScreens].numTexts] = args.Argv( 1 );
-				screens[numScreens].numTexts++;
-			}
-		}
-	} while ( read );
-	fileSystem->CloseFile( file );
-	numScreens++;
-}
 #endif
-
-/*
-================
-DisplayE3Loading_f
-HUMANHEAD: written from the Mac binary
-================
-*/
-void DisplayE3Loading_f( const idCmdArgs &args ) {
-	console->Close();
-	sessLocal.guiLoading = uiManager->FindGui( "guis/map/loading.gui", true, false, true );
-	sessLocal.guiLoading->SetStateString( "demo", "Loading Demo" );
-	sessLocal.SetGUI( sessLocal.guiLoading, NULL );
-	sessLocal.insideExecuteMapChange = true;
-	sessLocal.UpdateScreen();
-	sessLocal.insideExecuteMapChange = false;
-}
 
 /*
 ================
@@ -1503,9 +1347,7 @@ Session_AVIGame_f
 static void Session_AVIGame_f( const idCmdArgs &args ) {
 	sessLocal.AVIGame( args.Argv(1) );
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_AVICmdDemo_f
@@ -1514,9 +1356,7 @@ Session_AVICmdDemo_f
 static void Session_AVICmdDemo_f( const idCmdArgs &args ) {
 	sessLocal.AVICmdDemo( args.Argv(1) );
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_WriteCmdDemo_f
@@ -1532,9 +1372,7 @@ static void Session_WriteCmdDemo_f( const idCmdArgs &args ) {
 		common->Printf( "usage: writeCmdDemo [demoName]\n" );
 	}
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_PlayCmdDemo_f
@@ -1543,9 +1381,7 @@ Session_PlayCmdDemo_f
 static void Session_PlayCmdDemo_f( const idCmdArgs &args ) {
 	sessLocal.StartPlayingCmdDemo( args.Argv(1) );
 }
-#endif
 
-#ifndef _XENON	// XENON: no demo commands
 /*
 ================
 Session_TimeCmdDemo_f
@@ -1861,7 +1697,6 @@ void idSessionLocal::TimeRenderDemo( const char *demoName, bool twice ) {
 	timeDemo = TD_YES;
 }
 
-
 #ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
@@ -1876,9 +1711,7 @@ void idSessionLocal::BeginAVICapture( const char *demoName ) {
 	aviTicStart = 0;
 	sw->AVIOpen( va( "demos/%s/", aviDemoShortName.c_str() ), aviDemoShortName.c_str() );
 }
-#endif
 
-#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::EndAVICapture
@@ -1905,10 +1738,7 @@ void idSessionLocal::EndAVICapture() {
 
 	aviCaptureMode = false;
 }
-#endif
 
-
-#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::AVIRenderDemo
@@ -1928,9 +1758,7 @@ void idSessionLocal::AVIRenderDemo( const char *_demoName ) {
 	// strange with the nvidia swapbuffers?
 	UpdateScreen();
 }
-#endif
 
-#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::AVICmdDemo
@@ -1941,9 +1769,7 @@ void idSessionLocal::AVICmdDemo( const char *demoName ) {
 
 	BeginAVICapture( demoName ) ;
 }
-#endif
 
-#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ================
 idSessionLocal::AVIGame
@@ -2085,41 +1911,6 @@ void idSessionLocal::StartNewGame( const char *mapName, bool devmap ) {
 }
 
 #ifdef _XENON
-/*
-===============
-idSessionLocal::GetMapNameFromFilename
-
-XENON: the translated name of a map file.
-===============
-*/
-const char *idSessionLocal::GetMapNameFromFilename( const char *mapName ) {
-	if ( mapName != NULL && mapName != "" ) {
-		idStr path = "";
-		if ( !idStr::Cmpn( mapName, "maps", 4 ) ) {
-			mapName += 5;
-		}
-		if ( idStr::Cmpn( mapName, "game", 4 ) ) {
-			path += "game/";
-		}
-		path += mapName;
-		path.BackSlashesToSlashes();
-		int numMaps = fileSystem->GetNumMaps();
-		for ( int i = 0; i < numMaps; i++ ) {
-			const idDict *dict = fileSystem->GetMapDecl( i );
-			idStr mapPath = dict->GetString( "path" );
-			if ( !path.Icmp( mapPath ) ) {
-				const char *name = dict->GetString( "name" );
-				if ( !name[0] ) {
-					name = dict->GetString( "path" );
-				}
-				return common->GetLanguageDict()->GetString( name );
-			}
-		}
-	}
-	common->Printf( "idSessionLocal::GetMapNameFromFilename -> UnknownMap: %s\n", mapName );
-	return common->GetLanguageDict()->GetString( "#str_07186" );
-}
-
 /*
 ===============
 idSessionLocal::UpdateProfile
@@ -2287,7 +2078,7 @@ ID_INLINE int idSessionLocal::ProfileStep( int controller ) {		// name UNVERIFIE
 		if ( !fileSystem->VenomPollContent( controller, &mask ) ) {
 			return false;
 		}
-		xenonUserState.unknown74 = 1;
+		xenonUserState.SetUnknown74( 1 );
 	} else {
 notReady:
 		return false;
@@ -2298,10 +2089,6 @@ notReady:
 	vxStats::GetInstance()->ReadAchievements();
 	xenonUnknownC0 = -1;
 	return true;
-}
-
-int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
-	return ProfileStep( XenonActiveController() );
 }
 
 /*
@@ -2533,9 +2320,7 @@ void idSessionLocal::WriteCmdDemo( const char *demoName, bool save ) {
 
 	fileSystem->CloseFile( cmdDemoFile );
 }
-#endif
 
-#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ===============
 idSessionLocal::StartPlayingCmdDemo
@@ -2571,9 +2356,7 @@ void idSessionLocal::StartPlayingCmdDemo(const char *demoName) {
 	// run one frame to get the view angles correct
 	RunGameTic();
 }
-#endif
 
-#ifndef _XENON	// XENON: no command demos or AVI capture
 /*
 ===============
 idSessionLocal::TimeCmdDemo
@@ -2796,6 +2579,22 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 }
 #endif
 
+
+/*
+===============
+idSessionLocal::GetAutoSaveName
+===============
+*/
+idStr idSessionLocal::GetAutoSaveName( const char *mapName ) const {
+	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, mapName, false );
+	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
+	if ( mapDef ) {
+		mapName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name", mapName ) );
+	}
+	// HUMANHEAD: localized format
+	return va( common->GetLanguageDict()->GetString( "#str_00838" ), mapName );
+}
+
 /*
 ===============
 idSessionLocal::GetBytesNeededForMapLoad
@@ -2822,44 +2621,6 @@ int idSessionLocal::GetBytesNeededForMapLoad( const char *mapName ) {
 	}
 }
 #endif
-
-
-/*
-===============
-idSessionLocal::EmitGameAuth
-we toggled some key state to CDKEY_CHECKING. send a standalone auth packet to validate
-===============
-*/
-void idSessionLocal::EmitGameAuth( void ) {
-	// make sure the auth reply is empty, we use it to indicate an auth reply
-	authMsg.Empty();
-#ifdef _XENON
-	authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;	// XENON: no keys to check
-	common->DPrintf( "authing with the master..\n" );
-#else
-	if ( idAsyncNetwork::client.SendAuthCheck( cdkey_state == CDKEY_CHECKING ? cdkey : NULL,
-#ifdef HUMANHEAD_XP
-		xpkey_state == CDKEY_CHECKING ? xpkey : NULL
-#else
-		NULL	// HUMANHEAD: no expansion key in Prey
-#endif
-		) ) {		
-		authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;
-		common->DPrintf( "authing with the master..\n" );
-	} else {
-		// net is not available
-		common->DPrintf( "sendAuthCheck failed\n" );
-		if ( cdkey_state == CDKEY_CHECKING ) {
-			cdkey_state = CDKEY_OK;
-		}
-#ifdef HUMANHEAD_XP	// HUMANHEAD: no expansion key in Prey
-		if ( xpkey_state == CDKEY_CHECKING ) {
-			xpkey_state = CDKEY_OK;
-		}
-#endif
-	}	
-#endif
-}
 
 /*
 ===============
@@ -2893,22 +2654,6 @@ void idSessionLocal::SetBytesNeededForMapLoad( const char *mapName, int bytesNee
 		declText += "}";
 		mapDef->SetText( declText );
 		mapDef->ReplaceSourceFileText();
-	}
-}
-
-/*
-===============
-idSessionLocal::ClearSubtitles
-
-XENON: inlined. The loop has to come from a function: a loop written in LoadMapChange makes the linker inline the calls
-behind it, which retail does not. Name UNVERIFIED
-===============
-*/
-void idSessionLocal::ClearSubtitles( void ) {
-	for ( int i = 0; i < 4; i++ ) {
-		subtitles[i].unknown00 = 0;
-		subtitles[i].endTime = 0;
-		subtitles[i].alpha = 0.0f;
 	}
 }
 
@@ -3048,7 +2793,7 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 		fileSystem->VenomStartContent( controller );
 		while ( !fileSystem->VenomPollContent( controller, &mask ) ) {
 		}
-		xenonUserState.unknown74 = 1;
+		xenonUserState.SetUnknown74( 1 );
 	}
 
 	// free everything the last map used before loading this one
@@ -3953,40 +3698,6 @@ idStr idSessionLocal::GetLastQuickSave( void ) {
 
 /*
 ===============
-idSessionLocal::GetLastSave
-HUMANHEAD: written from the Mac binary. Returns the newest save game.
-===============
-*/
-idStr idSessionLocal::GetLastSave( void ) {
-	idStr name;
-	idStr path;
-	idStr newest;
-
-	ID_TIME_T newestTime = 0;
-	idFileList *files = fileSystem->ListFiles( "savegames", ".save", false, false, NULL );
-	if ( !files || !files->GetNumFiles() ) {
-		return "";
-	}
-	for ( int i = 0; i < files->GetNumFiles(); i++ ) {
-		name = files->GetFile( i );
-		path = "savegames/" + name;
-
-		ID_TIME_T timeStamp;
-		int length = fileSystem->ReadFile( path, NULL, &timeStamp );
-		if ( length == -1 ) {
-			common->Warning( "GetLastSave was a given a savefile that doesn't exist:  %s\n", path.c_str() );
-			continue;
-		}
-		if ( timeStamp > newestTime ) {
-			newestTime = timeStamp;
-			newest = name;
-		}
-	}
-	return newest;
-}
-
-/*
-===============
 idSessionLocal::LoadGame
 ===============
 */
@@ -4448,6 +4159,30 @@ void idSessionLocal::PacifierUpdate() {
 	idAsyncNetwork::server.PacifierUpdate();
 }
 
+
+/*
+===============
+idSessionLocal::DrawWipeModel
+
+Draw the fade material over everything that has been drawn
+===============
+*/
+void	idSessionLocal::DrawWipeModel() {
+	int		latchedTic = com_ticNumber;
+
+	if (  wipeStartTic >= wipeStopTic ) {
+		return;
+	}
+
+	if ( !wipeHold && latchedTic >= wipeStopTic ) {
+		return;
+	}
+
+	float fade = ( float )( latchedTic - wipeStartTic ) / ( wipeStopTic - wipeStartTic );
+	renderSystem->SetColor4( 1, 1, 1, fade );
+	renderSystem->DrawStretchPic( 0, 0, 640, 480, 0, 0, 1, 1, wipeMaterial );
+}
+
 /*
 ===============
 idSessionLocal::DrawSaveGUI
@@ -4620,6 +4355,22 @@ void idSessionLocal::Draw() {
 	if ( !fullConsole ) {
 		console->Draw( false );
 	}
+}
+
+/*
+================
+DisplayE3Loading_f
+HUMANHEAD: written from the Mac binary
+================
+*/
+void DisplayE3Loading_f( const idCmdArgs &args ) {
+	console->Close();
+	sessLocal.guiLoading = uiManager->FindGui( "guis/map/loading.gui", true, false, true );
+	sessLocal.guiLoading->SetStateString( "demo", "Loading Demo" );
+	sessLocal.SetGUI( sessLocal.guiLoading, NULL );
+	sessLocal.insideExecuteMapChange = true;
+	sessLocal.UpdateScreen();
+	sessLocal.insideExecuteMapChange = false;
 }
 
 /*
@@ -5067,6 +4818,8 @@ void idSessionLocal::RunGameTic() {
 	}
 }
 
+static void ResetE3Demos_f( const idCmdArgs &args );
+
 /*
 ===============
 idSessionLocal::Init
@@ -5320,80 +5073,6 @@ void idSessionLocal::SetPlayingSoundWorld( bool pause ) {
 
 /*
 ===============
-idSessionLocal::SetDeathwalkMapForMap
-
-HUMANHEAD: reads the deathwalk map name from the map's mapDef
-===============
-*/
-void idSessionLocal::SetDeathwalkMapForMap( void ) {
-	const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
-	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, mapName, false ) );
-	if ( !mapDef ) {
-		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
-	}
-	if ( mapDef ) {
-		deathwalkMap = mapDef->dict.GetString( "deathwalkmap" );
-	}
-	common->Printf( "Map: %s uses deathwalk map: %s\n", mapName, deathwalkMap );
-	if ( !idStr::Icmp( deathwalkMap, "none" ) ) {
-		deathwalkMap = NULL;
-	}
-	deathwalkMapExists = ( deathwalkMap != NULL );
-}
-
-/*
-===============
-idSessionLocal::PlayLoadingMusic
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idSessionLocal::PlayLoadingMusic( void ) {
-	if ( !g_levelLoadMusic.GetBool() ) {
-		return;
-	}
-	const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
-	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, mapName, false ) );
-	if ( !mapDef ) {
-		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
-	}
-	idStr music = mapDef->dict.GetString( "snd_loadmusic" );
-#ifdef _XENON
-	music = "Venom_LoadLoop";	// XENON: one loading loop for every map
-#endif
-	if ( soundSystem && music.Length() ) {
-		loadingMusicPlaying = true;
-		SetPlayingSoundWorld( false );
-		soundSystem->SetMute( false );
-		if ( menuSoundWorld ) {
-			if ( menuSoundWorld->IsPaused() ) {
-				menuSoundWorld->UnPause();
-			}
-			int readCount = fileSystem->GetReadCount();
-			menuSoundWorld->PlayShaderDirectly( music, -1 );
-			fileSystem->SetReadCount( readCount );
-		}
-	}
-	common->Printf( "Map: %s plays music: %s\n", mapName, music.c_str() );
-}
-
-
-/*
-===============
-idSessionLocal::GetAutoSaveName
-===============
-*/
-idStr idSessionLocal::GetAutoSaveName( const char *mapName ) const {
-	const idDecl *mapDecl = declManager->FindType( DECL_MAPDEF, mapName, false );
-	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( mapDecl );
-	if ( mapDef ) {
-		mapName = common->GetLanguageDict()->GetString( mapDef->dict.GetString( "name", mapName ) );
-	}
-	// HUMANHEAD: localized format
-	return va( common->GetLanguageDict()->GetString( "#str_00838" ), mapName );
-}
-
-/*
-===============
 idSessionLocal::TimeHitch
 
 this is used by the sound system when an OnDemand sound is loaded, so the game action
@@ -5498,38 +5177,6 @@ void idSessionLocal::ToggleHelp( void ) {
 			SetHelp( true );
 		} else if ( guiActive == guiHelp ) {
 			SetHelp( false );
-		}
-	}
-}
-
-/*
-===============
-idSessionLocal::SetHelp
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idSessionLocal::SetHelp( bool help ) {
-	if ( help ) {
-		SetGUI( guiHelp, NULL );
-		guiHelp->SetKeyBindingNames();
-
-		idStr lang = cvarSystem->GetCVarString( "sys_lang" );
-		const char *languages[] = { "english", "spanish", "italian", "german", "french", "russian", "polish", "korean", "japanese", "chinese", NULL };
-		int language = -1;
-		for ( int i = 0; languages[i]; i++ ) {
-			if ( !idStr::Icmp( lang, languages[i] ) ) {
-				language = i;
-			}
-		}
-		guiHelp->SetStateInt( "language", language );
-
-		if ( sw && !sw->IsPaused() ) {
-			sw->Pause();
-		}
-	} else {
-		SetGUI( NULL, NULL );
-		if ( sw && sw->IsPaused() ) {
-			sw->UnPause();
 		}
 	}
 }
@@ -5645,6 +5292,50 @@ void idSessionLocal::EmitClientAuth( void ) {
 
 // digits to letters table
 #define CDKEY_DIGITS "TWSBJCGD7PA23RLH"
+
+#ifdef _XENON
+int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
+	return ProfileStep( XenonActiveController() );
+}
+#endif
+
+
+/*
+===============
+idSessionLocal::EmitGameAuth
+we toggled some key state to CDKEY_CHECKING. send a standalone auth packet to validate
+===============
+*/
+void idSessionLocal::EmitGameAuth( void ) {
+	// make sure the auth reply is empty, we use it to indicate an auth reply
+	authMsg.Empty();
+#ifdef _XENON
+	authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;	// XENON: no keys to check
+	common->DPrintf( "authing with the master..\n" );
+#else
+	if ( idAsyncNetwork::client.SendAuthCheck( cdkey_state == CDKEY_CHECKING ? cdkey : NULL,
+#ifdef HUMANHEAD_XP
+		xpkey_state == CDKEY_CHECKING ? xpkey : NULL
+#else
+		NULL	// HUMANHEAD: no expansion key in Prey
+#endif
+		) ) {		
+		authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;
+		common->DPrintf( "authing with the master..\n" );
+	} else {
+		// net is not available
+		common->DPrintf( "sendAuthCheck failed\n" );
+		if ( cdkey_state == CDKEY_CHECKING ) {
+			cdkey_state = CDKEY_OK;
+		}
+#ifdef HUMANHEAD_XP	// HUMANHEAD: no expansion key in Prey
+		if ( xpkey_state == CDKEY_CHECKING ) {
+			xpkey_state = CDKEY_OK;
+		}
+#endif
+	}	
+#endif
+}
 
 /*
 ================
@@ -5804,11 +5495,74 @@ bool idSessionLocal::CDKeysAreValid( bool strict ) {
 
 /*
 ===============
+idSessionLocal::GetLastSave
+HUMANHEAD: written from the Mac binary. Returns the newest save game.
+===============
+*/
+idStr idSessionLocal::GetLastSave( void ) {
+	idStr name;
+	idStr path;
+	idStr newest;
+
+	ID_TIME_T newestTime = 0;
+	idFileList *files = fileSystem->ListFiles( "savegames", ".save", false, false, NULL );
+	if ( !files || !files->GetNumFiles() ) {
+		return "";
+	}
+	for ( int i = 0; i < files->GetNumFiles(); i++ ) {
+		name = files->GetFile( i );
+		path = "savegames/" + name;
+
+		ID_TIME_T timeStamp;
+		int length = fileSystem->ReadFile( path, NULL, &timeStamp );
+		if ( length == -1 ) {
+			common->Warning( "GetLastSave was a given a savefile that doesn't exist:  %s\n", path.c_str() );
+			continue;
+		}
+		if ( timeStamp > newestTime ) {
+			newestTime = timeStamp;
+			newest = name;
+		}
+	}
+	return newest;
+}
+
+/*
+===============
 idSessionLocal::WaitingForGameAuth
 ===============
 */
 bool idSessionLocal::WaitingForGameAuth( void ) {
 	return authEmitTimeout != 0;
+}
+
+
+/*
+===============
+idSessionLocal::LoadGUI
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idSessionLocal::LoadGUI( const char *saveKey, const char *keyMaterial, bool keyWide, int time ) {
+	if ( guiSave ) {
+		guiSave->SetStateInt( "messagetype", 2 );
+		guiSave->SetStateString( "saveKey", saveKey ? saveKey : "" );
+		guiSave->SetStateString( "keyMaterial", keyMaterial ? keyMaterial : "" );
+		guiSave->SetStateBool( "keywide", keyWide );
+		guiSave->Redraw( com_frameTime );
+		saveGuiEndTime = time + com_frameTime;
+	}
+}
+
+/*
+================
+ResetE3Demos_f
+HUMANHEAD: written from the Mac binary
+================
+*/
+void ResetE3Demos_f( const idCmdArgs &args ) {
+	e3_demoIndex.SetInteger( 0 );
+	e3_rdFadeScreen = 0.0f;
 }
 
 /*
@@ -5851,6 +5605,38 @@ void idSessionLocal::CDKeysAuthReply( bool valid, const char *auth_msg ) {
 
 /*
 ===============
+idSessionLocal::SetHelp
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idSessionLocal::SetHelp( bool help ) {
+	if ( help ) {
+		SetGUI( guiHelp, NULL );
+		guiHelp->SetKeyBindingNames();
+
+		idStr lang = cvarSystem->GetCVarString( "sys_lang" );
+		const char *languages[] = { "english", "spanish", "italian", "german", "french", "russian", "polish", "korean", "japanese", "chinese", NULL };
+		int language = -1;
+		for ( int i = 0; languages[i]; i++ ) {
+			if ( !idStr::Icmp( lang, languages[i] ) ) {
+				language = i;
+			}
+		}
+		guiHelp->SetStateInt( "language", language );
+
+		if ( sw && !sw->IsPaused() ) {
+			sw->Pause();
+		}
+	} else {
+		SetGUI( NULL, NULL );
+		if ( sw && sw->IsPaused() ) {
+			sw->UnPause();
+		}
+	}
+}
+
+/*
+===============
 idSessionLocal::GetCurrentMapName
 ===============
 */
@@ -5878,75 +5664,6 @@ const char *idSessionLocal::GetAuthMsg( void ) {
 
 
 /*
-===================
-Session_PromptKey_f
-===================
-*/
-static void Session_PromptKey_f( const idCmdArgs &args ) {
-	const char	*retkey;
-	bool		valid[ 2 ];
-	static bool recursed = false;
-
-	if ( recursed ) {
-		common->Warning( "promptKey recursed - aborted" );
-		return;
-	}
-	recursed = true;
-
-	do {
-		// in case we're already waiting for an auth to come back to us ( may happen exceptionally )
-		if ( sessLocal.MaybeWaitOnCDKey() ) {
-			if ( sessLocal.CDKeysAreValid( true ) ) {
-				recursed = false;
-				return;
-			}
-		}
-		// the auth server may have replied and set an error message, otherwise use a default
-		const char *prompt_msg = sessLocal.GetAuthMsg();
-		if ( prompt_msg[ 0 ] == '\0' ) {
-			prompt_msg = common->GetLanguageDict()->GetString( "#str_04308" );
-		}
-		retkey = sessLocal.MessageBox( MSG_CDKEY, prompt_msg, common->GetLanguageDict()->GetString( "#str_04305" ), true, NULL, NULL, true );
-		if ( retkey ) {
-			if ( sessLocal.CheckKey( retkey, false, valid ) ) {
-				// if all went right, then we may have sent an auth request to the master ( unless the prompt is used during a net connect )
-				bool canExit = true;
-				if ( sessLocal.MaybeWaitOnCDKey() ) {
-					// wait on auth reply, and got denied, prompt again
-					if ( !sessLocal.CDKeysAreValid( true ) ) {
-						// server says key is invalid - MaybeWaitOnCDKey was interrupted by a CDKeysAuthReply call, which has set the right error message
-						// the invalid keys have also been cleared in the process
-						sessLocal.MessageBox( MSG_OK, sessLocal.GetAuthMsg(), common->GetLanguageDict()->GetString( "#str_04310" ), true, NULL, NULL, true );
-						canExit = false;
-					}
-				}
-				if ( canExit ) {
-#ifndef _XENON
-					// make sure that's saved on file
-					sessLocal.WriteCDKey();
-#endif
-					sessLocal.MessageBox( MSG_OK, common->GetLanguageDict()->GetString( "#str_04307" ), common->GetLanguageDict()->GetString( "#str_04305" ), true, NULL, NULL, true );
-					break;
-				}
-			} else {
-				// offline check sees key invalid
-				// build a message about keys being wrong. do not attempt to change the current key state though
-				// ( the keys may be valid, but user would have clicked on the dialog anyway, that kind of thing )
-				idStr msg;
-				idAsyncNetwork::BuildInvalidKeyMsg( msg, valid );
-				sessLocal.MessageBox( MSG_OK, msg, common->GetLanguageDict()->GetString( "#str_04310" ), true, NULL, NULL, true );
-			}
-		} else if ( args.Argc() == 2 && idStr::Icmp( args.Argv(1), "force" ) == 0 ) {
-			// cancelled in force mode
-			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "quit\n" );
-			cmdSystem->ExecuteCommandBuffer();
-		}
-	} while ( retkey );
-	recursed = false;
-}
-
-
-/*
 ===============
 idSessionLocal::ShouldAppendLevel
 
@@ -5961,4 +5678,2049 @@ bool idSessionLocal::ShouldAppendLevel( void ) {
 		return false;
 	}
 	return deathwalkMapExists;
+}
+
+
+/*
+===============================================================================
+
+	Venom's saved games and leaderboards; see vxSaveGame.h. Retail has them, the player list and the classes below
+	in this file: their functions stand between idSessionLocal's by call depth. Names are UNVERIFIED.
+
+===============================================================================
+*/
+
+
+static const DWORD		profileSettingIds[] = { XPROFILE_TITLE_SPECIFIC1 };
+DWORD					selectorCookie = 1;		// 0x82994AC8
+
+DWORD					xenonProfileSize;			// 0x829D4DC0
+static XUID				statsXuids[VX_LEADERBOARD_ROWS + 1];
+XUSER_READ_PROFILE_SETTING_RESULT *	xenonProfileResult;	// 0x829D4D64
+XOVERLAPPED				xenonProfileOverlapped;
+
+
+/*
+=================
+ActiveController
+=================
+*/
+ID_INLINE int ActiveController( void ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	return controller;
+}
+
+/*
+=================
+vxSaveGame::CreateAutosave
+
+Reserves the space of the autosave
+=================
+*/
+__declspec( noinline )	// retail keeps the call; the source form is a guess
+void vxSaveGame::CreateAutosave( int size ) {
+	XCONTENT_DATA	data;
+	ULARGE_INTEGER	contentSize;
+
+	if ( state == -1 ) {
+		bufferSize = VX_SAVE_SIZE;
+		contentSize.HighPart = 0;
+		contentSize.LowPart = VX_SAVE_SIZE;
+		data.dwContentType = XCONTENTTYPE_SAVEDGAME;
+		data.DeviceID = autosaveDevice;
+		swprintf( data.szDisplayName, L"%S", common->GetLanguageDict()->GetString( "#str_16386" ) );
+		sprintf( data.szFileName, "save8" );
+		int controller = ActiveController();
+		memset( &overlapped, 0, sizeof( overlapped ) );
+		XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &overlapped );
+		state = 1;
+	}
+}
+
+/*
+=================
+vxSaveGame::GetSlotDate
+=================
+*/
+void vxSaveGame::GetSlotDate( int slot, WCHAR *text ) {
+	SYSTEMTIME	time;
+
+	if ( !content[slot].szDisplayName[0] ) {
+		text[0] = 0;
+		return;
+	}
+	if ( !wcscmp( content[slot].szDisplayName, L"damaged" ) ) {
+		swprintf( text, L"%S", common->GetLanguageDict()->GetString( "#str_16379" ) );
+		return;
+	}
+	FileTimeToSystemTime( &saveTimes[slot], &time );
+	if ( XGetGameRegion() == XC_GAME_REGION_NA_ALL ) {
+		swprintf( text, L"%d/%d/%02d - %d:%02d", time.wMonth, time.wDay, time.wYear % 100, time.wHour, time.wMinute );
+	} else {
+		swprintf( text, L"%d/%d/%02d - %d:%02d", time.wDay, time.wMonth, time.wYear % 100, time.wHour, time.wMinute );
+	}
+}
+
+/*
+=================
+vxSaveGame::StartSave
+=================
+*/
+void vxSaveGame::StartSave( int slot, int size, const char *mapName ) {
+	XCONTENT_DATA	data;
+	ULARGE_INTEGER	contentSize;
+
+	xenonSaveGame.bufferSize = size;
+	int number = slot + 1;
+	contentSize.HighPart = 0;
+	contentSize.LowPart = VX_SAVE_SIZE;
+	data.dwContentType = XCONTENTTYPE_SAVEDGAME;
+	xenonSaveGame.loadDevice = data.DeviceID = xenonSaveGame.device;
+	if ( number == VX_AUTOSAVE_SLOT + 1 ) {
+		swprintf( data.szDisplayName, L"%S - %S", common->GetLanguageDict()->GetString( "#str_16386" ), mapName );
+		xenonSaveGame.autosavePending = 1;
+	} else {
+		swprintf( data.szDisplayName, L"%S %d - %S", common->GetLanguageDict()->GetString( "#str_16388" ), number, mapName );
+	}
+	sprintf( data.szFileName, "save%d", number );
+	int controller = ActiveController();
+	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
+	XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &xenonSaveGame.overlapped );
+	xenonSaveGame.state = 1;
+}
+
+/*
+=================
+vxSaveGame::SkillText
+=================
+*/
+const char *vxSaveGame::SkillText( int skill ) {
+	int num;
+
+	if ( skill == 0 ) {
+		num = 16425;
+	} else if ( skill == 1 || skill == 2 ) {
+		num = 16424;
+	} else if ( skill < 6 ) {
+		num = 16423;
+	} else if ( skill < 11 ) {
+		num = 16422;
+	} else if ( skill < 16 ) {
+		num = 16421;
+	} else if ( skill < 21 ) {
+		num = 16420;
+	} else if ( skill < 26 ) {
+		num = 16419;
+	} else if ( skill < 31 ) {
+		num = 16418;
+	} else if ( skill < 36 ) {
+		num = 16417;
+	} else {
+		num = 16452 - skill;
+	}
+	const char *text = va( "#str_%05d", num );
+	return common->GetLanguageDict()->GetString( text );
+}
+
+/*
+=================
+vxSaveGame::vxSaveGame
+=================
+*/
+vxSaveGame::vxSaveGame( void ) {
+	numContent = 0;
+	enumerating = 0;
+	state = -1;
+	autosaveDevice = 0;
+	autosavePending = 0;
+	loadDevice = -1;
+}
+
+/*
+=================
+vxSaveGame::PollSlotNames
+
+Sorts the enumerated saves into their slots, then opens each to read its map name and date
+=================
+*/
+int vxSaveGame::PollSlotNames( void ) {
+	DWORD	result;
+
+	if ( !enumerating ) {
+		return 0;
+	}
+	int controller = ActiveController();
+	bool done = false;
+	while ( !done ) {
+		if ( state == 0 ) {
+			if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+				break;
+			}
+			XGetOverlappedResult( &overlapped, &numContent, FALSE );
+			for ( int i = 0; i < VX_MAX_SAVES + 1; i++ ) {
+				slots[i].szDisplayName[0] = 0;
+			}
+			for ( int i = 0; i < numContent; i++ ) {
+				const char *name = content[i].szFileName;
+				int number = atoi( &name[4] );
+				if ( number == 0 && !strcmp( "save0", name ) ) {
+					slots[VX_MAX_SAVES] = content[i];
+				} else {
+					slots[number - 1] = content[i];
+				}
+			}
+			for ( int i = 0; i < VX_MAX_SAVES + 1; i++ ) {
+				content[i] = slots[i];
+			}
+			state = 1;
+			break;
+		} else if ( state != VX_MAX_SAVES + 1 ) {
+			if ( state > VX_MAX_SAVES + 1 ) {
+				if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+					break;
+				}
+				int i = state - 51;
+				if ( XGetOverlappedResult( &overlapped, &result, FALSE ) == ERROR_FUNCTION_FAILED ) {
+					wcscpy( content[i].szDisplayName, L"damaged" );
+					state -= 49;
+					continue;
+				}
+				HANDLE handle = CreateFile( "savedrive:\\mapdata.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+				if ( handle != INVALID_HANDLE_VALUE ) {
+					FILETIME	time;
+					char		mapName[60];
+					DWORD		read;
+	
+					GetFileTime( handle, NULL, NULL, &time );
+					FileTimeToLocalFileTime( &time, &saveTimes[i] );
+					ReadFile( handle, mapName, sizeof( mapName ), &read, NULL );
+					CloseHandle( handle );
+					mapNames[i] = mapName;
+				} else {
+					wcscpy( content[i].szDisplayName, L"" );
+				}
+				XContentClose( "savedrive", NULL );
+				state -= 49;
+			} else {
+				int i = state - 1;
+				if ( content[i].szDisplayName[0] ) {
+					memset( &overlapped, 0, sizeof( overlapped ) );
+					XContentCreate( controller, "savedrive", &content[i], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &overlapped );
+					state += 50;
+					return 0;
+				}
+				state++;
+			}
+		} else {
+			CloseHandle( enumerator );
+			enumerating = 0;
+			state = -1;
+			return 1;
+		}
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::PollLeaderboard
+=================
+*/
+int vxSaveGame::PollLeaderboard( void ) {
+	if ( state == 0 ) {
+		DWORD count;
+		if ( !XHasOverlappedIoCompleted( &overlapped ) || GetTickCount() <= statsTime + 500 ) {
+			return -1;
+		}
+		if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
+			CloseHandle( enumerator );
+			delete[] (byte *)stats;
+			state = 99;
+			return -1;
+		}
+		int total = stats->pViews[0].dwTotalViewRows;
+		totalRows = total;
+		count = stats->pViews[0].dwNumRows;
+		if ( count == 0 && stats->pViews[0].dwTotalViewRows > 0 ) {
+			// the local player is not on this leaderboard: show its end
+			readLocalRow = false;
+			CloseHandle( enumerator );
+			delete[] (byte *)stats;
+			if ( total < VX_LEADERBOARD_ROWS ) {
+				total = VX_LEADERBOARD_ROWS;
+			}
+			XUserCreateStatsEnumeratorByRank( 0, total - 9, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+			XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+			return -1;
+		}
+		if ( count < VX_LEADERBOARD_ROWS && stats->pViews[0].dwTotalViewRows > 9 ) {
+			CloseHandle( enumerator );
+			delete[] (byte *)stats;
+			XUserCreateStatsEnumeratorByRank( 0, total - 9, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+			XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+			return -1;
+		}
+		for ( int i = 0; i < count; i++ ) {
+			rows[i].xuid = stats->pViews[0].pRows[i].xuid;
+			rows[i].name = stats->pViews[0].pRows[i].szGamertag;
+			rows[i].rating = stats->pViews[0].pRows[i].i64Rating;
+			rows[i].rank = stats->pViews[0].pRows[i].dwRank;
+			rows[i].column1 = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
+			rows[i].column2 = stats->pViews[0].pRows[i].pColumns[1].Value.i64Data;
+			rows[i].column3 = stats->pViews[0].pRows[i].pColumns[2].Value.i64Data;
+			rows[i].column4 = stats->pViews[0].pRows[i].pColumns[3].Value.i64Data;
+			rows[i].column5 = stats->pViews[0].pRows[i].pColumns[4].Value.i64Data;
+			rows[i].column6 = stats->pViews[0].pRows[i].pColumns[5].Value.i64Data;
+			rows[i].column7 = stats->pViews[0].pRows[i].pColumns[6].Value.i64Data;
+			rows[i].skill = 0;
+		}
+		numRows = count;
+
+		char name[32];
+		int controller = ActiveController();
+		XUserGetXUID( controller, &rows[VX_LEADERBOARD_ROWS].xuid );
+		XUserGetName( controller, name, sizeof( name ) );
+		rows[VX_LEADERBOARD_ROWS].name = name;
+		rows[VX_LEADERBOARD_ROWS].rating = 0;
+		rows[VX_LEADERBOARD_ROWS].rank = 0;
+		rows[VX_LEADERBOARD_ROWS].column1 = 0;
+		rows[VX_LEADERBOARD_ROWS].column2 = 0;
+		rows[VX_LEADERBOARD_ROWS].column3 = 0;
+		rows[VX_LEADERBOARD_ROWS].column4 = 0;
+		rows[VX_LEADERBOARD_ROWS].column5 = 0;
+		rows[VX_LEADERBOARD_ROWS].column6 = 0;
+		rows[VX_LEADERBOARD_ROWS].column7 = 0;
+		rows[VX_LEADERBOARD_ROWS].skill = 50;
+		if ( count > 0 ) {
+			firstRow = rows[0].rank - 1;
+		}
+		CloseHandle( enumerator );
+		delete[] (byte *)stats;
+		if ( readLocalRow ) {
+			statsTime = GetTickCount();
+			state = 6;
+			return -1;
+		}
+		state = 5;
+		return -1;
+	}
+
+	if ( state == 1 ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
+			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
+				CloseHandle( enumerator );
+				delete[] (byte *)stats;
+				state = 99;
+				return -1;
+			}
+			count = stats->pViews[0].dwNumRows;
+			if ( count > 0 ) {
+				rows[VX_LEADERBOARD_ROWS].xuid = stats->pViews[0].pRows[0].xuid;
+				rows[VX_LEADERBOARD_ROWS].name = stats->pViews[0].pRows[0].szGamertag;
+				rows[VX_LEADERBOARD_ROWS].rating = stats->pViews[0].pRows[0].i64Rating;
+				rows[VX_LEADERBOARD_ROWS].rank = stats->pViews[0].pRows[0].dwRank;
+				rows[VX_LEADERBOARD_ROWS].column1 = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column2 = stats->pViews[0].pRows[0].pColumns[1].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column3 = stats->pViews[0].pRows[0].pColumns[2].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column4 = stats->pViews[0].pRows[0].pColumns[3].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column5 = stats->pViews[0].pRows[0].pColumns[4].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column6 = stats->pViews[0].pRows[0].pColumns[5].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column7 = stats->pViews[0].pRows[0].pColumns[6].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].skill = 0;
+			}
+			CloseHandle( enumerator );
+			delete[] (byte *)stats;
+			state = 5;
+		}
+		return -1;
+	}
+
+	if ( state == 2 ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
+			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
+				CloseHandle( enumerator );
+				delete[] (byte *)stats;
+				state = 99;
+				return -1;
+			}
+			rows[VX_LEADERBOARD_ROWS].skill = stats->pViews[0].pRows[0].pColumns[0].Value.i64Data;
+			count = stats->pViews[0].dwNumRows;
+			for ( int i = 1; i < count; i++ ) {
+				rows[i - 1].skill = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
+			}
+			delete[] (byte *)stats;
+			state = 97;
+		}
+		return -1;
+	}
+
+	if ( state == 3 ) {
+		if ( !enumerator || XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
+			if ( enumerator ) {
+				DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
+				if ( result == ERROR_FUNCTION_FAILED && count == 0 ) {
+					// no friends
+					CloseHandle( enumerator );
+					enumerator = NULL;
+				} else if ( result != ERROR_SUCCESS ) {
+					CloseHandle( enumerator );
+					delete[] (byte *)stats;
+					state = 99;
+					return -1;
+				}
+			}
+			char name[32];
+			int controller = ActiveController();
+			XUserGetXUID( controller, &rows[VX_LEADERBOARD_ROWS].xuid );
+			XUserGetName( controller, name, sizeof( name ) );
+			rows[VX_LEADERBOARD_ROWS].name = name;
+			rows[VX_LEADERBOARD_ROWS].rating = 0;
+			rows[VX_LEADERBOARD_ROWS].rank = 0;
+			rows[VX_LEADERBOARD_ROWS].column1 = 0;
+			rows[VX_LEADERBOARD_ROWS].column2 = 0;
+			rows[VX_LEADERBOARD_ROWS].column3 = 0;
+			rows[VX_LEADERBOARD_ROWS].column4 = 0;
+			rows[VX_LEADERBOARD_ROWS].column5 = 0;
+			rows[VX_LEADERBOARD_ROWS].column6 = 0;
+			rows[VX_LEADERBOARD_ROWS].column7 = 0;
+			rows[VX_LEADERBOARD_ROWS].skill = 50;
+			if ( enumerator ) {
+				XGetOverlappedResult( &overlapped, &count, FALSE );
+				numFriends = count;
+				friends = new XUID[count + 1];
+				for ( int i = 0; i < numFriends; i++ ) {
+					friends[i] = ( (XONLINE_FRIEND *)stats )[i].xuid;
+				}
+				CloseHandle( enumerator );
+				delete[] (byte *)stats;
+			} else {
+				numFriends = 0;
+				friends = new XUID[1];
+			}
+			XUserGetXUID( controller, &friends[numFriends] );
+			numFriends++;
+			statsTime = GetTickCount();
+			state = 7;
+		}
+		return -1;
+	}
+
+	if ( state == 4 ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD count;
+			delete[] friends;
+			if ( XGetOverlappedResult( &overlapped, &count, FALSE ) != ERROR_SUCCESS ) {
+				delete[] (byte *)stats;
+				state = 99;
+				return -1;
+			}
+			totalRows = stats->pViews[0].dwTotalViewRows;
+			DWORD result = XGetOverlappedResult( &overlapped, &count, FALSE );
+			if ( result != ERROR_SUCCESS ) {
+				common->Printf( "Error in stats retrieval : %d, %d\n", result, XGetOverlappedExtendedError( &overlapped ) );
+			}
+			count = stats->pViews[0].dwNumRows;
+			if ( count ) {
+				rows[VX_LEADERBOARD_ROWS].xuid = stats->pViews[0].pRows[count - 1].xuid;
+				rows[VX_LEADERBOARD_ROWS].name = stats->pViews[0].pRows[count - 1].szGamertag;
+				rows[VX_LEADERBOARD_ROWS].rating = stats->pViews[0].pRows[count - 1].i64Rating;
+				rows[VX_LEADERBOARD_ROWS].rank = stats->pViews[0].pRows[count - 1].dwRank;
+				rows[VX_LEADERBOARD_ROWS].column1 = stats->pViews[0].pRows[count - 1].pColumns[0].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column2 = stats->pViews[0].pRows[count - 1].pColumns[1].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column3 = stats->pViews[0].pRows[count - 1].pColumns[2].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column4 = stats->pViews[0].pRows[count - 1].pColumns[3].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column5 = stats->pViews[0].pRows[count - 1].pColumns[4].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column6 = stats->pViews[0].pRows[count - 1].pColumns[5].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].column7 = stats->pViews[0].pRows[count - 1].pColumns[6].Value.i64Data;
+				rows[VX_LEADERBOARD_ROWS].skill = 0;
+
+				if ( count > 1 ) {
+					// players without a rank go last
+					for ( int i = 0; i < count; i++ ) {
+						if ( stats->pViews[0].pRows[i].dwRank == 0 ) {
+							stats->pViews[0].pRows[i].dwRank = -1;
+						}
+					}
+					for ( int i = 0; i < count - 1; i++ ) {
+						for ( int j = i + 1; j < count; j++ ) {
+							if ( stats->pViews[0].pRows[j].dwRank < stats->pViews[0].pRows[i].dwRank ) {
+								XUSER_STATS_ROW temp = stats->pViews[0].pRows[j];
+								stats->pViews[0].pRows[j] = stats->pViews[0].pRows[i];
+								stats->pViews[0].pRows[i] = temp;
+							}
+						}
+					}
+				}
+
+				if ( firstRow > (int)( count - 11 ) ) {
+					firstRow = count - 11;
+				}
+				if ( firstRow < 0 ) {
+					firstRow = 0;
+				}
+				numRows = 0;
+				for ( int i = firstRow; numRows < VX_LEADERBOARD_ROWS && i != count; i++ ) {
+					if ( stats->pViews[0].pRows[i].dwRank == -1 ) {
+						continue;
+					}
+					rows[numRows].xuid = stats->pViews[0].pRows[i].xuid;
+					rows[numRows].name = stats->pViews[0].pRows[i].szGamertag;
+					rows[numRows].rating = stats->pViews[0].pRows[i].i64Rating;
+					rows[numRows].rank = stats->pViews[0].pRows[i].dwRank;
+					rows[numRows].column1 = stats->pViews[0].pRows[i].pColumns[0].Value.i64Data;
+					rows[numRows].column2 = stats->pViews[0].pRows[i].pColumns[1].Value.i64Data;
+					rows[numRows].column3 = stats->pViews[0].pRows[i].pColumns[2].Value.i64Data;
+					rows[numRows].column4 = stats->pViews[0].pRows[i].pColumns[3].Value.i64Data;
+					rows[numRows].column5 = stats->pViews[0].pRows[i].pColumns[4].Value.i64Data;
+					rows[numRows].column6 = stats->pViews[0].pRows[i].pColumns[5].Value.i64Data;
+					rows[numRows].column7 = stats->pViews[0].pRows[i].pColumns[6].Value.i64Data;
+					rows[numRows].skill = 0;
+					numRows++;
+				}
+				delete[] (byte *)stats;
+				state = 5;
+			} else {
+				delete[] (byte *)stats;
+				rows[VX_LEADERBOARD_ROWS].rank = 0;
+				state = 97;
+			}
+		}
+		return -1;
+	}
+
+	if ( state == 5 ) {
+		if ( leaderboardFlags & VX_LB_UNRANKED ) {
+			state = 97;
+		} else {
+			memset( &statsSpec, 0, sizeof( statsSpec ) );
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			if ( leaderboardFlags & VX_LB_BOARD_A ) {
+				statsSpec.dwViewId = 0xFFFF0002;
+			} else {
+				statsSpec.dwViewId = 0xFFFF0003;
+			}
+			statsSpec.rgwColumnIds[0] = 61;
+			statsSpec.dwNumColumnIds = 1;
+			XUserGetXUID( ActiveController(), &statsXuids[0] );
+			for ( int i = 0; i < numRows; i++ ) {
+				statsXuids[i + 1] = rows[i].xuid;
+			}
+			statsSize = 0;
+			XUserReadStats( 0, numRows + 1, statsXuids, 1, &statsSpec, &statsSize, stats, NULL );
+			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+			XUserReadStats( 0, numRows + 1, statsXuids, 1, &statsSpec, &statsSize, stats, &overlapped );
+			state = 2;
+		}
+		return -1;
+	}
+
+	if ( state == 6 ) {
+		if ( GetTickCount() > statsTime + 500 ) {
+			XUID xuid;
+			XUserGetXUID( ActiveController(), &xuid );
+			XUserCreateStatsEnumeratorByXuid( 0, xuid, 1, 1, &statsSpec, &statsSize, &enumerator );
+			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+			state = 1;
+		}
+		return -1;
+	}
+
+	if ( state == 7 ) {
+		if ( GetTickCount() > statsTime + 500 ) {
+			XUserReadStats( 0, numFriends, friends, 1, &statsSpec, &statsSize, stats, NULL );
+			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+			statsTime = GetTickCount();
+			state = 8;
+		}
+		return -1;
+	}
+
+	if ( state == 8 ) {
+		if ( GetTickCount() > statsTime + 500 ) {
+			XUserReadStats( 0, numFriends, friends, 1, &statsSpec, &statsSize, stats, &overlapped );
+			state = 4;
+		}
+		return -1;
+	}
+
+	if ( state == 97 ) {
+		statsTime = GetTickCount();
+		state = 98;
+		return -1;
+	}
+
+	if ( state == 98 ) {
+		if ( GetTickCount() <= statsTime + 500 ) {
+			return -1;
+		}
+		state = -1;
+		return 0;
+	}
+
+	if ( state == 99 ) {
+		state = -1;
+		return 2;
+	}
+
+	return 1;
+}
+
+/*
+=================
+vxSaveGame::SelectAutosaveDevice
+=================
+*/
+void vxSaveGame::SelectAutosaveDevice( int unused ) {
+	ULARGE_INTEGER	size;
+
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	size.HighPart = 0;
+	size.LowPart = VX_SAVE_SIZE;
+	XShowDeviceSelectorUI( ActiveController(), XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &autosaveDevice, &overlapped );
+}
+
+/*
+=================
+vxSaveGame::SelectDevice
+=================
+*/
+void vxSaveGame::SelectDevice( void ) {
+	DWORD			result;
+
+	XGetOverlappedResult( &overlapped, &result, FALSE );
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	ULARGE_INTEGER	size = { 0 };
+	overlapped.dwCompletionContext = selectorCookie++;
+	XShowDeviceSelectorUI( ActiveController(), XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &device, &overlapped );
+}
+
+/*
+=================
+vxSaveGame::StartEnumerateDevice
+
+Lists the saves on the chosen device
+=================
+*/
+void vxSaveGame::StartEnumerateDevice( void ) {
+	DWORD	size;
+
+	numContent = 0;
+	int controller = ActiveController();
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	XContentCreateEnumerator( controller, device, XCONTENTTYPE_SAVEDGAME, 0, VX_MAX_SAVE_CONTENT, &size, &enumerator );
+	XEnumerate( enumerator, content, sizeof( content ), NULL, &overlapped );
+	enumerating = 1;
+	state = 0;
+}
+
+/*
+=================
+vxSaveGame::StartEnumerate
+
+Lists the saves on all devices
+=================
+*/
+void vxSaveGame::StartEnumerate( void ) {
+	if ( enumerating ) {
+		return;
+	}
+	numContent = 0;
+	int controller = ActiveController();
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	XContentCreateEnumerator( controller, XCONTENTDEVICE_ANY, XCONTENTTYPE_SAVEDGAME, 0, VX_MAX_SAVE_CONTENT, &bufferSize, &enumerator );
+	XEnumerate( enumerator, content, sizeof( content ), NULL, &overlapped );
+	numContent = 0;
+	enumerating = 1;
+	state = 0;
+}
+
+/*
+=================
+vxSaveGame::StartNewest
+=================
+*/
+void vxSaveGame::StartNewest( int unused ) {
+	if ( numContent == 0 ) {
+		return;
+	}
+	int controller = ActiveController();
+	newestSlot = -1;
+	for ( currentSlot = 0; currentSlot < numContent; currentSlot++ ) {
+		if ( atoi( &content[currentSlot].szFileName[4] ) ) {
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			device = content[currentSlot].DeviceID;
+			XContentCreate( controller, "savedrive", &content[currentSlot], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &overlapped );
+			return;
+		}
+	}
+}
+
+/*
+=================
+vxSaveGame::PollNewest
+
+Opens each save in turn and compares the file times
+=================
+*/
+int vxSaveGame::PollNewest( int unused ) {
+	DWORD		result;
+	FILETIME	time;
+
+	int controller = ActiveController();
+	if ( numContent == 0 ) {
+		return -1;
+	}
+	if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+		return -2;
+	}
+	if ( XGetOverlappedResult( &overlapped, &result, FALSE ) == ERROR_SUCCESS ) {
+		HANDLE handle = CreateFile( "savedrive:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+		if ( handle != INVALID_HANDLE_VALUE ) {
+			if ( newestSlot > -1 ) {
+				GetFileTime( handle, NULL, NULL, &time );
+				if ( CompareFileTime( &time, &newestTime ) > 0 ) {
+					newestSlot = currentSlot;
+					newestTime = time;
+				}
+			} else {
+				newestSlot = currentSlot;
+				GetFileTime( handle, NULL, NULL, &newestTime );
+			}
+			CloseHandle( handle );
+		}
+		XContentClose( "savedrive", NULL );
+	} else if ( newestSlot == -1 ) {
+		newestSlot = -3;
+	}
+	currentSlot++;
+	while ( currentSlot < numContent ) {
+		if ( atoi( &content[currentSlot].szFileName[4] ) ) {
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			device = content[currentSlot].DeviceID;
+			XContentCreate( controller, "savedrive", &content[currentSlot], XCONTENTFLAG_OPENEXISTING, NULL, NULL, &overlapped );
+			return -2;
+		}
+		currentSlot++;
+	}
+	return newestSlot;
+}
+
+/*
+=================
+vxSaveGame::Write
+=================
+*/
+void vxSaveGame::Write( void *buffer, int size ) {
+	if ( state != -1 ) {
+		return;
+	}
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	if ( XUserGetSigninState( controller ) == eXUserSigninState_NotSignedIn ) {
+		return;
+	}
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	autosaveSetting.source = XSOURCE_TITLE;
+	autosaveSetting.dwSettingId = XPROFILE_TITLE_SPECIFIC1;
+	autosaveSetting.user.dwUserIndex = controller;
+	autosaveSetting.data.type = XUSER_DATA_TYPE_BINARY;
+	autosaveSetting.data.binary.cbData = size;
+	autosaveSetting.data.binary.pbData = (BYTE *)buffer;
+	XUserWriteProfileSettings( controller, 1, &autosaveSetting, &overlapped );
+	state = 4;
+}
+
+/*
+=================
+vxSaveGame::StartReadProfile
+=================
+*/
+int vxSaveGame::StartReadProfile( void ) {
+	int controller = ActiveController();
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	xenonProfileSize = 0;
+	DWORD result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, NULL, NULL );
+	if ( result == ERROR_INSUFFICIENT_BUFFER ) {
+		xenonProfileResult = (XUSER_READ_PROFILE_SETTING_RESULT *)new byte[xenonProfileSize];
+		memset( &xenonProfileOverlapped, 0, sizeof( xenonProfileOverlapped ) );
+		result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, xenonProfileResult, &xenonProfileOverlapped );
+	}
+	if ( result == ERROR_IO_PENDING ) {
+		state = 1;
+		return 1;
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::PollReadProfile
+
+False if there is nothing stored
+=================
+*/
+int vxSaveGame::PollReadProfile( void *dest, int size, int *done ) {
+	DWORD	result;
+
+	*done = 0;
+	if ( state == 1 ) {
+		if ( XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
+			XGetOverlappedResult( &overlapped, &result, FALSE );
+			XUSER_READ_PROFILE_SETTING_RESULT *profile = xenonProfileResult;
+			if ( profile->pSettings[0].data.binary.pbData ) {
+				memcpy( xenonProfileData, profile->pSettings[0].data.binary.pbData, profile->pSettings[0].data.binary.cbData );
+				delete[] (byte *)profile;
+				*done = 1;
+			} else {
+				delete[] (byte *)profile;
+				return 0;
+			}
+		}
+	} else {
+		common->Printf( "***** Invalid access to the profile detected! (code %d)\n", state );
+	}
+	return 1;
+}
+
+/*
+=================
+vxSaveGame::StartLoad
+=================
+*/
+void vxSaveGame::StartLoad( int slot ) {
+	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
+	int controller = ActiveController();
+	XCONTENT_DATA *data = &xenonSaveGame.content[slot];
+	if ( wcscmp( data->szDisplayName, L"damaged" ) ) {
+		XContentCreate( controller, "load", data, XCONTENTFLAG_OPENEXISTING, NULL, NULL, &xenonSaveGame.overlapped );
+		xenonSaveGame.loadDevice = data->DeviceID;
+	}
+	xenonSaveGame.state = 1;
+}
+
+/*
+=================
+vxSaveGame::PollLoad
+
+The size is 0 when the save can't be read, -1 when it is damaged
+=================
+*/
+int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
+	DWORD	read;
+
+	if ( state == 1 ) {
+		*size = VX_SAVE_SIZE;
+		if ( !wcscmp( content[slot].szDisplayName, L"damaged" ) ) {
+			*size = -1;
+			state = -1;
+			return 1;
+		}
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
+			if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
+				*size = -1;
+				state = -1;
+				return 1;
+			}
+			file = CreateFile( "load:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
+			if ( file != INVALID_HANDLE_VALUE ) {
+				memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
+				ReadFile( file, buffer, *size, NULL, &fileOverlapped );
+				state = 2;
+			} else {
+				XContentClose( "load", NULL );
+				*size = 0;
+				state = -1;
+				return 1;
+			}
+		}
+		return 0;
+	} else if ( state == 2 ) {
+		if ( GetOverlappedResult( file, &fileOverlapped, &read, FALSE ) ) {
+			CloseHandle( file );
+			XContentClose( "load", NULL );
+			*size = read;
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			XContentGetCreator( ActiveController(), &content[slot], isCreator, NULL, &overlapped );
+			state = 3;
+			return 0;
+		}
+		if ( XContentGetDeviceState( loadDevice, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
+			return 0;
+		}
+		CloseHandle( file );
+		XContentClose( "load", NULL );
+	} else if ( state == 3 ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+			return 0;
+		}
+		XGetOverlappedResult( &overlapped, &read, FALSE );
+		state = -1;
+		return 1;
+	}
+	*size = 0;
+	state = -1;
+	return 1;
+}
+
+/*
+=================
+vxSaveGame::ReadLeaderboard
+
+Starts reading ten rows of the leaderboard the flags select
+=================
+*/
+int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
+	int		view = 0;
+	int		board = 0;
+	DWORD	result;
+
+	if ( leaderboardFlags & VX_LB_RANKED ) {
+		board = 2;
+	}
+	if ( leaderboardFlags & VX_LB_BOARD_B ) {
+		board++;
+	}
+	firstRow = row;
+
+	switch ( leaderboardFlags & VX_LB_VIEW_MASK ) {
+		case 1:
+			switch ( board ) {
+				case 0: view = 14; break;
+				case 1: view = 6; break;
+				case 2: view = 9; break;
+				case 3: view = 8; break;
+			}
+			break;
+		case 2:
+			switch ( board ) {
+				case 0: view = 1; break;
+				case 1: view = 5; break;
+				case 2: view = 2; break;
+				case 3: view = 11; break;
+			}
+			break;
+		case 4:
+			switch ( board ) {
+				case 0: view = 10; break;
+				case 1: view = 4; break;
+				case 2: view = 3; break;
+				case 3: view = 7; break;
+			}
+			break;
+	}
+
+	memset( &statsSpec, 0, sizeof( statsSpec ) );
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	int controller = ActiveController();
+	statsSpec.dwViewId = view;
+	statsSpec.rgwColumnIds[0] = 1;
+	statsSpec.rgwColumnIds[1] = 2;
+	statsSpec.rgwColumnIds[2] = 3;
+	statsSpec.rgwColumnIds[3] = 4;
+	statsSpec.rgwColumnIds[4] = 5;
+	statsSpec.rgwColumnIds[5] = 6;
+	statsSpec.rgwColumnIds[6] = 7;
+	statsSpec.dwNumColumnIds = 7;
+	readLocalRow = true;
+	statsTime = GetTickCount();
+
+	if ( leaderboardFlags & VX_LB_ALL_PLAYERS ) {
+		if ( row == -1 ) {
+			XUID xuid;
+			XUserGetXUID( controller, &xuid );
+			XUserCreateStatsEnumeratorByXuid( 0, xuid, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+			result = *(DWORD *)&xuid;	// XENON: retail tests the first half of the XUID, not what the call returned
+		} else {
+			result = XUserCreateStatsEnumeratorByRank( 0, row + 1, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+		}
+		if ( result == ERROR_NO_MORE_FILES || result == ERROR_FUNCTION_FAILED ) {
+			enumerator = NULL;
+			state = 99;
+			return result;
+		}
+		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+		result = XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+		state = 0;
+	} else {
+		statsSize = 0;
+		result = XFriendsCreateEnumerator( controller, 0, 100, &statsSize, &enumerator );
+		if ( result == ERROR_NO_MORE_FILES || result == ERROR_FUNCTION_FAILED ) {
+			enumerator = NULL;
+			state = 3;
+			return result;
+		}
+		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+		result = XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+		state = 3;
+	}
+	return result;
+}
+
+/*
+=================
+vxSaveGame::ShowGamerCard
+=================
+*/
+void vxSaveGame::ShowGamerCard( int row ) {
+	XShowGamerCardUI( ActiveController(), rows[row].xuid );
+}
+
+/*
+=================
+vxSaveGame::PollAutosaveDevice
+=================
+*/
+int vxSaveGame::PollAutosaveDevice( void ) {
+	DWORD	result;
+
+	if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+		DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
+		if ( error == ERROR_FUNCTION_FAILED || error == ERROR_CANCELLED ) {
+			return -1;
+		}
+		device = autosaveDevice;
+		return 1;
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::PollCreateAutosave
+=================
+*/
+int vxSaveGame::PollCreateAutosave( void ) {
+	if ( state == 1 && XHasOverlappedIoCompleted( &overlapped ) ) {
+		XContentClose( "save", NULL );
+		state = -1;
+		return 1;
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::HasRoom
+=================
+*/
+int vxSaveGame::HasRoom( void ) {
+	XDEVICE_DATA	data;
+
+	ULONGLONG size = XContentCalculateSize( VX_SAVE_SIZE, 0 );
+	if ( XContentGetDeviceData( device, &data ) != ERROR_SUCCESS ) {
+		return 0;
+	}
+	if ( data.ulDeviceFreeBytes < size ) {
+		return 0;
+	}
+	return 1;
+}
+
+/*
+=================
+vxSaveGame::PollDeviceSelector
+=================
+*/
+int vxSaveGame::PollDeviceSelector( void ) {
+	DWORD	result;
+
+	if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+		DWORD error = XGetOverlappedResult( &overlapped, &result, FALSE );
+		if ( error == ERROR_FUNCTION_FAILED || error == ERROR_CANCELLED ) {
+			return -1;
+		}
+		return 1;
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::PollEnumerate
+=================
+*/
+int vxSaveGame::PollEnumerate( int *count ) {
+	if ( !enumerating ) {
+		return 0;
+	}
+	DWORD result = XGetOverlappedResult( &overlapped, &numContent, FALSE );
+	if ( result == ERROR_IO_PENDING || result == ERROR_IO_INCOMPLETE ) {
+		return 0;
+	}
+	if ( result == ERROR_SUCCESS ) {
+		CloseHandle( enumerator );
+	} else {
+		XGetOverlappedExtendedError( &overlapped );
+	}
+	enumerating = 0;
+	*count = numContent;
+	state = -1;
+	return 1;
+}
+
+/*
+=================
+vxSaveGame::Poll
+=================
+*/
+int vxSaveGame::Poll( void ) {
+	if ( state == 4 ) {
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			autosaveWriting = false;
+			state = -1;
+			return 1;
+		}
+	} else if ( state == -1 ) {
+		return 1;
+	}
+	return 0;
+}
+
+/*
+================
+vxSaveGame::UseAutosaveDevice
+================
+*/
+int vxSaveGame::UseAutosaveDevice( void ) {
+	device = autosaveDevice;
+	return !DeviceRemoved();
+}
+
+/*
+================
+vxSaveGame::SetUnknown3C11
+================
+*/
+void vxSaveGame::SetUnknown3C11( bool value ) {
+	unknown3C11 = value;
+}
+
+/*
+================
+vxSaveGame::UseLoadDevice
+================
+*/
+int vxSaveGame::UseLoadDevice( void ) {
+	device = loadDevice;
+	return !DeviceRemoved();
+}
+
+/*
+=================
+vxSaveGame::FindAutosave
+=================
+*/
+int vxSaveGame::FindAutosave( void ) {
+	for ( int i = 0; i < numContent; i++ ) {
+		if ( atoi( &content[i].szFileName[4] ) == VX_AUTOSAVE_SLOT + 1 ) {
+			autosaveDevice = content[i].DeviceID;
+			return 1;
+		}
+	}
+	autosaveDevice = 0;
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::DeviceRemoved
+=================
+*/
+int vxSaveGame::DeviceRemoved( void ) {
+	if ( device == -1 ) {
+		return false;
+	}
+	if ( state != -1 ) {
+		return false;
+	}
+	return XContentGetDeviceState( device, NULL ) == ERROR_DEVICE_NOT_CONNECTED;
+}
+
+/*
+=================
+vxSaveGame::Begin
+
+One step of writing a save whose package StartSave is creating
+=================
+*/
+int vxSaveGame::Begin( int slot, void *buffer, const char *mapName ) {
+	DWORD	written;
+
+	buffer = xenonAutosaveBuffer;
+
+	if ( state == 1 ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+			return 0;
+		}
+		if ( XGetOverlappedResult( &overlapped, &written, FALSE ) == ERROR_FUNCTION_FAILED ) {
+			state = -1;
+			autosavePending = 0;
+			return -1;
+		}
+		file = CreateFile( "save:\\savegame.dat", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
+		if ( file != INVALID_HANDLE_VALUE ) {
+			memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
+			WriteFile( file, buffer, bufferSize, NULL, &fileOverlapped );
+			state = 2;
+			return 0;
+		}
+		XContentClose( "save", NULL );
+		state = -1;
+		autosavePending = 0;
+		return -2;
+	} else if ( state == 2 ) {
+		if ( GetOverlappedResult( file, &fileOverlapped, &written, FALSE ) ) {
+			CloseHandle( file );
+			file = CreateFile( "save:\\mapdata.dat", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
+			if ( file != INVALID_HANDLE_VALUE ) {
+				memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
+				WriteFile( file, mapName, strlen( mapName ) + 1, NULL, &fileOverlapped );
+				state = 3;
+				return 0;
+			}
+		} else if ( XContentGetDeviceState( device, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
+			return 0;
+		}
+		XContentClose( "save", NULL );
+		state = -1;
+		autosavePending = 0;
+		return -2;
+	} else if ( state == 3 ) {
+		if ( GetOverlappedResult( file, &fileOverlapped, &written, FALSE ) ) {
+			CloseHandle( file );
+			XContentClose( "save", NULL );
+			state = -1;
+			autosavePending = 0;
+			return 1;
+		}
+		if ( XContentGetDeviceState( device, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
+			return 0;
+		}
+		XContentClose( "save", NULL );
+		state = -1;
+		autosavePending = 0;
+		return -2;
+	}
+	return 0;
+}
+
+/*
+================
+vxSaveGame::ScrollRows
+================
+*/
+void vxSaveGame::ScrollRows( int step ) {
+	firstRow += step;
+	if ( firstRow >= totalRows ) {
+		firstRow = totalRows - 1;
+	} else if ( firstRow < 0 ) {
+		firstRow = 0;
+	}
+}
+
+/*
+=================
+vxSaveGame::ToggleFilter
+
+Steps the leaderboard filters named by the flags to their next value
+=================
+*/
+int vxSaveGame::ToggleFilter( int flags ) {
+	if ( flags & VX_LB_VIEW_MASK ) {
+		int view = leaderboardFlags & VX_LB_VIEW_MASK;
+		switch ( view ) {
+			case 4: view = 1; break;
+			case 2: view = 4; break;
+			case 1: view = 2; break;
+		}
+		leaderboardFlags = ( leaderboardFlags & ~VX_LB_VIEW_MASK ) | view;
+	}
+	if ( flags & VX_LB_PERIOD_MASK ) {
+		leaderboardFlags ^= VX_LB_PERIOD_MASK;
+	}
+	if ( flags & VX_LB_BOARD_MASK ) {
+		leaderboardFlags ^= VX_LB_BOARD_MASK;
+	}
+	if ( flags & VX_LB_WHO_MASK ) {
+		leaderboardFlags ^= VX_LB_WHO_MASK;
+	}
+	firstRow = 0;
+	return leaderboardFlags;
+}
+
+#ifdef _XENON
+/*
+================
+vxLoadScreens::Load
+
+Reads the list of loading screens. A line is one of
+	MAP <index> <name>
+	SECTION <title>
+	IMAGE <image>
+	RANGE <first map> <last map>
+	ENTRY <text>
+where the last three belong to the section above them.
+================
+*/
+void vxLoadScreens::Load( const char *fileName ) {
+	idFile *file = fileSystem->OpenFileRead( fileName );
+	char line[256];
+	int read;
+
+	numMaps = 0;
+	numScreens = -1;
+	do {
+		int i;
+		for ( i = 0; i < 256; i++ ) {
+			read = file->ReadChar( line[i] );
+			if ( !read || line[i] == '\n' || line[i] == '\r' ) {
+				line[i] = '\0';
+			}
+			if ( !line[i] ) {
+				break;
+			}
+		}
+		if ( i > 0 ) {
+			idCmdArgs args;
+			args.TokenizeString( line, false );
+			const char *key = args.Argv( 0 );
+			if ( !idStr::Icmp( key, "MAP" ) ) {
+				int num = atoi( args.Argv( 1 ) );
+				maps[num] = args.Argv( 2 );
+				if ( numMaps < num + 1 ) {
+					numMaps = num + 1;
+				}
+			} else if ( !idStr::Icmp( key, "SECTION" ) ) {
+				numScreens++;
+				screens[numScreens].numTexts = 0;
+				screens[numScreens].title = args.Argv( 1 );
+			} else if ( !idStr::Icmp( key, "IMAGE" ) ) {
+				screens[numScreens].image = args.Argv( 1 );
+			} else if ( !idStr::Icmp( key, "RANGE" ) ) {
+				screens[numScreens].firstMap = atoi( args.Argv( 1 ) );
+				screens[numScreens].lastMap = atoi( args.Argv( 2 ) );
+			} else if ( !idStr::Icmp( key, "ENTRY" ) ) {
+				screens[numScreens].texts[screens[numScreens].numTexts] = args.Argv( 1 );
+				screens[numScreens].numTexts++;
+			}
+		}
+	} while ( read );
+	fileSystem->CloseFile( file );
+	numScreens++;
+}
+#endif
+
+/*
+=================
+vxLoadScreens::Find
+
+The screen to show while loading a map: the first one that covers the map, from which on.
+=================
+*/
+vxLoadScreen_t *vxLoadScreens::Find( const char *map, int which ) {
+	if ( !numMaps || !numScreens ) {
+		return NULL;
+	}
+
+	int index;
+	for ( index = 0; index < numMaps; index++ ) {
+		if ( maps[index] == map ) {
+			break;
+		}
+	}
+	if ( index == numMaps ) {
+		index = 50;
+	}
+
+	SYSTEMTIME time;
+	GetLocalTime( &time );
+	int screen = time.wMilliseconds % numScreens;
+	if ( which != -1 ) {
+		screen = which % numScreens;
+	}
+	for ( int i = 0; i < 40; i++ ) {
+		if ( screens[screen].firstMap <= index && screens[screen].lastMap >= index ) {
+			return &screens[screen];
+		}
+		screen = ( screen + 1u ) % numScreens;
+	}
+	return NULL;
+}
+
+/*
+===============================================================================
+
+	Venom's match player list; see vxPlayerList.h.
+
+===============================================================================
+*/
+
+
+extern idCVar		g_VenomInputControllerID;
+
+/*
+===========
+vxPlayerList::AddPlayer
+===========
+*/
+void vxPlayerList::AddPlayer( const char *name, XUID xuid, int team ) {
+	names[numPlayers] = name;
+	xuids[numPlayers] = xuid;
+	talking[numPlayers] = 0;
+	ready[numPlayers] = 0;
+	unknown888[numPlayers] = 0;
+	teams[numPlayers] = team;
+	AddRecentPlayer( name, xuid );
+	numPlayers++;
+}
+
+/*
+===========
+vxPlayerList::RemovePlayer
+
+The last player takes the free place
+===========
+*/
+void vxPlayerList::RemovePlayer( XUID xuid ) {
+	char i = FindPlayer( xuid );
+	if ( i != -1 ) {
+		if ( i < xenonPlayerList.numPlayers - 1 ) {
+			names[i] = names[xenonPlayerList.numPlayers - 1];
+			xuids[i] = xuids[xenonPlayerList.numPlayers - 1];
+			talking[i] = talking[xenonPlayerList.numPlayers - 1];
+			ready[i] = ready[xenonPlayerList.numPlayers - 1];
+			unknown888[i] = unknown888[xenonPlayerList.numPlayers - 1];
+			teams[i] = teams[xenonPlayerList.numPlayers - 1];
+		}
+		xenonPlayerList.numPlayers--;
+	}
+}
+
+/*
+===========
+vxPlayerList::SetScoreboardOrder
+===========
+*/
+void vxPlayerList::SetScoreboardOrder( int teamGame ) {
+	int order[VX_MAX_PLAYERS];
+	int i, j, n;
+	int count = 0;
+
+	for ( i = 0; i < numPlayers; i++ ) {
+		displayNames[i] = names[i];
+	}
+
+	if ( teamGame ) {
+		int winner = teamScores[0] > teamScores[1];
+
+		rows[0] = VX_ROW_TEAM1 + ( winner == 0 );
+		n = 1;
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( teams[i] == winner && scores[i] != VX_SCORE_NONE ) {
+				order[count++] = i;
+			}
+		}
+		for ( i = 0; i < count - 1; i++ ) {
+			for ( j = i + 1; j < count; j++ ) {
+				if ( scores[order[i]] < scores[order[j]] || ( scores[order[i]] == scores[order[j]] && deaths[order[i]] > deaths[order[j]] ) ) {
+					int swap = order[i];
+					order[i] = order[j];
+					order[j] = swap;
+				}
+			}
+		}
+		for ( i = 0; i < count; i++ ) {
+			n++;
+			rows[i + 1] = order[i];
+			displayXuids[i + 1] = xuids[order[i]];
+		}
+		rows[n] = VX_ROW_SPACE;
+		rows[n + 1] = VX_ROW_TEAM1 + ( winner != 0 );
+		n += 2;
+		count = 0;
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( teams[i] != winner && scores[i] != VX_SCORE_NONE ) {
+				order[count++] = i;
+			}
+		}
+		for ( i = 0; i < count - 1; i++ ) {
+			for ( j = i + 1; j < count; j++ ) {
+				if ( scores[order[i]] < scores[order[j]] || ( scores[order[i]] == scores[order[j]] && deaths[order[i]] > deaths[order[j]] ) ) {
+					int swap = order[i];
+					order[i] = order[j];
+					order[j] = swap;
+				}
+			}
+		}
+		for ( i = 0; i < count; i++ ) {
+			rows[n] = order[i];
+			displayXuids[n] = xuids[order[i]];
+			n++;
+		}
+		numRows = n;
+	} else {
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( scores[i] != VX_SCORE_NONE ) {
+				order[count++] = i;
+			}
+		}
+		for ( i = 0; i < count - 1; i++ ) {
+			for ( j = i + 1; j < count; j++ ) {
+				if ( scores[order[i]] < scores[order[j]] || ( scores[order[i]] == scores[order[j]] && deaths[order[i]] > deaths[order[j]] ) ) {
+					int swap = order[i];
+					order[i] = order[j];
+					order[j] = swap;
+				}
+			}
+		}
+		for ( i = 0; i < count; i++ ) {
+			rows[i] = order[i];
+			displayXuids[i] = xuids[order[i]];
+		}
+		numRows = count;
+	}
+}
+
+/*
+===========
+vxPlayerList::AddFeedbackPlayer
+===========
+*/
+void vxPlayerList::AddFeedbackPlayer( const char *name, XUID xuid ) {
+	for ( int i = 0; i < numFeedback; i++ ) {
+		if ( !idStr::Icmp( name, feedbackNames[i] ) ) {
+			return;
+		}
+	}
+	if ( numFeedback < VX_MAX_FEEDBACK ) {
+		feedbackNames[numFeedback] = name;
+		feedbackXuids[numFeedback] = xuid;
+		numFeedback++;
+	} else {
+		common->Error( "Feedback entry table limit exceeded - was ResetFeedbackList not called?\n" );
+	}
+}
+
+
+/*
+===========
+vxPlayerList::ListFeedback
+
+The players of the last match, then recent ones. Retail hands va the idStr itself instead of
+its text.
+===========
+*/
+void vxPlayerList::ListFeedback( idListGUI *list ) {
+	for ( int i = 0; numFeedback < VX_MAX_FEEDBACK - 1 && i < numRecent; i++ ) {
+		AddFeedbackPlayer( recentNames[i], recentXuids[i] );
+	}
+	for ( int i = 0; i < numFeedback; i++ ) {
+		list->Add( i, va( "%s\t", feedbackNames[i] ) );
+	}
+}
+
+/*
+===========
+vxPlayerList::AddRecentPlayer
+===========
+*/
+void vxPlayerList::AddRecentPlayer( const char *name, XUID xuid ) {
+	int i;
+
+	for ( i = 0; i < numFeedback; i++ ) {
+		if ( !idStr::Icmp( name, feedbackNames[i] ) ) {
+			return;
+		}
+	}
+	for ( i = 0; i < numRecent; i++ ) {
+		if ( !idStr::Icmp( name, recentNames[i] ) ) {
+			return;
+		}
+	}
+	if ( numRecent == VX_MAX_FEEDBACK ) {
+		// reads one entry past the end of both lists, as retail does
+		for ( i = 0; i < VX_MAX_FEEDBACK; i++ ) {
+			recentNames[i] = recentNames[i + 1];
+			recentXuids[i] = recentXuids[i + 1];
+		}
+		numRecent--;
+	}
+	recentNames[numRecent] = name;
+	recentXuids[numRecent] = xuid;
+	numRecent++;
+}
+
+/*
+===========
+vxPlayerList::SetTalking
+===========
+*/
+void vxPlayerList::SetTalking( XUID xuid, int isTalking ) {
+	char i = xenonPlayerList.FindPlayer( xuid );
+	if ( i != -1 && isTalking ) {
+		xenonPlayerList.talking[i] = 1;
+	}
+}
+
+/*
+===========
+vxPlayerList::FindPlayer
+===========
+*/
+__declspec( noinline ) char vxPlayerList::FindPlayer( XUID xuid ) {	// retail keeps the calls; the source form is a guess
+	for ( char i = 0; i < xenonPlayerList.numPlayers; i++ ) {
+		if ( xuid == xenonPlayerList.xuids[i] ) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+/*
+===========
+vxPlayerList::CheckTalking
+===========
+*/
+BOOL vxPlayerList::CheckTalking( char player ) {
+	if ( talking[player] > 0 ) {
+		talking[player]--;
+		return TRUE;
+	}
+	return FALSE;
+}
+
+/*
+===========
+vxPlayerList::SetReady
+===========
+*/
+void vxPlayerList::SetReady( XUID xuid, int isReady ) {
+	char i = FindPlayer( xuid );
+	if ( i != -1 ) {
+		ready[i] = isReady;
+	}
+}
+
+/*
+===========
+vxPlayerList::CheckTalking
+===========
+*/
+BOOL vxPlayerList::CheckTalking( XUID xuid ) {
+	char i = FindPlayer( xuid );
+	if ( i != -1 ) {
+		if ( talking[i] > 0 ) {
+			talking[i]--;
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+/*
+===========
+vxPlayerList::SetScore
+===========
+*/
+void vxPlayerList::SetScore( const char *name, int score, int numDeaths ) {
+	for ( int i = 0; i < numPlayers; i++ ) {
+		if ( names[i] == name ) {
+			scores[i] = score;
+			deaths[i] = numDeaths;
+			return;
+		}
+	}
+}
+
+/*
+===========
+vxPlayerList::ShowFeedbackReview
+===========
+*/
+void vxPlayerList::ShowFeedbackReview( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowPlayerReviewUI( controller, feedbackXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::ShowFeedbackGamerCard
+===========
+*/
+void vxPlayerList::ShowFeedbackGamerCard( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, feedbackXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::ShowDisplayGamerCard
+===========
+*/
+void vxPlayerList::ShowDisplayGamerCard( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, displayXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::ShowGamerCard
+===========
+*/
+void vxPlayerList::ShowGamerCard( int player ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, xuids[player] );
+}
+
+/*
+===========
+vxPlayerList::SetScoreboardValue
+===========
+*/
+void vxPlayerList::SetScoreboardValue( const char *name, int value ) {
+	for ( int i = 0; i < numPlayers; i++ ) {
+		if ( names[i] == name ) {
+			scoreboardValues[i] = value;
+			return;
+		}
+	}
+}
+
+/*
+================
+vxPlayerList::GetName
+================
+*/
+const char *vxPlayerList::GetName( char player ) const {
+	return names[player].c_str();
+}
+
+/*
+===========
+vxPlayerList::GetDisplayName
+===========
+*/
+const char *vxPlayerList::GetDisplayName( char row ) {
+	return displayNames[row].c_str();
+}
+
+/*
+===========
+vxPlayerList::ClearScores
+===========
+*/
+void vxPlayerList::ClearScores( void ) {
+	teamScores[1] = 0;
+	teamScores[0] = 0;
+	firstRow = 0;
+	for ( int i = 0; i < numPlayers; i++ ) {
+		scores[i] = VX_SCORE_NONE;
+	}
+}
+
+/*
+===========
+vxPlayerList::GetScore
+===========
+*/
+int vxPlayerList::GetScore( char player ) {
+	return scores[player];
+}
+
+/*
+===========
+vxPlayerList::GetDeaths
+===========
+*/
+int vxPlayerList::GetDeaths( char player ) {
+	return deaths[player];
+}
+
+/*
+===========
+vxPlayerList::SetLobbyOrder
+===========
+*/
+void vxPlayerList::SetLobbyOrder( int teamGame ) {
+	int i, n;
+
+	if ( teamGame ) {
+		rows[0] = VX_ROW_TEAM1;
+		n = 1;
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( teams[i] && xuids[i] == localXuid ) {
+				rows[n++] = i;
+				break;
+			}
+		}
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( teams[i] && xuids[i] != localXuid ) {
+				rows[n++] = i;
+			}
+		}
+		rows[n] = VX_ROW_SPACE;
+		rows[n + 1] = VX_ROW_TEAM0;
+		n += 2;
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( !teams[i] && xuids[i] == localXuid ) {
+				rows[n++] = i;
+				break;
+			}
+		}
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( !teams[i] && xuids[i] != localXuid ) {
+				rows[n++] = i;
+			}
+		}
+		numRows = n;
+	} else {
+		n = 0;
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( xuids[i] == localXuid ) {
+				rows[n++] = i;
+				break;
+			}
+		}
+		for ( i = 0; i < numPlayers; i++ ) {
+			if ( xuids[i] != localXuid ) {
+				rows[n++] = i;
+			}
+		}
+		numRows = n;
+	}
+}
+
+#ifdef _XENON
+/*
+===============================================================================
+
+	The signed-in users and the hosts a search found; see vxUserState.h and vxLive.h.
+
+===============================================================================
+*/
+
+
+/*
+===============
+vxUserState::vxUserState
+===============
+*/
+vxUserState::vxUserState( void ) {
+	unknown24 = -1;
+	signinChanged = 0;
+	inviteAccepted = 0;
+	unknown5C = 1;
+	signinToggled = 0;
+	signinState = 0;
+	liveConnected = 1;
+	liveConnectionChanged = 0;
+	storageChanged = 0;
+	gamertag = "";
+	signinChanged = 0;
+	unknown78 = false;
+	for ( int i = 0; i < 6; i++ ) {
+		codeButtons[i] = -2;
+	}
+	asyncState = 3;
+	codeChapters = 0;
+	codeDifficulty = 0;
+	unknown70 = 1;
+}
+
+/*
+===============
+vxUserState::SigninChanged
+
+Reads the active controller's sign-in state and gamertag; with notify set, a change raises the flags
+===============
+*/
+void vxUserState::SigninChanged( BOOL notify ) {
+	char name[32];
+
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XUSER_SIGNIN_STATE state = XUserGetSigninState( controller );
+	if ( !notify ) {
+		xenonUserState.signinState = state;
+		xenonUserState.signinChanged = 0;
+		xenonUserState.signinToggled = 0;
+	} else if ( state != xenonUserState.signinState ) {
+		if ( state == eXUserSigninState_NotSignedIn || xenonUserState.signinState == eXUserSigninState_NotSignedIn ) {
+			xenonUserState.signinToggled = 1;
+		}
+		xenonUserState.signinChanged = 1;
+		xenonUserState.signinState = state;
+	}
+	if ( state == eXUserSigninState_NotSignedIn ) {
+		xenonUserState.SetGamertag( "" );
+	} else {
+		XUserGetName( controller, name, sizeof( name ) );
+		xenonUserState.SetGamertag( name );
+	}
+}
+
+/*
+===============
+vxUserState::SetLiveConnected
+===============
+*/
+void vxUserState::SetLiveConnected( int connected ) {
+	if ( liveConnected != connected ) {
+		liveConnectionChanged = 1;
+		liveConnected = connected;
+	}
+}
+
+/*
+===============
+vxUserState::SetAsyncState
+===============
+*/
+void vxUserState::SetAsyncState( int state, int code ) {
+	xenonUserState.asyncState = state;
+	if ( state == 0 ) {
+		xenonUserState.asyncCode = code;
+		xenonUserState.unknown8C = false;
+	}
+}
+
+/*
+===========
+vxUserState::CodeButton
+
+-2 starts a new code, -1 checks it.
+===========
+*/
+void vxUserState::CodeButton( int button, idSessionLocal *session ) {
+	if ( button == -2 ) {
+		for ( int i = 0; i < 6; i++ ) {
+			codeButtons[i] = -2;
+		}
+		return;
+	}
+	for ( int i = 0; i < 5; i++ ) {
+		codeButtons[i] = codeButtons[i + 1];
+	}
+	codeButtons[5] = button;
+	if ( button != -1 ) {
+		return;
+	}
+	for ( int i = 0; i < 3; i++ ) {
+		int j;
+		for ( j = 0; j < 6; j++ ) {
+			if ( codeButtons[j] != xenonButtonCodes[i][j] ) {
+				break;
+			}
+		}
+		if ( j == 6 ) {
+			int accepted = 0;
+			switch ( i ) {
+				case 0:
+					vxStats::GetInstance()->Suspend();
+				case 1:
+					codeDifficulty = 2;
+					codeChapters = 0xFF;
+					vxStats::GetInstance()->Suspend();
+					accepted = 1;
+					break;
+				case 2:
+					codeChapters = 0xFF;
+					vxStats::GetInstance()->Suspend();
+					accepted = 1;
+					break;
+			}
+			if ( session ) {
+				if ( accepted ) {
+					session->menuSoundWorld->PlayShaderDirectly( "Venom_TalonAtk", -1 );
+				} else {
+					session->menuSoundWorld->PlayShaderDirectly( "Venom_Back", -1 );
+				}
+			}
+			return;
+		}
+	}
+}
+#endif
+
+/*
+===========
+vxSearchHosts_t::Add
+===========
+*/
+void vxSearchHosts_t::Add( int result, XUID xuid ) {
+	if ( num < VX_MAX_SEARCH_HOSTS ) {
+		results[num] = result;
+		xuids[num] = xuid;
+		num++;
+	}
+}
+
+/*
+===========
+vxSearchHosts_t::FindHost
+===========
+*/
+XUID vxSearchHosts_t::FindHost( int result ) {
+	for ( int i = 0; i < num; i++ ) {
+		if ( results[i] == result ) {
+			return xuids[i];
+		}
+	}
+	return 0;
+}
+
+/*
+==============
+xenonMenuReason_t::GetString
+
+XENON: name UNVERIFIED
+==============
+*/
+const char *xenonMenuReason_t::GetString( void ) {		// 0x8280C1B0
+	switch ( xenonMenuReason.param ) {
+		case 0:
+			return common->GetLanguageDict()->GetString( "#str_16341" );
+		case 1:
+			return common->GetLanguageDict()->GetString( "#str_16340" );
+		case 2:
+			return common->GetLanguageDict()->GetString( "#str_16342" );
+		case 3:
+			return common->GetLanguageDict()->GetString( "#str_16346" );
+		case 4:
+			return common->GetLanguageDict()->GetString( "#str_16438" );
+		case 5:
+			return common->GetLanguageDict()->GetString( "#str_16448" );
+		case 6:
+			return common->GetLanguageDict()->GetString( "#str_16461" );
+		case 7:
+			return common->GetLanguageDict()->GetString( "#str_16462" );
+	}
+	return NULL;
 }

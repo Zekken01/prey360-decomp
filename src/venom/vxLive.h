@@ -19,6 +19,13 @@
 */
 
 // XENON: a map vxLive knows beyond the built-in ones. Layout UNVERIFIED past the name and id
+struct vxNameValue_t {
+	const char *		name;
+	int					value;
+};
+
+extern const vxNameValue_t vxGameTypes[4];			// 0x82067C88: the si_GameType names Live sessions use
+
 struct vxMapEntry_t {
 	idStr				name;
 	ULONGLONG			contentMask;					// 0x20: the content package's bit

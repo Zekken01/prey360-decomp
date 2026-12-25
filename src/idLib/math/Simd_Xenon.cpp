@@ -18,15 +18,18 @@
 #include "Simd_Xenon.h"
 
 #ifdef _XENON
-
 #include <ppcintrinsics.h>
+
 #include <vectorintrinsics.h>
 
 #pragma warning( disable : 4725 4731 )
 
 #define UNROLL1(Y) { int _IX; for (_IX=0;_IX<count;_IX++) {Y(_IX);} }
+
 #define UNROLL2(Y) { int _IX, _NM = count&0xfffffffe; for (_IX=0;_IX<_NM;_IX+=2){Y(_IX+0);Y(_IX+1);} if (_IX < count) {Y(_IX);}}
+
 #define UNROLL4(Y) { int _IX, _NM = count&0xfffffffc; for (_IX=0;_IX<_NM;_IX+=4){Y(_IX+0);Y(_IX+1);Y(_IX+2);Y(_IX+3);}for(;_IX<count;_IX++){Y(_IX);}}
+
 #define UNROLL8(Y) { int _IX, _NM = count&0xfffffff8; for (_IX=0;_IX<_NM;_IX+=8){Y(_IX+0);Y(_IX+1);Y(_IX+2);Y(_IX+3);Y(_IX+4);Y(_IX+5);Y(_IX+6);Y(_IX+7);} _NM = count&0xfffffffe; for(;_IX<_NM;_IX+=2){Y(_IX); Y(_IX+1);} if (_IX < count) {Y(_IX);} }
 
 #ifdef _DEBUG
@@ -36,8 +39,6 @@
 #else
 #define NODEFAULT
 #endif
-
-
 
 /*
 ============
@@ -1839,6 +1840,174 @@ void VPCALL idSIMD_Xenon::MatX_TransposeMultiplySubVecX( idVecX &dst, const idMa
 	}
 }
 
+#define DERIVE_UNSMOOTHED_BITANGENT
+
+void VPCALL idSIMD_Xenon::DeriveUnsmoothedTangents( idDrawVert *verts, const dominantTri_s *dominantTris, const int numVerts ) {
+	int i;
+
+	for ( i = 0; i < numVerts; i++ ) {
+		idDrawVert *a, *b, *c;
+		float d0, d1, d2, d3, d4;
+		float d5, d6, d7, d8, d9;
+		float s0, s1, s2;
+		float n0, n1, n2;
+		float t0, t1, t2;
+		float t3, t4, t5;
+
+		const dominantTri_s &dt = dominantTris[i];
+
+		a = verts + i;
+		b = verts + dt.v2;
+		c = verts + dt.v3;
+
+		d0 = b->xyz[0] - a->xyz[0];
+		d1 = b->xyz[1] - a->xyz[1];
+		d2 = b->xyz[2] - a->xyz[2];
+		d3 = b->st[0] - a->st[0];
+		d4 = b->st[1] - a->st[1];
+
+		d5 = c->xyz[0] - a->xyz[0];
+		d6 = c->xyz[1] - a->xyz[1];
+		d7 = c->xyz[2] - a->xyz[2];
+		d8 = c->st[0] - a->st[0];
+		d9 = c->st[1] - a->st[1];
+
+		s0 = dt.normalizationScale[0];
+		s1 = dt.normalizationScale[1];
+		s2 = dt.normalizationScale[2];
+
+		n0 = s2 * ( d6 * d2 - d7 * d1 );
+		n1 = s2 * ( d7 * d0 - d5 * d2 );
+		n2 = s2 * ( d5 * d1 - d6 * d0 );
+
+		t0 = s0 * ( d0 * d9 - d4 * d5 );
+		t1 = s0 * ( d1 * d9 - d4 * d6 );
+		t2 = s0 * ( d2 * d9 - d4 * d7 );
+
+#ifndef DERIVE_UNSMOOTHED_BITANGENT
+		t3 = s1 * ( d3 * d5 - d0 * d8 );
+		t4 = s1 * ( d3 * d6 - d1 * d8 );
+		t5 = s1 * ( d3 * d7 - d2 * d8 );
+#else
+		t3 = s1 * ( n2 * t1 - n1 * t2 );
+		t4 = s1 * ( n0 * t2 - n2 * t0 );
+		t5 = s1 * ( n1 * t0 - n0 * t1 );
+#endif
+
+		a->normal[0] = n0;
+		a->normal[1] = n1;
+		a->normal[2] = n2;
+
+		a->tangents[0][0] = t0;
+		a->tangents[0][1] = t1;
+		a->tangents[0][2] = t2;
+
+		a->tangents[1][0] = t3;
+		a->tangents[1][1] = t4;
+		a->tangents[1][2] = t5;
+	}
+}
+
+/*
+============
+VecRSqrt
+
+	Reciprocal square root estimate of each component, or zero when they are all zero.
+============
+*/
+ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero ) {
+	__vector4 r;
+	unsigned int cr;
+
+	__vcmpeqfpR( v, zero, &cr );
+	if ( cr & 0x80 ) {
+		r = zero;
+	} else {
+		r = __vrsqrtefp( v );
+	}
+	return r;
+}
+
+/*
+============
+VecStore3
+============
+*/
+ID_INLINE void VecStore3( __vector4 v, float *dst ) {
+	__stvewx( __vspltw( v, 0 ), dst, 0 );
+	__stvewx( __vspltw( v, 1 ), dst, 4 );
+	__stvewx( __vspltw( v, 2 ), dst, 8 );
+}
+
+/*
+============
+NormalizeTangent
+============
+*/
+ID_INLINE void NormalizeTangent( idDrawVert &vert ) {
+	__vector4 zero = __vzero();
+	const byte *v = (const byte *)&vert;
+	__vector4 normal = __lvx( v + 16, 0 );
+	normal = __vsldoi( normal, normal, 4 );
+	__vector4 t0 = __lvx( v + 32, 0 );
+	__vector4 t1 = __lvx( v + 48, 0 );
+	t1 = __vsldoi( t0, t1, 12 );
+
+	normal = __vmulfp( normal, VecRSqrt( __vmsum3fp( normal, normal ), zero ) );
+
+	__vector4 d0 = __vmsum3fp( t0, normal );
+	__vector4 d1 = __vmsum3fp( t1, normal );
+	t0 = __vnmsubfp( d0, normal, t0 );
+	t1 = __vnmsubfp( d1, normal, t1 );
+
+	__vector4 l0 = __vmsum3fp( t0, t0 );
+	__vector4 l1 = __vmsum3fp( t1, t1 );
+	__vector4 r0 = VecRSqrt( l0, zero );
+	__vector4 r1 = VecRSqrt( l1, zero );
+	t0 = __vmulfp( t0, r0 );
+	t1 = __vmulfp( t1, r1 );
+
+	VecStore3( normal, vert.normal.ToFloatPtr() );
+	VecStore3( t0, vert.tangents[0].ToFloatPtr() );
+	VecStore3( t1, vert.tangents[1].ToFloatPtr() );
+}
+
+/*
+============
+idSIMD_Xenon::NormalizeTangents
+
+	Normalizes each vertex normal and projects and normalizes the
+	tangent vectors onto the plane orthogonal to the vertex normal.
+============
+*/
+void VPCALL idSIMD_Xenon::NormalizeTangents( idDrawVert *verts, const int numVerts ) {
+	int i;
+
+	if ( numVerts > 8 ) {
+		const byte *cache = (const byte *)verts;
+		for ( i = 0; i < 4; i++ ) {
+			__dcbt( 0, cache );
+			cache += 128;
+		}
+		for ( i = 0; i < numVerts - 8; i += 2 ) {
+			__dcbt( 0, &verts[i+8] );
+			NormalizeTangent( verts[i+0] );
+			NormalizeTangent( verts[i+1] );
+		}
+		// the last eight again
+		for ( i = numVerts - 8; i < numVerts; i++ ) {
+			NormalizeTangent( verts[i] );
+		}
+	} else {
+		for ( i = 0; i < numVerts; i += 2 ) {
+			__dcbt( 0, &verts[i] );
+		}
+		for ( i = 0; i < numVerts; i++ ) {
+			NormalizeTangent( verts[i] );
+		}
+	}
+}
+
 /*
 ============
 idSIMD_Xenon::MatX_MultiplyMatX
@@ -3181,7 +3350,9 @@ void VPCALL idSIMD_Xenon::MultiplyJoints( idJointMat * result, const idJointMat 
 		idJointMat::Multiply( result[i], joints1[i], joints2[i] );
 	}
 }
+#endif
 
+#if NEW_MESH_TRANSFORM
 /*
 ============
 idBounds_AddPoint
@@ -3201,7 +3372,9 @@ ID_INLINE void idBounds_AddPoint( idBounds &b, const idVec3 &v ) {
 	float u = ( b[1].z + v.z ) * 0.5f;
 	b[1].z = u + fabs( b[1].z - u );
 }
+#endif
 
+#if NEW_MESH_TRANSFORM
 /*
 ============
 idSIMD_Xenon::TransformVertsNew
@@ -3226,7 +3399,9 @@ void VPCALL idSIMD_Xenon::TransformVertsNew( idDrawVert * verts, const int numVe
 		idBounds_AddPoint( bounds, v );
 	}
 }
+#endif
 
+#if NEW_MESH_TRANSFORM
 /*
 ============
 idSIMD_Xenon::TransformVertsAndTangents
@@ -3254,7 +3429,9 @@ void VPCALL idSIMD_Xenon::TransformVertsAndTangents( idDrawVert * verts, const i
 		idBounds_AddPoint( bounds, verts[i].xyz );
 	}
 }
+#endif
 
+#if NEW_MESH_TRANSFORM
 /*
 ============
 idSIMD_Xenon::TransformVertsAndTangentsFast
@@ -3610,37 +3787,6 @@ __declspec( naked ) void VPCALL idSIMD_Xenon::DeriveTriPlanes( idPlane *planes, 
 
 /*
 ============
-VecRSqrt
-
-	Reciprocal square root estimate of each component, or zero when they are all zero.
-============
-*/
-ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero ) {
-	__vector4 r;
-	unsigned int cr;
-
-	__vcmpeqfpR( v, zero, &cr );
-	if ( cr & 0x80 ) {
-		r = zero;
-	} else {
-		r = __vrsqrtefp( v );
-	}
-	return r;
-}
-
-/*
-============
-VecStore3
-============
-*/
-ID_INLINE void VecStore3( __vector4 v, float *dst ) {
-	__stvewx( __vspltw( v, 0 ), dst, 0 );
-	__stvewx( __vspltw( v, 1 ), dst, 4 );
-	__stvewx( __vspltw( v, 2 ), dst, 8 );
-}
-
-/*
-============
 DeriveTangent
 
 	Adds the triangle's normal and tangents to its three vertices and sets its plane.
@@ -3805,142 +3951,6 @@ idSIMD_Xenon::DeriveUnsmoothedTangents
 	For each vertex the normal and tangent vectors are derived from a single dominant triangle.
 ============
 */
-#define DERIVE_UNSMOOTHED_BITANGENT
-
-void VPCALL idSIMD_Xenon::DeriveUnsmoothedTangents( idDrawVert *verts, const dominantTri_s *dominantTris, const int numVerts ) {
-	int i;
-
-	for ( i = 0; i < numVerts; i++ ) {
-		idDrawVert *a, *b, *c;
-		float d0, d1, d2, d3, d4;
-		float d5, d6, d7, d8, d9;
-		float s0, s1, s2;
-		float n0, n1, n2;
-		float t0, t1, t2;
-		float t3, t4, t5;
-
-		const dominantTri_s &dt = dominantTris[i];
-
-		a = verts + i;
-		b = verts + dt.v2;
-		c = verts + dt.v3;
-
-		d0 = b->xyz[0] - a->xyz[0];
-		d1 = b->xyz[1] - a->xyz[1];
-		d2 = b->xyz[2] - a->xyz[2];
-		d3 = b->st[0] - a->st[0];
-		d4 = b->st[1] - a->st[1];
-
-		d5 = c->xyz[0] - a->xyz[0];
-		d6 = c->xyz[1] - a->xyz[1];
-		d7 = c->xyz[2] - a->xyz[2];
-		d8 = c->st[0] - a->st[0];
-		d9 = c->st[1] - a->st[1];
-
-		s0 = dt.normalizationScale[0];
-		s1 = dt.normalizationScale[1];
-		s2 = dt.normalizationScale[2];
-
-		n0 = s2 * ( d6 * d2 - d7 * d1 );
-		n1 = s2 * ( d7 * d0 - d5 * d2 );
-		n2 = s2 * ( d5 * d1 - d6 * d0 );
-
-		t0 = s0 * ( d0 * d9 - d4 * d5 );
-		t1 = s0 * ( d1 * d9 - d4 * d6 );
-		t2 = s0 * ( d2 * d9 - d4 * d7 );
-
-#ifndef DERIVE_UNSMOOTHED_BITANGENT
-		t3 = s1 * ( d3 * d5 - d0 * d8 );
-		t4 = s1 * ( d3 * d6 - d1 * d8 );
-		t5 = s1 * ( d3 * d7 - d2 * d8 );
-#else
-		t3 = s1 * ( n2 * t1 - n1 * t2 );
-		t4 = s1 * ( n0 * t2 - n2 * t0 );
-		t5 = s1 * ( n1 * t0 - n0 * t1 );
-#endif
-
-		a->normal[0] = n0;
-		a->normal[1] = n1;
-		a->normal[2] = n2;
-
-		a->tangents[0][0] = t0;
-		a->tangents[0][1] = t1;
-		a->tangents[0][2] = t2;
-
-		a->tangents[1][0] = t3;
-		a->tangents[1][1] = t4;
-		a->tangents[1][2] = t5;
-	}
-}
-
-/*
-============
-NormalizeTangent
-============
-*/
-ID_INLINE void NormalizeTangent( idDrawVert &vert ) {
-	__vector4 zero = __vzero();
-	const byte *v = (const byte *)&vert;
-	__vector4 normal = __lvx( v + 16, 0 );
-	normal = __vsldoi( normal, normal, 4 );
-	__vector4 t0 = __lvx( v + 32, 0 );
-	__vector4 t1 = __lvx( v + 48, 0 );
-	t1 = __vsldoi( t0, t1, 12 );
-
-	normal = __vmulfp( normal, VecRSqrt( __vmsum3fp( normal, normal ), zero ) );
-
-	__vector4 d0 = __vmsum3fp( t0, normal );
-	__vector4 d1 = __vmsum3fp( t1, normal );
-	t0 = __vnmsubfp( d0, normal, t0 );
-	t1 = __vnmsubfp( d1, normal, t1 );
-
-	__vector4 l0 = __vmsum3fp( t0, t0 );
-	__vector4 l1 = __vmsum3fp( t1, t1 );
-	__vector4 r0 = VecRSqrt( l0, zero );
-	__vector4 r1 = VecRSqrt( l1, zero );
-	t0 = __vmulfp( t0, r0 );
-	t1 = __vmulfp( t1, r1 );
-
-	VecStore3( normal, vert.normal.ToFloatPtr() );
-	VecStore3( t0, vert.tangents[0].ToFloatPtr() );
-	VecStore3( t1, vert.tangents[1].ToFloatPtr() );
-}
-
-/*
-============
-idSIMD_Xenon::NormalizeTangents
-
-	Normalizes each vertex normal and projects and normalizes the
-	tangent vectors onto the plane orthogonal to the vertex normal.
-============
-*/
-void VPCALL idSIMD_Xenon::NormalizeTangents( idDrawVert *verts, const int numVerts ) {
-	int i;
-
-	if ( numVerts > 8 ) {
-		const byte *cache = (const byte *)verts;
-		for ( i = 0; i < 4; i++ ) {
-			__dcbt( 0, cache );
-			cache += 128;
-		}
-		for ( i = 0; i < numVerts - 8; i += 2 ) {
-			__dcbt( 0, &verts[i+8] );
-			NormalizeTangent( verts[i+0] );
-			NormalizeTangent( verts[i+1] );
-		}
-		// the last eight again
-		for ( i = numVerts - 8; i < numVerts; i++ ) {
-			NormalizeTangent( verts[i] );
-		}
-	} else {
-		for ( i = 0; i < numVerts; i += 2 ) {
-			__dcbt( 0, &verts[i] );
-		}
-		for ( i = 0; i < numVerts; i++ ) {
-			NormalizeTangent( verts[i] );
-		}
-	}
-}
 
 /*
 ============
@@ -4114,7 +4124,9 @@ int VPCALL idSIMD_Xenon::ShadowVolume_CountFacing( const byte * facing, const in
 	}
 	return n;
 }
+#endif
 
+#if SIMD_SHADOW
 /*
 ============
 idSIMD_Xenon::ShadowVolume_CountFacingCull
@@ -4140,7 +4152,9 @@ int VPCALL idSIMD_Xenon::ShadowVolume_CountFacingCull( byte * facing, const int 
 	}
 	return n;
 }
+#endif
 
+#if SIMD_SHADOW
 /*
 ============
 idSIMD_Xenon::ShadowVolume_CreateSilTriangles
@@ -4178,7 +4192,9 @@ int VPCALL idSIMD_Xenon::ShadowVolume_CreateSilTriangles( int * shadowIndexes, c
 	}
 	return si - shadowIndexes;
 }
+#endif
 
+#if SIMD_SHADOW
 /*
 ============
 idSIMD_Xenon::ShadowVolume_CreateCapTriangles
@@ -4708,5 +4724,5 @@ __declspec( naked ) void VPCALL idSIMD_Xenon::MixedSoundToSamples( short *sample
 		blr
 	}
 }
-
 #endif /* _XENON */
+

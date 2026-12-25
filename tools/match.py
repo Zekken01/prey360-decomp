@@ -44,13 +44,14 @@ def collect(paths):
 # Within a folder files are in alphabetical order; Venom's own files (names are ours) sit where given.
 LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/compilers", "renderer", "sys",
              "sys/win32", "ui", "game", "prey", "sound", "xdksamples"]
-LINK_AS = {"venom/vxplayerlist": ("framework", "session1"), "venom/vxsavegame": ("framework", "session0"), "venom/vxstats": ("framework", "session_stats"),
-           "venom/vxlive": ("venom", "1"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
-           "venom/vxpak": ("venom", "4"), "venom/vxrenderdevice": ("renderer", "vx"),
+LINK_AS = {"venom/vxstats": ("framework", "session_stats"),
+           "venom/vxlive": ("venom", "1"), "venom/vxlivelobby": ("venom", "15"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
+           "venom/vxpak": ("venom", "4"), "venom/vxpakentry": ("venom", "35"), "venom/vxpaktexture": ("venom", "34"), "venom/vxrenderdevice": ("renderer", "vx"),
            "venom/vxgamepad": ("sys", "a"), "xdksamples/cwavebankstream": ("sound", "0"),
            "xdksamples/peakmetereffect": ("sound", "1"), "venom/vxsoundcache": ("sound", "snd_cache"),
            "venom/vxsoundemitter": ("sound", "snd_emitter"), "venom/vxsoundsystem": ("sound", "snd_system"),
-           "venom/vxaudiohardware": ("sys/win32", "win_snd"), "sys/win32/win_main": ("sys/win32", "win_i"),
+           "venom/vxaudiohardware": ("sys/win32", "win_snd"), "sys/win32/win_main": ("sys/win32", "win_i"), "sys/win32/win_qgl": ("sys/win32", "win_i1"),
+           "sys/win32/win_shared": ("sys/win32", "win_i2"), "sys/win32/win_init": ("sys/win32", "win_m"),
            "renderer/model_beam_hh": ("renderer", "model_n"), "ui/translation": ("ui", "ptranslation"), "renderer/tr_hhdeform": ("ui", "~"),
            "venom/vxsoundwavefile": ("sound", "snd_wavefile"), "venom/vxsoundworld": ("sound", "snd_world")}
 

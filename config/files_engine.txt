@@ -93,6 +93,7 @@ src/sys/sys_local.cpp
 src/sys/win32/win_cpu.cpp
 src/sys/win32/win_glimp.cpp
 src/sys/win32/win_input.cpp
+src/sys/win32/win_init.cpp
 src/sys/win32/win_main.cpp
 src/sys/win32/win_net.cpp
 src/sys/win32/win_qgl.cpp
@@ -134,11 +135,12 @@ src/ui/Window.cpp
 src/ui/Winvar.cpp
 src/venom/vxGamepad.cpp
 src/venom/vxLive.cpp
+src/venom/vxLiveLobby.cpp
 src/venom/vxVoice.cpp
-src/venom/vxPlayerList.cpp
-src/venom/vxSaveGame.cpp
 src/venom/vxContent.cpp
 src/venom/vxPak.cpp
+src/venom/vxPakEntry.cpp
+src/venom/vxPakTexture.cpp
 src/venom/vxRenderDevice.cpp
 src/venom/vxStats.cpp
 src/venom/vxSoundWorld.cpp

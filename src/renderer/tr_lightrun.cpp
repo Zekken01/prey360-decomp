@@ -354,7 +354,7 @@ Generate vertexes and indexes for a polytope. XENON: the polygon windings live i
 The positive sides of the planes will be visible.
 =====================
 */
-static ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *planes, idRenderLightLocal *light ) {
+ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *planes, idRenderLightLocal *light ) {
 	int i, j;
 	srfTriangles_t *tri;
 	int numVerts, numIndexes;

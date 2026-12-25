@@ -131,6 +131,15 @@ bool idWindow::IsParsed( void ) {
 
 /*
 ===============
+DeltaValue
+===============
+*/
+int DeltaValue( int i, float t ) {
+	return (int)( SawTooth( t ) * ( idMath::Sin( i + 1 ) * 50.0f ) );
+}
+
+/*
+===============
 ManglableCharacter
 ===============
 */
@@ -148,15 +157,6 @@ char ShiftCharacter( char c, int delta ) {
 	int low = MangleGroups[group][0];
 	int range = MangleGroups[group][1] - low + 1;
 	return low + ( abs( delta / range ) * range + range + ( delta + ( c - low ) ) ) % range;
-}
-
-/*
-===============
-DeltaValue
-===============
-*/
-int DeltaValue( int i, float t ) {
-	return (int)( SawTooth( t ) * ( idMath::Sin( i + 1 ) * 50.0f ) );
 }
 
 // HUMANHEAD: the Hermite points and slopes are named constants in the binary

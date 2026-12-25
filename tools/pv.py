@@ -77,7 +77,7 @@ def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),q
             rsp=os.path.abspath(d+'/t.rsp'); open(rsp,'w').write('\n'.join('"%s"'%o for _,o in pairs))
             for e in ('pe','exe','map'):
                 if os.path.exists(d+'/t.'+e): os.remove(d+'/t.'+e)
-            _,txt=xdk.run('link',['/nologo','/LTCG','/NODEFAULTLIB','/FORCE:UNRESOLVED','/OPT:NOICF','/IGNORE:4006,4088,4102,4197']+(['/OPT:REF']+__import__('match').library_args() if REF else ['/NOENTRY','/DLL','/OPT:REF' if export else '/OPT:NOREF'])+(['/EXPORT:'+s for s in (export if isinstance(export,(list,tuple)) else [x for x,_ in syms])] if export else [])+list(extra)+['/OUT:t.exe','/MAP:t.map','@'+rsp],cwd=os.path.abspath(d),timeout=1800)
+            _,txt=xdk.run('link',['/nologo','/LTCG','/NODEFAULTLIB','/FORCE:UNRESOLVED','/IGNORE:4006,4088,4102,4197']+(['/OPT:REF','/OPT:ICF']+__import__('match').library_args() if REF else ['/OPT:NOICF','/NOENTRY','/DLL','/OPT:REF' if export else '/OPT:NOREF'])+(['/EXPORT:'+s for s in (export if isinstance(export,(list,tuple)) else [x for x,_ in syms])] if export else [])+list(extra)+['/OUT:t.exe','/MAP:t.map','@'+rsp],cwd=os.path.abspath(d),timeout=1800)
             if not os.path.exists(d+'/t.pe'): return name,'LINK '+txt[-200:],[]
             I=pe.Image(d+'/t.pe'); f={s:(a,z) for a,z,s in map_functions(open(d+'/t.map',encoding='latin1').read(),I)}
             out=[]; r=[]

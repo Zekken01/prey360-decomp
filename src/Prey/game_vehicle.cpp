@@ -159,16 +159,6 @@ void hhVehicleThruster::SetSmoker(bool bSmoker, idVec3 &offset, idVec3 &dir) {
 	}
 }
 
-
-
-void hhPilotVehicleInterface::ReleaseControl() {
-	if (vehicle.IsValid()) {
-		vehicle->ReleaseControl();
-	}
-	vehicle = NULL;
-	pilot = NULL;
-}
-
 void hhVehicleThruster::SetThruster(bool on) {
 
 	if (fxSmoke.IsValid() && fxSmoke.GetEntity()) {
@@ -176,6 +166,22 @@ void hhVehicleThruster::SetThruster(bool on) {
 	}
 
 	on ? Show() : Hide();
+}
+
+void hhPlayerVehicleInterface::RetrievePilotInput( usercmd_t& cmds, idAngles& viewAngles ) {
+	if( pilot.IsValid() ) {
+#ifdef _XENON
+		if ( !toggleCrouchSaved ) {
+			toggleCrouchSaved = true;
+			if ( IsPilotLocal() ) {
+				savedToggleCrouch = cvarSystem->GetCVarBool( "in_toggleCrouch" );
+				cvarSystem->SetCVarBool( "in_toggleCrouch", false );
+			}
+		}
+#endif
+		hhPilotVehicleInterface::RetrievePilotInput( cmds, viewAngles );
+		UpdateControlHand( cmds );
+	}
 }
 
 void hhVehicleThruster::SetDying(bool bDying) {
@@ -256,6 +262,16 @@ void hhPilotVehicleInterface::Restore( idRestoreGame *savefile ) {
 		pilot.Restore(savefile);
 		vehicle.Restore(savefile);
 		savefile->ReadBool(underScriptControl);
+}
+
+
+
+void hhPilotVehicleInterface::ReleaseControl() {
+	if (vehicle.IsValid()) {
+		vehicle->ReleaseControl();
+	}
+	vehicle = NULL;
+	pilot = NULL;
 }
 
 idVec3 hhPilotVehicleInterface::DeterminePilotOrigin() const {
@@ -609,22 +625,6 @@ ID_INLINE bool hhPlayerVehicleInterface::IsPilotLocal() {
 }
 #endif
 
-void hhPlayerVehicleInterface::RetrievePilotInput( usercmd_t& cmds, idAngles& viewAngles ) {
-	if( pilot.IsValid() ) {
-#ifdef _XENON
-		if ( !toggleCrouchSaved ) {
-			toggleCrouchSaved = true;
-			if ( IsPilotLocal() ) {
-				savedToggleCrouch = cvarSystem->GetCVarBool( "in_toggleCrouch" );
-				cvarSystem->SetCVarBool( "in_toggleCrouch", false );
-			}
-		}
-#endif
-		hhPilotVehicleInterface::RetrievePilotInput( cmds, viewAngles );
-		UpdateControlHand( cmds );
-	}
-}
-
 void hhPlayerVehicleInterface::TakeControl( hhVehicle* vehicle, idActor* pilot ) {
 	hhPilotVehicleInterface::TakeControl( vehicle, pilot );
 
@@ -874,6 +874,18 @@ void hhVehicle::Think() {
 	}
 
 	hhRenderEntity::Think();
+}
+
+
+
+void hhPlayerVehicleInterface::UpdateControlHand( const usercmd_t& cmds ) {
+	if( controlHand.IsValid() ) {
+		// MACPORT: the SDK passes a temporary to a non-const reference. A local
+		// filled with Set() gives the Mac build's emission order.
+		idVec3 dir;
+		dir.Set( Sign(cmds.forwardmove), Sign(cmds.rightmove), Sign(cmds.upmove) );
+		controlHand->UpdateControlDirection( dir );
+	}
 }
 
 void hhVehicle::Present() {
@@ -1761,18 +1773,6 @@ void hhVehicle::Explode( idEntity *attacker, idVec3 dir ) {
 		GetPhysics()->GetOrigin(), NULL, &vel, 1);
 	StopSound(SND_CHANNEL_DYING, true);
 	StartSound("snd_death", SND_CHANNEL_ANY);
-}
-
-
-
-void hhPlayerVehicleInterface::UpdateControlHand( const usercmd_t& cmds ) {
-	if( controlHand.IsValid() ) {
-		// MACPORT: the SDK passes a temporary to a non-const reference. A local
-		// filled with Set() gives the Mac build's emission order.
-		idVec3 dir;
-		dir.Set( Sign(cmds.forwardmove), Sign(cmds.rightmove), Sign(cmds.upmove) );
-		controlHand->UpdateControlDirection( dir );
-	}
 }
 
 bool hhVehicle::HasPower( int amount ) const {
