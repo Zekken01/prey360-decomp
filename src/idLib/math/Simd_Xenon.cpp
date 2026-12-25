@@ -3879,72 +3879,6 @@ ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDr
 
 /*
 ============
-idSIMD_Xenon::DeriveTangents
-
-	Derives the normal and orthogonal tangent vectors for the triangle vertices.
-	For each vertex the normal and tangent vectors are derived from all triangles
-	using the vertex which results in smooth tangents across the mesh.
-	In the process the triangle planes are calculated as well.
-============
-*/
-void VPCALL idSIMD_Xenon::DeriveTangents( idPlane *planes, idDrawVert *verts, const int numVerts, const int *indexes, const int numIndexes ) {
-	int i;
-	__vector4 zero = __vzero();
-
-	for ( i = 0; i < numVerts; i++ ) {
-		__stvewx( zero, verts[i].normal.ToFloatPtr(), 0 );
-		__stvewx( zero, verts[i].normal.ToFloatPtr(), 4 );
-		__stvewx( zero, verts[i].normal.ToFloatPtr(), 8 );
-		__stvewx( zero, verts[i].tangents[0].ToFloatPtr(), 0 );
-		__stvewx( zero, verts[i].tangents[0].ToFloatPtr(), 4 );
-		__stvewx( zero, verts[i].tangents[0].ToFloatPtr(), 8 );
-		__stvewx( zero, verts[i].tangents[1].ToFloatPtr(), 0 );
-		__stvewx( zero, verts[i].tangents[1].ToFloatPtr(), 4 );
-		__stvewx( zero, verts[i].tangents[1].ToFloatPtr(), 8 );
-	}
-
-	if ( numIndexes > 9 ) {
-		for ( i = 0; i < 9; i += 3 ) {
-			__dcbt( 0, &verts[indexes[i+0]] );
-			__dcbt( 0, &verts[indexes[i+1]] );
-			__dcbt( 0, &verts[indexes[i+2]] );
-		}
-		for ( i = 0; i < numIndexes - 9; i += 3 ) {
-			// the indexes, a cache line ahead
-			if ( ( (unsigned int)&indexes[i+12] & 127 ) == 0 ) {
-				__dcbt( 0, &indexes[i+12] );
-			}
-			if ( ( (unsigned int)&indexes[i+13] & 127 ) == 0 ) {
-				__dcbt( 0, &indexes[i+13] );
-			}
-			if ( ( (unsigned int)&indexes[i+14] & 127 ) == 0 ) {
-				__dcbt( 0, &indexes[i+14] );
-			}
-			__dcbt( 0, &verts[indexes[i+9]] );
-			__dcbt( 0, &verts[indexes[i+10]] );
-			__dcbt( 0, &verts[indexes[i+11]] );
-			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
-			planes++;
-		}
-		for ( i = numIndexes - 9; i < numIndexes; i += 3 ) {
-			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
-			planes++;
-		}
-	} else {
-		for ( i = 0; i < numIndexes; i += 3 ) {
-			__dcbt( 0, &verts[indexes[i+0]] );
-			__dcbt( 0, &verts[indexes[i+1]] );
-			__dcbt( 0, &verts[indexes[i+2]] );
-		}
-		for ( i = 0; i < numIndexes; i += 3 ) {
-			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
-			planes++;
-		}
-	}
-}
-
-/*
-============
 idSIMD_Xenon::DeriveUnsmoothedTangents
 
 	Derives the normal and orthogonal tangent vectors for the triangle vertices.
@@ -4032,6 +3966,72 @@ void VPCALL idSIMD_Xenon::CreateSpecularTextureCoords( idVec4 *texCoords, const 
 		texCoords[i][1] = lightDir * v->tangents[1];
 		texCoords[i][2] = lightDir * v->normal;
 		texCoords[i][3] = 1.0f;
+	}
+}
+
+/*
+============
+idSIMD_Xenon::DeriveTangents
+
+	Derives the normal and orthogonal tangent vectors for the triangle vertices.
+	For each vertex the normal and tangent vectors are derived from all triangles
+	using the vertex which results in smooth tangents across the mesh.
+	In the process the triangle planes are calculated as well.
+============
+*/
+void VPCALL idSIMD_Xenon::DeriveTangents( idPlane *planes, idDrawVert *verts, const int numVerts, const int *indexes, const int numIndexes ) {
+	int i;
+	__vector4 zero = __vzero();
+
+	for ( i = 0; i < numVerts; i++ ) {
+		__stvewx( zero, verts[i].normal.ToFloatPtr(), 0 );
+		__stvewx( zero, verts[i].normal.ToFloatPtr(), 4 );
+		__stvewx( zero, verts[i].normal.ToFloatPtr(), 8 );
+		__stvewx( zero, verts[i].tangents[0].ToFloatPtr(), 0 );
+		__stvewx( zero, verts[i].tangents[0].ToFloatPtr(), 4 );
+		__stvewx( zero, verts[i].tangents[0].ToFloatPtr(), 8 );
+		__stvewx( zero, verts[i].tangents[1].ToFloatPtr(), 0 );
+		__stvewx( zero, verts[i].tangents[1].ToFloatPtr(), 4 );
+		__stvewx( zero, verts[i].tangents[1].ToFloatPtr(), 8 );
+	}
+
+	if ( numIndexes > 9 ) {
+		for ( i = 0; i < 9; i += 3 ) {
+			__dcbt( 0, &verts[indexes[i+0]] );
+			__dcbt( 0, &verts[indexes[i+1]] );
+			__dcbt( 0, &verts[indexes[i+2]] );
+		}
+		for ( i = 0; i < numIndexes - 9; i += 3 ) {
+			// the indexes, a cache line ahead
+			if ( ( (unsigned int)&indexes[i+12] & 127 ) == 0 ) {
+				__dcbt( 0, &indexes[i+12] );
+			}
+			if ( ( (unsigned int)&indexes[i+13] & 127 ) == 0 ) {
+				__dcbt( 0, &indexes[i+13] );
+			}
+			if ( ( (unsigned int)&indexes[i+14] & 127 ) == 0 ) {
+				__dcbt( 0, &indexes[i+14] );
+			}
+			__dcbt( 0, &verts[indexes[i+9]] );
+			__dcbt( 0, &verts[indexes[i+10]] );
+			__dcbt( 0, &verts[indexes[i+11]] );
+			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
+			planes++;
+		}
+		for ( i = numIndexes - 9; i < numIndexes; i += 3 ) {
+			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
+			planes++;
+		}
+	} else {
+		for ( i = 0; i < numIndexes; i += 3 ) {
+			__dcbt( 0, &verts[indexes[i+0]] );
+			__dcbt( 0, &verts[indexes[i+1]] );
+			__dcbt( 0, &verts[indexes[i+2]] );
+		}
+		for ( i = 0; i < numIndexes; i += 3 ) {
+			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
+			planes++;
+		}
 	}
 }
 

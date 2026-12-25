@@ -823,6 +823,25 @@ idSoundWorld *vxSoundSystem::GetPlayingSoundWorld( void ) {
 	return currentSoundWorld;
 }
 
+void SoundFX_LowpassFast::SetParms( float p1, float p2, float p3 ) {
+	float c;
+
+	// set the vars
+	freq = p1;
+	res = p2;
+
+	// precompute the coefs
+	c = 1.0 / idMath::Tan( idMath::PI * freq / 44100 );
+
+	// compute coefs
+	a1 = 1.0 / ( 1.0 + res * c + c * c );
+	a2 = 2* a1;
+	a3 = a1;
+
+	b1 = 2.0 * ( 1.0 - c * c) * a1;
+	b2 = ( 1.0 - res * c + c * c ) * a1;
+}
+
 /*
 ===================
 CleanSoundName
@@ -852,55 +871,6 @@ void CleanSoundName( const char *soundName, char *name, int size ) {
 		return;
 	}
 	name[i] = '\0';
-}
-
-/*
-===================
-vxSoundSystem::GetSubtitleIndex
-
-HUMANHEAD: written from the Mac binary. Returns the 1-based index of the
-subtitle list for a sound, adding an empty one the first time a sound is seen.
-Sounds are keyed by lower case path without extension.
-===================
-*/
-int vxSoundSystem::GetSubtitleIndex( const char *soundName ) {
-	char	name[1024];
-	int		i;
-
-	CleanSoundName( soundName, name, sizeof( name ) );
-
-	int key = subtitleHash.GenerateKey( name, false );
-	for ( i = subtitleHash.First( key ); i >= 0; i = subtitleHash.Next( i ) ) {
-		if ( !idStr::Icmp( subtitleList[i].soundName, name ) ) {
-			return i + 1;
-		}
-	}
-
-	soundSubtitleList_t newList;
-	newList.soundName = soundName;
-	i = subtitleList.Append( newList );
-	subtitleHash.Add( key, i );
-	return i + 1;
-}
-
-/*
-===================
-vxSoundSystem::SetSubtitleData
-
-HUMANHEAD: written from the Mac binary; indexes are 1-based
-===================
-*/
-void vxSoundSystem::SetSubtitleData( int subIndex, int subNum, const char *subText, float subTime, int subChannel ) {
-	subNum--;	// HUMANHEAD: 1-based
-	idList<soundSub_t> &subs = subtitleList[subIndex-1].subList;
-	soundSub_t blank;
-	memset( &blank, 0, sizeof( blank ) );
-	while ( subs.Num() <= subNum ) {
-		subs.Append( blank );
-	}
-	subs[subNum].subText = subText;
-	subs[subNum].subTime = subTime;
-	subs[subNum].subChannel = subChannel;
 }
 
 /*
@@ -944,6 +914,26 @@ void vxSoundSystem::BeginLevelLoad( bool reloadingSameMap ) {
 
 /*
 ===================
+vxSoundSystem::SetSubtitleData
+
+HUMANHEAD: written from the Mac binary; indexes are 1-based
+===================
+*/
+void vxSoundSystem::SetSubtitleData( int subIndex, int subNum, const char *subText, float subTime, int subChannel ) {
+	subNum--;	// HUMANHEAD: 1-based
+	idList<soundSub_t> &subs = subtitleList[subIndex-1].subList;
+	soundSub_t blank;
+	memset( &blank, 0, sizeof( blank ) );
+	while ( subs.Num() <= subNum ) {
+		subs.Append( blank );
+	}
+	subs[subNum].subText = subText;
+	subs[subNum].subTime = subTime;
+	subs[subNum].subChannel = subChannel;
+}
+
+/*
+===================
 vxSoundSystem::EndLevelLoad
 ===================
 */
@@ -961,6 +951,35 @@ void vxSoundSystem::EndLevelLoad( const char *mapstring ) {
 	efxname += mapname;
 
 	common->Printf("sound: missing %s\n", efxname.c_str() );
+}
+
+/*
+===================
+vxSoundSystem::GetSubtitleIndex
+
+HUMANHEAD: written from the Mac binary. Returns the 1-based index of the
+subtitle list for a sound, adding an empty one the first time a sound is seen.
+Sounds are keyed by lower case path without extension.
+===================
+*/
+int vxSoundSystem::GetSubtitleIndex( const char *soundName ) {
+	char	name[1024];
+	int		i;
+
+	CleanSoundName( soundName, name, sizeof( name ) );
+
+	int key = subtitleHash.GenerateKey( name, false );
+	for ( i = subtitleHash.First( key ); i >= 0; i = subtitleHash.Next( i ) ) {
+		if ( !idStr::Icmp( subtitleList[i].soundName, name ) ) {
+			return i + 1;
+		}
+	}
+
+	soundSubtitleList_t newList;
+	newList.soundName = soundName;
+	i = subtitleList.Append( newList );
+	subtitleHash.Add( key, i );
+	return i + 1;
 }
 
 /*
@@ -997,25 +1016,6 @@ void SoundFX_Lowpass::ProcessSample( float* in, float* out ) {
 void SoundFX_LowpassFast::ProcessSample( float* in, float* out ) {
 	// compute output value
 	out[0] = a1 * in[0] + a2 * in[-1] + a3 * in[-2] - b1 * out[-1] - b2 * out[-2];
-}
-
-void SoundFX_LowpassFast::SetParms( float p1, float p2, float p3 ) {
-	float c;
-
-	// set the vars
-	freq = p1;
-	res = p2;
-
-	// precompute the coefs
-	c = 1.0 / idMath::Tan( idMath::PI * freq / 44100 );
-
-	// compute coefs
-	a1 = 1.0 / ( 1.0 + res * c + c * c );
-	a2 = 2* a1;
-	a3 = a1;
-
-	b1 = 2.0 * ( 1.0 - c * c) * a1;
-	b2 = ( 1.0 - res * c + c * c ) * a1;
 }
 
 void SoundFX_Comb::Initialize() {

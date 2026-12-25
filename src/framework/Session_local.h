@@ -536,6 +536,12 @@ struct xenonMenuReason_t {
 };
 extern idCVar			g_VenomInputControllerID;	// Common.cpp
 
+// the controller that plays, -1 while none is chosen. UNVERIFIED: vxLive, vxLiveLobby and vxStats stand a pass later in the
+// code than the plain read of the variable gives, so they read it through a function of a shared header
+ID_INLINE int XenonControllerID( void ) {
+	return g_VenomInputControllerID.GetInteger();
+}
+
 // the controller that plays; 0 while none is chosen
 ID_INLINE int XenonActiveController( void ) {
 	int controller = g_VenomInputControllerID.GetInteger();

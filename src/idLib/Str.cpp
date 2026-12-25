@@ -39,6 +39,16 @@ const char *units[2][4] =
 	{ "B/s", "KB/s", "MB/s", "GB/s" }
 };
 
+
+/*
+============
+idStr::ColorForIndex
+============
+*/
+idVec4 & idStr::ColorForIndex( int i ) {
+	return g_color_table[ i & 15 ];
+}
+
 /*
 ============
 idStr::ReAllocate
@@ -197,16 +207,6 @@ int idStr::FindText( const char *str, const char *text, bool casesensitive, int 
 		}
 	}
 	return -1;
-}
-
-
-/*
-============
-idStr::ColorForIndex
-============
-*/
-idVec4 & idStr::ColorForIndex( int i ) {
-	return g_color_table[ i & 15 ];
 }
 
 /*

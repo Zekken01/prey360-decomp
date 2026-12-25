@@ -46,6 +46,11 @@ extern int xenonPadState[10];	// Window.cpp
 void Script_ClearSavedFocus( void );	// GuiScript.cpp
 extern int xenonMenuButtonDelay;	// UsercmdGen.cpp
 extern idCVar g_VenomInputLatched;	// Common.cpp
+
+void ReadProfileInt( const byte *&data, int &value );
+void ReadProfileFloat( const byte *&data, float &value );
+void WriteProfileInt( byte *&data, int value, int &size );
+void WriteProfileFloat( byte *&data, float value, int &size );
 #endif
 
 // HUMANHEAD: punkbuster client and server switches (punkbuster/pbcl.cpp, pbsv.cpp)
@@ -59,39 +64,6 @@ void	DisablePbSv( void );
 }
 
 idCVar	idSessionLocal::gui_configServerRate( "gui_configServerRate", "0", CVAR_GUI | CVAR_ARCHIVE | CVAR_ROM | CVAR_INTEGER, "" );
-
-#ifdef _XENON
-// implements the setup for, and commands from, the main menu
-
-/*
-==============
-ReadProfileFloat, WriteProfileFloat, ReadProfileInt, WriteProfileInt
-
-XENON: one value of the profile's settings. Names UNVERIFIED
-==============
-*/
-void ReadProfileFloat( const byte *&data, float &value ) {			// 0x827F3E70
-	value = *(const float *)data;
-	data += sizeof( value );
-}
-
-void WriteProfileFloat( byte *&data, float value, int &size ) {		// 0x827F3E88
-	*(float *)data = value;
-	data += sizeof( value );
-	size += sizeof( value );
-}
-
-void ReadProfileInt( const byte *&data, int &value ) {				// 0x827F3EA8
-	value = *(const int *)data;
-	data += sizeof( value );
-}
-
-void WriteProfileInt( byte *&data, int value, int &size ) {			// 0x827F3EC0
-	*(int *)data = value;		// the separate copy (0x827F3EC0) loads data again after this; no form suits it and WriteProfileSettings
-	data += sizeof( value );
-	size += sizeof( value );
-}
-#endif
 
 /*
 ==============
@@ -4159,6 +4131,39 @@ bool idSessionLocal::BoxDialogSanityCheck( void ) {
 	}
 	return true;
 }
+
+#ifdef _XENON
+void WriteProfileInt( byte *&data, int value, int &size ) {			// 0x827F3EC0
+	*(int *)data = value;		// the separate copy (0x827F3EC0) loads data again after this; no form suits it and WriteProfileSettings
+	data += sizeof( value );
+	size += sizeof( value );
+}
+
+void ReadProfileInt( const byte *&data, int &value ) {				// 0x827F3EA8
+	value = *(const int *)data;
+	data += sizeof( value );
+}
+
+void WriteProfileFloat( byte *&data, float value, int &size ) {		// 0x827F3E88
+	*(float *)data = value;
+	data += sizeof( value );
+	size += sizeof( value );
+}
+
+// implements the setup for, and commands from, the main menu
+
+/*
+==============
+ReadProfileFloat, WriteProfileFloat, ReadProfileInt, WriteProfileInt
+
+XENON: one value of the profile's settings. Names UNVERIFIED
+==============
+*/
+void ReadProfileFloat( const byte *&data, float &value ) {			// 0x827F3E70
+	value = *(const float *)data;
+	data += sizeof( value );
+}
+#endif
 
 /*
 =================

@@ -1010,50 +1010,6 @@ int idParser::Directive_include( void ) {
 	return true;
 }
 
-/*
-================
-idParser::Directive_undef
-================
-*/
-int idParser::Directive_undef( void ) {
-	idToken token;
-	define_t *define, *lastdefine;
-	int hash;
-
-	//
-	if (!idParser::ReadLine( &token )) {
-		idParser::Error( "undef without name" );
-		return false;
-	}
-	if (token.type != TT_NAME) {
-		idParser::UnreadSourceToken( &token );
-		idParser::Error( "expected name but found '%s'", token.c_str() );
-		return false;
-	}
-
-	hash = PC_NameHash( token.c_str() );
-	for (lastdefine = NULL, define = idParser::definehash[hash]; define; define = define->hashnext) {
-		if (!strcmp(define->name, token.c_str()))
-		{
-			if (define->flags & DEFINE_FIXED) {
-				idParser::Warning( "can't undef '%s'", token.c_str() );
-			}
-			else {
-				if (lastdefine) {
-					lastdefine->hashnext = define->hashnext;
-				}
-				else {
-					idParser::definehash[hash] = define->hashnext;
-				}
-				FreeDefine(define);
-			}
-			break;
-		}
-		lastdefine = define;
-	}
-	return true;
-}
-
 #ifdef _XENON
 /*
 ================
@@ -1240,6 +1196,50 @@ int idParser::Directive_venom_demo( void ) {
 
 /*
 ================
+idParser::Directive_undef
+================
+*/
+int idParser::Directive_undef( void ) {
+	idToken token;
+	define_t *define, *lastdefine;
+	int hash;
+
+	//
+	if (!idParser::ReadLine( &token )) {
+		idParser::Error( "undef without name" );
+		return false;
+	}
+	if (token.type != TT_NAME) {
+		idParser::UnreadSourceToken( &token );
+		idParser::Error( "expected name but found '%s'", token.c_str() );
+		return false;
+	}
+
+	hash = PC_NameHash( token.c_str() );
+	for (lastdefine = NULL, define = idParser::definehash[hash]; define; define = define->hashnext) {
+		if (!strcmp(define->name, token.c_str()))
+		{
+			if (define->flags & DEFINE_FIXED) {
+				idParser::Warning( "can't undef '%s'", token.c_str() );
+			}
+			else {
+				if (lastdefine) {
+					lastdefine->hashnext = define->hashnext;
+				}
+				else {
+					idParser::definehash[hash] = define->hashnext;
+				}
+				FreeDefine(define);
+			}
+			break;
+		}
+		lastdefine = define;
+	}
+	return true;
+}
+
+/*
+================
 idParser::Directive_if_def
 ================
 */
@@ -1321,38 +1321,6 @@ int idParser::Directive_endif( void ) {
 #ifdef _XENON
 /*
 ================
-idParser::Directive_venom_demoend
-================
-*/
-int idParser::Directive_venom_demoend( void ) {
-	int type, skip;
-
-	idParser::PopIndent( &type, &skip );
-	if (!type) {
-		idParser::Error( "misplaced #venom_demoend" );
-		return false;
-	}
-	return true;
-}
-
-/*
-================
-idParser::Directive_unlocalise
-================
-*/
-int idParser::Directive_unlocalise( void ) {
-	int type, skip;
-
-	idParser::PopIndent( &type, &skip );
-	if (!type) {
-		idParser::Error( "misplaced #unlocalise" );
-		return false;
-	}
-	return true;
-}
-
-/*
-================
 idParser::Directive_endwidescreenonly
 ================
 */
@@ -1364,45 +1332,6 @@ int idParser::Directive_endwidescreenonly( void ) {
 		idParser::Error( "misplaced #endwidescreenonly" );
 		return false;
 	}
-	return true;
-}
-
-/*
-================
-idParser::EvaluateDemoVersion
-
-XENON: reads the rest of the line; the value of the last name or number decides.
-The block is kept when that value is 0.
-================
-*/
-int idParser::EvaluateDemoVersion( signed long int *intvalue, double *floatvalue, int integer ) {
-	idToken token;
-	define_t *define;
-	int value;
-
-	if ( intvalue ) {
-		*intvalue = 0;
-	}
-	if ( !idParser::ReadLine( &token ) ) {
-		idParser::Error( "no value after #demoversion" );
-		return false;
-	}
-	do {
-		if ( token.type == TT_NAME ) {
-			define = FindHashedDefine( idParser::definehash, token.c_str() );
-			if ( !define ) {
-				idParser::Error( "can't Evaluate '%s', not defined", token.c_str() );
-				return false;
-			}
-			value = define->tokens->GetIntValue();
-		} else if ( token.type == TT_NUMBER || token.type == TT_PUNCTUATION ) {
-			value = token.GetIntValue();
-		} else {
-			idParser::Error( "can't Evaluate '%s'", token.c_str() );
-			return false;
-		}
-	} while ( idParser::ReadLine( &token ) );
-	*intvalue = ( value == 0 );
 	return true;
 }
 
@@ -1532,6 +1461,40 @@ int PC_OperatorPriority(int op) {
 	}
 
 #define FreeOperator(op)
+
+#ifdef _XENON
+/*
+================
+idParser::Directive_unlocalise
+================
+*/
+int idParser::Directive_unlocalise( void ) {
+	int type, skip;
+
+	idParser::PopIndent( &type, &skip );
+	if (!type) {
+		idParser::Error( "misplaced #unlocalise" );
+		return false;
+	}
+	return true;
+}
+
+/*
+================
+idParser::Directive_venom_demoend
+================
+*/
+int idParser::Directive_venom_demoend( void ) {
+	int type, skip;
+
+	idParser::PopIndent( &type, &skip );
+	if (!type) {
+		idParser::Error( "misplaced #venom_demoend" );
+		return false;
+	}
+	return true;
+}
+#endif
 
 int idParser::EvaluateTokens( idToken *tokens, signed long int *intvalue, double *floatvalue, int integer ) {
 	operator_t *o, *firstoperator, *lastoperator;
@@ -2183,6 +2146,47 @@ int idParser::Directive_if( void ) {
 	idParser::PushIndent( INDENT_IF, skip );
 	return true;
 }
+
+#ifdef _XENON
+/*
+================
+idParser::EvaluateDemoVersion
+
+XENON: reads the rest of the line; the value of the last name or number decides.
+The block is kept when that value is 0.
+================
+*/
+int idParser::EvaluateDemoVersion( signed long int *intvalue, double *floatvalue, int integer ) {
+	idToken token;
+	define_t *define;
+	int value;
+
+	if ( intvalue ) {
+		*intvalue = 0;
+	}
+	if ( !idParser::ReadLine( &token ) ) {
+		idParser::Error( "no value after #demoversion" );
+		return false;
+	}
+	do {
+		if ( token.type == TT_NAME ) {
+			define = FindHashedDefine( idParser::definehash, token.c_str() );
+			if ( !define ) {
+				idParser::Error( "can't Evaluate '%s', not defined", token.c_str() );
+				return false;
+			}
+			value = define->tokens->GetIntValue();
+		} else if ( token.type == TT_NUMBER || token.type == TT_PUNCTUATION ) {
+			value = token.GetIntValue();
+		} else {
+			idParser::Error( "can't Evaluate '%s'", token.c_str() );
+			return false;
+		}
+	} while ( idParser::ReadLine( &token ) );
+	*intvalue = ( value == 0 );
+	return true;
+}
+#endif
 
 /*
 ================

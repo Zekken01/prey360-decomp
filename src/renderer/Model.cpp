@@ -707,20 +707,6 @@ idRenderModelStatic::InstantiateDynamicModel
 */
 extern idCVar r_skipDeformations;	// HUMANHEAD: tr_hhdeform.cpp
 
-idRenderModel *idRenderModelStatic::InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
-	// HUMANHEAD: deformed static models are built by the HH deform path
-	if ( !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f ) {
-		return HH_InstantiateDynamicModel( ent, view, cachedModel );
-	}
-	// HUMANHEAD END
-	if ( cachedModel ) {
-		delete cachedModel;
-		cachedModel = NULL;
-	}
-	common->Error( "InstantiateDynamicModel called on static model '%s'", name.c_str() );
-	return NULL;
-}
-
 /*
 ================
 idRenderModelStatic::NumJoints
@@ -773,6 +759,20 @@ idRenderModelStatic::NearestJoint
 */
 int idRenderModelStatic::NearestJoint( int surfaceNum, int a, int b, int c ) const {
 	return INVALID_JOINT;
+}
+
+idRenderModel *idRenderModelStatic::InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
+	// HUMANHEAD: deformed static models are built by the HH deform path
+	if ( !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f ) {
+		return HH_InstantiateDynamicModel( ent, view, cachedModel );
+	}
+	// HUMANHEAD END
+	if ( cachedModel ) {
+		delete cachedModel;
+		cachedModel = NULL;
+	}
+	common->Error( "InstantiateDynamicModel called on static model '%s'", name.c_str() );
+	return NULL;
 }
 
 

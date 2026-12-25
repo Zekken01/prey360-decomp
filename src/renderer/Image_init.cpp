@@ -1530,47 +1530,6 @@ void idImageManager::SetNormalPalette( void ) {
 }
 
 /*
-==============
-AllocImage
-
-Allocates an idImage, adds it to the list,
-copies the name, and adds it to the hash chain.
-==============
-*/
-idImage *idImageManager::AllocImage( const char *name ) {
-	idImage *image;
-	int		hash;
-
-	if (strlen(name) >= MAX_IMAGE_NAME ) {
-		common->Error ("idImageManager::AllocImage: \"%s\" is too long\n", name);
-	}
-
-	hash = idStr( name ).FileNameHash();
-
-	image = new idImage;
-	images.Append( image );
-
-#ifdef _XENON	// XENON: new images go to the end of the hash chain
-	idImage *last = imageHashTable[hash];
-	if ( last ) {
-		while ( last->hashNext ) {
-			last = last->hashNext;
-		}
-		last->hashNext = image;
-	} else {
-		imageHashTable[hash] = image;
-	}
-#else
-	image->hashNext = imageHashTable[hash];
-	imageHashTable[hash] = image;
-#endif
-
-	image->imgName = name;
-
-	return image;
-}
-
-/*
 ==================
 ImageFromFunction
 
@@ -1614,6 +1573,47 @@ idImage *idImageManager::ImageFromFunction( const char *_name, void (*generatorF
 		image->referencedOutsideLevelLoad = true;
 		image->ActuallyLoadImage( true, false );
 	}
+
+	return image;
+}
+
+/*
+==============
+AllocImage
+
+Allocates an idImage, adds it to the list,
+copies the name, and adds it to the hash chain.
+==============
+*/
+idImage *idImageManager::AllocImage( const char *name ) {
+	idImage *image;
+	int		hash;
+
+	if (strlen(name) >= MAX_IMAGE_NAME ) {
+		common->Error ("idImageManager::AllocImage: \"%s\" is too long\n", name);
+	}
+
+	hash = idStr( name ).FileNameHash();
+
+	image = new idImage;
+	images.Append( image );
+
+#ifdef _XENON	// XENON: new images go to the end of the hash chain
+	idImage *last = imageHashTable[hash];
+	if ( last ) {
+		while ( last->hashNext ) {
+			last = last->hashNext;
+		}
+		last->hashNext = image;
+	} else {
+		imageHashTable[hash] = image;
+	}
+#else
+	image->hashNext = imageHashTable[hash];
+	imageHashTable[hash] = image;
+#endif
+
+	image->imgName = name;
 
 	return image;
 }

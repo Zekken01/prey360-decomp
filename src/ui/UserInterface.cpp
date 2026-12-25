@@ -59,6 +59,17 @@ void idUserInterfaceManagerLocal::Init() {
 	dc.Init();
 }
 
+/*
+===============
+idUserInterfaceManagerLocal::GetMouseState
+
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idUserInterfaceManagerLocal::GetMouseState( int *x, int *y, int *button, bool *down ) {
+	usercmdGen->MouseState( x, y, button, down );
+}
+
 void idUserInterfaceManagerLocal::Touch( const char *name ) {
 	idUserInterface *gui = Alloc();
 	gui->InitFromFile( name );
@@ -167,37 +178,6 @@ void idUserInterfaceManagerLocal::VenomMarkGuis( void ) {
 		idStr name = gui->Name();
 		gui->xenonMarked = true;
 	}
-}
-
-/*
-==============
-idUserInterfaceManagerLocal::VenomFindShuttleGui
-
-XENON: the shuttle GUIs are loaded twice; hand out the two copies of each in turn. During a
-level load, find (and load) the GUI as usual.
-==============
-*/
-idUserInterface *idUserInterfaceManagerLocal::VenomFindShuttleGui( const char *qpath ) {
-	if ( xenonInLevelLoad ) {
-		xenonShuttleGui[0] = 0;
-		xenonShuttleGui[1] = 0;
-		return FindGui( qpath, true, true, false );
-	}
-	int c = guis.Num();
-	int found = 0;
-	int which = idStr::Icmp( qpath, "guis/vehicles/shuttle1.gui" ) != 0;
-	for ( int i = 0; i < c; i++ ) {
-		idUserInterfaceLocal *gui = guis[ i ];
-		if ( !idStr::Icmp( gui->GetSourceFile(), qpath ) ) {
-			if ( found == xenonShuttleGui[ which ] ) {
-				xenonShuttleGui[ which ] = 1 - xenonShuttleGui[ which ];
-				return gui;
-			}
-			found++;
-		}
-	}
-	common->Warning( "Ran out of shuttle guis!\n" );
-	return NULL;
 }
 
 /*
@@ -360,17 +340,6 @@ idUserInterface *idUserInterfaceManagerLocal::FindGui( const char *qpath, bool a
 }
 
 /*
-===============
-idUserInterfaceManagerLocal::GetMouseState
-
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idUserInterfaceManagerLocal::GetMouseState( int *x, int *y, int *button, bool *down ) {
-	usercmdGen->MouseState( x, y, button, down );
-}
-
-/*
 ===================
 idUserInterfaceManagerLocal::SetDebuggerInteractive
 ===================
@@ -421,6 +390,39 @@ void idUserInterfaceManagerLocal::Shutdown() {
 	demoGuis.DeleteContents( true );
 	dc.Shutdown();
 }
+
+#ifdef _XENON
+/*
+==============
+idUserInterfaceManagerLocal::VenomFindShuttleGui
+
+XENON: the shuttle GUIs are loaded twice; hand out the two copies of each in turn. During a
+level load, find (and load) the GUI as usual.
+==============
+*/
+idUserInterface *idUserInterfaceManagerLocal::VenomFindShuttleGui( const char *qpath ) {
+	if ( xenonInLevelLoad ) {
+		xenonShuttleGui[0] = 0;
+		xenonShuttleGui[1] = 0;
+		return FindGui( qpath, true, true, false );
+	}
+	int c = guis.Num();
+	int found = 0;
+	int which = idStr::Icmp( qpath, "guis/vehicles/shuttle1.gui" ) != 0;
+	for ( int i = 0; i < c; i++ ) {
+		idUserInterfaceLocal *gui = guis[ i ];
+		if ( !idStr::Icmp( gui->GetSourceFile(), qpath ) ) {
+			if ( found == xenonShuttleGui[ which ] ) {
+				xenonShuttleGui[ which ] = 1 - xenonShuttleGui[ which ];
+				return gui;
+			}
+			found++;
+		}
+	}
+	common->Warning( "Ran out of shuttle guis!\n" );
+	return NULL;
+}
+#endif
 
 // HUMANHEAD: idUserInterfaceLocal::Translate lives in Translation.cpp
 

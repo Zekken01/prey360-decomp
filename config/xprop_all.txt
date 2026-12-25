@@ -1589,7 +1589,6 @@
 82717dc0   3 MULTI  RESOLVED ?DeleteStateVar@idUserInterfaceLocal@@UAAXPBD@Z
 82719950   0 MULTI  RESOLVED ?GetController@hhTabWindow@@QAAPAVhhTabControlWindow@@XZ
 8271b238   1 MULTI  RESOLVED ??1hhTabButtonWindow@@UAA@XZ
-8271bc28   3 MULTI  RESOLVED ?Draw@hhSuperWindow@@UAAXHMM@Z
 8271bc30   1 MULTI  RESOLVED ??1hhSuperWindow@@UAA@XZ
 8271bfd0   3 MULTI  RESOLVED ?ResetSpline@hhSplineWindow@@UAAXXZ
 8271d310   3 NONE   RESOLVED ?RouteMouseCoords@idSliderWindow@@UAAPBDMM@Z
@@ -1697,8 +1696,6 @@
 82752278   2 NONE   CALLED   ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 8275a2a8   0 ?      PAIRED   __unwind$2534290
 8275abd8  15 MULTI  RESOLVED ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z
-8275d7b0  37 MULTI  RESOLVED ?R_ClearedFrameAlloc@@YAPAXH@Z
-8275d810  36 MULTI  RESOLVED ?R_ClearedStaticAlloc@@YAPAXH@Z
 8275eea0   6 NONE   CALLED   ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
 827631b8  42 NONE   RESOLVED ?GL_State@@YAXH@Z
 827699e8   3 NONE   RESOLVED ?ParseInterAreaPortals@idRenderWorldLocal@@QAAXPAVidLexer@@@Z

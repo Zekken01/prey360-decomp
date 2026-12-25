@@ -148,6 +148,20 @@ void idRenderModelManagerLocal::VenomModelManager16( void ) {
 		localModelManager.models[i]->VenomRenderModel1();
 	}
 }
+
+/*
+=================
+idRenderModelManagerLocal::VenomModelManager27
+=================
+*/
+void idRenderModelManagerLocal::VenomModelManager27( void ) {
+	for ( int i = 0; i < models.Num(); i++ ) {
+		idRenderModelStatic *model = static_cast<idRenderModelStatic *>( models[i] );
+		if ( model ) {
+			model->xenonUnknown54 = true;
+		}
+	}
+}
 #endif
 
 /*
@@ -727,20 +741,6 @@ void idRenderModelManagerLocal::AddToPrecacheListStr( const idStr &modelName ) {
 	if ( precacheList.Find( modelName.c_str() ) == -1 ) {
 		precacheList += modelName.c_str();
 		precacheList += "\n";
-	}
-}
-
-/*
-=================
-idRenderModelManagerLocal::VenomModelManager27
-=================
-*/
-void idRenderModelManagerLocal::VenomModelManager27( void ) {
-	for ( int i = 0; i < models.Num(); i++ ) {
-		idRenderModelStatic *model = static_cast<idRenderModelStatic *>( models[i] );
-		if ( model ) {
-			model->xenonUnknown54 = true;
-		}
 	}
 }
 #endif

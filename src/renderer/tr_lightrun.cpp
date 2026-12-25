@@ -442,113 +442,6 @@ ID_INLINE srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *plane
 
 /*
 =================
-R_DeriveLightData
-
-Fills everything in based on light->parms
-=================
-*/
-void R_DeriveLightData( idRenderLightLocal *light ) {
-#ifndef _XENON
-	int i;
-#endif
-
-	// decide which light shader we are going to use
-	if ( light->parms.shader ) {
-		light->lightShader = light->parms.shader;
-	}
-	if ( !light->lightShader ) {
-		if ( light->parms.pointLight ) {
-			light->lightShader = declManager->FindMaterial( "lights/defaultPointLight" );
-		} else {
-			light->lightShader = declManager->FindMaterial( "lights/defaultProjectedLight" );
-		}
-	}
-
-	// get the falloff image
-	light->falloffImage = light->lightShader->LightFalloffImage();
-	if ( !light->falloffImage ) {
-		// use the falloff from the default shader of the correct type
-		const idMaterial	*defaultShader;
-
-		if ( light->parms.pointLight ) {
-			defaultShader = declManager->FindMaterial( "lights/defaultPointLight" );
-			light->falloffImage = defaultShader->LightFalloffImage();
-		} else {
-			// projected lights by default don't diminish with distance
-			defaultShader = declManager->FindMaterial( "lights/defaultProjectedLight" );
-			light->falloffImage = defaultShader->LightFalloffImage();
-		}
-	}
-
-	// set the projection
-	if ( !light->parms.pointLight ) {
-		// projected light
-
-		R_SetLightProject( light->lightProject, vec3_origin /* light->parms.origin */, light->parms.target, 
-			light->parms.right, light->parms.up, light->parms.start, light->parms.end);
-	} else {
-		// point light
-		memset( light->lightProject, 0, sizeof( light->lightProject ) );
-		light->lightProject[0][0] = 0.5f / light->parms.lightRadius[0];
-		light->lightProject[1][1] = 0.5f / light->parms.lightRadius[1];
-		light->lightProject[3][2] = 0.5f / light->parms.lightRadius[2];
-		light->lightProject[0][3] = 0.5f;
-		light->lightProject[1][3] = 0.5f;
-		light->lightProject[2][3] = 1.0f;
-		light->lightProject[3][3] = 0.5f;
-	}
-
-	// set the frustum planes
-	R_SetLightFrustum( light->lightProject, light->frustum );
-
-	// rotate the light planes and projections by the axis
-	R_AxisToModelMatrix( light->parms.axis, light->parms.origin, light->modelMatrix );
-
-#ifdef _XENON
-	for ( int i = 0 ; i < 6 ; i++ ) {
-#else
-	for ( i = 0 ; i < 6 ; i++ ) {
-#endif
-		idPlane		temp;
-		temp = light->frustum[i];
-		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->frustum[i] );
-	}
-#ifdef _XENON
-	for ( int i = 0 ; i < 4 ; i++ ) {
-#else
-	for ( i = 0 ; i < 4 ; i++ ) {
-#endif
-		idPlane		temp;
-		temp = light->lightProject[i];
-		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->lightProject[i] );
-	}
-
-	// adjust global light origin for off center projections and parallel projections
-	// we are just faking parallel by making it a very far off center for now
-	if ( light->parms.parallel ) {
-		idVec3	dir;
-
-		dir = light->parms.lightCenter;
-		if ( !dir.Normalize() ) {
-			// make point straight up if not specified
-			dir[2] = 1;
-		}
-		light->globalLightOrigin = light->parms.origin + dir * 100000;
-	} else {
-		light->globalLightOrigin = light->parms.origin + light->parms.axis * light->parms.lightCenter;
-	}
-
-	R_FreeLightDefFrustum( light );
-
-	light->frustumTris = R_PolytopeSurface( 6, light->frustum, light );
-
-	// a projected light will have one shadowFrustum, a point light will have
-	// six unless the light center is outside the box
-	R_MakeShadowFrustums( light );
-}
-
-/*
-=================
 R_CreateLightRefs
 =================
 */
@@ -836,6 +729,113 @@ void R_FreeEntityDefDecals( idRenderEntityLocal *def ) {
 		idRenderModelDecal::Free( def->decals );
 		def->decals = next;
 	}
+}
+
+/*
+=================
+R_DeriveLightData
+
+Fills everything in based on light->parms
+=================
+*/
+void R_DeriveLightData( idRenderLightLocal *light ) {
+#ifndef _XENON
+	int i;
+#endif
+
+	// decide which light shader we are going to use
+	if ( light->parms.shader ) {
+		light->lightShader = light->parms.shader;
+	}
+	if ( !light->lightShader ) {
+		if ( light->parms.pointLight ) {
+			light->lightShader = declManager->FindMaterial( "lights/defaultPointLight" );
+		} else {
+			light->lightShader = declManager->FindMaterial( "lights/defaultProjectedLight" );
+		}
+	}
+
+	// get the falloff image
+	light->falloffImage = light->lightShader->LightFalloffImage();
+	if ( !light->falloffImage ) {
+		// use the falloff from the default shader of the correct type
+		const idMaterial	*defaultShader;
+
+		if ( light->parms.pointLight ) {
+			defaultShader = declManager->FindMaterial( "lights/defaultPointLight" );
+			light->falloffImage = defaultShader->LightFalloffImage();
+		} else {
+			// projected lights by default don't diminish with distance
+			defaultShader = declManager->FindMaterial( "lights/defaultProjectedLight" );
+			light->falloffImage = defaultShader->LightFalloffImage();
+		}
+	}
+
+	// set the projection
+	if ( !light->parms.pointLight ) {
+		// projected light
+
+		R_SetLightProject( light->lightProject, vec3_origin /* light->parms.origin */, light->parms.target, 
+			light->parms.right, light->parms.up, light->parms.start, light->parms.end);
+	} else {
+		// point light
+		memset( light->lightProject, 0, sizeof( light->lightProject ) );
+		light->lightProject[0][0] = 0.5f / light->parms.lightRadius[0];
+		light->lightProject[1][1] = 0.5f / light->parms.lightRadius[1];
+		light->lightProject[3][2] = 0.5f / light->parms.lightRadius[2];
+		light->lightProject[0][3] = 0.5f;
+		light->lightProject[1][3] = 0.5f;
+		light->lightProject[2][3] = 1.0f;
+		light->lightProject[3][3] = 0.5f;
+	}
+
+	// set the frustum planes
+	R_SetLightFrustum( light->lightProject, light->frustum );
+
+	// rotate the light planes and projections by the axis
+	R_AxisToModelMatrix( light->parms.axis, light->parms.origin, light->modelMatrix );
+
+#ifdef _XENON
+	for ( int i = 0 ; i < 6 ; i++ ) {
+#else
+	for ( i = 0 ; i < 6 ; i++ ) {
+#endif
+		idPlane		temp;
+		temp = light->frustum[i];
+		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->frustum[i] );
+	}
+#ifdef _XENON
+	for ( int i = 0 ; i < 4 ; i++ ) {
+#else
+	for ( i = 0 ; i < 4 ; i++ ) {
+#endif
+		idPlane		temp;
+		temp = light->lightProject[i];
+		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->lightProject[i] );
+	}
+
+	// adjust global light origin for off center projections and parallel projections
+	// we are just faking parallel by making it a very far off center for now
+	if ( light->parms.parallel ) {
+		idVec3	dir;
+
+		dir = light->parms.lightCenter;
+		if ( !dir.Normalize() ) {
+			// make point straight up if not specified
+			dir[2] = 1;
+		}
+		light->globalLightOrigin = light->parms.origin + dir * 100000;
+	} else {
+		light->globalLightOrigin = light->parms.origin + light->parms.axis * light->parms.lightCenter;
+	}
+
+	R_FreeLightDefFrustum( light );
+
+	light->frustumTris = R_PolytopeSurface( 6, light->frustum, light );
+
+	// a projected light will have one shadowFrustum, a point light will have
+	// six unless the light center is outside the box
+	R_MakeShadowFrustums( light );
 }
 
 /*

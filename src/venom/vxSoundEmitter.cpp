@@ -572,35 +572,6 @@ void vxSoundEmitter::Spatialize( idVec3 listenerPos, int listenerArea, idRenderW
 	}
 }
 
-
-/*
-===========================================================================================
-
-PUBLIC FUNCTIONS
-
-===========================================================================================
-*/
-
-/*
-=====================
-vxSoundEmitter::UpdateEmitter
-=====================
-*/
-void vxSoundEmitter::UpdateEmitter( const idVec3 &origin, int listenerId, const soundShaderParms_t *parms ) {
-	if ( !parms ) {
-		common->Error( "vxSoundEmitter::UpdateEmitter: NULL parms" );
-	}
-	this->origin = origin;
-	this->listenerId = listenerId;
-	this->parms = *parms;
-
-	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
-		channels[i].Update();
-	}
-
-	// FIXME: change values on all channels?
-}
-
 /*
 =====================
 vxSoundEmitter::Free
@@ -951,77 +922,6 @@ void vxSoundEmitter::ModifySound( const s_channelType channel, const soundShader
 
 /*
 ===================
-vxSoundEmitter::StopSound
-
-can pass SCHANNEL_ANY
-===================
-*/
-void vxSoundEmitter::StopSound( const s_channelType channel ) {
-	int i;
-
-	Sys_EnterCriticalSection();
-
-	for( i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
-		vxSoundChannel	*chan = &channels[i];
-
-		if ( !chan->triggerState ) {
-			continue;
-		}
-		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
-			continue;
-		}
-
-		// HUMANHEAD: a stopped voice no longer ducks the other sounds, and its subtitle goes away
-		if ( chan->parms.soundClass == 1 ) {
-			soundWorld->SetVoiceDucker( false );
-		}
-		subtitleActive[i] = false;
-		// HUMANHEAD END
-
-		// stop it
-		chan->Stop();
-		if ( vxSoundSystem::s_showStartSound.GetInteger() ) {
-			common->Printf( "StopSound(%i,%i)\n", index, i );
-		}
-
-		// if this was an onDemand sound, purge the sample now
-		if ( chan->leadinSample->onDemand ) {
-			chan->leadinSample->PurgeSoundSample();
-		}
-
-		chan->leadinSample = NULL;
-		chan->soundShader = NULL;
-	}
-
-	Sys_LeaveCriticalSection();
-}
-
-/*
-===================
-vxSoundEmitter::ModifySound
-
-HUMANHEAD: changes the parms of playing channels; written from the Mac binary.
-A NULL shader or SCHANNEL_ANY matches every channel.
-===================
-*/
-void vxSoundEmitter::ModifySound( idSoundShader *shader, const s_channelType channel, const hhSoundShaderParmsModifier &parmModifier ) {
-	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
-		vxSoundChannel *chan = &channels[i];
-		if ( !chan->triggerState ) {
-			continue;
-		}
-		if ( shader && chan->soundShader != shader ) {
-			continue;
-		}
-		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
-			continue;
-		}
-		parmModifier.ModifyParms( chan->parms );
-	}
-}
-
-/*
-===================
 vxSoundEmitter::FadeSound
 
 to is in Db (sigh), over is in seconds
@@ -1067,6 +967,91 @@ void vxSoundEmitter::FadeSound( const s_channelType channel, float to, float ove
 		chan->channelFade.fadeEnd44kHz = start44kHz + length44kHz;
 		chan->channelFade.fadeEndVolume = to;
 	}
+}
+
+/*
+===================
+vxSoundEmitter::FadeSoundFrom
+
+HUMANHEAD: fades from the channel's shader volume, starting after a delay.
+Written from the Mac binary; parameter names UNVERIFIED.
+===================
+*/
+void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDelay, float to, float over ) {
+	if ( vxSoundSystem::s_showStartSound.GetInteger() ) {
+		common->Printf( "FadeSoundFrom(%i,%i,%f,%f,%f )\n", index, channel, startDelay, to, over );
+	}
+	if ( !soundWorld ) {
+		return;
+	}
+
+	int	delay44kHz = soundSystemLocal.MillisecondsToSamples( startDelay * 1000 );
+	int	length44kHz = soundSystemLocal.MillisecondsToSamples( over * 1000 );
+
+	int	start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
+	start44kHz += delay44kHz;
+
+	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
+		vxSoundChannel *chan = &channels[i];
+		if ( !chan->triggerState ) {
+			continue;
+		}
+		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
+			continue;
+		}
+		chan->channelFade.fadeFrom = true;
+		chan->channelFade.fadeStartVolume = chan->parms.volume;
+		chan->channelFade.fadeStart44kHz = start44kHz;
+		chan->channelFade.fadeEnd44kHz = start44kHz + length44kHz;
+		chan->channelFade.fadeEndVolume = to;
+	}
+}
+
+/*
+===================
+vxSoundEmitter::StopSound
+
+can pass SCHANNEL_ANY
+===================
+*/
+void vxSoundEmitter::StopSound( const s_channelType channel ) {
+	int i;
+
+	Sys_EnterCriticalSection();
+
+	for( i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
+		vxSoundChannel	*chan = &channels[i];
+
+		if ( !chan->triggerState ) {
+			continue;
+		}
+		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
+			continue;
+		}
+
+		// HUMANHEAD: a stopped voice no longer ducks the other sounds, and its subtitle goes away
+		if ( chan->parms.soundClass == 1 ) {
+			soundWorld->SetVoiceDucker( false );
+		}
+		subtitleActive[i] = false;
+		// HUMANHEAD END
+
+		// stop it
+		chan->Stop();
+		if ( vxSoundSystem::s_showStartSound.GetInteger() ) {
+			common->Printf( "StopSound(%i,%i)\n", index, i );
+		}
+
+		// if this was an onDemand sound, purge the sample now
+		if ( chan->leadinSample->onDemand ) {
+			chan->leadinSample->PurgeSoundSample();
+		}
+
+		chan->leadinSample = NULL;
+		chan->soundShader = NULL;
+	}
+
+	Sys_LeaveCriticalSection();
 }
 
 
@@ -1223,39 +1208,25 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 
 /*
 ===================
-vxSoundEmitter::FadeSoundFrom
+vxSoundEmitter::ModifySound
 
-HUMANHEAD: fades from the channel's shader volume, starting after a delay.
-Written from the Mac binary; parameter names UNVERIFIED.
+HUMANHEAD: changes the parms of playing channels; written from the Mac binary.
+A NULL shader or SCHANNEL_ANY matches every channel.
 ===================
 */
-void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDelay, float to, float over ) {
-	if ( vxSoundSystem::s_showStartSound.GetInteger() ) {
-		common->Printf( "FadeSoundFrom(%i,%i,%f,%f,%f )\n", index, channel, startDelay, to, over );
-	}
-	if ( !soundWorld ) {
-		return;
-	}
-
-	int	delay44kHz = soundSystemLocal.MillisecondsToSamples( startDelay * 1000 );
-	int	length44kHz = soundSystemLocal.MillisecondsToSamples( over * 1000 );
-
-	int	start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
-	start44kHz += delay44kHz;
-
+void vxSoundEmitter::ModifySound( idSoundShader *shader, const s_channelType channel, const hhSoundShaderParmsModifier &parmModifier ) {
 	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
 		vxSoundChannel *chan = &channels[i];
 		if ( !chan->triggerState ) {
 			continue;
 		}
+		if ( shader && chan->soundShader != shader ) {
+			continue;
+		}
 		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
 			continue;
 		}
-		chan->channelFade.fadeFrom = true;
-		chan->channelFade.fadeStartVolume = chan->parms.volume;
-		chan->channelFade.fadeStart44kHz = start44kHz;
-		chan->channelFade.fadeEnd44kHz = start44kHz + length44kHz;
-		chan->channelFade.fadeEndVolume = to;
+		parmModifier.ModifyParms( chan->parms );
 	}
 }
 
@@ -1494,6 +1465,35 @@ void idSlowChannel::GenerateSlowChannel( FracTime& playPos, int sampleCount44k, 
 	lowpass.SetContinuitySamples( in_p[numSamples-2], in_p[numSamples-3], out_p[numSamples-2], out_p[numSamples-3] );
 
 	playPos.time += zeroedPos;
+}
+
+
+/*
+===========================================================================================
+
+PUBLIC FUNCTIONS
+
+===========================================================================================
+*/
+
+/*
+=====================
+vxSoundEmitter::UpdateEmitter
+=====================
+*/
+void vxSoundEmitter::UpdateEmitter( const idVec3 &origin, int listenerId, const soundShaderParms_t *parms ) {
+	if ( !parms ) {
+		common->Error( "vxSoundEmitter::UpdateEmitter: NULL parms" );
+	}
+	this->origin = origin;
+	this->listenerId = listenerId;
+	this->parms = *parms;
+
+	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
+		channels[i].Update();
+	}
+
+	// FIXME: change values on all channels?
 }
 
 /*

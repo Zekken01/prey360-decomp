@@ -1201,3 +1201,8 @@ What it showed:
 - `idImageManager::BeginLevelLoad` only sets its flag. The purge loop behind an early `return` still counted as a mention.
 - `SetTextureMatrix` and `SetModelViewMatrix` stand a pass later in retail than their source gives, and retail uses one offset
   register for two rows. 26 forms of loading, transposing and storing, and 11 inline helpers, do not explain it.
+- The function table has no entries for leaf functions, so `tools/moves.py` never showed those at a wrong place.
+  `tools/leaforder.py` compares by name and finds them; `-w` moves the ones that another place in the file explains. That took
+  the list from 160 to 99. 48 of these still look like a matter of place, 51 call something else than retail's source.
+- `vxLive`, `vxLiveLobby` and `vxStats` read the controller through a shared inline function (`XenonControllerID`, name unknown):
+  the plain read of the variable puts `UpdateBandwidth`, `SetQosMap` and `StartReadAchievements` a pass too early.

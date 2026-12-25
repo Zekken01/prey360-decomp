@@ -378,6 +378,41 @@ static void Session_DevMap_f( const idCmdArgs &args ) {
 }
 
 /*
+===============
+idSessionLocal::PlayLoadingMusic
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idSessionLocal::PlayLoadingMusic( void ) {
+	if ( !g_levelLoadMusic.GetBool() ) {
+		return;
+	}
+	const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
+	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, mapName, false ) );
+	if ( !mapDef ) {
+		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
+	}
+	idStr music = mapDef->dict.GetString( "snd_loadmusic" );
+#ifdef _XENON
+	music = "Venom_LoadLoop";	// XENON: one loading loop for every map
+#endif
+	if ( soundSystem && music.Length() ) {
+		loadingMusicPlaying = true;
+		SetPlayingSoundWorld( false );
+		soundSystem->SetMute( false );
+		if ( menuSoundWorld ) {
+			if ( menuSoundWorld->IsPaused() ) {
+				menuSoundWorld->UnPause();
+			}
+			int readCount = fileSystem->GetReadCount();
+			menuSoundWorld->PlayShaderDirectly( music, -1 );
+			fileSystem->SetReadCount( readCount );
+		}
+	}
+	common->Printf( "Map: %s plays music: %s\n", mapName, music.c_str() );
+}
+
+/*
 ==================
 Session_TestMap_f
 ==================
@@ -422,41 +457,6 @@ static void Sess_WritePrecache_f( const idCmdArgs &args ) {
 
 /*
 ===============
-idSessionLocal::PlayLoadingMusic
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idSessionLocal::PlayLoadingMusic( void ) {
-	if ( !g_levelLoadMusic.GetBool() ) {
-		return;
-	}
-	const char *mapName = mapSpawnData.serverInfo.GetString( "si_map" );
-	const idDeclEntityDef *mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, mapName, false ) );
-	if ( !mapDef ) {
-		mapDef = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_MAPDEF, "defaultMap", false ) );
-	}
-	idStr music = mapDef->dict.GetString( "snd_loadmusic" );
-#ifdef _XENON
-	music = "Venom_LoadLoop";	// XENON: one loading loop for every map
-#endif
-	if ( soundSystem && music.Length() ) {
-		loadingMusicPlaying = true;
-		SetPlayingSoundWorld( false );
-		soundSystem->SetMute( false );
-		if ( menuSoundWorld ) {
-			if ( menuSoundWorld->IsPaused() ) {
-				menuSoundWorld->UnPause();
-			}
-			int readCount = fileSystem->GetReadCount();
-			menuSoundWorld->PlayShaderDirectly( music, -1 );
-			fileSystem->SetReadCount( readCount );
-		}
-	}
-	common->Printf( "Map: %s plays music: %s\n", mapName, music.c_str() );
-}
-
-/*
-===============
 idSessionLocal::MaybeWaitOnCDKey
 ===============
 */
@@ -467,18 +467,6 @@ bool idSessionLocal::MaybeWaitOnCDKey( void ) {
 		return true;
 	}
 	return false;
-}
-
-
-/*
-================
-idSessionLocal::ClearWipe
-================
-*/
-void idSessionLocal::ClearWipe( void ) {
-	wipeHold = false;
-	wipeStopTic = 0;
-	wipeStartTic = wipeStopTic + 1;
 }
 
 
@@ -534,6 +522,18 @@ void idSessionLocal::ShowLoadingGui() {
 		session->UpdateScreen( false );
 	}
 #endif
+}
+
+
+/*
+================
+idSessionLocal::ClearWipe
+================
+*/
+void idSessionLocal::ClearWipe( void ) {
+	wipeHold = false;
+	wipeStopTic = 0;
+	wipeStartTic = wipeStopTic + 1;
 }
 
 
@@ -913,6 +913,24 @@ void idSessionLocal::Shutdown() {
 	Clear();
 }
 
+
+/*
+===============
+idSessionLocal::ShouldAppendLevel
+
+HUMANHEAD
+===============
+*/
+bool idSessionLocal::ShouldAppendLevel( void ) {
+	if ( !g_deathwalk.GetInteger() ) {
+		return false;
+	}
+	if ( !deathwalkMap ) {
+		return false;
+	}
+	return deathwalkMapExists;
+}
+
 /*
 ===============
 idSessionLocal::IsMultiplayer
@@ -1069,18 +1087,6 @@ void idSessionLocal::SaveGUI( int time ) {
 		guiSave->Redraw( com_frameTime );
 		saveGuiEndTime = time + com_frameTime;
 	}
-}
-
-
-/*
-===============
-idSessionLocal::ClearSaveGui
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idSessionLocal::ClearSaveGui( void ) {
-	saveGuiEndTime = 0;
-	guiSave->SetStateInt( "messagetype", 0 );
 }
 
 
@@ -1297,21 +1303,6 @@ static void Session_AVIDemo_f( const idCmdArgs &args ) {
 #endif
 
 #ifdef _XENON
-/*
-================
-Session_PurgeTexture_f
-Venom's; UNVERIFIED name
-================
-*/
-static void Session_PurgeTexture_f( const idCmdArgs &args ) {
-	if ( args.Argc() > 1 ) {
-		idImage *image = globalImages->GetImage( args.Argv( 1 ) );
-		if ( image ) {
-			image->PurgeImage();
-		}
-	}
-}
-
 /*
 ================
 Session_ReloadTexture_f
@@ -2130,96 +2121,6 @@ bool idSessionLocal::WriteSaveGame( void *buffer, int *size ) {		// 0x82811BE0
 
 /*
 ===============
-idSessionLocal::ReadSaveGame
-
-XENON: LoadGame from a buffer. Name UNVERIFIED
-===============
-*/
-bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
-	// the save is always the one the autosave thread read; both callers pass that buffer
-	buffer = xenonAutosaveBuffer;
-	idStr in, saveMap, gamename;
-	int value;
-
-	idFile *memory = new idFile_Memory( "save", (const char *)buffer, *size );
-	idCompressor *file = idCompressor::AllocLZW();
-	savegameFile = file;
-	file->Init( memory, false, 4 );
-
-	loadingSaveGame = true;
-
-	savegameFile->ReadString( gamename );
-	if ( gamename != GAME_NAME ) {
-		common->Warning( "Attempted to load an invalid savegame: %s", gamename.c_str() );
-		loadingSaveGame = false;
-		fileSystem->CloseFile( savegameFile );
-		fileSystem->CloseFile( memory );
-		savegameFile = NULL;
-		return false;
-	}
-
-	savegameFile->ReadInt( savegameVersion );
-
-	// once achievements are off, or anything was unlocked by cheating, they stay off
-	savegameFile->ReadInt( value );
-	if ( value ) {
-		vxStats::GetInstance()->Suspend();
-	} else if ( ( xenonUserState.codeChapters & 0xFFFF ) || xenonUserState.codeDifficulty ) {
-		vxStats::GetInstance()->Suspend();
-	} else {
-		vxStats::GetInstance()->Resume();
-	}
-	savegameFile->ReadInt( value );
-	vxStats::GetInstance()->unknownC14 = value;
-	savegameFile->ReadInt( value );
-	vxStats::GetInstance()->unknownC0D = value > 0;
-	savegameFile->ReadInt( value );
-	vxStats::GetInstance()->unknownC0E = value > 0;
-
-	savegameFile->ReadString( saveMap );
-
-	for ( int i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
-		mapSpawnData.persistentPlayerInfo[i].ReadFromFileHandle( savegameFile );
-	}
-
-	if ( savegameVersion != SAVEGAME_VERSION ) {
-		common->Warning( "Savegame Version mismatch: aborting loadgame and starting level with persistent data" );
-		loadingSaveGame = false;
-		fileSystem->CloseFile( savegameFile );
-		savegameFile = NULL;
-	}
-
-	common->DPrintf( "loading a v%d savegame\n", savegameVersion );
-
-	if ( saveMap.Length() > 0 ) {
-		mapSpawnData.serverInfo.Clear();
-		mapSpawnData.serverInfo = *cvarSystem->MoveCVarsToDict( CVAR_SERVERINFO );
-		mapSpawnData.serverInfo.Set( "si_gameType", "singleplayer" );
-		mapSpawnData.serverInfo.Set( "si_map", saveMap );
-
-		mapSpawnData.syncedCVars.Clear();
-		mapSpawnData.syncedCVars = *cvarSystem->MoveCVarsToDict( CVAR_NETWORKSYNC );
-
-		mapSpawnData.mapSpawnUsercmd[0] = usercmdGen->TicCmd( latchedTicNumber );
-		mapSpawnData.mapSpawnUsercmd[0].buttons = 0;
-
-		ExecuteMapChange();
-		SetGUI( NULL, NULL );
-	}
-
-	if ( loadingSaveGame ) {
-		fileSystem->CloseFile( savegameFile );
-		fileSystem->CloseFile( memory );
-		loadingSaveGame = false;
-		savegameFile = NULL;
-	}
-
-	gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "ClearAllMessages" );
-	return true;
-}
-
-/*
-===============
 idSessionLocal::Autosave
 
 XENON: name UNVERIFIED
@@ -2391,23 +2292,6 @@ void idSessionLocal::TimeCmdDemo( const char *demoName ) {
 	int		endTime = Sys_Milliseconds();
 	sec = ( endTime - startTime ) / 1000.0;
 	common->Printf( "%i seconds of game, replayed in %5.1f seconds\n", count / 60, sec );
-}
-#endif
-
-#ifdef _XENON
-/*
-===============
-idSessionLocal::UseGamePad, UseMenuPad
-
-What the gamepad's sticks and buttons drive. Names UNVERIFIED
-===============
-*/
-void idSessionLocal::UseGamePad( void ) {		// 0x82807CB0
-	win32.gamepad->SetMenuActive( false );
-}
-
-void idSessionLocal::UseMenuPad( void ) {		// 0x82807CC8
-	win32.gamepad->SetMenuActive( true );
 }
 #endif
 
@@ -2656,6 +2540,23 @@ void idSessionLocal::SetBytesNeededForMapLoad( const char *mapName, int bytesNee
 		mapDef->ReplaceSourceFileText();
 	}
 }
+
+#ifdef _XENON
+/*
+================
+Session_PurgeTexture_f
+Venom's; UNVERIFIED name
+================
+*/
+static void Session_PurgeTexture_f( const idCmdArgs &args ) {
+	if ( args.Argc() > 1 ) {
+		idImage *image = globalImages->GetImage( args.Argv( 1 ) );
+		if ( image ) {
+			image->PurgeImage();
+		}
+	}
+}
+#endif
 
 /*
 ===============
@@ -3696,6 +3597,98 @@ idStr idSessionLocal::GetLastQuickSave( void ) {
 	return newest;
 }
 
+#ifdef _XENON
+/*
+===============
+idSessionLocal::ReadSaveGame
+
+XENON: LoadGame from a buffer. Name UNVERIFIED
+===============
+*/
+bool idSessionLocal::ReadSaveGame( void *buffer, int *size ) {		// 0x82815F38
+	// the save is always the one the autosave thread read; both callers pass that buffer
+	buffer = xenonAutosaveBuffer;
+	idStr in, saveMap, gamename;
+	int value;
+
+	idFile *memory = new idFile_Memory( "save", (const char *)buffer, *size );
+	idCompressor *file = idCompressor::AllocLZW();
+	savegameFile = file;
+	file->Init( memory, false, 4 );
+
+	loadingSaveGame = true;
+
+	savegameFile->ReadString( gamename );
+	if ( gamename != GAME_NAME ) {
+		common->Warning( "Attempted to load an invalid savegame: %s", gamename.c_str() );
+		loadingSaveGame = false;
+		fileSystem->CloseFile( savegameFile );
+		fileSystem->CloseFile( memory );
+		savegameFile = NULL;
+		return false;
+	}
+
+	savegameFile->ReadInt( savegameVersion );
+
+	// once achievements are off, or anything was unlocked by cheating, they stay off
+	savegameFile->ReadInt( value );
+	if ( value ) {
+		vxStats::GetInstance()->Suspend();
+	} else if ( ( xenonUserState.codeChapters & 0xFFFF ) || xenonUserState.codeDifficulty ) {
+		vxStats::GetInstance()->Suspend();
+	} else {
+		vxStats::GetInstance()->Resume();
+	}
+	savegameFile->ReadInt( value );
+	vxStats::GetInstance()->unknownC14 = value;
+	savegameFile->ReadInt( value );
+	vxStats::GetInstance()->unknownC0D = value > 0;
+	savegameFile->ReadInt( value );
+	vxStats::GetInstance()->unknownC0E = value > 0;
+
+	savegameFile->ReadString( saveMap );
+
+	for ( int i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
+		mapSpawnData.persistentPlayerInfo[i].ReadFromFileHandle( savegameFile );
+	}
+
+	if ( savegameVersion != SAVEGAME_VERSION ) {
+		common->Warning( "Savegame Version mismatch: aborting loadgame and starting level with persistent data" );
+		loadingSaveGame = false;
+		fileSystem->CloseFile( savegameFile );
+		savegameFile = NULL;
+	}
+
+	common->DPrintf( "loading a v%d savegame\n", savegameVersion );
+
+	if ( saveMap.Length() > 0 ) {
+		mapSpawnData.serverInfo.Clear();
+		mapSpawnData.serverInfo = *cvarSystem->MoveCVarsToDict( CVAR_SERVERINFO );
+		mapSpawnData.serverInfo.Set( "si_gameType", "singleplayer" );
+		mapSpawnData.serverInfo.Set( "si_map", saveMap );
+
+		mapSpawnData.syncedCVars.Clear();
+		mapSpawnData.syncedCVars = *cvarSystem->MoveCVarsToDict( CVAR_NETWORKSYNC );
+
+		mapSpawnData.mapSpawnUsercmd[0] = usercmdGen->TicCmd( latchedTicNumber );
+		mapSpawnData.mapSpawnUsercmd[0].buttons = 0;
+
+		ExecuteMapChange();
+		SetGUI( NULL, NULL );
+	}
+
+	if ( loadingSaveGame ) {
+		fileSystem->CloseFile( savegameFile );
+		fileSystem->CloseFile( memory );
+		loadingSaveGame = false;
+		savegameFile = NULL;
+	}
+
+	gameLocal.GetLocalPlayer()->hud->HandleNamedEvent( "ClearAllMessages" );
+	return true;
+}
+#endif
+
 /*
 ===============
 idSessionLocal::LoadGame
@@ -4158,6 +4151,23 @@ void idSessionLocal::PacifierUpdate() {
 	idAsyncNetwork::client.PacifierUpdate();
 	idAsyncNetwork::server.PacifierUpdate();
 }
+
+#ifdef _XENON
+void idSessionLocal::UseMenuPad( void ) {		// 0x82807CC8
+	win32.gamepad->SetMenuActive( true );
+}
+
+/*
+===============
+idSessionLocal::UseGamePad, UseMenuPad
+
+What the gamepad's sticks and buttons drive. Names UNVERIFIED
+===============
+*/
+void idSessionLocal::UseGamePad( void ) {		// 0x82807CB0
+	win32.gamepad->SetMenuActive( false );
+}
+#endif
 
 
 /*
@@ -5539,6 +5549,18 @@ bool idSessionLocal::WaitingForGameAuth( void ) {
 
 /*
 ===============
+idSessionLocal::ClearSaveGui
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idSessionLocal::ClearSaveGui( void ) {
+	saveGuiEndTime = 0;
+	guiSave->SetStateInt( "messagetype", 0 );
+}
+
+
+/*
+===============
 idSessionLocal::LoadGUI
 HUMANHEAD: written from the Mac binary
 ===============
@@ -5660,24 +5682,6 @@ idSessionLocal::GetAuthMsg
 */
 const char *idSessionLocal::GetAuthMsg( void ) {
 	return authMsg.c_str();
-}
-
-
-/*
-===============
-idSessionLocal::ShouldAppendLevel
-
-HUMANHEAD
-===============
-*/
-bool idSessionLocal::ShouldAppendLevel( void ) {
-	if ( !g_deathwalk.GetInteger() ) {
-		return false;
-	}
-	if ( !deathwalkMap ) {
-		return false;
-	}
-	return deathwalkMapExists;
 }
 
 
@@ -6444,28 +6448,6 @@ void vxSaveGame::Write( void *buffer, int size ) {
 
 /*
 =================
-vxSaveGame::StartReadProfile
-=================
-*/
-int vxSaveGame::StartReadProfile( void ) {
-	int controller = ActiveController();
-	memset( &overlapped, 0, sizeof( overlapped ) );
-	xenonProfileSize = 0;
-	DWORD result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, NULL, NULL );
-	if ( result == ERROR_INSUFFICIENT_BUFFER ) {
-		xenonProfileResult = (XUSER_READ_PROFILE_SETTING_RESULT *)new byte[xenonProfileSize];
-		memset( &xenonProfileOverlapped, 0, sizeof( xenonProfileOverlapped ) );
-		result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, xenonProfileResult, &xenonProfileOverlapped );
-	}
-	if ( result == ERROR_IO_PENDING ) {
-		state = 1;
-		return 1;
-	}
-	return 0;
-}
-
-/*
-=================
 vxSaveGame::PollReadProfile
 
 False if there is nothing stored
@@ -6492,190 +6474,6 @@ int vxSaveGame::PollReadProfile( void *dest, int size, int *done ) {
 		common->Printf( "***** Invalid access to the profile detected! (code %d)\n", state );
 	}
 	return 1;
-}
-
-/*
-=================
-vxSaveGame::StartLoad
-=================
-*/
-void vxSaveGame::StartLoad( int slot ) {
-	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
-	int controller = ActiveController();
-	XCONTENT_DATA *data = &xenonSaveGame.content[slot];
-	if ( wcscmp( data->szDisplayName, L"damaged" ) ) {
-		XContentCreate( controller, "load", data, XCONTENTFLAG_OPENEXISTING, NULL, NULL, &xenonSaveGame.overlapped );
-		xenonSaveGame.loadDevice = data->DeviceID;
-	}
-	xenonSaveGame.state = 1;
-}
-
-/*
-=================
-vxSaveGame::PollLoad
-
-The size is 0 when the save can't be read, -1 when it is damaged
-=================
-*/
-int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
-	DWORD	read;
-
-	if ( state == 1 ) {
-		*size = VX_SAVE_SIZE;
-		if ( !wcscmp( content[slot].szDisplayName, L"damaged" ) ) {
-			*size = -1;
-			state = -1;
-			return 1;
-		}
-		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
-			DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
-			if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
-				*size = -1;
-				state = -1;
-				return 1;
-			}
-			file = CreateFile( "load:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
-			if ( file != INVALID_HANDLE_VALUE ) {
-				memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
-				ReadFile( file, buffer, *size, NULL, &fileOverlapped );
-				state = 2;
-			} else {
-				XContentClose( "load", NULL );
-				*size = 0;
-				state = -1;
-				return 1;
-			}
-		}
-		return 0;
-	} else if ( state == 2 ) {
-		if ( GetOverlappedResult( file, &fileOverlapped, &read, FALSE ) ) {
-			CloseHandle( file );
-			XContentClose( "load", NULL );
-			*size = read;
-			memset( &overlapped, 0, sizeof( overlapped ) );
-			XContentGetCreator( ActiveController(), &content[slot], isCreator, NULL, &overlapped );
-			state = 3;
-			return 0;
-		}
-		if ( XContentGetDeviceState( loadDevice, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
-			return 0;
-		}
-		CloseHandle( file );
-		XContentClose( "load", NULL );
-	} else if ( state == 3 ) {
-		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
-			return 0;
-		}
-		XGetOverlappedResult( &overlapped, &read, FALSE );
-		state = -1;
-		return 1;
-	}
-	*size = 0;
-	state = -1;
-	return 1;
-}
-
-/*
-=================
-vxSaveGame::ReadLeaderboard
-
-Starts reading ten rows of the leaderboard the flags select
-=================
-*/
-int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
-	int		view = 0;
-	int		board = 0;
-	DWORD	result;
-
-	if ( leaderboardFlags & VX_LB_RANKED ) {
-		board = 2;
-	}
-	if ( leaderboardFlags & VX_LB_BOARD_B ) {
-		board++;
-	}
-	firstRow = row;
-
-	switch ( leaderboardFlags & VX_LB_VIEW_MASK ) {
-		case 1:
-			switch ( board ) {
-				case 0: view = 14; break;
-				case 1: view = 6; break;
-				case 2: view = 9; break;
-				case 3: view = 8; break;
-			}
-			break;
-		case 2:
-			switch ( board ) {
-				case 0: view = 1; break;
-				case 1: view = 5; break;
-				case 2: view = 2; break;
-				case 3: view = 11; break;
-			}
-			break;
-		case 4:
-			switch ( board ) {
-				case 0: view = 10; break;
-				case 1: view = 4; break;
-				case 2: view = 3; break;
-				case 3: view = 7; break;
-			}
-			break;
-	}
-
-	memset( &statsSpec, 0, sizeof( statsSpec ) );
-	memset( &overlapped, 0, sizeof( overlapped ) );
-	int controller = ActiveController();
-	statsSpec.dwViewId = view;
-	statsSpec.rgwColumnIds[0] = 1;
-	statsSpec.rgwColumnIds[1] = 2;
-	statsSpec.rgwColumnIds[2] = 3;
-	statsSpec.rgwColumnIds[3] = 4;
-	statsSpec.rgwColumnIds[4] = 5;
-	statsSpec.rgwColumnIds[5] = 6;
-	statsSpec.rgwColumnIds[6] = 7;
-	statsSpec.dwNumColumnIds = 7;
-	readLocalRow = true;
-	statsTime = GetTickCount();
-
-	if ( leaderboardFlags & VX_LB_ALL_PLAYERS ) {
-		if ( row == -1 ) {
-			XUID xuid;
-			XUserGetXUID( controller, &xuid );
-			XUserCreateStatsEnumeratorByXuid( 0, xuid, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
-			result = *(DWORD *)&xuid;	// XENON: retail tests the first half of the XUID, not what the call returned
-		} else {
-			result = XUserCreateStatsEnumeratorByRank( 0, row + 1, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
-		}
-		if ( result == ERROR_NO_MORE_FILES || result == ERROR_FUNCTION_FAILED ) {
-			enumerator = NULL;
-			state = 99;
-			return result;
-		}
-		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
-		result = XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
-		state = 0;
-	} else {
-		statsSize = 0;
-		result = XFriendsCreateEnumerator( controller, 0, 100, &statsSize, &enumerator );
-		if ( result == ERROR_NO_MORE_FILES || result == ERROR_FUNCTION_FAILED ) {
-			enumerator = NULL;
-			state = 3;
-			return result;
-		}
-		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
-		result = XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
-		state = 3;
-	}
-	return result;
-}
-
-/*
-=================
-vxSaveGame::ShowGamerCard
-=================
-*/
-void vxSaveGame::ShowGamerCard( int row ) {
-	XShowGamerCardUI( ActiveController(), rows[row].xuid );
 }
 
 /*
@@ -7022,6 +6820,212 @@ void vxLoadScreens::Load( const char *fileName ) {
 	numScreens++;
 }
 #endif
+
+/*
+=================
+vxSaveGame::StartReadProfile
+=================
+*/
+int vxSaveGame::StartReadProfile( void ) {
+	int controller = ActiveController();
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	xenonProfileSize = 0;
+	DWORD result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, NULL, NULL );
+	if ( result == ERROR_INSUFFICIENT_BUFFER ) {
+		xenonProfileResult = (XUSER_READ_PROFILE_SETTING_RESULT *)new byte[xenonProfileSize];
+		memset( &xenonProfileOverlapped, 0, sizeof( xenonProfileOverlapped ) );
+		result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, xenonProfileResult, &xenonProfileOverlapped );
+	}
+	if ( result == ERROR_IO_PENDING ) {
+		state = 1;
+		return 1;
+	}
+	return 0;
+}
+
+/*
+=================
+vxSaveGame::StartLoad
+=================
+*/
+void vxSaveGame::StartLoad( int slot ) {
+	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
+	int controller = ActiveController();
+	XCONTENT_DATA *data = &xenonSaveGame.content[slot];
+	if ( wcscmp( data->szDisplayName, L"damaged" ) ) {
+		XContentCreate( controller, "load", data, XCONTENTFLAG_OPENEXISTING, NULL, NULL, &xenonSaveGame.overlapped );
+		xenonSaveGame.loadDevice = data->DeviceID;
+	}
+	xenonSaveGame.state = 1;
+}
+
+/*
+=================
+vxSaveGame::PollLoad
+
+The size is 0 when the save can't be read, -1 when it is damaged
+=================
+*/
+int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
+	DWORD	read;
+
+	if ( state == 1 ) {
+		*size = VX_SAVE_SIZE;
+		if ( !wcscmp( content[slot].szDisplayName, L"damaged" ) ) {
+			*size = -1;
+			state = -1;
+			return 1;
+		}
+		if ( XHasOverlappedIoCompleted( &overlapped ) ) {
+			DWORD result = XGetOverlappedResult( &overlapped, &read, FALSE );
+			if ( result == ERROR_DISK_CORRUPT || result == ERROR_FUNCTION_FAILED ) {
+				*size = -1;
+				state = -1;
+				return 1;
+			}
+			file = CreateFile( "load:\\savegame.dat", GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL );
+			if ( file != INVALID_HANDLE_VALUE ) {
+				memset( &fileOverlapped, 0, sizeof( fileOverlapped ) );
+				ReadFile( file, buffer, *size, NULL, &fileOverlapped );
+				state = 2;
+			} else {
+				XContentClose( "load", NULL );
+				*size = 0;
+				state = -1;
+				return 1;
+			}
+		}
+		return 0;
+	} else if ( state == 2 ) {
+		if ( GetOverlappedResult( file, &fileOverlapped, &read, FALSE ) ) {
+			CloseHandle( file );
+			XContentClose( "load", NULL );
+			*size = read;
+			memset( &overlapped, 0, sizeof( overlapped ) );
+			XContentGetCreator( ActiveController(), &content[slot], isCreator, NULL, &overlapped );
+			state = 3;
+			return 0;
+		}
+		if ( XContentGetDeviceState( loadDevice, NULL ) != ERROR_DEVICE_NOT_CONNECTED ) {
+			return 0;
+		}
+		CloseHandle( file );
+		XContentClose( "load", NULL );
+	} else if ( state == 3 ) {
+		if ( !XHasOverlappedIoCompleted( &overlapped ) ) {
+			return 0;
+		}
+		XGetOverlappedResult( &overlapped, &read, FALSE );
+		state = -1;
+		return 1;
+	}
+	*size = 0;
+	state = -1;
+	return 1;
+}
+
+/*
+=================
+vxSaveGame::ReadLeaderboard
+
+Starts reading ten rows of the leaderboard the flags select
+=================
+*/
+int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
+	int		view = 0;
+	int		board = 0;
+	DWORD	result;
+
+	if ( leaderboardFlags & VX_LB_RANKED ) {
+		board = 2;
+	}
+	if ( leaderboardFlags & VX_LB_BOARD_B ) {
+		board++;
+	}
+	firstRow = row;
+
+	switch ( leaderboardFlags & VX_LB_VIEW_MASK ) {
+		case 1:
+			switch ( board ) {
+				case 0: view = 14; break;
+				case 1: view = 6; break;
+				case 2: view = 9; break;
+				case 3: view = 8; break;
+			}
+			break;
+		case 2:
+			switch ( board ) {
+				case 0: view = 1; break;
+				case 1: view = 5; break;
+				case 2: view = 2; break;
+				case 3: view = 11; break;
+			}
+			break;
+		case 4:
+			switch ( board ) {
+				case 0: view = 10; break;
+				case 1: view = 4; break;
+				case 2: view = 3; break;
+				case 3: view = 7; break;
+			}
+			break;
+	}
+
+	memset( &statsSpec, 0, sizeof( statsSpec ) );
+	memset( &overlapped, 0, sizeof( overlapped ) );
+	int controller = ActiveController();
+	statsSpec.dwViewId = view;
+	statsSpec.rgwColumnIds[0] = 1;
+	statsSpec.rgwColumnIds[1] = 2;
+	statsSpec.rgwColumnIds[2] = 3;
+	statsSpec.rgwColumnIds[3] = 4;
+	statsSpec.rgwColumnIds[4] = 5;
+	statsSpec.rgwColumnIds[5] = 6;
+	statsSpec.rgwColumnIds[6] = 7;
+	statsSpec.dwNumColumnIds = 7;
+	readLocalRow = true;
+	statsTime = GetTickCount();
+
+	if ( leaderboardFlags & VX_LB_ALL_PLAYERS ) {
+		if ( row == -1 ) {
+			XUID xuid;
+			XUserGetXUID( controller, &xuid );
+			XUserCreateStatsEnumeratorByXuid( 0, xuid, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+			result = *(DWORD *)&xuid;	// XENON: retail tests the first half of the XUID, not what the call returned
+		} else {
+			result = XUserCreateStatsEnumeratorByRank( 0, row + 1, VX_LEADERBOARD_ROWS, 1, &statsSpec, &statsSize, &enumerator );
+		}
+		if ( result == ERROR_NO_MORE_FILES || result == ERROR_FUNCTION_FAILED ) {
+			enumerator = NULL;
+			state = 99;
+			return result;
+		}
+		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+		result = XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+		state = 0;
+	} else {
+		statsSize = 0;
+		result = XFriendsCreateEnumerator( controller, 0, 100, &statsSize, &enumerator );
+		if ( result == ERROR_NO_MORE_FILES || result == ERROR_FUNCTION_FAILED ) {
+			enumerator = NULL;
+			state = 3;
+			return result;
+		}
+		stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
+		result = XEnumerate( enumerator, stats, statsSize, NULL, &overlapped );
+		state = 3;
+	}
+	return result;
+}
+
+/*
+=================
+vxSaveGame::ShowGamerCard
+=================
+*/
+void vxSaveGame::ShowGamerCard( int row ) {
+	XShowGamerCardUI( ActiveController(), rows[row].xuid );
+}
 
 /*
 =================
@@ -7588,18 +7592,6 @@ void vxUserState::SigninChanged( BOOL notify ) {
 
 /*
 ===============
-vxUserState::SetLiveConnected
-===============
-*/
-void vxUserState::SetLiveConnected( int connected ) {
-	if ( liveConnected != connected ) {
-		liveConnectionChanged = 1;
-		liveConnected = connected;
-	}
-}
-
-/*
-===============
 vxUserState::SetAsyncState
 ===============
 */
@@ -7665,6 +7657,18 @@ void vxUserState::CodeButton( int button, idSessionLocal *session ) {
 			}
 			return;
 		}
+	}
+}
+
+/*
+===============
+vxUserState::SetLiveConnected
+===============
+*/
+void vxUserState::SetLiveConnected( int connected ) {
+	if ( liveConnected != connected ) {
+		liveConnectionChanged = 1;
+		liveConnected = connected;
 	}
 }
 #endif

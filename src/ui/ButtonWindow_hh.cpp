@@ -125,6 +125,16 @@ void hhButtonWindow::Draw( int time, float x, float y ) {
 	foreColor = oldColor;
 }
 
+void hhButtonWindow::DrawBorderAndCaption( const idRectangle &drawRect ) {
+	idVec4 color = borderColor;
+	if ( hover && !noEvents && Contains( gui->CursorX(), gui->CursorY() ) ) {
+		color = hoverBorderColor;
+	}
+	if ( flags & WIN_BORDER && borderSize && color.w ) {
+		dc->DrawRect( drawRect.x, drawRect.y, drawRect.w, drawRect.h, borderSize, color );
+	}
+}
+
 void hhButtonWindow::DrawBackground( const idRectangle &drawRect ) {
 	float middleWidth = drawRect.w - edgeWidth * 2.0f;
 	const idMaterial *left = leftMat;
@@ -172,15 +182,5 @@ void hhButtonWindow::DrawBackground( const idRectangle &drawRect ) {
 	} else if ( left ) {
 		// no right edge: draw the left edge mirrored
 		dc->DrawMaterial( drawRect.x + edgeWidth + middleWidth, drawRect.y, -edgeWidth, drawRect.h, left, color );
-	}
-}
-
-void hhButtonWindow::DrawBorderAndCaption( const idRectangle &drawRect ) {
-	idVec4 color = borderColor;
-	if ( hover && !noEvents && Contains( gui->CursorX(), gui->CursorY() ) ) {
-		color = hoverBorderColor;
-	}
-	if ( flags & WIN_BORDER && borderSize && color.w ) {
-		dc->DrawRect( drawRect.x, drawRect.y, drawRect.w, drawRect.h, borderSize, color );
 	}
 }

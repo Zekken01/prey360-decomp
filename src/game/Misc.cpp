@@ -2187,15 +2187,6 @@ void idBeam::Think( void ) {
 
 /*
 ================
-idBeam::SetMaster
-================
-*/
-void idBeam::SetMaster( idBeam *masterbeam ) {
-	master = masterbeam;
-}
-
-/*
-================
 idBeam::SetBeamTarget
 ================
 */
@@ -2886,6 +2877,15 @@ idFuncRadioChatter::Restore
 */
 void idFuncRadioChatter::Restore( idRestoreGame *savefile ) {
 	savefile->ReadFloat( time );
+}
+
+/*
+================
+idBeam::SetMaster
+================
+*/
+void idBeam::SetMaster( idBeam *masterbeam ) {
+	master = masterbeam;
 }
 
 /*

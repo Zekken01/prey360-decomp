@@ -16,9 +16,6 @@ void hhCreditWindow::SetDefaults( void ) {
 	hhSplineWindow::SetDefaults();
 }
 
-hhCreditWindow::~hhCreditWindow() {
-}
-
 void hhCreditWindow::WriteToSaveGame( idFile *savefile ) {
 	hhSplineWindow::WriteToSaveGame( savefile );
 	savefile->Write( &enabled, sizeof( enabled ) );
@@ -61,6 +58,9 @@ hhCreditWindow::hhCreditWindow( idDeviceContext *d, idUserInterfaceLocal *g ) : 
 	dc = d;
 	gui = g;
 	CommonInit();
+}
+
+hhCreditWindow::~hhCreditWindow() {
 }
 
 hhCreditWindow::hhCreditWindow( idUserInterfaceLocal *g ) : hhSplineWindow( g ) {

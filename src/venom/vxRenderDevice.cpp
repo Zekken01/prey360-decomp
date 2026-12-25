@@ -1410,9 +1410,11 @@ void vxRenderDevice::SetTexGenPlane( int coord, const float *plane ) {
 vxRenderDevice::SetTexCoord
 ================
 */
-void vxRenderDevice::SetTexCoord( float s, float t ) {
+void vxRenderDevice::SetTexCoord( float s, float t, float r, float q ) {
 	texCoords[backEnd.glState.currenttmu][0] = s;
 	texCoords[backEnd.glState.currenttmu][1] = t;
+	texCoords[backEnd.glState.currenttmu][2] = r;
+	texCoords[backEnd.glState.currenttmu][3] = q;
 	device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, texCoords[backEnd.glState.currenttmu], 1 );
 }
 
@@ -1421,11 +1423,9 @@ void vxRenderDevice::SetTexCoord( float s, float t ) {
 vxRenderDevice::SetTexCoord
 ================
 */
-void vxRenderDevice::SetTexCoord( float s, float t, float r, float q ) {
+void vxRenderDevice::SetTexCoord( float s, float t ) {
 	texCoords[backEnd.glState.currenttmu][0] = s;
 	texCoords[backEnd.glState.currenttmu][1] = t;
-	texCoords[backEnd.glState.currenttmu][2] = r;
-	texCoords[backEnd.glState.currenttmu][3] = q;
 	device->SetVertexShaderConstantF( 53 + backEnd.glState.currenttmu, texCoords[backEnd.glState.currenttmu], 1 );
 }
 

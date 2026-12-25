@@ -78,6 +78,30 @@ hhTabWindow::hhTabWindow( idUserInterfaceLocal *g ) : idWindow( g ) {
 hhTabWindow::~hhTabWindow() {
 }
 
+void hhTabWindow::SetDefaults( void ) {
+	idWindow::SetDefaults();
+	seperatorMargin = false;
+	seperatorLines = idVec4( 0.0f, 0.0f, 0.0f, 0.0f );
+	hoverMatColor = colorWhite;
+	activeColor = colorWhite;
+	edgeWidth = 8;
+	leftMat = "guis/assets/menu/tabedge.tga";
+	middleMat = "guis/assets/menu/tabstrip.tga";
+	rightMat = "";
+	activeLeftMat = "guis/assets/menu/tabedgeactive.tga";
+	activeMiddleMat = "guis/assets/menu/tabstripactive.tga";
+	activeRightMat = "";
+	textAlign = 1;
+	textAligny = -3.0f;
+	textScale = 0.33f;
+	backColor = idVec4( 0.2f, 0.2f, 0.2f, 1.0f );
+	matColor = idVec4( 1.0f, 1.0f, 1.0f, 1.0f );
+	foreColor = idVec4( 1.0f, 1.0f, 1.0f, 1.0f );
+	hoverColor = idVec4( 1.0f, 1.0f, 0.0f, 1.0f );
+	textShadow = 1;
+	text = idStr( "Not set" );
+}
+
 void hhTabWindow::SetActive( bool b ) {
 	if ( visible != b ) {
 		visible = b;
@@ -166,28 +190,4 @@ void hhTabWindow::FillDictionaryWithButtonProperties( idDict &dict ) {
 	// the button draws these now
 	text = "";
 	shear.Zero();
-}
-
-void hhTabWindow::SetDefaults( void ) {
-	idWindow::SetDefaults();
-	seperatorMargin = false;
-	seperatorLines = idVec4( 0.0f, 0.0f, 0.0f, 0.0f );
-	hoverMatColor = colorWhite;
-	activeColor = colorWhite;
-	edgeWidth = 8;
-	leftMat = "guis/assets/menu/tabedge.tga";
-	middleMat = "guis/assets/menu/tabstrip.tga";
-	rightMat = "";
-	activeLeftMat = "guis/assets/menu/tabedgeactive.tga";
-	activeMiddleMat = "guis/assets/menu/tabstripactive.tga";
-	activeRightMat = "";
-	textAlign = 1;
-	textAligny = -3.0f;
-	textScale = 0.33f;
-	backColor = idVec4( 0.2f, 0.2f, 0.2f, 1.0f );
-	matColor = idVec4( 1.0f, 1.0f, 1.0f, 1.0f );
-	foreColor = idVec4( 1.0f, 1.0f, 1.0f, 1.0f );
-	hoverColor = idVec4( 1.0f, 1.0f, 0.0f, 1.0f );
-	textShadow = 1;
-	text = idStr( "Not set" );
 }

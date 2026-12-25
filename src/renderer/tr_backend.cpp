@@ -41,117 +41,6 @@ frameData_t		*frameData;
 
 
 /*
-======================
-RB_SetDefaultGLState
-
-This should initialize all GL state that any part of the entire program
-may touch, including the editor.
-======================
-*/
-#ifdef _XENON
-void RB_SetDefaultGLState( void ) {
-	int		i;
-
-	RB_LogComment( "--- R_SetDefaultGLState ---\n" );
-
-	// XENON: Venom's D3D versions of Doom 3's calls, in retail's order
-	renderDevice.Clear( 0x10, 0, 1.0f, 0 );			// depth only
-	renderDevice.SetColor( 1.0f, 1.0f, 1.0f, 1.0f );
-
-	renderDevice.EnableVertexColor( false );
-	renderDevice.EnableTexCoordArray( false );
-
-	//
-	// make sure our GL state vector is set correctly
-	//
-	memset( &backEnd.glState, 0, sizeof( backEnd.glState ) );
-	backEnd.glState.forceGlState = true;
-
-	renderDevice.SetColorMask( false, false, false, false );	// retail passes 0 for all four
-
-	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
-	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
-	renderDevice.SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
-	renderDevice.SetStencilTestEnable( 0 );
-
-	renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-	renderDevice.SetCullMode( D3DCULL_NONE );
-	renderDevice.SetRenderState( D3DRS_ZWRITEENABLE, TRUE );
-	renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_ALWAYS );
-
-	if ( r_useScissor.GetBool() ) {
-		renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
-	}
-
-	for ( i = glConfig.maxTextureUnits - 1 ; i >= 0 ; i-- ) {
-		GL_SelectTexture( i );
-		GL_TexEnv( GL_MODULATE );
-	}
-}
-#else
-void RB_SetDefaultGLState( void ) {
-	int		i;
-
-	RB_LogComment( "--- R_SetDefaultGLState ---\n" );
-
-	qglClearDepth( 1.0f );
-	qglColor4f (1,1,1,1);
-
-	// the vertex array is always enabled
-	qglEnableClientState( GL_VERTEX_ARRAY );
-	qglEnableClientState( GL_TEXTURE_COORD_ARRAY );
-	qglDisableClientState( GL_COLOR_ARRAY );
-
-	//
-	// make sure our GL state vector is set correctly
-	//
-	memset( &backEnd.glState, 0, sizeof( backEnd.glState ) );
-	backEnd.glState.forceGlState = true;
-
-	qglColorMask( 1, 1, 1, 1 );
-
-	qglEnable( GL_DEPTH_TEST );
-	qglEnable( GL_BLEND );
-	qglEnable( GL_SCISSOR_TEST );
-	qglEnable( GL_CULL_FACE );
-	qglDisable( GL_LIGHTING );
-	qglDisable( GL_LINE_STIPPLE );
-	qglDisable( GL_STENCIL_TEST );
-
-	qglPolygonMode (GL_FRONT_AND_BACK, GL_FILL);
-	qglDepthMask( GL_TRUE );
-	qglDepthFunc( GL_ALWAYS );
- 
-	qglCullFace( GL_FRONT_AND_BACK );
-	qglShadeModel( GL_SMOOTH );
-
-	if ( r_useScissor.GetBool() ) {
-		qglScissor( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
-	}
-
-	for ( i = glConfig.maxTextureUnits - 1 ; i >= 0 ; i-- ) {
-		GL_SelectTexture( i );
-
-		// object linear texgen is our default
-		qglTexGenf( GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
-		qglTexGenf( GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
-		qglTexGenf( GL_R, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
-		qglTexGenf( GL_Q, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
-
-		GL_TexEnv( GL_MODULATE );
-		qglDisable( GL_TEXTURE_2D );
-		if ( glConfig.texture3DAvailable ) {
-			qglDisable( GL_TEXTURE_3D );
-		}
-		if ( glConfig.cubeMapAvailable ) {
-			qglDisable( GL_TEXTURE_CUBE_MAP_EXT );
-		}
-	}
-}
-#endif
-
-
-/*
 ====================
 RB_LogComment
 ====================
@@ -309,6 +198,174 @@ will set every item
 void GL_ClearStateDelta( void ) {
 	backEnd.glState.forceGlState = true;
 }
+
+
+
+
+/*
+============================================================================
+
+RENDER BACK END THREAD FUNCTIONS
+
+============================================================================
+*/
+
+/*
+=============
+RB_SetGL2D
+
+This is not used by the normal game paths, just by some tools
+=============
+*/
+void RB_SetGL2D( void ) {
+#ifdef _XENON
+	// XENON: Venom's back end sets its 640x480 projection itself
+	renderDevice.SetViewport( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
+	if ( r_useScissor.GetBool() ) {
+		renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
+	}
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS |
+			  GLS_SRCBLEND_SRC_ALPHA |
+			  GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA );
+
+	GL_Cull( CT_TWO_SIDED );
+
+	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+	renderDevice.SetStencilTestEnable( 0 );
+#else
+	// set 2D virtual screen size
+	qglViewport( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
+	if ( r_useScissor.GetBool() ) {
+		qglScissor( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
+	}
+	qglMatrixMode( GL_PROJECTION );
+    qglLoadIdentity();
+	qglOrtho( 0, 640, 480, 0, 0, 1 );		// always assume 640x480 virtual coordinates
+	qglMatrixMode( GL_MODELVIEW );
+    qglLoadIdentity();
+
+	GL_State( GLS_DEPTHFUNC_ALWAYS |
+			  GLS_SRCBLEND_SRC_ALPHA |
+			  GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA );
+
+	GL_Cull( CT_TWO_SIDED );
+
+	qglDisable( GL_DEPTH_TEST );
+	qglDisable( GL_STENCIL_TEST );
+#endif
+}
+
+
+/*
+======================
+RB_SetDefaultGLState
+
+This should initialize all GL state that any part of the entire program
+may touch, including the editor.
+======================
+*/
+#ifdef _XENON
+void RB_SetDefaultGLState( void ) {
+	int		i;
+
+	RB_LogComment( "--- R_SetDefaultGLState ---\n" );
+
+	// XENON: Venom's D3D versions of Doom 3's calls, in retail's order
+	renderDevice.Clear( 0x10, 0, 1.0f, 0 );			// depth only
+	renderDevice.SetColor( 1.0f, 1.0f, 1.0f, 1.0f );
+
+	renderDevice.EnableVertexColor( false );
+	renderDevice.EnableTexCoordArray( false );
+
+	//
+	// make sure our GL state vector is set correctly
+	//
+	memset( &backEnd.glState, 0, sizeof( backEnd.glState ) );
+	backEnd.glState.forceGlState = true;
+
+	renderDevice.SetColorMask( false, false, false, false );	// retail passes 0 for all four
+
+	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
+	renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+	renderDevice.SetRenderState( D3DRS_SCISSORTESTENABLE, TRUE );
+	renderDevice.SetStencilTestEnable( 0 );
+
+	renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+	renderDevice.SetCullMode( D3DCULL_NONE );
+	renderDevice.SetRenderState( D3DRS_ZWRITEENABLE, TRUE );
+	renderDevice.SetRenderState( D3DRS_ZFUNC, D3DCMP_ALWAYS );
+
+	if ( r_useScissor.GetBool() ) {
+		renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
+	}
+
+	for ( i = glConfig.maxTextureUnits - 1 ; i >= 0 ; i-- ) {
+		GL_SelectTexture( i );
+		GL_TexEnv( GL_MODULATE );
+	}
+}
+#else
+void RB_SetDefaultGLState( void ) {
+	int		i;
+
+	RB_LogComment( "--- R_SetDefaultGLState ---\n" );
+
+	qglClearDepth( 1.0f );
+	qglColor4f (1,1,1,1);
+
+	// the vertex array is always enabled
+	qglEnableClientState( GL_VERTEX_ARRAY );
+	qglEnableClientState( GL_TEXTURE_COORD_ARRAY );
+	qglDisableClientState( GL_COLOR_ARRAY );
+
+	//
+	// make sure our GL state vector is set correctly
+	//
+	memset( &backEnd.glState, 0, sizeof( backEnd.glState ) );
+	backEnd.glState.forceGlState = true;
+
+	qglColorMask( 1, 1, 1, 1 );
+
+	qglEnable( GL_DEPTH_TEST );
+	qglEnable( GL_BLEND );
+	qglEnable( GL_SCISSOR_TEST );
+	qglEnable( GL_CULL_FACE );
+	qglDisable( GL_LIGHTING );
+	qglDisable( GL_LINE_STIPPLE );
+	qglDisable( GL_STENCIL_TEST );
+
+	qglPolygonMode (GL_FRONT_AND_BACK, GL_FILL);
+	qglDepthMask( GL_TRUE );
+	qglDepthFunc( GL_ALWAYS );
+ 
+	qglCullFace( GL_FRONT_AND_BACK );
+	qglShadeModel( GL_SMOOTH );
+
+	if ( r_useScissor.GetBool() ) {
+		qglScissor( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
+	}
+
+	for ( i = glConfig.maxTextureUnits - 1 ; i >= 0 ; i-- ) {
+		GL_SelectTexture( i );
+
+		// object linear texgen is our default
+		qglTexGenf( GL_S, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
+		qglTexGenf( GL_T, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
+		qglTexGenf( GL_R, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
+		qglTexGenf( GL_Q, GL_TEXTURE_GEN_MODE, GL_OBJECT_LINEAR );
+
+		GL_TexEnv( GL_MODULATE );
+		qglDisable( GL_TEXTURE_2D );
+		if ( glConfig.texture3DAvailable ) {
+			qglDisable( GL_TEXTURE_3D );
+		}
+		if ( glConfig.cubeMapAvailable ) {
+			qglDisable( GL_TEXTURE_CUBE_MAP_EXT );
+		}
+	}
+}
+#endif
 
 /*
 ====================
@@ -661,63 +718,6 @@ void GL_State( int stateBits ) {
 	backEnd.glState.glStateBits = stateBits;
 }
 #endif
-
-
-
-
-/*
-============================================================================
-
-RENDER BACK END THREAD FUNCTIONS
-
-============================================================================
-*/
-
-/*
-=============
-RB_SetGL2D
-
-This is not used by the normal game paths, just by some tools
-=============
-*/
-void RB_SetGL2D( void ) {
-#ifdef _XENON
-	// XENON: Venom's back end sets its 640x480 projection itself
-	renderDevice.SetViewport( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
-	if ( r_useScissor.GetBool() ) {
-		renderDevice.SetScissor( 0, 0, renderDevice.GetWidth(), renderDevice.GetHeight() );
-	}
-
-	GL_State( GLS_DEPTHFUNC_ALWAYS |
-			  GLS_SRCBLEND_SRC_ALPHA |
-			  GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA );
-
-	GL_Cull( CT_TWO_SIDED );
-
-	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-	renderDevice.SetStencilTestEnable( 0 );
-#else
-	// set 2D virtual screen size
-	qglViewport( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
-	if ( r_useScissor.GetBool() ) {
-		qglScissor( 0, 0, glConfig.vidWidth, glConfig.vidHeight );
-	}
-	qglMatrixMode( GL_PROJECTION );
-    qglLoadIdentity();
-	qglOrtho( 0, 640, 480, 0, 0, 1 );		// always assume 640x480 virtual coordinates
-	qglMatrixMode( GL_MODELVIEW );
-    qglLoadIdentity();
-
-	GL_State( GLS_DEPTHFUNC_ALWAYS |
-			  GLS_SRCBLEND_SRC_ALPHA |
-			  GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA );
-
-	GL_Cull( CT_TWO_SIDED );
-
-	qglDisable( GL_DEPTH_TEST );
-	qglDisable( GL_STENCIL_TEST );
-#endif
-}
 
 
 

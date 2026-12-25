@@ -49,15 +49,6 @@ void hhVehicleThruster::Restore( idRestoreGame *savefile ) {
 	savefile->ReadVec3(localVelocity);
 }
 
-void hhPilotVehicleInterface::TakeControl( hhVehicle* theVehicle, idActor* thePilot ) {
-	vehicle = theVehicle;
-	pilot = thePilot;
-
-	if( theVehicle ) {
-		theVehicle->AcceptPilot( this );
-	}
-}
-
 
 void hhVehicleThruster::WriteToSnapshot( idBitMsgDelta &msg ) const {
 	WriteBindToSnapshot(msg);
@@ -262,6 +253,15 @@ void hhPilotVehicleInterface::Restore( idRestoreGame *savefile ) {
 		pilot.Restore(savefile);
 		vehicle.Restore(savefile);
 		savefile->ReadBool(underScriptControl);
+}
+
+void hhPilotVehicleInterface::TakeControl( hhVehicle* theVehicle, idActor* thePilot ) {
+	vehicle = theVehicle;
+	pilot = thePilot;
+
+	if( theVehicle ) {
+		theVehicle->AcceptPilot( this );
+	}
 }
 
 
@@ -1483,10 +1483,6 @@ void hhVehicle::CreateHeadLight() {
 	}
 }
 
-void hhVehicle::FreeHeadLight() {
-	SAFE_REMOVE( headlight );
-}
-
 
 void hhVehicle::FreeDomeLight() {
 	SAFE_REMOVE( domelight );
@@ -1580,6 +1576,10 @@ void hhVehicle::Damage( idEntity *inflictor, idEntity *attacker, const idVec3 &d
 		lastAttackTime = gameLocal.time;
 	}
 	idEntity::Damage( inflictor, attacker, dir, damageDefName, 1.0f, location );
+}
+
+void hhVehicle::FreeHeadLight() {
+	SAFE_REMOVE( headlight );
 }
 
 void hhVehicle::Killed( idEntity *inflictor, idEntity *attacker, int damage, const idVec3 &dir, int location ) {

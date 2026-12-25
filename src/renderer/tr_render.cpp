@@ -165,48 +165,6 @@ void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 }
 #endif
 
-/*
-================
-RB_DrawShadowElementsWithCounters
-
-May not use all the indexes in the surface if caps are skipped
-================
-*/
-#ifdef _XENON
-void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
-	float unknown[4];	// XENON: UNKNOWN, never filled or read
-
-	renderDevice.BeginShadowPass( unknown );
-	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
-}
-#else
-void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
-	// HUMANHEAD: editor views don't count shadows
-	if ( backEnd.viewDef && !backEnd.viewDef->isGlowView ) {
-		backEnd.pc.c_shadowElements++;
-		backEnd.pc.c_shadowIndexes += numIndexes;
-		backEnd.pc.c_shadowVertexes += tri->numVerts;
-	}
-	// HUMANHEAD END
-
-	if ( tri->indexCache && r_useIndexBuffers.GetBool() ) {
-		qglDrawElements( GL_TRIANGLES, 
-						r_singleTriangle.GetBool() ? 3 : numIndexes,
-						GL_INDEX_TYPE,
-						(int *)vertexCache.Position( tri->indexCache ) );
-		backEnd.pc.c_vboIndexes += numIndexes;
-	} else {
-		if ( r_useIndexBuffers.GetBool() ) {
-			vertexCache.UnbindIndex();
-		}
-		qglDrawElements( GL_TRIANGLES, 
-						r_singleTriangle.GetBool() ? 3 : numIndexes,
-						GL_INDEX_TYPE,
-						tri->indexes );
-	}
-}
-#endif
-
 
 /*
 ===============
@@ -353,6 +311,48 @@ void RB_LeaveDepthHack() {
 	qglMatrixMode(GL_MODELVIEW);
 #endif
 }
+
+/*
+================
+RB_DrawShadowElementsWithCounters
+
+May not use all the indexes in the surface if caps are skipped
+================
+*/
+#ifdef _XENON
+void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
+	float unknown[4];	// XENON: UNKNOWN, never filled or read
+
+	renderDevice.BeginShadowPass( unknown );
+	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
+}
+#else
+void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
+	// HUMANHEAD: editor views don't count shadows
+	if ( backEnd.viewDef && !backEnd.viewDef->isGlowView ) {
+		backEnd.pc.c_shadowElements++;
+		backEnd.pc.c_shadowIndexes += numIndexes;
+		backEnd.pc.c_shadowVertexes += tri->numVerts;
+	}
+	// HUMANHEAD END
+
+	if ( tri->indexCache && r_useIndexBuffers.GetBool() ) {
+		qglDrawElements( GL_TRIANGLES, 
+						r_singleTriangle.GetBool() ? 3 : numIndexes,
+						GL_INDEX_TYPE,
+						(int *)vertexCache.Position( tri->indexCache ) );
+		backEnd.pc.c_vboIndexes += numIndexes;
+	} else {
+		if ( r_useIndexBuffers.GetBool() ) {
+			vertexCache.UnbindIndex();
+		}
+		qglDrawElements( GL_TRIANGLES, 
+						r_singleTriangle.GetBool() ? 3 : numIndexes,
+						GL_INDEX_TYPE,
+						tri->indexes );
+	}
+}
+#endif
 
 /*
 ====================

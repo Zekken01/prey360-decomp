@@ -5131,25 +5131,6 @@ size_t idWindow::Allocated() {
 
 /*
 ================
-idWindow::Interactive
-================
-*/
-bool idWindow::Interactive() {
-	// HUMANHEAD: hover and release scripts make a window interactive too
-	if ( scripts[ ON_MOUSEENTER ] || scripts[ ON_MOUSEEXIT ] || scripts[ ON_ACTIONRELEASE ] || scripts[ ON_ACTION ] ) {
-		return true;
-	}
-	int c = children.Num();
-	for (int i = 0; i < c; i++) {
-		if (children[i]->Interactive()) {
-			return true;
-		}
-	}
-	return false;
-}
-
-/*
-================
 idWindow::SetChildWinVarVal
 ================
 */
@@ -5260,6 +5241,25 @@ Returns the number of children
 int idWindow::GetChildCount ( void )
 {
 	return drawWindows.Num ( );
+}
+
+/*
+================
+idWindow::Interactive
+================
+*/
+bool idWindow::Interactive() {
+	// HUMANHEAD: hover and release scripts make a window interactive too
+	if ( scripts[ ON_MOUSEENTER ] || scripts[ ON_MOUSEEXIT ] || scripts[ ON_ACTIONRELEASE ] || scripts[ ON_ACTION ] ) {
+		return true;
+	}
+	int c = children.Num();
+	for (int i = 0; i < c; i++) {
+		if (children[i]->Interactive()) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /*

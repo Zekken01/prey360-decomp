@@ -2456,19 +2456,6 @@ idDeclLocal::Print
 void idDeclLocal::Print() const {
 }
 
-
-/*
-=================
-idDeclLocal::MarkPurgable
-
-HUMANHEAD pdm: a decl that is not purgable is treated like one parsed
-outside level load, which is never purged. Written from the Mac binary.
-=================
-*/
-void idDeclLocal::MarkPurgable( bool purgable ) {
-	parsedOutsideLevelLoad = !purgable;
-}
-
 #ifdef _XENON
 /*
 ================
@@ -2581,6 +2568,19 @@ void idDeclLocal::Purge( void ) {
 
 	// the next Find() for this will re-parse the real data
 	declState = DS_UNPARSED;
+}
+
+
+/*
+=================
+idDeclLocal::MarkPurgable
+
+HUMANHEAD pdm: a decl that is not purgable is treated like one parsed
+outside level load, which is never purged. Written from the Mac binary.
+=================
+*/
+void idDeclLocal::MarkPurgable( bool purgable ) {
+	parsedOutsideLevelLoad = !purgable;
 }
 
 /*

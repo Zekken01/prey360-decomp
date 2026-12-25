@@ -284,15 +284,6 @@ void idServerScan::EmitGetInfo( netadr_t &serv ) {
 }
 
 /*
-===============
-idServerScan::GetChallenge
-===============
-*/
-int idServerScan::GetChallenge( ) {
-	return challenge;
-}
-
-/*
 ================
 idServerScan::NetScan
 ================
@@ -452,6 +443,15 @@ void idServerScan::GUIReconfig( idUserInterface *pGUI, const char *name ) {
 	if ( listGUI ) {
 		listGUI->Config( pGUI, name );
 	}
+}
+
+/*
+===============
+idServerScan::GetChallenge
+===============
+*/
+int idServerScan::GetChallenge( ) {
+	return challenge;
 }
 
 /*

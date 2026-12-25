@@ -461,6 +461,51 @@ void R_XrayRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor
 
 /*
 =================
+R_SkyboxPortalViewBySurface
+
+HUMANHEAD: the current view moved by the skybox entity's offset.
+Written from the Mac binary.
+=================
+*/
+static viewDef_t *R_SkyboxPortalViewBySurface( drawSurf_t *drawSurf, renderEntity_t *ent ) {
+	viewDef_t		*parms;
+	orientation_t	surface, camera;
+
+	if ( !ent || !ent->remoteRenderView ) {
+		return NULL;
+	}
+
+	parms = (viewDef_t *)R_FrameAlloc( sizeof( *parms ) );
+	*parms = *tr.viewDef;
+	parms->renderView.viewID = 0;	// clear to allow player bodies to show up, and suppress view weapons
+	parms->isSubview = true;
+	parms->isMirror = false;
+
+	surface.origin = tr.viewDef->renderView.vieworg + ent->origin;
+	surface.axis[0] = ent->remoteRenderView->viewaxis[0];
+	surface.axis[1] = ent->remoteRenderView->viewaxis[1];
+	surface.axis[2] = ent->remoteRenderView->viewaxis[2];
+	camera.axis[0] = ent->remoteRenderView->viewaxis[0];
+	camera.axis[1] = ent->remoteRenderView->viewaxis[1];
+	camera.axis[2] = ent->remoteRenderView->viewaxis[2];
+#ifdef _XENON
+	camera.origin = ent->remoteRenderView->vieworg + ent->origin;
+#else
+	camera.origin = tr.viewDef->renderView.vieworg + ent->origin;
+#endif
+
+	R_MirrorPoint( tr.viewDef->renderView.vieworg, &surface, &camera, parms->renderView.vieworg );
+	R_MirrorVector( tr.viewDef->renderView.viewaxis[0], &surface, &camera, parms->renderView.viewaxis[0] );
+	R_MirrorVector( tr.viewDef->renderView.viewaxis[1], &surface, &camera, parms->renderView.viewaxis[1] );
+	R_MirrorVector( tr.viewDef->renderView.viewaxis[2], &surface, &camera, parms->renderView.viewaxis[2] );
+
+	parms->initialViewAreaOrigin = ent->remoteRenderView->vieworg;
+
+	return parms;
+}
+
+/*
+=================
 R_PortalViewBySurface
 
 HUMANHEAD: the view through a portal entity, seen from its remote
@@ -538,57 +583,12 @@ static viewDef_t *R_PortalViewBySurface( drawSurf_t *drawSurf, renderEntity_t *e
 
 /*
 =================
-R_SkyboxPortalViewBySurface
+R_SkyboxRender
 
-HUMANHEAD: the current view moved by the skybox entity's offset.
-Written from the Mac binary.
+HUMANHEAD: renders a skybox stage, a separate function in the 360 binary. Name UNVERIFIED.
 =================
 */
-static viewDef_t *R_SkyboxPortalViewBySurface( drawSurf_t *drawSurf, renderEntity_t *ent ) {
-	viewDef_t		*parms;
-	orientation_t	surface, camera;
-
-	if ( !ent || !ent->remoteRenderView ) {
-		return NULL;
-	}
-
-	parms = (viewDef_t *)R_FrameAlloc( sizeof( *parms ) );
-	*parms = *tr.viewDef;
-	parms->renderView.viewID = 0;	// clear to allow player bodies to show up, and suppress view weapons
-	parms->isSubview = true;
-	parms->isMirror = false;
-
-	surface.origin = tr.viewDef->renderView.vieworg + ent->origin;
-	surface.axis[0] = ent->remoteRenderView->viewaxis[0];
-	surface.axis[1] = ent->remoteRenderView->viewaxis[1];
-	surface.axis[2] = ent->remoteRenderView->viewaxis[2];
-	camera.axis[0] = ent->remoteRenderView->viewaxis[0];
-	camera.axis[1] = ent->remoteRenderView->viewaxis[1];
-	camera.axis[2] = ent->remoteRenderView->viewaxis[2];
-#ifdef _XENON
-	camera.origin = ent->remoteRenderView->vieworg + ent->origin;
-#else
-	camera.origin = tr.viewDef->renderView.vieworg + ent->origin;
-#endif
-
-	R_MirrorPoint( tr.viewDef->renderView.vieworg, &surface, &camera, parms->renderView.vieworg );
-	R_MirrorVector( tr.viewDef->renderView.viewaxis[0], &surface, &camera, parms->renderView.viewaxis[0] );
-	R_MirrorVector( tr.viewDef->renderView.viewaxis[1], &surface, &camera, parms->renderView.viewaxis[1] );
-	R_MirrorVector( tr.viewDef->renderView.viewaxis[2], &surface, &camera, parms->renderView.viewaxis[2] );
-
-	parms->initialViewAreaOrigin = ent->remoteRenderView->vieworg;
-
-	return parms;
-}
-
-/*
-=================
-R_PortalRender
-
-HUMANHEAD: renders a portal stage. Written from the Mac binary.
-=================
-*/
-void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor ) {
+void R_SkyboxRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor ) {
 	viewDef_t		*parms;
 
 	// remote views can be reused in a single frame
@@ -596,7 +596,7 @@ void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect sciss
 		return;
 	}
 
-	parms = R_PortalViewBySurface( surf, &surf->space->entityDef->parms );
+	parms = R_SkyboxPortalViewBySurface( surf, &surf->space->entityDef->parms );
 	if ( !parms ) {
 		return;
 	}
@@ -626,12 +626,12 @@ void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect sciss
 
 /*
 =================
-R_SkyboxRender
+R_PortalRender
 
-HUMANHEAD: renders a skybox stage, a separate function in the 360 binary. Name UNVERIFIED.
+HUMANHEAD: renders a portal stage. Written from the Mac binary.
 =================
 */
-void R_SkyboxRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor ) {
+void R_PortalRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect scissor ) {
 	viewDef_t		*parms;
 
 	// remote views can be reused in a single frame
@@ -639,7 +639,7 @@ void R_SkyboxRender( drawSurf_t *surf, textureStage_t *stage, idScreenRect sciss
 		return;
 	}
 
-	parms = R_SkyboxPortalViewBySurface( surf, &surf->space->entityDef->parms );
+	parms = R_PortalViewBySurface( surf, &surf->space->entityDef->parms );
 	if ( !parms ) {
 		return;
 	}

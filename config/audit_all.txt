@@ -2,6 +2,7 @@ call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU
 field              8240f8d0    948 ?CalcEars@vxSoundWorld@@QAAXHVidVec3@@0VidMat3@@QAMM@Z  +11c ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f00: retail -8
 field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?gameLocal@@3VhhGameLocal@@A+0x20e0: retail +4
 field              8252f290     24 ?GetScoreboardValue@vxPlayerList@@QBAHH@Z  +8 ?xenonPlayerList@@3VvxPlayerList@@A+0x0: retail +5694868
+string             8254cc80   1212 ?HandleWeapon@hhHand@@QAAHPAVhhPlayer@@PAV1@H_N@Z  +1d0 b'%s is not a member of %s' retail b'on'
 field              82594cb8     92 ?GetContact@idPhysics_StaticMulti@@UBAABUcontactInfo_t@@H@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f64: retail -8
 field              82594d18    352 ?GetAbsBounds@idPhysics_StaticMulti@@UBAABVidBounds@@H@Z  +4 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f80: retail -8
 field              82594e78    500 ?GetBounds@idPhysics_StaticMulti@@UBAABVidBounds@@H@Z  +4 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f9c: retail -8
@@ -24,7 +25,6 @@ field              827ebdb0   1724 ?MouseMove@idUsercmdGenLocal@@AAAXXZ  +20 ?te
 field              828095f0    280 ?XenonSpinFrames@idSessionLocal@@QAAXXZ  +a0 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x101ac: retail -380
 field              82837fe8    236 ?MakeDefault@idDeclLocal@@UAAXXZ  +50 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b650: retail -4
 field              82850510   1244 ?VPrintf@idCommonLocal@@UAAXPBDPAD@Z  +324 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b654: retail -4
-string             82859e40   2192 ?Frame@idCommonLocal@@UAAXXZ  +5bc b'_accum' retail b'_currentRender'
 field              828a0078    420 ?FloatArrayToString@idStr@@SAPBDPBMHH@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x26eb8: retail -8
 field              828bb890    632 ?DebugCross@hhUtils@@SAXABVidVec4@@ABVidVec3@@HH@Z  +24 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f28: retail -8
 call               828cd2a0   1236 ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z  +2a0 ?R_ClipTriangleToLight@@YA_NABVidVec3@@00HQBVidPlane@@@Z placed 827a10d8, retail calls 828ccd88

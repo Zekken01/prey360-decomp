@@ -112,25 +112,6 @@ void idWindow::ResetCapture( void ) {
 
 /*
 ===============
-idSimpleWindow::SetFontForAllChildren
-===============
-*/
-void idSimpleWindow::SetFontForAllChildren( const char *fontName ) {
-	fontNum = dc->FindFont( fontName );
-	dc->SetFont( fontNum );
-}
-
-/*
-===============
-idWindow::IsParsed
-===============
-*/
-bool idWindow::IsParsed( void ) {
-	return gui && gui->GetDesktop() && ( gui->GetDesktop()->flags & WIN_PARSED );
-}
-
-/*
-===============
 DeltaValue
 ===============
 */
@@ -282,6 +263,15 @@ void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
 
 /*
 ===============
+idWindow::IsParsed
+===============
+*/
+bool idWindow::IsParsed( void ) {
+	return gui && gui->GetDesktop() && ( gui->GetDesktop()->flags & WIN_PARSED );
+}
+
+/*
+===============
 idWindow::IsReallyVisible
 ===============
 */
@@ -389,6 +379,16 @@ void idWindow::TranslateText( idStr &text ) {
 	}
 	float alpha = gui->State().GetFloat( "translationAlpha" );
 	MangleText( text, alpha );
+}
+
+/*
+===============
+idSimpleWindow::SetFontForAllChildren
+===============
+*/
+void idSimpleWindow::SetFontForAllChildren( const char *fontName ) {
+	fontNum = dc->FindFont( fontName );
+	dc->SetFont( fontNum );
 }
 
 /*

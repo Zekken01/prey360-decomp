@@ -18,9 +18,6 @@ void hhTabButtonWindow::CommonInit() {
 	horizontal = false;
 }
 
-hhTabButtonWindow::~hhTabButtonWindow() {
-}
-
 hhTabControlWindow *hhTabButtonWindow::GetController( void ) {
 	return parent ? dynamic_cast<hhTabControlWindow *>( parent ) : NULL;
 }
@@ -33,6 +30,9 @@ hhTabButtonWindow::hhTabButtonWindow( idDeviceContext *d, idUserInterfaceLocal *
 	dc = d;
 	gui = g;
 	CommonInit();
+}
+
+hhTabButtonWindow::~hhTabButtonWindow() {
 }
 
 hhTabButtonWindow::hhTabButtonWindow( idUserInterfaceLocal *g ) : hhButtonWindow( g ) {

@@ -22,10 +22,6 @@ void hhSuperWindow::CommonInit() {
 hhSuperWindow::~hhSuperWindow() {
 }
 
-void hhSuperWindow::Draw( int time, float x, float y ) {
-	idWindow::Draw( time, x, y );
-}
-
 void hhSuperWindow::DrawBackground( const idRectangle &drawRect ) {
 	idRectangle r = drawRect;
 	r.x += margins[0];
@@ -73,6 +69,10 @@ hhSuperWindow::hhSuperWindow( idDeviceContext *d, idUserInterfaceLocal *g ) : id
 	dc = d;
 	gui = g;
 	CommonInit();
+}
+
+void hhSuperWindow::Draw( int time, float x, float y ) {
+	idWindow::Draw( time, x, y );
 }
 
 hhSuperWindow::hhSuperWindow( idUserInterfaceLocal *g ) : idWindow( g ) {

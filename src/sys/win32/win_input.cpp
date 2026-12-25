@@ -295,20 +295,6 @@ int IN_XenonMapKey( int key ) {
 }
 
 /*
-===========
-Sys_InitScanTable
-
-XENON: only the language default is left
-===========
-*/
-void Sys_InitScanTable( void ) {
-	idStr lang = cvarSystem->GetCVarString( "sys_lang" );
-	if ( lang.Length() == 0 ) {
-		lang = "english";
-	}
-}
-
-/*
 ===============
 Sys_GetConsoleKey
 ===============
@@ -377,6 +363,20 @@ Sys_InitInput
 */
 void Sys_InitInput( void ) {
 	win32.gamepad = new vxGamepad;
+}
+
+/*
+===========
+Sys_InitScanTable
+
+XENON: only the language default is left
+===========
+*/
+void Sys_InitScanTable( void ) {
+	idStr lang = cvarSystem->GetCVarString( "sys_lang" );
+	if ( lang.Length() == 0 ) {
+		lang = "english";
+	}
 }
 
 /*

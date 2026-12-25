@@ -83,7 +83,7 @@ void vxLive::LobbyFrame( void ) {
 	if ( !active ) {
 		return;
 	}
-	if ( !cvarSystem->GetCVarBool( "net_LANServer" ) && XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) != eXUserSigninState_SignedInToLive ) {
+	if ( !cvarSystem->GetCVarBool( "net_LANServer" ) && XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
 		if ( !renderDevice.IsPresentBlocked() ) {
 			SessionFailed();
 		}
@@ -683,8 +683,8 @@ vxLive::HostMatch
 ===========
 */
 bool vxLive::HostMatch( void ) {
-	local.controllerID = g_VenomInputControllerID.GetInteger();
-	if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) != eXUserSigninState_SignedInToLive ) {
+	local.controllerID = XenonControllerID();
+	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
 		EndSession( false, false );
 		SessionFailed();
 		return false;
@@ -766,7 +766,7 @@ vxLive::HostSystemLink
 ===========
 */
 bool vxLive::HostSystemLink( void ) {
-	local.controllerID = g_VenomInputControllerID.GetInteger();
+	local.controllerID = XenonControllerID();
 	session130 = INVALID_HANDLE_VALUE;
 	session180 = INVALID_HANDLE_VALUE;
 	xenonPlayerList.Clear();
@@ -839,7 +839,7 @@ void vxLive::SessionCreated( void ) {
 	if ( isHost ) {
 		sprintf( qosData.mapName, "" );
 		sprintf( qosData.version, VX_LIVE_VERSION );
-		if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+		if ( XUserGetSigninState( XenonControllerID() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 			XNetQosListen( &info194.sessionID, (const BYTE *)&qosData, sizeof( qosData ), 4096, XNET_QOS_LISTEN_ENABLE );
 		}
 	}
@@ -881,11 +881,11 @@ void vxLive::EnterLobby( void ) {
 	xenonPlayerList.AddPlayer( local.name, local.xuid, local.team == 0 );
 	xenonPlayerList.SetReady( local.xuid, local.ready );
 	AsyncStopped( 4 );
-	XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 3 );
+	XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 3 );
 	if ( ranked ) {
-		XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
+		XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
 	} else {
-		XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+		XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
 	}
 }
 
@@ -1074,7 +1074,7 @@ vxLive::JoinSystemLink
 ===========
 */
 bool vxLive::JoinSystemLink( int result ) {
-	local.controllerID = g_VenomInputControllerID.GetInteger();
+	local.controllerID = XenonControllerID();
 	local.privateSlot = false;
 	AsyncStarted( 3 );
 	isHost = false;
@@ -1139,7 +1139,7 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 	int gameType;
 
 	xenonPlayerList.Clear();
-	local.controllerID = g_VenomInputControllerID.GetInteger();
+	local.controllerID = XenonControllerID();
 	joinedByInvite = invited;
 	local.privateSlot = invited;
 	AsyncStarted( 3 );
@@ -1504,7 +1504,7 @@ void vxLive::EndSession( bool notifyPeers, bool keepHandles ) {
 	if ( !active ) {
 		return;
 	}
-	if ( isHost && XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+	if ( isHost && XUserGetSigninState( XenonControllerID() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 		XNetQosListen( &info194.sessionID, NULL, 0, 4096, XNET_QOS_LISTEN_RELEASE );
 	}
 	WriteQuickWeapons();
@@ -1791,7 +1791,7 @@ void vxLive::SetQosMap( const char *map ) {
 	}
 	sprintf( qosData.mapName, map + i );
 	sprintf( qosData.version, VX_LIVE_VERSION );
-	if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+	if ( XUserGetSigninState( XenonControllerID() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
 		XNetQosListen( &info194.sessionID, (const BYTE *)&qosData, sizeof( qosData ), 4096, XNET_QOS_LISTEN_ENABLE | XNET_QOS_LISTEN_SET_DATA );
 	}
 }
@@ -1855,7 +1855,7 @@ void vxLive::WriteQuickWeapons( void ) {
 	int weapons[4];
 	XUSER_PROFILE_SETTING setting;
 
-	if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) == eXUserSigninState_NotSignedIn ) {
+	if ( XUserGetSigninState( XenonControllerID() ) == eXUserSigninState_NotSignedIn ) {
 		return;
 	}
 	weapons[0] = cvarSystem->GetCVarInteger( "QuickWeaponCVar0" );

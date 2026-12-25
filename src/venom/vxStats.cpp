@@ -12,6 +12,7 @@
 #include "../game/Game_local.h"	// XENON: retail's initializer table has this file's header constants before xenonStats
 #include "vxStats.h"
 #include "vxLive.h"
+#include "../framework/Session_local.h"
 
 extern idCVar			g_VenomInputLatched;
 extern idCVar			g_VenomInputControllerID;
@@ -61,21 +62,21 @@ vxStats::LevelStarted
 void vxStats::LevelStarted( const char *map, bool multiplayer ) {
 	RetryAchievements();
 	if ( multiplayer ) {
-		XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 2 );
+		XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 2 );
 		if ( cvarSystem->GetCVarBool( "si_RankedMatch" ) ) {
-			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
+			XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
 		} else {
-			XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+			XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
 		}
 		int index = vxLive::GetInstance()->MapIndex( map );
 		if ( index != -1 ) {
-			XUserSetContext( g_VenomInputControllerID.GetInteger(), 1, index );
+			XUserSetContext( XenonControllerID(), 1, index );
 		}
 	} else {
-		XUserSetContext( g_VenomInputControllerID.GetInteger(), X_CONTEXT_PRESENCE, 1 );
+		XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 1 );
 		int index = LevelContext( map );
 		if ( index != -1 ) {
-			XUserSetContext( g_VenomInputControllerID.GetInteger(), 4, index );
+			XUserSetContext( XenonControllerID(), 4, index );
 		}
 	}
 	if ( !idStr::Cmp( map, "feedingtowera" ) || !idStr::Cmp( map, "feedingtowerb" ) ) {
@@ -528,7 +529,7 @@ vxStats::LevelCompleted
 ===========
 */
 void vxStats::LevelCompleted( const char *map, bool wicked ) {
-	XUserSetContext( g_VenomInputControllerID.GetInteger(), 1, 0 );
+	XUserSetContext( XenonControllerID(), 1, 0 );
 	if ( !achievementsRead ) {
 		ReadAchievements();
 	}
@@ -720,7 +721,7 @@ bool vxStats::AwardAchievement( int index ) {
 	}
 	state->state = 1;
 	achievements[index].dwAchievementId = state->id;
-	achievements[index].dwUserIndex = g_VenomInputControllerID.GetInteger();
+	achievements[index].dwUserIndex = XenonControllerID();
 	achievementOverlapped[index].dwCompletionContext = index;
 	if ( XUserWriteAchievements( 1, &achievements[index], &achievementOverlapped[index] ) == ERROR_SUCCESS ) {
 		state->state = 0;
@@ -1028,11 +1029,11 @@ void vxStats::StartReadAchievements( void ) {
 	if ( unknownBA4 || !g_VenomInputLatched.GetBool() ) {
 		return;
 	}
-	achievementUser = g_VenomInputControllerID.GetInteger();
+	achievementUser = XenonControllerID();
 	memset( &readOverlapped, 0, sizeof( readOverlapped ) );
 	readOverlapped.dwCompletionContext = unknownC20;
 	DWORD size;
-	HRESULT result = XUserCreateAchievementEnumerator( 0, g_VenomInputControllerID.GetInteger(), INVALID_XUID, XACHIEVEMENT_DETAILS_TFC, 0, VX_NUM_ACHIEVEMENTS, &size, &readEnumerator );
+	HRESULT result = XUserCreateAchievementEnumerator( 0, XenonControllerID(), INVALID_XUID, XACHIEVEMENT_DETAILS_TFC, 0, VX_NUM_ACHIEVEMENTS, &size, &readEnumerator );
 	if ( result != S_OK ) {
 		readFailed = true;
 		return;

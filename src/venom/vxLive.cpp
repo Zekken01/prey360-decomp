@@ -55,7 +55,7 @@ Nothing but the second update runs while the loading-screen thread is up
 ===========
 */
 void vxLive::RunFrame( void ) {
-	local.controllerID = g_VenomInputControllerID.GetInteger();
+	local.controllerID = XenonControllerID();
 	if ( !renderDevice.GetUnknown42() ) {
 		UpdateBandwidth();
 		ProcessNotifications();
@@ -236,7 +236,7 @@ vxLive::HostGame
 ===========
 */
 bool vxLive::HostGame( void ) {
-	if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) != eXUserSigninState_SignedInToLive ) {
+	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
 		SessionFailed();
 		return false;
 	}
@@ -343,7 +343,7 @@ vxLive::InitLocalPlayer
 ===========
 */
 bool vxLive::InitLocalPlayer( void ) {
-	local.controllerID = g_VenomInputControllerID.GetInteger();
+	local.controllerID = XenonControllerID();
 	if ( XUserGetXUID( local.controllerID, &local.xuid ) != ERROR_SUCCESS ) {
 		SessionFailed();
 		return false;
@@ -548,7 +548,7 @@ A removed controller opens the start menu, or flags it for when no menu is up
 void vxLive::OnInputDevicesChanged( void ) {
 	XINPUT_CAPABILITIES caps;
 
-	int controller = g_VenomInputControllerID.GetInteger();
+	int controller = XenonControllerID();
 	if ( controller < 0 ) {
 		return;
 	}
@@ -1151,7 +1151,7 @@ While signed in to Live, probe the bandwidth every two minutes and keep it as a 
 ===========
 */
 void vxLive::UpdateBandwidth( void ) {
-	if ( XUserGetSigninState( g_VenomInputControllerID.GetInteger() ) != eXUserSigninState_SignedInToLive ) {
+	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
 		if ( qos ) {
 			XNetQosRelease( qos );
 			qos = NULL;

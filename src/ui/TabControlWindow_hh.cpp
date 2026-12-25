@@ -11,20 +11,6 @@
 #include "TabControlWindow_hh.h"
 #include "TabWindow_hh.h"
 
-// Defined first, as in the original: its static initializer is named after
-// CommonInit. ActivateTab, PostParse and RegisterTab still differ in peephole
-// scratch registers only (see README, search_ofs).
-void hhTabControlWindow::CommonInit() {
-	tabMargins.Zero();
-	tabWidth = 10.0f;
-	tabHeight = 20;
-	activeTab = 0;
-	tabs.Clear();
-	buttons.Clear();
-	sepColor = colorWhite;
-	horizontal = false;
-}
-
 void hhTabControlWindow::SetDefaults( void ) {
 	idWindow::SetDefaults();
 }
@@ -44,15 +30,6 @@ float hhTabControlWindow::GetTabWidth( void ) {
 	return tabWidth;
 }
 
-void hhTabControlWindow::CalculateTabWidth( const idRectangle &drawRect ) {
-	int num = tabs.Num();
-	float size = horizontal ? drawRect.h : drawRect.w;
-	size -= tabMargins[0] + tabMargins[1];
-	if ( num ) {
-		tabWidth = size / num;
-	}
-}
-
 int hhTabControlWindow::GetButtonIndex( idWindow *button ) {
 	int index = -1;
 	for ( int i = 0; i < buttons.Num(); i++ ) {
@@ -61,6 +38,15 @@ int hhTabControlWindow::GetButtonIndex( idWindow *button ) {
 		}
 	}
 	return index;
+}
+
+void hhTabControlWindow::CalculateTabWidth( const idRectangle &drawRect ) {
+	int num = tabs.Num();
+	float size = horizontal ? drawRect.h : drawRect.w;
+	size -= tabMargins[0] + tabMargins[1];
+	if ( num ) {
+		tabWidth = size / num;
+	}
 }
 
 int hhTabControlWindow::GetTabIndex( idWindow *tab ) {
@@ -90,16 +76,6 @@ idRectangle hhTabControlWindow::GetButtonRect( idWindow *button ) {
 	return r;
 }
 
-
-hhTabControlWindow::~hhTabControlWindow() {
-	tabs.Clear();
-	buttons.Clear();
-}
-
-void hhTabControlWindow::PostParse( void ) {
-	ActivateTab( activeTab );
-}
-
 void hhTabControlWindow::HandleBuddyUpdate( idWindow *buddy ) {
 	ActivateTab( GetButtonIndex( buddy ) );
 }
@@ -114,6 +90,12 @@ hhTabControlWindow::hhTabControlWindow( idDeviceContext *d, idUserInterfaceLocal
 	dc = d;
 	gui = g;
 	CommonInit();
+}
+
+
+hhTabControlWindow::~hhTabControlWindow() {
+	tabs.Clear();
+	buttons.Clear();
 }
 
 hhTabControlWindow::hhTabControlWindow( idUserInterfaceLocal *g ) : idWindow( g ) {
@@ -136,6 +118,24 @@ void hhTabControlWindow::RegisterTab( idWindow *tab ) {
 	idDict dict;
 	static_cast<hhTabWindow *>( tab )->FillDictionaryWithButtonProperties( dict );
 	button->UpdateFromDictionary( dict );
+}
+
+// Defined first, as in the original: its static initializer is named after
+// CommonInit. ActivateTab, PostParse and RegisterTab still differ in peephole
+// scratch registers only (see README, search_ofs).
+void hhTabControlWindow::CommonInit() {
+	tabMargins.Zero();
+	tabWidth = 10.0f;
+	tabHeight = 20;
+	activeTab = 0;
+	tabs.Clear();
+	buttons.Clear();
+	sepColor = colorWhite;
+	horizontal = false;
+}
+
+void hhTabControlWindow::PostParse( void ) {
+	ActivateTab( activeTab );
 }
 
 void hhTabControlWindow::ActivateTab( int tab ) {
