@@ -810,7 +810,7 @@ void idCommonLocal::Error( const char *fmt, ... ) {
 	Sys_SetClipboardData( errorMessage );
 
 	// add the message to the error list
-	errorList.AddUnique( idStr( errorMessage ) );
+	errorList.AddUnique( errorMessage );
 
 	// Dont shut down the session for gui editor or debugger
 	if ( !( com_editors & ( EDITOR_GUI | EDITOR_DEBUGGER ) ) ) {
