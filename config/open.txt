@@ -5,7 +5,6 @@
    0    1 82751be0   422/422   vxRenderDevice.obj           ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    0    1 8275eea0   624/624   ?                            ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
    0    1 827a7660   362/362   Image_load.obj               ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
-   0    1 828cc520   212/212   ?                            ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
    0    2 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
    0    2 82622820   929/929   AI_pathing.obj               ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z
    0    2 826c45b0   965/965   Game_local.obj               ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
@@ -29,7 +28,6 @@
    0   78 827d49d0  1149/1149  vxLive.obj                   ?ListResults@vxLive@@QAAXXZ
    1    1 82414d78   246/246   vxSoundWaveFile.obj          ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1    2 827c8a00  1715/1715  vxPak.obj                    ?MountContent@vxPak@@QAA_NKPA_K@Z
-   1    3 828cd2a0   309/309   ?                            ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z
    2    2 824104a0   348/348   vxSoundWorld.obj             ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
    2    2 8270c110   114/114   Window.obj                   ?Time@idWindow@@IAAXXZ
    2    2 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
@@ -56,7 +54,8 @@
   12   34 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   14  103 827b3bf0   172/172   draw_arb2.obj                ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   16   78 8274fc78   497/497   vxRenderDevice.obj           ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
-  17   20 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
+  17   19 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
+  19  199 827fd7f0  8679/8679  Session_menu.obj             ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
   20   24 827f96a0  4180/4180  Session_menu.obj             ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
   22   -1 827b1ac0   301/286   draw_common.obj              ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
   22   74 828cec40   884/884   tr_lightrun.obj              ?R_DeriveLightData@@YAXPAVidRenderLightLocal@@@Z
@@ -65,7 +64,6 @@
   25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
   25   26 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
-  28  208 827fd7f0  8679/8679  Session_menu.obj             ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
   29   94 8259fc60   247/247   Physics_RigidBody.obj        ?CheckForCollisions@idPhysics_RigidBody@@MAA_NMAAUrigidBodyPState_s@@AAUtrace_s@@@Z
   39   69 82483d20   693/693   prey_weaponfirecontroller.obj ?DetermineAimAxis@hhWeaponFireController@@UAA?AVidMat3@@ABVidVec3@@ABV2@@Z
   69   -1 828df808   110/108   CollisionModel_rotate.obj    ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z

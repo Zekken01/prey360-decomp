@@ -568,7 +568,7 @@ int			xenonPadButtonConfigs[XENON_PAD_BUTTON_CONFIGS][XENON_PAD_BUTTONS] = {
 	{ 2, 1, 4, 5, 7, 6, 10, 3 },
 	{ 4, 5, 2, 1, 7, 6, 10, 3 },
 };
-int					xenonConceptArt;		// 0x829D4DC4: which picture of the concept art gallery shows
+bool				xenonContentEnabled[32];	// 0x829D4FD0: in this file by its place in the data
 
 // XENON: every single player level, for the menu's level list. Name UNVERIFIED
 static const char		xenonLevelMaps[22][32] = {
@@ -586,6 +586,8 @@ static const char		xenonLevelNames[22][24] = {
 // XENON: the map declarations the multiplayer menus offer, filled by MAPScan. Names UNVERIFIED
 static int			xenonMaps[64];			// 0x829D4ED0
 static int			xenonNumMaps;			// 0x829D4EC8
+byte				xenonProfileData[256];	// 0x829D4DC8
+int					xenonConceptArt;		// 0x829D4DC4: which picture of the concept art gallery shows
 
 // XENON: what the loading screen viewer shows. Names UNVERIFIED
 static int			xenonSaveSize = 0;			// 0x82E81D7C: of the save in xenonAutosaveBuffer

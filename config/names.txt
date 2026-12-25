@@ -1,0 +1,7 @@
+# Small functions with the same code as another one, whose place is proven by what they refer to or who refers to them.
+# "<retail address> <symbol>" places a function there; "- <symbol>" says that retail does not have it.
+82742f38 ?Sys_GetProcessorId@@YA?AW4cpuid_t@@XZ
+827d9130 ?GetChallenge@idServerScan@@QAAHXZ
+- ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ
+82506f78 ?SetPortalState@hhArtificialPortal@@QAAX_N0@Z
+825070c8 ?Event_SetPortalState@hhArtificialPortal@@IAAX_N0@Z

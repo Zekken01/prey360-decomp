@@ -47,7 +47,7 @@ static const vxNameValue_t vxMaps[] = {
 
 extern idCVar		g_VenomInputControllerID;
 
-bool				xenonMapKnown[64];
+bool				xenonMapKnown[32];
 
 /*
 ===========

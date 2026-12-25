@@ -241,8 +241,8 @@ void vxUserState::SetAsyncState( int state, int code ) {
 }
 #endif
 
+#ifndef _XENON	// XENON: no render demos
 int					g_rdRenderCrop[3];	// HUMANHEAD: crop width, height, power of two
-#ifndef _XENON
 static float		e3_rdFadeScreen;			// HUMANHEAD: E3 render-demo fade (Mac binary)
 static float		e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD (defined in the binary's data order)
 idSession			*session = &sessLocal;

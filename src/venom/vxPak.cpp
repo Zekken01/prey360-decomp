@@ -17,7 +17,6 @@
 extern idImageManager	imageManager;
 
 idList<idStr>			xenonContentNames;
-bool					xenonContentEnabled[32];
 vxContent *				xenonCurrentContent;
 
 static bool				firstOpen = true;				// 0x8298C596. Name UNVERIFIED

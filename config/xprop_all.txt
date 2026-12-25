@@ -2171,7 +2171,6 @@
 827d4680   3 MULTI  RESOLVED ?ListLiveServers_f@@YAXABVidCmdArgs@@@Z
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
 827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
-827d9130   1 MULTI  RESOLVED ?GetListGUI@idServerScan@@QBAPAVidListGUI@@XZ
 827da3b0   0 NONE   RESOLVED ?EmitGetInfo@idServerScan@@AAAXAAUnetadr_t@@@Z
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
 827dd620   2 MULTI  RESOLVED ?GetClientTimeSinceLastInput@idAsyncServer@@QBAHH@Z

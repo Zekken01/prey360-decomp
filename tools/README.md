@@ -83,3 +83,5 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `fewer.py` | Tries natural rewrites with fewer named values. |
 | `callforms.py` | Toggles equivalent call and access forms (`+=` or `.Append()`, `.x` or `[0]`) in open functions and reports what comes closer. |
 | `progress.py` | Writes the current numbers into the main README. |
+| `headerforms.py` | Toggles `v.x` and `v[0]` in the header functions that an open function inlines. |
+| `datashift.py` | Lists every place where our data stands at another distance than retail's: missing, extra, wrongly sized or misplaced globals. |

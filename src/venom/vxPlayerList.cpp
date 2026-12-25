@@ -284,7 +284,8 @@ void vxPlayerList::AddRecentPlayer( const char *name, XUID xuid ) {
 		}
 	}
 	if ( numRecent == VX_MAX_FEEDBACK ) {
-		for ( i = 0; i < VX_MAX_FEEDBACK - 1; i++ ) {
+		// reads one entry past the end of both lists, as retail does
+		for ( i = 0; i < VX_MAX_FEEDBACK; i++ ) {
 			recentNames[i] = recentNames[i + 1];
 			recentXuids[i] = recentXuids[i + 1];
 		}

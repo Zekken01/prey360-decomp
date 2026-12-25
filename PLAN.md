@@ -1076,3 +1076,24 @@ instructions are now the same operations in the same order. What did it:
 - `tools/callforms.py` toggles these forms: `-climb` in a small link, `-whole -climb` in whole-program links.
 - `BoundsInAreasStack`: only mixed forms come close (0+2 with `maxs[0] - center[0]` and `maxs[1]`), so the real source is another.
 - `UploadCubeTexture`: one instruction is left, retail's `mullw.` for the loop count `size * size`; about 50 forms fail.
+
+### Data layout: `tools/datashift.py`
+
+- Equal functions form the same addresses at the same instructions, which pairs every global of ours, statics and members
+  included, with retail's. The tool prints each place where the distance changes. Work from the lowest address up: one wrong size
+  or one extra variable shifts, and through alignment gaps reorders, everything behind it.
+- The zero data from 0x829CF880 to 0x82A40000 lies exactly as in retail. What was wrong: `g_rdRenderCrop` (render demos, not in
+  retail), `xenonMapKnown` (32 entries, not 64), the profile buffer (256 bytes, not 1,024), the JPEG playback in `Cinematic.cpp`
+  (not compiled in retail), `selectorCookie` (starts at 1, so it is not zero data), the places of `xenonContentEnabled`,
+  `xenonProfileData`, `xenonConceptArt` and `numShadowIndexes`.
+- `R_AddSilEdges` became equal through this alone, and the main menu handler lost nine differences.
+- Next: the initialised data (0x82989000 to 0x829CF000) and the zero data from 0x82A40000 on.
+
+### Two corrections
+
+- **Header tests before 2026-12-25 are void** if they ran through `tools/pv.py` with one recompiled file: the linker takes an
+  inline function from the first object that has it. The tool now recompiles everything when a header changes. Redone since:
+  `idVec3::FixDegenerateNormal` (it does matter: `GetPlane`, `CreateProjectionInfo`), `idStr::Append` (the present form is the
+  best), `idPlane::RayIntersection` (no better form), `idBounds::AxisProjection` (the present form is the best).
+- `tools/audit.py` found two functions that counted as equal and were not: `vxPlayerList::AddRecentPlayer` (retail moves 16
+  entries, one past the end) and 0x827D9130, which is `idServerScan::GetChallenge`. `config/names.txt` holds such corrections.

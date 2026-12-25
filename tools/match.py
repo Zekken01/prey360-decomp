@@ -283,13 +283,19 @@ def _match_link(link_name):
 def pin(names, best):
     """Functions whose retail address the class registration gives (config/pins.txt, tools/typeinfo.py):
     placed there when any link's code is the same."""
-    p = os.path.join(ROOT, "config", "pins.txt")
-    if not os.path.exists(p):
-        return
     pins = {}
-    for l in open(p):
-        va, sym = l.split(None, 1)
-        pins[sym.strip()] = int(va, 16)
+    for name in ("pins.txt", "names.txt"):      # names.txt: corrections made by hand
+        p = os.path.join(ROOT, "config", name)
+        for l in open(p) if os.path.exists(p) else ():
+            if l[0] == "#":
+                continue
+            va, sym = l.split(None, 1)
+            sym = sym.strip()
+            if va == "-":
+                if sym in best:
+                    best[sym] = ("NONE", None, best[sym][2], sym)
+                continue
+            pins[sym] = int(va, 16)
     raw, _, base = retail()
     placed = set()
     for link_name in names:

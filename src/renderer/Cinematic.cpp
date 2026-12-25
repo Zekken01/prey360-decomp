@@ -1287,6 +1287,7 @@ void idCinematicLocal::RoQReset() {
 }
 
 
+#ifndef _XENON	// XENON: no JPEG frames
 typedef struct {
   struct jpeg_source_mgr pub;	/* public fields */
 
@@ -1584,6 +1585,7 @@ int JPEGBlit( byte *wStatus, byte *data, int datasize )
   /* And we're done! */
   return 1;
 }
+#endif
 
 /*
 ==============
