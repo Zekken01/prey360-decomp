@@ -316,8 +316,6 @@ public:
 	void				SendVertexConstants( int index, int count );		// 0x8274C318
 	void				SetVertexShaderConstant( int index, const float *data, int count );	// 0x8274C358
 	bool				PurgeLegalImage( void );							// 0x8274DB30
-						// binds an image's texture to the first unit
-	void				BindTexture( class idImage *image );	// inlined
 	void				Present( void );					// 0x8274EB78
 	void				StartLoadingScreen( class idSessionLocal *session );	// 0x827511C0: loads the legal and loading images for sys_lang, starts the loading-screen thread
 	void				Clear( DWORD flags, D3DCOLOR color, float z, DWORD stencil );	// 0x8274AA50: UNVERIFIED name

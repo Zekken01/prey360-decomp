@@ -206,11 +206,6 @@ ID_INLINE int FloatBits( float f ) {
 	return *(int *)&f;
 }
 
-ID_INLINE void vxRenderDevice::BindTexture( idImage *image ) {
-	device->SetTexture( 0, image->texture );
-	backEndCache.boundTextures[0] = image->texture;
-}
-
 /*
 ===============================================================================
 
@@ -586,18 +581,21 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 		renderDevice.SetBuffer( 0 );
 		renderDevice.SetScreenStates();
 		if ( spinner ) {
-			renderDevice.BindTexture( spinner );
+			renderDevice.device->SetTexture( 0, spinner->texture );
+			backEndCache.boundTextures[0] = spinner->texture;
 		}
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle1, true, 0xFFFFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle1 + 0.8f, true, 0xFFFFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle2, true, 0x44FFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle2 + 0.8f, true, 0x44FFFFFF );
 		if ( bird ) {
-			renderDevice.BindTexture( bird );
+			renderDevice.device->SetTexture( 0, bird->texture );
+			backEndCache.boundTextures[0] = bird->texture;
 		}
 		renderDevice.DrawRotatedQuad( w, h, x, y, 0.0f, true, 0xFFFFFFFF );
 		if ( text ) {
-			renderDevice.BindTexture( text );
+			renderDevice.device->SetTexture( 0, text->texture );
+			backEndCache.boundTextures[0] = text->texture;
 		}
 		renderDevice.DrawRotatedQuad( textW, textH, x, textY, 0.0f, true, 0xFFFFFFFF );
 		if ( fade ) {
@@ -606,7 +604,8 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 				fraction = 1.0f;
 			}
 			if ( mask && mask->texture ) {
-				renderDevice.BindTexture( mask );
+				renderDevice.device->SetTexture( 0, mask->texture );
+				backEndCache.boundTextures[0] = mask->texture;
 				byte alpha = 255 - (byte)( fraction * 255.0f );
 				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
 			}
@@ -652,7 +651,8 @@ void vxRenderDevice::LegalScreen( void ) {
 		}
 		renderDevice.SetScreenStates();
 		if ( legal && legal->texture ) {
-			renderDevice.BindTexture( legal );
+			renderDevice.device->SetTexture( 0, legal->texture );
+			backEndCache.boundTextures[0] = legal->texture;
 			renderDevice.DrawFullScreenQuad();
 		}
 		if ( fadeIn || fadeOut ) {
@@ -675,7 +675,8 @@ void vxRenderDevice::LegalScreen( void ) {
 				color = ( ( (byte)( fraction * 255.0f ) ) << 24 ) | 0x00FFFFFF;
 			}
 			if ( black && black->texture ) {
-				renderDevice.BindTexture( black );
+				renderDevice.device->SetTexture( 0, black->texture );
+				backEndCache.boundTextures[0] = black->texture;
 				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, color );
 			}
 			if ( time >= 100 ) {
@@ -4094,18 +4095,21 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		renderDevice.SetVertexDecl();
 		renderDevice.ApplyTransforms();
 		if ( spinner ) {
-			renderDevice.BindTexture( spinner );
+			renderDevice.device->SetTexture( 0, spinner->texture );
+			backEndCache.boundTextures[0] = spinner->texture;
 		}
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle1, true, 0xFFFFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle1 + 0.8f, true, 0xFFFFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle2, true, 0x44FFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle2 + 0.8f, true, 0x44FFFFFF );
 		if ( bird ) {
-			renderDevice.BindTexture( bird );
+			renderDevice.device->SetTexture( 0, bird->texture );
+			backEndCache.boundTextures[0] = bird->texture;
 		}
 		renderDevice.DrawRotatedQuad( w, h, x, y, 0.0f, true, 0xFFFFFFFF );
 		if ( text ) {
-			renderDevice.BindTexture( text );
+			renderDevice.device->SetTexture( 0, text->texture );
+			backEndCache.boundTextures[0] = text->texture;
 		}
 		renderDevice.DrawRotatedQuad( textW, textH, x, textY, 0.0f, true, 0xFFFFFFFF );
 		if ( fade ) {
@@ -4114,7 +4118,8 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 				fraction = 1.0f;
 			}
 			if ( mask && mask->texture ) {
-				renderDevice.BindTexture( mask );
+				renderDevice.device->SetTexture( 0, mask->texture );
+				backEndCache.boundTextures[0] = mask->texture;
 				byte alpha = 255 - (byte)( fraction * 255.0f );
 				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
 			}
@@ -4204,7 +4209,8 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 		renderDevice.ApplyTransforms();
 		renderDevice.DrawFullScreenQuad();
 		if ( spinner ) {
-			renderDevice.BindTexture( spinner );
+			renderDevice.device->SetTexture( 0, spinner->texture );
+			backEndCache.boundTextures[0] = spinner->texture;
 		}
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle1, true, 0x33FFFFFF );
 		renderDevice.DrawRotatedQuad( w, h, x, y, angle2, true, 0x44FFFFFF );
@@ -4215,7 +4221,8 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 				fraction = 1.0f;
 			}
 			if ( mask && mask->texture ) {
-				renderDevice.BindTexture( mask );
+				renderDevice.device->SetTexture( 0, mask->texture );
+				backEndCache.boundTextures[0] = mask->texture;
 				byte alpha = 255 - (byte)( fraction * 255.0f );
 				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
 			}
