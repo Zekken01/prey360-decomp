@@ -883,7 +883,6 @@
 8243fc60   3 MULTI  RESOLVED ?LinkScriptVariables@hhKeeperSimple@@UAAXXZ
 824474f0   3 MULTI  RESOLVED ?ReachedPos@hhHunterSimple@@UBA_NABVidVec3@@W4moveCommand_t@@@Z
 82458b08   3 MULTI  RESOLVED ?Gib@hhGasbagSimple@@UAAXABVidVec3@@PBD@Z
-82469138   3 NONE   CALLED   ?Think@hhCreatureX@@UAAXXZ
 8246ed80   3 MULTI  RESOLVED ?UpdateAnimationControllers@hhCrawler@@MAA_NXZ
 82472928   3 MULTI  RESOLVED ?Cmd_Assert_f@@YAXABVidCmdArgs@@@Z
 82472c40   3 MULTI  RESOLVED ?Cmd_TestSpiritPulse_f@@YAXABVidCmdArgs@@@Z
@@ -1035,7 +1034,7 @@
 82550818   3 NONE   CALLED   ?ClientPredictionThink@hhGuiHand@@UAAXXZ
 82551da8   3 MULTI  RESOLVED ?DetermineThinnestAxis@hhGibbable@@IAAHXZ
 82552d58   9 MULTI  RESOLVED ??0hhFxInfo@@QAA@PBV0@@Z
-82552db8 215 MULTI  RESOLVED ??0hhFxInfo@@QAA@XZ
+82552db8 219 MULTI  RESOLVED ??0hhFxInfo@@QAA@XZ
 825533c0   3 MULTI  RESOLVED ?ClientPredictionThink@hhShuttleForceField@@UAAXXZ
 825537d8   3 MULTI  RESOLVED ?DetermineThinnestAxis@hhForceField@@IAAHXZ
 82553898   3 MULTI  RESOLVED ?ClientPredictionThink@hhForceField@@UAAXXZ
@@ -2040,7 +2039,6 @@
 8288f110   1 MULTI  RESOLVED ??0idLCP@@QAA@XZ
 8288f110   1 MULTI  RESOLVED ??1idLCP@@UAA@XZ
 82891ad0   0 NONE   PAIRED   ??0idLCP_Symmetric@@QAA@XZ
-82898d90  12 NONE   CALLED   ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
 82899c30   6 NONE   RESOLVED ?GetArea@idWinding@@QBAMXZ
 8289ee68   3 MULTI  RESOLVED ?ShowMemoryUsage_f@idStr@@SAXABVidCmdArgs@@@Z
 8289fa38   0 NONE   PAIRED   ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
@@ -2108,16 +2106,13 @@
 828dd550   0 NONE   PAIRED   ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828dddb0   6 NONE   CALLED   ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828df808   0 NONE   PAIRED   ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
-828e0968   0 NONE   PAIRED   ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
 828e1528   0 NONE   PAIRED   ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828e1dd0   0 NONE   PAIRED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e3e28   3 NONE   RESOLVED ?Rotation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@ABVidRotation@@PBVidTraceModel@@ABVidMat3@@HH14@Z
-828e4428   3 NONE   CALLED   ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e7580   9 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
 828e76f0  38 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
 828eaed8   6 NONE   RESOLVED ?ToJointQuat@idJointMat@@QBA?AVidJointQuat@@XZ
 828effe8   3 NONE   RESOLVED ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
-828f1eb8   9 NONE   CALLED   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
 828f82e8   0 ?      PAIRED   ?R_PortalRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@_N@Z
 828f82e8   2 MULTI  RESOLVED ?R_PortalRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@VidScreenRect@@@Z
 828f83b8   2 MULTI  RESOLVED ?R_SkyboxRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@VidScreenRect@@@Z

@@ -3,7 +3,7 @@
    0    1 8275eea0   624/624   ?                            ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
    0    1 827a7660   362/362   Image_load.obj               ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
    0    1 827d49d0  1149/1149  vxLive.obj                   ?ListResults@vxLive@@QAAXXZ
-   0    2 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
+   0    1 828c2418   175/175   tr_hhdeform.obj              ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    0    2 826c45b0   965/965   Game_local.obj               ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    0    3 827cf708   768/768   vxLiveLobby.obj              ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
    0    3 827e9ca0   553/553   AsyncClient.obj              ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
@@ -11,8 +11,6 @@
    0    4 82777378   862/862   ModelOverlay.obj             ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
    0    4 827c0090   610/610   vxPak.obj                    ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
    0    4 8280a0e8  1065/1065  Session.obj                  ?PollLeaderboard@vxSaveGame@@QAAHXZ
-   0    4 828e1528   554/554   CollisionModel_rotate.obj    ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
-   0    4 828e4428   854/854   CollisionModel_contents.obj  ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
    0    5 827c7818   976/976   vxPak.obj                    ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    0    6 82781698   608/608   Model_md5.obj                ?ParseMesh@idMD5Mesh@@QAAXAAVidLexer@@HPBVidJointMat@@@Z
    0    9 827c0f98  4748/4748  vxPak.obj                    ?BuildMapList@vxPak@@QAA_NXZ
@@ -23,21 +21,19 @@
    2    2 8270c110   114/114   Window.obj                   ?Time@idWindow@@IAAXXZ
    2    2 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
-   2    7 82898d90   112/112   Winding.obj                  ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
-   3   19 828e0968   261/261   CollisionModel_rotate.obj    ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
-   4    2 828c2418   175/175   tr_hhdeform.obj              ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
-   4    4 828f1eb8   164/164   Bounds.obj                   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
+   2   10 828e1528   554/554   CollisionModel_rotate.obj    ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
    4    6 82793938  1243/1243  Model.obj                    ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
    4   19 828b4a10  1404/1404  Dict.obj                     ?Copy@idDict@@QAAXABV1@@Z
    5   43 8274bff8   165/165   vxRenderDevice.obj           ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
    6    9 8276fe28   265/265   RenderWorld.obj              ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
    6   14 827b1f38   620/620   draw_common.obj              ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
+   6   34 828dddb0  1686/1686  CollisionModel_translate.obj ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
    7   16 82703a58   385/385   Window.obj                   ?SetupTransforms@idWindow@@QAAXMM@Z
    8   18 8276de10   132/132   RenderWorld.obj              ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
    9   11 827b35a8   402/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
+   9   36 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   10   -1 8274d828   128/127   vxRenderDevice.obj           ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
   12   -1 827cb938    83/85    vxPakMap.obj                 ?AddFile@vxPakMap@@QAA_NPBDI@Z
-  12   34 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   14   76 8274fc78   497/497   vxRenderDevice.obj           ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
   14  103 827b3bf0   172/172   draw_arb2.obj                ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   17   19 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
@@ -48,15 +44,14 @@
   23   -1 828081f0     8/25    Session.obj                  ?SetTalking@vxPlayerList@@QAAX_KH@Z
   25   -1 82749348    54/53    vxRenderDevice.obj           ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
-  25   26 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
+  34   23 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
+  38  179 828e1dd0  2069/2069  CollisionModel_rotate.obj    ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
   39   69 82483d20   693/693   prey_weaponfirecontroller.obj ?DetermineAimAxis@hhWeaponFireController@@UAA?AVidMat3@@ABVidVec3@@ABV2@@Z
   69   -1 828df808   110/108   CollisionModel_rotate.obj    ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
   76   -1 8273fb40   600/598   DeviceContext.obj            ?DrawText@idDeviceContext@@QAAHPBDMHVidVec4@@VidRectangle@@_NH3PAV?$idList@H@@H@Z
-  77  248 828dddb0  1686/1686  CollisionModel_translate.obj ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
   80   -1 82151940  1436/1434  Entity.obj                   ?GetCurrentFirstDerivative@?$idCurve_NURBS@VidVec3@@@@UBA?AVidVec3@@M@Z
   81   -1 82752278   503/502   vxRenderDevice.obj           ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
-  87  381 828e1dd0  2069/2069  CollisionModel_rotate.obj    ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
   92   -1 827ca8e8   459/449   vxPak.obj                    ?Open@vxPak@@QAA_NPBD@Z
  145   -1 8283aaa0   382/383   DeclManager.obj              ?ParseBuffer@idDeclFile@@QAAHPBDI@Z
  173   -1 8273d478  1063/1061  DeviceContext.obj            ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z

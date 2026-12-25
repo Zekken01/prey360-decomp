@@ -1267,3 +1267,19 @@ Four others needed the original's own lines back: `eyeOffset.z` and `expBounds[1
 Tried without effect: `ReadMMIOXMA`, about 60 forms of its exits; `ResolveOrigin`, 30 forms (two stack slots are swapped);
 `PollLeaderboard`, 30 forms of its sort and up to 48 more variables; `ListFiles`, own or shared counters per loop (3 to 9 swaps);
 `vxPak::AddFile`, all 16 orders of its counters (the present one is best); `PrecacheImage`, 10 more forms of the test.
+
+### Brackets in float expressions, and functions that already have the 2006 source
+
+Eight open functions had exactly the source of the finished 2006 decompilation and still differed, so the cause had to be in the inline
+functions they share. It was, in our own Xenon branches of these:
+
+- `idPluecker::FromLine`, `FromRay` and `PermutedInnerProduct` bracket every product (`( a * b ) + ( c * d )`), and the differences are cast to
+  float. That closed `ContentsTrm`, `RayIntersection` and `CollisionBetweenEdgeBounds` and took most differences out of `Translation` and
+  `Rotation180`. Rewrites of ours in three collision functions went back to id's lines.
+- `idVec3::ToNormal` names the squared length, as `Normalize` does (`hhCreatureX::Think`, 12 KB).
+- Brackets seem to matter in float expressions only: 97 bracket variants of `PollLeaderboard`, which has none, gave the same code.
+- `permute.py -k paren` and `flowmulti.py -k paren` add and remove such brackets.
+
+All remaining rewrites of the control flow were tried on the two menu handlers (`HandleMainMenuCommands`, `HandleSaveGameMenuCommand`), and up to 60
+rewrites of declarations, types and expressions on `ListResults`, `ReadJoin`, `ListFiles`, `PollLeaderboard`, `ResolveOrigin`, `MountContent`, `vxPak::AddFile` and
+`InitFromSaveGame`: no gain.
