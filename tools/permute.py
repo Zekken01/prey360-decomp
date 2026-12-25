@@ -18,6 +18,7 @@ order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
 -k flow rewrites the control flow only: a || b as two branches with the same statement, a common tail inside or
 behind the branches, a guard with an early exit or an if around the rest, a named result, ?: or if/else. For functions
 that differ only in registers (block frequencies decide the order in which registers are given out).
+-k paren adds or removes brackets that change nothing in C++ but do in the generated code (operand order).
 -k ref reads a value through a reference or an inline call instead of by name (PermRef, PermVal in the result
 stand for a reference variable, a const T & bound to a temporary, or an inline accessor in the original).
 -x exports the function, so its callers in the file do not specialise it; -X exports all that the full link exports.
@@ -533,6 +534,56 @@ def mutate_ref(root, rng):
     return False
 
 
+def binaries(ts):
+    """(start, operator, end) of every binary expression in a token list."""
+    spans, st, seg = [], [], 0
+    for i, t in enumerate(ts):
+        if t in OPEN:
+            st.append(seg)
+            seg = i + 1
+        elif t in CLOSE:
+            spans.append((seg, i))
+            seg = st.pop()
+        elif t in ASSIGN or t in (",", "return", "?", ":"):
+            spans.append((seg, i))
+            seg = i + 1
+    spans.append((seg, len(ts)))
+    out = []
+    while spans:
+        a, b = spans.pop()
+        k = split_binary(ts[a:b]) if b - a >= 3 else None
+        if k is None or ts[a + k] in "<>" and any(x in TYPES or x.startswith("id") for x in ts[a:a + k]):
+            continue
+        out.append((a, a + k, b))
+        spans += [(a, a + k), (a + k + 1, b)]
+    return out
+
+
+def mutate_paren(root, rng):
+    ex, c = [], []
+    exprs(root, ex)
+    for n, i, _ in ex:
+        ts = n[i]
+        if not ts:
+            continue
+        for a, k, b in binaries(ts):
+            whole = a and b < len(ts) and ts[a - 1] == "(" and ts[b] == ")"
+            if not whole:
+                c.append((n, i, a, b, True))
+            elif a > 1 and not (re.match(r"[\w)\]>]", ts[a - 2][-1]) and ts[a - 2] not in ("return",)):  # a bracket, not a call or cast
+                # still the same tree? the inner operator must bind tighter than its neighbours
+                lv = next(j for j, x in enumerate(PREC) if ts[k] in x)
+                near = [next((j for j, x in enumerate(PREC) if t in x), 0) for t in (ts[a - 2], ts[b + 1] if b + 1 < len(ts) else ";")]
+                if lv > max(near) and ts[a - 2] not in ("!", "~", "-", "&", "*"):
+                    c.append((n, i, a - 1, b + 1, False))
+    if not c:
+        return False
+    n, i, a, b, add = rng.choice(c)
+    ts = n[i]
+    n[i] = ts[:a] + ["("] + ts[a:b] + [")"] + ts[b:] if add else ts[:a] + ts[a + 1:b - 1] + ts[b:]
+    return True
+
+
 def mutate_form(root, rng, kind):
     """Equivalent ways to write an access, which leave another number of variables behind:
     comp: v.x <-> v[0] (one place, one statement, or every place of one name); call: a += b <-> a.Append( b );
@@ -717,6 +768,8 @@ def mutate(root, rng):
     kind = rng.choice(KINDS)
     if kind == "ref":
         return kind if mutate_ref(root, rng) else None
+    if kind == "paren":
+        return kind if mutate_paren(root, rng) else None
     if kind in ("comp", "call"):
         return kind if mutate_form(root, rng, kind) else None
     if kind in FLOW[:12]:
