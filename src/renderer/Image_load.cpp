@@ -790,12 +790,15 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 			externalTexture = true;
 			texture = renderDevice.GetResolveTexture();
 		} else {
+			// inferred: retail keeps the count in a second variable
+			int numLevels;
 			if ( !unknown49 ) {
-				levels = renderDevice.MipLevels( this, scaled_width, scaled_height );
+				numLevels = renderDevice.MipLevels( this, scaled_width, scaled_height );
 			} else {
-				levels = 1;
+				numLevels = 1;
 			}
-			renderDevice.CreateTexture( scaled_width, scaled_height, levels, this, D3DFMT_LIN_A8R8G8B8, TRUE );
+			levels = numLevels;
+			renderDevice.CreateTexture( scaled_width, scaled_height, numLevels, this, D3DFMT_LIN_A8R8G8B8, TRUE );
 			renderDevice.UploadTexture( this, 0, scaledBuffer );
 		}
 	}
