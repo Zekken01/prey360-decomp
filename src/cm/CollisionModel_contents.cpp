@@ -157,7 +157,7 @@ int idCollisionModelManagerLocal::ContentsTrm( trace_t *results, const idVec3 &s
 
 	// calculate vertex positions
 	if ( trm_rotated ) {
-		for ( int i = 0; i < tw.numVerts; i++ ) {
+		for ( i = 0; i < tw.numVerts; i++ ) {
 			// rotate trm around the start position
 			tw.vertices[i].p *= trmAxis;
 		}

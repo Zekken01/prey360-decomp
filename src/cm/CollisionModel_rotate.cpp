@@ -500,8 +500,6 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 
 		v1 = tw->model->vertices + edge->vertexNum[INTSIGNBITSET(edgeNum)];
 		v2 = tw->model->vertices + edge->vertexNum[INTSIGNBITNOTSET(edgeNum)];
-		const idVec3 &vp1 = v1->p;
-		const idVec3 &vp2 = v2->p;
 
 		// edge bounds
 		for ( j = 0; j < 3; j++ ) {
@@ -523,8 +521,7 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 		f1 = trmEdge->pl.PermutedInnerProduct( tw->polygonEdgePlueckerCache[i] );
 
 		// pluecker coordinate for epsilon expanded edge
-		const idVec3 &normal = edge->normal;
-		epsDir = normal * (CM_CLIP_EPSILON+CM_PL_RANGE_EPSILON);
+		epsDir = edge->normal * (CM_CLIP_EPSILON+CM_PL_RANGE_EPSILON);
 		epsPl.FromLine( tw->model->vertices[edge->vertexNum[0]].p + epsDir,
 						tw->model->vertices[edge->vertexNum[1]].p + epsDir );
 
@@ -547,15 +544,15 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 			}
 			else {
 				// collide with the epsilon expanded edge
-				if ( !RotateEdgeThroughEdge(tw, trmEdge->plzaxis, vp1 + epsDir, vp2 + epsDir, idMath::Fabs( startTan ), tanHalfAngle ) ) {
+				if ( !RotateEdgeThroughEdge(tw, trmEdge->plzaxis, v1->p + epsDir, v2->p + epsDir, idMath::Fabs( startTan ), tanHalfAngle ) ) {
 					tanHalfAngle = startTan;
 				}
 			}
 		}
 		else {
 			// collide with the epsilon expanded edge
-			idVec3 epsDir = edge->normal * CM_CLIP_EPSILON;
-			if ( !RotateEdgeThroughEdge(tw, trmEdge->plzaxis, vp1 + epsDir, vp2 + epsDir, 0.0f, tanHalfAngle ) ) {
+			epsDir = edge->normal * CM_CLIP_EPSILON;
+			if ( !RotateEdgeThroughEdge(tw, trmEdge->plzaxis, v1->p + epsDir, v2->p + epsDir, 0.0f, tanHalfAngle ) ) {
 				continue;
 			}
 		}
@@ -941,14 +938,13 @@ void idCollisionModelManagerLocal::RotateTrmVertexThroughPolygon( cm_traceWork_t
 		// verify if 'collisionPoint' moving along 'endDir' moves between polygon edges
 		pl.FromRay( collisionPoint, endDir );
 		for ( i = 0; i < poly->numEdges; i++ ) {
-			const idPluecker &edge = tw->polygonEdgePlueckerCache[i];
 			if ( poly->edges[i] < 0 ) {
-				if ( pl.PermutedInnerProduct( edge ) > 0.0f ) {
+				if ( pl.PermutedInnerProduct( tw->polygonEdgePlueckerCache[i] ) > 0.0f ) {
 					return;
 				}
 			}
 			else {
-				if ( pl.PermutedInnerProduct( edge ) < 0.0f ) {
+				if ( pl.PermutedInnerProduct( tw->polygonEdgePlueckerCache[i] ) < 0.0f ) {
 					return;
 				}
 			}

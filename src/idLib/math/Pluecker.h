@@ -224,10 +224,10 @@ ID_INLINE void idPluecker::Zero( void ) {
 ID_INLINE void idPluecker::FromLine( const idVec3 &start, const idVec3 &end ) {
 	// HUMANHEAD: products in double precision, all taken before the first store
 #ifdef _XENON
-	p[0] = (double)start.x * end.y - (double)end.x * start.y;
-	p[1] = (double)start.x * end.z - (double)end.x * start.z;
+	p[0] = (float)( ( (double)start.x * end.y ) - ( (double)end.x * start.y ) );
+	p[1] = (float)( ( (double)start.x * end.z ) - ( (double)end.x * start.z ) );
 	p[2] = start.x - end.x;
-	p[3] = (double)start.y * end.z - (double)end.y * start.z;
+	p[3] = (float)( ( (double)start.y * end.z ) - ( (double)end.y * start.z ) );
 	p[4] = start.z - end.z;
 	p[5] = end.y - start.y;
 #else
@@ -245,10 +245,10 @@ ID_INLINE void idPluecker::FromLine( const idVec3 &start, const idVec3 &end ) {
 
 ID_INLINE void idPluecker::FromRay( const idVec3 &start, const idVec3 &dir ) {
 #ifdef _XENON
-	p[0] = (double)start.x * dir.y - (double)dir.x * start.y;
-	p[1] = (double)start.x * dir.z - (double)dir.x * start.z;
+	p[0] = (float)( ( (double)start.x * dir.y ) - ( (double)dir.x * start.y ) );
+	p[1] = (float)( ( (double)start.x * dir.z ) - ( (double)dir.x * start.z ) );
 	p[2] = -dir.x;
-	p[3] = (double)start.y * dir.z - (double)dir.y * start.z;
+	p[3] = (float)( ( (double)start.y * dir.z ) - ( (double)dir.y * start.z ) );
 	p[4] = -dir.z;
 	p[5] = dir.y;
 #else
@@ -312,7 +312,8 @@ ID_INLINE void idPluecker::ToDir( idVec3 &dir ) const {
 
 ID_INLINE float idPluecker::PermutedInnerProduct( const idPluecker &a ) const {
 #ifdef _XENON
-	return p[0] * a.p[4] + p[1] * a.p[5] + p[2] * a.p[3] + p[4] * a.p[0] + p[5] * a.p[1] + p[3] * a.p[2];
+	return ( p[0] * a.p[4] ) + ( p[1] * a.p[5] ) + ( p[2] * a.p[3] )
+			+ ( p[4] * a.p[0] ) + ( p[5] * a.p[1] ) + ( p[3] * a.p[2] );
 #else
 	// HUMANHEAD: summed in double precision
 	double d0 = (double)p[0] * a.p[4];
