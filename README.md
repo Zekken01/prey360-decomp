@@ -7,6 +7,9 @@ as the retail game.
 
 It is a work in progress and does not produce a playable game yet.
 
+This is the `xbox360` branch. Other versions: [`mac-1.2`](https://github.com/Zekken01/prey-decomp/tree/mac-1.2) (finished) and
+[`windows-1.4`](https://github.com/Zekken01/prey-decomp/tree/windows-1.4).
+
 ## Progress
 
 | | Functions | Share of the code |
@@ -70,5 +73,5 @@ The last command prints how much of the retail code matches.
 
 ## Credits
 
-Built on id Software's Doom 3 GPL source, the Prey SDK and [prey-decomp](https://github.com/Zekken01/prey-decomp), the
-decompilation of the Mac version.
+Built on id Software's Doom 3 GPL source, the Prey SDK and the finished decompilation of the Mac
+version on [`mac-1.2`](https://github.com/Zekken01/prey-decomp/tree/mac-1.2).
