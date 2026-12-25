@@ -15,6 +15,9 @@ function closest to retail.
 -k expr,swap restricts the rewrites to these kinds (see mutate); for a function that differs only in the
 order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
 -k comp,call,split,join,swap,declmove uses only natural forms: v.x or v[0], += or .Append(), declaration with or without its value.
+-k flow rewrites the control flow only: a || b as two branches with the same statement, a common tail inside or
+behind the branches, a guard with an early exit or an if around the rest, a named result, ?: or if/else. For functions
+that differ only in registers (block frequencies decide the order in which registers are given out).
 -k ref reads a value through a reference or an inline call instead of by name (PermRef, PermVal in the result
 stand for a reference variable, a const T & bound to a temporary, or an inline accessor in the original).
 -x exports the function, so its callers in the file do not specialise it; -X exports all that the full link exports.
@@ -573,6 +576,139 @@ def mutate_form(root, rng, kind):
     return True
 
 
+FLOW = ("splitor", "joinor", "tailout", "tailin", "dropjump", "guard", "unguard", "splitguard", "joinguard", "result", "ternary", "unternary", "nest", "elseif", "invert", "loop")
+
+
+def body(n):
+    """Statements of a branch as a list (the list itself for a block)."""
+    if n[0] != "block":
+        n[:] = ["block", [copy(n)]]
+    return n[1]
+
+
+def jump(L):
+    return bool(L) and L[-1][0] == "s" and L[-1][1][:1] in (["return"], ["continue"], ["break"], ["goto"])
+
+
+def ends(root, out, last=None):
+    """(block, jump) of every block whose end is the end of a loop body (continue) or of a void function (return)."""
+    if root[0] == "block":
+        if last:
+            out.append((root, last))
+        for i, x in enumerate(root[1]):
+            ends(x, out, last if i == len(root[1]) - 1 else None)
+    elif root[0] == "if":
+        for x in root[2:4]:
+            if x:
+                ends(x, out, last)
+    elif root[0] in ("for", "while", "do"):
+        ends(root[-1], out, "continue")
+    elif root[0] == "switch":
+        ends(root[2], out, None)
+
+
+def mutate_flow(root, rng, kind):
+    bl = []
+    blocks(root, bl)
+    rng.shuffle(bl)
+    if kind == "dropjump":
+        c = []
+        ends(root, c, "return")
+        c = [b for b, j in c if b[1] and b[1][-1] == ["s", [j]]]
+        if c:
+            rng.choice(c)[1].pop()
+        return bool(c)
+    for b in bl:
+        L = b[1]
+        c = []
+        for i, s in enumerate(L):
+            if s[0] == "if":
+                k = split_binary(s[1])
+                op = s[1][k] if k is not None else None
+                A = s[2][1] if s[2][0] == "block" else [s[2]]
+                B = s[3][1] if s[3] and s[3][0] == "block" else [s[3]] if s[3] else None
+                if kind == "splitor" and op == "||" and len(show(s[2])) < 400:
+                    c.append((s, k))
+                elif kind == "joinor" and B and len(B) == 1 and B[0][0] == "if" and show(["block", A]) == show(["block", B[0][2][1] if B[0][2][0] == "block" else [B[0][2]]]):
+                    c.append((s, B[0]))
+                elif kind == "tailout" and B and A and show(A[-1]) == show(B[-1]) and not declared(A[-1]) and not (jump(A) and i + 1 < len(L)):
+                    c.append((i, s, A, B))
+                elif kind == "tailin" and B and i + 1 < len(L) and L[i + 1][0] == "s" and not declared(L[i + 1]) and not jump(A) and not jump(B):
+                    c.append((i, s, A, B))
+                elif kind == "guard" and not s[3] and i + 2 == len(L) and L[-1][0] == "s" and L[-1][1][:1] == ["return"] and len(L[-1][1]) < 4:
+                    c.append((i, s, A))
+                elif kind == "unguard" and not s[3] and len(A) == 1 and jump(A) and i + 2 < len(L) and show(A[0]) == show(L[-1]):
+                    c.append((i, s, A))
+                elif kind == "splitguard" and not s[3] and op == "||" and jump(A) and len(show(s[2])) < 400:
+                    c.append((i, s, k))
+                elif kind == "joinguard" and not s[3] and jump(A) and i + 1 < len(L) and L[i + 1][0] == "if" and not L[i + 1][3] and show(s[2]) == show(L[i + 1][2]):
+                    c.append((i, s))
+                elif kind == "result" and op in ("==", "!=", "<", ">", "<=", ">=") and "(" in s[1][:k] and not any(t in ("&&", "||") for t in s[1]):
+                    c.append((i, s, k))
+                elif kind == "unternary" and B and len(A) == len(B) == 1 and A[0][0] == B[0][0] == "s" and "=" in A[0][1] and "=" in B[0][1] \
+                        and A[0][1][:A[0][1].index("=") + 1] == B[0][1][:B[0][1].index("=") + 1] and not declared(A[0]):
+                    c.append((i, s, A[0][1], B[0][1]))
+            elif kind == "ternary" and s[0] == "s" and s[1].count("?") == 1 and "=" in s[1] and s[1].index("=") < s[1].index("?") and not declared(s):
+                c.append((s,))
+        if not c:
+            continue
+        q = rng.choice(c)
+        if kind == "splitor":
+            s, k = q
+            s[3] = ["if", s[1][k + 1:], copy(s[2]), s[3]]
+            s[1] = s[1][:k]
+        elif kind == "joinor":
+            s, t = q
+            s[1], s[3] = wrap(s[1], "||", False) + ["||"] + wrap(t[1], "||", True), t[3]
+        elif kind == "tailout":
+            i, s, A, B = q
+            L.insert(i + 1, copy(A[-1]))
+            body(s[2]).pop()
+            body(s[3]).pop()
+            if not s[3][1]:
+                s[3] = None
+        elif kind == "tailin":
+            i, s, A, B = q
+            t = L.pop(i + 1)
+            body(s[2]).append(copy(t))
+            body(s[3]).append(t)
+        elif kind == "guard":
+            i, s, A = q
+            L[i:i + 1] = [["if", negate(s[1], rng), ["block", [copy(L[-1])]], None]] + A
+        elif kind == "unguard":
+            i, s, A = q
+            L[i:] = [["if", negate(s[1], rng), ["block", L[i + 1:-1]], None], L[-1]]
+        elif kind == "splitguard":
+            i, s, k = q
+            L[i:i + 1] = [["if", s[1][:k], copy(s[2]), None], ["if", s[1][k + 1:], s[2], None]]
+        elif kind == "joinguard":
+            i, s = q
+            L[i:i + 2] = [["if", wrap(s[1], "||", False) + ["||"] + wrap(L[i + 1][1], "||", True), s[2], None]]
+        elif kind == "result":
+            i, s, k = q
+            nm = "result%d" % rng.randrange(1000, 9999)
+            L[i:i + 1] = [["s", ["int", nm, "="] + s[1][:k]], ["if", [nm] + s[1][k:], s[2], s[3]]]
+        elif kind == "unternary":
+            i, s, x, y = q
+            e = x.index("=")
+            L[i] = ["s", x[:e + 1] + s[1] + ["?"] + x[e + 1:] + [":"] + y[e + 1:]]
+        elif kind == "ternary":
+            ts = q[0][1]
+            e, m = ts.index("="), ts.index("?")
+            d, n = 0, None
+            for j in range(m, len(ts)):
+                d += ts[j] in OPEN
+                d -= ts[j] in CLOSE
+                if ts[j] == ":" and not d:
+                    n = j
+                    break
+            if n is None:
+                return False
+            q[0][:] = ["if", ts[e + 1:m], ["block", [["s", ts[:e + 1] + ts[m + 1:n]]]], ["block", [["s", ts[:e + 1] + ts[n + 1:]]]]]
+        return True
+    return False
+
+
 KINDS = ("expr",) * 6 + ("swap",) * 5 + ("split", "join", "hoist", "sink", "invert", "loop", "chain", "unchain", "nest", "inline", "elseif", "declmove", "declmove", "type")
 
 
@@ -583,6 +719,8 @@ def mutate(root, rng):
         return kind if mutate_ref(root, rng) else None
     if kind in ("comp", "call"):
         return kind if mutate_form(root, rng, kind) else None
+    if kind in FLOW[:12]:
+        return kind if mutate_flow(root, rng, kind) else None
     bl = []
     blocks(root, bl)
     if kind == "expr":
@@ -993,7 +1131,7 @@ def main():
             return v
         return d
     comp = opt("-c", "auto")
-    KINDS = tuple(opt("-k", ",".join(KINDS)).split(","))
+    KINDS = tuple(x for k in opt("-k", ",".join(KINDS)).split(",") for x in (FLOW if k == "flow" else (k,)))
     auto = comp == "auto"
     comp = [] if auto else [c for c in comp.split(",") if c and c != "-"]
     n, jobs = int(opt("-n", "2000")), int(opt("-j", str(max(1, (os.cpu_count() or 4) - 3))))
