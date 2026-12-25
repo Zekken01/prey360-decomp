@@ -33,8 +33,6 @@
    2    2 824104a0   348/348   vxSoundWorld.obj             ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
    2    2 8270c110   114/114   Window.obj                   ?Time@idWindow@@IAAXXZ
    2    2 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
-   2    2 8277b058   657/657   ModelDecal.obj               ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
-   2    2 82899930   192/192   Winding.obj                  ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
    2    7 82898d90   112/112   Winding.obj                  ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
    3   -1 827f3ec0     8/9     Session_menu.obj             ?WriteProfileInt@@YAXAAPAEHAAH@Z

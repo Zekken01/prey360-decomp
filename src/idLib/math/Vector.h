@@ -542,10 +542,10 @@ ID_INLINE bool idVec3::FixDegenerateNormal( void ) {
 #ifdef _XENON
 	// XENON: the comparisons with 0, 1 and -1 look at the bits in integer registers
 	int ix = *(int *)&x;
-	int iy = *(int *)&y;
-	int iz = *(int *)&z;
 	int ax = ix & 0x7fffffff;
+	int iy = *(int *)&y;
 	int ay = iy & 0x7fffffff;
+	int iz = *(int *)&z;
 	int az = iz & 0x7fffffff;
 	if ( ax == 0 ) {
 		if ( ay == 0 ) {

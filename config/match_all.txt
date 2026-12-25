@@ -11947,6 +11947,7 @@ MASKED 8277a3d8    704 ?Init@idRenderModelManagerLocal@@UAAXXZ
 MASKED 8277a6b0    636 ?RemoveFadedDecals@idRenderModelDecal@@SAPAV1@PAV1@H@Z
 MASKED 8277a930     88 ??0idRenderModelDecal@@QAA@XZ
 MASKED 8277a988   1744 ?GlobalProjectionInfoToLocal@idRenderModelDecal@@SAXAAUdecalProjectionInfo_s@@ABU2@ABVidVec3@@ABVidMat3@@@Z
+MASKED 8277b058   2628 ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
 MASKED 8277baa0    128 ?Alloc@idRenderModelDecal@@SAPAV1@XZ
 MASKED 8277bb20   1092 ?AddWinding@idRenderModelDecal@@AAAXABVidWinding@@PBVidMaterial@@QBVidPlane@@MH@Z
 MASKED 8277bf68    460 ?AddDepthFadedWinding@idRenderModelDecal@@AAAXABVidWinding@@PBVidMaterial@@QBVidPlane@@MH@Z
@@ -13619,6 +13620,7 @@ MASKED 82898f50    252 ?PointInside@idWinding@@QBA_NABVidVec3@@0M@Z
 MASKED 82899050   1704 ?AddToConvexHull@idWinding@@QAAXABVidVec3@@0M@Z
 MASKED 828996f8    268 ?RemoveEqualPoints@idWinding@@QAAXM@Z
 MASKED 82899808    296 ?GetBounds@idWinding@@QBAXAAVidBounds@@@Z
+MASKED 82899930    768 ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
 MASKED 82899c30    180 ?GetArea@idWinding@@QBAMXZ
 MASKED 82899ce8    520 ?BaseForPlane@idWinding@@QAAXABVidVec3@@M@Z
 MASKED 82899ef0    308 ?InitBone@idTraceModel@@AAAXXZ
@@ -22861,7 +22863,6 @@ NONE   -            68 ?CreateInstance@idClass@@SAPAV1@PBD@Z
 NONE   -          3448 ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
 NONE   -           184 ?CreatePitFogImage@@YAXXZ
 NONE   -            92 ?CreatePixelShader@D3DDevice@@QAAJPBKPAPAUD3DPixelShader@@@Z
-NONE   -          2628 ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
 NONE   -           112 ?CreateRenderTarget@D3DDevice@@QAAJIIW4_D3DFORMAT@@W4_D3DMULTISAMPLE_TYPE@@KHPAPAUD3DSurface@@PBU_D3DSURFACE_PARAMETERS@@@Z
 NONE   -           108 ?CreateTexture@D3DDevice@@QAAJIIIKW4_D3DFORMAT@@KPAPAUD3DTexture@@PAPAX@Z
 NONE   -           100 ?CreateVertexBuffer@D3DDevice@@QAAJIKKKPAPAUD3DVertexBuffer@@PAPAX@Z
@@ -23444,7 +23445,6 @@ NONE   -             8 ?GetPendingCmd@idUserInterfaceLocal@@QAAAAVidStr@@XZ
 NONE   -             8 ?GetPhysics@idEntity@@QBAPAVidPhysics@@XZ
 NONE   -            24 ?GetPixelConstant@vxRenderDevice@@QAAAAVidVec4@@H@Z
 NONE   -            16 ?GetPlane@idAASFile@@QBAABVidPlane@@H@Z
-NONE   -           768 ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
 NONE   -           372 ?GetPlane@idWinding@@QBAXAAVidVec3@@AAM@Z
 NONE   -             8 ?GetPlaybackRate@idAnimBlend@@QBAMXZ
 NONE   -            60 ?GetPlayer@hhSpiritProxy@@QBAPAVhhPlayer@@XZ

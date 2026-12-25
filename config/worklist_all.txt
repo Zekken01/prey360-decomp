@@ -8,12 +8,10 @@
    1     72     72 8282c698 ?Clear@?$idList@PAVidDict@@@@QAAXXZ
    1     80     80 82123a38 ??1challenge_s@@QAA@XZ
    1    552    552 8274a0b0 ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
-   1    768    768 82899930 ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    1    984    984 82414d78 ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1   1448   1448 827a7660 ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
    1   2224   2224 826eee08 ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    1   2496   2496 8275eea0 ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
-   1   2628   2628 8277b058 ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
    1   5060   5060 8242d630 ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
    2     16      8 8276ceb8 ?Filter@idStr@@QBA_NPBD_N@Z
    2     20     16 821249e8 ??0idFrustum@@QAA@XZ

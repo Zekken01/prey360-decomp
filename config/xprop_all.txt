@@ -2088,7 +2088,6 @@
 82779038   0 ?      PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
 8277a3c8   3 MULTI  RESOLVED ?CheckModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
 8277a3d0   3 MULTI  RESOLVED ?FindModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@PBD@Z
-8277b058   6 NONE   CALLED   ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
 8277ca10   3 MULTI  RESOLVED ?IsLoaded@idRenderModelSprite@@UBA_NXZ
 8277ca18   3 MULTI  RESOLVED ?IsDynamicModel@idRenderModelSprite@@UBA?AW4dynamicModel_t@@XZ
 8277d028   0 NONE   PAIRED   ?GetDecalInfo@idMaterial@@QBA?AUdecalInfo_t@@XZ
@@ -2433,7 +2432,6 @@
 82891ad0   0 NONE   PAIRED   ??0idLCP_Symmetric@@QAA@XZ
 82895500  27 MULTI  RESOLVED ?ToAngularVelocity@idAngles@@QBA?AVidVec3@@XZ
 82898d90  12 NONE   CALLED   ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
-82899930  21 NONE   CALLED   ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
 82899c30   6 NONE   RESOLVED ?GetArea@idWinding@@QBAMXZ
 8289ee68   3 MULTI  RESOLVED ?ShowMemoryUsage_f@idStr@@SAXABVidCmdArgs@@@Z
 8289fa38   0 NONE   PAIRED   ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
