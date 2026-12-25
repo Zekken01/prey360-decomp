@@ -325,10 +325,10 @@ public:
 	void				SetColorMask( bool r, bool g, bool b, bool a );	// 0x8274AED0: UNVERIFIED name
 	void				SetAlphaFunc( D3DCMPFUNC func, float ref );	// 0x8274ACD8: alpha test function and reference. UNVERIFIED name
 	void				SetColor( float r, float g, float b, float a );	// 0x8274DA90: the current vertex color (qglColor4f). UNVERIFIED name
-	static void			BindVertexShader( int index );		// the two inlined forms. Names UNVERIFIED
-	static void			BindPixelShader( int index );
 	static void			SetVertexShader( int index );		// 0x82746950: UNVERIFIED names for these six
 	static void			SetPixelShader( int index );		// 0x82746900
+	static void			BindVertexShader( int index );		// the two inlined forms. Names UNVERIFIED
+	static void			BindPixelShader( int index );
 	void				SetDefaultVertexShader( void );			// 0x82746AA0
 	void				SetDefaultPixelShader( void );			// 0x82746A30
 	void				FreeVertexShaders( void );			// 0x827469E8

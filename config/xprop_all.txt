@@ -451,6 +451,7 @@
 8215f320   6 MULTI  RESOLVED ?GetEyePosition@hhPlayer@@UBA?AVidVec3@@XZ
 8215f3a8   6 MULTI  RESOLVED ?GetEyeAxisAsAngles@hhPlayer@@UBA?AVidAngles@@XZ
 8215f848   0 NONE   PAIRED   ?GetVector@idDict@@QBA?AVidVec3@@PBD0@Z
+8215f848   6 MULTI  RESOLVED ?GetPortalPoint@hhPlayer@@UAA?AVidVec3@@XZ
 8215f878   2 MULTI  RESOLVED ??_GhhArtificialPlayer@@UAAPAXI@Z
 8215f878   4 MULTI  RESOLVED ??_GhhPlayer@@UAAPAXI@Z
 8215f958   3 MULTI  RESOLVED ??_GhhPokerHand@@UAAPAXI@Z
@@ -909,7 +910,6 @@
 8248db38   1 MULTI  RESOLVED ??0hhThread@@QAA@PBVfunction_t@@@Z
 8248db38   1 MULTI  RESOLVED ??0hhThread@@QAA@XZ
 82490cd8   3 MULTI  RESOLVED ?Ticker@hhProjectileChaff@@MAAXXZ
-82491d50   3 NONE   RESOLVED ?DetermineDamageScale@hhProjectileRifleSniper@@MBAMPBUtrace_s@@@Z
 82492ba8   3 MULTI  RESOLVED ?DetermineContents@hhHarvesterMine@@MAAHXZ
 82492bb0   3 MULTI  RESOLVED ?Collide@hhHarvesterMine@@UAA_NABUtrace_s@@ABVidVec3@@@Z
 82493470   3 MULTI  RESOLVED ?SetGravity@hhHarvesterMine@@UAAXABVidVec3@@@Z
@@ -1449,7 +1449,6 @@
 82663f68   3 MULTI  RESOLVED ?Give@idInventory@@UAA_NPAVidPlayer@@ABVidDict@@PBD2PAH_N@Z
 82663f70   3 MULTI  RESOLVED ?RestoreInventory@idInventory@@UAAXPAVidPlayer@@ABVidDict@@@Z
 82663f78   3 MULTI  RESOLVED ?GetPersistantData@idInventory@@UAAXAAVidDict@@@Z
-82663f90   9 NONE   RESOLVED ?GetTeamColor@idPlayer@@UAA?AVidVec4@@XZ
 826657d0   3 MULTI  RESOLVED ?UpdateDeltaViewAngles@idPlayer@@UAAXABVidAngles@@@Z
 8266b240   3 MULTI  RESOLVED ?AltAmmoIndexForWeaponClass@idInventory@@QAAHPBDPAH@Z
 8266b360  12 MULTI  RESOLVED ?AmmoIndexForWeaponClass@idInventory@@QAAHPBDPAH@Z
@@ -1675,7 +1674,6 @@
 82746aa0   2 MULTI  RESOLVED ?SetDefaultVertexShader@vxRenderDevice@@QAAXXZ
 82746cd0   0 NONE   PAIRED   ?Clear@?$idList@VidRectangle@@@@QAAXXZ
 82746d98   2 MULTI  RESOLVED ?FreeUnknownTextures@vxRenderDevice@@QAAXXZ
-82746f18   0 NONE   RESOLVED ?IdentityMatrix@vxRenderDevice@@QAAXPAM@Z
 82747010   2 MULTI  RESOLVED ?FreeVertexDecls@vxRenderDevice@@QAAXXZ
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
 82749348  21 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
@@ -1823,7 +1821,8 @@
 827e62e8   2 NONE   RESOLVED ?ProcessChallengeResponseMessage@idAsyncClient@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
 827e9ca0   2 NONE   CALLED   ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
 827f1030   0 NONE   PAIRED   ?ReadShort@idBitMsg@@QBAHXZ
-827f1288   6 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
+827f10f0   3 MULTI  RESOLVED ?ListMPStats_f@@YAXABVidCmdArgs@@@Z
+827f10f8   3 MULTI  RESOLVED ?TriggerAllAchievements_f@@YAXABVidCmdArgs@@@Z
 827f3ec0   0 NONE   PAIRED   ?WriteProfileInt@@YAXAAPAEHAAH@Z
 827f43a0   3 NONE   CALLED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z

@@ -7265,18 +7265,6 @@ void vxPlayerList::AddRecentPlayer( const char *name, XUID xuid ) {
 
 /*
 ===========
-vxPlayerList::SetTalking
-===========
-*/
-void vxPlayerList::SetTalking( XUID xuid, int isTalking ) {
-	char i = xenonPlayerList.FindPlayer( xuid );
-	if ( i != -1 && isTalking ) {
-		xenonPlayerList.talking[i] = 1;
-	}
-}
-
-/*
-===========
 vxPlayerList::FindPlayer
 ===========
 */
@@ -7291,13 +7279,28 @@ __declspec( noinline ) char vxPlayerList::FindPlayer( XUID xuid ) {	// retail ke
 
 /*
 ===========
+vxPlayerList::SetTalking
+===========
+*/
+void vxPlayerList::SetTalking( XUID xuid, int isTalking ) {
+	char i = xenonPlayerList.FindPlayer( xuid );
+	if ( i != -1 && isTalking ) {
+		xenonPlayerList.talking[i] = 1;
+	}
+}
+
+/*
+===========
 vxPlayerList::CheckTalking
 ===========
 */
-BOOL vxPlayerList::CheckTalking( char player ) {
-	if ( talking[player] > 0 ) {
-		talking[player]--;
-		return TRUE;
+BOOL vxPlayerList::CheckTalking( XUID xuid ) {
+	char i = FindPlayer( xuid );
+	if ( i != -1 ) {
+		if ( talking[i] > 0 ) {
+			talking[i]--;
+			return TRUE;
+		}
 	}
 	return FALSE;
 }
@@ -7319,13 +7322,10 @@ void vxPlayerList::SetReady( XUID xuid, int isReady ) {
 vxPlayerList::CheckTalking
 ===========
 */
-BOOL vxPlayerList::CheckTalking( XUID xuid ) {
-	char i = FindPlayer( xuid );
-	if ( i != -1 ) {
-		if ( talking[i] > 0 ) {
-			talking[i]--;
-			return TRUE;
-		}
+BOOL vxPlayerList::CheckTalking( char player ) {
+	if ( talking[player] > 0 ) {
+		talking[player]--;
+		return TRUE;
 	}
 	return FALSE;
 }

@@ -1001,10 +1001,11 @@ void vxStats::Reset( bool full ) {
 		achievementsRead = false;
 		readFailed = true;
 	}
-	byte *p = unknown170;
 	arcadeAwarded = false;
 	unknownC14 = 0;
-	memset( p, 0, sizeof( unknown170 ) );
+	for ( int i = 0; i < 32; i++ ) {
+		memset( &unknown170[i], 0, sizeof( unknown170[i] ) );
+	}
 	memset( &current, 0, sizeof( current ) );
 	current.local = true;
 	memset( achievements, 0, sizeof( achievements ) );

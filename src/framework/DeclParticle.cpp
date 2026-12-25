@@ -1344,7 +1344,9 @@ void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) cons
 	vScale.v[1] = 255.0f / 4194304.0f;
 	vScale.v[2] = 255.0f / 4194304.0f;
 	vScale.v[3] = 255.0f / 4194304.0f;
-	XMVECTOR vFadeColor = XMLoadFloat4( (const XMFLOAT4 *)&fadeColor );
+	XMVECTOR left = __lvlx( (void *)&fadeColor, 0 );
+	XMVECTOR right = __lvrx( (void *)&fadeColor, 16 );
+	XMVECTOR vFadeColor = __vor( left, right );
 	XMVECTOR vBias;
 	vBias.v[0] = 3.0f;
 	vBias.v[1] = 3.0f;
@@ -1372,8 +1374,10 @@ void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) cons
 			vFraction.v[0] *= indexFrac / fadeIndexFraction;
 		}
 	}
-	const float *source = ( entityColor ) ? g->renderEnt->shaderParms : color.ToFloatPtr();
-	XMVECTOR vColor = XMLoadFloat4( (const XMFLOAT4 *)source );
+	const float *source = ( entityColor ) ? g->renderEnt->shaderParms : &color.x;
+	left = __lvlx( (void *)source, 0 );
+	right = __lvrx( (void *)source, 16 );
+	XMVECTOR vColor = __vor( left, right );
 	XMVECTOR vFade = __vspltw( vFraction, 0 );
 	XMVECTOR rest = __vsubfp( vOne, vFade );
 	XMVECTOR part = __vmulfp( vColor, vFade );

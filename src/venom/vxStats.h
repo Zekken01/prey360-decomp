@@ -101,7 +101,7 @@ public:
 
 	vxAchievementState_t	achievementStates[VX_NUM_ACHIEVEMENTS];	// 0x000
 	char				playerName[16];							// 0x160: the local player's gamertag
-	byte				unknown170[0xAF0 - 0x170];				// cleared by Reset
+	vxStatEntry_t		unknown170[32];							// 0x170: cleared by Reset one by one. UNVERIFIED: the type is taken from the size, 32 * 0x4C
 	idHashTable<vxStatEntry_t>	table;							// 0xAF0: the other players, by name
 	vxStatEntry_t		current;								// 0xB00: the local player, this match
 	vxSavedStats_t		savedStats;								// 0xB4C: the local player, all matches

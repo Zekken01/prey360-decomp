@@ -44,7 +44,6 @@
    3     88     92 82161190 ?Clear@?$hhCycleList@VidVec3@@@@QAAXXZ
    3     88     96 82158590 ??_GidRegister@@QAAPAXI@Z
    3     92     80 82155a28 ??_GidRoutingCache@@QAAPAXI@Z
-   3    508    508 827f1288 ?Reset@vxStats@@QAAX_N@Z
    3    888    888 827f43a0 ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
    3   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
    3   1560   1560 827a82c8 ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z

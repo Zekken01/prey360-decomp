@@ -1186,3 +1186,11 @@ What it showed:
   functions equal; `ConvertMAToModelSurfaces` differs since then. `vxGamepad` has a destructor (its body is unknown, taken as
   empty), which puts the quit functions a pass later, as in retail.
 - `tools/depths.py` cuts retail's order and ours into passes and lists the functions that stand in another pass.
+- `vxStats::Reset` clears 32 records one by one; the compiler joins the calls into one `memset`, but computes the address first.
+  The code is the same for any split of the 0x980 bytes. 32 `vxStatEntry_t` fit exactly, which is why that type was taken.
+- `idParticleStage::ParticleColors` loads its vectors with the intrinsics, not with `XMLoadFloat4`: otherwise that function would
+  belong to `DeclParticle.obj` and `vxRenderDevice::SetWorldViewProjection` would come a pass later than in retail.
+- `SetVertexShader` and `SetPixelShader` have the binding written out. The inline forms stay in `vxRenderDevice.cpp`; the
+  constructor mentions them through `SetVertexShaderIndex( -1 )`. Calling the functions from the header instead leaves calls that
+  retail has inlined, and defining the inline forms in the header links `d3d9:shader.obj` too early.
+- Small functions of eight bytes that only jump elsewhere have many equal copies; `tools/depths.py` lists them under a wrong name.

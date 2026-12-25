@@ -29,7 +29,7 @@
 vxRenderDevice::BindVertexShader / BindPixelShader
 
 Bind one of the material programs' shaders, skipping the call if it is bound already. SetVertexShader and
-SetPixelShader are the same as functions. Retail has these inlined in draw_arb2.cpp and draw_common.cpp, but those
+SetPixelShader do the same as functions. Retail has these inlined in draw_arb2.cpp and draw_common.cpp, but those
 objects do not mention the D3D functions, and there is no copy of these two: so they are inline functions of this file.
 ================
 */
@@ -820,8 +820,8 @@ void vxRenderDevice::CreateDevice( void ) {
 	videoPixelShader = NULL;
 	unknownPixelShader3FBC = NULL;
 	numShaders = 0;
-	vertexShaderIndex = -1;
-	pixelShaderIndex = -1;
+	SetVertexShaderIndex( -1 );
+	SetPixelShaderIndex( -1 );
 	unknown50 = false;
 	width = 0;
 	height = 0;
@@ -2953,7 +2953,10 @@ void vxRenderDevice::FreePixelShaders( void ) {
 }
 
 void vxRenderDevice::SetVertexShader( int index ) {		// 0x82746950
-	BindVertexShader( index );
+	if ( backEndCache.vertexShader != renderDevice.vertexShaders[index] ) {
+		renderDevice.device->SetVertexShader( renderDevice.vertexShaders[index] );
+	}
+	backEndCache.vertexShader = renderDevice.vertexShaders[index];
 }
 
 /*
@@ -2964,7 +2967,10 @@ For the shaders a material names; see SetMaterialPixelShader.
 ================
 */
 void vxRenderDevice::SetPixelShader( int index ) {		// 0x82746900
-	BindPixelShader( index );
+	if ( backEndCache.pixelShader != renderDevice.pixelShaders[index] ) {
+		renderDevice.device->SetPixelShader( renderDevice.pixelShaders[index] );
+	}
+	backEndCache.pixelShader = renderDevice.pixelShaders[index];
 }
 
 /*
