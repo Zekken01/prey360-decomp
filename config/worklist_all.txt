@@ -11,7 +11,7 @@
    1    984    984 82414d78 ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1   1448   1448 827a7660 ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
    1   2496   2496 8275eea0 ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
-   1   5060   5060 8242d630 ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
+   1   4596   4596 827d49d0 ?ListResults@vxLive@@QAAXXZ
    2     16      8 8276ceb8 ?Filter@idStr@@QBA_NPBD_N@Z
    2     20     16 821249e8 ??0idFrustum@@QAA@XZ
    2     20     16 82161888 ?Index@idDecl@@QBAHXZ
@@ -24,7 +24,6 @@
    2    456    456 8270c110 ?Time@idWindow@@IAAXXZ
    2    700    700 828c2418 ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    2   1392   1392 824104a0 ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
-   2   3716   3716 82622820 ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z
    2   3860   3860 826c45b0 ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    2   6860   6860 827c8a00 ?MountContent@vxPak@@QAA_NKPA_K@Z
    2   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
@@ -45,8 +44,6 @@
    3     88     96 82158590 ??_GidRegister@@QAAPAXI@Z
    3     92     80 82155a28 ??_GidRoutingCache@@QAAPAXI@Z
    3    888    888 827f43a0 ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
-   3   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
-   3   1560   1560 827a82c8 ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
    3   1680   1688 82751be0 ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    3   2212   2212 827e9ca0 ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
    3   3072   3072 827cf708 ?ReadJoin@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
@@ -62,6 +59,7 @@
    4   2440   2440 827c0090 ?AddFile@vxPak@@QAA_NPAVCVenomPakEntry@@_N@Z
    4   3416   3416 828e4428 ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
    4   3448   3448 82777378 ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
+   4   4260   4260 8280a0e8 ?PollLeaderboard@vxSaveGame@@QAAHXZ
    4   5408   5408 82745078 ?Update@vxGamepad@@QAAXXZ
    5     52     36 8265dde8 ?WriteDeltaFloat@idBitMsgDelta@@QAAXMM@Z
    5     60     60 82486338 ?GetEntity@?$idEntityPtr@VhhWeapon@@@@QBAPAVhhWeapon@@XZ
@@ -89,7 +87,6 @@
    7     80     88 823139e0 ??4idWinFloat@@QAAAAV0@ABV0@@Z
    7    120    104 8291a2c8 ??0gameVersion_s@@QAA@XZ
    7    148    164 82869c80 ?R_BeamNormalize@@YAXAAVidVec3@@@Z
-   7    932    932 828cb168 ?R_CalcPointCull@@YAXPBUsrfTriangles_s@@QBVidPlane@@PAG@Z
    7   2480   2480 827b1f38 ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
    8     36     64 82181df0 powf
    8     80     48 822fe698 ??0hhProjectileChaff@@QAA@XZ
@@ -99,7 +96,6 @@
    8     84     72 8231bef0 ?GetUnsignedLongValue@idToken@@QAAKXZ
    8    100    104 824cc648 ?SetWeaponDict@hhFireController@@QAAXPBVidDict@@@Z
    8    112     80 8257e3b0 ?SetReturnType@idTypeDef@@QAAXPAV1@@Z
-   8   4260   4260 8280a0e8 ?PollLeaderboard@vxSaveGame@@QAAHXZ
    9     64     68 8277dec8 ?SetAngles@idEntity@@QAAXABVidAngles@@@Z
    9     72     84 82477530 ??0hhSunbeamFireController@@QAA@XZ
    9     80     92 8215b808 ?InsertParm_Int@hhFuncParmAccessor@@QAAXHH@Z
@@ -109,7 +105,6 @@
    9    148    132 82725088 ??0hhKeyWindow@@QAA@PAVidUserInterfaceLocal@@@Z
    9    148    132 828fe720 ??0idBindWindow@@QAA@PAVidUserInterfaceLocal@@@Z
    9    180    180 82128b90 ?Alloc@?$idBlockAlloc@V?$idBTreeNode@V?$idDynamicBlock@VidPlane@@@@H@@$0IA@@@QAAPAV?$idBTreeNode@V?$idDynamicBlock@VidPlane@@@@H@@XZ
-   9    940    940 8280b190 ?PollSlotNames@vxSaveGame@@QAAHXZ
    9   1060   1060 8276fe28 ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
   10     72    100 82157d68 ??1idRoutingObstacle@@QAA@XZ
   10     84    104 82740c40 ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
@@ -127,7 +122,6 @@
   12    168    216 82125cc8 ??0idStr@@QAA@PBD@Z
   12    724    724 82749560 ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
   13    180    192 82157860 ?Alloc@?$idBlockAlloc@UclipLink_s@@$0EAA@@@QAAPAUclipLink_s@@XZ
-  13    784    784 82811e78 ?Load@vxLoadScreens@@QAAXPBD@Z
   14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
   14    204    260 821278e8 ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
   14    672    676 827c8758 ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
@@ -152,13 +146,11 @@
   23    248    288 82120128 ?Clear@idStrPool@@QAAXXZ
   24    216    212 82749348 ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   24    256    308 8254a370 ??$RemoveContents@V?$idEntityPtr@VidEntityFx@@@@@hhUtils@@SAXAAV?$idList@V?$idEntityPtr@VidEntityFx@@@@@@_N@Z
-  24   1120   1120 827ceb80 ?JoinMatch@vxLive@@QAA_NH_N@Z
   25     80    144 8269e848 ??0idSpring@@QAA@XZ
   25    316    316 82749420 ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
   26   2140   2140 828dd550 ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ
   28    172    168 82158f00 ?GetPriorSiblingNode@?$idHierarchy@VidTypeInfo@@@@ABAPAV1@XZ
-  29   1800   1908 82851148 ?Error@idCommonLocal@@UAAXPBDZZ
   30    468    496 827758b0 ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
   33    136     60 82775cf0 ??0hhAnim@@QAA@XZ
   34   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z

@@ -2,8 +2,9 @@ call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU
 call               822f8ca0     36 ?SaveGame@idSessionLocal@@QAA_NPBD_N@Z  +c ?Autosave@idSessionLocal@@QAAHXZ placed 828126d0, retail calls 8293df64
 field              8240f8d0    948 ?CalcEars@vxSoundWorld@@QAAXHVidVec3@@0VidMat3@@QAMM@Z  +11c ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f00: retail -8
 field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?gameLocal@@3VhhGameLocal@@A+0x20e0: retail +4
-string             82511fe0   1524 ?Event_SetCinematicFOV@hhPlayer@@IAAXMMMM@Z  +5ac b'%6i edges (%i KB)\n' retail b'::LoadCollisionModelFile: bad token "%s"'
 field              8252f290     24 ?GetScoreboardValue@vxPlayerList@@QBAHH@Z  +8 ?xenonPlayerList@@3VvxPlayerList@@A+0x0: retail +5694868
+field              825591c0    112 ??1hhEntityFx@@UAA@XZ  +14 ??_7hhEntityFx@@6B@+0x0: retail +656
+field              82559230     80 ??0hhEntityFx@@QAA@XZ  +20 ??_7hhEntityFx@@6B@+0x0: retail +656
 field              82594cb8     92 ?GetContact@idPhysics_StaticMulti@@UBAABUcontactInfo_t@@H@Z  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f64: retail -8
 field              82594d18    352 ?GetAbsBounds@idPhysics_StaticMulti@@UBAABVidBounds@@H@Z  +4 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f80: retail -8
 field              82594e78    500 ?GetBounds@idPhysics_StaticMulti@@UBAABVidBounds@@H@Z  +4 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x36f9c: retail -8
@@ -14,14 +15,13 @@ field              825aae58    956 ?GetLinearVelocity@idPhysics_Parametric@@UBAA
 field              825bb680    380 ?GetAbsBounds@idPhysics_AF@@UBAABVidBounds@@H@Z  +4 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x37030: retail -8
 field              825e1540   1104 ?ClipModelsTouchingBounds@idClip@@QBAHABVidBounds@@HPAPAVidClipModel@@H@Z  +128 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x37038: retail -8
 field              826aa648    136 ?GetUniqueEntityName@idGameEdit@@UBAPBDPBD@Z  +20 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b038: retail -8
-string             826dc0f8   1524 ?Event_SetFOV@idCameraView@@IAAXMMMM@Z  +5ac b'%6i edges (%i KB)\n' retail b'::LoadCollisionModelFile: bad token "%s"'
 field              82701f58    216 ?FindChildByName@idWindow@@QAAPAUdrawWin_t@@PBD@Z  +28 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b438: retail -8
 field              82742130    196 ?Sys_NetAdrToString@@YAPBDUnetadr_t@@@Z  +20 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b440: retail -8
 field              8274db90    388 ?SetBuffer@vxRenderDevice@@QAAXH@Z  +68 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b644: retail -8
 call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
 field              8275d018    700 ?R_SetupProjection@@YAXXZ  +20 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x3b64c: retail -8
 field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +444 ?xenonCurrentContent@@3PAVvxContent@@A+0x44c: retail +4
-string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +438 b'ConfirmationNeeded' retail b'ageScanComplete'
+string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +3dc b'No memory to allocate save buffer.\n' retail b'SaveStorageScanComplete'
 field              827d4490    120 ?GetInstance@vxLive@@SAPAV1@XZ  +14 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x26e68: retail +83936
 field              827ebdb0   1724 ?MouseMove@idUsercmdGenLocal@@AAAXXZ  +20 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x26e70: retail -8
 field              828095f0    280 ?XenonSpinFrames@idSessionLocal@@QAAXXZ  +a0 ?text@?1??FloatToString@idInterpreter@@AAAPBDM@Z@4PADA+0x101ac: retail -380

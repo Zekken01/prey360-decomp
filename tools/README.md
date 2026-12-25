@@ -26,6 +26,7 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 |---|---|
 | `cc.py` | Compiles sources with the retail flags into `build/obj/`. |
 | `match.py` | Links objects with `/LTCG` three ways (from `main` with dead code removed, as retail was; keeping everything; with every function exported) and finds each function in the retail `.text`. Writes `config/match_<name>.txt`. |
+| `flowmulti.py` | Tries every single control flow rewrite of every open function, all functions in the same whole-program links. |
 | `fuzzy.py` | Finds the most similar unclaimed retail function near a file's placed functions. Writes `config/fuzzy_<name>.txt`. |
 | `cmp.py` | Shows our function and a retail address side by side. `!` marks real differences, `~` address-only differences. |
 | `aligndiff.py` | Compares one function with retail after aligning the instructions, so one extra instruction does not shift the rest. |

@@ -1240,3 +1240,24 @@ The linker looks at all calls of a function before it compiles it, so a stand-al
   forms of the function (loop variables, the strings at its end, the dictionary's place) leave them or do harm.
 - `vxRenderDevice::UnlockDynamicBuffers`: about 600 forms of the three blocks (shared or own total, operand order, references, an inline
   percent function) leave the one swapped operand in the vertex block.
+
+### Registers that rotate: look at the control flow
+
+Block frequencies decide the order in which registers are given out. When a function differs from retail only in registers, the cause is
+more often a branch written another way than a missing variable. These closed four functions and brought three closer in one afternoon:
+
+- `vxSaveGame::PollSlotNames`: `if ( damaged ) { ... } else { ... }` with a common tail, not an early `continue`.
+- `vxLoadScreens::Load`: end of file and end of line are two branches with the same statement; the compiler joins them again.
+- `vxLive::JoinMatch`: `XUserSetContext` stands in both branches, not behind them.
+- `vxLive::ListResults`: `if ( best ) { if ( better ) keep } else { keep }` instead of `!best || better` (78 registers to 1).
+- `vxSaveGame::PollLeaderboard`: every overlapped result is named, and the first state tests like the others (6+10 to 0+4).
+- `tools/permute.py -k flow` tries these forms at random in a small link. `tools/flowmulti.py` tries every single one, for all open
+  functions in the same whole-program links: 827 variants of 62 functions took 60 links.
+
+Four others needed the original's own lines back: `eyeOffset.z` and `expBounds[1].x` instead of an index (`UpdateAnimationControllers`,
+`GetObstacles`), `errorList.AddUnique( errorMessage )` (`idCommonLocal::Error`), and the front test before the back in
+`idBounds::PlaneDistance` (`R_CalcPointCull`). `LegalScreen` binds its textures in place, without an inline function.
+
+Tried without effect: `ReadMMIOXMA`, about 60 forms of its exits; `ResolveOrigin`, 30 forms (two stack slots are swapped);
+`PollLeaderboard`, 30 forms of its sort and up to 48 more variables; `ListFiles`, own or shared counters per loop (3 to 9 swaps);
+`vxPak::AddFile`, all 16 orders of its counters (the present one is best); `PrecacheImage`, 10 more forms of the test.
