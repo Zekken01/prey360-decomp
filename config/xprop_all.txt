@@ -1112,6 +1112,7 @@
 82501b38   3 MULTI  RESOLVED ?WriteToSnapshot@hhProxDoorRotMaster@@UBAXAAVidBitMsgDelta@@@Z
 82501be0   3 MULTI  RESOLVED ?WriteToSnapshot@hhProxDoorTranslator@@UBAXAAVidBitMsgDelta@@@Z
 82501fc0   3 MULTI  RESOLVED ?WriteToSnapshot@hhProxDoorSection@@UBAXAAVidBitMsgDelta@@@Z
+82502870   3 NONE   RESOLVED ?Ticker@hhProxDoor@@UAAXXZ
 82505c58   3 MULTI  RESOLVED ?GetType@hhPortalFrame@@UBAPAVidTypeInfo@@XZ
 82505d80   3 MULTI  RESOLVED ?ClientPredictionThink@hhPortal@@UAAXXZ
 82505d90   3 MULTI  RESOLVED ?GetType@hhPortal@@UBAPAVidTypeInfo@@XZ
@@ -1126,6 +1127,7 @@
 825114f0   3 MULTI  RESOLVED ?GetType@hhArtificialPlayer@@UBAPAVidTypeInfo@@XZ
 82511500   3 MULTI  RESOLVED ?GetType@hhPlayer@@UBAPAVidTypeInfo@@XZ
 82512fc8   6 MULTI  RESOLVED ?UpdateDeltaViewAngles@hhPlayer@@UAAXABVidAngles@@@Z
+825150f8   6 NONE   RESOLVED ?ApplyBobCycle@hhPlayer@@UAA?AVidVec3@@ABV2@0@Z
 8251ca58   3 MULTI  RESOLVED ?KilledDeathWraith@hhPlayer@@QAAXXZ
 8251dad0   3 MULTI  RESOLVED ?SnapUpCurrentWeapon@hhPlayer@@QAAXXZ
 8251db40   5 MULTI  RESOLVED ?SnapDownCurrentWeapon@hhPlayer@@QAAXXZ
@@ -1198,14 +1200,14 @@
 825533c0   3 MULTI  RESOLVED ?ClientPredictionThink@hhShuttleForceField@@UAAXXZ
 825537d8   3 MULTI  RESOLVED ?DetermineThinnestAxis@hhForceField@@IAAHXZ
 82553898   3 MULTI  RESOLVED ?ClientPredictionThink@hhForceField@@UAAXXZ
-82554e40   1 NONE   RESOLVED ?EnterOffState@hhForceField@@IAAXXZ
+82554e40   0 NONE   RESOLVED ?EnterOffState@hhForceField@@IAAXXZ
+825552c8   3 NONE   RESOLVED ?Ticker@hhForceField@@MAAXXZ
 82555af8   3 MULTI  RESOLVED ?GetType@hhFixedPod@@UBAPAVidTypeInfo@@XZ
 825561f8   0 NONE   PAIRED   ??0hhGun@@QAA@XZ
 825561f8   3 MULTI  RESOLVED ??0hhFixedPod@@QAA@XZ
 825566e8   3 MULTI  RESOLVED ?GetType@hhEntitySpawner@@UBAPAVidTypeInfo@@XZ
 82557330   3 MULTI  RESOLVED ?GetType@hhEntityFx@@UBAPAVidTypeInfo@@XZ
 82557378   3 MULTI  RESOLVED ?Hide@hhEntityFx@@UAAXXZ
-82557ef8   3 NONE   RESOLVED ?Run@hhEntityFx@@UAAXH@Z
 82559350   3 MULTI  RESOLVED ?GetType@hhEnergyNode@@UBAPAVidTypeInfo@@XZ
 82559d10   0 NONE   PAIRED   ??0hhAISpeechHandler@@QAA@XZ
 82559d10   1 MULTI  RESOLVED ??1hhEnergyNode@@UAA@XZ
@@ -1423,6 +1425,7 @@
 825aa9c8   3 MULTI  RESOLVED ?GetType@idPhysics_Parametric@@UBAPAVidTypeInfo@@XZ
 825aaa40   3 NONE   RESOLVED ?GetAbsBounds@idPhysics_Parametric@@UBAABVidBounds@@H@Z
 825aaa60   3 NONE   RESOLVED ?GetBounds@idPhysics_Parametric@@UBAABVidBounds@@H@Z
+825af7d0   3 NONE   RESOLVED ?SetOrigin@idPhysics_Parametric@@UAAXABVidVec3@@H@Z
 825affa0   3 NONE   CALLED   ?Evaluate@idPhysics_Parametric@@UAA_NHH@Z
 825b3d28   3 MULTI  RESOLVED ?GetLinearVelocity@idPhysics_Monster@@UBAABVidVec3@@H@Z
 825b3d58   6 MULTI  RESOLVED ?GetTime@idPhysics_Monster@@UBAHXZ
@@ -1611,6 +1614,7 @@
 826216c8   1 MULTI  RESOLVED ?FreeObstacleAvoidanceNodes@idAI@@SAXXZ
 82621878   6 NONE   RESOLVED ?PathLength@@YAMQAVidVec2@@HABV1@@Z
 82622820   3 NONE   CALLED   ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z
+82624e38  12 NONE   RESOLVED ?PredictTrajectory@idAI@@SA_NABVidVec3@@0M0PBVidClipModel@@HMPBVidEntity@@2HAAV2@@Z
 82626088   3 MULTI  RESOLVED ?GetType@idAI@@UBAPAVidTypeInfo@@XZ
 82628978   0 MULTI  RESOLVED ??1idPhysics_Monster@@UAA@XZ
 8262d698   3 MULTI  RESOLVED ?GetType@idCombatNode@@UBAPAVidTypeInfo@@XZ
@@ -1627,7 +1631,7 @@
 826491a8   3 MULTI  RESOLVED ?ShouldConstructScriptObjectAtSpawn@idWeapon@@UBA_NXZ
 826491b0   3 MULTI  RESOLVED ?GetType@idWeapon@@UBAPAVidTypeInfo@@XZ
 8264b558   0 MULTI  RESOLVED ??1idTrigger_Touch@@UAA@XZ
-8264b728   9 NONE   RESOLVED ?GetGlobalJointTransform@idWeapon@@QAA_N_NW4jointHandle_t@@AAVidVec3@@AAVidMat3@@@Z
+8264b728  10 NONE   RESOLVED ?GetGlobalJointTransform@idWeapon@@QAA_N_NW4jointHandle_t@@AAVidVec3@@AAVidMat3@@@Z
 8264ed20   3 MULTI  RESOLVED ?Enable@idTrigger_Touch@@UAAXXZ
 8264ed38   3 MULTI  RESOLVED ?GetType@idTrigger_Touch@@UBAPAVidTypeInfo@@XZ
 8264ed48   3 MULTI  RESOLVED ?GetType@idTrigger_Fade@@UBAPAVidTypeInfo@@XZ
@@ -2193,7 +2197,6 @@
 827f1030   0 NONE   PAIRED   ?ReadShort@idBitMsg@@QBAHXZ
 827f10e0   0 MULTI  RESOLVED ?GetInstance@vxStats@@SAPAV1@XZ
 827f1288   6 NONE   CALLED   ?Reset@vxStats@@QAAX_N@Z
-827f3c28   3 NONE   RESOLVED ?LevelStarted@vxStats@@QAAXPBD_N@Z
 827f3ec0   0 NONE   PAIRED   ?WriteProfileInt@@YAXAAPAEHAAH@Z
 827f43a0   3 NONE   CALLED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
@@ -2448,7 +2451,7 @@
 828a67c8   0 NONE   PAIRED   ?AddDefine@idParser@@QAAHPBD@Z
 828a8e38  19 MULTI  RESOLVED ?SkipUntilString@idParser@@QAAHPBD@Z
 828a8f30   1 MULTI  RESOLVED ?ExpectAnyToken@idParser@@QAAHPAVidToken@@@Z
-828a9420  35 MULTI  RESOLVED ?ExpectTokenString@idParser@@QAAHPBD@Z
+828a9420  37 MULTI  RESOLVED ?ExpectTokenString@idParser@@QAAHPBD@Z
 828a9740 129 MULTI  RESOLVED ?ParseBool@idParser@@QAA_NXZ
 828a9838 163 MULTI  RESOLVED ?ParseInt@idParser@@QAAHXZ
 828a9b18   3 MULTI  RESOLVED ?RevBitFieldNoSwap@@YAXPAXH@Z
@@ -2476,7 +2479,7 @@
 828afcf8   0 NONE   PAIRED   ?WriteNetadr@idBitMsg@@QAAXUnetadr_t@@@Z
 828b1530 710 MULTI  RESOLVED ?GetVector@idDict@@QBA_NPBD0AAVidVec3@@@Z
 828b15c8  45 MULTI  RESOLVED ?GetAngles@idDict@@QBA_NPBD0AAVidAngles@@@Z
-828b17a8 1895 NONE   RESOLVED ?Set@idDict@@QAAXPBD0@Z
+828b17a8 1897 NONE   RESOLVED ?Set@idDict@@QAAXPBD0@Z
 828b3758   3 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   3 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b4a10  51 NONE   CALLED   ?Copy@idDict@@QAAXABV1@@Z
@@ -2485,7 +2488,6 @@
 828c32a0   3 MULTI  RESOLVED ?SetDefaults@hhTabControlWindow@@UAAXXZ
 828c4260  20 MULTI  RESOLVED ?SetToRegs@idRegisterList@@QAAXPAM@Z
 828c4818  20 MULTI  RESOLVED ?GetFromRegs@idRegisterList@@QAAXPAM@Z
-828c4870   4 NONE   RESOLVED ?AddReg@idRegisterList@@QAAXPBDHPAVidParser@@PAVidWindow@@PAVidWinVar@@@Z
 828c5268   3 MULTI  RESOLVED ?GetWinVarByName@idListWindow@@UAAPAVidWinVar@@PBD_NPAPAUdrawWin_t@@@Z
 828c58e0   0 ?      PAIRED   ?Session_AVICmdDemo_f@@YAXABVidCmdArgs@@@Z
 828c58e0   3 MULTI  RESOLVED ?Activate@idListWindow@@UAAX_NAAVidStr@@@Z
@@ -2512,11 +2514,14 @@
 828df808   0 NONE   PAIRED   ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
 828e0968   0 NONE   PAIRED   ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
 828e1528   0 NONE   PAIRED   ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
-828e1dd0   2 NONE   CALLED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
-828e4428   4 NONE   CALLED   ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
+828e1dd0   0 NONE   PAIRED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
+828e3e28   3 NONE   RESOLVED ?Rotation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@ABVidRotation@@PBVidTraceModel@@ABVidMat3@@HH14@Z
+828e4428   3 NONE   CALLED   ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e7580   9 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
 828e76f0  38 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
 828e8168   3 MULTI  RESOLVED ?ToAngularVelocity@idMat3@@QBA?AVidVec3@@XZ
+828eaed8   6 NONE   RESOLVED ?ToJointQuat@idJointMat@@QBA?AVidJointQuat@@XZ
+828effe8   3 NONE   RESOLVED ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
 828f1eb8   9 NONE   CALLED   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
 828f7608  27 NONE   RESOLVED ?R_MirrorVector@@YAXVidVec3@@PAUorientation_t@@1AAV1@@Z
 828f82e8   0 ?      PAIRED   ?R_PortalRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@_N@Z
@@ -3362,7 +3367,7 @@
 829170f0   1 MULTI  RESOLVED ??__EEV_Weapon_Flashlight@@YAXXZ
 82917110   2 MULTI  RESOLVED ??__EEV_Weapon_LaunchProjectiles@@YAXXZ
 82917130   1 MULTI  RESOLVED ??__EEV_Weapon_CreateProjectile@@YAXXZ
-82917150   1 MULTI  RESOLVED ??__EEV_Weapon_EjectBrass@@YAXXZ
+82917150   2 MULTI  RESOLVED ??__EEV_Weapon_EjectBrass@@YAXXZ
 82917170   1 MULTI  RESOLVED ??__EEV_Weapon_Melee@@YAXXZ
 82917190   1 MULTI  RESOLVED ??__EEV_Weapon_GetWorldModel@@YAXXZ
 829171b0   1 MULTI  RESOLVED ??__EEV_Weapon_AllowDrop@@YAXXZ

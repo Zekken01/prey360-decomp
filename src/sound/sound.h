@@ -15,7 +15,10 @@
 // unfortunately, our minDistance / maxDistance is specified in meters, and
 // we have far too many of them to change at this time.
 const float DOOM_TO_METERS = 0.0254f;					// doom to meters
+#if !defined( _XENON ) || !defined( private )
+// XENON: gamesys/TypeInfo.cpp, which defines private as public, has no copy of this one in retail. Why is UNKNOWN
 const float METERS_TO_DOOM = (1.0f/DOOM_TO_METERS);	// meters to doom
+#endif
 
 class idSoundSample;
 

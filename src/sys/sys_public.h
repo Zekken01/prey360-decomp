@@ -499,6 +499,7 @@ private:
 #endif
 };
 
+#ifndef _XENON
 class idTCP {
 public:
 				idTCP();
@@ -519,6 +520,7 @@ private:
 	netadr_t	address;		// remote address
 	int			fd;				// OS specific socket
 };
+#endif
 
 				// parses the port number
 				// can also do DNS resolve if you ask for it.

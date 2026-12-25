@@ -45,5 +45,6 @@ src/idLib/math/Rotation.cpp
 src/idLib/math/Simd.cpp
 src/idLib/math/Simd_generic.cpp
 src/idLib/math/Simd_Xenon.cpp
+src/idLib/math/Trig_Xenon.cpp
 src/idLib/math/Vector.cpp
 src/idLib/math/prey_math.cpp

@@ -6,6 +6,7 @@ each change is an error in a declaration (size, order, a variable that retail do
 follows from an earlier one. Fix the first change of a region first: it moves everything behind it.
 
 Usage: python tools/datashift.py [link base] [-r retail lo-hi] [-l (list every pair of the range in retail's order)] [-n least functions]
+       python tools/datashift.py [link base] -places   (how much stands at the same offset in its section)
 """
 import bisect, collections, os, re, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,10 +56,27 @@ def pairs(base):
     return P, Y
 
 
+def places(P, base):
+    """how many addresses have the same offset in their section as in retail, and the ranges that do not"""
+    O, I = pe.Image('orig/default.pe'), pe.Image(base + '.pe')
+    for name in ('.rdata', '.data'):
+        o, i = O.section(name)[0], I.section(name)[0]; d = i.rva + I.image_base - o.rva - O.image_base; Q = []
+        for x, m in P.items():
+            y = max(m, key=lambda y: len(m[y])); b = y - o.rva - O.image_base
+            if 0 <= b < o.vsize and len(m[y]) * 2 > sum(map(len, m.values())): Q.append((y, x - y == d))
+        Q.sort(); print('%s: %d of %d addresses at the same offset' % (name, sum(k for y, k in Q), len(Q))); runs = []
+        for y, k in Q:
+            if not runs or runs[-1][2] != k and not (not k and False): runs.append([y, y, k, 0])
+            runs[-1][1] = y; runs[-1][3] += 1
+        for a, b, k, n in runs:
+            if not k and n > 2: print('   off: %08x..%08x (%d)' % (a, b, n))
+
+
 def main():
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d
     base = a[0] if a and a[0][0] != '-' else 'build/snap/all_ref'
     P, Y = pairs(base); A = [y[0] for y in Y]
+    if '-places' in a: return places(P, base)
     def near(x):
         i = bisect.bisect_right(A, x) - 1
         while i and Y[i - 1][0] == Y[i][0]: i -= 1

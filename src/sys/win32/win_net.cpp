@@ -1159,6 +1159,7 @@ void idPort::SendPacket( const netadr_t to, const void *data, int size ) {
 
 //=============================================================================
 
+#ifndef _XENON	// XENON: retail has no trace of the class
 /*
 ==================
 idTCP::idTCP
@@ -1292,3 +1293,4 @@ int idTCP::Write( void *data, int size ) {
 	
 	return nbytes;
 }
+#endif
