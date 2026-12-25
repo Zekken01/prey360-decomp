@@ -1,0 +1,85 @@
+# Tools
+
+Run everything from the repository root, in Git Bash, with `export MSYS2_ARG_CONV_EXCL='*'` set.
+
+## Everyday use
+
+```
+python tools/cc.py $(cat config/files_idlib.txt)                       # idLib
+python tools/cc.py $(cat config/files_game.txt)                        # game
+python tools/cc.py $(cat config/files_engine.txt)                      # engine
+python tools/match.py all build/obj                                    # link everything + search retail
+python tools/match.py idlib build/obj/idLib                              # or one part
+python tools/fuzzy.py idlib                                              # place near misses
+python tools/cmp.py idlib <symbol> [retail VA]                           # side-by-side diff
+python tools/worklist.py all                                             # near misses, fewest differences first
+python tools/quick.py - <symbol> <retail VA>                             # one function, no link
+```
+
+`tools/match.py` links the program three ways and looks for every function in retail. The strictest link is the one built like
+retail (from `main`, unused code dropped, with the XDK libraries). `config/open.txt` lists what still differs in it;
+`tools/real.py` makes that list.
+
+## All tools
+
+| Tool | What it does |
+|---|---|
+| `cc.py` | Compiles sources with the retail flags into `build/obj/`. |
+| `match.py` | Links objects with `/LTCG` three ways (from `main` with dead code removed, as retail was; keeping everything; with every function exported) and finds each function in the retail `.text`. Writes `config/match_<name>.txt`. |
+| `fuzzy.py` | Finds the most similar unclaimed retail function near a file's placed functions. Writes `config/fuzzy_<name>.txt`. |
+| `cmp.py` | Shows our function and a retail address side by side. `!` marks real differences, `~` address-only differences. |
+| `aligndiff.py` | Compares one function with retail after aligning the instructions, so one extra instruction does not shift the rest. |
+| `rdis.py` | Disassembles retail code and shows the strings a function references. |
+| `diffpat.py`, `offdelta.py`, `bigoff.py` | Cluster near-miss differences: first differing instructions, struct displacement changes, large (lis/addis) offsets. |
+| `layout.py` | Prints MSVC's layout and vtable for a class (`/d1reportSingleClassLayout`). |
+| `xref.py` | Finds retail functions that reference a string or an address (vtables, globals). |
+| `rtti.py` | Recovers class names and vtables from MSVC RTTI. Writes `config/vtables.txt`; `--compare <link>` lists classes whose slot count differs. |
+| `libmatch.py` | Finds XDK library functions in retail from the `.lib` objects and their relocations. Writes `config/libmatch.txt`. |
+| `strpair.py` | Pairs unplaced functions with retail functions that reference the same strings, or (for functions Venom changed) the most overlapping strings. |
+| `xprop.py` | Places functions through the calls, vtables, data references (globals, strings) and static initializer table of matched code (run by `match.py`). Writes `config/xprop_<name>.txt`; resolved ones become EXACT/MASKED in the match file. |
+| `coverage.py` | Splits the retail `.text` into ours (placed), XDK library, paired with one of ours (near miss) and unknown. Writes `config/coverage_<name>.txt`. |
+| `audit.py` | Checks what the masked addresses in placed functions point at: the same global offset, constant, string and callee. Writes `config/audit_<name>.txt`. |
+| `cvdiff.py` | Lists console variables that are missing, extra or have other defaults than in retail. |
+| `worklist.py` | Ranks near misses (call-graph, fuzzy and string pairs) by how many instructions still differ. Writes `config/worklist_<name>.txt`. |
+| `quick.py` | Compiles one file without `/GL` and diffs one function against a retail address in about a second. `-` as the file finds its source from `build/link/all.map`. |
+| `funcsplice.py` | Puts another version of named functions (for example Doom 3's) behind a preprocessor switch. |
+| `dataname.py` | Names retail globals: pairs the data addresses that matched functions use with ours and looks them up in the link map. |
+| `guardblock.py` | Wraps every `if` block whose condition mentions a name (for example `writeDemo`) in `#ifndef _XENON`, and lists the uses it could not wrap. |
+| `xenonize.py` | Copies a function into an `#ifdef _XENON` version with the OpenGL calls Venom replaced rewritten to the device calls, and lists what is left to port by hand. |
+| `hiloref.py` | Lists retail code that builds an address range with `lis` + displacement (finds the users of a global or a struct member at a known address). |
+| `callers.py` | Lists the retail functions that call or branch to an address, and data that points at it (vtables, event tables). |
+| `vtcmp.py` | Compares every retail vtable with ours slot by slot (through matched function names) to find interfaces whose virtuals moved. |
+| `dataorder.py` | Lists source files whose global variables stand in another order than in retail. |
+| `orphans.py` | Lists retail functions that nothing calls: helpers of the original source that every caller inlined. |
+| `scope.py` | Moves local variables between their block and the top of a function, to fix swapped operands. |
+| `fastperm.py` | Compares and searches one function without linking, up to 25 trials a second. |
+| `firstdiff.py` | Prints the first differences of each near-miss function in the worklist, to spot shared causes (field offsets, constants, signedness). |
+| `commuted.py` | Lists functions that differ from retail only in commutative operand order. They still count as not matching. |
+| `constargs.py` | Lists parameters that every caller passes as the same constant: a branch that depends on one is missing from retail but still changes its code. |
+| `padscan.py` | Diagnosis: how many more locals would make a function equal. The filler never goes into the source. |
+| `literals.py` | Compares every string and float constant that matched functions refer to. Byte comparison masks addresses, so a wrong text would not show there. |
+| `inittable.py` | Aligns the static initialisers of both images: which cvars, events and globals exist, in what order, and which files include the game header. |
+| `eventtable.py` | Compares every class's event-to-function table with retail's. |
+| `frames.py` | Open functions whose stack frame has another size than in retail: a buffer or a variable is wrong. |
+| `constpool.py` | Aligns the pooled float constants of both images. |
+| `campaign.py` | Tries the declaration variants of `localorder.py` on every near-miss function at once, one variant each per full link. |
+| `xdksamples.py` | Copies two sample classes from your XDK and applies Venom's changes to them. |
+| `localorder.py` | Tries moving, sharing and splitting local declarations of one function; their order decides the operand order of commutative instructions under LTCG. |
+| `minilink.py` | Links only a few objects with LTCG and compares chosen functions. Tests a source change in about 30 seconds; confirm with a full `match.py` run. |
+| `permute.py` | Searches for a source form that matches: rewrites one function at random (order, types, expressions, temporaries) and keeps the closest result. |
+| `strdiff.py` | For every function paired with retail but not matching, lists the strings only our build or only retail references: where Venom removed code or added its own. |
+| `typeinfo.py` | Reads retail's class registration and event tables, which name 2,464 functions with certainty (`config/pins.txt`). |
+| `ppcmask.py` | Masks address bits in PowerPC code. The retail dump has no usable relocations. |
+| `objorder.py` | Compares the link order of the objects with retail. |
+| `dataregion.py` | Lists globals that stand in another place or data region than in retail. |
+| `variants.py` | Tries source variants of functions in whole-program links without changing the source files (uses `tools/pv.py`, `near2.py`). |
+| `context.py` | Finds a small link that gives the code of the whole program for an open function, so that `variants.quick()` tests a version in seconds. |
+| `callargs.py` | Lists what the callers of a retail function pass: a parameter our linker dropped has a caller that passes something else. |
+| `exits.py` | Shows how a retail function returns, which tells a direct `return` from a jump to a common one. |
+| `hoist.py` | Tries every local declared once at the top of a function or in each block. |
+| `orderclimb.py` | Searches for the order of independent statements, for code that fills structures. |
+| `swapsig.py` | Counts operands that stand in the other order than in retail. |
+| `localshift.py` | Measures how many named locals a function is short of, from the operand order. |
+| `fewer.py` | Tries natural rewrites with fewer named values. |
+| `callforms.py` | Toggles equivalent call and access forms (`+=` or `.Append()`, `.x` or `[0]`) in open functions and reports what comes closer. |
+| `progress.py` | Writes the current numbers into the main README. |

@@ -14,6 +14,7 @@ Preprocessor conditions inside the function are resolved for the Xenon build fir
 function closest to retail.
 -k expr,swap restricts the rewrites to these kinds (see mutate); for a function that differs only in the
 order of commuted operands, -k expr,expr,expr,type,split finds a fix fastest.
+-k comp,call,split,join,swap,declmove uses only natural forms: v.x or v[0], += or .Append(), declaration with or without its value.
 -k ref reads a value through a reference or an inline call instead of by name (PermRef, PermVal in the result
 stand for a reference variable, a const T & bound to a temporary, or an inline accessor in the original).
 -x exports the function, so its callers in the file do not specialise it; -X exports all that the full link exports.
@@ -529,6 +530,49 @@ def mutate_ref(root, rng):
     return False
 
 
+def mutate_form(root, rng, kind):
+    """Equivalent ways to write an access, which leave another number of variables behind:
+    comp: v.x <-> v[0] (one place, one statement, or every place of one name); call: a += b <-> a.Append( b );
+    (T a = e; <-> T a; a = e; are the kinds split and join)"""
+    ex = []
+    exprs(root, ex)
+    if kind == "call":
+        c = [n for n, i, _ in ex if n[0] == "s" and ("+=" in n[1] or "Append" in n[1])]
+        if not c:
+            return False
+        n = rng.choice(c)
+        ts = n[1]
+        if "+=" in ts:
+            k = ts.index("+=")
+            n[1] = ts[:k] + [".", "Append", "("] + ts[k + 1:] + [")"]
+            return True
+        k = ts.index("Append")
+        if ts[k - 1] != "." or ts[-1] != ")":
+            return False
+        n[1] = ts[:k - 1] + ["+="] + ts[k + 2:-1]
+        return True
+    def places(ts):
+        out = []
+        for a, b in chains(ts):
+            for k in range(a + 1, b):
+                if ts[k] == "." and ts[k + 1] in ("x", "y", "z") and (k + 2 >= len(ts) or ts[k + 2] not in (".", "[", "(")):
+                    out.append((k, k + 2, ["[", str("xyz".index(ts[k + 1])), "]"], ts[a]))
+                if ts[k] == "[" and k + 2 < len(ts) and ts[k + 1] in ("0", "1", "2") and ts[k + 2] == "]" and (k + 3 >= len(ts) or ts[k + 3] not in (".", "[", "(")):
+                    out.append((k, k + 3, [".", "xyz"[int(ts[k + 1])]], ts[a]))
+        return sorted({x[0]: x for x in out}.values(), reverse=True)
+    c = [(n, i, q) for n, i, _ in ex if n[i] for q in [places(n[i])] if q]
+    if not c:
+        return False
+    n, i, q = rng.choice(c)
+    one = rng.choice(q)
+    how = rng.random()
+    todo = [(n, i, [one])] if how < 0.4 else [(n, i, q)] if how < 0.7 else [(m, j, [x for x in w if x[3] == one[3]]) for m, j, w in c]
+    for m, j, w in todo:
+        for k, e, new, _ in w:
+            m[j] = m[j][:k] + new + m[j][e:]
+    return True
+
+
 KINDS = ("expr",) * 6 + ("swap",) * 5 + ("split", "join", "hoist", "sink", "invert", "loop", "chain", "unchain", "nest", "inline", "elseif", "declmove", "declmove", "type")
 
 
@@ -537,6 +581,8 @@ def mutate(root, rng):
     kind = rng.choice(KINDS)
     if kind == "ref":
         return kind if mutate_ref(root, rng) else None
+    if kind in ("comp", "call"):
+        return kind if mutate_form(root, rng, kind) else None
     bl = []
     blocks(root, bl)
     if kind == "expr":
