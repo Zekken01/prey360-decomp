@@ -1,54 +1,30 @@
-# Prey (Xbox 360) Decompilation
+# Prey (2006) decompilation: Xbox 360
 
-![matching](https://img.shields.io/badge/matching-63.9%25-brightgreen) ![remaining](https://img.shields.io/badge/remaining-3.3%25-yellow) ![Microsoft libraries](https://img.shields.io/badge/Microsoft%20libraries-32.8%25-lightgrey)
+C++ source that compiles to the same machine code as **Prey** for the Xbox 360 (Human Head Studios, 2006; ported by Venom Games, linked 8 June 2006).
 
-Source code for the Xbox 360 version of **Prey** (Human Head Studios / Venom Games, 2006) that compiles to the same machine code
-as the retail game.
+**In progress.**
 
-It is a work in progress and does not produce a playable game yet.
+| Part of `default.xex` | Functions | Share of the code | State |
+|---|---|---|---|
+| Game and engine, matching | 17,601 | 63.9% | compiles to the same code |
+| Game and engine, not matching yet | 138 | 3.3% | written, some instructions or registers differ |
+| Microsoft's libraries | 6,658 | 32.8% | linked as shipped, nothing to write |
 
-## Progress
+That is **95%** of the code there is to write. The whole file is not linked yet, and the result has never been run.
 
-| | Functions | Share of the code |
-|---|---|---|
-| Matching | 17,601 | 63.9% |
-| Not matching yet | 138 | 3.3% |
-| Microsoft libraries (nothing to write) | 6,658 | 32.8% |
+A function counts as matching if its instructions are the same; addresses may still differ until everything is linked in place.
 
-Without the Microsoft libraries, **95%** of the code matches.
+It starts from the finished Mac version 1.2 in [prey-decomp](https://github.com/Zekken01/prey-decomp), the Prey SDK and Doom 3's GPL source.
 
-## Requirements
+## Building
 
-- Windows 10 or 11
-- Python 3 with [capstone](https://pypi.org/project/capstone/), Git for Windows, 7-Zip
-- Your own copy of Prey for Xbox 360
-- Xbox 360 XDK 2.0.2732 (`XDKSetupXenon2732.exe`)
+You need:
 
-No game files or Microsoft files are included.
+- your own copy of Prey for the Xbox 360: `default.xex`, SHA-256 `d1f0badecb79a1cc…`
+- the Xbox 360 XDK 2.0.2732 (`XDKSetupXenon2732.exe`)
+- Windows, Git Bash, 7-Zip and Python 3 with [capstone](https://pypi.org/project/capstone/)
 
-## Setup
-
-1. Unpack the XDK into `../xdk2732`, next to this repository:
-
-   ```
-   7z x -t# XDKSetupXenon2732.exe -oraw
-   7z x raw/2.cab "XDK/bin/win32/*" "XDK/include/*" "XDK/lib/xbox/*" -oxdk
-   ```
-
-   Also extract `XDK/Source/Samples` to `../xdk2732/samples/XDK/Source/Samples`.
-
-2. Unpack `default.xex` with `tools/xex_unpack.ps1` from [openpr06-x360menu](https://github.com/Zekken01/openpr06-x360menu)
-   and save the result as `orig/default.pe`.
-
-3. Prepare the two XDK samples the game uses:
-
-   ```
-   python tools/xdksamples.py
-   ```
-
-## Build and compare
-
-In Git Bash:
+[`docs/BUILDING.md`](docs/BUILDING.md) explains the setup. Then build everything and compare it with the original:
 
 ```
 export MSYS2_ARG_CONV_EXCL='*'
@@ -57,18 +33,25 @@ python tools/match.py all build/obj
 python tools/coverage.py all
 ```
 
-The last command prints how much of the retail code matches.
+[`PLAN.md`](PLAN.md) has what is known about the original and what is left. [`tools/README.md`](tools/README.md) describes the tools.
 
-## Folders
+The repository holds source code only: no game data, no original binaries and no Microsoft files.
 
-| | |
-|---|---|
-| `src/` | The source code. 360 changes are marked `XENON`. |
-| `tools/` | Build and comparison tools, described in [tools/README.md](tools/README.md). |
-| `config/` | File lists and match results. |
-| [PLAN.md](PLAN.md) | Working notes and findings. |
+## Good to know
+
+- The original has no function names. Names come from the Mac version, from the class and event tables in the file, and from its error messages. Names in Venom's own code (`src/venom`) are mostly ours.
+- Changes for the Xbox 360 are marked `XENON`. What Venom removed is still in the source, switched off.
+- Two small pieces of Microsoft's sample code are part of the game. They are not included; `tools/xdksamples.py` makes them from your XDK.
 
 ## Credits
 
-Built on id Software's Doom 3 GPL source, the Prey SDK and [prey-decomp](https://github.com/Zekken01/prey-decomp), the
-decompilation of the Mac version.
+All trademarks and copyrights belong to their owners. This project is not affiliated with or endorsed by any of them.
+
+- **Prey** (2006): Human Head Studios; published by 2K Games and 3D Realms. Xbox 360 version by Venom Games.
+- **Prey SDK**: Human Head Studios. Its code is used under the SDK's own licence ([`EULA.Development Kit.rtf`](https://github.com/Zekken01/prey-decomp/blob/mac-1.2/EULA.Development%20Kit.rtf)). The releases are archived on the [duke4ever Prey files page](https://duke4ever.altervista.org/prey/files.html).
+- **Doom 3**: id Software. Its source is released under the [GNU GPL v3](https://www.gnu.org/licenses/gpl-3.0.html) at [github.com/id-Software/DOOM-3](https://github.com/id-Software/DOOM-3).
+- **PunkBuster**: Even Balance, Inc.
+- **[Ogg Vorbis](https://xiph.org/vorbis/)**: Xiph.Org Foundation.
+- **[libjpeg](https://ijg.org/)**: the Independent JPEG Group.
+- **[zlib](https://zlib.net/)**: Jean-loup Gailly and Mark Adler.
+- **Xbox 360 XDK**: Microsoft.
