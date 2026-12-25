@@ -1160,7 +1160,7 @@ bool vxLive::JoinMatch( int result, bool invited ) {
 	if ( !joinedByInvite ) {
 		memcpy( &info194, &searchResult.info, sizeof( info194 ) );
 		publicSlots = searchResult.dwFilledPublicSlots + searchResult.dwOpenPublicSlots;
-		privateSlots = searchResult.dwOpenPrivateSlots + searchResult.dwFilledPrivateSlots;
+		privateSlots = searchResult.dwFilledPrivateSlots + searchResult.dwOpenPrivateSlots;
 		gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
 	} else {
 		if ( XInviteGetAcceptedInfo( local.controllerID, &invite ) != ERROR_SUCCESS ) {
