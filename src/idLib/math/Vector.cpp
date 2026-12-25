@@ -225,7 +225,10 @@ idVec3::idVec3(int directionMask) {
 idVec3 idVec3::ToNormal() const {
 #ifdef _XENON
 	// no test for a zero vector on the 360
-	float invLength = idMath::InvSqrt( x * x + y * y + z * z );
+	float sqrLength, invLength;
+
+	sqrLength = x * x + y * y + z * z;
+	invLength = idMath::InvSqrt( sqrLength );
 	return *this * invLength;
 #else
 	float sqrLength, invLength;
