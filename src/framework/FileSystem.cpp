@@ -891,7 +891,7 @@ const char *idFileSystemLocal::OSPathToRelativePath( const char *OSPath ) {
 	char path[MAX_PATH];
 
 	sprintf( path, "%s", OSPath );
-	char *s = strchr( path, ':' );
+	const char *s = strchr( static_cast<const char *>( path ), ':' );	// the inline overload would put this function a pass later
 	if ( s ) {
 		sprintf( relativePath, "%s", s + 7 );
 	} else {

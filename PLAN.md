@@ -1177,3 +1177,8 @@ What it showed:
 - `tools/liborder.py` compares the order of library objects. An object is linked when something first needs it; retail needs
   `d3d9:draw.obj` before `d3d9:shader.obj`.
 - `LoadingScreenThread` calls `idAsyncNetwork::LoadingPacifier`; the copy of it that stood in our source is gone.
+- Function statics are laid out in the order in which their functions are emitted. `OSPathToRelativePath` came a pass late
+  (`strchr` on a buffer that is not const picks the inline C++ overload), which shifted 500 addresses by 1 KB.
+- The inline forms of the shader binding are defined in `vxRenderDevice.cpp`: `draw_arb2.cpp` and `draw_common.cpp` have them
+  inlined, but their objects do not mention the Direct3D functions.
+- 9,316 of 9,738 data addresses are in place. 299 entries of the function table stand elsewhere (`tools/moves.py`).
