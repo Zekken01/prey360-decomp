@@ -252,6 +252,7 @@ const char			*g_rdRenderScratch = NULL;
 bool				g_rdRenderUncrop = false;
 // HUMANHEAD END
 #ifdef _XENON
+float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 idSession			*session = &sessLocal;
 idDemoFile *		idSession::readDemo;	// XENON: TODO, see Session.h
 float				e3_rdFadeScreen = 0.0f;		// HUMANHEAD: E3 render-demo fade (Mac binary)
@@ -260,7 +261,6 @@ extern idCVar			ven_UseBinPaks;
 extern idCVar			ven_CreateBinPaks;
 extern void			Cmd_God_f( const idCmdArgs &args );
 
-float				e3_rdFadeSoundLast = -999.0f;	// HUMANHEAD
 #endif
 
 // these must be kept up to date with window Levelshot in guis/mainmenu.gui

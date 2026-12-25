@@ -27,13 +27,52 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 // XENON: Venom's version reads the controllers with XInput through its gamepad object
-// (win32.gamepad). There is no DirectInput, no mouse and no scan code table.
+// (win32.gamepad). There is no DirectInput and no mouse. The scan code tables are still there, unused.
 
 #include "../../idlib/precompiled.h"
 #pragma hdrstop
 
 #include "win_local.h"
 #include "../../venom/vxGamepad.h"
+
+// scan codes to keyNum_t, without and with shift. Names from Doom 3
+unsigned char		s_scantokey[128] = {		// 0x8298F068
+	0,    27,   '1',  '2',  '3',  '4',  '5',  '6',
+	'7',  '8',  '9',  '0',  '-',  '=',  127,  9,
+	'q',  'w',  'e',  'r',  't',  'y',  'u',  'i',
+	'o',  'p',  '[',  ']',  13,   141,  'a',  's',
+	'd',  'f',  'g',  'h',  'j',  'k',  'l',  ';',
+	'\'', '`',  142,  '\\', 'z',  'x',  'c',  'v',
+	'b',  'n',  'm',  ',',  '.',  '/',  142,  183,
+	140,  32,   129,  149,  150,  151,  152,  153,
+	154,  155,  156,  157,  158,  132,  130,  147,
+	133,  146,  179,  135,  169,  136,  181,  148,
+	134,  145,  143,  144,  0,    0,    0,    159,
+	160,  0,    0,    137,  138,  139,  0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+};
+
+unsigned char		s_scantoshift[128] = {		// 0x8298F0E8
+	0,    27,   '!',  '@',  '#',  '$',  '%',  '^',
+	'&',  '*',  '(',  ')',  '_',  '+',  127,  9,
+	'Q',  'W',  'E',  'R',  'T',  'Y',  'U',  'I',
+	'O',  'P',  '{',  '}',  13,   141,  'A',  'S',
+	'D',  'F',  'G',  'H',  'J',  'K',  'L',  ':',
+	'|',  '~',  142,  '\\', 'Z',  'X',  'C',  'V',
+	'B',  'N',  'M',  '<',  '>',  '?',  142,  183,
+	140,  32,   129,  149,  150,  151,  152,  153,
+	154,  155,  156,  157,  158,  132,  130,  147,
+	133,  146,  179,  135,  169,  136,  181,  148,
+	134,  145,  143,  144,  0,    0,    0,    159,
+	160,  0,    0,    137,  138,  139,  0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+	0,    0,    0,    0,    0,    0,    0,    0,
+};
 
 // keystrokes the gamepad object read this frame
 XINPUT_KEYSTROKE	polled_keystrokes[ 32 ];				// 0x82E3C980: UNKNOWN size

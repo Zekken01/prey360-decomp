@@ -1103,3 +1103,16 @@ instructions are now the same operations in the same order. What did it:
 - `idVec3::operator=` with `a[0]` instead of `a.x` loses 367 equal functions: the vector header is right as it is.
 - Sizes of our reference image against retail: read-only data 224 bytes less, initialised and zero data about 1.2 KB less, code
   59 KB more (functions that retail's linker dropped).
+
+### Initialised data
+
+- `tools/dataalign.py` (compares the words of both data blocks, pointers by the string they lead to) shows the contents.
+  The engine's initialised data is the same from 0x8298A300 to 0x829934FC, 36 KB.
+- Order within one object: globals first, in the order of declaration, then statics in the order of first use. `r_vidModes` and
+  `userCmdStrings` are therefore `static`, but `quickWeaponCVars` is not: as a static it breaks `MakeCurrent`.
+- Found and added: Doom 3's two scan code tables, three objects that nothing refers to (`unusedDefault`, `vxUnused256`,
+  `unusedChecksums`, names unknown). `GameStateStrings` has eight places and seven strings.
+- `ui/Translation.cpp` links before `ui/RegExp.cpp`.
+- Left before 0x82995718: `quickWeaponCVars` before `userCmdStrings`; `nextChannel` (starts at 4) at 0x8299382C; `e3_rdFadeSoundLast`,
+  `session`, `selectorCookie`, `fileSystem` stand together at 0x82994AC0, before the button code tables. Then MD4's padding before
+  `idHashIndex::INVALID_INDEX`.

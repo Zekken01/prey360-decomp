@@ -314,6 +314,8 @@ void vxRenderDevice::SetProjectionMatrix( const float *m ) {
 	device->SetVertexShaderConstantF( 36, (const float *)&transposed, 4 );
 }
 
+float vxUnused256[1] = { 256.0f };	// 0x8298F33C: nothing refers to it. Name UNKNOWN
+
 float vxIdentityMatrix[16] = {
 	1, 0, 0, 0,
 	0, 1, 0, 0,

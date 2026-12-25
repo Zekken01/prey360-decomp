@@ -29,6 +29,19 @@ If you have questions concerning this license or the applicable additional terms
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+// 0x82995158: 38 numbers that nothing refers to, perhaps checksums. Name UNKNOWN, file UNVERIFIED
+unsigned int		unusedChecksums[38] = {
+	0xdc81ff6c, 0xf4a3ab37, 0x8541c724, 0x8cde3563, 0x41abafe8, 0xecc1d2fa,
+	0xa968e7e7, 0x15c9aad0, 0x87af8288, 0x55d74717, 0x60206053, 0x2cf0db8a,
+	0xb8d7491b, 0xc4f7378b, 0x94444ecb, 0xd5ee8b17, 0x2dcd76ba, 0xece6e76b,
+	0xd4010a62, 0x1e1474b4, 0xd8f8a623, 0x2d16d7e5, 0x2374faa7, 0x75033937,
+	0xc9e5dade, 0x800c8d95, 0x206ea8d7, 0xb8351f93, 0x3e0c8a43, 0x84367d06,
+	0xdd948c04, 0x152cc603, 0x7e0c64ec, 0x3d2a2cfb, 0x0f870e86, 0x595cb1f6,
+	0x986a7c4e, 0x76501c2a,
+};
+#endif
+
 #include "Unzip.h"
 
 #define	MAX_PRINT_MSG		4096

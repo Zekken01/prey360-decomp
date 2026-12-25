@@ -85,3 +85,4 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `progress.py` | Writes the current numbers into the main README. |
 | `headerforms.py` | Toggles `v.x` and `v[0]` in the header functions that an open function inlines. |
 | `datashift.py` | Lists every place where our data stands at another distance than retail's: missing, extra, wrongly sized or misplaced globals. |
+| `dataalign.py` | Walks two blocks of initialised data together, ours and retail's, and prints where the contents part. |

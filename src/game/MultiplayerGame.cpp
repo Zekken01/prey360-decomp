@@ -49,16 +49,13 @@ const char *idMultiplayerGame::GlobalSoundStrings[] = {
 };
 
 // handy verbose
-const char *idMultiplayerGame::GameStateStrings[] = {
+const char *idMultiplayerGame::GameStateStrings[ STATE_COUNT ] = {		// XENON: one string short, there is none for the lobby state
 	"INACTIVE",
 	"WARMUP",
 	"COUNTDOWN",
 	"GAMEON",
 	"SUDDENDEATH",
 	"GAMEREVIEW",
-#ifdef _XENON
-	"WAITLOBBY",
-#endif
 	"NEXTGAME"
 };
 

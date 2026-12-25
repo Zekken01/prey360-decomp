@@ -16,7 +16,7 @@
 #include "vxSaveGame.h"
 
 static const DWORD		profileSettingIds[] = { XPROFILE_TITLE_SPECIFIC1 };
-static DWORD			selectorCookie = 1;		// 0x82994AC8
+DWORD					selectorCookie = 1;		// 0x82994AC8
 
 DWORD					xenonProfileSize;			// 0x829D4DC0
 static XUID				statsXuids[VX_LEADERBOARD_ROWS + 1];

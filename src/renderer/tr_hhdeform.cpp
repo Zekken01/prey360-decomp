@@ -25,6 +25,9 @@ static idList<int>	unusedList;		// 0x829C1414: retail registers a list here that
 #endif
 
 
+#ifdef _XENON
+char				unusedDefault[8] = "default";	// 0x8298EDC0: nothing refers to it. Name UNKNOWN, file UNVERIFIED
+#endif
 static const char *HH_InstanceName = "Instance";
 
 /*

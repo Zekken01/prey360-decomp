@@ -176,7 +176,7 @@ typedef struct {
 	usercmdButton_t	button;
 } userCmdString_t;
 
-userCmdString_t	userCmdStrings[] = {
+static userCmdString_t	userCmdStrings[] = {
 	{ "_moveUp",		UB_UP },
 	{ "_moveDown",		UB_DOWN },
 	{ "_left",			UB_LEFT },
