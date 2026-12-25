@@ -31,6 +31,7 @@ def diff(I,f,s,va,show,out):
             q+=1
             if q<=show: out.append('     %05x|%08x %-36s| %s'%(4*(i+z),int(va,16)+4*(p+z),dis(c[4*(i+z):4*(i+z)+4],0) if i+z<j else '',dis(d[4*(p+z):4*(p+z)+4],0) if p+z<r else ''))
     return '%d(%d/%d)'%(k,len(x),len(y))
+HJOBS=4   # compiles at once per variant when a header changes
 def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),quiet=False,full=False):
     RES=[]
     if isinstance(srcs,str): srcs=srcs.split(',')
@@ -55,14 +56,21 @@ def run(srcs,comps,syms,variants,jobs=4,show=0,export=False,keep=None,extra=(),q
             for f,b in new.items():
                 os.remove(d+'/'+f); open(d+'/'+f,'wb').write(b)
             objs=[]
-            for s in srcs:
-                o=os.path.abspath(d+'/'+os.path.splitext(os.path.basename(s))[0]+'.obj')
+            # an inline function comes from the first object of the link that has it: a changed header needs all of them
+            hdr=any(f.endswith('.h') for f in subs); todo=srcs+[c for c in comps if not c.endswith('.obj')] if hdr else srcs
+            def comp(s):
+                o=os.path.abspath(d+'/'+s.replace('/','_')+'.obj')
                 fl=[x.replace(ROOT+os.sep+'src',os.path.abspath(d+'/src')) for x in cc.FLAGS]
                 fl+=[] if any(f.endswith('.h') for f in subs) else cc.pch_flags(s,'src/idLib' in s)
                 rc,txt=xdk.run('cl',fl+(['/D__IDLIB__'] if 'src/idLib' in s else [])+['/Fo'+o,os.path.abspath(d+'/'+s)],cwd=ROOT,timeout=600)
-                if rc: return name,'ERR '+' / '.join([l for l in txt.split('\n') if 'error' in l][:2])[-260:],[]
-                objs.append(o)
-            pairs=[(cc.obj_path(s),o) for s,o in zip(srcs,objs)]+[(p,snap(p)) for p in ((os.path.abspath(c) if c.endswith('.obj') else cc.obj_path(c)) for c in comps)]
+                if rc: return 'ERR '+' / '.join([l for l in txt.split('\n') if 'error' in l][:2])[-260:]
+                return o
+            if len(todo)>3:
+                with ThreadPoolExecutor(HJOBS) as cx: objs=list(cx.map(comp,todo))
+            else: objs=[comp(s) for s in todo]
+            bad=[o for o in objs if o.startswith('ERR ')]
+            if bad: return name,bad[0],[]
+            pairs=[(cc.obj_path(s),o) for s,o in zip(todo,objs)]+[(p,snap(p)) for p in ((os.path.abspath(c) if c.endswith('.obj') else cc.obj_path(c)) for c in comps if c not in todo)]
             if REF or export:   # retail's link order: the data addresses depend on it
                 from match import link_key
                 pairs.sort(key=lambda x:link_key(x[0]))
