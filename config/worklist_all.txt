@@ -7,7 +7,6 @@
    1     72     72 825f7538 ?Clear@?$idList@UbeamCmd_s@@@@QAAXXZ
    1     72     72 8282c698 ?Clear@?$idList@PAVidDict@@@@QAAXXZ
    1     80     80 82123a38 ??1challenge_s@@QAA@XZ
-   1    288    288 828c0e08 ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    1    552    552 8274a0b0 ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
    1    768    768 82899930 ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    1    984    984 82414d78 ?ReadMMIOXMA@idWaveFile@@AAAHXZ
@@ -15,6 +14,7 @@
    1   2224   2224 826eee08 ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    1   2496   2496 8275eea0 ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
    1   2628   2628 8277b058 ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
+   1   5060   5060 8242d630 ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
    2     16      8 8276ceb8 ?Filter@idStr@@QBA_NPBD_N@Z
    2     20     16 821249e8 ??0idFrustum@@QAA@XZ
    2     20     16 82161888 ?Index@idDecl@@QBAHXZ
@@ -27,8 +27,10 @@
    2    456    456 8270c110 ?Time@idWindow@@IAAXXZ
    2    700    700 828c2418 ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    2   1392   1392 824104a0 ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
+   2   3716   3716 82622820 ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z
    2   3860   3860 826c45b0 ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    2   6860   6860 827c8a00 ?MountContent@vxPak@@QAA_NKPA_K@Z
+   2   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    3      4     16 82499618 ?Damage@hhProjectileCocoon@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
    3     32     28 82128540 ?IsValid@idFrustum@@QBA_NXZ
    3     40     36 824b04b0 ?AmmoRequired@hhWeapon@@QBAHXZ
@@ -124,11 +126,11 @@
   11     84    120 82160190 ??1hhTractorBeam@@UAA@XZ
   11     96    112 828a67c8 ?AddDefine@idParser@@QAAHPBD@Z
   11    108    104 8213f9c0 ?ParseBracedExpression@idWindow@@IAAXPAVidParser@@@Z
+  11   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
   12     68    104 82160230 ??1idSpring@@UAA@XZ
   12     76    104 82157bc8 ??1hhSpiritProxy@@UAA@XZ
   12    168    216 82125cc8 ??0idStr@@QAA@PBD@Z
   12    724    724 82749560 ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
-  12   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
   13    180    192 82157860 ?Alloc@?$idBlockAlloc@UclipLink_s@@$0EAA@@@QAAPAUclipLink_s@@XZ
   13    784    784 82811e78 ?Load@vxLoadScreens@@QAAXPBD@Z
   14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
@@ -148,14 +150,11 @@
   17    128     64 82774840 ?InitOpenGL@idRenderSystemLocal@@UAAXXZ
   17   2044   2044 828cd778 ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
   17   5616   5616 828b4a10 ?Copy@idDict@@QAAXABV1@@Z
-  18   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
   20     92     68 82651ec8 ?LinkTo@?$idScriptVariable@M$03M@@QAAXAAVidScriptObject@@PBD@Z
   21     92     68 8231bdd0 ??1aseModel_s@@QAA@XZ
-  21    384    384 82740798 ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z
   22     68    132 82537a18 ??0hhViewedModel@@QAA@XZ
   22     96     68 8231bdd0 ??1idEditEntities@@QAA@XZ
   22     96     68 8231bdd0 ??1idModList@@QAA@XZ
-  22   5704   5704 828effe8 ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
   23    148    132 8215e288 ??0hhTriggerZone@@QAA@XZ
   23    248    288 82120128 ?Clear@idStrPool@@QAAXXZ
   24    216    212 82749348 ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
@@ -169,7 +168,6 @@
   30    468    496 827758b0 ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
   31   1800   1908 82851148 ?Error@idCommonLocal@@UAAXPBDZZ
   33    136     60 82775cf0 ??0hhAnim@@QAA@XZ
-  34    380    380 8241ef10 ?Initialize@CStreamVoice@@QAAJPAVCWavebankStream@@HK@Z
   34   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
   37    132    196 824eae48 ??0hhSpring@@QAA@XZ

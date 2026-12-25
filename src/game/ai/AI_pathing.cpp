@@ -394,7 +394,7 @@ int GetObstacles( const idPhysics *physics, const idAAS *aas, const idEntity *ig
 
 	// create obstacles for AAS walls
 	if ( aas ) {
-		float halfBoundsSize = ( expBounds[ 1 ].x - expBounds[ 0 ].x ) * 0.5f;
+		float halfBoundsSize = ( expBounds[ 1 ][0] - expBounds[ 0 ][0] ) * 0.5f;
 
 		numWallEdges = aas->GetWallEdges( areaNum, clipBounds, TFL_WALK, wallEdges, MAX_AAS_WALL_EDGES );
 		aas->SortWallEdges( wallEdges, numWallEdges );

@@ -1,12 +1,13 @@
+   0    1 8242d630  1265/1265  game_monster_ai.obj          ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
    0    1 825affa0  3879/3879  Physics_Parametric.obj       ?Evaluate@idPhysics_Parametric@@UAA_NHH@Z
    0    1 826eee08   556/556   AF.obj                       ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    0    1 8274a0b0   138/138   vxRenderDevice.obj           ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
    0    1 82751be0   422/422   vxRenderDevice.obj           ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    0    1 8275eea0   624/624   ?                            ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
    0    1 827a7660   362/362   Image_load.obj               ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
-   0    1 828c0e08    72/72    tr_hhdeform.obj              ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
    0    1 828cc520   212/212   ?                            ?R_AddSilEdges@@YAXPBUsrfTriangles_s@@PAGQBVidPlane@@@Z
    0    2 82469138  3004/3004  ai_creaturex.obj             ?Think@hhCreatureX@@UAAXXZ
+   0    2 82622820   929/929   AI_pathing.obj               ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z
    0    2 826c45b0   965/965   Game_local.obj               ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    0    3 826e83c0   376/376   AFEntity.obj                 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
    0    3 8274f7b0   306/306   vxRenderDevice.obj           ?LegalScreen@vxRenderDevice@@QAAXXZ
@@ -29,9 +30,9 @@
    1    1 82414d78   246/246   vxSoundWaveFile.obj          ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1    2 827c8a00  1715/1715  vxPak.obj                    ?MountContent@vxPak@@QAA_NKPA_K@Z
    1    3 828cd2a0   309/309   ?                            ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z
-   1   25 82164518    58/58    CWavebankStream.obj          ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAAXII@Z
    2    2 824104a0   348/348   vxSoundWorld.obj             ?ResolveOrigin@vxSoundWorld@@QAAXHPBUsoundPortalTrace_s@@HMHABVidVec3@@PAVvxSoundEmitter@@@Z
    2    2 8270c110   114/114   Window.obj                   ?Time@idWindow@@IAAXXZ
+   2    2 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    2    2 8277b058   657/657   ModelDecal.obj               ?CreateProjectionInfo@idRenderModelDecal@@SA_NAAUdecalProjectionInfo_s@@ABVidFixedWinding@@ABVidVec3@@_NMPBVidMaterial@@H@Z
    2    2 82899930   192/192   Winding.obj                  ?GetPlane@idWinding@@QBAXAAVidPlane@@@Z
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
@@ -42,7 +43,6 @@
    4    4 828f1eb8   164/164   Bounds.obj                   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
    4   15 8244d8e0  1266/1266  ai_hunter_simple.obj         ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
    4   19 828b4a10  1404/1404  Dict.obj                     ?Copy@idDict@@QAAXABV1@@Z
-   5   -1 821644a8    29/27    CWavebankStream.obj          ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAA@PBD@Z
    5    3 827f1288   127/127   vxStats.obj                  ?Reset@vxStats@@QAAX_N@Z
    5   43 8274bff8   165/165   vxRenderDevice.obj           ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
    6    9 8276fe28   265/265   RenderWorld.obj              ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
@@ -50,38 +50,27 @@
    6   14 827b1f38   620/620   draw_common.obj              ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
    6   24 827ceb80   280/280   vxLive.obj                   ?JoinMatch@vxLive@@QAA_NH_N@Z
    7    7 828cb168   233/233   ?                            ?R_CalcPointCull@@YAXPBUsrfTriangles_s@@QBVidPlane@@PAG@Z
-   8   15 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
+   7   16 82703a58   385/385   Window.obj                   ?SetupTransforms@idWindow@@QAAXMM@Z
    8   18 8276de10   132/132   RenderWorld.obj              ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
-   9   -1 821643b8    25/29    CWavebankStream.obj          ?_Xlen@?$vector@KV?$allocator@K@std@@@std@@KAXXZ
    9   10 827b35a8   402/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   10   -1 8274d828   128/127   vxRenderDevice.obj           ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
   12   -1 827cb938    83/85    vxPak.obj                    ?AddFile@vxPakMap@@QAA_NPBDI@Z
   12   34 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
-  14   -1 822e31b8    29/15    CWavebankStream.obj          ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
   14  103 827b3bf0   172/172   draw_arb2.obj                ?RB_ARB2_DrawInteraction@@YAXPBUdrawInteraction_t@@@Z
   16   78 8274fc78   497/497   vxRenderDevice.obj           ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
   17   20 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
-  19   -1 82164600    70/69    CWavebankStream.obj          ?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAAAAV12@PBDI@Z
   20   24 827f96a0  4180/4180  Session_menu.obj             ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
-  20   28 828effe8  1426/1426  Frustum.obj                  ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
   22   -1 827b1ac0   301/286   draw_common.obj              ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
   22   74 828cec40   884/884   tr_lightrun.obj              ?R_DeriveLightData@@YAXPAVidRenderLightLocal@@@Z
   23   -1 828081f0     8/25    vxPlayerList.obj             ?SetTalking@vxPlayerList@@QAAX_KH@Z
   25   -1 82749348    54/53    vxRenderDevice.obj           ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
-  25   25 82703a58   385/385   Window.obj                   ?SetupTransforms@idWindow@@QAAXMM@Z
   25   26 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
-  27   -1 82164010    36/55    CWavebankStream.obj          ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAA_NI_N@Z
   28  208 827fd7f0  8679/8679  Session_menu.obj             ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
   29   94 8259fc60   247/247   Physics_RigidBody.obj        ?CheckForCollisions@idPhysics_RigidBody@@MAA_NMAAUrigidBodyPState_s@@AAUtrace_s@@@Z
-  35  164 8242d630  1265/1265  game_monster_ai.obj          ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
-  37   38 82740798    96/96    vxAudioHardware.obj          ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z
   39   69 82483d20   693/693   prey_weaponfirecontroller.obj ?DetermineAimAxis@hhWeaponFireController@@UAA?AVidMat3@@ABVidVec3@@ABV2@@Z
-  48   45 8241ef10    95/95    CWavebankStream.obj          ?Initialize@CStreamVoice@@QAAJPAVCWavebankStream@@HK@Z
-  67   -1 8241eb68    88/26    CWavebankStream.obj          ?GetFormat@CWavebankStream@@QAAJKPAUXAUDIOSOURCEFORMAT@@@Z
   69   -1 828df808   110/108   CollisionModel_rotate.obj    ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
-  69   88 82622820   929/929   AI_pathing.obj               ?GetObstacles@@YAHPBVidPhysics@@PBVidAAS@@PBVidEntity@@HABVidVec3@@3PAUobstacle_s@@HAAVidBounds@@@Z
   76   -1 8273fb40   600/598   DeviceContext.obj            ?DrawText@idDeviceContext@@QAAHPBDMHVidVec4@@VidRectangle@@_NH3PAV?$idList@H@@H@Z
   77  248 828dddb0  1686/1686  CollisionModel_translate.obj ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
   80   -1 82151940  1436/1434  Entity.obj                   ?GetCurrentFirstDerivative@?$idCurve_NURBS@VidVec3@@@@UBA?AVidVec3@@M@Z
@@ -89,5 +78,5 @@
   88  380 828e1dd0  2069/2069  CollisionModel_rotate.obj    ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
   92   -1 827ca8e8   459/449   vxPak.obj                    ?Open@vxPak@@QAA_NPBD@Z
  145   -1 8283aaa0   382/383   DeclManager.obj              ?ParseBuffer@idDeclFile@@QAAHPBDI@Z
- 194   -1 8273d478  1066/1061  DeviceContext.obj            ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z
+ 173   -1 8273d478  1063/1061  DeviceContext.obj            ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z
  777   -1 8286e720   771/768   Simd_Xenon.obj               ?DeriveTangents@idSIMD_Xenon@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z

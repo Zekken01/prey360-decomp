@@ -1379,9 +1379,9 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 						}
 						sysEvent_t repeat;
 						repeat.evType = SE_KEY;
-						repeat.evValue2 = 2;
 						repeat.evPtr = NULL;
 						repeat.evPtrLength = 0;
+						repeat.evValue2 = 2;
 						switch ( i ) {
 							case 0:
 								RunPadScript( ON_ACTION );
@@ -1422,18 +1422,23 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 	}
 
 	if ( collect ) {
-		gui->GetReturnCmd() += cmd;
+		gui->GetReturnCmd().Append( cmd );
 		if ( gui->GetPendingCmd().Length() ) {
 			gui->GetReturnCmd() += " ; ";
+
 			gui->GetReturnCmd() += gui->GetPendingCmd();
+
 			gui->GetPendingCmd().Clear();
 		}
 		gui->GetReturnCmd() += " ; ";
+
 	} else {
 		gui->GetReturnCmd() = cmd;
 		if ( gui->GetPendingCmd().Length() ) {
 			gui->GetReturnCmd() += " ; ";
+
 			gui->GetReturnCmd() += gui->GetPendingCmd();
+
 			gui->GetPendingCmd().Clear();
 		}
 	}
@@ -1903,7 +1908,7 @@ void idWindow::SetupTransforms(float x, float y) {
 	static idVec3 org;
 	
 	trans.Identity();
-	org.Set( origin.x + x, origin.y + y, 0 );
+	org.Set( origin[0] + x, origin.y + y, 0 );
 
 	if ( rotate ) {
 #ifdef _XENON

@@ -571,17 +571,16 @@ Radial pulsing around the model's vertical axis.
 */
 #ifdef _XENON
 void HH_DeformPod( const viewDef_t *view, const renderEntity_t *ent, srfTriangles_t *tri ) {
-	float speed = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
 	float scale = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
 	float radius = ent->bounds[1].LengthFast();
-	float time = speed * tr.frameShaderTime;
+	float time = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1] * tr.frameShaderTime;
 	float offset = ( ent->origin.x + ent->origin.y + ent->origin.z ) * 0.2f;
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		idVec3 v;
 		v = tri->verts[i].xyz * scale;
 		float len = v.ToVec2().NormalizeFast();
-		v.ToVec2() *= idMath::Sin( v[2] * ( idMath::TWO_PI / radius ) + offset + time ) * 1.1f + len;
+		v.ToVec2() *= idMath::Sin( v.z * ( idMath::TWO_PI / radius ) + offset + time ) * 1.1f + len;
 		tri->verts[i].xyz = v;
 	}
 }

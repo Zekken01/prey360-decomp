@@ -2622,7 +2622,7 @@ bool idFrustum::ClippedProjectionBounds( const idFrustum &frustum, const idBox &
 		clipBox.AxisProjection( axis[0], clipBoxMin, clipBoxMax );
 		frustum.AxisProjection( axis[0], frustumMin, frustumMax );
 
-		projectionBounds[0].x = Max( clipBoxMin, frustumMin ) - base;
+		projectionBounds[0][0] = Max( clipBoxMin, frustumMin ) - base;
 		projectionBounds[1].x = Min( clipBoxMax, frustumMax ) - base;
 		projectionBounds[0].y = projectionBounds[0].z = -1.0f;
 		projectionBounds[1].y = projectionBounds[1].z = 1.0f;

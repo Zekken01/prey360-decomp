@@ -13,11 +13,11 @@ function (idWindow::HandleEvent went from 2+13 to 0+2 with one such change). For
     x.Clear();         <->  x = "";
     T v = e;           ->   v used directly when it is used once (inline=1)
 
-Usage: python tools/callforms.py [-t text in the symbol] [-j jobs] [-pairs (then combine the best sites in pairs)]
-       python tools/callforms.py -whole [-limit places per function]: the functions without a small link, in whole-program links
+Usage: python tools/callforms.py [-t text in the symbol] [-j jobs] [-pairs (then combine the best sites in pairs)] [-climb (apply the best change, repeat)]
+       python tools/callforms.py -whole [-climb] [-limit places per function]: the functions without a small link, in whole-program links
 The first form needs a small link for the function (config/context.txt).
 """
-import re, sys, time
+import os, re, sys, time
 sys.path.insert(0, 'tools')
 from variants import *
 import context
@@ -107,6 +107,36 @@ def whole(rows, jobs, limit):
     multi(E, jobs=jobs)
 
 
+def whole_climb(rows, jobs, limit, rounds):
+    """climb() for functions without a small link: every link tests one variant of each function"""
+    import io, contextlib
+    state = {}
+    for sym in rows:
+        f = find_file(sym); b = body(f, sym) if f else None
+        if b and sites(b): state[sym] = [f, b, b, None, '', {b}]   # file, text in the file, best text, best value, changes, seen
+    for k in range(rounds):
+        E, at = [], {}
+        for sym, (f, orig, best, v, h, seen) in state.items():
+            V = []
+            for n, e in sorted(sites(best), key=lambda x: not x[0].startswith(('[i]', '.x', 'Append', '+='))):
+                y = apply(best, [e])
+                if y in seen or len(V) >= limit: continue
+                seen.add(y); m = '%d %s' % (len(V), n); V.append((m, [(orig, y)])); at[sym, m] = (y, h + ' ' + n)
+            if V: E.append((sym, f, V))
+        if not E: break
+        with contextlib.redirect_stdout(io.StringIO()): R = multi(E, jobs=jobs)
+        print('round %d' % (k + 1), flush=True); more = False
+        for sym, st in state.items():
+            if st[3] is None: st[3] = value(R.get((sym, 'base'), ''))
+            c = sorted((value(r), at[s, n][1], r, at[s, n][0]) for (s, n), r in R.items() if s == sym and n != 'base')
+            if c and c[0][0] < st[3]:
+                st[2], st[3], st[4] = c[0][3], c[0][0], c[0][1]; more = True
+                print('   %-60s %s %s' % (sym[:60], c[0][2], c[0][1]), flush=True)
+                name = 'build/climb/' + re.sub(r'\W+', '_', sym)[:60] + '.txt'; os.makedirs('build/climb', exist_ok=True); open(name, 'w').write(st[2])
+            elif c: print('   %-60s stays at %d, next best %s %s' % (sym[:60], st[3], c[0][2], c[0][1][-40:]), flush=True)
+        if not more: break
+
+
 def apply(b, L):
     for a, z, n in sorted(L, reverse=True): b = b[:a] + n + b[z:]
     return b
@@ -117,13 +147,39 @@ def value(r):
     return 4 * int(m[1]) + int(m[2]) if m else 99999
 
 
+def climb(sym, b, jobs, beam=3, rounds=12):
+    """apply the best single change again and again, from the best few versions"""
+    from itertools import islice
+    pool = [(value(dict(quick(sym, [('base', [])], 1, quiet=True))['base']), b, '')]; seen = {b}
+    print('== %s  %d' % (sym[:70], pool[0][0]), flush=True)
+    for k in range(rounds):
+        V, at = [], {}
+        for v, x, h in pool:
+            for n, e in sites(x):
+                y = apply(x, [e])
+                if y in seen: continue
+                seen.add(y); m = '%d %s' % (len(V), n); V.append((m, [(b, y)])); at[m] = (y, h + ' ' + n)
+        if not V: break
+        R = [(value(q[1]), at[q[0]][0], at[q[0]][1], q[1]) for q in quick(sym, V, jobs, quiet=True)]
+        R.sort(key=lambda q: q[0]); best = pool[0][0]
+        new = [q[:3] for q in R if q[0] < 99999][:beam]
+        if R: print('   round %d: %s %s' % (k + 1, R[0][3], R[0][2]), flush=True)
+        pool = sorted(pool + new, key=lambda q: q[0])[:beam]
+        if pool[0][0] == best or best == 0 or pool[0][0] == 0: break
+    os.makedirs('build/climb', exist_ok=True)
+    name = 'build/climb/' + re.sub(r'\W+', '_', sym)[:60] + '.txt'
+    open(name, 'w').write(pool[0][1]); print('   best %d in %s' % (pool[0][0], name), flush=True)
+
+
 def main():
     a = sys.argv[1:]; opt = lambda k, d: a[a.index(k) + 1] if k in a else d
     want, jobs = opt('-t', ''), int(opt('-j', '6'))
     left = {l.split()[-1] for l in open('config/open.txt')}
     if '-whole' in a:
         small = {l.split()[0] for l in open('config/context.txt')}
-        return whole([s for s in (l.split()[-1] for l in open('config/open.txt')) if s not in small and want in s], jobs, int(opt('-limit', '24')))
+        rows = [s for s in (l.split()[-1] for l in open('config/open.txt')) if s not in small and any(w in s for w in want.split('|'))]
+        if '-climb' in a: return whole_climb(rows, jobs, int(opt('-limit', '40')), int(opt('-rounds', '4')))
+        return whole(rows, jobs, int(opt('-limit', '24')))
     for l in open('config/context.txt'):
         q = l.split()
         if q[0] not in left or want not in q[0] or q[1].startswith('build/'): continue
@@ -131,6 +187,7 @@ def main():
         if not b: print('no source text for', q[0][:70]); continue
         S = sites(b)
         if not S: continue
+        if '-climb' in a: climb(q[0], b, jobs); continue
         t0 = time.time(); V = [('base', [])] + [(n, [(b, apply(b, [e]))]) for n, e in S]
         pv.RES.clear() if hasattr(pv, 'RES') else None
         try: R = quick(q[0], V, jobs, quiet=True)

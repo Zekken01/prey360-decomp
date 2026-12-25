@@ -1,6 +1,6 @@
 # Prey (Xbox 360) Decompilation
 
-![matching](https://img.shields.io/badge/matching-63.8%25-brightgreen) ![remaining](https://img.shields.io/badge/remaining-3.4%25-yellow) ![Microsoft libraries](https://img.shields.io/badge/Microsoft%20libraries-32.8%25-lightgrey)
+![matching](https://img.shields.io/badge/matching-63.9%25-brightgreen) ![remaining](https://img.shields.io/badge/remaining-3.3%25-yellow) ![Microsoft libraries](https://img.shields.io/badge/Microsoft%20libraries-32.8%25-lightgrey)
 
 Source code for the Xbox 360 version of **Prey** (Human Head Studios / Venom Games, 2006) that compiles to the same machine code
 as the retail game.
@@ -11,8 +11,8 @@ It is a work in progress and does not produce a playable game yet.
 
 | | Functions | Share of the code |
 |---|---|---|
-| Matching | 17,594 | 63.8% |
-| Not matching yet | 145 | 3.4% |
+| Matching | 17,601 | 63.9% |
+| Not matching yet | 138 | 3.3% |
 | Microsoft libraries (nothing to write) | 6,658 | 32.8% |
 
 Without the Microsoft libraries, **95%** of the code matches.

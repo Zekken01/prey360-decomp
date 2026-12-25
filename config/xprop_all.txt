@@ -791,8 +791,6 @@
 8241e248   3 MULTI  RESOLVED ?AddRef@CPeakMeterEffect@@UAAKXZ
 8241e280   3 MULTI  RESOLVED ?GetContext@CPeakMeterEffect@@UAAJPAPAX@Z
 8241ea40   0 NONE   PAIRED   ??0?$idList@PAVidAI@@@@QAA@H@Z
-8241eb68   3 NONE   CALLED   ?GetFormat@CWavebankStream@@QAAJKPAUXAUDIOSOURCEFORMAT@@@Z
-8241ef10   6 NONE   CALLED   ?Initialize@CStreamVoice@@QAAJPAVCWavebankStream@@HK@Z
 8241f090   0 NONE   PAIRED   ?Clear@?$idList@UhhMonsterHealthTrigger@@@@QAAXXZ
 824204c8   3 MULTI  RESOLVED ?GetType@hhMonsterAI@@UBAPAVidTypeInfo@@XZ
 824204d8  54 NONE   RESOLVED ?Event_SetNeverDormant@hhMonsterAI@@UAAXH@Z
@@ -1985,7 +1983,6 @@
 82740780   3 MULTI  RESOLVED ?IsSoundPlaying@idAudioBufferXenon@@UAA_NXZ
 82740788   3 MULTI  RESOLVED ?Stop@idAudioBufferXenon@@UAAHXZ
 82740790   3 MULTI  RESOLVED ?Play@idAudioBufferXenon@@UAAHII@Z
-82740798   3 NONE   CALLED   ??0idAudioBufferXenon@@QAA@PAUaudioFormat_t@@@Z
 82740918   3 MULTI  RESOLVED ?GetMixBufferSize@idAudioHardwareXenon@@UAAHXZ
 827409a8   1 MULTI  RESOLVED ??0idAudioHardware@@QAA@XZ
 827409a8   1 MULTI  RESOLVED ??1idAudioHardware@@UAA@XZ
@@ -2486,7 +2483,6 @@
 828b3758   3 MULTI  RESOLVED ?ListValues_f@idDict@@SAXABVidCmdArgs@@@Z
 828b3970   3 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828b4a10  51 NONE   CALLED   ?Copy@idDict@@QAAXABV1@@Z
-828c0e08   3 NONE   CALLED   ?HH_DeformPod@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c11a8   3 NONE   RESOLVED ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c2418   3 NONE   CALLED   ?HH_DeformWindBlast@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c32a0   3 MULTI  RESOLVED ?SetDefaults@hhTabControlWindow@@UAAXXZ
@@ -2524,7 +2520,6 @@
 828e7580   9 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
 828e76f0  38 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
 828e8168   3 MULTI  RESOLVED ?ToAngularVelocity@idMat3@@QBA?AVidVec3@@XZ
-828effe8   3 NONE   CALLED   ?ClippedProjectionBounds@idFrustum@@QBA_NABV1@ABVidBox@@AAVidBounds@@@Z
 828f1eb8   9 NONE   CALLED   ?BoundsForPointRotation@@YA?AVidBounds@@ABVidVec3@@ABVidRotation@@@Z
 828f7608  27 NONE   RESOLVED ?R_MirrorVector@@YAXVidVec3@@PAUorientation_t@@1AAV1@@Z
 828f82e8   0 ?      PAIRED   ?R_PortalRender@@YAXPAUdrawSurf_s@@PAUtextureStage_t@@_N@Z

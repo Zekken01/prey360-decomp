@@ -278,7 +278,7 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 	indexes[3] = 2;
 	indexes[4] = 0;
 	indexes[5] = 1;
-	verts[0].xyz[0] = x;
+	verts[0].xyz.x = x;
 	verts[0].xyz[1] = y;
 	verts[0].xyz[2] = 0;
 	verts[0].st[0] = s1;

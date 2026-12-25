@@ -1234,7 +1234,7 @@ bool hhMonsterAI::UpdateAnimationControllers( void ) {
 			// JRMMERGE_GRAVAXIS - What about GetGravAxis() are we still using/needing that?
 			GetJointWorldTransform( focusJoint, gameLocal.time, eyepos, axis );
 		}
-		eyeOffset.z = eyepos.z - physicsObj.GetOrigin().z;
+		eyeOffset[2] = eyepos.z - physicsObj.GetOrigin().z;
 	} else {
 		eyepos = GetEyePosition();
 	}

@@ -1061,3 +1061,18 @@ instructions are now the same operations in the same order. What did it:
 - `HandleSaveGameMenuCommand`: five spots are left, all operand orders. One more pointer variable before `deleteGame` fixes three of
   them and breaks the five after it, so retail has one more there and one fewer behind it.
 - `tools/variants.py`: `multi()` tests variants of many functions in the same whole-program links.
+
+### Libraries in the link, and forms of access
+
+- The reference link now takes the XDK libraries in (`tools/match.py`). Without them the linker thinks that only our code calls
+  the C++ library's string functions and specialises them; eight rows of the open list were only that.
+- The two XDK sample functions and `idAudioBufferXenon`'s constructor: plain fields first, then the channel map as initialised
+  arrays, then the rest. Search the order of the fields with the arrays as one block.
+- **How a component is read matters.** `v[0]` goes through `operator[]` and leaves a reference behind that `v.x` does not.
+  One such change made `ClippedProjectionBounds` (5.7 KB) equal and took `GetObstacles` from 30+66 to 0+2 and
+  `hhMonsterAI::UpdateAnimationControllers` from 19+144 to 0+1. `a += b` and `a.Append( b )` differ in the same way
+  (`idWindow::HandleEvent` 8+15 to 0+2). Plain values and value parameters leave nothing behind.
+- What an inlined function looks like inside does not matter for `idStr::Append`; how it is called does.
+- `tools/callforms.py` toggles these forms: `-climb` in a small link, `-whole -climb` in whole-program links.
+- `BoundsInAreasStack`: only mixed forms come close (0+2 with `maxs[0] - center[0]` and `maxs[1]`), so the real source is another.
+- `UploadCubeTexture`: one instruction is left, retail's `mullw.` for the loop count `size * size`; about 50 forms fail.

@@ -159,4 +159,4 @@ def multi(experiments, jobs=5, show=0):
         for (t, n), r in bad.items():
             if t == s: print('   %-26s %s' % (n, r))
     sys.stdout.flush()
-    return R
+    return {(s, n): res[k + 1][i] for i, (s, va, f, V) in enumerate(E) for k, (n, e) in enumerate(V)} | {(s, 'base'): res[0][i] for i, (s, va, f, V) in enumerate(E)}
