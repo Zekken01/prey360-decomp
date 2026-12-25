@@ -777,498 +777,6 @@ void vxRenderDevice::DumpTexture( idStr path, idImage *image ) {
 }
 
 /*
-===============================================================================
-
-	Start up
-
-===============================================================================
-*/
-
-/*
-================
-vxRenderDevice::CreateDevice
-================
-*/
-void vxRenderDevice::CreateDevice( void ) {
-	unknown00 = 1;
-	depthBias = 0.0f;
-	slopeScaleDepthBias = 0.0f;
-	unknown04 = 0;
-	device = NULL;
-	vertexDecl = NULL;
-	unknownDecl5CC = NULL;
-	unknown18 = 13;
-	unknown1C = 0;
-	frameNumber = 0;
-	vertexColorEnabled = 1;
-	unknown34 = 0;
-	textureEnabled = 0;
-	unknown3C = 0;
-	unknown5D0 = false;
-	unknownTexture5D4 = NULL;
-	unknownTexture5DC = NULL;
-	unknownSurface5E0 = NULL;
-	unknownTexture5D8 = NULL;
-	resolveTexture = NULL;
-	unknown40 = false;
-	unknownVertexShader604 = NULL;
-	unknownVertexShader608 = NULL;
-	unknownPixelShader60C = NULL;
-	unknownPixelShader610 = NULL;
-	unknownPixelShader614 = NULL;
-	videoVertexShader = NULL;
-	videoPixelShader = NULL;
-	unknownPixelShader3FBC = NULL;
-	numShaders = 0;
-	SetVertexShaderIndex( -1 );
-	SetPixelShaderIndex( -1 );
-	unknown50 = false;
-	width = 0;
-	height = 0;
-	numTextures = 0;
-	numTexturesNot4A = 0;
-	numTextures4A = 0;
-	unknown80 = 0;
-	numTextures49 = 0;
-	textureMemory = 0;
-	textureMemory49 = 0;
-	polygonOffsetEnabled = 0;
-	projectionChanged = 1;
-	vertexStreamMemory = 0;
-	numVertexStreams = 0;
-	indexStreamMemory = 0;
-	numIndexStreams = 0;
-	quadBuffer = NULL;
-	viewportWidth = 640;
-	viewportHeight = 480;
-	pixelCountFrames = 0;
-	pixelCount = 0;
-	shadersDisabled = false;
-	unknown43 = 1;
-	loadingScreenActive = false;
-	memset( vertexBuffers, 0, sizeof( vertexBuffers ) );
-	memset( indexBuffers, 0, sizeof( indexBuffers ) );
-	memset( shadowBuffers, 0, sizeof( shadowBuffers ) );
-	memset( batchIndexBuffers, 0, sizeof( batchIndexBuffers ) );
-	vertexCurrent = 0;
-	vertexCount = 0;
-	indexCurrent = 0;
-	indexCount = 0;
-	shadowCurrent = 0;
-	shadowCount = 0;
-	batchIndexCurrent = 0;
-	batchIndexCount = 0;
-	batchIndexPercent = 0.0f;
-	vertexPercent = 0.0f;
-	indexPercent = 0.0f;
-	shadowPercent = 0.0f;
-	dynamicResizing = true;
-	vertexPeakReached = false;
-	indexPeakReached = false;
-	shadowPeakReached = false;
-	batchIndexPeakReached = false;
-	batchIndexLocked = 0;
-	batchIndexBufferSize = 0;
-	vertexLocked = 0;
-	vertexBufferSize = 0;
-	vertexMapped = NULL;
-	vertexCapacity = 0;
-	indexLocked = 0;
-	indexBufferSize = 0;
-	indexMapped = NULL;
-	indexCapacity = 0;
-	shadowLocked = 0;
-	shadowBufferSize = 0;
-	shadowCapacity = 0;
-	shadowMapped = NULL;
-	material = NULL;
-	videoTexture = NULL;
-
-	renderSettings.unknown0C = 1;
-	renderSettings.unknown10 = 1;
-	renderSettings.unknown14 = 1;
-	renderSettings.unknown04 = 1;
-	renderSettings.unknown18 = 1;
-	renderSettings.unknown1C = 1;
-	renderSettings.unknown28 = 0xFFFFFF;
-	renderSettings.unknown2C = 6;
-	renderSettings.unmanagedStates = 0;
-	renderSettings.stencilTesting = 1;
-	renderSettings.unknown3C = 0;
-	renderSettings.useScissor = 1;
-	renderSettings.unknown44 = 0;
-	renderSettings.unknown48 = 1;
-	renderSettings.unknown4C = 0;
-	renderSettings.unknown50 = 0;
-	renderSettings.unknown24 = 1;
-	renderSettings.unknown94 = 1;
-	renderSettings.unknown6C = 0;
-	renderSettings.unknown70 = 0;
-	renderSettings.unknown98 = 1;
-	renderSettings.unknown54 = 0;
-	renderSettings.unknown1C4 = 5;
-	renderSettings.unknown1C8 = 0;
-	renderSettings.unknownA0 = 0;
-	backEndCache.unknown64 = 0;
-	backEndCache.unknown68 = 0;
-	backEndCache.unknown6C = 0;
-	backEndCache.unknown78 = 0.0f;
-	backEndCache.unknown74 = 0.0f;
-	backEndCache.slopeScaleDepthBias = 0.0f;
-	backEndCache.depthBias = 0.0f;
-	backEndCache.brightness = 0.0f;
-	backEndCache.unknown70 = 0;
-	backEndCache.gamma = 0.0f;
-	renderSettings.unknown58 = 0;
-	renderSettings.useIndexBatches = 1;
-	renderSettings.useGuiBuffers = 1;
-	renderSettings.unknown68 = 0;
-	renderSettings.unknown64 = 0;
-	renderSettings.dumpTextures = 0;
-	renderSettings.unknown84 = 1;
-	renderSettings.unknown124 = 0;
-	renderSettings.unknownStrE4 = "";
-	renderSettings.unknown78 = 0;
-	renderSettings.unknown7C = 0;
-	renderSettings.unknown8C = 1;
-	renderSettings.unknown90 = 0;
-	renderSettings.unknown12C = idVec4( 1.0f, 1.0f, 1.0f, 0.8f );
-	renderSettings.overrideClearColor = 0;
-	renderSettings.clearColor = 0;
-	renderSettings.unknown9C = 0;
-	renderSettings.multisample = true;
-	unknownStr84 = "";
-	vertexColor[2] = 0.0f;
-	vertexColor[1] = 0.0f;
-	vertexColor[0] = 0.0f;
-	vertexColor[3] = 1.0f;
-	xenonFrameStats.unknown00 = 0;
-	sprintf( renderSettings.description, "Render States:\nEngine Managed : %i\nStencil Testing : %i", !renderSettings.unmanagedStates, renderSettings.stencilTesting );
-	renderSettings.unknown38 = 1;
-	renderSettings.fillMode = D3DFILL_SOLID;
-	unknown04 = 1;
-
-	XVIDEO_MODE mode;
-	XGetVideoMode( &mode );
-	if ( mode.dwDisplayHeight > 768 ) {
-		if ( mode.dwDisplayWidth >= 1280 ) {
-			mode.fIsWideScreen = TRUE;
-			glConfig.vidWidth = 1280;
-			glConfig.vidHeight = 768;
-		}
-	} else {
-		glConfig.vidWidth = mode.dwDisplayWidth;
-		glConfig.vidHeight = mode.dwDisplayHeight;
-	}
-	r_aspectRatio.SetInteger( mode.fIsWideScreen );
-	aspectRatio = r_aspectRatio.GetInteger();
-
-	D3DPRESENT_PARAMETERS parms;
-	memset( &parms, 0, sizeof( parms ) );
-	parms.BackBufferWidth = glConfig.vidWidth;
-	parms.BackBufferHeight = glConfig.vidHeight;
-	parms.BackBufferFormat = D3DFMT_X8R8G8B8;
-	parms.BackBufferCount = 1;
-	unknown5E8 = false;
-	if ( glConfig.vidWidth <= 848 ) {
-		parms.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
-		unknown5E8 = true;
-	} else {
-		parms.MultiSampleType = D3DMULTISAMPLE_NONE;
-	}
-	parms.MultiSampleQuality = 0;
-	parms.Windowed = FALSE;
-	parms.SwapEffect = D3DSWAPEFFECT_DISCARD;
-	parms.EnableAutoDepthStencil = TRUE;
-	parms.AutoDepthStencilFormat = D3DFMT_D24S8;
-	parms.PresentationInterval = D3DPRESENT_INTERVAL_TWO;
-	if ( Direct3D_CreateDevice( 0, D3DDEVTYPE_HAL, (void *)unknown14, 0, &parms, &device ) != D3D_OK || !device ) {
-		common->Warning( "--- Venom --- D3DCreateDevice() failed" );
-	}
-	width = parms.BackBufferWidth;
-	height = parms.BackBufferHeight;
-	viewportWidth = parms.BackBufferWidth;
-	viewportHeight = parms.BackBufferHeight;
-	InitializeCriticalSection( &deviceOwnershipLock );
-	deviceThreadOwnership = true;
-	ownerThreadId = 0;
-	threadOwned = false;
-	AcquireThreadOwnership( 0 );
-}
-
-/*
-================
-vxRenderDevice::ReadLine
-
-The next line of text without its line end; false at the end.
-================
-*/
-bool vxRenderDevice::ReadLine( idStr &text, int &offset, idStr &line ) {
-	int length = 0;
-
-	line.Empty();
-	if ( text.Length() >= offset ) {
-		while ( text[offset] == '\n' || text[offset] == '\r' ) {
-			offset++;
-		}
-		while ( text[offset] != '\n' && offset < text.Length() ) {
-			line += text[offset];
-			length++;
-			offset++;
-		}
-		if ( length > 0 ) {
-			line[length - 1] = '\0';
-			offset++;
-			return true;
-		}
-	}
-	return false;
-}
-
-/*
-================
-vxRenderDevice::ClearPrecacheLists
-
-The names of what a map needs are collected again while it loads.
-================
-*/
-int vxRenderDevice::ClearPrecacheLists( const idStr &map ) {
-	globalImages->ClearPrecacheList();
-	renderModelManager->ClearPrecacheList();
-	collisionModelManager->VenomClearNames();
-	uiManager->VenomClearNames();
-	return 0;
-}
-
-/*
-================
-vxRenderDevice::Present
-================
-*/
-void vxRenderDevice::Present( void ) {
-	if ( !unknown40 ) {
-		common->Warning( "--- Venom --- Didn't begin scene!!!" );
-	}
-	if ( videoTexture ) {
-		videoTexture->Draw( 0 );
-	}
-	if ( unknown5D0 ) {
-		ResolveTo( 2 );
-	}
-	unknown40 = false;
-	device->GpuDisownVertexShaderConstantF( 40, 4 );
-	device->GpuDisownVertexShaderConstantF( 32, 4 );
-	device->GpuDisownVertexShaderConstantF( 28, 4 );
-	device->GpuDisownPixelShaderConstantF( 12, 20 );
-	if ( !unknown5D0 ) {
-		device->Present( NULL, NULL, NULL, NULL );
-	} else {
-		unknown5D0 = false;
-	}
-
-	if ( pixelCountFrames ) {
-		__int64 pixels = pixelCount;
-		pixels <<= 6;
-		sprintf( pixelCountBuffer, "%d\n%I64d\n%I64d", pixelCountFrames, pixels, pixels / pixelCountFrames );
-		pixelCountText = pixelCountBuffer;
-	}
-	pixelCount = 0;
-	pixelCountFrames = 0;
-}
-
-/*
-================
-vxRenderDevice::SetOrtho
-
-qglOrtho, but the depth range is always 0 to 1.
-================
-*/
-void vxRenderDevice::SetOrtho( float left, float right, float bottom, float top, float zNear, float zFar ) {
-	D3DXMATRIX m;
-
-	XMemSet( &m, 0, sizeof( m ) );
-	m._11 = 2.0f;
-	m._22 = 2.0f;
-	m._33 = -1.0f;
-	m._14 = -1.0f;
-	m._24 = 1.0f;
-	m._34 = -0.0f;
-	SetProjectionMatrix( (const float *)&m );
-}
-
-/*
-================
-vxRenderDevice::PlayVideo
-
-Plays a video to its end, until a button is pressed (once it has run for skipTime seconds). The
-guide can take over or give back the music meanwhile.
-================
-*/
-void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bool muted ) {
-	if ( renderDevice.presentDisabled ) {
-		renderDevice.AcquireThreadOwnership( 0 );
-	}
-	videoMuted = muted;
-	IXMediaXmvPlayer *player = renderDevice.OpenVideo( path );
-	if ( !player ) {
-		if ( renderDevice.presentDisabled ) {
-			renderDevice.ReleaseThreadOwnership( 0 );
-		}
-		return;
-	}
-	videoSkipTime = skipTime;
-	HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
-	while ( !renderDevice.DrawVideoFrame( player ) ) {
-		if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
-			break;
-		}
-		DWORD id;
-		ULONG_PTR param;
-		while ( XNotifyGetNext( listener, 0, &id, &param ) ) {
-			if ( id == XN_XMP_PLAYBACKCONTROLLERCHANGED ) {
-				if ( param ) {
-					videoVoice->SetVolume( 1.0f );
-					cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 1.0f );
-				} else {
-					videoVoice->SetVolume( 0.0f );
-					cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 0.0f );
-				}
-			}
-		}
-	}
-	renderDevice.CloseVideo( player );
-	CloseHandle( listener );
-	if ( renderDevice.presentDisabled ) {
-		renderDevice.ReleaseThreadOwnership( 0 );
-	}
-}
-
-/*
-================
-vxRenderDevice::DrawBlurred
-
-Copies the bound texture into the 256x256 target and binds the result; draw also shows it.
-================
-*/
-void vxRenderDevice::DrawBlurred( int pass ) {
-	D3DSurface *backBuffer;
-
-	SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
-	samplerStates[0][3] = D3DTADDRESS_CLAMP;
-	device->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );
-	samplerStates[0][4] = D3DTADDRESS_CLAMP;
-	device->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
-	SetFixedVertexShader();
-	SetFixedPixelShader();
-	SetVertexDecl();
-	ApplyTransforms();
-	ApplyRenderStates();
-	device->GetRenderTarget( 0, &backBuffer );
-	device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
-	device->SetRenderTarget( 0, unknownSurface5E0 );
-	DrawQuad();
-	device->Resolve( 0, NULL, unknownTexture5DC, NULL, 0, 0, NULL, 0.0f, 0, NULL );
-	device->SetRenderTarget( 0, backBuffer );
-	backBuffer->Release();
-	device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
-	device->SetTexture( 0, unknownTexture5DC );
-	backEndCache.boundTextures[0] = unknownTexture5DC;
-	if ( pass == 1 ) {
-		DrawFullScreenQuad();
-	}
-	SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
-}
-
-/*
-================
-vxVideoTexture::Draw
-
-Decodes the next frame and draws it into the texture.
-================
-*/
-void vxVideoTexture::Draw( int unused ) {
-	do {	// keeps the function whole, as in SetPolygonOffset
-		if ( stopped ) {
-			break;
-		}
-
-		D3DDevice *device = renderDevice.device;
-		device->SetTexture( 0, NULL );
-		backEndCache.boundTextures[0] = NULL;
-		device->SetTexture( 1, NULL );
-		backEndCache.boundTextures[1] = NULL;
-		device->SetTexture( 2, NULL );
-		backEndCache.boundTextures[2] = NULL;
-
-		D3DLOCKED_RECT y;
-		D3DLOCKED_RECT u;
-		D3DLOCKED_RECT v;
-		yTexture->LockRect( 0, &y, NULL, 0 );
-		uTexture->LockRect( 0, &u, NULL, 0 );
-		vTexture->LockRect( 0, &v, NULL, 0 );
-
-		int ySize = descriptors[current].dwHeight * y.Pitch;
-		int uvSize = ( descriptors[current].dwHeight / 2 ) * u.Pitch;
-		XMEDIA_VIDEO_FRAME frame;
-		ZeroMemory( &frame, sizeof( frame ) );
-		frame.videoFormat = XMEDIA_VIDEO_FORMAT_I420;
-		frame.dwFlags = 0;
-		frame.lTimeToPresent = 0;
-		frame.i420.pvYBuffer = y.pBits;
-		frame.i420.pvUBuffer = u.pBits;
-		frame.i420.pvVBuffer = v.pBits;
-		frame.i420.dwYBufferSize = ySize;
-		frame.i420.dwUBufferSize = uvSize;
-		frame.i420.dwVBufferSize = uvSize;
-		frame.i420.dwYPitch = y.Pitch;
-		frame.i420.dwUPitch = u.Pitch;
-		frame.i420.dwVPitch = v.Pitch;
-		if ( FAILED( players[current]->GetNextFrame( &frame ) ) ) {
-			yTexture->UnlockRect( 0 );
-			uTexture->UnlockRect( 0 );
-			vTexture->UnlockRect( 0 );
-			return;
-		}
-		yTexture->UnlockRect( 0 );
-		uTexture->UnlockRect( 0 );
-		vTexture->UnlockRect( 0 );
-
-		device->SetTexture( 0, yTexture );
-		backEndCache.boundTextures[0] = yTexture;
-		device->SetTexture( 1, uTexture );
-		backEndCache.boundTextures[1] = uTexture;
-		device->SetTexture( 2, vTexture );
-		backEndCache.boundTextures[2] = vTexture;
-		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
-		renderDevice.cullMode = D3DCULL_NONE;
-		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-		for ( int i = 0; i < 2; i++ ) {
-			renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSU );
-			renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSV );
-			renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
-			renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
-		}
-		renderDevice.SetVertexDecl();
-		renderDevice.ApplyTransforms();
-		device->SetVertexShader( renderDevice.videoVertexShader );
-		backEndCache.vertexShader = renderDevice.videoVertexShader;
-		device->SetPixelShader( renderDevice.videoPixelShader );
-		backEndCache.pixelShader = renderDevice.videoPixelShader;
-
-		D3DSurface *backBuffer;
-		device->GetRenderTarget( 0, &backBuffer );
-		device->SetRenderTarget( 0, renderTarget );
-		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
-		renderDevice.DrawFullScreenQuad();
-		renderDevice.device->Resolve( 0, NULL, texture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
-		device->SetRenderTarget( 0, backBuffer );
-		backBuffer->Release();
-		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
-	} while ( 0 );
-}
-
-/*
 ================
 vxRenderDevice::StartVideoTexture / StopVideoTexture / SelectVideoTexture
 
@@ -1280,20 +788,6 @@ void vxRenderDevice::StartVideoTexture( const char *first, const char *second ) 
 	videoTexture->stopped = true;
 	globalImages->cinematicImage->externalTexture = true;
 	globalImages->cinematicImage->texture = videoTexture->texture;
-}
-
-void vxRenderDevice::StopVideoTexture( void ) {
-	if ( videoTexture ) {
-		delete videoTexture;
-		videoTexture = NULL;
-		backEndCache.vertexShader = NULL;
-		globalImages->cinematicImage->texture = NULL;
-		backEndCache.pixelShader = NULL;
-		SetFixedVertexShader();
-		SetFixedPixelShader();
-		backEndCache.vertexDecl = NULL;
-		SetVertexDecl();
-	}
 }
 
 /*
@@ -2074,6 +1568,512 @@ vxVideoTexture::~vxVideoTexture( void ) {
 	}
 	if ( vTexture ) {
 		vTexture->Release();
+	}
+}
+
+/*
+===============================================================================
+
+	Start up
+
+===============================================================================
+*/
+
+/*
+================
+vxRenderDevice::CreateDevice
+================
+*/
+void vxRenderDevice::CreateDevice( void ) {
+	unknown00 = 1;
+	depthBias = 0.0f;
+	slopeScaleDepthBias = 0.0f;
+	unknown04 = 0;
+	device = NULL;
+	vertexDecl = NULL;
+	unknownDecl5CC = NULL;
+	unknown18 = 13;
+	unknown1C = 0;
+	frameNumber = 0;
+	vertexColorEnabled = 1;
+	unknown34 = 0;
+	textureEnabled = 0;
+	unknown3C = 0;
+	unknown5D0 = false;
+	unknownTexture5D4 = NULL;
+	unknownTexture5DC = NULL;
+	unknownSurface5E0 = NULL;
+	unknownTexture5D8 = NULL;
+	resolveTexture = NULL;
+	unknown40 = false;
+	unknownVertexShader604 = NULL;
+	unknownVertexShader608 = NULL;
+	unknownPixelShader60C = NULL;
+	unknownPixelShader610 = NULL;
+	unknownPixelShader614 = NULL;
+	videoVertexShader = NULL;
+	videoPixelShader = NULL;
+	unknownPixelShader3FBC = NULL;
+	numShaders = 0;
+	SetVertexShaderIndex( -1 );
+	SetPixelShaderIndex( -1 );
+	unknown50 = false;
+	width = 0;
+	height = 0;
+	numTextures = 0;
+	numTexturesNot4A = 0;
+	numTextures4A = 0;
+	unknown80 = 0;
+	numTextures49 = 0;
+	textureMemory = 0;
+	textureMemory49 = 0;
+	polygonOffsetEnabled = 0;
+	projectionChanged = 1;
+	vertexStreamMemory = 0;
+	numVertexStreams = 0;
+	indexStreamMemory = 0;
+	numIndexStreams = 0;
+	quadBuffer = NULL;
+	viewportWidth = 640;
+	viewportHeight = 480;
+	pixelCountFrames = 0;
+	pixelCount = 0;
+	shadersDisabled = false;
+	unknown43 = 1;
+	loadingScreenActive = false;
+	memset( vertexBuffers, 0, sizeof( vertexBuffers ) );
+	memset( indexBuffers, 0, sizeof( indexBuffers ) );
+	memset( shadowBuffers, 0, sizeof( shadowBuffers ) );
+	memset( batchIndexBuffers, 0, sizeof( batchIndexBuffers ) );
+	vertexCurrent = 0;
+	vertexCount = 0;
+	indexCurrent = 0;
+	indexCount = 0;
+	shadowCurrent = 0;
+	shadowCount = 0;
+	batchIndexCurrent = 0;
+	batchIndexCount = 0;
+	batchIndexPercent = 0.0f;
+	vertexPercent = 0.0f;
+	indexPercent = 0.0f;
+	shadowPercent = 0.0f;
+	dynamicResizing = true;
+	vertexPeakReached = false;
+	indexPeakReached = false;
+	shadowPeakReached = false;
+	batchIndexPeakReached = false;
+	batchIndexLocked = 0;
+	batchIndexBufferSize = 0;
+	vertexLocked = 0;
+	vertexBufferSize = 0;
+	vertexMapped = NULL;
+	vertexCapacity = 0;
+	indexLocked = 0;
+	indexBufferSize = 0;
+	indexMapped = NULL;
+	indexCapacity = 0;
+	shadowLocked = 0;
+	shadowBufferSize = 0;
+	shadowCapacity = 0;
+	shadowMapped = NULL;
+	material = NULL;
+	videoTexture = NULL;
+
+	renderSettings.unknown0C = 1;
+	renderSettings.unknown10 = 1;
+	renderSettings.unknown14 = 1;
+	renderSettings.unknown04 = 1;
+	renderSettings.unknown18 = 1;
+	renderSettings.unknown1C = 1;
+	renderSettings.unknown28 = 0xFFFFFF;
+	renderSettings.unknown2C = 6;
+	renderSettings.unmanagedStates = 0;
+	renderSettings.stencilTesting = 1;
+	renderSettings.unknown3C = 0;
+	renderSettings.useScissor = 1;
+	renderSettings.unknown44 = 0;
+	renderSettings.unknown48 = 1;
+	renderSettings.unknown4C = 0;
+	renderSettings.unknown50 = 0;
+	renderSettings.unknown24 = 1;
+	renderSettings.unknown94 = 1;
+	renderSettings.unknown6C = 0;
+	renderSettings.unknown70 = 0;
+	renderSettings.unknown98 = 1;
+	renderSettings.unknown54 = 0;
+	renderSettings.unknown1C4 = 5;
+	renderSettings.unknown1C8 = 0;
+	renderSettings.unknownA0 = 0;
+	backEndCache.unknown64 = 0;
+	backEndCache.unknown68 = 0;
+	backEndCache.unknown6C = 0;
+	backEndCache.unknown78 = 0.0f;
+	backEndCache.unknown74 = 0.0f;
+	backEndCache.slopeScaleDepthBias = 0.0f;
+	backEndCache.depthBias = 0.0f;
+	backEndCache.brightness = 0.0f;
+	backEndCache.unknown70 = 0;
+	backEndCache.gamma = 0.0f;
+	renderSettings.unknown58 = 0;
+	renderSettings.useIndexBatches = 1;
+	renderSettings.useGuiBuffers = 1;
+	renderSettings.unknown68 = 0;
+	renderSettings.unknown64 = 0;
+	renderSettings.dumpTextures = 0;
+	renderSettings.unknown84 = 1;
+	renderSettings.unknown124 = 0;
+	renderSettings.unknownStrE4 = "";
+	renderSettings.unknown78 = 0;
+	renderSettings.unknown7C = 0;
+	renderSettings.unknown8C = 1;
+	renderSettings.unknown90 = 0;
+	renderSettings.unknown12C = idVec4( 1.0f, 1.0f, 1.0f, 0.8f );
+	renderSettings.overrideClearColor = 0;
+	renderSettings.clearColor = 0;
+	renderSettings.unknown9C = 0;
+	renderSettings.multisample = true;
+	unknownStr84 = "";
+	vertexColor[2] = 0.0f;
+	vertexColor[1] = 0.0f;
+	vertexColor[0] = 0.0f;
+	vertexColor[3] = 1.0f;
+	xenonFrameStats.unknown00 = 0;
+	sprintf( renderSettings.description, "Render States:\nEngine Managed : %i\nStencil Testing : %i", !renderSettings.unmanagedStates, renderSettings.stencilTesting );
+	renderSettings.unknown38 = 1;
+	renderSettings.fillMode = D3DFILL_SOLID;
+	unknown04 = 1;
+
+	XVIDEO_MODE mode;
+	XGetVideoMode( &mode );
+	if ( mode.dwDisplayHeight > 768 ) {
+		if ( mode.dwDisplayWidth >= 1280 ) {
+			mode.fIsWideScreen = TRUE;
+			glConfig.vidWidth = 1280;
+			glConfig.vidHeight = 768;
+		}
+	} else {
+		glConfig.vidWidth = mode.dwDisplayWidth;
+		glConfig.vidHeight = mode.dwDisplayHeight;
+	}
+	r_aspectRatio.SetInteger( mode.fIsWideScreen );
+	aspectRatio = r_aspectRatio.GetInteger();
+
+	D3DPRESENT_PARAMETERS parms;
+	memset( &parms, 0, sizeof( parms ) );
+	parms.BackBufferWidth = glConfig.vidWidth;
+	parms.BackBufferHeight = glConfig.vidHeight;
+	parms.BackBufferFormat = D3DFMT_X8R8G8B8;
+	parms.BackBufferCount = 1;
+	unknown5E8 = false;
+	if ( glConfig.vidWidth <= 848 ) {
+		parms.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
+		unknown5E8 = true;
+	} else {
+		parms.MultiSampleType = D3DMULTISAMPLE_NONE;
+	}
+	parms.MultiSampleQuality = 0;
+	parms.Windowed = FALSE;
+	parms.SwapEffect = D3DSWAPEFFECT_DISCARD;
+	parms.EnableAutoDepthStencil = TRUE;
+	parms.AutoDepthStencilFormat = D3DFMT_D24S8;
+	parms.PresentationInterval = D3DPRESENT_INTERVAL_TWO;
+	if ( Direct3D_CreateDevice( 0, D3DDEVTYPE_HAL, (void *)unknown14, 0, &parms, &device ) != D3D_OK || !device ) {
+		common->Warning( "--- Venom --- D3DCreateDevice() failed" );
+	}
+	width = parms.BackBufferWidth;
+	height = parms.BackBufferHeight;
+	viewportWidth = parms.BackBufferWidth;
+	viewportHeight = parms.BackBufferHeight;
+	InitializeCriticalSection( &deviceOwnershipLock );
+	deviceThreadOwnership = true;
+	ownerThreadId = 0;
+	threadOwned = false;
+	AcquireThreadOwnership( 0 );
+}
+
+/*
+================
+vxRenderDevice::ReadLine
+
+The next line of text without its line end; false at the end.
+================
+*/
+bool vxRenderDevice::ReadLine( idStr &text, int &offset, idStr &line ) {
+	int length = 0;
+
+	line.Empty();
+	if ( text.Length() >= offset ) {
+		while ( text[offset] == '\n' || text[offset] == '\r' ) {
+			offset++;
+		}
+		while ( text[offset] != '\n' && offset < text.Length() ) {
+			line += text[offset];
+			length++;
+			offset++;
+		}
+		if ( length > 0 ) {
+			line[length - 1] = '\0';
+			offset++;
+			return true;
+		}
+	}
+	return false;
+}
+
+/*
+================
+vxRenderDevice::ClearPrecacheLists
+
+The names of what a map needs are collected again while it loads.
+================
+*/
+int vxRenderDevice::ClearPrecacheLists( const idStr &map ) {
+	globalImages->ClearPrecacheList();
+	renderModelManager->ClearPrecacheList();
+	collisionModelManager->VenomClearNames();
+	uiManager->VenomClearNames();
+	return 0;
+}
+
+/*
+================
+vxRenderDevice::Present
+================
+*/
+void vxRenderDevice::Present( void ) {
+	if ( !unknown40 ) {
+		common->Warning( "--- Venom --- Didn't begin scene!!!" );
+	}
+	if ( videoTexture ) {
+		videoTexture->Draw( 0 );
+	}
+	if ( unknown5D0 ) {
+		ResolveTo( 2 );
+	}
+	unknown40 = false;
+	device->GpuDisownVertexShaderConstantF( 40, 4 );
+	device->GpuDisownVertexShaderConstantF( 32, 4 );
+	device->GpuDisownVertexShaderConstantF( 28, 4 );
+	device->GpuDisownPixelShaderConstantF( 12, 20 );
+	if ( !unknown5D0 ) {
+		device->Present( NULL, NULL, NULL, NULL );
+	} else {
+		unknown5D0 = false;
+	}
+
+	if ( pixelCountFrames ) {
+		__int64 pixels = pixelCount;
+		pixels <<= 6;
+		sprintf( pixelCountBuffer, "%d\n%I64d\n%I64d", pixelCountFrames, pixels, pixels / pixelCountFrames );
+		pixelCountText = pixelCountBuffer;
+	}
+	pixelCount = 0;
+	pixelCountFrames = 0;
+}
+
+/*
+================
+vxRenderDevice::SetOrtho
+
+qglOrtho, but the depth range is always 0 to 1.
+================
+*/
+void vxRenderDevice::SetOrtho( float left, float right, float bottom, float top, float zNear, float zFar ) {
+	D3DXMATRIX m;
+
+	XMemSet( &m, 0, sizeof( m ) );
+	m._11 = 2.0f;
+	m._22 = 2.0f;
+	m._33 = -1.0f;
+	m._14 = -1.0f;
+	m._24 = 1.0f;
+	m._34 = -0.0f;
+	SetProjectionMatrix( (const float *)&m );
+}
+
+/*
+================
+vxRenderDevice::PlayVideo
+
+Plays a video to its end, until a button is pressed (once it has run for skipTime seconds). The
+guide can take over or give back the music meanwhile.
+================
+*/
+void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bool muted ) {
+	if ( renderDevice.presentDisabled ) {
+		renderDevice.AcquireThreadOwnership( 0 );
+	}
+	videoMuted = muted;
+	IXMediaXmvPlayer *player = renderDevice.OpenVideo( path );
+	if ( !player ) {
+		if ( renderDevice.presentDisabled ) {
+			renderDevice.ReleaseThreadOwnership( 0 );
+		}
+		return;
+	}
+	videoSkipTime = skipTime;
+	HANDLE listener = XNotifyCreateListener( XNOTIFY_XMP );
+	while ( !renderDevice.DrawVideoFrame( player ) ) {
+		if ( renderDevice.StartPressed() && videoTime > videoSkipTime ) {
+			break;
+		}
+		DWORD id;
+		ULONG_PTR param;
+		while ( XNotifyGetNext( listener, 0, &id, &param ) ) {
+			if ( id == XN_XMP_PLAYBACKCONTROLLERCHANGED ) {
+				if ( param ) {
+					videoVoice->SetVolume( 1.0f );
+					cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 1.0f );
+				} else {
+					videoVoice->SetVolume( 0.0f );
+					cvarSystem->SetCVarFloat( "s_XMPVolumeMod", 0.0f );
+				}
+			}
+		}
+	}
+	renderDevice.CloseVideo( player );
+	CloseHandle( listener );
+	if ( renderDevice.presentDisabled ) {
+		renderDevice.ReleaseThreadOwnership( 0 );
+	}
+}
+
+/*
+================
+vxRenderDevice::DrawBlurred
+
+Copies the bound texture into the 256x256 target and binds the result; draw also shows it.
+================
+*/
+void vxRenderDevice::DrawBlurred( int pass ) {
+	D3DSurface *backBuffer;
+
+	SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+	samplerStates[0][3] = D3DTADDRESS_CLAMP;
+	device->SetSamplerState( 0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP );
+	samplerStates[0][4] = D3DTADDRESS_CLAMP;
+	device->SetSamplerState( 0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP );
+	SetFixedVertexShader();
+	SetFixedPixelShader();
+	SetVertexDecl();
+	ApplyTransforms();
+	ApplyRenderStates();
+	device->GetRenderTarget( 0, &backBuffer );
+	device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
+	device->SetRenderTarget( 0, unknownSurface5E0 );
+	DrawQuad();
+	device->Resolve( 0, NULL, unknownTexture5DC, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+	device->SetRenderTarget( 0, backBuffer );
+	backBuffer->Release();
+	device->SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+	device->SetTexture( 0, unknownTexture5DC );
+	backEndCache.boundTextures[0] = unknownTexture5DC;
+	if ( pass == 1 ) {
+		DrawFullScreenQuad();
+	}
+	SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+}
+
+/*
+================
+vxVideoTexture::Draw
+
+Decodes the next frame and draws it into the texture.
+================
+*/
+void vxVideoTexture::Draw( int unused ) {
+	do {	// keeps the function whole, as in SetPolygonOffset
+		if ( stopped ) {
+			break;
+		}
+
+		D3DDevice *device = renderDevice.device;
+		device->SetTexture( 0, NULL );
+		backEndCache.boundTextures[0] = NULL;
+		device->SetTexture( 1, NULL );
+		backEndCache.boundTextures[1] = NULL;
+		device->SetTexture( 2, NULL );
+		backEndCache.boundTextures[2] = NULL;
+
+		D3DLOCKED_RECT y;
+		D3DLOCKED_RECT u;
+		D3DLOCKED_RECT v;
+		yTexture->LockRect( 0, &y, NULL, 0 );
+		uTexture->LockRect( 0, &u, NULL, 0 );
+		vTexture->LockRect( 0, &v, NULL, 0 );
+
+		int ySize = descriptors[current].dwHeight * y.Pitch;
+		int uvSize = ( descriptors[current].dwHeight / 2 ) * u.Pitch;
+		XMEDIA_VIDEO_FRAME frame;
+		ZeroMemory( &frame, sizeof( frame ) );
+		frame.videoFormat = XMEDIA_VIDEO_FORMAT_I420;
+		frame.dwFlags = 0;
+		frame.lTimeToPresent = 0;
+		frame.i420.pvYBuffer = y.pBits;
+		frame.i420.pvUBuffer = u.pBits;
+		frame.i420.pvVBuffer = v.pBits;
+		frame.i420.dwYBufferSize = ySize;
+		frame.i420.dwUBufferSize = uvSize;
+		frame.i420.dwVBufferSize = uvSize;
+		frame.i420.dwYPitch = y.Pitch;
+		frame.i420.dwUPitch = u.Pitch;
+		frame.i420.dwVPitch = v.Pitch;
+		if ( FAILED( players[current]->GetNextFrame( &frame ) ) ) {
+			yTexture->UnlockRect( 0 );
+			uTexture->UnlockRect( 0 );
+			vTexture->UnlockRect( 0 );
+			return;
+		}
+		yTexture->UnlockRect( 0 );
+		uTexture->UnlockRect( 0 );
+		vTexture->UnlockRect( 0 );
+
+		device->SetTexture( 0, yTexture );
+		backEndCache.boundTextures[0] = yTexture;
+		device->SetTexture( 1, uTexture );
+		backEndCache.boundTextures[1] = uTexture;
+		device->SetTexture( 2, vTexture );
+		backEndCache.boundTextures[2] = vTexture;
+		renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+		renderDevice.cullMode = D3DCULL_NONE;
+		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
+		for ( int i = 0; i < 2; i++ ) {
+			renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSU );
+			renderDevice.SetSamplerState( i, D3DTADDRESS_CLAMP, D3DSAMP_ADDRESSV );
+			renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MAGFILTER );
+			renderDevice.SetSamplerState( i, D3DTEXF_LINEAR, D3DSAMP_MINFILTER );
+		}
+		renderDevice.SetVertexDecl();
+		renderDevice.ApplyTransforms();
+		device->SetVertexShader( renderDevice.videoVertexShader );
+		backEndCache.vertexShader = renderDevice.videoVertexShader;
+		device->SetPixelShader( renderDevice.videoPixelShader );
+		backEndCache.pixelShader = renderDevice.videoPixelShader;
+
+		D3DSurface *backBuffer;
+		device->GetRenderTarget( 0, &backBuffer );
+		device->SetRenderTarget( 0, renderTarget );
+		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, FALSE );
+		renderDevice.DrawFullScreenQuad();
+		renderDevice.device->Resolve( 0, NULL, texture, NULL, 0, 0, NULL, 0.0f, 0, NULL );
+		device->SetRenderTarget( 0, backBuffer );
+		backBuffer->Release();
+		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
+	} while ( 0 );
+}
+
+void vxRenderDevice::StopVideoTexture( void ) {
+	if ( videoTexture ) {
+		delete videoTexture;
+		videoTexture = NULL;
+		backEndCache.vertexShader = NULL;
+		globalImages->cinematicImage->texture = NULL;
+		backEndCache.pixelShader = NULL;
+		SetFixedVertexShader();
+		SetFixedPixelShader();
+		backEndCache.vertexDecl = NULL;
+		SetVertexDecl();
 	}
 }
 

@@ -2343,11 +2343,7 @@ loading the actual data.
 */
 void idImageManager::BeginLevelLoad() {
 	insideLevelLoad = true;
-#ifdef _XENON
-	// XENON: images are not purged or unmarked at the start of a level load
-	return;
-#endif
-
+#ifndef _XENON	// XENON: images are not purged or unmarked at the start of a level load
 	for ( int i = 0 ; i < images.Num() ; i++ ) {
 		idImage	*image = images[ i ];
 
@@ -2362,6 +2358,7 @@ void idImageManager::BeginLevelLoad() {
 
 		image->levelLoadReferenced = false;
 	}
+#endif
 }
 
 /*

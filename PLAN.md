@@ -1194,3 +1194,10 @@ What it showed:
   constructor mentions them through `SetVertexShaderIndex( -1 )`. Calling the functions from the header instead leaves calls that
   retail has inlined, and defining the inline forms in the header links `d3d9:shader.obj` too early.
 - Small functions of eight bytes that only jump elsewhere have many equal copies; `tools/depths.py` lists them under a wrong name.
+- Order of `vxRenderDevice.cpp`: `Init`, `LoadMapBuffers` to `DumpTexture`, the group with `SetBuffer` and the drawing functions,
+  then the rest. `tools/copyorder.py` shows it: with this order all copies of the Direct3D header's static functions stand as in
+  retail, `SetOrtho` and `PlayVideo` get retail's pass, and `d3dx9` is linked in retail's order. `d3d9:shader.obj` still comes one
+  place before `d3d9:draw.obj`; that does not follow the places of the functions.
+- `idImageManager::BeginLevelLoad` only sets its flag. The purge loop behind an early `return` still counted as a mention.
+- `SetTextureMatrix` and `SetModelViewMatrix` stand a pass later in retail than their source gives, and retail uses one offset
+  register for two rows. 26 forms of loading, transposing and storing, and 11 inline helpers, do not explain it.
