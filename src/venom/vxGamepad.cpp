@@ -131,6 +131,14 @@ static vxRumbleFrame_t rumbleEffects[][PAD_RUMBLE_FRAMES] = {		// 0x8298F198
 
 
 /*
+================
+vxGamepad::~vxGamepad
+================
+*/
+vxGamepad::~vxGamepad( void ) {
+}
+
+/*
 ===========
 vxGamepad::Update
 

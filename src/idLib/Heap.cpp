@@ -1083,7 +1083,7 @@ DWORD				mem_xallocAttributes16;
 
 bool				mem_attributesSet = false;	// 0x82E81D2C. As a static it changes the register order in every inlined copy
 
-static void Mem_SetAttributes( void ) {
+void Mem_SetAttributes( void ) {
 
 	if ( mem_attributesSet ) {
 		return;

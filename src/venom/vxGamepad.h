@@ -51,6 +51,7 @@ extern int			xenonPadButtonConfigs[XENON_PAD_BUTTON_CONFIGS][XENON_PAD_BUTTONS];
 class vxGamepad {
 public:
 						vxGamepad( void );				// 0x82744F98
+						~vxGamepad( void );				// empty; only the depth of Sys_ShutdownInput shows it. UNVERIFIED
 	void				Update( void );					// 0x82745078
 	void				UpdateRumble( void );			// 0x82744DF0
 	void				SetRumble( int effect, int priority );	// 0x82744D70

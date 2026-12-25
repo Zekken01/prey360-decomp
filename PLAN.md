@@ -1182,3 +1182,7 @@ What it showed:
 - The inline forms of the shader binding are defined in `vxRenderDevice.cpp`: `draw_arb2.cpp` and `draw_common.cpp` have them
   inlined, but their objects do not mention the Direct3D functions.
 - 9,316 of 9,738 data addresses are in place. 299 entries of the function table stand elsewhere (`tools/moves.py`).
+- `idMath::Fabs` calls the overloaded `fabs`, not `fabsf`. That gives four renderer functions retail's depth and made five
+  functions equal; `ConvertMAToModelSurfaces` differs since then. `vxGamepad` has a destructor (its body is unknown, taken as
+  empty), which puts the quit functions a pass later, as in retail.
+- `tools/depths.py` cuts retail's order and ours into passes and lists the functions that stand in another pass.

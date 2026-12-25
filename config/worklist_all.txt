@@ -10,7 +10,6 @@
    1    552    552 8274a0b0 ?UnlockDynamicBuffers@vxRenderDevice@@QAAXXZ
    1    984    984 82414d78 ?ReadMMIOXMA@idWaveFile@@AAAHXZ
    1   1448   1448 827a7660 ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
-   1   2224   2224 826eee08 ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
    1   2496   2496 8275eea0 ?R_ParticleDeform@@YAXPAUdrawSurf_s@@_N@Z
    1   5060   5060 8242d630 ?UpdateAnimationControllers@hhMonsterAI@@UAA_NXZ
    2     16      8 8276ceb8 ?Filter@idStr@@QBA_NPBD_N@Z
@@ -48,7 +47,6 @@
    3    508    508 827f1288 ?Reset@vxStats@@QAAX_N@Z
    3    888    888 827f43a0 ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
    3   1224   1224 8274f7b0 ?LegalScreen@vxRenderDevice@@QAAXXZ
-   3   1504   1504 826e83c0 ?Think@idAFEntity_VehicleSimple@@UAAXXZ
    3   1560   1560 827a82c8 ?GenerateImage@idImage@@QAAXPBEHHW4textureFilter_t@@_NW4textureRepeat_t@@W4textureDepth_t@@@Z
    3   1680   1688 82751be0 ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
    3   2212   2212 827e9ca0 ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
@@ -85,6 +83,7 @@
    6    448    448 82898d90 ?RayIntersection@idWinding@@QBA_NABVidPlane@@ABVidVec3@@1AAM_N@Z
    6    512    508 8274d828 ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
    6   2432   2432 82781698 ?ParseMesh@idMD5Mesh@@QAAXAAVidLexer@@HPBVidJointMat@@@Z
+   6   4972   4972 82793938 ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
    7     36     56 82828990 fmodf
    7     64     72 82126408 ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
    7     72     72 82121a18 ?push_back@?$MyArray@Upoly@@$08@@QAAXABUpoly@@@Z
@@ -137,7 +136,6 @@
   14   1044   1044 828e0968 ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
   15    156    164 827850a0 ?getI1@@YAHPAVidFile@@@Z
   15    976    976 8274e3b0 ?Draw@vxVideoTexture@@QAAXH@Z
-  15   5064   5064 8244d8e0 ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
   16     84    108 8215d310 ??0hhZone@@QAA@XZ
   16    144    204 821227f8 ?RemoveAllEntities@idMapFile@@QAAXXZ
   16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
@@ -162,8 +160,8 @@
   26   2140   2140 828dd550 ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ
   28    172    168 82158f00 ?GetPriorSiblingNode@?$idHierarchy@VidTypeInfo@@@@ABAPAV1@XZ
+  29   1800   1908 82851148 ?Error@idCommonLocal@@UAAXPBDZZ
   30    468    496 827758b0 ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
-  31   1800   1908 82851148 ?Error@idCommonLocal@@UAAXPBDZZ
   33    136     60 82775cf0 ??0hhAnim@@QAA@XZ
   34   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ

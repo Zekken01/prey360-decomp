@@ -10,7 +10,7 @@ def sources():
 def out(src): return cc.obj_path(src).replace(os.sep+cc.OBJ_DIR+os.sep,os.sep+'cg'+os.sep)
 def build(src):
     o=out(src); os.makedirs(os.path.dirname(o),exist_ok=True)
-    fl=[{'/O2':'/Od','/Ob2':'/Ob0'}.get(x,x) for x in cc.FLAGS if x not in ('/GL','/Ot','/Oi','/wd4530')]+['/EHsc','/w']
+    fl=[{'/O2':'/Od','/Ob2':'/Ob0'}.get(x,x) for x in cc.FLAGS if x not in ('/GL','/Ot','/wd4530')]+['/EHsc','/w']
     rc,t=xdk.run('cl',fl+(['/D__IDLIB__'] if os.sep+'idLib'+os.sep in os.path.abspath(src) else [])+['/Fo'+o,os.path.abspath(src)],cwd=ROOT,timeout=600)
     return src if rc else None
 VT={}   # vtable -> functions in it

@@ -451,7 +451,6 @@
 8215f320   6 MULTI  RESOLVED ?GetEyePosition@hhPlayer@@UBA?AVidVec3@@XZ
 8215f3a8   6 MULTI  RESOLVED ?GetEyeAxisAsAngles@hhPlayer@@UBA?AVidAngles@@XZ
 8215f848   0 NONE   PAIRED   ?GetVector@idDict@@QBA?AVidVec3@@PBD0@Z
-8215f848   6 MULTI  RESOLVED ?GetPortalPoint@hhPlayer@@UAA?AVidVec3@@XZ
 8215f878   2 MULTI  RESOLVED ??_GhhArtificialPlayer@@UAAPAXI@Z
 8215f878   4 MULTI  RESOLVED ??_GhhPlayer@@UAAPAXI@Z
 8215f958   3 MULTI  RESOLVED ??_GhhPokerHand@@UAAPAXI@Z
@@ -770,12 +769,16 @@
 821639a0   4 MULTI  RESOLVED ??_Gexception@std@@UAAPAXI@Z
 82163ae8   3 MULTI  RESOLVED ??_Glogic_error@std@@UAAPAXI@Z
 82163b38   1 MULTI  RESOLVED ??1length_error@std@@UAA@XZ
+82163b48   2 MULTI  RESOLVED ?_Doraise@bad_alloc@std@@MBAXXZ
+82163b48   2 MULTI  RESOLVED ?_Doraise@length_error@std@@MBAXXZ
+82163b48   5 MULTI  RESOLVED ?_Doraise@logic_error@std@@MBAXXZ
 82163b50   1 MULTI  RESOLVED ??_Elength_error@std@@UAAPAXI@Z
 82163b50   3 MULTI  RESOLVED ??_Glength_error@std@@UAAPAXI@Z
 82164810   3 MULTI  RESOLVED ??_GvxSoundEmitter@@UAAPAXI@Z
 821649c0   1 MULTI  RESOLVED ??_EidSoundEmitter@@UAAPAXI@Z
 821649c0   3 MULTI  RESOLVED ??_GidSoundEmitter@@UAAPAXI@Z
 82164a08   3 MULTI  RESOLVED ??_GidSoundShader@@UAAPAXI@Z
+82164bb0   3 MULTI  RESOLVED ??_GvxSoundSystem@@UAAPAXI@Z
 82165048   1 MULTI  RESOLVED ??_EidSoundSystem@@UAAPAXI@Z
 82165048   3 MULTI  RESOLVED ??_GidSoundSystem@@UAAPAXI@Z
 82165090   3 MULTI  RESOLVED ??_GvxSoundWorld@@UAAPAXI@Z
@@ -879,7 +882,6 @@
 8243e608   3 MULTI  RESOLVED ?LinkScriptVariables@hhMutate@@MAAXXZ
 8243fc60   3 MULTI  RESOLVED ?LinkScriptVariables@hhKeeperSimple@@UAAXXZ
 824474f0   3 MULTI  RESOLVED ?ReachedPos@hhHunterSimple@@UBA_NABVidVec3@@W4moveCommand_t@@@Z
-8244d8e0   3 NONE   CALLED   ?UpdateAnimationControllers@hhHunterSimple@@UAA_NXZ
 82458b08   3 MULTI  RESOLVED ?Gib@hhGasbagSimple@@UAAXABVidVec3@@PBD@Z
 82469138   3 NONE   CALLED   ?Think@hhCreatureX@@UAAXXZ
 8246ed80   3 MULTI  RESOLVED ?UpdateAnimationControllers@hhCrawler@@MAA_NXZ
@@ -1193,7 +1195,6 @@
 8259acc0   9 MULTI  RESOLVED ?PutToRest@idPhysics_RigidBody@@UAAXXZ
 8259c258   6 MULTI  RESOLVED ?WriteToSnapshot@idPhysics_RigidBody@@UBAXAAVidBitMsgDelta@@@Z
 8259cb70   6 MULTI  RESOLVED ?ReadFromSnapshot@idPhysics_RigidBody@@UAAXABVidBitMsgDelta@@@Z
-8259fc60   6 NONE   CALLED   ?CheckForCollisions@idPhysics_RigidBody@@MAA_NMAAUrigidBodyPState_s@@AAUtrace_s@@@Z
 825a02c0   3 MULTI  RESOLVED ?GetAxis@hhPhysics_Player@@UBAABVidMat3@@H@Z
 825a02c8   3 MULTI  RESOLVED ?GetOrigin@hhPhysics_Player@@UBAABVidVec3@@H@Z
 825a02e0   0 NONE   RESOLVED ?GetContactEpsilon@hhPhysics_Player@@IBAMXZ
@@ -1211,7 +1212,6 @@
 825aa738   3 MULTI  RESOLVED ?GetMass@idPhysics_Parametric@@UBAMH@Z
 825aa748   3 MULTI  RESOLVED ?SetMass@idPhysics_Parametric@@UAAXMH@Z
 825af7d0   3 NONE   RESOLVED ?SetOrigin@idPhysics_Parametric@@UAAXABVidVec3@@H@Z
-825affa0   3 NONE   CALLED   ?Evaluate@idPhysics_Parametric@@UAA_NHH@Z
 825b3d28   3 MULTI  RESOLVED ?GetLinearVelocity@idPhysics_Monster@@UBAABVidVec3@@H@Z
 825b3d58   6 MULTI  RESOLVED ?GetTime@idPhysics_Monster@@UBAHXZ
 825b3d70   6 MULTI  RESOLVED ?UpdateTime@idPhysics_Monster@@UAAXH@Z
@@ -1473,7 +1473,6 @@
 82691678   1 MULTI  RESOLVED ??0idPendulum@@QAA@XZ
 82691758   1 MULTI  RESOLVED ??0idBobber@@QAA@XZ
 82693050   3 MULTI  RESOLVED ?Killed@idMoveable@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
-826947c8   9 MULTI  RESOLVED ?Think@idMoveable@@UAAXXZ
 826952f8  57 NONE   RESOLVED ?ShowEditingDialog@idStaticEntity@@UAAXXZ
 82695538   3 MULTI  RESOLVED ?Think@idForceField@@UAAXXZ
 8269d870   3 MULTI  RESOLVED ??0idFuncRadioChatter@@QAA@XZ
@@ -1548,16 +1547,14 @@
 826de90c   0 ?      PAIRED   __catch$2533844
 826deb38   3 MULTI  RESOLVED ?ClientPredictionThink@idBrittleFracture@@UAAXXZ
 826e0f90   6 MULTI  RESOLVED ?ModelCallback@idBrittleFracture@@CA_NPAUrenderEntity_s@@PBUrenderView_s@@@Z
-826e4850   6 NONE   RESOLVED ?GetSteerAngle@idAFEntity_Vehicle@@IAAMXZ
+826e4850   9 NONE   RESOLVED ?GetSteerAngle@idAFEntity_Vehicle@@IAAMXZ
 826e49d0 138 NONE   RESOLVED ?ShowEditingDialog@idAFEntity_Base@@UAAXXZ
 826e4a78  54 MULTI  RESOLVED ?GetCombatModel@idAFEntity_Base@@UBAPAVidClipModel@@XZ
 826e4a90   3 NONE   RESOLVED ?UnlinkCombat@idAFAttachment@@UAAXXZ
 826e4b98   6 MULTI  RESOLVED ?Think@idMultiModelAF@@UAAXXZ
-826e83c0   3 NONE   CALLED   ?Think@idAFEntity_VehicleSimple@@UAAXXZ
 826ec4c0   6 MULTI  RESOLVED ?Think@idAFEntity_WithAttachedHead@@UAAXXZ
 826ee208   1 MULTI  RESOLVED ??1hhAFEntity@@UAA@XZ
 826ee208   1 MULTI  RESOLVED ??1idAFEntity_Generic@@UAA@XZ
-826eee08   2 NONE   CALLED   ?LoadConstraint@idAF@@IAA_NPBVidDeclAF_Constraint@@@Z
 826f3810  78 MULTI  RESOLVED ?Unpossess@idActor@@UAAXXZ
 826f3a10  75 MULTI  RESOLVED ?OnLadder@idActor@@UBA_NXZ
 826f3ba8  84 MULTI  RESOLVED ?GetCombatModel@idActor@@UBAPAVidClipModel@@XZ
@@ -1772,7 +1769,7 @@
 827914f8  24 MULTI  RESOLVED ?NumSurfaces@idRenderModelStatic@@UBAHXZ
 82792420  24 MULTI  RESOLVED ?FreeSurfaceTriangles@idRenderModelStatic@@UBAXPAUsrfTriangles_s@@@Z
 827927e0   0 NONE   PAIRED   ?SetGui@idMaterial@@QBAXPBD@Z
-82793938   3 NONE   RESOLVED ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
+82793938   3 NONE   CALLED   ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
 82794ca8   3 NONE   RESOLVED ?ConvertLWOToModelSurfaces@idRenderModelStatic@@QAA_NPBUst_lwObject@@@Z
 82796650   3 NONE   RESOLVED ?ConvertASEToModelSurfaces@idRenderModelStatic@@QAA_NPBUaseModel_s@@@Z
 827980b0   3 MULTI  RESOLVED ?LoadASE@idRenderModelStatic@@QAA_NPBD@Z

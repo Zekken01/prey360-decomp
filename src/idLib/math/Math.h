@@ -820,7 +820,7 @@ ID_INLINE int idMath::Abs( int x ) {
 ID_INLINE float idMath::Fabs( float f ) {
 #ifdef _XENON
 	// XENON: the FPU's fabs (retail has about 630 fabs instructions and few integer masks)
-	return fabsf( f );
+	return fabs( f );
 #else
 	int tmp = *reinterpret_cast<int *>( &f );
 	tmp &= 0x7FFFFFFF;
