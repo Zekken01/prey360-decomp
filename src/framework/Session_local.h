@@ -191,7 +191,17 @@ public:
 	idStr				GetAutoSaveName( const char *mapName ) const;
 
 	bool				LoadGame(const char *saveName);
+#ifdef _XENON	// XENON: only the autosave writes here, the menu saves through vxSaveGame. The form is inferred: retail has no copy
+						// of it, MoveToNewMap still builds the unused name, and SaveGame_f stands a pass behind Autosave
+	bool				SaveGame(const char *saveName, bool autosave = false) {
+							if ( autosave ) {
+								Autosave();
+							}
+							return true;
+						}
+#else
 	bool				SaveGame(const char *saveName, bool autosave = false);
+#endif
 
 	const char			*GetAuthMsg( void );
 
@@ -486,7 +496,6 @@ public:
 	void				ReadProfileSettings( const void *buffer );	// XENON: 0x827F43A0. Names of these six UNVERIFIED
 	void				LoadTestGui( int map, int string, int category );	// XENON: 0x82810A60: shows a loading screen in guiTest
 	int					Autosave( void );				// XENON: 0x828126D0
-	int					ProfileStep( int controller );
 	int					UpdateProfile( void );				// XENON: 0x8280D538: one step of loading the signed-in player's settings; true when done
 	bool				WriteSaveGame( void *buffer, int *size );	// XENON: 0x82811BE0
 	bool				ReadSaveGame( void *buffer, int *size );	// XENON: 0x82815F38
@@ -542,14 +551,18 @@ ID_INLINE int XenonControllerID( void ) {
 	return g_VenomInputControllerID.GetInteger();
 }
 
-// the controller that plays; 0 while none is chosen
-ID_INLINE int XenonActiveController( void ) {
-	int controller = g_VenomInputControllerID.GetInteger();
-	if ( controller == -1 ) {
-		controller = 0;
-	}
-	return controller;
-}
+/*
+=================
+ACTIVE_CONTROLLER
+
+The controller that plays, 0 while none is chosen. Retail has no function for it: the functions that use it stand a pass too
+early for one, and PollReadProfile, which does not need it, stands among them. A macro is a guess that explains both.
+=================
+*/
+#define ACTIVE_CONTROLLER()	int controller = g_VenomInputControllerID.GetInteger();	\
+							if ( controller == -1 ) {								\
+								controller = 0;										\
+							}
 
 extern xenonMenuReason_t	xenonMenuReason;		// 0x829B8EE0
 extern vxSaveGame		xenonSaveGame;			// 0x836D0258, right after sessLocal

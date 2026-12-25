@@ -46,7 +46,7 @@ LINK_DIRS = ["idlib", "cm", "framework", "framework/async", "venom", "tools/comp
              "sys/win32", "ui", "game", "prey", "sound", "xdksamples"]
 LINK_AS = {"venom/vxstats": ("framework", "session_stats"),
            "venom/vxlive": ("venom", "1"), "venom/vxlivelobby": ("venom", "15"), "venom/vxvoice": ("venom", "2"), "venom/vxcontent": ("venom", "3"),
-           "venom/vxpak": ("venom", "4"), "venom/vxpakentry": ("venom", "35"), "venom/vxpaktexture": ("venom", "34"), "venom/vxrenderdevice": ("renderer", "vx"),
+           "venom/vxpak": ("venom", "4"), "venom/vxpakentry": ("venom", "35"), "venom/vxpakmap": ("venom", "345"), "venom/vxpaktexture": ("venom", "34"), "venom/vxrenderdevice": ("renderer", "vx"),
            "venom/vxgamepad": ("sys", "a"), "xdksamples/cwavebankstream": ("sound", "0"),
            "xdksamples/peakmetereffect": ("sound", "1"), "venom/vxsoundcache": ("sound", "snd_cache"),
            "venom/vxsoundemitter": ("sound", "snd_emitter"), "venom/vxsoundsystem": ("sound", "snd_system"),

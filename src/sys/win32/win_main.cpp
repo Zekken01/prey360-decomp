@@ -967,6 +967,8 @@ void Sys_GenerateEvents( void ) {
 	}
 	entered = true;
 
+	Sys_PumpEvents();		// empty
+
 	entered = false;
 }
 #else

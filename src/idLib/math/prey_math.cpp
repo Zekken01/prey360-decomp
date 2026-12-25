@@ -57,7 +57,7 @@ hhMath::Pow
 ===============
 */
 float hhMath::Pow( const float num, const float exponent ) {
-	return pow( num, exponent );
+	return (float)pow( (double)num, (double)exponent );
 }
 
 /*

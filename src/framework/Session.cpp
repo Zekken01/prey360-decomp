@@ -1911,176 +1911,6 @@ defaults, pick the autosave, and mount the downloaded content. Returns true once
 Name UNVERIFIED
 ===============
 */
-ID_INLINE int idSessionLocal::ProfileStep( int controller ) {		// name UNVERIFIED; inlined
-	static const DWORD settingIds[5] = {		// 0x8207EA74
-		XPROFILE_GAMER_CONTROL_SENSITIVITY,
-		XPROFILE_GAMER_ACTION_AUTO_AIM,
-		XPROFILE_GAMER_ACTION_AUTO_CENTER,
-		XPROFILE_GAMER_ACTION_MOVEMENT_CONTROL,
-		XPROFILE_GAMER_YAXIS_INVERSION,
-	};
-
-
-	if ( xenonUnknownC0 == -1 ) {
-		vxStats::GetInstance()->Reset( true );
-		g_subtitles.SetBool( xenonUserState.language != XC_LANGUAGE_ENGLISH );
-		vxStats::GetInstance()->chaptersUnlocked = 0;
-		vxStats::GetInstance()->difficultyUnlocked = 0;
-		guiMainMenu->SetStateBool( "venomExistingSave", false );
-		if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
-			cvarSystem->SetCVarInteger( "ven_autosave", 1 );
-			xenonUnknownC0 = 0;
-			vxStats::GetInstance()->unknownBA4 = false;
-			vxStats::GetInstance()->StartReadAchievements();
-			return false;
-		}
-		vxStats::GetInstance()->unknownBA4 = true;
-		if ( fileSystem->VenomStartContent( controller ) ) {
-			xenonUnknownC0 = 9;
-			goto notReady;
-		}
-	} else if ( xenonUnknownC0 == 0 ) {
-		xenonUnknownC0 = xenonSaveGame.StartReadProfile() ? 1 : 3;
-		goto notReady;
-	} else if ( xenonUnknownC0 == 1 ) {
-		unsigned int done;
-		if ( xenonSaveGame.PollReadProfile( xenonProfileData, 256, (int *)&done ) ) {
-			if ( !done ) {
-				return false;
-			}
-			ReadProfileSettings( xenonProfileData );
-			xenonSaveGame.StartEnumerate();
-			xenonUnknownC0 = 2;
-			return false;
-		}
-		xenonUnknownC0 = 3;
-		return false;
-	} else if ( xenonUnknownC0 == 3 ) {
-		xenonProfileSize = 0;
-		DWORD result = XUserReadProfileSettings( 0, controller, 5, settingIds, &xenonProfileSize, NULL, NULL );
-		if ( result == ERROR_INSUFFICIENT_BUFFER ) {
-			xenonProfileResult = (XUSER_READ_PROFILE_SETTING_RESULT *)::operator new( xenonProfileSize );
-			memset( &xenonProfileOverlapped, 0, sizeof( xenonProfileOverlapped ) );
-			result = XUserReadProfileSettings( 0, controller, 5, settingIds, &xenonProfileSize, xenonProfileResult, &xenonProfileOverlapped );
-		}
-		if ( result == ERROR_IO_PENDING ) {
-			xenonUnknownC0 = 4;
-			return false;
-		}
-		xenonSaveGame.StartEnumerate();
-		xenonUnknownC0 = 2;
-		return false;
-	} else if ( xenonUnknownC0 == 4 ) {
-		if ( !XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
-			return false;
-		}
-		float speed;
-		switch ( xenonProfileResult->pSettings[0].data.nData ) {
-			case XPROFILE_CONTROL_SENSITIVITY_LOW:
-				speed = 0.45f;
-				break;
-			case XPROFILE_CONTROL_SENSITIVITY_HIGH:
-				speed = 1.35f;
-				break;
-			default:
-				speed = 0.75f;
-				break;
-		}
-		cvarSystem->SetCVarFloat( "in_yawspeed", speed );
-		cvarSystem->SetCVarFloat( "in_pitchspeed", speed );
-		cvarSystem->SetCVarBool( "ui_aimAssist", xenonProfileResult->pSettings[1].data.nData == XPROFILE_ACTION_AUTO_AIM_ON );
-		cvarSystem->SetCVarBool( "ui_autoCentre", xenonProfileResult->pSettings[2].data.nData == XPROFILE_ACTION_AUTO_CENTER_ON );
-		cvarSystem->SetCVarInteger( "ven_padSticks", xenonProfileResult->pSettings[3].data.nData != XPROFILE_ACTION_MOVEMENT_CONTROL_L_THUMBSTICK );
-		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", xenonProfileResult->pSettings[4].data.nData == XPROFILE_YAXIS_INVERSION_OFF );
-		::operator delete( xenonProfileResult );
-		xenonSaveGame.StartEnumerate();
-		xenonUnknownC0 = 2;
-		return false;
-	} else if ( xenonUnknownC0 == 2 ) {
-		unsigned int found;
-		if ( !xenonSaveGame.PollEnumerate( (int *)&found ) ) {
-			return false;
-		}
-		guiMainMenu->SetStateBool( "venomExistingSave", found > 0 );
-		if ( found && xenonSaveGame.FindAutosave() ) {
-			if ( fileSystem->VenomStartContent( controller ) ) {
-				xenonUnknownC0 = 9;
-				return false;
-			}
-		} else {
-			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
-			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
-			xenonUnknownC0 = 5;
-			return false;
-		}
-	} else if ( xenonUnknownC0 == 5 ) {
-		int choice = guiMainMenu->GetStateInt( "autosaveChoice" );
-		if ( choice == 1 ) {
-			xenonSaveGame.SelectAutosaveDevice( 0 );
-			xenonUnknownC0 = 6;
-			return false;
-		}
-		if ( choice != 2 ) {
-			return false;
-		}
-		cvarSystem->SetCVarInteger( "ven_autosave", 2 );
-		if ( fileSystem->VenomStartContent( controller ) ) {
-			xenonUnknownC0 = 9;
-			goto notReady;
-		}
-	} else if ( xenonUnknownC0 == 6 ) {
-		int result = xenonSaveGame.PollAutosaveDevice();
-		if ( result == -1 ) {
-			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
-			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
-			xenonUnknownC0 = 5;
-		} else if ( result == 1 ) {
-			if ( xenonSaveGame.HasRoom() ) {
-				xenonSaveGame.CreateAutosave( VX_SAVE_SIZE );
-				xenonUnknownC0 = 8;
-			} else {
-				guiMainMenu->SetStateInt( "autosaveChoice", 0 );
-				guiMainMenu->HandleNamedEvent( "autosaveNoRoom" );
-				xenonUnknownC0 = 7;
-			}
-		}
-		return false;
-	} else if ( xenonUnknownC0 == 7 ) {
-		int choice = guiMainMenu->GetStateInt( "autosaveChoice" );
-		if ( choice == 1 ) {
-			XLaunchNewImage( NULL, 0 );		// back to the dashboard, to make room
-		}
-		if ( choice == 2 ) {
-			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
-			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
-			xenonUnknownC0 = 5;
-		}
-		return false;
-	} else if ( xenonUnknownC0 == 8 ) {
-		if ( !xenonSaveGame.PollCreateAutosave() ) {
-			return false;
-		}
-		if ( fileSystem->VenomStartContent( controller ) ) {
-			xenonUnknownC0 = 9;
-			return false;
-		}
-	} else if ( xenonUnknownC0 == 9 ) {
-		ULONGLONG mask;
-		if ( !fileSystem->VenomPollContent( controller, &mask ) ) {
-			return false;
-		}
-		xenonUserState.SetUnknown74( 1 );
-	} else {
-notReady:
-		return false;
-	}
-
-	float scale = ( cvarSystem->GetCVarFloat( "in_yawspeed" ) - 0.3f ) / 0.9f;
-	cvarSystem->SetCVarFloat( "ven_MoveAccelMax", scale * 3.0f + 1.0f );
-	vxStats::GetInstance()->ReadAchievements();
-	xenonUnknownC0 = -1;
-	return true;
-}
 
 /*
 ===============
@@ -2161,8 +1991,7 @@ void idSessionLocal::MoveToNewMap( const char *mapName ) {
 
 #ifdef _XENON
 	if ( !mapSpawnData.serverInfo.GetBool( "devmap" ) ) {
-		idStr saveName = GetAutoSaveName( mapName );
-		Autosave();
+		SaveGame( GetAutoSaveName( mapName ), true );
 	}
 	mapSpawnData.serverInfo.Delete( "devmap" );
 #else
@@ -3223,19 +3052,12 @@ void SaveGame_f( const idCmdArgs &args ) {
 		bool empty = !idStr::Cmp( saveName, "" );
 		if ( empty ) {
 			common->Warning( "SaveGame_f was given an empty quicksave filename.  Not saving.\n" );
-#ifdef _XENON	// XENON: the command does not save here
-		} else {
-#else
 		} else if ( sessLocal.SaveGame( saveName ) ) {
-#endif
 			common->Printf( "%s\n", saveName.c_str() );
 		}
 		// HUMANHEAD END
 	} else {
-#ifndef _XENON
-		if ( sessLocal.SaveGame( args.Argv(1) ) )
-#endif
-		{
+		if ( sessLocal.SaveGame( args.Argv(1) ) ) {
 			common->Printf( "Saved %s\n", args.Argv(1) );
 		}
 	}
@@ -3365,6 +3187,7 @@ void idSessionLocal::ScrubSaveGameFileName( idStr &saveFileName ) const {
 	}
 }
 
+#ifndef _XENON	// XENON: inline in Session_local.h
 /*
 ===============
 idSessionLocal::SaveGame
@@ -3533,6 +3356,7 @@ bool idSessionLocal::SaveGame( const char *saveName, bool autosave ) {
 	return true;
 #endif
 }
+#endif
 
 /*
 ===============
@@ -5305,7 +5129,174 @@ void idSessionLocal::EmitClientAuth( void ) {
 
 #ifdef _XENON
 int idSessionLocal::UpdateProfile( void ) {		// 0x8280D538
-	return ProfileStep( XenonActiveController() );
+	static const DWORD settingIds[5] = {		// 0x8207EA74
+		XPROFILE_GAMER_CONTROL_SENSITIVITY,
+		XPROFILE_GAMER_ACTION_AUTO_AIM,
+		XPROFILE_GAMER_ACTION_AUTO_CENTER,
+		XPROFILE_GAMER_ACTION_MOVEMENT_CONTROL,
+		XPROFILE_GAMER_YAXIS_INVERSION,
+	};
+	ACTIVE_CONTROLLER();
+
+	if ( xenonUnknownC0 == -1 ) {
+		vxStats::GetInstance()->Reset( true );
+		g_subtitles.SetBool( xenonUserState.language != XC_LANGUAGE_ENGLISH );
+		vxStats::GetInstance()->chaptersUnlocked = 0;
+		vxStats::GetInstance()->difficultyUnlocked = 0;
+		guiMainMenu->SetStateBool( "venomExistingSave", false );
+		if ( XUserGetSigninState( controller ) != eXUserSigninState_NotSignedIn ) {
+			cvarSystem->SetCVarInteger( "ven_autosave", 1 );
+			xenonUnknownC0 = 0;
+			vxStats::GetInstance()->unknownBA4 = false;
+			vxStats::GetInstance()->StartReadAchievements();
+			return false;
+		}
+		vxStats::GetInstance()->unknownBA4 = true;
+		if ( fileSystem->VenomStartContent( controller ) ) {
+			xenonUnknownC0 = 9;
+			goto notReady;
+		}
+	} else if ( xenonUnknownC0 == 0 ) {
+		xenonUnknownC0 = xenonSaveGame.StartReadProfile() ? 1 : 3;
+		goto notReady;
+	} else if ( xenonUnknownC0 == 1 ) {
+		unsigned int done;
+		if ( xenonSaveGame.PollReadProfile( xenonProfileData, 256, (int *)&done ) ) {
+			if ( !done ) {
+				return false;
+			}
+			ReadProfileSettings( xenonProfileData );
+			xenonSaveGame.StartEnumerate();
+			xenonUnknownC0 = 2;
+			return false;
+		}
+		xenonUnknownC0 = 3;
+		return false;
+	} else if ( xenonUnknownC0 == 3 ) {
+		xenonProfileSize = 0;
+		DWORD result = XUserReadProfileSettings( 0, controller, 5, settingIds, &xenonProfileSize, NULL, NULL );
+		if ( result == ERROR_INSUFFICIENT_BUFFER ) {
+			xenonProfileResult = (XUSER_READ_PROFILE_SETTING_RESULT *)::operator new( xenonProfileSize );
+			memset( &xenonProfileOverlapped, 0, sizeof( xenonProfileOverlapped ) );
+			result = XUserReadProfileSettings( 0, controller, 5, settingIds, &xenonProfileSize, xenonProfileResult, &xenonProfileOverlapped );
+		}
+		if ( result == ERROR_IO_PENDING ) {
+			xenonUnknownC0 = 4;
+			return false;
+		}
+		xenonSaveGame.StartEnumerate();
+		xenonUnknownC0 = 2;
+		return false;
+	} else if ( xenonUnknownC0 == 4 ) {
+		if ( !XHasOverlappedIoCompleted( &xenonProfileOverlapped ) ) {
+			return false;
+		}
+		float speed;
+		switch ( xenonProfileResult->pSettings[0].data.nData ) {
+			case XPROFILE_CONTROL_SENSITIVITY_LOW:
+				speed = 0.45f;
+				break;
+			case XPROFILE_CONTROL_SENSITIVITY_HIGH:
+				speed = 1.35f;
+				break;
+			default:
+				speed = 0.75f;
+				break;
+		}
+		cvarSystem->SetCVarFloat( "in_yawspeed", speed );
+		cvarSystem->SetCVarFloat( "in_pitchspeed", speed );
+		cvarSystem->SetCVarBool( "ui_aimAssist", xenonProfileResult->pSettings[1].data.nData == XPROFILE_ACTION_AUTO_AIM_ON );
+		cvarSystem->SetCVarBool( "ui_autoCentre", xenonProfileResult->pSettings[2].data.nData == XPROFILE_ACTION_AUTO_CENTER_ON );
+		cvarSystem->SetCVarInteger( "ven_padSticks", xenonProfileResult->pSettings[3].data.nData != XPROFILE_ACTION_MOVEMENT_CONTROL_L_THUMBSTICK );
+		cvarSystem->SetCVarBool( "ven_AxisLookPitchInvert", xenonProfileResult->pSettings[4].data.nData == XPROFILE_YAXIS_INVERSION_OFF );
+		::operator delete( xenonProfileResult );
+		xenonSaveGame.StartEnumerate();
+		xenonUnknownC0 = 2;
+		return false;
+	} else if ( xenonUnknownC0 == 2 ) {
+		unsigned int found;
+		if ( !xenonSaveGame.PollEnumerate( (int *)&found ) ) {
+			return false;
+		}
+		guiMainMenu->SetStateBool( "venomExistingSave", found > 0 );
+		if ( found && xenonSaveGame.FindAutosave() ) {
+			if ( fileSystem->VenomStartContent( controller ) ) {
+				xenonUnknownC0 = 9;
+				return false;
+			}
+		} else {
+			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
+			xenonUnknownC0 = 5;
+			return false;
+		}
+	} else if ( xenonUnknownC0 == 5 ) {
+		int choice = guiMainMenu->GetStateInt( "autosaveChoice" );
+		if ( choice == 1 ) {
+			xenonSaveGame.SelectAutosaveDevice( 0 );
+			xenonUnknownC0 = 6;
+			return false;
+		}
+		if ( choice != 2 ) {
+			return false;
+		}
+		cvarSystem->SetCVarInteger( "ven_autosave", 2 );
+		if ( fileSystem->VenomStartContent( controller ) ) {
+			xenonUnknownC0 = 9;
+			goto notReady;
+		}
+	} else if ( xenonUnknownC0 == 6 ) {
+		int result = xenonSaveGame.PollAutosaveDevice();
+		if ( result == -1 ) {
+			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
+			xenonUnknownC0 = 5;
+		} else if ( result == 1 ) {
+			if ( xenonSaveGame.HasRoom() ) {
+				xenonSaveGame.CreateAutosave( VX_SAVE_SIZE );
+				xenonUnknownC0 = 8;
+			} else {
+				guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+				guiMainMenu->HandleNamedEvent( "autosaveNoRoom" );
+				xenonUnknownC0 = 7;
+			}
+		}
+		return false;
+	} else if ( xenonUnknownC0 == 7 ) {
+		int choice = guiMainMenu->GetStateInt( "autosaveChoice" );
+		if ( choice == 1 ) {
+			XLaunchNewImage( NULL, 0 );		// back to the dashboard, to make room
+		}
+		if ( choice == 2 ) {
+			guiMainMenu->SetStateInt( "autosaveChoice", 0 );
+			guiMainMenu->HandleNamedEvent( "showAutosavePrompt" );
+			xenonUnknownC0 = 5;
+		}
+		return false;
+	} else if ( xenonUnknownC0 == 8 ) {
+		if ( !xenonSaveGame.PollCreateAutosave() ) {
+			return false;
+		}
+		if ( fileSystem->VenomStartContent( controller ) ) {
+			xenonUnknownC0 = 9;
+			return false;
+		}
+	} else if ( xenonUnknownC0 == 9 ) {
+		ULONGLONG mask;
+		if ( !fileSystem->VenomPollContent( controller, &mask ) ) {
+			return false;
+		}
+		xenonUserState.SetUnknown74( 1 );
+	} else {
+notReady:
+		return false;
+	}
+
+	float scale = ( cvarSystem->GetCVarFloat( "in_yawspeed" ) - 0.3f ) / 0.9f;
+	cvarSystem->SetCVarFloat( "ven_MoveAccelMax", scale * 3.0f + 1.0f );
+	vxStats::GetInstance()->ReadAchievements();
+	xenonUnknownC0 = -1;
+	return true;
 }
 #endif
 
@@ -5704,18 +5695,6 @@ XUSER_READ_PROFILE_SETTING_RESULT *	xenonProfileResult;	// 0x829D4D64
 XOVERLAPPED				xenonProfileOverlapped;
 
 
-/*
-=================
-ActiveController
-=================
-*/
-ID_INLINE int ActiveController( void ) {
-	int controller = g_VenomInputControllerID.GetInteger();
-	if ( controller == -1 ) {
-		controller = 0;
-	}
-	return controller;
-}
 
 /*
 =================
@@ -5737,7 +5716,7 @@ void vxSaveGame::CreateAutosave( int size ) {
 		data.DeviceID = autosaveDevice;
 		swprintf( data.szDisplayName, L"%S", common->GetLanguageDict()->GetString( "#str_16386" ) );
 		sprintf( data.szFileName, "save8" );
-		int controller = ActiveController();
+		ACTIVE_CONTROLLER();
 		memset( &overlapped, 0, sizeof( overlapped ) );
 		XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &overlapped );
 		state = 1;
@@ -5790,7 +5769,7 @@ void vxSaveGame::StartSave( int slot, int size, const char *mapName ) {
 		swprintf( data.szDisplayName, L"%S %d - %S", common->GetLanguageDict()->GetString( "#str_16388" ), number, mapName );
 	}
 	sprintf( data.szFileName, "save%d", number );
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
 	XContentCreateEx( controller, "save", &data, XCONTENTFLAG_CREATEALWAYS | XCONTENTFLAG_NOPROFILE_TRANSFER, NULL, NULL, 0, contentSize, &xenonSaveGame.overlapped );
 	xenonSaveGame.state = 1;
@@ -5856,7 +5835,7 @@ int vxSaveGame::PollSlotNames( void ) {
 	if ( !enumerating ) {
 		return 0;
 	}
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	bool done = false;
 	while ( !done ) {
 		if ( state == 0 ) {
@@ -5986,7 +5965,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 		numRows = count;
 
 		char name[32];
-		int controller = ActiveController();
+		ACTIVE_CONTROLLER();
 		XUserGetXUID( controller, &rows[VX_LEADERBOARD_ROWS].xuid );
 		XUserGetName( controller, name, sizeof( name ) );
 		rows[VX_LEADERBOARD_ROWS].name = name;
@@ -6082,7 +6061,7 @@ int vxSaveGame::PollLeaderboard( void ) {
 				}
 			}
 			char name[32];
-			int controller = ActiveController();
+			ACTIVE_CONTROLLER();
 			XUserGetXUID( controller, &rows[VX_LEADERBOARD_ROWS].xuid );
 			XUserGetName( controller, name, sizeof( name ) );
 			rows[VX_LEADERBOARD_ROWS].name = name;
@@ -6213,7 +6192,8 @@ int vxSaveGame::PollLeaderboard( void ) {
 			}
 			statsSpec.rgwColumnIds[0] = 61;
 			statsSpec.dwNumColumnIds = 1;
-			XUserGetXUID( ActiveController(), &statsXuids[0] );
+			ACTIVE_CONTROLLER();
+			XUserGetXUID( controller, &statsXuids[0] );
 			for ( int i = 0; i < numRows; i++ ) {
 				statsXuids[i + 1] = rows[i].xuid;
 			}
@@ -6229,7 +6209,8 @@ int vxSaveGame::PollLeaderboard( void ) {
 	if ( state == 6 ) {
 		if ( GetTickCount() > statsTime + 500 ) {
 			XUID xuid;
-			XUserGetXUID( ActiveController(), &xuid );
+			ACTIVE_CONTROLLER();
+			XUserGetXUID( controller, &xuid );
 			XUserCreateStatsEnumeratorByXuid( 0, xuid, 1, 1, &statsSpec, &statsSize, &enumerator );
 			stats = (XUSER_STATS_READ_RESULTS *)new byte[statsSize];
 			memset( &overlapped, 0, sizeof( overlapped ) );
@@ -6290,7 +6271,8 @@ void vxSaveGame::SelectAutosaveDevice( int unused ) {
 	memset( &overlapped, 0, sizeof( overlapped ) );
 	size.HighPart = 0;
 	size.LowPart = VX_SAVE_SIZE;
-	XShowDeviceSelectorUI( ActiveController(), XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &autosaveDevice, &overlapped );
+	ACTIVE_CONTROLLER();
+	XShowDeviceSelectorUI( controller, XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &autosaveDevice, &overlapped );
 }
 
 /*
@@ -6305,7 +6287,8 @@ void vxSaveGame::SelectDevice( void ) {
 	memset( &overlapped, 0, sizeof( overlapped ) );
 	ULARGE_INTEGER	size = { 0 };
 	overlapped.dwCompletionContext = selectorCookie++;
-	XShowDeviceSelectorUI( ActiveController(), XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &device, &overlapped );
+	ACTIVE_CONTROLLER();
+	XShowDeviceSelectorUI( controller, XCONTENTTYPE_SAVEDGAME, XCONTENTFLAG_FORCE_SHOW_UI, size, &device, &overlapped );
 }
 
 /*
@@ -6319,7 +6302,7 @@ void vxSaveGame::StartEnumerateDevice( void ) {
 	DWORD	size;
 
 	numContent = 0;
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	memset( &overlapped, 0, sizeof( overlapped ) );
 	XContentCreateEnumerator( controller, device, XCONTENTTYPE_SAVEDGAME, 0, VX_MAX_SAVE_CONTENT, &size, &enumerator );
 	XEnumerate( enumerator, content, sizeof( content ), NULL, &overlapped );
@@ -6339,7 +6322,7 @@ void vxSaveGame::StartEnumerate( void ) {
 		return;
 	}
 	numContent = 0;
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	memset( &overlapped, 0, sizeof( overlapped ) );
 	XContentCreateEnumerator( controller, XCONTENTDEVICE_ANY, XCONTENTTYPE_SAVEDGAME, 0, VX_MAX_SAVE_CONTENT, &bufferSize, &enumerator );
 	XEnumerate( enumerator, content, sizeof( content ), NULL, &overlapped );
@@ -6357,7 +6340,7 @@ void vxSaveGame::StartNewest( int unused ) {
 	if ( numContent == 0 ) {
 		return;
 	}
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	newestSlot = -1;
 	for ( currentSlot = 0; currentSlot < numContent; currentSlot++ ) {
 		if ( atoi( &content[currentSlot].szFileName[4] ) ) {
@@ -6380,7 +6363,7 @@ int vxSaveGame::PollNewest( int unused ) {
 	DWORD		result;
 	FILETIME	time;
 
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	if ( numContent == 0 ) {
 		return -1;
 	}
@@ -6455,6 +6438,7 @@ False if there is nothing stored
 */
 int vxSaveGame::PollReadProfile( void *dest, int size, int *done ) {
 	DWORD	result;
+	ACTIVE_CONTROLLER();		// not used here, see above
 
 	*done = 0;
 	if ( state == 1 ) {
@@ -6827,7 +6811,7 @@ vxSaveGame::StartReadProfile
 =================
 */
 int vxSaveGame::StartReadProfile( void ) {
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	memset( &overlapped, 0, sizeof( overlapped ) );
 	xenonProfileSize = 0;
 	DWORD result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, NULL, NULL );
@@ -6850,7 +6834,7 @@ vxSaveGame::StartLoad
 */
 void vxSaveGame::StartLoad( int slot ) {
 	memset( &xenonSaveGame.overlapped, 0, sizeof( xenonSaveGame.overlapped ) );
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	XCONTENT_DATA *data = &xenonSaveGame.content[slot];
 	if ( wcscmp( data->szDisplayName, L"damaged" ) ) {
 		XContentCreate( controller, "load", data, XCONTENTFLAG_OPENEXISTING, NULL, NULL, &xenonSaveGame.overlapped );
@@ -6902,7 +6886,8 @@ int vxSaveGame::PollLoad( int slot, void *buffer, int *size, BOOL *isCreator ) {
 			XContentClose( "load", NULL );
 			*size = read;
 			memset( &overlapped, 0, sizeof( overlapped ) );
-			XContentGetCreator( ActiveController(), &content[slot], isCreator, NULL, &overlapped );
+			ACTIVE_CONTROLLER();
+			XContentGetCreator( controller, &content[slot], isCreator, NULL, &overlapped );
 			state = 3;
 			return 0;
 		}
@@ -6973,7 +6958,7 @@ int vxSaveGame::ReadLeaderboard( int row, int numRows ) {
 
 	memset( &statsSpec, 0, sizeof( statsSpec ) );
 	memset( &overlapped, 0, sizeof( overlapped ) );
-	int controller = ActiveController();
+	ACTIVE_CONTROLLER();
 	statsSpec.dwViewId = view;
 	statsSpec.rgwColumnIds[0] = 1;
 	statsSpec.rgwColumnIds[1] = 2;
@@ -7024,7 +7009,8 @@ vxSaveGame::ShowGamerCard
 =================
 */
 void vxSaveGame::ShowGamerCard( int row ) {
-	XShowGamerCardUI( ActiveController(), rows[row].xuid );
+	ACTIVE_CONTROLLER();
+	XShowGamerCardUI( controller, rows[row].xuid );
 }
 
 /*

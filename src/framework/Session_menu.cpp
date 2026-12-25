@@ -765,7 +765,8 @@ bool idSessionLocal::HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd ) {		
 	if ( !idStr::Icmp( cmd, "venom_handleProfileChange" ) ) {
 		xenonUserState.unknown5C = 0;
 		if ( UpdateProfile() ) {
-			if ( XUserGetSigninState( XenonActiveController() ) == eXUserSigninState_NotSignedIn ) {
+			ACTIVE_CONTROLLER();
+			if ( XUserGetSigninState( controller ) == eXUserSigninState_NotSignedIn ) {
 				guiActive->HandleNamedEvent( "ProfileWarning" );
 			} else {
 				guiActive->HandleNamedEvent( "ProfileOK" );
@@ -2158,14 +2159,16 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		// downloaded content
 		if ( !idStr::Icmp( cmd, "checkMarketPlaceClosed" ) ) {
 			if ( !xenonUserState.systemUIOpen ) {
-				fileSystem->VenomStartContent( XenonActiveController() );
+				ACTIVE_CONTROLLER();
+				fileSystem->VenomStartContent( controller );
 				guiMainMenu->HandleNamedEvent( "MarketPlaceDone" );
 			}
 		}
 
 		if ( !idStr::Icmp( cmd, "updateEnumerateMarketplace" ) ) {
 			ULONGLONG mask;
-			if ( fileSystem->VenomPollContent( XenonActiveController(), &mask ) ) {
+			ACTIVE_CONTROLLER();
+			if ( fileSystem->VenomPollContent( controller, &mask ) ) {
 				xenonUserState.SetUnknown74( 1 );
 				guiMainMenu->HandleNamedEvent( "MarketPlaceDone2" );
 			}
@@ -2650,7 +2653,8 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_showplayerlist" ) ) {
-			XShowFriendsUI( XenonActiveController() );
+			ACTIVE_CONTROLLER();
+			XShowFriendsUI( controller );
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_inviteMatch" ) ) {
@@ -3212,7 +3216,8 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			cvarSystem->SetCVarInteger( "s_volume_dB", -4 );
 			cvarSystem->SetCVarInteger( "s_Musicvolume_dB", -4 );
 			cvarSystem->SetCVarInteger( "s_Speechvolume_dB", -8 );
-			if ( XUserGetSigninState( XenonActiveController() ) == eXUserSigninState_NotSignedIn ) {
+			ACTIVE_CONTROLLER();
+			if ( XUserGetSigninState( controller ) == eXUserSigninState_NotSignedIn ) {
 				if ( xenonUserState.unknown24 == -1 ) {
 					XShowSigninUI( 1, 0 );
 					xenonUserState.SetUnknown24( 0 );

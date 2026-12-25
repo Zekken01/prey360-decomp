@@ -1076,12 +1076,7 @@ void idUsercmdGenLocal::Key( int keyNum, bool down ) {
 idUsercmdGenLocal::Mouse
 ===================
 */
-#ifdef _XENON
-void idUsercmdGenLocal::Mouse( void ) {
-	Sys_PollMouseInputEvents();		// always 0 here, so nothing is left of the loop
-}
-#else
-void idUsercmdGenLocal::Mouse( void ) {
+void idUsercmdGenLocal::Mouse( void ) {		// XENON: the poll always returns 0, so the linker drops the loop
 	int i, numEvents;
 
 	numEvents = Sys_PollMouseInputEvents();
@@ -1125,7 +1120,6 @@ void idUsercmdGenLocal::Mouse( void ) {
 
 	Sys_EndMouseInputEvents();
 }
-#endif
 
 /*
 ===============

@@ -140,6 +140,7 @@ src/venom/vxVoice.cpp
 src/venom/vxContent.cpp
 src/venom/vxPak.cpp
 src/venom/vxPakEntry.cpp
+src/venom/vxPakMap.cpp
 src/venom/vxPakTexture.cpp
 src/venom/vxRenderDevice.cpp
 src/venom/vxStats.cpp

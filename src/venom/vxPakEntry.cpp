@@ -1,7 +1,7 @@
 /*
 ===============================================================================
 
-	A file inside one of Venom's paks, and the list of a map's files. See vxPak.h. An object of its own in retail;
+	A file inside one of Venom's paks. See vxPak.h. An object of its own in retail;
 	the file name is ours.
 
 ===============================================================================
@@ -11,89 +11,6 @@
 #pragma hdrstop
 
 #include "vxPak.h"
-
-/*
-===========
-vxPakMap::AddFile
-===========
-*/
-bool vxPakMap::AddFile( const idStr &file, unsigned int cat ) {
-	if ( numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
-		files[cat][numFiles[cat]] = file;
-		numFiles[cat]++;
-		return true;
-	}
-	return false;
-}
-
-/*
-===========
-vxPakMap::AddFile
-===========
-*/
-bool vxPakMap::AddFile( const char *file, unsigned int cat ) {
-	if ( cat < VX_PAK_CATEGORIES && numFiles[cat] < VX_PAK_MAX_CATEGORY_FILES ) {
-		const idStr &name = idStr( file );
-		files[cat][numFiles[cat]] = name;
-		numFiles[cat]++;
-		return true;
-	}
-	return false;
-}
-
-/*
-===========
-vxPakMap::GetFile
-===========
-*/
-idStr vxPakMap::GetFile( int index, unsigned int cat ) const {
-	if ( cat >= VX_PAK_CATEGORIES ) {
-		return "";
-	}
-	return files[cat][index];
-}
-
-/*
-===========
-vxPakMap::vxPakMap
-===========
-*/
-vxPakMap::vxPakMap( void ) {
-	Clear();
-}
-
-/*
-===========
-vxPakMap::~vxPakMap
-===========
-*/
-vxPakMap::~vxPakMap( void ) {
-	memset( numFiles, 0, sizeof( numFiles ) );
-}
-
-/*
-===========
-vxPakMap::NameStartsWith
-===========
-*/
-bool vxPakMap::NameStartsWith( const char *text ) const {
-	if ( name.Find( text, false ) == 0 ) {
-		return true;
-	}
-	return false;
-}
-
-/*
-===========
-vxPakMap::GetNumFiles
-===========
-*/
-int vxPakMap::GetNumFiles( unsigned int cat ) const {
-	if ( cat >= VX_PAK_CATEGORIES ) {
-		return 0;
-	}
-	return numFiles[cat];
-}
 
 /*
 ===========

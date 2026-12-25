@@ -1206,3 +1206,16 @@ What it showed:
   the list from 160 to 99. 48 of these still look like a matter of place, 51 call something else than retail's source.
 - `vxLive`, `vxLiveLobby` and `vxStats` read the controller through a shared inline function (`XenonControllerID`, name unknown):
   the plain read of the variable puts `UpdateBandwidth`, `SetQosMap` and `StartReadAchievements` a pass too early.
+
+### What the depth of a function says about its source
+
+A call that leaves no code still counts for the order. These follow from it; all matching functions stayed equal:
+
+- `idSessionLocal::SaveGame` is inline on the 360: `if ( autosave ) Autosave(); return true;`. That explains the unused save name
+  in `MoveToNewMap` and why `SaveGame_f` prints "Saved" without saving. Both are id's original lines again.
+- Venom's save functions read the controller in place, probably with a macro (`ACTIVE_CONTROLLER`): a helper function would put
+  them a pass later, and `PollReadProfile`, which does not need the value, stands among them. The two helpers of ours are gone.
+- `idSessionLocal::UpdateProfile` is one function; the `ProfileStep` of our source is gone.
+- `vxPakMap` is a file of its own, behind `CVenomPakEntry`.
+- `idUsercmdGenLocal::Mouse` has id's loop, which the linker drops because the poll always returns 0. `Sys_GenerateEvents` calls the
+  empty `Sys_PumpEvents`. `hhMath::Pow` calls the library's `pow` directly.
