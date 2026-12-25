@@ -472,8 +472,8 @@ __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
 	__vector4 vZero = __vspltisw( 0 );
 	__vector4 dMax = __vaddfp( d1, d2 );
 	__vector4 dMin = __vsubfp( d1, d2 );
-	__vector4 back = __vcmpgtfp( vZero, dMax );
 	__vector4 front = __vcmpgtfp( dMin, vZero );
+	__vector4 back = __vcmpgtfp( vZero, dMax );
 	__vector4 dist = __vsel( vZero, dMax, back );
 	dist = __vsel( dist, dMin, front );
 	return *(float *)&dist;
