@@ -27,6 +27,7 @@ static const char VX_SCORE_NONE			= -99;		// a player without a score yet
 class vxPlayerList {
 public:
 						vxPlayerList( void ) { numPlayers = 0; localXuid = 0; }
+						~vxPlayerList( void ) {}						// retail's copy stands right behind the constructor's
 
 	void				SetLobbyOrder( int teamGame );					// 0x82806C00: the local player first, by team
 	int					GetDeaths( char player );						// 0x82806E58
@@ -60,7 +61,7 @@ public:
 	int					GetNumRows( void ) const { return numRows; }
 	int					GetNumPlayers( void ) const { return numPlayers; }
 	void				Clear( void ) { numPlayers = 0; }
-	const char *		GetName( char player ) const;					// 0x82807EC0
+	const char *		GetName( char player ) const { return names[player].c_str(); }
 	XUID				GetDisplayXuid( int row ) const { return displayXuids[row]; }
 	int					GetTeamScore( int team ) const { return teamScores[team]; }
 	int					GetScoreboardValue( int player ) const { return scoreboardValues[player]; }
