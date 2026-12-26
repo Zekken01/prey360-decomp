@@ -19,9 +19,6 @@ void hhSuperWindow::CommonInit() {
 	margins = vec4_origin;
 }
 
-hhSuperWindow::~hhSuperWindow() {
-}
-
 void hhSuperWindow::DrawBackground( const idRectangle &drawRect ) {
 	idRectangle r = drawRect;
 	r.x += margins[0];
@@ -71,13 +68,16 @@ hhSuperWindow::hhSuperWindow( idDeviceContext *d, idUserInterfaceLocal *g ) : id
 	CommonInit();
 }
 
-void hhSuperWindow::Draw( int time, float x, float y ) {
-	idWindow::Draw( time, x, y );
-}
-
 hhSuperWindow::hhSuperWindow( idUserInterfaceLocal *g ) : idWindow( g ) {
 	gui = g;
 	CommonInit();
+}
+
+hhSuperWindow::~hhSuperWindow() {
+}
+
+void hhSuperWindow::Draw( int time, float x, float y ) {
+	idWindow::Draw( time, x, y );
 }
 
 bool hhSuperWindow::ParseInternalVar( const char *_name, idParser *src ) {
