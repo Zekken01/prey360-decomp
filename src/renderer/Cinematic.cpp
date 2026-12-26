@@ -1790,6 +1790,7 @@ bool hhProfilerGraph::InitFromFile( const char *qpath, bool looping ) {
 	return true;
 }
 
+#ifndef _XENON
 /*
 ==============
 hhProfilerGraph::ImageForTime
@@ -1800,6 +1801,7 @@ cinData_t hhProfilerGraph::ImageForTime( int milliseconds ) {
 	memset( &cinData, 0, sizeof( cinData ) );
 	return cinData;
 }
+#endif
 
 /*
 ==============

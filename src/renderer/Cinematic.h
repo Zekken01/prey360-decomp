@@ -99,7 +99,9 @@ public:
 						~hhProfilerGraph() {}
 
 	bool				InitFromFile( const char *qpath, bool looping );
+#ifndef _XENON	// XENON: retail's virtual table has the one of idCinematic
 	cinData_t			ImageForTime( int milliseconds );
+#endif
 	int					AnimationLength();
 
 private:
