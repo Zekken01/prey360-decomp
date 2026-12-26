@@ -737,25 +737,6 @@ bool vxStats::AwardAchievement( int index ) {
 
 /*
 ===========
-vxStats::GetStats
-===========
-*/
-vxStatEntry_t *vxStats::GetStats( const char *name ) {
-	if ( !idStr::Cmpn( playerName, name, sizeof( playerName ) ) ) {
-		return &current;
-	}
-	vxStatEntry_t *stats;
-	if ( !table.Get( name, &stats ) ) {
-		vxStatEntry_t empty;
-		memset( &empty, 0, sizeof( empty ) );
-		table.Set( name, empty );
-		table.Get( name, &stats );
-	}
-	return stats;
-}
-
-/*
-===========
 vxStats::vxStats
 ===========
 */
@@ -869,6 +850,26 @@ void vxStats::RetryAchievements( void ) {
 			}
 		}
 	}
+}
+
+/*
+===========
+ListMPStats_f
+
+Retail's command does nothing
+===========
+*/
+static void ListMPStats_f( const idCmdArgs &args ) {
+}
+
+/*
+===========
+TriggerAllAchievements_f
+
+Retail's command does nothing
+===========
+*/
+static void TriggerAllAchievements_f( const idCmdArgs &args ) {
 }
 
 /*
@@ -1140,30 +1141,29 @@ void vxStats::ReadAchievements( void ) {
 }
 
 /*
+===========
+vxStats::GetStats
+===========
+*/
+vxStatEntry_t *vxStats::GetStats( const char *name ) {
+	if ( !idStr::Cmpn( playerName, name, sizeof( playerName ) ) ) {
+		return &current;
+	}
+	vxStatEntry_t *stats;
+	if ( !table.Get( name, &stats ) ) {
+		vxStatEntry_t empty;
+		memset( &empty, 0, sizeof( empty ) );
+		table.Set( name, empty );
+		table.Get( name, &stats );
+	}
+	return stats;
+}
+
+/*
 ================
 vxStats::SetPlayerName
 ================
 */
 void vxStats::SetPlayerName( const char *name ) {
 	strncpy( playerName, name, sizeof( playerName ) );
-}
-
-/*
-===========
-ListMPStats_f
-
-Retail's command does nothing
-===========
-*/
-static void ListMPStats_f( const idCmdArgs &args ) {
-}
-
-/*
-===========
-TriggerAllAchievements_f
-
-Retail's command does nothing
-===========
-*/
-static void TriggerAllAchievements_f( const idCmdArgs &args ) {
 }
