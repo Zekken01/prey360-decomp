@@ -1326,3 +1326,13 @@ guess; three different sets give the same code. A shared inline function could b
 
 `idBounds::PlaneDistance` adds the corners before it loads the plane, and names every value. That brought `R_CreateShadowVolume` from 17+19 to 0+1.
 Fourteen other namings are equal or worse.
+
+Counting the missing names (`tools/missing.py`, extra locals as clones, for measuring only):
+
+- The place in the function hardly matters, only the number. `HH_DeformWindBlast` needs four more names than the 2006 Mac source: every choice of four out
+  of five values it computes gives retail's code, three or five do not. So the number is certain and the choice is a guess (`maxs` is in the Windows source).
+- `InitFromSaveGame` needs exactly 16 or more (15 are not enough), `MountContent` 23 or more, `ReadJoin` 13 for one of its three swaps. That is too many for
+  names of single values; loop variables of their own in `InitFromSaveGame` give other code (126 instructions).
+- `ParseMesh`, `GenerateCubeImage`, `CreateOverlay`, `PollLeaderboard` and `ProcessUnreliableServerMessage` do not react to up to 56 more names. Their cause is another.
+- 432,000 candidates of ordinary rewrites (declarations, control flow, brackets, component access, order of operands) for 49 functions closed only
+  `UnlockDynamicBuffers` after `ListResults` and `GuiTrace`. More of the same is not worth the time.
