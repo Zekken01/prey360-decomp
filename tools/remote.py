@@ -114,7 +114,10 @@ def _link(args, cwd):
     r = _ssh("mkdir -p prey360/jobs/%s && cd prey360/jobs/%s && tar xf - && ln -s ../../drives/* . && nice -n 5 ~/prey360/wibo ~/prey360/xdk2732/xdk/XDK/bin/win32/link.exe %s > t.txt 2>&1 < /dev/null; "
              "echo $? > t.rc; tar cf - t.rc t.txt $(ls t.pe t.map 2>/dev/null); cd ..; rm -rf %s" % (job, job, " ".join(q(a) for a in A), job), _tar(files))
     with tarfile.open(fileobj=io.BytesIO(r)) as t: R = {m.name: t.extractfile(m).read() for m in t.getmembers()}
-    if "t.pe" not in R or "t.map" not in R: raise OSError(R["t.txt"].decode("latin1")[-300:])
+    if "t.pe" not in R or "t.map" not in R or int(R["t.rc"]): raise OSError(R["t.txt"].decode("latin1")[-300:])
+    pe = R["t.pe"]; h = int.from_bytes(pe[60:64], "little"); n = int.from_bytes(pe[h + 6:h + 8], "little"); t = h + 24 + int.from_bytes(pe[h + 20:h + 22], "little")
+    ends = [int.from_bytes(pe[t + 40 * k + 16:t + 40 * k + 20], "little") + int.from_bytes(pe[t + 40 * k + 20:t + 40 * k + 24], "little") for k in range(n)]
+    if not ends or max(ends) > len(pe): raise OSError("damaged image: %d bytes, sections end at %s" % (len(pe), max(ends or [0])))
     for e in ("pe", "map"): open(os.path.join(cwd, out + "." + e), "wb").write(R["t." + e])
     return int(R["t.rc"]), R["t.txt"].decode("latin1")
 
