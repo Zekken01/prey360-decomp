@@ -34,6 +34,9 @@ If you have questions concerning this license or the applicable additional terms
 #endif
 
 #include "win_local.h"
+#ifdef _XENON
+#include "../../venom/vxLive.h"
+#endif
 
 static WSADATA	winsockdata;
 static bool	winsockInitialized = false;
@@ -199,6 +202,9 @@ Net_StringToSockaddr
 =============
 */
 static bool Net_StringToSockaddr( const char *s, struct sockaddr *sadr, bool doDNSResolve ) {
+#ifdef _XENON	// XENON: no name lookup
+	return false;
+#else
 	struct hostent	*h;
 	char buf[256];
 	int port;
@@ -240,6 +246,7 @@ static bool Net_StringToSockaddr( const char *s, struct sockaddr *sadr, bool doD
 	}
 	
 	return true;
+#endif
 }
 
 /*
@@ -683,7 +690,10 @@ Sys_InitNetworking
 */
 #ifdef _XENON
 void Sys_InitNetworking( void ) {
-	// XENON: PLACEHOLDER. Venom starts XNet here; not written yet.
+	// XENON: starts Venom's Xbox Live code
+	if ( !vxLive::GetInstance()->Init() ) {
+		DebugBreak();
+	}
 }
 #else
 void Sys_InitNetworking( void ) {
@@ -790,9 +800,6 @@ Sys_StringToNetAdr
 =============
 */
 bool Sys_StringToNetAdr( const char *s, netadr_t *a, bool doDNSResolve ) {
-#ifdef _XENON	// XENON: no name lookup
-	return false;
-#else
 	struct sockaddr sadr;
 	
 	if ( !Net_StringToSockaddr( s, &sadr, doDNSResolve ) ) {
@@ -802,7 +809,6 @@ bool Sys_StringToNetAdr( const char *s, netadr_t *a, bool doDNSResolve ) {
 	*(unsigned int *)&a->ip = ((struct sockaddr_in *)&sadr)->sin_addr.s_addr;
 	Net_SockadrToNetadr( &sadr, a );
 	return true;
-#endif
 }
 
 /*

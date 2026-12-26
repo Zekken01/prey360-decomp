@@ -1164,6 +1164,12 @@ The cvar system must already be setup
 #define OSR2_BUILD_NUMBER 1111
 #define WIN98_BUILD_NUMBER 1998
 
+#ifdef _XENON
+void Sys_Init( void ) {
+	// XENON: empty. Behind Sys_GetProcessorId retail has two empty functions, where the PC file has Sys_Init and Sys_Shutdown
+}
+#endif
+
 /*
 ================
 Sys_Shutdown
@@ -1171,7 +1177,7 @@ Sys_Shutdown
 */
 #ifdef _XENON
 void Sys_Shutdown( void ) {
-	// XENON: PLACEHOLDER, not found in retail yet
+	// XENON: empty, as Sys_Init
 }
 #else
 void Sys_Shutdown( void ) {
@@ -1747,7 +1753,7 @@ void Sys_DoPreferences( void ) {
 }
 
 
-#ifndef _XENON	// XENON: in win_init.cpp
+#ifndef _XENON	// XENON: above
 /*
 ================
 Sys_Init

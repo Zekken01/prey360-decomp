@@ -1,26 +1,8 @@
 /*
 ===============================================================================
 
-	Starts Venom's Xbox Live code. An object of its own in retail; the file name is ours.
+	Empty. Venom's Live start, which stood here, is Sys_InitNetworking in win_net.cpp: retail has it behind the other functions of that file, in the
+	same round of the linker as idPort::GetPacketBlocking. This file can leave config/files_engine.txt.
 
 ===============================================================================
 */
-
-#include "../../idlib/precompiled.h"
-#pragma hdrstop
-
-#include "../sys_local.h"
-#include "win_local.h"
-#include "../../venom/vxLive.h"
-
-/*
-================
-Sys_Init
-================
-*/
-void Sys_Init( void ) {
-	// XENON: starts Venom's Xbox Live code
-	if ( !vxLive::GetInstance()->Init() ) {
-		DebugBreak();
-	}
-}
