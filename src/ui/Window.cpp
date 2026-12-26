@@ -919,6 +919,18 @@ void idWindow::AddCommand(const char *_cmd) {
 
 /*
 ================
+EnterEvent
+
+XENON: that this is an inline function follows from the order of the operands in HandleEvent, where each return counts
+down in place. The name is UNVERIFIED
+================
+*/
+ID_INLINE void EnterEvent( void ) {
+	xenonEventDepth++;
+}
+
+/*
+================
 idWindow::HandleEvent
 ================
 */
@@ -940,7 +952,7 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 	if ( xenonEventDepth == 0 && collect ) {
 		gui->GetReturnCmd().Clear();
 	}
-	xenonEventDepth++;
+	EnterEvent();
 
 	int lastTime = lastTimeRun;
 
@@ -1465,7 +1477,7 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals) 
 	}
 
 	if ( collect ) {
-		gui->GetReturnCmd().Append( cmd );
+		gui->GetReturnCmd() += cmd;
 		if ( gui->GetPendingCmd().Length() ) {
 			gui->GetReturnCmd() += " ; ";
 
