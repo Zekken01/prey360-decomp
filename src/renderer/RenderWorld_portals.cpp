@@ -1418,13 +1418,13 @@ void idRenderWorldLocal::DrawGamePortals( int mode, const idMat3 &viewAxis ) {
 		idStr flags;
 		flags = "";
 		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_VIEW ) {
-			flags += " PS_BLOCK_VIEW";
+			flags.Append( " PS_BLOCK_VIEW" );
 		}
 		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_LOCATION ) {
-			flags += " PS_BLOCK_LOCATION";
+			flags.Append( " PS_BLOCK_LOCATION" );
 		}
 		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_SOUND ) {
-			flags += " PS_BLOCK_SOUND";
+			flags.Append( " PS_BLOCK_SOUND" );
 		}
 		DrawText( flags.c_str(), gamePortals[i].srcPosition + idVec3( 0.0f, 0.0f, -50.0f ), 0.5f, color, viewAxis, 1, 0, false );
 	}
