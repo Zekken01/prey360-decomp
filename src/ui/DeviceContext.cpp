@@ -278,7 +278,7 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 	indexes[3] = 2;
 	indexes[4] = 0;
 	indexes[5] = 1;
-	verts[0].xyz.x = x;
+	verts[0].xyz[0] = x;
 	verts[0].xyz[1] = y;
 	verts[0].xyz[2] = 0;
 	verts[0].st[0] = s1;
@@ -353,12 +353,16 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 
 	// HUMANHEAD: hhSplineWindow moves the quad along a random spline. The
 	// points are seeded from the quad, so each glyph follows its own path.
+	// The named seed, the direction scaled in place and the index pointer below
+	// are guesses: with them only the transform above still differs from retail.
 	if ( splineOffset != 0.0f ) {
+		int i;
 		static idRandom rand;
-		rand.SetSeed( ( int )( x * s1 * t1 * 666666.0f ) );
+		float seed = s1 * t1 * x * 666666.0f;
+		rand.SetSeed( ( int )( seed ) );
 
 		hhTCBSpline spline;
-		for ( int i = 0; i < splinePoints; i++ ) {
+		for ( i = 0; i < splinePoints; i++ ) {
 			float range = 400.0f;
 			if ( i == splinePoints - 1 ) {
 				range = 2000.0f;
@@ -368,32 +372,33 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 			dir.y = rand.CRandomFloat();
 			dir.z = 0.0f;
 			dir.NormalizeFast();
-			spline.AddPoint( dir * ( rand.RandomFloat() * i * range / splinePoints ) );
+			dir *= rand.RandomFloat() * i * range / splinePoints;
+			spline.AddPoint( dir );
 		}
 
 		idVec3 offset = spline.GetValue( splineOffset );
 
-		verts[0].xyz += offset;
-		verts[1].xyz += offset;
-		verts[2].xyz += offset;
-		verts[3].xyz += offset;
+		for ( i = 0; i < 4; i++ ) {
+			verts[i].xyz += offset;
+		}
 	}
 
 	// HUMANHEAD: alien text draws the quad once per pass, each copy pushed
 	// further along alienOffset
 	if ( alienPasses ) {
+		float scale = alienSpread;
 		idDrawVert *alienVerts = (idDrawVert *)_alloca( alienPasses * 4 * sizeof( idDrawVert ) );
 		glIndex_t *alienIndexes = (glIndex_t *)_alloca( alienPasses * 6 * sizeof( glIndex_t ) );
-		float scale = alienSpread;
 		for ( pass = 0; pass < alienPasses; pass++ ) {
 			idVec3 offset = alienOffset * scale;
-			memcpy( &alienIndexes[ pass * 6 ], indexes, sizeof( indexes ) );
-			alienIndexes[ pass * 6 + 0 ] += pass * 4;
-			alienIndexes[ pass * 6 + 1 ] += pass * 4;
-			alienIndexes[ pass * 6 + 2 ] += pass * 4;
-			alienIndexes[ pass * 6 + 3 ] += pass * 4;
-			alienIndexes[ pass * 6 + 4 ] += pass * 4;
-			alienIndexes[ pass * 6 + 5 ] += pass * 4;
+			glIndex_t *index = &alienIndexes[ pass * 6 ];
+			memcpy( index, indexes, sizeof( indexes ) );
+			index[0] += pass * 4;
+			index[1] += pass * 4;
+			index[2] += pass * 4;
+			index[3] += pass * 4;
+			index[4] += pass * 4;
+			index[5] += pass * 4;
 			alienVerts[ pass * 4 + 0 ] = verts[0];
 			alienVerts[ pass * 4 + 1 ] = verts[1];
 			alienVerts[ pass * 4 + 2 ] = verts[2];
