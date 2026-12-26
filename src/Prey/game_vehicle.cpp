@@ -657,6 +657,29 @@ void hhPlayerVehicleInterface::TakeControl( hhVehicle* vehicle, idActor* pilot )
 }
 
 
+void hhPlayerVehicleInterface::ReleaseControl() {
+	if( vehicle.IsValid() ) {
+		hud = NULL;
+		uniqueHud = true;
+		if (!gameLocal.isClient) {
+			RemoveHand();
+		} else {
+			if (controlHand.IsValid() && controlHand.GetEntity()) {
+				controlHand->Hide();
+			}
+		}
+#ifdef _XENON
+		if ( IsPilotLocal() ) {
+			cvarSystem->SetCVarBool( "in_toggleCrouch", savedToggleCrouch );
+			toggleCrouchSaved = false;
+		}
+#endif
+	}
+
+	hhPilotVehicleInterface::ReleaseControl();
+}
+
+
 void hhPlayerVehicleInterface::DrawHUD( idUserInterface* _hud ) {
 	if( vehicle.IsValid() && vehicle->IsVehicle() && _hud ) {
 		float alpha = translationAlpha.GetCurrentValue(gameLocal.GetTime());
@@ -1955,27 +1978,4 @@ void hhVehicle::Event_ReleaseScriptControl() {
 
 void hhVehicle::Event_EjectPilot() {
 	EjectPilot();
-}
-
-
-void hhPlayerVehicleInterface::ReleaseControl() {
-	if( vehicle.IsValid() ) {
-		hud = NULL;
-		uniqueHud = true;
-		if (!gameLocal.isClient) {
-			RemoveHand();
-		} else {
-			if (controlHand.IsValid() && controlHand.GetEntity()) {
-				controlHand->Hide();
-			}
-		}
-#ifdef _XENON
-		if ( IsPilotLocal() ) {
-			cvarSystem->SetCVarBool( "in_toggleCrouch", savedToggleCrouch );
-			toggleCrouchSaved = false;
-		}
-#endif
-	}
-
-	hhPilotVehicleInterface::ReleaseControl();
 }
