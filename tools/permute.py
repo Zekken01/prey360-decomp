@@ -48,7 +48,7 @@ import xdk
 from findcode import map_functions
 from match import ORIG, ROOT
 
-DEFINED = {f[2:].split("=")[0] for f in cc.FLAGS if f.startswith("/D")} | {"_WIN32", "_MSC_VER"}
+DEFINED = {f[2:].split("=")[0] for f in cc.FLAGS if f.startswith("/D")} | {"_WIN32", "_MSC_VER"} | {"DEATHWALK_AUTOLOAD"}
 TOKEN = re.compile(r"""\s+|//[^\n]*|/\*.*?\*/|L?"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d[\w.]*(?:[eE][+-]\d+f?)?|\.\d[\w]*|[A-Za-z_]\w*"""
                    r"""|->\*|<<=|>>=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\+=|-=|\*=|/=|%=|&=|\|=|\^=|::|.""", re.S)
 KEYWORDS = {"if", "else", "for", "while", "do", "switch", "case", "default", "return", "break", "continue", "goto"}
