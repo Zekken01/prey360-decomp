@@ -546,6 +546,57 @@ __declspec( naked ) void VPCALL idSIMD_Xenon::Dot( float &dot, const float *src1
 
 /*
 ============
+idSIMD_Xenon::MinMax
+============
+*/
+void VPCALL idSIMD_Xenon::MinMax( float &min, float &max, const float *src, const int count ) {
+	min = idMath::INFINITY; max = -idMath::INFINITY;
+#define OPER(X) if ( src[(X)] < min ) {min = src[(X)];} if ( src[(X)] > max ) {max = src[(X)];}
+	UNROLL1(OPER)
+#undef OPER
+}
+
+/*
+============
+idSIMD_Xenon::MinMax
+============
+*/
+__declspec( naked ) void VPCALL idSIMD_Xenon::MinMax( idVec3 &min, idVec3 &max, const idDrawVert *src, const int count ) {
+	__asm {
+		li	r11, 112
+		lvx128	vr1, r11, r3
+		vspltw128	vr2, vr1, 1
+		vspltw128	vr1, vr1, 0
+		cmpwi	cr6, r7, 0
+		beq	cr6, L2
+		mtctr	r7
+	L1:
+		lvx128	vr3, r0, r6
+		addi	r6, r6, 64
+		vmaxfp128	vr2, vr2, vr3
+		vminfp128	vr1, vr1, vr3
+		bdnz	L1
+	L2:
+		li	r8, 4
+		li	r9, 8
+		vspltw	vr3, vr1, 1
+		vspltw	vr4, vr2, 1
+		vspltw	vr5, vr1, 2
+		vspltw	vr6, vr2, 2
+		vspltw	vr1, vr1, 0
+		vspltw	vr2, vr2, 0
+		stvewx128	vr1, r0, r4
+		stvewx128	vr2, r0, r5
+		stvewx128	vr3, r8, r4
+		stvewx128	vr4, r8, r5
+		stvewx128	vr5, r9, r4
+		stvewx128	vr6, r9, r5
+		blr
+	}
+}
+
+/*
+============
 idSIMD_Xenon::CmpGT
 
   dst[i] = src0[i] > constant;
@@ -945,18 +996,6 @@ __declspec( naked ) void VPCALL idSIMD_Xenon::CmpLE( byte *dst, const byte bitNu
 idSIMD_Xenon::MinMax
 ============
 */
-void VPCALL idSIMD_Xenon::MinMax( float &min, float &max, const float *src, const int count ) {
-	min = idMath::INFINITY; max = -idMath::INFINITY;
-#define OPER(X) if ( src[(X)] < min ) {min = src[(X)];} if ( src[(X)] > max ) {max = src[(X)];}
-	UNROLL1(OPER)
-#undef OPER
-}
-
-/*
-============
-idSIMD_Xenon::MinMax
-============
-*/
 void VPCALL idSIMD_Xenon::MinMax( idVec2 &min, idVec2 &max, const idVec2 *src, const int count ) {
 	min[0] = min[1] = idMath::INFINITY; max[0] = max[1] = -idMath::INFINITY;
 #define OPER(X) const idVec2 &v = src[(X)]; if ( v[0] < min[0] ) { min[0] = v[0]; } if ( v[0] > max[0] ) { max[0] = v[0]; } if ( v[1] < min[1] ) { min[1] = v[1]; } if ( v[1] > max[1] ) { max[1] = v[1]; }
@@ -974,86 +1013,6 @@ void VPCALL idSIMD_Xenon::MinMax( idVec3 &min, idVec3 &max, const idVec3 *src, c
 #define OPER(X) const idVec3 &v = src[(X)]; if ( v[0] < min[0] ) { min[0] = v[0]; } if ( v[0] > max[0] ) { max[0] = v[0]; } if ( v[1] < min[1] ) { min[1] = v[1]; } if ( v[1] > max[1] ) { max[1] = v[1]; } if ( v[2] < min[2] ) { min[2] = v[2]; } if ( v[2] > max[2] ) { max[2] = v[2]; }
 	UNROLL1(OPER)
 #undef OPER
-}
-
-/*
-============
-idSIMD_Xenon::MinMax
-============
-*/
-__declspec( naked ) void VPCALL idSIMD_Xenon::MinMax( idVec3 &min, idVec3 &max, const idDrawVert *src, const int count ) {
-	__asm {
-		li	r11, 112
-		lvx128	vr1, r11, r3
-		vspltw128	vr2, vr1, 1
-		vspltw128	vr1, vr1, 0
-		cmpwi	cr6, r7, 0
-		beq	cr6, L2
-		mtctr	r7
-	L1:
-		lvx128	vr3, r0, r6
-		addi	r6, r6, 64
-		vmaxfp128	vr2, vr2, vr3
-		vminfp128	vr1, vr1, vr3
-		bdnz	L1
-	L2:
-		li	r8, 4
-		li	r9, 8
-		vspltw	vr3, vr1, 1
-		vspltw	vr4, vr2, 1
-		vspltw	vr5, vr1, 2
-		vspltw	vr6, vr2, 2
-		vspltw	vr1, vr1, 0
-		vspltw	vr2, vr2, 0
-		stvewx128	vr1, r0, r4
-		stvewx128	vr2, r0, r5
-		stvewx128	vr3, r8, r4
-		stvewx128	vr4, r8, r5
-		stvewx128	vr5, r9, r4
-		stvewx128	vr6, r9, r5
-		blr
-	}
-}
-
-/*
-============
-idSIMD_Xenon::MinMax
-============
-*/
-__declspec( naked ) void VPCALL idSIMD_Xenon::MinMax( idVec3 &min, idVec3 &max, const idDrawVert *src, const int *indexes, const int count ) {
-	__asm {
-		li	r11, 112
-		lvx128	vr1, r11, r3
-		vspltw128	vr2, vr1, 1
-		vspltw128	vr1, vr1, 0
-		cmpwi	cr6, r8, 0
-		beq	cr6, L2
-		mtctr	r8
-	L1:
-		lwz	r11, 0(r7)
-		rlwinm	r10, r11, 6, 0, 25
-		lvx128	vr3, r10, r6
-		addi	r7, r7, 4
-		vmaxfp128	vr2, vr2, vr3
-		vminfp128	vr1, vr1, vr3
-		bdnz	L1
-	L2:
-		li	r8, 4
-		li	r9, 8
-		vspltw	vr3, vr1, 1
-		vspltw	vr4, vr2, 1
-		vspltw	vr5, vr1, 2
-		vspltw	vr6, vr2, 2
-		vspltw	vr1, vr1, 0
-		vspltw	vr2, vr2, 0
-		stvewx128	vr1, r0, r4
-		stvewx128	vr2, r0, r5
-		stvewx128	vr3, r8, r4
-		stvewx128	vr4, r8, r5
-		stvewx128	vr5, r9, r4
-		stvewx128	vr6, r9, r5
-		blr
-	}
 }
 
 /*
@@ -1908,36 +1867,12 @@ void VPCALL idSIMD_Xenon::DeriveUnsmoothedTangents( idDrawVert *verts, const dom
 	}
 }
 
-/*
-============
-VecRSqrt
-
-	Reciprocal square root estimate of each component, or zero when they are all zero.
-============
-*/
-ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero ) {
-	__vector4 r;
-	unsigned int cr;
-
-	__vcmpeqfpR( v, zero, &cr );
-	if ( cr & 0x80 ) {
-		r = zero;
-	} else {
-		r = __vrsqrtefp( v );
-	}
-	return r;
-}
-
-/*
-============
-VecStore3
-============
-*/
-ID_INLINE void VecStore3( __vector4 v, void *dst ) {
-	__stvewx( __vspltw( v, 0 ), dst, 0 );
-	__stvewx( __vspltw( v, 1 ), dst, 4 );
-	__stvewx( __vspltw( v, 2 ), dst, 8 );
-}
+// the parts of the tangent functions stand behind their users: the linker visits the inline functions of a file from the last one to the first, and
+// in retail NormalizeTangents and DeriveTangents are only one round deep
+ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero );
+ID_INLINE void VecStore3( __vector4 v, void *dst );
+ID_INLINE void LoadDrawVert( const idDrawVert *v, __vector4 &xyz, __vector4 &st, __vector4 &normal, __vector4 &tangent0, __vector4 &tangent1 );
+ID_INLINE void StoreDrawVert( idDrawVert *v, __vector4 normal, __vector4 tangent0, __vector4 tangent1 );
 
 /*
 ============
@@ -3178,6 +3113,64 @@ void VPCALL idSIMD_Xenon::BlendJoints( idJointQuat *joints, const idJointQuat *b
 
 /*
 ============
+idSIMD_Xenon::TransformVerts
+============
+*/
+__declspec( naked ) void VPCALL idSIMD_Xenon::TransformVerts( idDrawVert *verts, const int numVerts, const idJointMat *joints, const idVec4 *weights, const int *index, int numWeights ) {
+	__asm {
+		cmpwi	cr6, r5, 0
+		blt	cr6, L4
+		mtctr	r5
+		li	r9, 4
+		li	r10, 8
+		li	r11, 16
+		li	r5, 32
+	L1:
+		lvx128	vr8, r0, r7
+		lwz	r3, 0(r8)
+		add	r3, r3, r6
+		lvx128	vr1, r0, r3
+		lvx128	vr2, r11, r3
+		lvx128	vr3, r5, r3
+		lwz	r3, 4(r8)
+		vmsum4fp128	vr4, vr8, vr1
+		vmsum4fp128	vr5, vr8, vr2
+		vmsum4fp128	vr6, vr8, vr3
+		cmpwi	cr6, r3, 0
+		addi	r7, r7, 16
+		addi	r8, r8, 8
+		bne	cr6, L3
+	L2:
+		lvx128	vr8, r0, r7
+		lwz	r3, 0(r8)
+		add	r3, r3, r6
+		lvx128	vr1, r0, r3
+		lvx128	vr2, r11, r3
+		lvx128	vr3, r5, r3
+		lwz	r3, 4(r8)
+		vmsum4fp128	vr9, vr8, vr1
+		vmsum4fp128	vr10, vr8, vr2
+		vmsum4fp128	vr11, vr8, vr3
+		vaddfp128	vr4, vr9, vr4
+		vaddfp128	vr5, vr10, vr5
+		vaddfp128	vr6, vr11, vr6
+		cmpwi	cr6, r3, 0
+		addi	r7, r7, 16
+		addi	r8, r8, 8
+		beq	cr6, L2
+	L3:
+		stvewx128	vr4, r0, r4
+		stvewx128	vr5, r9, r4
+		stvewx128	vr6, r10, r4
+		addi	r4, r4, 64
+		bdnz	L1
+	L4:
+		blr
+	}
+}
+
+/*
+============
 idSIMD_Xenon::ConvertJointQuatsToJointMats
 ============
 */
@@ -3276,64 +3269,6 @@ void VPCALL idSIMD_Xenon::UntransformJoints( idJointMat *jointMats, const int *p
 	for( i = lastJoint; i >= firstJoint; i-- ) {
 		assert( parents[i] < i );
 		jointMats[i] /= jointMats[parents[i]];
-	}
-}
-
-/*
-============
-idSIMD_Xenon::TransformVerts
-============
-*/
-__declspec( naked ) void VPCALL idSIMD_Xenon::TransformVerts( idDrawVert *verts, const int numVerts, const idJointMat *joints, const idVec4 *weights, const int *index, int numWeights ) {
-	__asm {
-		cmpwi	cr6, r5, 0
-		blt	cr6, L4
-		mtctr	r5
-		li	r9, 4
-		li	r10, 8
-		li	r11, 16
-		li	r5, 32
-	L1:
-		lvx128	vr8, r0, r7
-		lwz	r3, 0(r8)
-		add	r3, r3, r6
-		lvx128	vr1, r0, r3
-		lvx128	vr2, r11, r3
-		lvx128	vr3, r5, r3
-		lwz	r3, 4(r8)
-		vmsum4fp128	vr4, vr8, vr1
-		vmsum4fp128	vr5, vr8, vr2
-		vmsum4fp128	vr6, vr8, vr3
-		cmpwi	cr6, r3, 0
-		addi	r7, r7, 16
-		addi	r8, r8, 8
-		bne	cr6, L3
-	L2:
-		lvx128	vr8, r0, r7
-		lwz	r3, 0(r8)
-		add	r3, r3, r6
-		lvx128	vr1, r0, r3
-		lvx128	vr2, r11, r3
-		lvx128	vr3, r5, r3
-		lwz	r3, 4(r8)
-		vmsum4fp128	vr9, vr8, vr1
-		vmsum4fp128	vr10, vr8, vr2
-		vmsum4fp128	vr11, vr8, vr3
-		vaddfp128	vr4, vr9, vr4
-		vaddfp128	vr5, vr10, vr5
-		vaddfp128	vr6, vr11, vr6
-		cmpwi	cr6, r3, 0
-		addi	r7, r7, 16
-		addi	r8, r8, 8
-		beq	cr6, L2
-	L3:
-		stvewx128	vr4, r0, r4
-		stvewx128	vr5, r9, r4
-		stvewx128	vr6, r10, r4
-		addi	r4, r4, 64
-		bdnz	L1
-	L4:
-		blr
 	}
 }
 
@@ -3787,55 +3722,6 @@ __declspec( naked ) void VPCALL idSIMD_Xenon::DeriveTriPlanes( idPlane *planes, 
 
 /*
 ============
-LoadDrawVert
-
-	A drawVert is 64 bytes and aligned: position and st, normal, and the two tangents.
-	The names of these three functions are guesses. That a vertex is loaded as a whole and stored
-	with all splats before the stores is what gives retail's code.
-============
-*/
-ID_INLINE void LoadDrawVert( const idDrawVert *v, __vector4 &xyz, __vector4 &st, __vector4 &normal, __vector4 &tangent0, __vector4 &tangent1 ) {
-	__vector4 v0 = __lvx( v, 0 );
-	__vector4 v1 = __lvx( (byte *)v + 16, 0 );
-	__vector4 v2 = __lvx( (byte *)v + 32, 0 );
-	__vector4 v3 = __lvx( (byte *)v + 48, 0 );
-
-	xyz = v0;
-	st = __vsldoi( v0, v1, 12 );
-	normal = __vsldoi( v1, v1, 4 );
-	tangent0 = v2;
-	tangent1 = __vsldoi( v2, v3, 12 );
-}
-
-/*
-============
-StoreDrawVert
-============
-*/
-ID_INLINE void StoreDrawVert( idDrawVert *v, __vector4 normal, __vector4 tangent0, __vector4 tangent1 ) {
-	__vector4 nx = __vspltw( normal, 0 );
-	__vector4 ny = __vspltw( normal, 1 );
-	__vector4 nz = __vspltw( normal, 2 );
-	__vector4 t0x = __vspltw( tangent0, 0 );
-	__vector4 t0y = __vspltw( tangent0, 1 );
-	__vector4 t0z = __vspltw( tangent0, 2 );
-	__vector4 t1x = __vspltw( tangent1, 0 );
-	__vector4 t1y = __vspltw( tangent1, 1 );
-	__vector4 t1z = __vspltw( tangent1, 2 );
-
-	__stvewx( nx, &v->normal, 0 );
-	__stvewx( ny, &v->normal, 4 );
-	__stvewx( nz, &v->normal, 8 );
-	__stvewx( t0x, &v->tangents[0], 0 );
-	__stvewx( t0y, &v->tangents[0], 4 );
-	__stvewx( t0z, &v->tangents[0], 8 );
-	__stvewx( t1x, &v->tangents[1], 0 );
-	__stvewx( t1y, &v->tangents[1], 4 );
-	__stvewx( t1z, &v->tangents[1], 8 );
-}
-
-/*
-============
 DeriveTangent
 
 	Adds the triangle's normal and tangents to its three vertices and sets its plane.
@@ -3900,6 +3786,86 @@ ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDr
 	StoreDrawVert( a, aNormal, aTangent0, aTangent1 );
 	StoreDrawVert( b, bNormal, bTangent0, bTangent1 );
 	StoreDrawVert( c, cNormal, cTangent0, cTangent1 );
+}
+
+/*
+============
+VecRSqrt
+
+	Reciprocal square root estimate of each component, or zero when they are all zero.
+============
+*/
+ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero ) {
+	__vector4 r;
+	unsigned int cr;
+
+	__vcmpeqfpR( v, zero, &cr );
+	if ( cr & 0x80 ) {
+		r = zero;
+	} else {
+		r = __vrsqrtefp( v );
+	}
+	return r;
+}
+
+/*
+============
+VecStore3
+============
+*/
+ID_INLINE void VecStore3( __vector4 v, void *dst ) {
+	__stvewx( __vspltw( v, 0 ), dst, 0 );
+	__stvewx( __vspltw( v, 1 ), dst, 4 );
+	__stvewx( __vspltw( v, 2 ), dst, 8 );
+}
+
+/*
+============
+LoadDrawVert
+
+	A drawVert is 64 bytes and aligned: position and st, normal, and the two tangents.
+	The names of these three functions are guesses. That a vertex is loaded as a whole and stored
+	with all splats before the stores is what gives retail's code.
+============
+*/
+ID_INLINE void LoadDrawVert( const idDrawVert *v, __vector4 &xyz, __vector4 &st, __vector4 &normal, __vector4 &tangent0, __vector4 &tangent1 ) {
+	__vector4 v0 = __lvx( v, 0 );
+	__vector4 v1 = __lvx( (byte *)v + 16, 0 );
+	__vector4 v2 = __lvx( (byte *)v + 32, 0 );
+	__vector4 v3 = __lvx( (byte *)v + 48, 0 );
+
+	xyz = v0;
+	st = __vsldoi( v0, v1, 12 );
+	normal = __vsldoi( v1, v1, 4 );
+	tangent0 = v2;
+	tangent1 = __vsldoi( v2, v3, 12 );
+}
+
+/*
+============
+StoreDrawVert
+============
+*/
+ID_INLINE void StoreDrawVert( idDrawVert *v, __vector4 normal, __vector4 tangent0, __vector4 tangent1 ) {
+	__vector4 nx = __vspltw( normal, 0 );
+	__vector4 ny = __vspltw( normal, 1 );
+	__vector4 nz = __vspltw( normal, 2 );
+	__vector4 t0x = __vspltw( tangent0, 0 );
+	__vector4 t0y = __vspltw( tangent0, 1 );
+	__vector4 t0z = __vspltw( tangent0, 2 );
+	__vector4 t1x = __vspltw( tangent1, 0 );
+	__vector4 t1y = __vspltw( tangent1, 1 );
+	__vector4 t1z = __vspltw( tangent1, 2 );
+
+	__stvewx( nx, &v->normal, 0 );
+	__stvewx( ny, &v->normal, 4 );
+	__stvewx( nz, &v->normal, 8 );
+	__stvewx( t0x, &v->tangents[0], 0 );
+	__stvewx( t0y, &v->tangents[0], 4 );
+	__stvewx( t0z, &v->tangents[0], 8 );
+	__stvewx( t1x, &v->tangents[1], 0 );
+	__stvewx( t1y, &v->tangents[1], 4 );
+	__stvewx( t1z, &v->tangents[1], 8 );
 }
 
 /*
@@ -4106,6 +4072,47 @@ int VPCALL idSIMD_Xenon::CreateShadowCache( idVec4 *vertexCache, int *vertRemap,
 		outVerts += 2;
 	}
 	return outVerts;
+}
+
+/*
+============
+idSIMD_Xenon::MinMax
+============
+*/
+__declspec( naked ) void VPCALL idSIMD_Xenon::MinMax( idVec3 &min, idVec3 &max, const idDrawVert *src, const int *indexes, const int count ) {
+	__asm {
+		li	r11, 112
+		lvx128	vr1, r11, r3
+		vspltw128	vr2, vr1, 1
+		vspltw128	vr1, vr1, 0
+		cmpwi	cr6, r8, 0
+		beq	cr6, L2
+		mtctr	r8
+	L1:
+		lwz	r11, 0(r7)
+		rlwinm	r10, r11, 6, 0, 25
+		lvx128	vr3, r10, r6
+		addi	r7, r7, 4
+		vmaxfp128	vr2, vr2, vr3
+		vminfp128	vr1, vr1, vr3
+		bdnz	L1
+	L2:
+		li	r8, 4
+		li	r9, 8
+		vspltw	vr3, vr1, 1
+		vspltw	vr4, vr2, 1
+		vspltw	vr5, vr1, 2
+		vspltw	vr6, vr2, 2
+		vspltw	vr1, vr1, 0
+		vspltw	vr2, vr2, 0
+		stvewx128	vr1, r0, r4
+		stvewx128	vr2, r0, r5
+		stvewx128	vr3, r8, r4
+		stvewx128	vr4, r8, r5
+		stvewx128	vr5, r9, r4
+		stvewx128	vr6, r9, r5
+		blr
+	}
 }
 
 /*
