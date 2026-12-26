@@ -33,8 +33,8 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "Session_local.h"
 #ifdef _XENON
-#include "../venom/vxUserState.h"
 #include "../venom/vxPlayerList.h"
+#include "../venom/vxUserState.h"
 #include "../venom/vxStats.h"
 #include "../venom/vxLive.h"
 #include "../sys/win32/win_local.h"
@@ -5360,6 +5360,15 @@ void idSessionLocal::CDKeysAuthReply( bool valid, const char *auth_msg ) {
 
 /*
 ===============
+idSessionLocal::GetSaveGameVersion
+===============
+*/
+int idSessionLocal::GetSaveGameVersion( void ) {
+	return savegameVersion;
+}
+
+/*
+===============
 idSessionLocal::HandleHelpMenuCommands
 HUMANHEAD: written from the Mac binary; same command forms as HandleMainMenuCommands
 ===============
@@ -5643,15 +5652,6 @@ idSessionLocal::GetCurrentMapName
 */
 const char *idSessionLocal::GetCurrentMapName() {
 	return currentMapName.c_str();
-}
-
-/*
-===============
-idSessionLocal::GetSaveGameVersion
-===============
-*/
-int idSessionLocal::GetSaveGameVersion( void ) {
-	return savegameVersion;
 }
 
 /*
@@ -7315,15 +7315,28 @@ BOOL vxPlayerList::CheckTalking( char player ) {
 
 /*
 ===========
-vxPlayerList::ShowFeedbackReview
+vxPlayerList::ShowGamerCard
 ===========
 */
-void vxPlayerList::ShowFeedbackReview( int row ) {
+void vxPlayerList::ShowGamerCard( int player ) {
 	int controller = g_VenomInputControllerID.GetInteger();
 	if ( controller == -1 ) {
 		controller = 0;
 	}
-	XShowPlayerReviewUI( controller, feedbackXuids[row] );
+	XShowGamerCardUI( controller, xuids[player] );
+}
+
+/*
+===========
+vxPlayerList::ShowDisplayGamerCard
+===========
+*/
+void vxPlayerList::ShowDisplayGamerCard( int row ) {
+	int controller = g_VenomInputControllerID.GetInteger();
+	if ( controller == -1 ) {
+		controller = 0;
+	}
+	XShowGamerCardUI( controller, displayXuids[row] );
 }
 
 /*
@@ -7341,15 +7354,15 @@ void vxPlayerList::ShowFeedbackGamerCard( int row ) {
 
 /*
 ===========
-vxPlayerList::ShowDisplayGamerCard
+vxPlayerList::ShowFeedbackReview
 ===========
 */
-void vxPlayerList::ShowDisplayGamerCard( int row ) {
+void vxPlayerList::ShowFeedbackReview( int row ) {
 	int controller = g_VenomInputControllerID.GetInteger();
 	if ( controller == -1 ) {
 		controller = 0;
 	}
-	XShowGamerCardUI( controller, displayXuids[row] );
+	XShowPlayerReviewUI( controller, feedbackXuids[row] );
 }
 
 /*
@@ -7369,19 +7382,6 @@ void vxPlayerList::SetScore( const char *name, int score, int numDeaths ) {
 
 /*
 ===========
-vxPlayerList::ShowGamerCard
-===========
-*/
-void vxPlayerList::ShowGamerCard( int player ) {
-	int controller = g_VenomInputControllerID.GetInteger();
-	if ( controller == -1 ) {
-		controller = 0;
-	}
-	XShowGamerCardUI( controller, xuids[player] );
-}
-
-/*
-===========
 vxPlayerList::SetScoreboardValue
 ===========
 */
@@ -7392,15 +7392,6 @@ void vxPlayerList::SetScoreboardValue( const char *name, int value ) {
 			return;
 		}
 	}
-}
-
-/*
-================
-vxPlayerList::GetName
-================
-*/
-const char *vxPlayerList::GetName( char player ) const {
-	return names[player].c_str();
 }
 
 /*
