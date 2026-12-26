@@ -1449,6 +1449,38 @@ void vxLive::StartJoinLocal( void ) {
 
 /*
 ===========
+vxLive::OnContentInstalled
+===========
+*/
+void vxLive::OnContentInstalled( void ) {
+}
+
+/*
+===========
+vxLive::OnVoiceChatAway
+===========
+*/
+void vxLive::OnVoiceChatAway( void ) {
+}
+
+/*
+===========
+vxLive::OnMuteListChanged
+===========
+*/
+void vxLive::OnMuteListChanged( void ) {
+}
+
+/*
+===========
+vxLive::OnProfileSettingChanged
+===========
+*/
+void vxLive::OnProfileSettingChanged( void ) {
+}
+
+/*
+===========
 vxLive::OnXMPControllerChanged
 
 The game's music plays only while the title has the media player
