@@ -2421,11 +2421,11 @@ ID_INLINE type idCurve_NURBS<type>::GetCurrentFirstDerivative( const float time 
 	for ( j = 0; j < this->order; j++ ) {
 		k = i + j - ( this->order >> 1 );
 		w = WeightForIndex( k );
+		v = this->ValueForIndex( k );
 		b = bvals[j] * w;
 		d1 = d1vals[j] * w;
 		wb += b;
 		wd1 += d1;
-		v = this->ValueForIndex( k );
 		vb += b * v;
 		vd1 += d1 * v;
 	}
