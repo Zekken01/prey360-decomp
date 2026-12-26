@@ -713,8 +713,7 @@ void R_DeriveLightData( idRenderLightLocal *light ) {
 #else
 	for ( i = 0 ; i < 4 ; i++ ) {
 #endif
-		idPlane		temp;
-		temp = light->lightProject[i];
+		idPlane		temp = light->lightProject[i];
 		R_LocalPlaneToGlobal( light->modelMatrix, temp, light->lightProject[i] );
 	}
 
@@ -741,16 +740,17 @@ void R_DeriveLightData( idRenderLightLocal *light ) {
 		srfTriangles_t *tri;
 		int numVerts, numIndexes;
 		idWinding *windings = &light->frustumWinding0;
+		const idPlane *planes = light->frustum;
 
 		numVerts = 0;
 		numIndexes = 0;
 		for ( i = 0; i < 6; i++ ) {
-			const idPlane &plane = light->frustum[i];
+			const idPlane &plane = planes[i];
 			idWinding &w = windings[i];
 
 			w.BaseForPlane( plane );
 			for ( j = 0; j < 6; j++ ) {
-				const idPlane &plane2 = light->frustum[j];
+				const idPlane &plane2 = planes[j];
 				if ( j == i ) {
 					continue;
 				}

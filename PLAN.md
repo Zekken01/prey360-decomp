@@ -1354,3 +1354,41 @@ About 90 forms as clones (2025-12-26). Retail copies the constants word by word 
 `R_ReferenceStaticTriSurfVerts` (member assignments of integers). Ours: assignments of `idVec4` or `memcpy` compute the addresses first; integers through pointers,
 references or struct members use `r11` for every word; floats give retail's registers for everything else (4 differ) but load with `lfs`; pairs copied as 8 bytes
 give `ld` and `std`. The device through a pointer or through its public members makes no difference.
+
+### String order gives the source order (2025-12-26)
+
+The compiler emits a string literal where a file mentions it first; the linker keeps one copy, in the first object of the link that has it.
+So the literals of an object stand in retail in source order: function after function, statement after statement (the last argument of a
+call first). Tables with initialisers come first. A function that the linker drops counts too: its own strings are gone, but the ones it
+shares show where it stood.
+
+- `tools/mentions.py file.cpp` checks a file against that in a second, without compiling. `tools/strorder.py` does it on a link,
+  `tools/rdiff.py` aligns the two read-only sections, `tools/rstr.py` prints a stretch of strings, `tools/order06.py` compares a file's
+  function order with the 2006 source.
+- `tools/sidelist.py file.cpp` prints the functions of an object in the order of the code section, retail beside ours, with their places
+  in our file. Together with the strings this gave the order of `vxRenderDevice.cpp`, `vxLive.cpp`, `vxLiveLobby.cpp`, `vxPak.cpp`,
+  `vxStats.cpp`, `Session.cpp` and `Session_menu.cpp`.
+- The order alone decides single registers: `LoadingScreenThread` was equal with one arrangement of its file and is one register off with
+  another. "Needs n more named values" therefore does not mean that n names are missing in that function.
+- What the strings showed: the 360 version has no `SetMachineSpec`, no render demo functions in the GUI and the renderer, no
+  `ProcessPrintMessage` and `ProcessServersListMessage`, no `R_EnvShot_f`, no `AddCompressedImage`. `Com_ExecImageQuality_f` sets the
+  image cvars without looking at a quality. `GetNETServers` still has the PC code behind its `return`.
+- `win_wndproc.cpp` and the PC's scan table in `win_input.cpp` are still there, unused. The pad tables belong to `Session_menu.cpp`.
+
+### Inline functions are visited last
+
+The linker visits the inline functions of an object after all its ordinary ones (tested with a small program; it holds for headers that
+are not in the precompiled header). A caller of such a function comes one round later. That tells from retail's order whether a helper is
+inline: `vxSoundChannel::Pause` and `Resume`, the frustum surface of `R_DeriveLightData` are written out in their callers,
+`GetCurrent44kHzTime` is an ordinary function.
+
+The linker also inlines only a part of a function: the first test and its short branch go into the callers, the rest stays behind under the
+same name. `vxSoundSystem::GetCurrent44kHzTime` is id's one function, though retail's copy has only its second branch.
+
+### The linked file
+
+`build/link/all_ref.exe` is a complete Xbox 360 executable (the linker writes the XEX itself). It links with 308 unresolved names, but no
+function that is left in it uses one. Retail's header gave three more settings: a stack of 1 MB (`/STACK:0x100000,0x100000`), a debug
+directory with the path of its PDB, and the title ID, which stands in the source through `xtitleidbegin.h`. `tools/pehdr.py` prints both
+headers and section tables. It has not been run yet.
+
