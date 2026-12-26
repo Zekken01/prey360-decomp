@@ -960,6 +960,9 @@ void idSessionLocal::ShowLoadingGui() {
 	int force = 10;
 	while ( Sys_Milliseconds() < stop || force-- > 0 ) {
 		com_frameTime = com_ticNumber * USERCMD_MSEC;
+#ifdef _XENON
+		renderDevice.SetUnknown5D0( true );
+#endif
 		session->Frame();
 		session->UpdateScreen( false );
 	}
@@ -2336,6 +2339,13 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 	fileSystem->ResetReadCount();
 
 	ClearWipe();
+
+	// INFERRED: retail keeps ShowLoadingGui (0x828095F0), which id calls here and nowhere else, but this function does not run it.
+	// What switched the call off is a guess
+	if ( 0 ) {
+		// let the loading gui spin for 1 second to animate out
+		ShowLoadingGui();
+	}
 
 	// draw the loading gui once, then hand the device to the loading screen thread
 	bool showFPS = com_showFPS.GetBool();
@@ -4002,38 +4012,6 @@ void idSessionLocal::DrawSubtitles( void ) {
 	}
 	guiSubtitles->Redraw( com_frameTime );
 }
-
-#ifdef _XENON
-/*
-===============
-idSessionLocal::XenonSpinFrames
-
-XENON: runs whole frames for a second, then ten more. Name UNVERIFIED (0x828095F0).
-===============
-*/
-void idSessionLocal::XenonSpinFrames( void ) {
-	if ( !com_ticNumber ) {
-		return;
-	}
-
-	console->Close();
-	guiLoading->SetStateFloat( "map_loading", 0.0f );
-
-	int endTime = Sys_Milliseconds() + 1000;
-	int frames = 10;
-	while ( 1 ) {
-		if ( Sys_Milliseconds() >= endTime ) {
-			if ( frames-- <= 0 ) {
-				break;
-			}
-		}
-		com_frameTime = com_ticNumber * USERCMD_MSEC;
-		renderDevice.SetUnknown5D0( true );
-		session->Frame();
-		session->UpdateScreen( false );
-	}
-}
-#endif
 
 /*
 ===============
