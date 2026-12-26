@@ -277,6 +277,80 @@ void vxSoundChannel::Update( void ) {
 
 /*
 ===============
+vxSoundChannel::CreateVoice
+
+Makes a silent voice for the current sample, with a peak meter on it for lip sync.
+vxSoundWorld::AddChannelContribution turns the speakers up.
+===============
+*/
+void vxSoundChannel::CreateVoice( void ) {
+	XAUDIOCHANNELMAPENTRY entries[6] = {
+		{ 0, 0, 0.0f },
+		{ 0, 1, 0.0f },
+		{ 0, 2, 0.0f },
+		{ 0, 3, 0.0f },
+		{ 0, 4, 0.0f },
+		{ 0, 5, 0.0f },
+	};
+	XAUDIOCHANNELMAP map = { 6, entries };
+	XAUDIOVOICEOUTPUTENTRY outputEntry;
+	outputEntry.pChannelMap = &map;
+	outputEntry.pDestVoice = NULL;
+	XAUDIOVOICEOUTPUT output = { 1, &outputEntry };
+
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	if ( sourceVoice ) {
+		printf( "Active XAudio Contexts %u\n", --activeVoices );
+		sourceVoice->Stop( 0 );
+		sourceVoice->Release();
+		sourceVoice = NULL;
+	}
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+
+	if ( leadinSample->defaultSound ) {
+		memset( &voiceInit, 0, sizeof( voiceInit ) );
+		voiceInit.Format.NumStreams = 1;
+		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_16BITPCM;
+		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
+		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
+	} else {
+		memset( &voiceInit, 0, sizeof( voiceInit ) );
+		voiceInit.Format.NumStreams = 1;
+		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_XMA;
+		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
+		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
+	}
+
+	meterInit.dwNumChannels = leadinSample->objectInfo.nChannels;
+	meterInit.dwNumFramesStored = 1;
+	meterInit.EffectHeader.EffectId = 4;		// the peak meter's place in the effect table
+	meterInit.EffectHeader.pContext = NULL;
+
+	// NOTE: static, so every channel shares the first channel's meter settings
+	static LPCXAUDIOFXINIT effects[1] = { &meterInit.EffectHeader };
+	effectChain.EffectCount = 1;
+	effectChain.papEffects = effects;
+
+	voiceInit.MaxPitchShift = 1.0f;
+	voiceInit.Category = 0;
+	voiceInit.Flags = 0;
+	voiceInit.MaxChannelMapEntryCount = 0;
+	voiceInit.MaxPacketCount = 2;
+	voiceInit.pEffectChain = &effectChain;
+	voiceInit.pVoiceOutput = &output;
+	voiceInit.pfnPacketCompletionCallback = VoicePacketDone;
+	voiceInit.pfnProcessCallback = NULL;
+	voiceInit.pfnPacketLoopCallback = NULL;
+	voiceInit.pContext = this;
+	activeVoices++;
+
+	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+	XAudioCreateSourceVoice( &voiceInit, &sourceVoice );
+	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
+}
+
+/*
+===============
 vxSoundChannel::GatherChannelSamples
 
 The hardware mixes the voices; nothing is left of the software mixer's read.
@@ -574,6 +648,26 @@ void vxSoundEmitter::Spatialize( idVec3 listenerPos, int listenerArea, idRenderW
 
 /*
 =====================
+vxSoundEmitter::UpdateEmitter
+=====================
+*/
+void vxSoundEmitter::UpdateEmitter( const idVec3 &origin, int listenerId, const soundShaderParms_t *parms ) {
+	if ( !parms ) {
+		common->Error( "vxSoundEmitter::UpdateEmitter: NULL parms" );
+	}
+	this->origin = origin;
+	this->listenerId = listenerId;
+	this->parms = *parms;
+
+	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
+		channels[i].Update();
+	}
+
+	// FIXME: change values on all channels?
+}
+
+/*
+=====================
 vxSoundEmitter::Free
 
 They are never truly freed, just marked so they can be reused by the soundWorld
@@ -817,80 +911,6 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 }
 
 /*
-===============
-vxSoundChannel::CreateVoice
-
-Makes a silent voice for the current sample, with a peak meter on it for lip sync.
-vxSoundWorld::AddChannelContribution turns the speakers up.
-===============
-*/
-void vxSoundChannel::CreateVoice( void ) {
-	XAUDIOCHANNELMAPENTRY entries[6] = {
-		{ 0, 0, 0.0f },
-		{ 0, 1, 0.0f },
-		{ 0, 2, 0.0f },
-		{ 0, 3, 0.0f },
-		{ 0, 4, 0.0f },
-		{ 0, 5, 0.0f },
-	};
-	XAUDIOCHANNELMAP map = { 6, entries };
-	XAUDIOVOICEOUTPUTENTRY outputEntry;
-	outputEntry.pChannelMap = &map;
-	outputEntry.pDestVoice = NULL;
-	XAUDIOVOICEOUTPUT output = { 1, &outputEntry };
-
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	if ( sourceVoice ) {
-		printf( "Active XAudio Contexts %u\n", --activeVoices );
-		sourceVoice->Stop( 0 );
-		sourceVoice->Release();
-		sourceVoice = NULL;
-	}
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-
-	if ( leadinSample->defaultSound ) {
-		memset( &voiceInit, 0, sizeof( voiceInit ) );
-		voiceInit.Format.NumStreams = 1;
-		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_16BITPCM;
-		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
-		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
-	} else {
-		memset( &voiceInit, 0, sizeof( voiceInit ) );
-		voiceInit.Format.NumStreams = 1;
-		voiceInit.Format.SampleType = XAUDIOSAMPLETYPE_XMA;
-		voiceInit.Format.Stream[0].ChannelCount = leadinSample->objectInfo.nChannels;
-		voiceInit.Format.Stream[0].SampleRate = leadinSample->objectInfo.nSamplesPerSec;
-	}
-
-	meterInit.dwNumChannels = leadinSample->objectInfo.nChannels;
-	meterInit.dwNumFramesStored = 1;
-	meterInit.EffectHeader.EffectId = 4;		// the peak meter's place in the effect table
-	meterInit.EffectHeader.pContext = NULL;
-
-	// NOTE: static, so every channel shares the first channel's meter settings
-	static LPCXAUDIOFXINIT effects[1] = { &meterInit.EffectHeader };
-	effectChain.EffectCount = 1;
-	effectChain.papEffects = effects;
-
-	voiceInit.MaxPitchShift = 1.0f;
-	voiceInit.Category = 0;
-	voiceInit.Flags = 0;
-	voiceInit.MaxChannelMapEntryCount = 0;
-	voiceInit.MaxPacketCount = 2;
-	voiceInit.pEffectChain = &effectChain;
-	voiceInit.pVoiceOutput = &output;
-	voiceInit.pfnPacketCompletionCallback = VoicePacketDone;
-	voiceInit.pfnProcessCallback = NULL;
-	voiceInit.pfnPacketLoopCallback = NULL;
-	voiceInit.pContext = this;
-	activeVoices++;
-
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	XAudioCreateSourceVoice( &voiceInit, &sourceVoice );
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
-
-/*
 ===================
 vxSoundEmitter::ModifySound
 ===================
@@ -918,6 +938,53 @@ void vxSoundEmitter::ModifySound( const s_channelType channel, const soundShader
 			chan->soundShader->CheckShakesAndOgg();
 		}
 	}
+}
+
+/*
+===================
+vxSoundEmitter::StopSound
+
+can pass SCHANNEL_ANY
+===================
+*/
+void vxSoundEmitter::StopSound( const s_channelType channel ) {
+	int i;
+
+	Sys_EnterCriticalSection();
+
+	for( i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
+		vxSoundChannel	*chan = &channels[i];
+
+		if ( !chan->triggerState ) {
+			continue;
+		}
+		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
+			continue;
+		}
+
+		// HUMANHEAD: a stopped voice no longer ducks the other sounds, and its subtitle goes away
+		if ( chan->parms.soundClass == 1 ) {
+			soundWorld->SetVoiceDucker( false );
+		}
+		subtitleActive[i] = false;
+		// HUMANHEAD END
+
+		// stop it
+		chan->Stop();
+		if ( vxSoundSystem::s_showStartSound.GetInteger() ) {
+			common->Printf( "StopSound(%i,%i)\n", index, i );
+		}
+
+		// if this was an onDemand sound, purge the sample now
+		if ( chan->leadinSample->onDemand ) {
+			chan->leadinSample->PurgeSoundSample();
+		}
+
+		chan->leadinSample = NULL;
+		chan->soundShader = NULL;
+	}
+
+	Sys_LeaveCriticalSection();
 }
 
 /*
@@ -1005,53 +1072,6 @@ void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDela
 		chan->channelFade.fadeEnd44kHz = start44kHz + length44kHz;
 		chan->channelFade.fadeEndVolume = to;
 	}
-}
-
-/*
-===================
-vxSoundEmitter::StopSound
-
-can pass SCHANNEL_ANY
-===================
-*/
-void vxSoundEmitter::StopSound( const s_channelType channel ) {
-	int i;
-
-	Sys_EnterCriticalSection();
-
-	for( i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
-		vxSoundChannel	*chan = &channels[i];
-
-		if ( !chan->triggerState ) {
-			continue;
-		}
-		if ( channel != SCHANNEL_ANY && chan->triggerChannel != channel ) {
-			continue;
-		}
-
-		// HUMANHEAD: a stopped voice no longer ducks the other sounds, and its subtitle goes away
-		if ( chan->parms.soundClass == 1 ) {
-			soundWorld->SetVoiceDucker( false );
-		}
-		subtitleActive[i] = false;
-		// HUMANHEAD END
-
-		// stop it
-		chan->Stop();
-		if ( vxSoundSystem::s_showStartSound.GetInteger() ) {
-			common->Printf( "StopSound(%i,%i)\n", index, i );
-		}
-
-		// if this was an onDemand sound, purge the sample now
-		if ( chan->leadinSample->onDemand ) {
-			chan->leadinSample->PurgeSoundSample();
-		}
-
-		chan->leadinSample = NULL;
-		chan->soundShader = NULL;
-	}
-
-	Sys_LeaveCriticalSection();
 }
 
 
@@ -1475,26 +1495,6 @@ PUBLIC FUNCTIONS
 
 ===========================================================================================
 */
-
-/*
-=====================
-vxSoundEmitter::UpdateEmitter
-=====================
-*/
-void vxSoundEmitter::UpdateEmitter( const idVec3 &origin, int listenerId, const soundShaderParms_t *parms ) {
-	if ( !parms ) {
-		common->Error( "vxSoundEmitter::UpdateEmitter: NULL parms" );
-	}
-	this->origin = origin;
-	this->listenerId = listenerId;
-	this->parms = *parms;
-
-	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
-		channels[i].Update();
-	}
-
-	// FIXME: change values on all channels?
-}
 
 /*
 ===================

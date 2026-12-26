@@ -944,41 +944,6 @@ void vxSoundWorld::WriteToSaveGame( idFile *savefile ) {
 }
 
 /*
-===============
-vxSoundWorld::Pause
-===============
-*/
-void vxSoundWorld::Pause( void ) {
-	if ( pause44kHz >= 0 ) {
-		common->Warning( "vxSoundWorld::Pause: already paused" );
-		return;
-	}
-
-	pause44kHz = soundSystemLocal.GetHardwareTime();
-
-	for ( int i = 1; i < emitters.Num(); i++ ) {
-		vxSoundEmitter *def = emitters[i];
-
-		// if no channels are active, do nothing
-		if ( !def || !def->playing ) {
-			continue;
-		}
-
-		// run through all the channels
-		for ( int j = 0; j < SOUND_MAX_CHANNELS; j++ ) {
-			vxSoundChannel *chan = &def->channels[j];
-
-			// see if we have a sound triggered on this channel
-			if ( !chan->triggerState ) {
-				continue;
-			}
-
-			chan->Pause();
-		}
-	}
-}
-
-/*
 ===================
 vxSoundWorld::WriteToSaveGameSoundShaderParams
 ===================
@@ -1236,6 +1201,41 @@ idSoundEmitter	*vxSoundWorld::EmitterForIndex( int index ) {
 		common->Error( "vxSoundWorld::EmitterForIndex: %i > %i", index, emitters.Num() );
 	}
 	return emitters[index];
+}
+
+/*
+===============
+vxSoundWorld::Pause
+===============
+*/
+void vxSoundWorld::Pause( void ) {
+	if ( pause44kHz >= 0 ) {
+		common->Warning( "vxSoundWorld::Pause: already paused" );
+		return;
+	}
+
+	pause44kHz = soundSystemLocal.GetHardwareTime();
+
+	for ( int i = 1; i < emitters.Num(); i++ ) {
+		vxSoundEmitter *def = emitters[i];
+
+		// if no channels are active, do nothing
+		if ( !def || !def->playing ) {
+			continue;
+		}
+
+		// run through all the channels
+		for ( int j = 0; j < SOUND_MAX_CHANNELS; j++ ) {
+			vxSoundChannel *chan = &def->channels[j];
+
+			// see if we have a sound triggered on this channel
+			if ( !chan->triggerState ) {
+				continue;
+			}
+
+			chan->Pause();
+		}
+	}
 }
 
 /*

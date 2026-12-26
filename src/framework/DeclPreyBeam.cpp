@@ -24,15 +24,6 @@ hhDeclBeam::hhDeclBeam() {
 
 /*
 =================
-hhDeclBeam::DefaultDefinition
-=================
-*/
-const char *hhDeclBeam::DefaultDefinition() const {
-	return "{ numNodes 2 numBeams 1 _white { NodeLinearToTarget } }";
-}
-
-/*
-=================
 hhDeclBeam::Parse
 =================
 */
@@ -228,6 +219,15 @@ bool hhDeclBeam::Parse( const char *text, const int textLength ) {
 	}
 
 	return true;
+}
+
+/*
+=================
+hhDeclBeam::DefaultDefinition
+=================
+*/
+const char *hhDeclBeam::DefaultDefinition() const {
+	return "{ numNodes 2 numBeams 1 _white { NodeLinearToTarget } }";
 }
 
 /*

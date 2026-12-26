@@ -806,59 +806,6 @@ void idRenderWorldLocal::AddAreaRefs( int areaNum, const portalStack_t *ps ) {
 }
 
 
-/*
-===================
-ShouldGenerateGamePortal
-
-HUMANHEAD: a spawnable entity whose portal target exists in the map
-===================
-*/
-bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
-	if ( args.GetBool( "noportal" ) ) {
-		return false;
-	}
-	if ( !args.GetString( "spawnclass", NULL ) ) {
-		return false;
-	}
-	const char *target = args.GetString( "cameratarget", NULL );
-	const char *buddy = args.GetString( "portal_buddy", NULL );
-	if ( args.GetBool( "portal" ) && buddy ) {
-		target = buddy;
-	}
-	target = args.GetString( "portalTarget", target );
-	if ( !target ) {
-		return false;
-	}
-	return mapFile->FindEntity( target ) != NULL;
-}
-
-/*
-===================
-GetAxisFromDict
-
-HUMANHEAD: as idGameLocal's spawn arg parsing, angle -1 and -2 point up and down
-===================
-*/
-idMat3 GetAxisFromDict( idDict &args ) {
-	idMat3 axis = mat3_identity;
-	if ( !args.GetMatrix( "rotation", "1 0 0 0 1 0 0 0 1", axis ) ) {
-		idAngles angles( ang_zero );
-		float angle = args.GetFloat( "angle" );
-		if ( angle == -1 ) {
-			angles[ 0 ] = -90.0f;
-		} else if ( angle == -2 ) {
-			angles[ 0 ] = 90.0f;
-		} else {
-			angles[ 0 ] = args.GetFloat( "pitch" );
-			angles[ 1 ] = angle;
-			angles[ 2 ] = args.GetFloat( "roll" );
-		}
-		axis = angles.ToMat3();
-	}
-	return axis;
-}
-
-
 
 /*
 ===================
@@ -1194,6 +1141,234 @@ int		idRenderWorldLocal::GetPortalState( qhandle_t portal ) {
 
 /*
 ===================
+ShouldGenerateGamePortal
+
+HUMANHEAD: a spawnable entity whose portal target exists in the map
+===================
+*/
+bool ShouldGenerateGamePortal( idDict &args, idMapFile *mapFile ) {
+	if ( args.GetBool( "noportal" ) ) {
+		return false;
+	}
+	if ( !args.GetString( "spawnclass", NULL ) ) {
+		return false;
+	}
+	const char *target = args.GetString( "cameratarget", NULL );
+	const char *buddy = args.GetString( "portal_buddy", NULL );
+	if ( args.GetBool( "portal" ) && buddy ) {
+		target = buddy;
+	}
+	target = args.GetString( "portalTarget", target );
+	if ( !target ) {
+		return false;
+	}
+	return mapFile->FindEntity( target ) != NULL;
+}
+
+/*
+===================
+GetAxisFromDict
+
+HUMANHEAD: as idGameLocal's spawn arg parsing, angle -1 and -2 point up and down
+===================
+*/
+idMat3 GetAxisFromDict( idDict &args ) {
+	idMat3 axis = mat3_identity;
+	if ( !args.GetMatrix( "rotation", "1 0 0 0 1 0 0 0 1", axis ) ) {
+		idAngles angles( ang_zero );
+		float angle = args.GetFloat( "angle" );
+		if ( angle == -1 ) {
+			angles[ 0 ] = -90.0f;
+		} else if ( angle == -2 ) {
+			angles[ 0 ] = 90.0f;
+		} else {
+			angles[ 0 ] = args.GetFloat( "pitch" );
+			angles[ 1 ] = angle;
+			angles[ 2 ] = args.GetFloat( "roll" );
+		}
+		axis = angles.ToMat3();
+	}
+	return axis;
+}
+
+/*
+===================
+HUMANHEAD game portals and sound areas, written from the disassembly.
+RegisterGamePortals, DrawGamePortals, PrecalculateValidSoundAreas and
+DrawValidSoundAreas still differ from the binary (block layout and register
+choice); DemoSmokeEvent matches.
+===================
+*/
+// HUMANHEAD: a portal entity found while scanning the map
+typedef struct {
+	idMapEntity *		entity;
+	idVec3				origin;
+	idMat3				axis;
+	idVec3				dstOrigin;
+	idMat3				dstAxis;
+	bool				offset;
+} portalInfo_t;
+
+/*
+===================
+DictionaryForMapEnt
+
+HUMANHEAD: a map entity's spawn args over its entityDef's defaults
+===================
+*/
+void DictionaryForMapEnt( idMapEntity *mapEnt, idDict &dict ) {
+	dict.Clear();
+	if ( !mapEnt ) {
+		return;
+	}
+	const char *classname = mapEnt->epairs.GetString( "classname", NULL );
+	if ( !classname ) {
+		return;
+	}
+	const idDeclEntityDef *def = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_ENTITYDEF, classname, false ) );
+	if ( def ) {
+		dict.SetDefaults( &def->dict );
+	}
+	dict.Copy( mapEnt->epairs );
+}
+
+/*
+===================
+idRenderWorldLocal::RegisterGamePortals
+
+HUMANHEAD: written from the Mac binary. Every map entity with a spawnclass and a
+portal target becomes a game portal: a 64 unit square at the entity, joined to
+the area of its target. A portal_buddy pair with no portal_noTeleport also gets
+the reverse portal.
+===================
+*/
+void idRenderWorldLocal::RegisterGamePortals( idMapFile *mapFile ) {
+	// HUMANHEAD: written from the Mac binary
+	idVec3 origin, dstOrigin;
+	idMat3 axis, dstAxis;
+	idDict args;
+	idDict targetArgs;
+	idMapEntity *targetEnt;
+	int i;
+	idList<portalInfo_t> portals;
+
+	if ( mapFile ) {
+		portals.Clear();
+
+		for ( i = 0; i < mapFile->GetNumEntities(); i++ ) {
+			idMapEntity *mapEnt = mapFile->GetEntity( i );
+			DictionaryForMapEnt( mapEnt, args );
+
+			if ( !ShouldGenerateGamePortal( args, mapFile ) ) {
+				continue;
+			}
+
+			origin = args.GetVector( "origin" );
+			axis = GetAxisFromDict( args );
+
+			const char *targetName = args.GetString( "cameraTarget", NULL );
+			targetName = args.GetString( "portal_buddy", targetName );
+			targetName = args.GetString( "portalTarget", targetName );
+			targetEnt = mapFile->FindEntity( targetName );
+			DictionaryForMapEnt( targetEnt, targetArgs );
+
+			dstOrigin = targetArgs.GetVector( "origin" );
+			dstAxis = GetAxisFromDict( targetArgs );
+
+			bool offset = false;
+			bool twoWay = true;
+			const char *buddy = args.GetString( "portal_buddy", NULL );
+			if ( buddy && buddy[0] && !idStr::Icmp( buddy, targetName ) ) {
+				offset = true;
+				if ( args.GetBool( "portal_noTeleport" ) ) {
+					twoWay = false;
+				}
+			}
+			if ( offset ) {
+				origin += axis[2] * args.GetFloat( "offset_portal" );
+			}
+
+			if ( PointInArea( origin ) < 0 ) {
+				common->Warning( "Entity '%s' has bad portal source origin at (%f, %f, %f).\n", mapEnt->epairs.GetString( "name" ), origin.x, origin.y, origin.z );
+				continue;
+			}
+			if ( PointInArea( dstOrigin ) < 0 ) {
+				common->Warning( "Entity '%s' has bad portal target origin at (%f, %f, %f).\n", targetEnt->epairs.GetString( "name" ), dstOrigin.x, dstOrigin.y, dstOrigin.z );
+				continue;
+			}
+
+			portalInfo_t info;
+			info.entity = mapEnt;
+			info.origin = origin;
+			info.axis = axis;
+			info.dstOrigin = dstOrigin;
+			info.dstAxis = dstAxis;
+			info.offset = offset;
+			portals.Append( info );
+
+			if ( offset && twoWay ) {
+				info.entity = targetEnt;
+				info.origin = dstOrigin;
+				info.axis = dstAxis;
+				info.dstOrigin = origin;
+				info.dstAxis = axis;
+				info.offset = true;
+				portals.Append( info );
+			}
+		}
+
+		numGamePortals = portals.Num();
+		if ( gamePortals ) {
+			delete[] gamePortals;
+			gamePortals = NULL;
+		}
+		if ( numGamePortals ) {
+			gamePortals = new gamePortal_t[numGamePortals];
+		}
+
+		common->Printf( "%d total game portals ++++++++++++++++++++++\n", numGamePortals );
+
+		for ( i = 0; i < numGamePortals; i++ ) {
+			const portalInfo_t &info = portals[i];
+			DictionaryForMapEnt( info.entity, args );
+
+			dstOrigin = info.dstOrigin;
+			dstAxis = info.dstAxis;
+			origin = info.origin;
+			axis = info.axis;
+			bool offset = info.offset;
+
+			const float size = 32.0f;
+
+			gamePortals[i].dstWinding.SetNumPoints( 4 );
+			gamePortals[i].dstWinding[0] = dstOrigin + dstAxis[1] * size + dstAxis[2] * size;
+			gamePortals[i].dstWinding[1] = dstOrigin + dstAxis[1] * size - dstAxis[2] * size;
+			gamePortals[i].dstWinding[2] = dstOrigin - dstAxis[1] * size - dstAxis[2] * size;
+			gamePortals[i].dstWinding[3] = dstOrigin - dstAxis[1] * size + dstAxis[2] * size;
+
+			gamePortals[i].winding.SetNumPoints( 4 );
+			gamePortals[i].winding[0] = origin + axis[1] * size + axis[2] * size;
+			gamePortals[i].winding[1] = origin + axis[1] * size - axis[2] * size;
+			gamePortals[i].winding[2] = origin - axis[1] * size - axis[2] * size;
+			gamePortals[i].winding[3] = origin - axis[1] * size + axis[2] * size;
+
+			gamePortals[i].srcPosition = origin;
+			gamePortals[i].dstPosition = dstOrigin;
+			gamePortals[i].portal.areas[0] = PointInArea( origin );
+			gamePortals[i].portal.areas[1] = PointInArea( dstOrigin );
+			gamePortals[i].portal.blockingBits = offset ? PS_BLOCK_ALL : PS_BLOCK_NONE;
+			gamePortals[i].portal.w = &gamePortals[i].winding;
+			gamePortals[i].portal.portalHandle = GamePortalIndexToHandle( i );
+			gamePortals[i].name = args.GetString( "name" );
+
+			common->Printf( "  GamePortal: area %d -> %d (%s)\n", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1], gamePortals[i].name.c_str() );
+		}
+	}
+}
+
+
+/*
+===================
 idRenderWorldLocal::FindGamePortal
 ===================
 */
@@ -1204,6 +1379,55 @@ qhandle_t idRenderWorldLocal::FindGamePortal( const char *name ) {
 		}
 	}
 	return 0;
+}
+
+/*
+===================
+ColorForIndex
+
+HUMANHEAD: debug colour for portal i, cycling through the seven non-black colours
+===================
+*/
+idVec4 ColorForIndex( int i ) {
+	idVec4 color;
+	int c = i % 7 + 1;
+	color.x = ( c & 1 ) ? 1.0f : 0.0f;
+	color.y = ( c & 2 ) ? 1.0f : 0.0f;
+	color.z = ( c & 4 ) ? 1.0f : 0.0f;
+	color.w = 1.0f;
+	return color;
+}
+
+
+void idRenderWorldLocal::DrawGamePortals( int mode, const idMat3 &viewAxis ) {
+	// HUMANHEAD: written from the Mac binary
+	for ( int i = 0; i < numGamePortals; i++ ) {
+		if ( mode >= 0 && mode != i + 1 ) {
+			continue;
+		}
+
+		idVec4 color;
+		color = ColorForIndex( i );
+
+		DebugWinding( color, gamePortals[i].winding, vec3_origin, mat3_identity, 0, false );
+		if ( !gamePortals[i].portal.blockingBits ) {
+			DebugArrow( color, gamePortals[i].srcPosition, gamePortals[i].dstPosition + idVec3( 0.0f, 0.0f, 10.0f ), 10, 0 );
+		}
+		DrawText( va( "%d -> %d", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1] ), gamePortals[i].srcPosition + idVec3( 0.0f, 0.0f, 50.0f ), 1.0f, color, viewAxis, 1, 0, false );
+
+		idStr flags;
+		flags = "";
+		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_VIEW ) {
+			flags += " PS_BLOCK_VIEW";
+		}
+		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_LOCATION ) {
+			flags += " PS_BLOCK_LOCATION";
+		}
+		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_SOUND ) {
+			flags += " PS_BLOCK_SOUND";
+		}
+		DrawText( flags.c_str(), gamePortals[i].srcPosition + idVec3( 0.0f, 0.0f, -50.0f ), 0.5f, color, viewAxis, 1, 0, false );
+	}
 }
 
 
@@ -1386,38 +1610,6 @@ void idRenderWorldLocal::ShowPortals() {
 
 idVec4 ColorForIndex( int i );
 
-
-void idRenderWorldLocal::DrawGamePortals( int mode, const idMat3 &viewAxis ) {
-	// HUMANHEAD: written from the Mac binary
-	for ( int i = 0; i < numGamePortals; i++ ) {
-		if ( mode >= 0 && mode != i + 1 ) {
-			continue;
-		}
-
-		idVec4 color;
-		color = ColorForIndex( i );
-
-		DebugWinding( color, gamePortals[i].winding, vec3_origin, mat3_identity, 0, false );
-		if ( !gamePortals[i].portal.blockingBits ) {
-			DebugArrow( color, gamePortals[i].srcPosition, gamePortals[i].dstPosition + idVec3( 0.0f, 0.0f, 10.0f ), 10, 0 );
-		}
-		DrawText( va( "%d -> %d", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1] ), gamePortals[i].srcPosition + idVec3( 0.0f, 0.0f, 50.0f ), 1.0f, color, viewAxis, 1, 0, false );
-
-		idStr flags;
-		flags = "";
-		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_VIEW ) {
-			flags += " PS_BLOCK_VIEW";
-		}
-		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_LOCATION ) {
-			flags += " PS_BLOCK_LOCATION";
-		}
-		if ( gamePortals[i].portal.blockingBits & PS_BLOCK_SOUND ) {
-			flags += " PS_BLOCK_SOUND";
-		}
-		DrawText( flags.c_str(), gamePortals[i].srcPosition + idVec3( 0.0f, 0.0f, -50.0f ), 0.5f, color, viewAxis, 1, 0, false );
-	}
-}
-
 /*
 ===============================================================================
 
@@ -1440,198 +1632,6 @@ void idRenderWorldLocal::LevelInitSoundAreas() {
 	memset( validSoundAreas, 0, numBytes );
 	soundAreaDistances = new float[numAreas];
 	soundAreaBounds = new idBounds[numAreas];
-}
-
-/*
-===================
-HUMANHEAD game portals and sound areas, written from the disassembly.
-RegisterGamePortals, DrawGamePortals, PrecalculateValidSoundAreas and
-DrawValidSoundAreas still differ from the binary (block layout and register
-choice); DemoSmokeEvent matches.
-===================
-*/
-// HUMANHEAD: a portal entity found while scanning the map
-typedef struct {
-	idMapEntity *		entity;
-	idVec3				origin;
-	idMat3				axis;
-	idVec3				dstOrigin;
-	idMat3				dstAxis;
-	bool				offset;
-} portalInfo_t;
-
-/*
-===================
-ColorForIndex
-
-HUMANHEAD: debug colour for portal i, cycling through the seven non-black colours
-===================
-*/
-idVec4 ColorForIndex( int i ) {
-	idVec4 color;
-	int c = i % 7 + 1;
-	color.x = ( c & 1 ) ? 1.0f : 0.0f;
-	color.y = ( c & 2 ) ? 1.0f : 0.0f;
-	color.z = ( c & 4 ) ? 1.0f : 0.0f;
-	color.w = 1.0f;
-	return color;
-}
-
-/*
-===================
-DictionaryForMapEnt
-
-HUMANHEAD: a map entity's spawn args over its entityDef's defaults
-===================
-*/
-void DictionaryForMapEnt( idMapEntity *mapEnt, idDict &dict ) {
-	dict.Clear();
-	if ( !mapEnt ) {
-		return;
-	}
-	const char *classname = mapEnt->epairs.GetString( "classname", NULL );
-	if ( !classname ) {
-		return;
-	}
-	const idDeclEntityDef *def = static_cast<const idDeclEntityDef *>( declManager->FindType( DECL_ENTITYDEF, classname, false ) );
-	if ( def ) {
-		dict.SetDefaults( &def->dict );
-	}
-	dict.Copy( mapEnt->epairs );
-}
-
-/*
-===================
-idRenderWorldLocal::RegisterGamePortals
-
-HUMANHEAD: written from the Mac binary. Every map entity with a spawnclass and a
-portal target becomes a game portal: a 64 unit square at the entity, joined to
-the area of its target. A portal_buddy pair with no portal_noTeleport also gets
-the reverse portal.
-===================
-*/
-void idRenderWorldLocal::RegisterGamePortals( idMapFile *mapFile ) {
-	// HUMANHEAD: written from the Mac binary
-	idVec3 origin, dstOrigin;
-	idMat3 axis, dstAxis;
-	idDict args;
-	idDict targetArgs;
-	idMapEntity *targetEnt;
-	int i;
-	idList<portalInfo_t> portals;
-
-	if ( mapFile ) {
-		portals.Clear();
-
-		for ( i = 0; i < mapFile->GetNumEntities(); i++ ) {
-			idMapEntity *mapEnt = mapFile->GetEntity( i );
-			DictionaryForMapEnt( mapEnt, args );
-
-			if ( !ShouldGenerateGamePortal( args, mapFile ) ) {
-				continue;
-			}
-
-			origin = args.GetVector( "origin" );
-			axis = GetAxisFromDict( args );
-
-			const char *targetName = args.GetString( "cameraTarget", NULL );
-			targetName = args.GetString( "portal_buddy", targetName );
-			targetName = args.GetString( "portalTarget", targetName );
-			targetEnt = mapFile->FindEntity( targetName );
-			DictionaryForMapEnt( targetEnt, targetArgs );
-
-			dstOrigin = targetArgs.GetVector( "origin" );
-			dstAxis = GetAxisFromDict( targetArgs );
-
-			bool offset = false;
-			bool twoWay = true;
-			const char *buddy = args.GetString( "portal_buddy", NULL );
-			if ( buddy && buddy[0] && !idStr::Icmp( buddy, targetName ) ) {
-				offset = true;
-				if ( args.GetBool( "portal_noTeleport" ) ) {
-					twoWay = false;
-				}
-			}
-			if ( offset ) {
-				origin += axis[2] * args.GetFloat( "offset_portal" );
-			}
-
-			if ( PointInArea( origin ) < 0 ) {
-				common->Warning( "Entity '%s' has bad portal source origin at (%f, %f, %f).\n", mapEnt->epairs.GetString( "name" ), origin.x, origin.y, origin.z );
-				continue;
-			}
-			if ( PointInArea( dstOrigin ) < 0 ) {
-				common->Warning( "Entity '%s' has bad portal target origin at (%f, %f, %f).\n", targetEnt->epairs.GetString( "name" ), dstOrigin.x, dstOrigin.y, dstOrigin.z );
-				continue;
-			}
-
-			portalInfo_t info;
-			info.entity = mapEnt;
-			info.origin = origin;
-			info.axis = axis;
-			info.dstOrigin = dstOrigin;
-			info.dstAxis = dstAxis;
-			info.offset = offset;
-			portals.Append( info );
-
-			if ( offset && twoWay ) {
-				info.entity = targetEnt;
-				info.origin = dstOrigin;
-				info.axis = dstAxis;
-				info.dstOrigin = origin;
-				info.dstAxis = axis;
-				info.offset = true;
-				portals.Append( info );
-			}
-		}
-
-		numGamePortals = portals.Num();
-		if ( gamePortals ) {
-			delete[] gamePortals;
-			gamePortals = NULL;
-		}
-		if ( numGamePortals ) {
-			gamePortals = new gamePortal_t[numGamePortals];
-		}
-
-		common->Printf( "%d total game portals ++++++++++++++++++++++\n", numGamePortals );
-
-		for ( i = 0; i < numGamePortals; i++ ) {
-			const portalInfo_t &info = portals[i];
-			DictionaryForMapEnt( info.entity, args );
-
-			dstOrigin = info.dstOrigin;
-			dstAxis = info.dstAxis;
-			origin = info.origin;
-			axis = info.axis;
-			bool offset = info.offset;
-
-			const float size = 32.0f;
-
-			gamePortals[i].dstWinding.SetNumPoints( 4 );
-			gamePortals[i].dstWinding[0] = dstOrigin + dstAxis[1] * size + dstAxis[2] * size;
-			gamePortals[i].dstWinding[1] = dstOrigin + dstAxis[1] * size - dstAxis[2] * size;
-			gamePortals[i].dstWinding[2] = dstOrigin - dstAxis[1] * size - dstAxis[2] * size;
-			gamePortals[i].dstWinding[3] = dstOrigin - dstAxis[1] * size + dstAxis[2] * size;
-
-			gamePortals[i].winding.SetNumPoints( 4 );
-			gamePortals[i].winding[0] = origin + axis[1] * size + axis[2] * size;
-			gamePortals[i].winding[1] = origin + axis[1] * size - axis[2] * size;
-			gamePortals[i].winding[2] = origin - axis[1] * size - axis[2] * size;
-			gamePortals[i].winding[3] = origin - axis[1] * size + axis[2] * size;
-
-			gamePortals[i].srcPosition = origin;
-			gamePortals[i].dstPosition = dstOrigin;
-			gamePortals[i].portal.areas[0] = PointInArea( origin );
-			gamePortals[i].portal.areas[1] = PointInArea( dstOrigin );
-			gamePortals[i].portal.blockingBits = offset ? PS_BLOCK_ALL : PS_BLOCK_NONE;
-			gamePortals[i].portal.w = &gamePortals[i].winding;
-			gamePortals[i].portal.portalHandle = GamePortalIndexToHandle( i );
-			gamePortals[i].name = args.GetString( "name" );
-
-			common->Printf( "  GamePortal: area %d -> %d (%s)\n", gamePortals[i].portal.areas[0], gamePortals[i].portal.areas[1], gamePortals[i].name.c_str() );
-		}
-	}
 }
 
 void idRenderWorldLocal::DrawValidSoundAreas( const idVec3 &source, const idMat3 &viewAxis ) {

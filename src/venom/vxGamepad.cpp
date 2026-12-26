@@ -15,15 +15,6 @@
 #include "vxGamepad.h"
 #include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
 
-const char	xenonPadButtonKeys[XENON_PAD_BUTTONS][16] = { "JOY7", "JOY6", "JOY8", "JOY5", "JOY1", "JOY2", "JOY3", "JOY4" };
-const char	xenonPadStickKeys[XENON_PAD_STICKS][16] = { "JOY15", "JOY16" };
-const char	xenonPadActions[][16] = {
-	" ", "_moveup", "_movedown", "_impulse54", "_attack", "_attackalt", "_impulse15", "_impulse14", "_impulse16", "_zoom", "_impulse25"
-};
-const char	xenonPadActionNames[][16] = {
-	" ", "#str_16283", "#str_16284", "#str_16285", "#str_16286", "#str_16287", "#str_16288", "#str_16289", "#str_16290", "#str_16291", "#str_16437"
-};
-
 extern idCVar		g_VenomInputLatched;
 extern idCVar		g_VenomInputControllerID;
 

@@ -59,6 +59,7 @@ void idGuiModel::Clear() {
 	AdvanceSurf();
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idGuiModel::WriteToDemo
@@ -105,7 +106,9 @@ void idGuiModel::WriteToDemo( idDemoFile *demo ) {
 		demo->WriteHashString( surf->material->GetName() );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idGuiModel::ReadFromDemo
@@ -155,6 +158,7 @@ void idGuiModel::ReadFromDemo( idDemoFile *demo ) {
 		surf->material = declManager->FindMaterial( demo->ReadHashString() );
 	}
 }
+#endif
 
 /*
 ================

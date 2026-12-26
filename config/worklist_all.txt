@@ -62,7 +62,6 @@
    5     72     88 828ae0e0 ?Clear@?$idList@VidAttachInfo@@@@QAAXXZ
    5     84     80 82158948 ?SetInfo@hhFuncParmAccessor@@QAAXPBDPBVfunction_t@@ABV?$idList@VidStr@@@@@Z
    5     88     96 82155a78 ??_GhhReaction@@QAAPAXI@Z
-   5    140    152 82778d30 ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
    5   3904   3904 827c7818 ?ListFiles@vxPak@@QAAHPBD0AAV?$idList@VidStr@@@@@Z
    6     36     56 8257e350 ?Tan@idMath@@SAMM@Z
    6     44     56 826ab070 ?WriteFloat@idBitMsgDelta@@QAAXM@Z

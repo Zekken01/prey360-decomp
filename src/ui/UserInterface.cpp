@@ -246,6 +246,7 @@ void idUserInterfaceManagerLocal::ListGuis() const {
 }
 
 
+#ifndef _XENON	// XENON: no render demos
 void idUserInterfaceLocal::ReadFromDemoFile( class idDemoFile *f ) {
 	// HUMANHEAD: no state dict; logs each gui and reads the active flag
 	idStr work;
@@ -286,6 +287,7 @@ void idUserInterfaceLocal::ReadFromDemoFile( class idDemoFile *f ) {
 	}
 	f->SetLog( false, "" );
 }
+#endif
 
 bool idUserInterfaceManagerLocal::CheckGui( const char *qpath ) const {
 	idFile *file = fileSystem->OpenFileRead( qpath );
@@ -357,6 +359,7 @@ bool idUserInterfaceManagerLocal::DebuggerInteractive() {
 	return debuggerInteractive;
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ===============
 idUserInterfaceManagerLocal::StartWritingDemo
@@ -372,7 +375,9 @@ void idUserInterfaceManagerLocal::StartWritingDemo( idDemoFile *demo ) {
 		}
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ===============
 idUserInterfaceManagerLocal::StartReadingDemo
@@ -383,6 +388,7 @@ HUMANHEAD: written from the Mac binary
 void idUserInterfaceManagerLocal::StartReadingDemo( idDemoFile *demo ) {
 	demoGuis.DeleteContents( true );
 }
+#endif
 
 
 void idUserInterfaceManagerLocal::Shutdown() {

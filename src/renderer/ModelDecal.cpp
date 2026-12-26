@@ -537,6 +537,7 @@ void idRenderModelDecal::AddDecalDrawSurf( viewEntity_t *space ) {
 	R_AddDrawSurf( newTri, space, &space->entityDef->parms, material, space->scissorRect );
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ====================
 idRenderModelDecal::ReadFromDemoFile
@@ -545,7 +546,9 @@ idRenderModelDecal::ReadFromDemoFile
 void idRenderModelDecal::ReadFromDemoFile( idDemoFile *f ) {
 	// FIXME: implement
 }
+#endif
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ====================
 idRenderModelDecal::WriteToDemoFile
@@ -554,3 +557,4 @@ idRenderModelDecal::WriteToDemoFile
 void idRenderModelDecal::WriteToDemoFile( idDemoFile *f ) const {
 	// FIXME: implement
 }
+#endif

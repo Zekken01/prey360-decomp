@@ -312,67 +312,6 @@ void Script_ResetCinematics(idWindow *window, idList<idGSWinVar> *src) {
 
 /*
 =========================
-Script_Transition
-=========================
-*/
-void Script_Transition(idWindow *window, idList<idGSWinVar> *src) {
-	// transitions always affect rect or vec4 vars
-	if (src->Num() >= 4) {
-		idWinRectangle *rect = NULL;
-		idWinVec4 *vec4 = dynamic_cast<idWinVec4*>((*src)[0].var);
-		// 
-		//  added float variable
-		idWinFloat* val = NULL;
-		// 
-		if (vec4 == NULL) {
-			rect = dynamic_cast<idWinRectangle*>((*src)[0].var);
-			// 
-			//  added float variable					
-			if ( NULL == rect ) {
-				val = dynamic_cast<idWinFloat*>((*src)[0].var);
-			}
-			// 
-		}
-		idWinVec4 *from = dynamic_cast<idWinVec4*>((*src)[1].var);
-		idWinVec4 *to = dynamic_cast<idWinVec4*>((*src)[2].var);
-		idWinStr *timeStr = dynamic_cast<idWinStr*>((*src)[3].var);
-		// 
-		//  added float variable					
-		if (!((vec4 || rect || val) && from && to && timeStr)) {
-			// 
-			common->Warning("Bad transition in gui %s in window %s\n", window->GetGui()->GetSourceFile(), window->GetName());
-			return;
-		}
-		int time = atoi(*timeStr);
-		float ac = 0.0f;
-		float dc = 0.0f;
-		if (src->Num() > 4) {
-			idWinStr *acv = dynamic_cast<idWinStr*>((*src)[4].var);
-			idWinStr *dcv = dynamic_cast<idWinStr*>((*src)[5].var);
-			assert(acv && dcv);
-			ac = atof(*acv);
-			dc = atof(*dcv);
-		}
-				
-		if (vec4) {
-			vec4->SetEval(false);
-			window->AddTransition(vec4, *from, *to, time, ac, dc);
-			// 
-			//  added float variable					
-		} else if ( val ) {
-			val->SetEval ( false );
-			window->AddTransition(val, *from, *to, time, ac, dc);
-			// 
-		} else {
-			rect->SetEval(false);
-			window->AddTransition(rect, *from, *to, time, ac, dc);
-		}
-		window->StartTransition();
-	}
-}
-
-/*
-=========================
 Script_ResetCapture
 
 HUMANHEAD: written from the Mac binary
@@ -452,6 +391,67 @@ void Script_NamedEvent(idWindow *window, idList<idGSWinVar> *src) {
 			}
 			window->cmd = oldCmd;
 		}
+	}
+}
+
+/*
+=========================
+Script_Transition
+=========================
+*/
+void Script_Transition(idWindow *window, idList<idGSWinVar> *src) {
+	// transitions always affect rect or vec4 vars
+	if (src->Num() >= 4) {
+		idWinRectangle *rect = NULL;
+		idWinVec4 *vec4 = dynamic_cast<idWinVec4*>((*src)[0].var);
+		// 
+		//  added float variable
+		idWinFloat* val = NULL;
+		// 
+		if (vec4 == NULL) {
+			rect = dynamic_cast<idWinRectangle*>((*src)[0].var);
+			// 
+			//  added float variable					
+			if ( NULL == rect ) {
+				val = dynamic_cast<idWinFloat*>((*src)[0].var);
+			}
+			// 
+		}
+		idWinVec4 *from = dynamic_cast<idWinVec4*>((*src)[1].var);
+		idWinVec4 *to = dynamic_cast<idWinVec4*>((*src)[2].var);
+		idWinStr *timeStr = dynamic_cast<idWinStr*>((*src)[3].var);
+		// 
+		//  added float variable					
+		if (!((vec4 || rect || val) && from && to && timeStr)) {
+			// 
+			common->Warning("Bad transition in gui %s in window %s\n", window->GetGui()->GetSourceFile(), window->GetName());
+			return;
+		}
+		int time = atoi(*timeStr);
+		float ac = 0.0f;
+		float dc = 0.0f;
+		if (src->Num() > 4) {
+			idWinStr *acv = dynamic_cast<idWinStr*>((*src)[4].var);
+			idWinStr *dcv = dynamic_cast<idWinStr*>((*src)[5].var);
+			assert(acv && dcv);
+			ac = atof(*acv);
+			dc = atof(*dcv);
+		}
+				
+		if (vec4) {
+			vec4->SetEval(false);
+			window->AddTransition(vec4, *from, *to, time, ac, dc);
+			// 
+			//  added float variable					
+		} else if ( val ) {
+			val->SetEval ( false );
+			window->AddTransition(val, *from, *to, time, ac, dc);
+			// 
+		} else {
+			rect->SetEval(false);
+			window->AddTransition(rect, *from, *to, time, ac, dc);
+		}
+		window->StartTransition();
 	}
 }
 

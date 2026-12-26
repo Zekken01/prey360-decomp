@@ -506,6 +506,7 @@ size_t idSimpleWindow::Size() {
 	return sz;
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idSimpleWindow::ReadFromDemoFile
@@ -650,6 +651,7 @@ void idSimpleWindow::ReadFromDemoFile( idDemoFile *f, bool rebuild ) {
 	}
 	f->Log( "\n" );
 }
+#endif
 
 /*
 ================
@@ -823,6 +825,7 @@ void idSimpleWindow::WriteToDemoFile( idDemoFile *f ) {
 
 
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idSimpleWindow::StartWritingDemo
@@ -836,3 +839,4 @@ void idSimpleWindow::StartWritingDemo( idDemoFile *demo ) {
 		demoState = NULL;
 	}
 }
+#endif

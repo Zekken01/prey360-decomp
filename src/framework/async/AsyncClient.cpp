@@ -369,19 +369,6 @@ void idAsyncClient::GetServerInfo( const char *address ) {
 #ifdef _XENON
 /*
 ==================
-idAsyncClient::GetNETServers
-
-XENON: the servers are the Live matches found
-==================
-*/
-void idAsyncClient::GetNETServers( void ) {			// 0x827E9418
-	ClearServers();
-	vxLive *live = vxLive::GetInstance();
-	live->SearchMatches( serverList.GetListGUI() );
-}
-
-/*
-==================
 idAsyncClient::GetLANServers
 ==================
 */
@@ -421,6 +408,7 @@ void idAsyncClient::GetLANServers( void ) {
 		clientPort.SendPacket( broadcastAddress, msg.GetData(), msg.GetSize() );
 	}
 }
+#endif
 
 /*
 ==================
@@ -430,6 +418,15 @@ idAsyncClient::GetNETServers
 void idAsyncClient::GetNETServers( void ) {
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
+
+#ifdef _XENON
+	// XENON: the servers are the Live matches found. The rest is still in the file: the image has the names of the three filters
+	// at the place of this function, though nothing in the image reads them here
+	ClearServers();
+	vxLive *live = vxLive::GetInstance();
+	live->SearchMatches( serverList.GetListGUI() );
+	return;
+#endif
 
 	idAsyncNetwork::LANServer.SetBool( false );
 
@@ -452,7 +449,6 @@ void idAsyncClient::GetNETServers( void ) {
 		clientPort.SendPacket( adr, msg.GetData(), msg.GetSize() );
 	}
 }
-#endif
 
 /*
 ==================
@@ -1343,6 +1339,7 @@ void idAsyncClient::ProcessInfoResponseMessage( const netadr_t from, const idBit
 	common->Printf( "%d: server %s - protocol %d.%d - %s\n", index, Sys_NetAdrToString( serverInfo.adr ), protocol >> 16, protocol & 0xffff, serverInfo.serverInfo.GetString( "si_name" ) );
 }
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ProcessPrintMessage
@@ -1383,7 +1380,9 @@ void idAsyncClient::ProcessPrintMessage( const netadr_t from, const idBitMsg &ms
 		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "reconnect" );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ProcessServersListMessage
@@ -1400,6 +1399,7 @@ void idAsyncClient::ProcessServersListMessage( const netadr_t from, const idBitM
 		serverList.AddServer( serverList.Num(), va( "%i.%i.%i.%i:%i", a, b, c, d, msg.ReadShort() ) );
 	}
 }
+#endif
 
 #ifndef _XENON	// XENON: not in the 360 executable
 /*

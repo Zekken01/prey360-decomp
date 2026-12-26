@@ -3666,6 +3666,7 @@ bool idWindow::RunScript(int n) {
 
 
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idWindow::StartWritingDemo
@@ -3688,6 +3689,7 @@ void idWindow::StartWritingDemo( idDemoFile *demo ) {
 		}
 	}
 }
+#endif
 
 
 /*
@@ -4148,6 +4150,7 @@ void idWindow::EvaluateRegisters(float *registers) {
 
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ================
 idWindow::ReadFromDemoFile
@@ -4305,6 +4308,7 @@ void idWindow::ReadFromDemoFile( class idDemoFile *f, bool rebuild ) {
 	}
 	f->Log( "\n" );
 }
+#endif
 
 /*
 ================

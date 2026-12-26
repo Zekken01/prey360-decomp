@@ -36,6 +36,9 @@ idCVar quickWeaponCVar0( "QuickWeaponCVar0", "-1", CVAR_GAME | CVAR_NOCHEAT | CV
 idCVar quickWeaponCVar1( "QuickWeaponCVar1", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD DOWN" );
 idCVar quickWeaponCVar2( "QuickWeaponCVar2", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD LEFT" );
 idCVar quickWeaponCVar3( "QuickWeaponCVar3", "-1", CVAR_GAME | CVAR_NOCHEAT | CVAR_INTEGER, "ID of weapon bound to DPAD RIGHT" );
+
+#define NUM_QUICK_WEAPONS		4
+idCVar *		quickWeaponCVars[NUM_QUICK_WEAPONS] = { &quickWeaponCVar0, &quickWeaponCVar1, &quickWeaponCVar2, &quickWeaponCVar3 };
 #include "../game/Game_local.h"	// XENON: the quick weapons read the local player
 #endif
 
@@ -176,7 +179,7 @@ typedef struct {
 	usercmdButton_t	button;
 } userCmdString_t;
 
-static userCmdString_t	userCmdStrings[] = {
+userCmdString_t	userCmdStrings[] = {
 	{ "_moveUp",		UB_UP },
 	{ "_moveDown",		UB_DOWN },
 	{ "_left",			UB_LEFT },
@@ -426,10 +429,8 @@ void idUsercmdGenLocal::SetGameSensitivityFactor( float factor ) {
 // XENON: the weapon on each D-pad button. Tap to switch to it, hold to store the current weapon.
 // Variable names UNKNOWN.
 
-#define NUM_QUICK_WEAPONS		4
 #define QUICK_WEAPON_STORE_MSEC	500
 
-idCVar *		quickWeaponCVars[NUM_QUICK_WEAPONS] = { &quickWeaponCVar0, &quickWeaponCVar1, &quickWeaponCVar2, &quickWeaponCVar3 };
 int				xenonMenuButtonDelay = 0;				// 0x82E81D90: tics to ignore buttons after the main menu closes (set to 30 by
 										// the menu "close" command, so the button that closed it does not also fire). Name UNKNOWN
 byte			quickWeaponButtons = 0;					// 0x82E81D2F: bits 4-7 are the D-pad, the low bits count them
@@ -456,25 +457,6 @@ idCVar idUsercmdGenLocal::m_showMouseRate( "m_showMouseRate", "0", CVAR_SYSTEM |
 
 static idUsercmdGenLocal localUsercmdGen;
 idUsercmdGen	*usercmdGen = &localUsercmdGen;
-
-#ifdef _XENON
-// XENON: which stick axis (0-3: left X, left Y, right X, right Y) does what. Descriptions are retail's.
-idCVar ven_AxisLookPitch( "ven_AxisLookPitch", "3", CVAR_USERINFO | CVAR_INTEGER, "..." );
-idCVar ven_AxisLookPitchInvert( "ven_AxisLookPitchInvert", "1", CVAR_USERINFO | CVAR_BOOL, "..." );
-idCVar ven_AxisLookYaw( "ven_AxisLookYaw", "2", CVAR_USERINFO | CVAR_INTEGER, "..." );
-idCVar ven_AxisLookYawInvert( "ven_AxisLookYawInvert", "1", CVAR_USERINFO | CVAR_BOOL, "..." );
-idCVar ven_AxisMoveForward( "ven_AxisMoveForward", "1", CVAR_USERINFO | CVAR_INTEGER, "..." );
-idCVar ven_AxisMoveForwardInvert( "ven_AxisMoveForwardInvert", "0", CVAR_USERINFO | CVAR_BOOL, "..." );
-idCVar ven_AxisMoveSide( "ven_AxisMoveSide", "0", CVAR_USERINFO | CVAR_INTEGER, "..." );
-idCVar ven_AxisMoveSideInvert( "ven_AxisMoveSideInvert", "0", CVAR_USERINFO | CVAR_BOOL, "..." );
-idCVar ven_MoveAdjust( "ven_MoveAdjust", "1.2", CVAR_USERINFO | CVAR_FLOAT, "..." );
-idCVar ven_MoveAccelThreshold( "ven_MoveAccelThreshold", "0.9", CVAR_USERINFO | CVAR_FLOAT, "..." );
-idCVar ven_MoveAccelMax( "ven_MoveAccelMax", "2.0", CVAR_USERINFO | CVAR_FLOAT, "..." );
-idCVar ven_MoveAccelIncrement( "ven_MoveAccelIncrement", "0.25", CVAR_USERINFO | CVAR_FLOAT, "..." );
-idCVar ven_MoveAccelMinTime( "ven_MoveAccelMinTime", "50", CVAR_USERINFO | CVAR_INTEGER, "..." );
-idCVar ven_YSensitivity( "ven_YSensitivity", "0.5", CVAR_USERINFO | CVAR_FLOAT, "..." );
-idCVar ven_XSensitivity( "ven_XSensitivity", "0.5", CVAR_USERINFO | CVAR_FLOAT, "..." );
-#endif
 
 /*
 ================
@@ -702,6 +684,25 @@ void idUsercmdGenLocal::MouseMove( void ) {
 		cmd.forwardmove = idMath::ClampChar( (int)(cmd.forwardmove - strafeMy) );
 	}
 }
+
+#ifdef _XENON
+// XENON: which stick axis (0-3: left X, left Y, right X, right Y) does what. Descriptions are retail's.
+idCVar ven_AxisLookPitch( "ven_AxisLookPitch", "3", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisLookPitchInvert( "ven_AxisLookPitchInvert", "1", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_AxisLookYaw( "ven_AxisLookYaw", "2", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisLookYawInvert( "ven_AxisLookYawInvert", "1", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_AxisMoveForward( "ven_AxisMoveForward", "1", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisMoveForwardInvert( "ven_AxisMoveForwardInvert", "0", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_AxisMoveSide( "ven_AxisMoveSide", "0", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_AxisMoveSideInvert( "ven_AxisMoveSideInvert", "0", CVAR_USERINFO | CVAR_BOOL, "..." );
+idCVar ven_MoveAdjust( "ven_MoveAdjust", "1.2", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelThreshold( "ven_MoveAccelThreshold", "0.9", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelMax( "ven_MoveAccelMax", "2.0", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelIncrement( "ven_MoveAccelIncrement", "0.25", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_MoveAccelMinTime( "ven_MoveAccelMinTime", "50", CVAR_USERINFO | CVAR_INTEGER, "..." );
+idCVar ven_YSensitivity( "ven_YSensitivity", "0.5", CVAR_USERINFO | CVAR_FLOAT, "..." );
+idCVar ven_XSensitivity( "ven_XSensitivity", "0.5", CVAR_USERINFO | CVAR_FLOAT, "..." );
+#endif
 
 /*
 =================

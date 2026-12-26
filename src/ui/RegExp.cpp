@@ -154,6 +154,7 @@ void idRegister::GetFromRegs( float *registers ) {
 	}
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 =================
 idRegister::ReadFromDemoFile
@@ -167,7 +168,9 @@ void idRegister::ReadFromDemoFile(idDemoFile *f) {
 		f->ReadUnsignedShort( regs[i] );
 	name = f->ReadHashString();
 }
+#endif
 
+#ifndef _XENON	// XENON: no render demos
 /*
 =================
 idRegister::WriteToDemoFile
@@ -181,6 +184,7 @@ void idRegister::WriteToDemoFile( idDemoFile *f ) {
 		f->WriteUnsignedShort( regs[i] );
 	f->WriteHashString( name );
 }
+#endif
 
 /*
 =================
@@ -340,6 +344,7 @@ void idRegisterList::Reset() {
 	regHash.Clear();
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ====================
 idRegisterList::ReadFromSaveGame
@@ -356,7 +361,9 @@ void idRegisterList::ReadFromDemoFile(idDemoFile *f) {
 		regs.Append( reg );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ====================
 idRegisterList::ReadFromSaveGame
@@ -370,6 +377,7 @@ void idRegisterList::WriteToDemoFile(idDemoFile *f) {
 		regs[i]->WriteToDemoFile(f);
 	}
 }
+#endif
 
 /*
 =====================

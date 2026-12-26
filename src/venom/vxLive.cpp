@@ -70,56 +70,6 @@ void vxLive::RunFrame( void ) {
 
 /*
 ===========
-vxLive::GameSessionFrame
-===========
-*/
-void vxLive::GameSessionFrame( void ) {
-	switch ( task ) {
-	case 1:
-		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-				return;
-			}
-			StartJoinLocal();
-		}
-		break;
-	case 2:
-		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-			} else {
-				AddPlayersToGame();
-			}
-		}
-		break;
-	case 3:
-	case 4:
-	case 5:
-	case 6:
-	case 8:
-		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-				return;
-			}
-			if ( isHost ) {
-				hostState = 8;
-				XSessionStart( session130, 0, NULL );
-				if ( ranked ) {
-					XSessionStart( session180, 0, NULL );
-				}
-				common->Printf( "XSession Started (host)\n" );
-			}
-			local.state = 5;
-			task = 0;
-		}
-		break;
-	}
-}
-
-/*
-===========
 vxLive::AddPlayersToGame
 ===========
 */
@@ -228,6 +178,53 @@ void vxLive::LeaveMatch( void ) {
 		local.state = 9;
 	}
 	MatchEnd();
+}
+
+/*
+===========
+vxLive::Init
+
+Start XNet, Winsock 2.2 and XOnline, wait for the title address and clear the session state
+===========
+*/
+bool vxLive::Init( void ) {
+	int result = XNetStartup( NULL );
+	qos = NULL;
+	nextQosTime = 0;
+	bandwidthLevel = 8;
+	resultsQos = NULL;
+	unknown202C = false;
+	if ( result != 0 ) {
+		DebugBreak();
+	}
+	session130 = INVALID_HANDLE_VALUE;
+	session180 = INVALID_HANDLE_VALUE;
+	if ( WSAStartup( MAKEWORD( 2, 2 ), &wsaData ) != 0 ) {
+		DebugBreak();
+	}
+	if ( XOnlineStartup() != ERROR_SUCCESS ) {
+		DebugBreak();
+		return false;
+	}
+	Net_WaitForTitleXnAddr( &xnaddr );
+	inAddr.s_addr = 0;
+	local.controllerID = 0;
+	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
+	searchResults = NULL;
+	registration = 0;
+	task = 0;
+	searchTask = 0;
+	active = false;
+	hostState = 0;
+	local.state = 0;
+	notifyListener = XNotifyCreateListener( XNOTIFY_ALL );
+	peers.Clear();
+	joinTasks.Clear();
+	statsTasks.Clear();
+	mapEntries.Clear();
+	hostContentMask = 0;
+	local.contentMask = 0;
+	return true;
 }
 
 /*
@@ -492,6 +489,293 @@ void vxLive::ProbeResults( void ) {
 
 /*
 ===========
+ListLiveServers_f
+
+Retail's command only fetches the instance; the listing itself is gone
+===========
+*/
+static void ListLiveServers_f( const idCmdArgs &args ) {
+	vxLive::GetInstance();
+}
+
+/*
+===========
+vxLive::UpdateBandwidth
+
+While signed in to Live, probe the bandwidth every two minutes and keep it as a level
+===========
+*/
+void vxLive::UpdateBandwidth( void ) {
+	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
+		if ( qos ) {
+			XNetQosRelease( qos );
+			qos = NULL;
+		}
+		return;
+	}
+	if ( !qos ) {
+		if ( GetTickCount() > nextQosTime ) {
+			nextQosTime = GetTickCount() + 120000;
+			XNetQosServiceLookup( 0, NULL, &qos );
+		}
+		return;
+	}
+	if ( qos->axnqosinfo[0].bFlags & XNET_XNQOSINFO_COMPLETE ) {
+		DWORD down = qos->axnqosinfo[0].dwDnBitsPerSec;
+		DWORD bitsPerSec = qos->axnqosinfo[0].dwUpBitsPerSec;
+		if ( down < bitsPerSec ) {
+			bitsPerSec = down;
+		}
+		if ( bitsPerSec < 32000 ) {
+			bandwidthLevel = 2;
+		} else if ( bitsPerSec < 48000 ) {
+			bandwidthLevel = 3;
+		} else if ( bitsPerSec < 64000 ) {
+			bandwidthLevel = 4;
+		} else if ( bitsPerSec < 80000 ) {
+			bandwidthLevel = 5;
+		} else if ( bitsPerSec < 96000 ) {
+			bandwidthLevel = 6;
+		} else if ( bitsPerSec < 112000 ) {
+			bandwidthLevel = 7;
+		} else {
+			bandwidthLevel = 8;
+		}
+		XNetQosRelease( qos );
+		qos = NULL;
+	}
+}
+
+/*
+===========
+vxLive::GetInstance
+===========
+*/
+vxLive *vxLive::GetInstance( void ) {
+	static vxLive live;
+	return &live;
+}
+
+/*
+===========
+vxLive::AddMapEntry
+===========
+*/
+void vxLive::AddMapEntry( const char *name, ULONGLONG contentMask, int id ) {
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( mapEntries[i]->contentMask == contentMask ) {
+			return;
+		}
+	}
+	vxMapEntry_t *entry = new vxMapEntry_t;
+	entry->id = id;
+	entry->name = name;
+	entry->contentMask = contentMask;
+	mapEntries.Append( entry );
+	local.contentMask |= contentMask;
+}
+
+/*
+===========
+vxLive::MapContent
+===========
+*/
+ULONGLONG vxLive::MapContent( const char *map ) {
+	if ( !idStr::Icmpn( map, "game", 4 ) ) {
+		map += 5;
+	}
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( !idStr::Icmp( mapEntries[i]->name, map ) ) {
+			return mapEntries[i]->contentMask;
+		}
+	}
+	return 0;
+}
+
+/*
+===========
+vxLive::vxLive
+===========
+*/
+vxLive::vxLive( void ) {
+}
+
+/*
+===========
+vxLive::MapName
+===========
+*/
+const char *vxLive::MapName( int map ) {
+	for ( unsigned int i = 0; i < sizeof( vxMaps ) / sizeof( vxMaps[0] ); i++ ) {
+		if ( vxMaps[i].value == map ) {
+			return vxMaps[i].name;
+		}
+	}
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( mapEntries[i]->id == map ) {
+			return mapEntries[i]->name.c_str();
+		}
+	}
+	return "Unknown";
+}
+
+/*
+===========
+vxLive::ListResults
+
+Fills the menu's list with the Live matches found, or, with unknown202C set, picks the closest
+match this console has the content for
+===========
+*/
+void vxLive::ListResults( void ) {
+	static const char qosIcons[][16] = { "mtr_goodQOS", "mtr_poorQOS", "mtr_badQOS" };		// retail 0x820847C8
+	networkServer_t server;
+	int mapID;
+	char hostName[16];
+	XUSER_CONTEXT context;
+
+	cvarSystem->GetCVarString( "si_GameType" );
+	idStr version;
+	XSESSION_SEARCHRESULT *result = searchResults->pResults;
+	if ( unknown202C ) {
+		XSESSION_SEARCHRESULT *best = NULL;
+		quickResult = -1;
+		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++ ) {
+			if ( resultsQos->axnqosinfo[i].pbData ) {
+				version = (const char *)resultsQos->axnqosinfo[i].pbData + 32;
+				if ( version == VX_LIVE_VERSION ) {
+					ULONGLONG contentMask = -1;
+					for ( unsigned int j = 0; j < result->cProperties; j++ ) {
+						if ( result->pProperties[j].dwPropertyId == 0x20000015 ) {
+							contentMask = result->pProperties[j].value.i64Data;
+						}
+					}
+					if ( ( local.contentMask & contentMask ) == contentMask ) {
+						if ( best ) {
+							if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < resultsQos->axnqosinfo[quickResult].wRttMedInMsecs ) {
+							best = result;
+							quickResult = i;
+							}
+						} else {
+							best = result;
+							quickResult = i;
+						}
+					}
+				} else {
+					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
+				}
+			}
+			result++;
+		}
+		searchTask = 0;
+		AsyncStopped( 0 );
+		if ( best ) {
+			for ( unsigned int j = 0; j < best->cContexts; j++ ) {
+				context = best->pContexts[j];
+				if ( context.dwContextId == 1 ) {
+					mapID = context.dwValue;
+				}
+			}
+			for ( unsigned int j = 0; j < best->cProperties; j++ ) {
+				if ( best->pProperties[j].dwPropertyId == X_PROPERTY_GAMER_HOSTNAME ) {
+					WideCharToMultiByte( CP_ACP, 0, best->pProperties[j].value.string.pwszData, -1, hostName, sizeof( hostName ), NULL, NULL );
+				}
+			}
+			int numPlayers = best->dwFilledPrivateSlots + best->dwFilledPublicSlots;
+			int maxPlayers = best->dwOpenPrivateSlots + best->dwOpenPublicSlots + numPlayers;
+			if ( numPlayers == 0 ) {
+				numPlayers = 1;
+			}
+			const char *mapName = (const char *)resultsQos->axnqosinfo[quickResult].pbData;
+			idStr line;
+			line = "mtr_goodQOS";
+			line += "\t";
+			line += "mtr_blank";
+			line += "\t";
+			line += hostName;
+			line += "\t";
+			line += va( "%i/%i\t", numPlayers, maxPlayers );
+			line += va( "%s", sessLocal.GetMapNameFromFilename( mapName ) );
+			line += "\t";
+			line += va( "%i", mapID );
+			line += "\t";
+			resultsGUI->Add( quickResult, line );
+			xenonMapKnown[quickResult] = MapIndex( mapName ) != -1;
+			xenonUserState.asyncState = 4;
+		} else {
+			xenonUserState.asyncState = 5;
+		}
+	} else {
+		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++ ) {
+			XUID hostXuid = 0;
+			ULONGLONG contentMask = 0;
+			for ( unsigned int j = 0; j < result->cContexts; j++ ) {
+				context = result->pContexts[j];
+				if ( context.dwContextId == 1 ) {
+					mapID = context.dwValue;
+				}
+			}
+			for ( unsigned int j = 0; j < result->cProperties; j++ ) {
+				switch ( result->pProperties[j].dwPropertyId ) {
+				case 0x2000000B:
+					hostXuid = result->pProperties[j].value.i64Data;
+					break;
+				case 0x20000015:
+					contentMask = result->pProperties[j].value.i64Data;
+					break;
+				case X_PROPERTY_GAMER_HOSTNAME:
+					WideCharToMultiByte( CP_ACP, 0, result->pProperties[j].value.string.pwszData, -1, hostName, sizeof( hostName ), NULL, NULL );
+					break;
+				}
+			}
+			int numPlayers = result->dwFilledPrivateSlots + result->dwFilledPublicSlots;
+			int maxPlayers = result->dwOpenPrivateSlots + result->dwOpenPublicSlots + numPlayers;
+			if ( numPlayers == 0 ) {
+				numPlayers = 1;
+			}
+			idStr line;
+			idStr unused;
+			unsigned int quality = 2;
+			if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 150 ) {
+				quality = 0;
+			} else if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 250 ) {
+				quality = 1;
+			}
+			const char *mapName = (const char *)resultsQos->axnqosinfo[i].pbData;
+			if ( mapName ) {
+				line += qosIcons[quality];
+				line += "\t";
+				if ( ( local.contentMask & contentMask ) == contentMask ) {
+					line += "mtr_blank";
+				} else {
+					line += "mtr_warning";
+				}
+				line += "\t";
+				line += hostName;
+				line += "\t";
+				line += va( "%i/%i\t", numPlayers, maxPlayers );
+				line += va( "%s", sessLocal.GetMapNameFromFilename( mapName ) );
+				line += "\t";
+				line += va( "%i", mapID );
+				line += "\t";
+				version = mapName + 32;
+				if ( version == VX_LIVE_VERSION ) {
+					resultsGUI->Add( i, line );
+					xenonMapKnown[i] = MapIndex( mapName ) != -1;
+				} else {
+					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
+				}
+				xenonSearchHosts.Add( i, hostXuid );
+			}
+			result++;
+		}
+		searchTask = 0;
+		AsyncStopped( 0 );
+	}
+}
+
+/*
+===========
 vxLive::ProcessNotifications
 ===========
 */
@@ -642,6 +926,56 @@ void vxLive::TasksFrame( void ) {
 			statsTasks.RemoveIndex( i );
 			i = 0;
 		}
+	}
+}
+
+/*
+===========
+vxLive::GameSessionFrame
+===========
+*/
+void vxLive::GameSessionFrame( void ) {
+	switch ( task ) {
+	case 1:
+		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+				return;
+			}
+			StartJoinLocal();
+		}
+		break;
+	case 2:
+		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+			} else {
+				AddPlayersToGame();
+			}
+		}
+		break;
+	case 3:
+	case 4:
+	case 5:
+	case 6:
+	case 8:
+		if ( XHasOverlappedIoCompleted( &taskOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &taskOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+				return;
+			}
+			if ( isHost ) {
+				hostState = 8;
+				XSessionStart( session130, 0, NULL );
+				if ( ranked ) {
+					XSessionStart( session180, 0, NULL );
+				}
+				common->Printf( "XSession Started (host)\n" );
+			}
+			local.state = 5;
+			task = 0;
+		}
+		break;
 	}
 }
 
@@ -907,161 +1241,6 @@ void vxLive::LeaveSession( void ) {
 
 /*
 ===========
-vxLive::ListResults
-
-Fills the menu's list with the Live matches found, or, with unknown202C set, picks the closest
-match this console has the content for
-===========
-*/
-void vxLive::ListResults( void ) {
-	static const char qosIcons[][16] = { "mtr_goodQOS", "mtr_poorQOS", "mtr_badQOS" };		// retail 0x820847C8
-	networkServer_t server;
-	int mapID;
-	char hostName[16];
-	XUSER_CONTEXT context;
-
-	cvarSystem->GetCVarString( "si_GameType" );
-	idStr version;
-	XSESSION_SEARCHRESULT *result = searchResults->pResults;
-	if ( unknown202C ) {
-		XSESSION_SEARCHRESULT *best = NULL;
-		quickResult = -1;
-		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++ ) {
-			if ( resultsQos->axnqosinfo[i].pbData ) {
-				version = (const char *)resultsQos->axnqosinfo[i].pbData + 32;
-				if ( version == VX_LIVE_VERSION ) {
-					ULONGLONG contentMask = -1;
-					for ( unsigned int j = 0; j < result->cProperties; j++ ) {
-						if ( result->pProperties[j].dwPropertyId == 0x20000015 ) {
-							contentMask = result->pProperties[j].value.i64Data;
-						}
-					}
-					if ( ( local.contentMask & contentMask ) == contentMask ) {
-						if ( best ) {
-							if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < resultsQos->axnqosinfo[quickResult].wRttMedInMsecs ) {
-							best = result;
-							quickResult = i;
-							}
-						} else {
-							best = result;
-							quickResult = i;
-						}
-					}
-				} else {
-					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
-				}
-			}
-			result++;
-		}
-		searchTask = 0;
-		AsyncStopped( 0 );
-		if ( best ) {
-			for ( unsigned int j = 0; j < best->cContexts; j++ ) {
-				context = best->pContexts[j];
-				if ( context.dwContextId == 1 ) {
-					mapID = context.dwValue;
-				}
-			}
-			for ( unsigned int j = 0; j < best->cProperties; j++ ) {
-				if ( best->pProperties[j].dwPropertyId == X_PROPERTY_GAMER_HOSTNAME ) {
-					WideCharToMultiByte( CP_ACP, 0, best->pProperties[j].value.string.pwszData, -1, hostName, sizeof( hostName ), NULL, NULL );
-				}
-			}
-			int numPlayers = best->dwFilledPrivateSlots + best->dwFilledPublicSlots;
-			int maxPlayers = best->dwOpenPrivateSlots + best->dwOpenPublicSlots + numPlayers;
-			if ( numPlayers == 0 ) {
-				numPlayers = 1;
-			}
-			const char *mapName = (const char *)resultsQos->axnqosinfo[quickResult].pbData;
-			idStr line;
-			line = "mtr_goodQOS";
-			line += "\t";
-			line += "mtr_blank";
-			line += "\t";
-			line += hostName;
-			line += "\t";
-			line += va( "%i/%i\t", numPlayers, maxPlayers );
-			line += va( "%s", sessLocal.GetMapNameFromFilename( mapName ) );
-			line += "\t";
-			line += va( "%i", mapID );
-			line += "\t";
-			resultsGUI->Add( quickResult, line );
-			xenonMapKnown[quickResult] = MapIndex( mapName ) != -1;
-			xenonUserState.asyncState = 4;
-		} else {
-			xenonUserState.asyncState = 5;
-		}
-	} else {
-		for ( unsigned int i = 0; i < searchResults->dwSearchResults; i++ ) {
-			XUID hostXuid = 0;
-			ULONGLONG contentMask = 0;
-			for ( unsigned int j = 0; j < result->cContexts; j++ ) {
-				context = result->pContexts[j];
-				if ( context.dwContextId == 1 ) {
-					mapID = context.dwValue;
-				}
-			}
-			for ( unsigned int j = 0; j < result->cProperties; j++ ) {
-				switch ( result->pProperties[j].dwPropertyId ) {
-				case 0x2000000B:
-					hostXuid = result->pProperties[j].value.i64Data;
-					break;
-				case 0x20000015:
-					contentMask = result->pProperties[j].value.i64Data;
-					break;
-				case X_PROPERTY_GAMER_HOSTNAME:
-					WideCharToMultiByte( CP_ACP, 0, result->pProperties[j].value.string.pwszData, -1, hostName, sizeof( hostName ), NULL, NULL );
-					break;
-				}
-			}
-			int numPlayers = result->dwFilledPrivateSlots + result->dwFilledPublicSlots;
-			int maxPlayers = result->dwOpenPrivateSlots + result->dwOpenPublicSlots + numPlayers;
-			if ( numPlayers == 0 ) {
-				numPlayers = 1;
-			}
-			idStr line;
-			idStr unused;
-			unsigned int quality = 2;
-			if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 150 ) {
-				quality = 0;
-			} else if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 250 ) {
-				quality = 1;
-			}
-			const char *mapName = (const char *)resultsQos->axnqosinfo[i].pbData;
-			if ( mapName ) {
-				line += qosIcons[quality];
-				line += "\t";
-				if ( ( local.contentMask & contentMask ) == contentMask ) {
-					line += "mtr_blank";
-				} else {
-					line += "mtr_warning";
-				}
-				line += "\t";
-				line += hostName;
-				line += "\t";
-				line += va( "%i/%i\t", numPlayers, maxPlayers );
-				line += va( "%s", sessLocal.GetMapNameFromFilename( mapName ) );
-				line += "\t";
-				line += va( "%i", mapID );
-				line += "\t";
-				version = mapName + 32;
-				if ( version == VX_LIVE_VERSION ) {
-					resultsGUI->Add( i, line );
-					xenonMapKnown[i] = MapIndex( mapName ) != -1;
-				} else {
-					common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
-				}
-				xenonSearchHosts.Add( i, hostXuid );
-			}
-			result++;
-		}
-		searchTask = 0;
-		AsyncStopped( 0 );
-	}
-}
-
-/*
-===========
 vxLive::MapIndex
 ===========
 */
@@ -1088,185 +1267,6 @@ vxLive::OnSigninChanged
 */
 void vxLive::OnSigninChanged( void ) {
 	xenonUserState.SigninChanged( true );
-}
-
-/*
-===========
-vxLive::Init
-
-Start XNet, Winsock 2.2 and XOnline, wait for the title address and clear the session state
-===========
-*/
-bool vxLive::Init( void ) {
-	int result = XNetStartup( NULL );
-	qos = NULL;
-	nextQosTime = 0;
-	bandwidthLevel = 8;
-	resultsQos = NULL;
-	unknown202C = false;
-	if ( result != 0 ) {
-		DebugBreak();
-	}
-	session130 = INVALID_HANDLE_VALUE;
-	session180 = INVALID_HANDLE_VALUE;
-	if ( WSAStartup( MAKEWORD( 2, 2 ), &wsaData ) != 0 ) {
-		DebugBreak();
-	}
-	if ( XOnlineStartup() != ERROR_SUCCESS ) {
-		DebugBreak();
-		return false;
-	}
-	Net_WaitForTitleXnAddr( &xnaddr );
-	inAddr.s_addr = 0;
-	local.controllerID = 0;
-	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
-	searchResults = NULL;
-	registration = 0;
-	task = 0;
-	searchTask = 0;
-	active = false;
-	hostState = 0;
-	local.state = 0;
-	notifyListener = XNotifyCreateListener( XNOTIFY_ALL );
-	peers.Clear();
-	joinTasks.Clear();
-	statsTasks.Clear();
-	mapEntries.Clear();
-	hostContentMask = 0;
-	local.contentMask = 0;
-	return true;
-}
-
-/*
-===========
-ListLiveServers_f
-
-Retail's command only fetches the instance; the listing itself is gone
-===========
-*/
-static void ListLiveServers_f( const idCmdArgs &args ) {
-	vxLive::GetInstance();
-}
-
-/*
-===========
-vxLive::UpdateBandwidth
-
-While signed in to Live, probe the bandwidth every two minutes and keep it as a level
-===========
-*/
-void vxLive::UpdateBandwidth( void ) {
-	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
-		if ( qos ) {
-			XNetQosRelease( qos );
-			qos = NULL;
-		}
-		return;
-	}
-	if ( !qos ) {
-		if ( GetTickCount() > nextQosTime ) {
-			nextQosTime = GetTickCount() + 120000;
-			XNetQosServiceLookup( 0, NULL, &qos );
-		}
-		return;
-	}
-	if ( qos->axnqosinfo[0].bFlags & XNET_XNQOSINFO_COMPLETE ) {
-		DWORD down = qos->axnqosinfo[0].dwDnBitsPerSec;
-		DWORD bitsPerSec = qos->axnqosinfo[0].dwUpBitsPerSec;
-		if ( down < bitsPerSec ) {
-			bitsPerSec = down;
-		}
-		if ( bitsPerSec < 32000 ) {
-			bandwidthLevel = 2;
-		} else if ( bitsPerSec < 48000 ) {
-			bandwidthLevel = 3;
-		} else if ( bitsPerSec < 64000 ) {
-			bandwidthLevel = 4;
-		} else if ( bitsPerSec < 80000 ) {
-			bandwidthLevel = 5;
-		} else if ( bitsPerSec < 96000 ) {
-			bandwidthLevel = 6;
-		} else if ( bitsPerSec < 112000 ) {
-			bandwidthLevel = 7;
-		} else {
-			bandwidthLevel = 8;
-		}
-		XNetQosRelease( qos );
-		qos = NULL;
-	}
-}
-
-/*
-===========
-vxLive::GetInstance
-===========
-*/
-vxLive *vxLive::GetInstance( void ) {
-	static vxLive live;
-	return &live;
-}
-
-/*
-===========
-vxLive::AddMapEntry
-===========
-*/
-void vxLive::AddMapEntry( const char *name, ULONGLONG contentMask, int id ) {
-	for ( int i = 0; i < mapEntries.Num(); i++ ) {
-		if ( mapEntries[i]->contentMask == contentMask ) {
-			return;
-		}
-	}
-	vxMapEntry_t *entry = new vxMapEntry_t;
-	entry->id = id;
-	entry->name = name;
-	entry->contentMask = contentMask;
-	mapEntries.Append( entry );
-	local.contentMask |= contentMask;
-}
-
-/*
-===========
-vxLive::MapContent
-===========
-*/
-ULONGLONG vxLive::MapContent( const char *map ) {
-	if ( !idStr::Icmpn( map, "game", 4 ) ) {
-		map += 5;
-	}
-	for ( int i = 0; i < mapEntries.Num(); i++ ) {
-		if ( !idStr::Icmp( mapEntries[i]->name, map ) ) {
-			return mapEntries[i]->contentMask;
-		}
-	}
-	return 0;
-}
-
-/*
-===========
-vxLive::vxLive
-===========
-*/
-vxLive::vxLive( void ) {
-}
-
-/*
-===========
-vxLive::MapName
-===========
-*/
-const char *vxLive::MapName( int map ) {
-	for ( unsigned int i = 0; i < sizeof( vxMaps ) / sizeof( vxMaps[0] ); i++ ) {
-		if ( vxMaps[i].value == map ) {
-			return vxMaps[i].name;
-		}
-	}
-	for ( int i = 0; i < mapEntries.Num(); i++ ) {
-		if ( mapEntries[i]->id == map ) {
-			return mapEntries[i]->name.c_str();
-		}
-	}
-	return "Unknown";
 }
 
 /*

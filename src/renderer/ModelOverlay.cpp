@@ -371,6 +371,7 @@ void idRenderModelOverlay::RemoveOverlaySurfacesFromModel( idRenderModel *baseMo
 	staticModel->overlaysAdded = 0;
 }
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ====================
 idRenderModelOverlay::ReadFromDemoFile
@@ -416,7 +417,9 @@ void idRenderModelOverlay::ReadFromDemoFile( idDemoFile *f ) {
 		materials.Append( mtr );
 	}
 }
+#endif
 
+#ifndef _XENON	// XENON: no render demos
 /*
 ====================
 idRenderModelOverlay::WriteToDemoFile
@@ -461,3 +464,4 @@ void idRenderModelOverlay::WriteToDemoFile( idDemoFile *f ) const {
 		}
 	}
 }
+#endif

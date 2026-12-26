@@ -1720,7 +1720,7 @@
 82777378   3 NONE   CALLED   ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
 82778328   0 ?      PAIRED   ??0ProfileScopeCategory@@QAA@PBDH@Z
 827783d0   3 MULTI  RESOLVED ?DefaultModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@XZ
-82778d30   0 NONE   PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
+82778d30   0 ?      PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
 82779038   0 ?      PAIRED   ?ClassForRow@hhDebugger@@AAAPAVidTypeInfo@@H@Z
 8277ca10   3 MULTI  RESOLVED ?IsLoaded@idRenderModelSprite@@UBA_NXZ
 8277ca18   3 MULTI  RESOLVED ?IsDynamicModel@idRenderModelSprite@@UBA?AW4dynamicModel_t@@XZ
@@ -1769,7 +1769,7 @@
 82798460   3 MULTI  RESOLVED ?DefaultDefinition@idMaterial@@UBAPBDXZ
 827a7660   8 NONE   CALLED   ?GenerateCubeImage@idImage@@QAAXQAPBEHW4textureFilter_t@@_NW4textureDepth_t@@@Z
 827a9f00   3 NONE   RESOLVED ?R_QsortImageSizes@@YAHPBX0@Z
-827aa580   0 NONE   PAIRED   ?AddCompressedImage@idImageManager@@QAAXPBD_N@Z
+827aa580   0 ?      PAIRED   ?AddCompressedImage@idImageManager@@QAAXPBD_N@Z
 827ad120   2 NONE   RESOLVED ?R_CombineCubeImages_f@@YAXABVidCmdArgs@@@Z
 827b1ac0   3 NONE   CALLED   ?RB_T_FillDepthBuffer@@YAXPBUdrawSurf_s@@@Z
 827b1f38   3 NONE   CALLED   ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
@@ -1817,7 +1817,6 @@
 827f43a0   3 NONE   CALLED   ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
 827f96a0   3 NONE   CALLED   ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
 827fd7f0  10 NONE   CALLED   ?HandleMainMenuCommands@idSessionLocal@@QAAXPBD@Z
-828073a0   0 MULTI  RESOLVED ?UseAutosaveDevice@vxSaveGame@@QAAHXZ
 82807918   3 MULTI  RESOLVED ?WriteCDKey@idSessionLocal@@UAAXXZ
 82807ce0   0 ?      PAIRED   ?EmitClientAuth@idSessionLocal@@UAAXXZ
 82807eb8   3 MULTI  RESOLVED ?GetDeathwalkMapName@idSessionLocal@@UAAPBDXZ
@@ -1926,9 +1925,7 @@
 828501c0   3 MULTI  RESOLVED ?Com_StartBuild_f@@YAXABVidCmdArgs@@@Z
 82855b48   3 MULTI  RESOLVED ?Com_LocalizeGuis_f@@YAXABVidCmdArgs@@@Z
 82855fb0   3 MULTI  RESOLVED ?Com_LocalizeSubs_f@@YAXABVidCmdArgs@@@Z
-82856c80   2 NONE   CALLED   ?SetMachineSpec@idCommonLocal@@QAAXXZ
 82857298   1 MULTI  RESOLVED ??__FcommonLocal@@YAXXZ
-82857298   1 MULTI  RESOLVED ?Com_SetMachineSpec_f@@YAXABVidCmdArgs@@@Z
 82859d5c   0 ?      PAIRED   __unwind$2557043
 8285a6d8   0 ?      PAIRED   __catch$2433883
 828677c8   0 NONE   PAIRED   ?SetString@idCVar@@QAAXPBD@Z

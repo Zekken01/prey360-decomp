@@ -125,6 +125,61 @@ int vxVoice::Init( void ) {
 
 /*
 ===========
+vxVoice::SendTo
+===========
+*/
+void vxVoice::SendTo( const IN_ADDR &addr ) {
+	netadr_t to;
+
+	to.type = NA_IP;
+	to.port = VX_PORT_VOICE;
+	*(IN_ADDR *)to.ip = addr;
+	xenonVoice.port.SendPacket( to, xenonVoice.msg.GetData(), xenonVoice.msg.GetSize() );
+	vxVoiceBytesSent += xenonVoice.sendSize;
+}
+
+/*
+===========
+vxVoice::vxVoice
+===========
+*/
+vxVoice::vxVoice( void ) {
+	engine = NULL;
+	initialized = 0;
+}
+
+/*
+===========
+vxVoice::~vxVoice
+===========
+*/
+vxVoice::~vxVoice( void ) {
+	Shutdown();
+}
+
+/*
+===========
+vxVoice::Shutdown
+===========
+*/
+void vxVoice::Shutdown( void ) {
+	if ( port.GetPort() ) {
+		port.Close();
+	}
+	if ( notifyListener ) {
+		CloseHandle( notifyListener );
+	}
+	if ( engine ) {
+		RemoveAll();
+		engine->Release();
+		engine = NULL;
+	}
+	initialized = 0;
+	common->Printf( "Voice Closed\n" );
+}
+
+/*
+===========
 vxVoice::ReadMessages
 ===========
 */
@@ -194,61 +249,6 @@ int vxVoice::ReadMessages( void ) {
 		readMsg.SetSize( 0 );
 	}
 	return received;
-}
-
-/*
-===========
-vxVoice::SendTo
-===========
-*/
-void vxVoice::SendTo( const IN_ADDR &addr ) {
-	netadr_t to;
-
-	to.type = NA_IP;
-	to.port = VX_PORT_VOICE;
-	*(IN_ADDR *)to.ip = addr;
-	xenonVoice.port.SendPacket( to, xenonVoice.msg.GetData(), xenonVoice.msg.GetSize() );
-	vxVoiceBytesSent += xenonVoice.sendSize;
-}
-
-/*
-===========
-vxVoice::vxVoice
-===========
-*/
-vxVoice::vxVoice( void ) {
-	engine = NULL;
-	initialized = 0;
-}
-
-/*
-===========
-vxVoice::~vxVoice
-===========
-*/
-vxVoice::~vxVoice( void ) {
-	Shutdown();
-}
-
-/*
-===========
-vxVoice::Shutdown
-===========
-*/
-void vxVoice::Shutdown( void ) {
-	if ( port.GetPort() ) {
-		port.Close();
-	}
-	if ( notifyListener ) {
-		CloseHandle( notifyListener );
-	}
-	if ( engine ) {
-		RemoveAll();
-		engine->Release();
-		engine = NULL;
-	}
-	initialized = 0;
-	common->Printf( "Voice Closed\n" );
 }
 
 /*

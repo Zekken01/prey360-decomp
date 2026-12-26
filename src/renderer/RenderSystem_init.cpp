@@ -949,6 +949,31 @@ static void R_ReloadSurface_f( const idCmdArgs &args ) {
 	mt.material->ReloadImages( false );
 }
 
+/*
+===============
+R_ForceBuildImage_f
+
+HUMANHEAD: reloads every image of the named material.
+Written from the Mac binary.
+===============
+*/
+static void R_ForceBuildImage_f( const idCmdArgs &args ) {
+	const idMaterial *material = declManager->FindMaterial( args.Argv( 1 ) );
+#ifdef _XENON
+	if ( !material ) {
+		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
+	} else {
+		material->ReloadImages( true );
+	}
+#else
+	if ( material ) {
+		material->ReloadImages( true );
+	} else {
+		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
+	}
+#endif
+}
+
 
 
 /*
@@ -982,25 +1007,6 @@ void R_PBufferInit_f( const idCmdArgs &args ) {
 	}
 	GLW_PBufferBegin();
 	GLW_PBufferEnd();
-}
-
-
-
-/*
-=================
-R_InitMaterials
-=================
-*/
-void R_InitMaterials( void ) {
-	tr.defaultMaterial = declManager->FindMaterial( "_default", false );
-	if ( !tr.defaultMaterial ) {
-		common->FatalError( "_default material not found" );
-	}
-	declManager->FindMaterial( "_default", false );
-
-	// needed by R_DeriveLightData
-	declManager->FindMaterial( "lights/defaultPointLight" );
-	declManager->FindMaterial( "lights/defaultProjectedLight" );
 }
 
 
@@ -1709,6 +1715,7 @@ void R_StencilShot( void ) {
 }
 #endif
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /* 
 ================== 
 R_EnvShot_f
@@ -1793,6 +1800,7 @@ void R_EnvShot_f( const idCmdArgs &args ) {
 
 	common->Printf( "Wrote %s, etc\n", fullname.c_str() );
 } 
+#endif
 
 //============================================================================
 
@@ -2135,6 +2143,25 @@ extern	PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT;
 	}
 }
 
+
+
+/*
+=================
+R_InitMaterials
+=================
+*/
+void R_InitMaterials( void ) {
+	tr.defaultMaterial = declManager->FindMaterial( "_default", false );
+	if ( !tr.defaultMaterial ) {
+		common->FatalError( "_default material not found" );
+	}
+	declManager->FindMaterial( "_default", false );
+
+	// needed by R_DeriveLightData
+	declManager->FindMaterial( "lights/defaultPointLight" );
+	declManager->FindMaterial( "lights/defaultProjectedLight" );
+}
+
 /*
 =================
 R_VidRestart_f
@@ -2286,31 +2313,6 @@ void R_TouchGui_f( const idCmdArgs &args ) {
 	common->Printf( "touchGui %s\n", gui );
 	session->UpdateScreen();
 	uiManager->Touch( gui );
-}
-
-/*
-===============
-R_ForceBuildImage_f
-
-HUMANHEAD: reloads every image of the named material.
-Written from the Mac binary.
-===============
-*/
-static void R_ForceBuildImage_f( const idCmdArgs &args ) {
-	const idMaterial *material = declManager->FindMaterial( args.Argv( 1 ) );
-#ifdef _XENON
-	if ( !material ) {
-		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
-	} else {
-		material->ReloadImages( true );
-	}
-#else
-	if ( material ) {
-		material->ReloadImages( true );
-	} else {
-		common->Warning( "No material named %s found.\n", args.Argv( 1 ) );
-	}
-#endif
 }
 
 /*

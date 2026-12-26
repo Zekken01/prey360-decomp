@@ -96,6 +96,7 @@ src/sys/win32/win_input.cpp
 src/sys/win32/win_init.cpp
 src/sys/win32/win_main.cpp
 src/sys/win32/win_net.cpp
+src/sys/win32/win_wndproc.cpp
 src/sys/win32/win_qgl.cpp
 src/sys/win32/win_shared.cpp
 src/tools/compilers/aas/AASFile.cpp

@@ -148,121 +148,6 @@ const float translationS2 = -2.0f;
 
 /*
 ===============
-idWindow::DrawAlienTranslation
-===============
-*/
-void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
-	if ( alpha == 0.0f ) {
-		return;
-	}
-	if ( fontNum != dc->FindFont( "fonts/alien" ) || ( flags & WIN_NOTRANSLATE ) ) {
-		return;
-	}
-
-	idRectangle rect = textRect;
-	int normalFont = dc->FindFont( "fonts" );
-	idVec4 color = foreColor;
-	color.w = alpha;
-	float time = gui->GetTime() * ( 1.0f / 33.0f );	// XENON: one step per 30 Hz frame; the PC has 0.0625f
-
-	if ( translated ) {
-		idVec3 offset;
-		offset.x = idMath::Cos( time * 0.01f ) * gui_translationOffset_x.GetFloat() * alpha;
-		offset.y = ( idMath::Sin( time * 0.02f ) * gui_translationOffset_y.GetFloat() + gui_translationOffset_vertical.GetFloat() ) * alpha;
-		offset.z = alpha * gui_translationOffset_z.GetFloat();
-		dc->alienPasses = 10;
-		dc->alienSpread = 0.0f;
-		dc->alienJitter = 0.04f;
-		dc->alienOffset = offset * Hermite( alpha, translationN1, translationN2, translationS1, translationS2 );
-		color.w = 0.05f;
-		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-
-		dc->SetFont( normalFont );
-		rect.y -= 6.0f;
-		dc->alienPasses = 15;
-		dc->alienSpread = 0.4f;
-		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-
-		dc->alienPasses = 1;
-		dc->alienSpread = 1.0f;
-		dc->alienJitter = 0.0f;
-		color.x *= 1.5f;
-		color.y *= 1.5f;
-		color.z *= 1.5f;
-		color.w = ( idMath::Sin( time * 0.02f ) * 0.4f + 1.0f ) * alpha;
-	} else {
-		dc->SetFont( normalFont );
-		rect.y -= 6.0f;
-	}
-#ifdef _XENON
-	int oldTextMode = xenonTextMode;
-	xenonTextMode = TEXTMODE_TRANSLATION;
-	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-	xenonTextMode = oldTextMode;
-#else
-	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-#endif
-	dc->alienPasses = 0;
-	dc->SetFont( fontNum );
-	dc->alienOffset.Zero();
-}
-
-/*
-===============
-idSimpleWindow::DrawAlienTranslation
-===============
-*/
-void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
-	if ( alpha == 0.0f ) {
-		return;
-	}
-	if ( fontNum != dc->FindFont( "fonts/alien" ) || ( flags & WIN_NOTRANSLATE ) ) {
-		return;
-	}
-
-	idRectangle rect = textRect;
-	int normalFont = dc->FindFont( "fonts" );
-	idVec4 color = foreColor;
-	color.w = alpha;
-	float time = gui->GetTime() * ( 1.0f / 33.0f );	// XENON: one step per 30 Hz frame; the PC has 0.0625f
-
-	if ( translated ) {
-		idVec3 offset;
-		offset.x = idMath::Cos( time * 0.01f ) * gui_translationOffset_x.GetFloat() * alpha;
-		offset.y = ( idMath::Sin( time * 0.02f ) * gui_translationOffset_y.GetFloat() + gui_translationOffset_vertical.GetFloat() ) * alpha;
-		offset.z = alpha * gui_translationOffset_z.GetFloat();
-		dc->alienPasses = 10;
-		dc->alienSpread = 0.0f;
-		dc->alienJitter = 0.04f;
-		dc->alienOffset = offset * Hermite( alpha, translationN1, translationN2, translationS1, translationS2 );
-		color.w = 0.05f;
-		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-
-		dc->SetFont( normalFont );
-		rect.y -= 6.0f;
-		dc->alienPasses = 15;
-		dc->alienSpread = 0.4f;
-		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-
-		dc->alienPasses = 1;
-		dc->alienSpread = 1.0f;
-		dc->alienJitter = 0.0f;
-		color.x *= 1.5f;
-		color.y *= 1.5f;
-		color.z *= 1.5f;
-		color.w = ( idMath::Sin( time * 0.02f ) * 0.4f + 1.0f ) * alpha;
-	} else {
-		dc->SetFont( normalFont );
-		rect.y -= 6.0f;
-	}
-	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
-	dc->alienPasses = 0;
-	dc->SetFont( fontNum );
-	dc->alienOffset.Zero();
-}
-
-/*
-===============
 idWindow::IsParsed
 ===============
 */
@@ -379,6 +264,121 @@ void idWindow::TranslateText( idStr &text ) {
 	}
 	float alpha = gui->State().GetFloat( "translationAlpha" );
 	MangleText( text, alpha );
+}
+
+/*
+===============
+idWindow::DrawAlienTranslation
+===============
+*/
+void idWindow::DrawAlienTranslation( float alpha, bool translated ) {
+	if ( alpha == 0.0f ) {
+		return;
+	}
+	if ( fontNum != dc->FindFont( "fonts/alien" ) || ( flags & WIN_NOTRANSLATE ) ) {
+		return;
+	}
+
+	idRectangle rect = textRect;
+	int normalFont = dc->FindFont( "fonts" );
+	idVec4 color = foreColor;
+	color.w = alpha;
+	float time = gui->GetTime() * ( 1.0f / 33.0f );	// XENON: one step per 30 Hz frame; the PC has 0.0625f
+
+	if ( translated ) {
+		idVec3 offset;
+		offset.x = idMath::Cos( time * 0.01f ) * gui_translationOffset_x.GetFloat() * alpha;
+		offset.y = ( idMath::Sin( time * 0.02f ) * gui_translationOffset_y.GetFloat() + gui_translationOffset_vertical.GetFloat() ) * alpha;
+		offset.z = alpha * gui_translationOffset_z.GetFloat();
+		dc->alienPasses = 10;
+		dc->alienSpread = 0.0f;
+		dc->alienJitter = 0.04f;
+		dc->alienOffset = offset * Hermite( alpha, translationN1, translationN2, translationS1, translationS2 );
+		color.w = 0.05f;
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+
+		dc->SetFont( normalFont );
+		rect.y -= 6.0f;
+		dc->alienPasses = 15;
+		dc->alienSpread = 0.4f;
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+
+		dc->alienPasses = 1;
+		dc->alienSpread = 1.0f;
+		dc->alienJitter = 0.0f;
+		color.x *= 1.5f;
+		color.y *= 1.5f;
+		color.z *= 1.5f;
+		color.w = ( idMath::Sin( time * 0.02f ) * 0.4f + 1.0f ) * alpha;
+	} else {
+		dc->SetFont( normalFont );
+		rect.y -= 6.0f;
+	}
+#ifdef _XENON
+	int oldTextMode = xenonTextMode;
+	xenonTextMode = TEXTMODE_TRANSLATION;
+	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+	xenonTextMode = oldTextMode;
+#else
+	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+#endif
+	dc->alienPasses = 0;
+	dc->SetFont( fontNum );
+	dc->alienOffset.Zero();
+}
+
+/*
+===============
+idSimpleWindow::DrawAlienTranslation
+===============
+*/
+void idSimpleWindow::DrawAlienTranslation( float alpha, bool translated ) {
+	if ( alpha == 0.0f ) {
+		return;
+	}
+	if ( fontNum != dc->FindFont( "fonts/alien" ) || ( flags & WIN_NOTRANSLATE ) ) {
+		return;
+	}
+
+	idRectangle rect = textRect;
+	int normalFont = dc->FindFont( "fonts" );
+	idVec4 color = foreColor;
+	color.w = alpha;
+	float time = gui->GetTime() * ( 1.0f / 33.0f );	// XENON: one step per 30 Hz frame; the PC has 0.0625f
+
+	if ( translated ) {
+		idVec3 offset;
+		offset.x = idMath::Cos( time * 0.01f ) * gui_translationOffset_x.GetFloat() * alpha;
+		offset.y = ( idMath::Sin( time * 0.02f ) * gui_translationOffset_y.GetFloat() + gui_translationOffset_vertical.GetFloat() ) * alpha;
+		offset.z = alpha * gui_translationOffset_z.GetFloat();
+		dc->alienPasses = 10;
+		dc->alienSpread = 0.0f;
+		dc->alienJitter = 0.04f;
+		dc->alienOffset = offset * Hermite( alpha, translationN1, translationN2, translationS1, translationS2 );
+		color.w = 0.05f;
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+
+		dc->SetFont( normalFont );
+		rect.y -= 6.0f;
+		dc->alienPasses = 15;
+		dc->alienSpread = 0.4f;
+		dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+
+		dc->alienPasses = 1;
+		dc->alienSpread = 1.0f;
+		dc->alienJitter = 0.0f;
+		color.x *= 1.5f;
+		color.y *= 1.5f;
+		color.z *= 1.5f;
+		color.w = ( idMath::Sin( time * 0.02f ) * 0.4f + 1.0f ) * alpha;
+	} else {
+		dc->SetFont( normalFont );
+		rect.y -= 6.0f;
+	}
+	dc->DrawText( XENON_TEXT( text ), textScale, textAlign, color, rect, !( flags & WIN_NOWRAP ), -1 );
+	dc->alienPasses = 0;
+	dc->SetFont( fontNum );
+	dc->alienOffset.Zero();
 }
 
 /*

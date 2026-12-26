@@ -3765,82 +3765,6 @@ idFile *idFileSystemLocal::OpenExplicitFileAppend( const char *OSPath, bool sync
 
 /*
 ===========
-idFileSystemLocal::FindMapScreenshot
-
-HUMANHEAD: loading-screen image for a map. Images found only in an addon pak
-are copied out to fs_savepath. Written from the Mac binary.
-===========
-*/
-#ifdef _XENON
-void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len ) {
-	idFile	*file;
-	idStr	mapname = path;
-
-	mapname.StripPath();
-	mapname.StripFileExtension();
-
-	idStr::snPrintf( buf, len, "guis/assets/splash/%s.tga", mapname.c_str() );
-	if ( ReadFile( buf, NULL, NULL ) == -1 ) {
-		// try to extract from an addon
-		file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
-		if ( file ) {
-			// save it out to an addon splash directory
-			int dlen = file->Length();
-			char *data = new char[ dlen ];
-			file->Read( data, dlen );
-			CloseFile( file );
-			idStr::snPrintf( buf, len, "guis/assets/splash/addon/%s.tga", mapname.c_str() );
-			WriteFile( buf, data, dlen, "fs_savepath" );
-			delete[] data;
-		} else {
-			idStr::Copynz( buf, "guis/assets/splash/pdtempa", len );
-		}
-	}
-}
-#else
-void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len, bool thumb ) {
-	idStr mapname = path;
-	mapname.StripPath();
-	mapname.StripFileExtension();
-
-	if ( thumb ) {
-		idStr::snPrintf( buf, len, "guis/assets/loading/thumbs/%s.tga", mapname.c_str() );
-		if ( ReadFile( buf, NULL, NULL ) == -1 ) {
-			idFile *file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
-			if ( file ) {
-				int dlen = file->Length();
-				byte *data = new byte[ dlen ];
-				file->Read( data, dlen );
-				CloseFile( file );
-				idStr::snPrintf( buf, len, "guis/assets/loading/thumbs/addon/%s.tga", mapname.c_str() );
-				WriteFile( buf, data, dlen, "fs_savepath" );
-				delete[] data;
-			} else {
-				idStr::Copynz( buf, "guis/assets/loading/thumbs/nothing", len );
-			}
-		}
-	} else {
-		idStr::snPrintf( buf, len, "guis/assets/loading/%s.tga", mapname.c_str() );
-		if ( ReadFile( buf, NULL, NULL ) == -1 ) {
-			idFile *file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
-			if ( file ) {
-				int dlen = file->Length();
-				byte *data = new byte[ dlen ];
-				file->Read( data, dlen );
-				CloseFile( file );
-				idStr::snPrintf( buf, len, "guis/assets/loading/addon/%s.tga", mapname.c_str() );
-				WriteFile( buf, data, dlen, "fs_savepath" );
-				delete[] data;
-			} else {
-				idStr::Copynz( buf, "guis/assets/loading/loading.tga", len );
-			}
-		}
-	}
-}
-#endif
-
-/*
-===========
 idFileSystemLocal::OpenFileAppend
 ===========
 */
@@ -4541,4 +4465,80 @@ const idDict * idFileSystemLocal::GetMapDecl( int idecl ) {
 	}
 	return NULL;
 }
+
+/*
+===========
+idFileSystemLocal::FindMapScreenshot
+
+HUMANHEAD: loading-screen image for a map. Images found only in an addon pak
+are copied out to fs_savepath. Written from the Mac binary.
+===========
+*/
+#ifdef _XENON
+void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len ) {
+	idFile	*file;
+	idStr	mapname = path;
+
+	mapname.StripPath();
+	mapname.StripFileExtension();
+
+	idStr::snPrintf( buf, len, "guis/assets/splash/%s.tga", mapname.c_str() );
+	if ( ReadFile( buf, NULL, NULL ) == -1 ) {
+		// try to extract from an addon
+		file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
+		if ( file ) {
+			// save it out to an addon splash directory
+			int dlen = file->Length();
+			char *data = new char[ dlen ];
+			file->Read( data, dlen );
+			CloseFile( file );
+			idStr::snPrintf( buf, len, "guis/assets/splash/addon/%s.tga", mapname.c_str() );
+			WriteFile( buf, data, dlen, "fs_savepath" );
+			delete[] data;
+		} else {
+			idStr::Copynz( buf, "guis/assets/splash/pdtempa", len );
+		}
+	}
+}
+#else
+void idFileSystemLocal::FindMapScreenshot( const char *path, char *buf, int len, bool thumb ) {
+	idStr mapname = path;
+	mapname.StripPath();
+	mapname.StripFileExtension();
+
+	if ( thumb ) {
+		idStr::snPrintf( buf, len, "guis/assets/loading/thumbs/%s.tga", mapname.c_str() );
+		if ( ReadFile( buf, NULL, NULL ) == -1 ) {
+			idFile *file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
+			if ( file ) {
+				int dlen = file->Length();
+				byte *data = new byte[ dlen ];
+				file->Read( data, dlen );
+				CloseFile( file );
+				idStr::snPrintf( buf, len, "guis/assets/loading/thumbs/addon/%s.tga", mapname.c_str() );
+				WriteFile( buf, data, dlen, "fs_savepath" );
+				delete[] data;
+			} else {
+				idStr::Copynz( buf, "guis/assets/loading/thumbs/nothing", len );
+			}
+		}
+	} else {
+		idStr::snPrintf( buf, len, "guis/assets/loading/%s.tga", mapname.c_str() );
+		if ( ReadFile( buf, NULL, NULL ) == -1 ) {
+			idFile *file = OpenFileReadFlags( buf, FSFLAG_SEARCH_ADDONS );
+			if ( file ) {
+				int dlen = file->Length();
+				byte *data = new byte[ dlen ];
+				file->Read( data, dlen );
+				CloseFile( file );
+				idStr::snPrintf( buf, len, "guis/assets/loading/addon/%s.tga", mapname.c_str() );
+				WriteFile( buf, data, dlen, "fs_savepath" );
+				delete[] data;
+			} else {
+				idStr::Copynz( buf, "guis/assets/loading/loading.tga", len );
+			}
+		}
+	}
+}
+#endif
 

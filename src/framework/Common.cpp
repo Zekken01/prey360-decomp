@@ -1198,26 +1198,6 @@ void idCommonLocal::WriteConfigToFile( const char *filename ) {
 
 /*
 ===============
-Cmd_MemStats_f
-
-HUMANHEAD
-===============
-*/
-static void Cmd_MemStats_f( const idCmdArgs &args ) {
-	sysMemoryStats_t stats;
-	Sys_GetCurrentMemoryStatus( stats );
-#ifdef _XENON
-	// XENON: the virtual total repeats the physical total
-	common->Printf( "Physical %.4f MB used / %.4f MB Total,   Virtual %.4f MB used / %.4f Total \n",
-		( stats.totalPhysical - stats.availPhysical ) / ( 1024.0f * 1024.0f ), stats.totalPhysical / ( 1024.0f * 1024.0f ),
-		( stats.totalVirtual - stats.availVirtual ) / ( 1024.0f * 1024.0f ), stats.totalPhysical / ( 1024.0f * 1024.0f ) );
-#else
-	common->Printf( "%d MB used / %d MB total\n", stats.totalPageFile - stats.availPageFile, stats.totalPageFile );
-#endif
-}
-
-/*
-===============
 Cmd_MemStatsProcess_f
 
 HUMANHEAD: empty on Mac
@@ -1381,6 +1361,26 @@ void Com_WriteBindings_f( const idCmdArgs &args ) {
 	}
 	idKeyInput::WriteBindings( f );
 	fileSystem->CloseFile( f );
+}
+
+/*
+===============
+Cmd_MemStats_f
+
+HUMANHEAD
+===============
+*/
+static void Cmd_MemStats_f( const idCmdArgs &args ) {
+	sysMemoryStats_t stats;
+	Sys_GetCurrentMemoryStatus( stats );
+#ifdef _XENON
+	// XENON: the virtual total repeats the physical total
+	common->Printf( "Physical %.4f MB used / %.4f MB Total,   Virtual %.4f MB used / %.4f Total \n",
+		( stats.totalPhysical - stats.availPhysical ) / ( 1024.0f * 1024.0f ), stats.totalPhysical / ( 1024.0f * 1024.0f ),
+		( stats.totalVirtual - stats.availVirtual ) / ( 1024.0f * 1024.0f ), stats.totalPhysical / ( 1024.0f * 1024.0f ) );
+#else
+	common->Printf( "%d MB used / %d MB total\n", stats.totalPageFile - stats.availPageFile, stats.totalPageFile );
+#endif
 }
 
 /*
@@ -1607,6 +1607,7 @@ void Com_WriteConfig_f( const idCmdArgs &args ) {
 	commonLocal.WriteConfigToFile( filename );
 }
 
+#ifndef _XENON
 /*
 =================
 Com_SetMachineSpecs_f
@@ -1615,6 +1616,7 @@ Com_SetMachineSpecs_f
 void Com_SetMachineSpec_f( const idCmdArgs &args ) {
 	commonLocal.SetMachineSpec();
 }
+#endif
 
 #ifndef _XENON	// XENON: no iTunes
 // HUMANHEAD: iTunes jukebox wrappers; the OSX_ functions live in the Mac sys code
@@ -1676,7 +1678,29 @@ Com_ExecMachineSpecs_f
 void OSX_GetVideoCard( int& outVendorId, int& outDeviceId );
 bool OSX_GetCPUIdentification( int& cpuId, bool& oldArchitecture );
 #endif
-#ifndef _XENON
+#ifdef _XENON
+void Com_ExecImageQuality_f( const idCmdArgs &args ) {
+	// XENON: nothing calls this, so the linker drops it. The order of the strings in the image shows what it mentions; the
+	// values are the ones of the 2006 PC version (INFERRED)
+	cvarSystem->SetCVarString( "image_filter", "GL_LINEAR_MIPMAP_LINEAR", CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_lodbias", 0, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_preload", 1, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_useAllFormats", 1, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_usePrecompressedTextures", 1, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_useCompression", 1, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_roundDown", 1, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_useNormalCompression", 2, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_downsize", 0, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_downSizeSpecular", 0, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_downSizeBump", 0, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_downSizeSpecularLimit", 256, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_downSizeBumpLimit", 256, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_downSizeSoftLimit", 0, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_useHighRes", 1, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_ignoreHighQuality", 0, CVAR_ARCHIVE );
+	cvarSystem->SetCVarInteger( "image_forceDownSize", 0, CVAR_ARCHIVE );
+}
+#else
 void Com_ExecImageQuality_f( const idCmdArgs &args ) {
 	// MACOS_X: the Mac build sets only the downsize and high-res image cvars. Written from the Mac binary.
 	int quality = com_imageQuality.GetInteger();
@@ -2805,19 +2829,7 @@ void idCommonLocal::InitSIMD( void ) {
 }
 
 #ifdef _XENON
-/*
-=================
-XenonDisconnect
-
-XENON: wipe, disconnect and run the disconnect now
-=================
-*/
-ID_INLINE void XenonDisconnect( void ) {
-	sessLocal.StartWipe( "wipeMaterial", true );
-	sessLocal.CompleteWipe();
-	cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
-	cmdSystem->ExecuteCommandBuffer();
-}
+ID_INLINE void XenonDisconnect( void );
 
 /*
 =================
@@ -2936,6 +2948,20 @@ ID_INLINE void XenonFrame( vxUserState &user, vxSaveGame &save ) {
 			user.SigninChanged( false );
 		}
 	}
+}
+
+/*
+=================
+XenonDisconnect
+
+XENON: wipe, disconnect and run the disconnect now
+=================
+*/
+ID_INLINE void XenonDisconnect( void ) {
+	sessLocal.StartWipe( "wipeMaterial", true );
+	sessLocal.CompleteWipe();
+	cmdSystem->BufferCommandText( CMD_EXEC_NOW, "disconnect" );
+	cmdSystem->ExecuteCommandBuffer();
 }
 #endif
 
@@ -3096,123 +3122,6 @@ void idCommonLocal::SetGameSensitivityFactor( float factor ) {
 	if ( usercmdGen ) {
 		usercmdGen->SetGameSensitivityFactor( factor );
 	}
-}
-
-
-/*
-=================
-idCommonLocal::MaterialKeyForBinding
-
-HUMANHEAD: picks the tip texture for the key bound to a command. isBound is
-set for keys drawn with a wide key image. Written from the Mac binary.
-=================
-*/
-void idCommonLocal::MaterialKeyForBinding( const char *binding, char *keyMaterial, char *key, bool &isBound ) {
-	idStr keyName = idKeyInput::SingleKeyFromBinding( binding, false );
-	idStr keyLocalName = idKeyInput::SingleKeyFromBinding( binding, true );
-
-	key[0] = '\0';
-	isBound = false;
-
-	if ( !keyName.Length() ) {
-		strcpy( keyMaterial, "textures/interface/tips/keywide" );
-		strcpy( key, GetLanguageDict()->GetString( "#str_07133" ) );
-		isBound = true;
-	} else if ( !idStr::Icmp( keyName, "mouse1" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/mouse1" );
-	} else if ( !idStr::Icmp( keyName, "mouse2" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/mouse2" );
-	} else if ( !idStr::Icmp( keyName, "mouse3" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/mouse3" );
-	} else if ( !idStr::Icmp( keyName, "mwheelup" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/mouseup" );
-	} else if ( !idStr::Icmp( keyName, "mwheeldown" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/mousedn" );
-	} else if ( !idStr::Icmp( keyName, "uparrow" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/uparrow" );
-	} else if ( !idStr::Icmp( keyName, "downarrow" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/downarrow" );
-	} else if ( !idStr::Icmp( keyName, "leftarrow" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/leftarrow" );
-	} else if ( !idStr::Icmp( keyName, "rightarrow" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/rightarrow" );
-	} else if ( !idStr::Icmp( keyName, "enter" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/enter" );
-		isBound = true;
-	} else if ( !idStr::Icmp( keyName, "backspace" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/backspace" );
-		isBound = true;
-	} else if ( !idStr::Icmp( keyName, "tab" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/tab" );
-		isBound = true;
-	} else if ( !idStr::Icmp( keyName, "menu" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/menu" );
-	} else if ( !idStr::Icmp( keyName, "shift" ) ) {
-		strcpy( keyMaterial, "textures/interface/tips/shift" );
-		isBound = true;
-	} else if ( !idStr::Icmp( keyName, "printscreen" ) || !idStr::Icmpn( keyName, "kp_", 3 )
-			|| !idStr::Icmp( keyName, "pause" ) || !idStr::Icmp( keyName, "capslock" )
-			|| !idStr::Icmp( keyName, "lwin" ) || !idStr::Icmp( keyName, "rwin" )
-			|| !idStr::Icmp( keyName, "shift" ) || !idStr::Icmp( keyName, "ctrl" )
-			|| !idStr::Icmp( keyName, "alt" ) || !idStr::Icmp( keyName, "space" )
-			|| keyLocalName.Length() > 3 ) {
-		strcpy( keyMaterial, "textures/interface/tips/keywide" );
-		strcpy( key, keyLocalName );
-		isBound = true;
-	} else {
-		strcpy( keyMaterial, "textures/interface/tips/key" );
-		strcpy( key, keyLocalName );
-	}
-}
-
-/*
-=================
-idCommonLocal::FixupKeyTranslations
-
-HUMANHEAD: replaces %KeyBoundTo:<binding>% with the bound key names and
-handles <PROFANITY> tags. Written from the Mac binary.
-=================
-*/
-void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int lengthAllocated ) {
-	const char *profanityReplacement = GetLanguageDict()->GetString( "#str_41028" );
-	idStr search = src;
-	idStr result = src;
-	int pos;
-
-	pos = idStr::FindText( search, "%KeyBoundTo:", false );
-	while ( pos != -1 ) {
-		int end = idStr::FindChar( search, '%', pos + idStr::Length( "%KeyBoundTo:" ) );
-		idStr token = result.Mid( pos, end - pos + 1 );
-		idStr binding = token;
-		binding.StripLeading( "%KeyBoundTo:" );
-		binding.StripTrailing( '%' );
-		const char *keys = idKeyInput::KeysFromBinding( binding );
-		result.Replace( token, keys );
-		search.Replace( token, keys );
-		pos = idStr::FindText( search, "%KeyBoundTo:", false );
-	}
-
-	const char *openTag = "<PROFANITY>";
-	const char *closeTag = "</PROFANITY>";
-	pos = idStr::FindText( search, openTag, true );
-	while ( pos != -1 ) {
-		int end = idStr::FindText( search, closeTag, true );
-		int start = pos + idStr::Length( openTag );
-		idStr inner = search.Mid( start, end - start );
-		idStr tag = openTag;
-		tag += inner;
-		tag += closeTag;
-		if ( !com_profanity.GetBool() ) {
-			result.Replace( tag, profanityReplacement );
-			search.Replace( tag, profanityReplacement );
-		} else {
-			result.Replace( tag, inner );
-			search.Replace( tag, inner );
-		}
-		pos = idStr::FindText( search, openTag, true );
-	}
-
-	strcpy( dst, result );
 }
 
 #ifndef _XENON
@@ -3412,6 +3321,7 @@ void Com_StartLanguageLoad( const char *path ) {
 }
 #endif
 
+#ifndef _XENON	// XENON: its strings are not in the image
 /*
 =================
 idCommonLocal::SetMachineSpec
@@ -3563,6 +3473,7 @@ void idCommonLocal::SetMachineSpec( void ) {
 		cvarSystem->SetCVarInteger( "image_anisotropy", 0, CVAR_ARCHIVE );
 	}
 }
+#endif
 
 /*
 =================
@@ -3946,4 +3857,121 @@ void idCommonLocal::ShutdownGame( bool reloading ) {
 
 	// shut down the file system
 	fileSystem->Shutdown( reloading );
+}
+
+
+/*
+=================
+idCommonLocal::MaterialKeyForBinding
+
+HUMANHEAD: picks the tip texture for the key bound to a command. isBound is
+set for keys drawn with a wide key image. Written from the Mac binary.
+=================
+*/
+void idCommonLocal::MaterialKeyForBinding( const char *binding, char *keyMaterial, char *key, bool &isBound ) {
+	idStr keyName = idKeyInput::SingleKeyFromBinding( binding, false );
+	idStr keyLocalName = idKeyInput::SingleKeyFromBinding( binding, true );
+
+	key[0] = '\0';
+	isBound = false;
+
+	if ( !keyName.Length() ) {
+		strcpy( keyMaterial, "textures/interface/tips/keywide" );
+		strcpy( key, GetLanguageDict()->GetString( "#str_07133" ) );
+		isBound = true;
+	} else if ( !idStr::Icmp( keyName, "mouse1" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/mouse1" );
+	} else if ( !idStr::Icmp( keyName, "mouse2" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/mouse2" );
+	} else if ( !idStr::Icmp( keyName, "mouse3" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/mouse3" );
+	} else if ( !idStr::Icmp( keyName, "mwheelup" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/mouseup" );
+	} else if ( !idStr::Icmp( keyName, "mwheeldown" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/mousedn" );
+	} else if ( !idStr::Icmp( keyName, "uparrow" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/uparrow" );
+	} else if ( !idStr::Icmp( keyName, "downarrow" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/downarrow" );
+	} else if ( !idStr::Icmp( keyName, "leftarrow" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/leftarrow" );
+	} else if ( !idStr::Icmp( keyName, "rightarrow" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/rightarrow" );
+	} else if ( !idStr::Icmp( keyName, "enter" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/enter" );
+		isBound = true;
+	} else if ( !idStr::Icmp( keyName, "backspace" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/backspace" );
+		isBound = true;
+	} else if ( !idStr::Icmp( keyName, "tab" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/tab" );
+		isBound = true;
+	} else if ( !idStr::Icmp( keyName, "menu" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/menu" );
+	} else if ( !idStr::Icmp( keyName, "shift" ) ) {
+		strcpy( keyMaterial, "textures/interface/tips/shift" );
+		isBound = true;
+	} else if ( !idStr::Icmp( keyName, "printscreen" ) || !idStr::Icmpn( keyName, "kp_", 3 )
+			|| !idStr::Icmp( keyName, "pause" ) || !idStr::Icmp( keyName, "capslock" )
+			|| !idStr::Icmp( keyName, "lwin" ) || !idStr::Icmp( keyName, "rwin" )
+			|| !idStr::Icmp( keyName, "shift" ) || !idStr::Icmp( keyName, "ctrl" )
+			|| !idStr::Icmp( keyName, "alt" ) || !idStr::Icmp( keyName, "space" )
+			|| keyLocalName.Length() > 3 ) {
+		strcpy( keyMaterial, "textures/interface/tips/keywide" );
+		strcpy( key, keyLocalName );
+		isBound = true;
+	} else {
+		strcpy( keyMaterial, "textures/interface/tips/key" );
+		strcpy( key, keyLocalName );
+	}
+}
+
+/*
+=================
+idCommonLocal::FixupKeyTranslations
+
+HUMANHEAD: replaces %KeyBoundTo:<binding>% with the bound key names and
+handles <PROFANITY> tags. Written from the Mac binary.
+=================
+*/
+void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int lengthAllocated ) {
+	const char *profanityReplacement = GetLanguageDict()->GetString( "#str_41028" );
+	idStr search = src;
+	idStr result = src;
+	int pos;
+
+	pos = idStr::FindText( search, "%KeyBoundTo:", false );
+	while ( pos != -1 ) {
+		int end = idStr::FindChar( search, '%', pos + idStr::Length( "%KeyBoundTo:" ) );
+		idStr token = result.Mid( pos, end - pos + 1 );
+		idStr binding = token;
+		binding.StripLeading( "%KeyBoundTo:" );
+		binding.StripTrailing( '%' );
+		const char *keys = idKeyInput::KeysFromBinding( binding );
+		result.Replace( token, keys );
+		search.Replace( token, keys );
+		pos = idStr::FindText( search, "%KeyBoundTo:", false );
+	}
+
+	const char *openTag = "<PROFANITY>";
+	const char *closeTag = "</PROFANITY>";
+	pos = idStr::FindText( search, openTag, true );
+	while ( pos != -1 ) {
+		int end = idStr::FindText( search, closeTag, true );
+		int start = pos + idStr::Length( openTag );
+		idStr inner = search.Mid( start, end - start );
+		idStr tag = openTag;
+		tag += inner;
+		tag += closeTag;
+		if ( !com_profanity.GetBool() ) {
+			result.Replace( tag, profanityReplacement );
+			search.Replace( tag, profanityReplacement );
+		} else {
+			result.Replace( tag, inner );
+			search.Replace( tag, inner );
+		}
+		pos = idStr::FindText( search, openTag, true );
+	}
+
+	strcpy( dst, result );
 }

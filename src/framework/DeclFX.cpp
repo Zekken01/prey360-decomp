@@ -95,28 +95,6 @@ void idDeclFX::List( void ) const {
 
 /*
 ================
-idDeclFX::ParseUseAxis
-
-HUMANHEAD: maps a useAxis name to its fxAxis value. Written from the
-Mac binary.
-================
-*/
-void idDeclFX::ParseUseAxis( idStr &text, idFXSingleAction& action ) const {
-	if ( !text.Icmp( "normal" ) ) {
-		action.useAxis = AXIS_NORMAL;
-	} else if ( !text.Icmp( "bounce" ) ) {
-		action.useAxis = AXIS_BOUNCE;
-	} else if ( !text.Icmp( "incoming" ) ) {
-		action.useAxis = AXIS_INCOMING;
-	} else if ( !text.Icmp( "customlocal" ) ) {
-		action.useAxis = AXIS_CUSTOMLOCAL;
-	} else {
-		action.useAxis = AXIS_CURRENT;
-	}
-}
-
-/*
-================
 idDeclFX::ParseSingleFXAction
 ================
 */
@@ -431,6 +409,28 @@ void idDeclFX::ParseSingleFXAction( idLexer &src, idFXSingleAction& FXAction ) {
 
 		src.Warning( "FX File: bad token" );
 		continue;
+	}
+}
+
+/*
+================
+idDeclFX::ParseUseAxis
+
+HUMANHEAD: maps a useAxis name to its fxAxis value. Written from the
+Mac binary.
+================
+*/
+void idDeclFX::ParseUseAxis( idStr &text, idFXSingleAction& action ) const {
+	if ( !text.Icmp( "normal" ) ) {
+		action.useAxis = AXIS_NORMAL;
+	} else if ( !text.Icmp( "bounce" ) ) {
+		action.useAxis = AXIS_BOUNCE;
+	} else if ( !text.Icmp( "incoming" ) ) {
+		action.useAxis = AXIS_INCOMING;
+	} else if ( !text.Icmp( "customlocal" ) ) {
+		action.useAxis = AXIS_CUSTOMLOCAL;
+	} else {
+		action.useAxis = AXIS_CURRENT;
 	}
 }
 

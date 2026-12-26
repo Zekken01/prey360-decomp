@@ -1424,6 +1424,41 @@ void R_ListImages_f( const idCmdArgs &args ) {
 
 }
 
+#ifdef _XENON
+/*
+===============
+idImageManager::VenomPurgeImages
+===============
+*/
+void idImageManager::VenomPurgeImages( void ) {
+	for ( int i = globalImages->images.Num() - 1; i >= 0; i-- ) {
+		idImage *image = globalImages->images[i];
+		if ( image->generatorFunction ) {
+			image->loaded = true;
+		}
+		if ( !image->loaded ) {
+			image->PurgeImage();
+		}
+	}
+}
+
+/*
+===============
+idImageManager::VenomMarkImages
+
+Run before the first map: everything loaded for the menus stays, except the credits' images.
+===============
+*/
+void idImageManager::VenomMarkImages( void ) {
+	for ( int i = globalImages->images.Num() - 1; i >= 0; i-- ) {
+		idImage *image = globalImages->images[i];
+		if ( image && image->imgName.Find( "guis/assets/hawk4/credits/", false ) == -1 ) {
+			image->loaded = true;
+		}
+	}
+}
+#endif
+
 /*
 ==================
 SetNormalPalette
@@ -1530,6 +1565,47 @@ void idImageManager::SetNormalPalette( void ) {
 }
 
 /*
+==============
+AllocImage
+
+Allocates an idImage, adds it to the list,
+copies the name, and adds it to the hash chain.
+==============
+*/
+idImage *idImageManager::AllocImage( const char *name ) {
+	idImage *image;
+	int		hash;
+
+	if (strlen(name) >= MAX_IMAGE_NAME ) {
+		common->Error ("idImageManager::AllocImage: \"%s\" is too long\n", name);
+	}
+
+	hash = idStr( name ).FileNameHash();
+
+	image = new idImage;
+	images.Append( image );
+
+#ifdef _XENON	// XENON: new images go to the end of the hash chain
+	idImage *last = imageHashTable[hash];
+	if ( last ) {
+		while ( last->hashNext ) {
+			last = last->hashNext;
+		}
+		last->hashNext = image;
+	} else {
+		imageHashTable[hash] = image;
+	}
+#else
+	image->hashNext = imageHashTable[hash];
+	imageHashTable[hash] = image;
+#endif
+
+	image->imgName = name;
+
+	return image;
+}
+
+/*
 ==================
 ImageFromFunction
 
@@ -1573,47 +1649,6 @@ idImage *idImageManager::ImageFromFunction( const char *_name, void (*generatorF
 		image->referencedOutsideLevelLoad = true;
 		image->ActuallyLoadImage( true, false );
 	}
-
-	return image;
-}
-
-/*
-==============
-AllocImage
-
-Allocates an idImage, adds it to the list,
-copies the name, and adds it to the hash chain.
-==============
-*/
-idImage *idImageManager::AllocImage( const char *name ) {
-	idImage *image;
-	int		hash;
-
-	if (strlen(name) >= MAX_IMAGE_NAME ) {
-		common->Error ("idImageManager::AllocImage: \"%s\" is too long\n", name);
-	}
-
-	hash = idStr( name ).FileNameHash();
-
-	image = new idImage;
-	images.Append( image );
-
-#ifdef _XENON	// XENON: new images go to the end of the hash chain
-	idImage *last = imageHashTable[hash];
-	if ( last ) {
-		while ( last->hashNext ) {
-			last = last->hashNext;
-		}
-		last->hashNext = image;
-	} else {
-		imageHashTable[hash] = image;
-	}
-#else
-	image->hashNext = imageHashTable[hash];
-	imageHashTable[hash] = image;
-#endif
-
-	image->imgName = name;
 
 	return image;
 }
@@ -1894,38 +1929,6 @@ idImage *idImageManager::GetImage( const char *_name ) const {
 }
 
 #ifdef _XENON
-/*
-===============
-idImageManager::VenomPurgeImages
-===============
-*/
-void idImageManager::VenomPurgeImages( void ) {
-	for ( int i = globalImages->images.Num() - 1; i >= 0; i-- ) {
-		idImage *image = globalImages->images[i];
-		if ( image->generatorFunction ) {
-			image->loaded = true;
-		}
-		if ( !image->loaded ) {
-			image->PurgeImage();
-		}
-	}
-}
-
-/*
-===============
-idImageManager::VenomMarkImages
-
-Run before the first map: everything loaded for the menus stays, except the credits' images.
-===============
-*/
-void idImageManager::VenomMarkImages( void ) {
-	for ( int i = globalImages->images.Num() - 1; i >= 0; i-- ) {
-		idImage *image = globalImages->images[i];
-		if ( image && image->imgName.Find( "guis/assets/hawk4/credits/", false ) == -1 ) {
-			image->loaded = true;
-		}
-	}
-}
 #endif
 
 /*
@@ -2564,6 +2567,7 @@ void idImageManager::FinishBuild( bool removeDups ) {
 #endif
 }
 
+#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idImageManager::AddCompressedImage
@@ -2606,6 +2610,7 @@ void idImageManager::AddCompressedImage( const char *imageName, bool compressed 
 	}
 #endif
 }
+#endif
 
 /*
 ===============

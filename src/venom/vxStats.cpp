@@ -19,73 +19,13 @@ extern idCVar			g_VenomInputControllerID;
 
 vxStats					xenonStats;
 
-struct vxMapContext_t {
-	const char *		name;
-	int					value;
-};
-
-static const vxMapContext_t	vxLevelContexts[] = {		// 0x82068318
-	{ "feedingtowera", 0 },
-	{ "roadhouse", 1 },
-	{ "feedingtowerb", 2 },
-	{ "lotaa", 3 },
-	{ "feedingtowerc", 4 },
-	{ "feedingtowerd", 21 },
-	{ "salvage", 5 },
-	{ "salvageboss", 6 },
-	{ "lotab", 7 },
-	{ "shuttlea", 8 },
-	{ "shuttleb", 20 },
-	{ "biolabsa", 9 },
-	{ "biolabsb", 10 },
-	{ "superportal", 11 },
-	{ "harvestera", 12 },
-	{ "harvesterb", 13 },
-	{ "spindlea", 14 },
-	{ "spindleb", 15 },
-	{ "girlfriendx", 16 },
-	{ "lotad", 17 },
-	{ "keeperfortress", 18 },
-	{ "spherebrain", 19 }
-};
-
-
-ID_INLINE int LevelContext( const char *map );
 static void ListMPStats_f( const idCmdArgs &args );
 static void TriggerAllAchievements_f( const idCmdArgs &args );
 
-/*
-===========
-vxStats::LevelStarted
-===========
-*/
-void vxStats::LevelStarted( const char *map, bool multiplayer ) {
-	RetryAchievements();
-	if ( multiplayer ) {
-		XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 2 );
-		if ( cvarSystem->GetCVarBool( "si_RankedMatch" ) ) {
-			XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
-		} else {
-			XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
-		}
-		int index = vxLive::GetInstance()->MapIndex( map );
-		if ( index != -1 ) {
-			XUserSetContext( XenonControllerID(), 1, index );
-		}
-	} else {
-		XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 1 );
-		int index = LevelContext( map );
-		if ( index != -1 ) {
-			XUserSetContext( XenonControllerID(), 4, index );
-		}
-	}
-	if ( !idStr::Cmp( map, "feedingtowera" ) || !idStr::Cmp( map, "feedingtowerb" ) ) {
-		unknownC10 = 0;
-	} else if ( !idStr::Cmp( map, "shuttlea" ) ) {
-		unknownC10 = 1;
-	} else {
-		unknownC10 = -1;
-	}
+// UNVERIFIED name: the strings of the two commands stand in the image before those of every other function of this file
+ID_INLINE void AddStatsCommands( void ) {
+	cmdSystem->AddCommand( "TriggerAllAchievements", TriggerAllAchievements_f, CMD_FL_SYSTEM, "Triggers All Achievements" );
+	cmdSystem->AddCommand( "ListMPStats", ListMPStats_f, CMD_FL_SYSTEM, "List All Collected MP Stats" );
 }
 
 /*
@@ -151,15 +91,6 @@ void vxStats::AddWeaponKill( int def, const char *name ) {
 		AddExplosiveKill( name );
 		return;
 	}
-}
-
-ID_INLINE int LevelContext( const char *map ) {
-	for ( unsigned int i = 0; i < sizeof( vxLevelContexts ) / sizeof( vxLevelContexts[0] ); i++ ) {
-		if ( !idStr::Icmp( map, vxLevelContexts[i].name ) ) {
-			return vxLevelContexts[i].value;
-		}
-	}
-	return -1;
 }
 
 /*
@@ -475,6 +406,78 @@ void vxStats::LearnProjectile( const char *name, int def ) {
 		railDef = def;
 		numDefs++;
 		return;
+	}
+}
+
+struct vxMapContext_t {
+	const char *		name;
+	int					value;
+};
+
+ID_INLINE int LevelContext( const char *map ) {
+	static const vxMapContext_t	vxLevelContexts[] = {		// 0x82068318
+		{ "feedingtowera", 0 },
+		{ "roadhouse", 1 },
+		{ "feedingtowerb", 2 },
+		{ "lotaa", 3 },
+		{ "feedingtowerc", 4 },
+		{ "feedingtowerd", 21 },
+		{ "salvage", 5 },
+		{ "salvageboss", 6 },
+		{ "lotab", 7 },
+		{ "shuttlea", 8 },
+		{ "shuttleb", 20 },
+		{ "biolabsa", 9 },
+		{ "biolabsb", 10 },
+		{ "superportal", 11 },
+		{ "harvestera", 12 },
+		{ "harvesterb", 13 },
+		{ "spindlea", 14 },
+		{ "spindleb", 15 },
+		{ "girlfriendx", 16 },
+		{ "lotad", 17 },
+		{ "keeperfortress", 18 },
+		{ "spherebrain", 19 }
+	};
+	for ( unsigned int i = 0; i < sizeof( vxLevelContexts ) / sizeof( vxLevelContexts[0] ); i++ ) {
+		if ( !idStr::Icmp( map, vxLevelContexts[i].name ) ) {
+			return vxLevelContexts[i].value;
+		}
+	}
+	return -1;
+}
+
+/*
+===========
+vxStats::LevelStarted
+===========
+*/
+void vxStats::LevelStarted( const char *map, bool multiplayer ) {
+	RetryAchievements();
+	if ( multiplayer ) {
+		XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 2 );
+		if ( cvarSystem->GetCVarBool( "si_RankedMatch" ) ) {
+			XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
+		} else {
+			XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+		}
+		int index = vxLive::GetInstance()->MapIndex( map );
+		if ( index != -1 ) {
+			XUserSetContext( XenonControllerID(), 1, index );
+		}
+	} else {
+		XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 1 );
+		int index = LevelContext( map );
+		if ( index != -1 ) {
+			XUserSetContext( XenonControllerID(), 4, index );
+		}
+	}
+	if ( !idStr::Cmp( map, "feedingtowera" ) || !idStr::Cmp( map, "feedingtowerb" ) ) {
+		unknownC10 = 0;
+	} else if ( !idStr::Cmp( map, "shuttlea" ) ) {
+		unknownC10 = 1;
+	} else {
+		unknownC10 = -1;
 	}
 }
 
@@ -1015,8 +1018,7 @@ void vxStats::Reset( bool full ) {
 	if ( full ) {
 		memset( &savedStats, 0, sizeof( savedStats ) );
 	}
-	cmdSystem->AddCommand( "TriggerAllAchievements", TriggerAllAchievements_f, CMD_FL_SYSTEM, "Triggers All Achievements" );
-	cmdSystem->AddCommand( "ListMPStats", ListMPStats_f, CMD_FL_SYSTEM, "List All Collected MP Stats" );
+	AddStatsCommands();
 	table.Clear();
 }
 

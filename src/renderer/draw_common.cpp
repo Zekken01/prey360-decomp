@@ -1510,110 +1510,6 @@ static void RB_T_Shadow( const drawSurf_t *surf ) {
 }
 #endif
 
-
-/*
-==================
-RB_STD_LightScale
-
-Perform extra blending passes to multiply the entire buffer by
-a floating point value
-==================
-*/
-void RB_STD_LightScale( void ) {
-	float	v, f;
-
-	if ( backEnd.overBright == 1.0f ) {
-		return;
-	}
-
-	if ( r_skipLightScale.GetBool() ) {
-		return;
-	}
-
-	RB_LogComment( "---------- RB_STD_LightScale ----------\n" );
-
-#ifdef _XENON
-	// XENON: Venom's version sets the state and color but draws no quads
-	// the scissor may be smaller than the viewport for subviews
-	if ( r_useScissor.GetBool() ) {
-		renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
-			backEnd.viewDef->viewport.y1 + backEnd.viewDef->scissor.y1, 
-			backEnd.viewDef->scissor.x2 - backEnd.viewDef->scissor.x1 + 1,
-			backEnd.viewDef->scissor.y2 - backEnd.viewDef->scissor.y1 + 1 );
-		backEnd.currentScissor = backEnd.viewDef->scissor;
-	}
-
-	// full screen blends
-	renderDevice.SetOrtho( 0, 1, 0, 1, -1, 1 );
-
-	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_SRC_COLOR );
-	GL_Cull( CT_TWO_SIDED );	// so mirror views also get it
-	globalImages->BindNull();
-	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
-	renderDevice.SetStencilTestEnable( 0 );
-
-	v = 1;
-	while ( idMath::Fabs( v - backEnd.overBright ) > 0.01 ) {	// a little extra slop
-		f = backEnd.overBright / v;
-		f /= 2;
-		if ( f > 1 ) {
-			f = 1;
-		}
-		renderDevice.SetColor( f, f, f, 1 );
-		v = v * f * 2;
-	}
-
-	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
-	GL_Cull( CT_FRONT_SIDED );
-#else
-	// the scissor may be smaller than the viewport for subviews
-	if ( r_useScissor.GetBool() ) {
-		qglScissor( backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
-			backEnd.viewDef->viewport.y1 + backEnd.viewDef->scissor.y1, 
-			backEnd.viewDef->scissor.x2 - backEnd.viewDef->scissor.x1 + 1,
-			backEnd.viewDef->scissor.y2 - backEnd.viewDef->scissor.y1 + 1 );
-		backEnd.currentScissor = backEnd.viewDef->scissor;
-	}
-
-	// full screen blends
-	qglLoadIdentity();
-	qglMatrixMode( GL_PROJECTION );
-	qglPushMatrix();
-	qglLoadIdentity(); 
-    qglOrtho( 0, 1, 0, 1, -1, 1 );
-
-	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_SRC_COLOR );
-	GL_Cull( CT_TWO_SIDED );	// so mirror views also get it
-	globalImages->BindNull();
-	qglDisable( GL_DEPTH_TEST );
-	qglDisable( GL_STENCIL_TEST );
-
-	v = 1;
-	while ( idMath::Fabs( v - backEnd.overBright ) > 0.01 ) {	// a little extra slop
-		f = backEnd.overBright / v;
-		f /= 2;
-		if ( f > 1 ) {
-			f = 1;
-		}
-		qglColor3f( f, f, f );
-		v = v * f * 2;
-
-		qglBegin( GL_QUADS );
-		qglVertex2f( 0,0 );	
-		qglVertex2f( 0,1 );
-		qglVertex2f( 1,1 );	
-		qglVertex2f( 1,0 );	
-		qglEnd();
-	}
-
-
-	qglPopMatrix();
-	qglEnable( GL_DEPTH_TEST );
-	qglMatrixMode( GL_MODELVIEW );
-	GL_Cull( CT_FRONT_SIDED );
-#endif
-}
-
 /*
 =============================================================================================
 
@@ -3170,6 +3066,184 @@ static void RB_FogPass( const drawSurf_t *drawSurfs,  const drawSurf_t *drawSurf
 
 /*
 ==================
+RB_STD_FogAllLights
+==================
+*/
+void RB_STD_FogAllLights( void ) {
+	viewLight_t	*vLight;
+
+	if ( r_skipFogLights.GetBool() || r_showOverDraw.GetInteger() != 0 
+		 || backEnd.viewDef->isXraySubview /* dont fog in xray mode*/
+		 || backEnd.viewDef->isGlowView	// HUMANHEAD
+		 ) {
+		return;
+	}
+
+	RB_LogComment( "---------- RB_STD_FogAllLights ----------\n" );
+
+#ifdef _XENON
+	renderDevice.SetStencilTestEnable( 0 );
+#else
+	qglDisable( GL_STENCIL_TEST );
+#endif
+
+	for ( vLight = backEnd.viewDef->viewLights ; vLight ; vLight = vLight->next ) {
+		backEnd.vLight = vLight;
+
+		if ( !vLight->lightShader->IsFogLight() && !vLight->lightShader->IsBlendLight() ) {
+			continue;
+		}
+
+#if 0 // _D3XP disabled that
+		if ( r_ignore.GetInteger() ) {
+			// we use the stencil buffer to guarantee that no pixels will be
+			// double fogged, which happens in some areas that are thousands of
+			// units from the origin
+			backEnd.currentScissor = vLight->scissorRect;
+			if ( r_useScissor.GetBool() ) {
+				qglScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
+					backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
+					backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
+					backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
+			}
+			qglClear( GL_STENCIL_BUFFER_BIT );
+
+			qglEnable( GL_STENCIL_TEST );
+
+			// only pass on the cleared stencil values
+			qglStencilFunc( GL_EQUAL, 128, 255 );
+
+			// when we pass the stencil test and depth test and are going to draw,
+			// increment the stencil buffer so we don't ever draw on that pixel again
+			qglStencilOp( GL_KEEP, GL_KEEP, GL_INCR );
+		}
+#endif
+
+		if ( vLight->lightShader->IsFogLight() ) {
+			RB_FogPass( vLight->globalInteractions, vLight->localInteractions );
+		} else if ( vLight->lightShader->IsBlendLight() ) {
+			RB_BlendLight( vLight->globalInteractions, vLight->localInteractions );
+		}
+#ifdef _XENON
+		renderDevice.SetStencilTestEnable( 0 );
+#else
+		qglDisable( GL_STENCIL_TEST );
+#endif
+	}
+
+#ifdef _XENON
+	renderDevice.SetStencilTestEnable( 1 );
+#else
+	qglEnable( GL_STENCIL_TEST );
+#endif
+}
+
+
+/*
+==================
+RB_STD_LightScale
+
+Perform extra blending passes to multiply the entire buffer by
+a floating point value
+==================
+*/
+void RB_STD_LightScale( void ) {
+	float	v, f;
+
+	if ( backEnd.overBright == 1.0f ) {
+		return;
+	}
+
+	if ( r_skipLightScale.GetBool() ) {
+		return;
+	}
+
+	RB_LogComment( "---------- RB_STD_LightScale ----------\n" );
+
+#ifdef _XENON
+	// XENON: Venom's version sets the state and color but draws no quads
+	// the scissor may be smaller than the viewport for subviews
+	if ( r_useScissor.GetBool() ) {
+		renderDevice.SetScissor( backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
+			backEnd.viewDef->viewport.y1 + backEnd.viewDef->scissor.y1, 
+			backEnd.viewDef->scissor.x2 - backEnd.viewDef->scissor.x1 + 1,
+			backEnd.viewDef->scissor.y2 - backEnd.viewDef->scissor.y1 + 1 );
+		backEnd.currentScissor = backEnd.viewDef->scissor;
+	}
+
+	// full screen blends
+	renderDevice.SetOrtho( 0, 1, 0, 1, -1, 1 );
+
+	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_SRC_COLOR );
+	GL_Cull( CT_TWO_SIDED );	// so mirror views also get it
+	globalImages->BindNull();
+	renderDevice.SetRenderState( D3DRS_ZENABLE, FALSE );
+	renderDevice.SetStencilTestEnable( 0 );
+
+	v = 1;
+	while ( idMath::Fabs( v - backEnd.overBright ) > 0.01 ) {	// a little extra slop
+		f = backEnd.overBright / v;
+		f /= 2;
+		if ( f > 1 ) {
+			f = 1;
+		}
+		renderDevice.SetColor( f, f, f, 1 );
+		v = v * f * 2;
+	}
+
+	renderDevice.SetRenderState( D3DRS_ZENABLE, TRUE );
+	GL_Cull( CT_FRONT_SIDED );
+#else
+	// the scissor may be smaller than the viewport for subviews
+	if ( r_useScissor.GetBool() ) {
+		qglScissor( backEnd.viewDef->viewport.x1 + backEnd.viewDef->scissor.x1, 
+			backEnd.viewDef->viewport.y1 + backEnd.viewDef->scissor.y1, 
+			backEnd.viewDef->scissor.x2 - backEnd.viewDef->scissor.x1 + 1,
+			backEnd.viewDef->scissor.y2 - backEnd.viewDef->scissor.y1 + 1 );
+		backEnd.currentScissor = backEnd.viewDef->scissor;
+	}
+
+	// full screen blends
+	qglLoadIdentity();
+	qglMatrixMode( GL_PROJECTION );
+	qglPushMatrix();
+	qglLoadIdentity(); 
+    qglOrtho( 0, 1, 0, 1, -1, 1 );
+
+	GL_State( GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_SRC_COLOR );
+	GL_Cull( CT_TWO_SIDED );	// so mirror views also get it
+	globalImages->BindNull();
+	qglDisable( GL_DEPTH_TEST );
+	qglDisable( GL_STENCIL_TEST );
+
+	v = 1;
+	while ( idMath::Fabs( v - backEnd.overBright ) > 0.01 ) {	// a little extra slop
+		f = backEnd.overBright / v;
+		f /= 2;
+		if ( f > 1 ) {
+			f = 1;
+		}
+		qglColor3f( f, f, f );
+		v = v * f * 2;
+
+		qglBegin( GL_QUADS );
+		qglVertex2f( 0,0 );	
+		qglVertex2f( 0,1 );
+		qglVertex2f( 1,1 );	
+		qglVertex2f( 1,0 );	
+		qglEnd();
+	}
+
+
+	qglPopMatrix();
+	qglEnable( GL_DEPTH_TEST );
+	qglMatrixMode( GL_MODELVIEW );
+	GL_Cull( CT_FRONT_SIDED );
+#endif
+}
+
+/*
+==================
 RB_DrawGlowOverlay
 
 HUMANHEAD: adds the blurred glow image over the whole screen.
@@ -3253,81 +3327,6 @@ void RB_DrawGlowOverlay( void ) {
 	qglMatrixMode( GL_MODELVIEW );
 }
 #endif
-
-
-/*
-==================
-RB_STD_FogAllLights
-==================
-*/
-void RB_STD_FogAllLights( void ) {
-	viewLight_t	*vLight;
-
-	if ( r_skipFogLights.GetBool() || r_showOverDraw.GetInteger() != 0 
-		 || backEnd.viewDef->isXraySubview /* dont fog in xray mode*/
-		 || backEnd.viewDef->isGlowView	// HUMANHEAD
-		 ) {
-		return;
-	}
-
-	RB_LogComment( "---------- RB_STD_FogAllLights ----------\n" );
-
-#ifdef _XENON
-	renderDevice.SetStencilTestEnable( 0 );
-#else
-	qglDisable( GL_STENCIL_TEST );
-#endif
-
-	for ( vLight = backEnd.viewDef->viewLights ; vLight ; vLight = vLight->next ) {
-		backEnd.vLight = vLight;
-
-		if ( !vLight->lightShader->IsFogLight() && !vLight->lightShader->IsBlendLight() ) {
-			continue;
-		}
-
-#if 0 // _D3XP disabled that
-		if ( r_ignore.GetInteger() ) {
-			// we use the stencil buffer to guarantee that no pixels will be
-			// double fogged, which happens in some areas that are thousands of
-			// units from the origin
-			backEnd.currentScissor = vLight->scissorRect;
-			if ( r_useScissor.GetBool() ) {
-				qglScissor( backEnd.viewDef->viewport.x1 + backEnd.currentScissor.x1, 
-					backEnd.viewDef->viewport.y1 + backEnd.currentScissor.y1,
-					backEnd.currentScissor.x2 + 1 - backEnd.currentScissor.x1,
-					backEnd.currentScissor.y2 + 1 - backEnd.currentScissor.y1 );
-			}
-			qglClear( GL_STENCIL_BUFFER_BIT );
-
-			qglEnable( GL_STENCIL_TEST );
-
-			// only pass on the cleared stencil values
-			qglStencilFunc( GL_EQUAL, 128, 255 );
-
-			// when we pass the stencil test and depth test and are going to draw,
-			// increment the stencil buffer so we don't ever draw on that pixel again
-			qglStencilOp( GL_KEEP, GL_KEEP, GL_INCR );
-		}
-#endif
-
-		if ( vLight->lightShader->IsFogLight() ) {
-			RB_FogPass( vLight->globalInteractions, vLight->localInteractions );
-		} else if ( vLight->lightShader->IsBlendLight() ) {
-			RB_BlendLight( vLight->globalInteractions, vLight->localInteractions );
-		}
-#ifdef _XENON
-		renderDevice.SetStencilTestEnable( 0 );
-#else
-		qglDisable( GL_STENCIL_TEST );
-#endif
-	}
-
-#ifdef _XENON
-	renderDevice.SetStencilTestEnable( 1 );
-#else
-	qglEnable( GL_STENCIL_TEST );
-#endif
-}
 
 
 /*

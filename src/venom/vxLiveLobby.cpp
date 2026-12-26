@@ -76,6 +76,742 @@ ID_INLINE void vxLive::SelectStatsViews( bool teams ) {
 
 /*
 ===========
+vxLive::HostMatch
+===========
+*/
+bool vxLive::HostMatch( void ) {
+	local.controllerID = XenonControllerID();
+	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
+		EndSession( false, false );
+		SessionFailed();
+		return false;
+	}
+	session130 = INVALID_HANDLE_VALUE;
+	session180 = INVALID_HANDLE_VALUE;
+	xenonPlayerList.Clear();
+	isHost = true;
+	hostState = 1;
+	hostHeardTime = Sys_Milliseconds();
+	int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
+	int numPrivate = cvarSystem->GetCVarInteger( "si_privateSlots" );
+	int type = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+	int mapIndex = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
+	int numPublic = maxPlayers - numPrivate;
+	ranked = cvarSystem->GetCVarBool( "si_rankedMatch" );
+	bool teams = ( type == 3 );
+	SelectStatsViews( teams );
+	hostXnaddr = xnaddr;
+	unknown58 = unknown28;
+	map = mapIndex;
+	lobbyPrivateSlots = numPrivate;
+	lobbyPublicSlots = numPublic;
+	gameType = type;
+	if ( !InitLocalPlayer() ) {
+		EndSession( false, false );
+		SessionFailed();
+		return false;
+	}
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+	if ( ranked ) {
+		XUserSetContext( local.controllerID, 3, 1 );
+	} else {
+		XUserSetContext( local.controllerID, 3, 0 );
+	}
+	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
+	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
+	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
+	createFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_PRESENCE | XSESSION_CREATE_USES_MATCHMAKING | XSESSION_CREATE_USES_PEER_NETWORK;
+	if ( ranked ) {
+		createFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_PRESENCE | XSESSION_CREATE_USES_MATCHMAKING | XSESSION_CREATE_USES_PEER_NETWORK | XSESSION_CREATE_MODIFIERS_MASK;
+	}
+	privateSlots = numPrivate;
+	publicSlots = numPublic;
+	createPrivateSlots = numPrivate;
+	createPublicSlots = numPublic;
+	memset( &createOverlapped, 0, sizeof( createOverlapped ) );
+	createOverlapped.dwCompletionContext = 1;
+	DWORD result = XSessionCreate( createFlags, local.controllerID, createPublicSlots, createPrivateSlots, &nonce188, &info194, &createOverlapped, &session180 );
+	AsyncStarted( 4 );
+	searchTask = 1;
+	if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+		EndSession( false, false );
+		SessionFailed();
+		return false;
+	}
+	InitLocalPlayer();
+	local.clientNum = -1;
+	if ( teams ) {
+		local.team = 0;
+		cvarSystem->SetCVarString( "ui_team", "Red" );
+		teamCounts[0] = 1;
+		teamCounts[1] = 0;
+		nextTeam = 1;
+	}
+	if ( !xenonVoice.Init() ) {
+		SessionFailed();
+		return false;
+	}
+	teamVoice = false;
+	unknown2048 = false;
+	return true;
+}
+
+/*
+===========
+vxLive::HostSystemLink
+===========
+*/
+bool vxLive::HostSystemLink( void ) {
+	local.controllerID = XenonControllerID();
+	session130 = INVALID_HANDLE_VALUE;
+	session180 = INVALID_HANDLE_VALUE;
+	xenonPlayerList.Clear();
+	isHost = true;
+	hostState = 1;
+	hostHeardTime = Sys_Milliseconds();
+	int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
+	int numPrivate = cvarSystem->GetCVarInteger( "si_privateSlots" );
+	int type = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+	int mapIndex = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
+	int numPublic = maxPlayers - numPrivate;
+	bool teams = ( type == 3 );
+	ranked = false;
+	hostXnaddr = xnaddr;
+	unknown58 = unknown28;
+	map = mapIndex;
+	lobbyPrivateSlots = numPrivate;
+	lobbyPublicSlots = numPublic;
+	gameType = type;
+	if ( !InitLocalPlayer() ) {
+		EndSession( false, false );
+		SessionFailed();
+		return false;
+	}
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
+	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+	XUserSetContext( local.controllerID, 3, 0 );
+	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
+	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
+	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
+	createFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_SYSTEMLINK;
+	privateSlots = numPrivate;
+	publicSlots = numPublic;
+	createPrivateSlots = numPrivate;
+	createPublicSlots = numPublic;
+	memset( &createOverlapped, 0, sizeof( createOverlapped ) );
+	createOverlapped.dwCompletionContext = 1;
+	DWORD result = XSessionCreate( createFlags, local.controllerID, createPublicSlots, createPrivateSlots, &nonce188, &info194, &createOverlapped, &session180 );
+	AsyncStarted( 4 );
+	searchTask = 1;
+	if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+		EndSession( false, false );
+		SessionFailed();
+		return false;
+	}
+	InitLocalPlayer();
+	local.clientNum = -1;
+	if ( teams ) {
+		local.team = 0;
+		cvarSystem->SetCVarString( "ui_team", "Red" );
+		teamCounts[0] = 1;
+		teamCounts[1] = 0;
+		nextTeam = 1;
+	}
+	if ( !xenonVoice.Init() ) {
+		SessionFailed();
+		return false;
+	}
+	teamVoice = false;
+	unknown2048 = false;
+	return true;
+}
+
+/*
+===========
+vxLive::SessionCreated
+===========
+*/
+void vxLive::SessionCreated( void ) {
+	if ( isHost ) {
+		sprintf( qosData.mapName, "" );
+		sprintf( qosData.version, VX_LIVE_VERSION );
+		if ( XUserGetSigninState( XenonControllerID() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+			XNetQosListen( &info194.sessionID, (const BYTE *)&qosData, sizeof( qosData ), 4096, XNET_QOS_LISTEN_ENABLE );
+		}
+	}
+	ReadQuickWeapons();
+	memset( &createOverlapped, 0, sizeof( createOverlapped ) );
+	createOverlapped.dwCompletionContext = 2;
+	XSessionJoinLocal( session180, 1, &local.controllerID, &local.privateSlot, NULL );
+	EnterLobby();
+}
+
+/*
+===========
+vxLive::EnterLobby
+===========
+*/
+void vxLive::EnterLobby( void ) {
+	hostState = 2;
+	active = true;
+	searchTask = 0;
+	if ( !port0.InitForPort( VX_PORT_HOST ) ) {
+		SessionFailed();
+		return;
+	}
+	if ( !port1.InitForPort( VX_PORT_CLIENT ) ) {
+		SessionFailed();
+		return;
+	}
+	if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+		if ( !port2.InitForPort( VX_PORT_SEARCH ) ) {
+			SessionFailed();
+			return;
+		}
+	}
+	if ( isHost && ranked ) {
+		local.ready = false;
+	} else {
+		local.ready = ranked;
+	}
+	xenonPlayerList.AddPlayer( local.name, local.xuid, local.team == 0 );
+	xenonPlayerList.SetReady( local.xuid, local.ready );
+	AsyncStopped( 4 );
+	XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 3 );
+	if ( ranked ) {
+		XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
+	} else {
+		XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
+	}
+}
+
+/*
+===========
+vxLive::AnswerSearch
+===========
+*/
+void vxLive::AnswerSearch( netadr_t from, const idBitMsg &msg ) {
+	ULONGLONG searchNonce;
+	idBitMsg outMsg;
+	byte buffer[MAX_MESSAGE_SIZE];
+	netadr_t to;
+
+	msg.ReadData( &searchNonce, sizeof( searchNonce ) );
+	if ( peers.Num() + 1 < lobbyPublicSlots + lobbyPrivateSlots ) {
+		outMsg.Init( buffer, sizeof( buffer ) );
+		outMsg.SetSize( 0 );
+		outMsg.WriteString( "SLQR" );
+		outMsg.WriteData( &searchNonce, sizeof( searchNonce ) );
+		outMsg.WriteLong( sizeof( local.wideName ) );
+		outMsg.WriteData( local.name, sizeof( local.wideName ) );
+		outMsg.WriteLong( peers.Num() + 1 );
+		int gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
+		outMsg.WriteBits( gameType, 32 );
+		outMsg.WriteLong( map );
+		outMsg.WriteData( &info194, sizeof( info194 ) );
+		int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
+		outMsg.WriteBits( maxPlayers, 32 );
+		outMsg.WriteData( &qosData, sizeof( qosData ) );
+		outMsg.WriteString( VX_LIVE_VERSION );
+		outMsg.WriteData( &local.contentMask, sizeof( local.contentMask ) );
+		to.port = VX_PORT_SEARCH;
+		to.type = NA_IP;
+		*(DWORD *)to.ip = INADDR_BROADCAST;
+		port2.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+	}
+}
+
+/*
+===========
+vxLive::ReadJoin
+
+A console asks to join: turned away with SQUIT if its build differs, RSQUIT if a ranked match is
+under way, SFULL if there is no slot for it. The answer is its team, the slots and the game type
+===========
+*/
+void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
+	char name[16];
+	XUID xuid;
+	XNADDR addr;
+	char versionText[32];
+	netadr_t to;
+
+	msg.ReadString( name, sizeof( name ) );
+	msg.ReadData( &xuid, sizeof( xuid ) );
+	msg.ReadData( &addr, sizeof( addr ) );
+	bool privateSlot = (byte)msg.ReadByte() ? true : false;
+	msg.ReadString( versionText, sizeof( versionText ) );
+	idStr version = versionText;
+	if ( version != VX_LIVE_VERSION ) {
+		idBitMsg outMsg;
+		byte buffer[MAX_MESSAGE_SIZE];
+		outMsg.Init( buffer, sizeof( buffer ) );
+		outMsg.WriteString( "SQUIT" );
+		to.type = NA_IP;
+		to.port = VX_PORT_CLIENT;
+		*(DWORD *)to.ip = *(DWORD *)from.ip;
+		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+		common->Printf( "Rejecting Join from Mismatched Build.  Current: %s   Client: %s\n", VX_LIVE_VERSION, version );
+		return;
+	}
+	if ( ranked && hostState > 2 ) {
+		idBitMsg outMsg;
+		byte buffer[MAX_MESSAGE_SIZE];
+		outMsg.Init( buffer, sizeof( buffer ) );
+		outMsg.WriteString( "RSQUIT" );
+		to.type = NA_IP;
+		to.port = VX_PORT_CLIENT;
+		*(DWORD *)to.ip = *(DWORD *)from.ip;
+		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+		common->Printf( "Rejecting Join - Ranked match in Progress" );
+		return;
+	}
+	DWORD clientAddr = *(DWORD *)from.ip;
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->xuid == xuid ) {
+			common->Printf( "LobbyConnect : Client already Exists %s\n", peers[i]->name );
+			goto reply;
+		}
+	}
+	{
+		int numPrivate = 0;
+		int numPublic = 1;
+		for ( int j = 0; j < peers.Num(); j++ ) {
+			if ( peers[j]->privateSlot ) {
+				numPrivate++;
+			} else {
+				numPublic++;
+			}
+		}
+		bool full;
+		if ( privateSlot ) {
+			full = numPublic + numPrivate >= lobbyPrivateSlots + lobbyPublicSlots;
+		} else {
+			full = numPublic >= lobbyPublicSlots;
+		}
+		if ( full ) {
+			idBitMsg outMsg;
+			byte buffer[MAX_MESSAGE_SIZE];
+			outMsg.Init( buffer, sizeof( buffer ) );
+			outMsg.WriteString( "SFULL" );
+			to.type = NA_IP;
+			to.port = VX_PORT_CLIENT;
+			*(DWORD *)to.ip = *(DWORD *)from.ip;
+			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+			return;
+		}
+		vxPeer_t *peer = new vxPeer_t;
+		memset( peer, 0, sizeof( *peer ) );
+		strcpy( peer->name, name );
+		peer->privateSlot = privateSlot;
+		peer->unknown68 = 0;
+		peer->unknown85 = false;
+		peer->unknown6C = 0;
+		peer->controllerID = 0;
+		peer->heardTime = Sys_Milliseconds();
+		peer->connectState = 2;
+		peer->inAddr.s_addr = clientAddr;
+		peer->team = nextTeam;
+		peer->xuid = xuid;
+		peer->clientNum = -1;
+		peer->score[0] = -1;
+		peer->score[1] = -1;
+		peer->score[2] = -1;
+		memcpy( &peer->xnaddr, &addr, sizeof( peer->xnaddr ) );
+		common->Printf( "LobbyConnect : New Client %s\n", peer->name );
+		peers.Append( peer );
+		xenonPlayerList.AddPlayer( peer->name, peer->xuid, peer->team == 0 );
+		vxJoinTask_t *joinTask = new vxJoinTask_t;
+		memset( &joinTask->overlapped, 0, sizeof( joinTask->overlapped ) );
+		joinTask->joining = 1;
+		joinTask->privateSlot = peer->privateSlot;
+		joinTask->xuid = peer->xuid;
+		joinTask->unknown30 = 0;
+		joinTask->nameHash = idStr::Hash( peer->name );
+		joinTask->overlapped.dwCompletionContext = joinTask->nameHash;
+		DWORD result = XSessionJoinRemote( session180, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
+		if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+			delete joinTask;
+			SessionFailed();
+			return;
+		}
+		xenonVoice.AddPlayer( xuid );
+		joinTasks.Append( joinTask );
+	}
+reply:
+	idBitMsg outMsg;
+	byte buffer[MAX_MESSAGE_SIZE];
+	outMsg.Init( buffer, sizeof( buffer ) );
+	outMsg.WriteString( "LCR" );
+	outMsg.WriteLong( nextTeam );
+	outMsg.WriteChar( lobbyPrivateSlots );
+	outMsg.WriteChar( lobbyPublicSlots );
+	outMsg.WriteLong( gameType );
+	to.type = NA_IP;
+	to.port = VX_PORT_CLIENT;
+	*(DWORD *)to.ip = clientAddr;
+	port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+}
+
+/*
+===========
+vxLive::ReadPeerInfo
+===========
+*/
+void vxLive::ReadPeerInfo( netadr_t from, const idBitMsg &msg ) {
+	XUID xuid;
+
+	msg.ReadData( &xuid, sizeof( xuid ) );
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->xuid == xuid && peers[i]->connectState == 1 ) {
+			peers[i]->xuid = xuid;
+			msg.ReadString( peers[i]->name, sizeof( peers[i]->name ) );
+			msg.ReadData( &peers[i]->xnaddr, sizeof( peers[i]->xnaddr ) );
+			peers[i]->privateSlot = msg.ReadByte();
+			peers[i]->connectState = 2;
+			vxJoinTask_t *joinTask = NewJoinTask( i, 1 );
+			DWORD result = XSessionJoinRemote( session180, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
+			joinTasks.Append( joinTask );
+			if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
+				delete joinTask;
+				SessionFailed();
+				return;
+			}
+			xenonPlayerList.AddPlayer( peers[i]->name, peers[i]->xuid, peers[i]->team == 0 );
+			xenonVoice.AddPlayer( xuid );
+		}
+	}
+}
+
+/*
+===========
+vxLive::ReadQuit
+===========
+*/
+void vxLive::ReadQuit( netadr_t from, const idBitMsg &msg ) {
+	XUID xuid;
+
+	msg.ReadData( &xuid, sizeof( xuid ) );
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->xuid == xuid ) {
+			RemovePeer( i );
+			return;
+		}
+	}
+}
+
+/*
+===========
+vxLive::ReadPlayerList
+
+The host's HB message (see HostFrame), answered with HBR
+===========
+*/
+void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
+	int i;
+	int teamDamage = msg.ReadLong();
+	int fragLimit = msg.ReadLong();
+	int timeLimit = msg.ReadLong();
+	int mapIndex = msg.ReadLong();
+	msg.ReadData( &hostContentMask, sizeof( hostContentMask ) );
+	cvarSystem->SetCVarInteger( "si_teamDamage", teamDamage );
+	cvarSystem->SetCVarInteger( "si_fragLimit", fragLimit );
+	cvarSystem->SetCVarInteger( "si_timeLimit", timeLimit );
+	if ( mapIndex >= 0 && !sessLocal.insideExecuteMapChange ) {
+		const char *mapName = MapName( mapIndex );
+		if ( idStr::Icmp( mapName, cvarSystem->GetCVarString( "si_map" ) ) != 0 ) {
+			cvarSystem->SetCVarString( "si_map", mapName );
+			if ( local.ready ) {
+				ToggleReady();
+			}
+			sessLocal.guiMainMenu->HandleNamedEvent( "updatemapname" );
+		}
+	}
+	int num = msg.ReadLong();
+	XUID xuid = 0;
+	hostHeardTime = Sys_Milliseconds();
+	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
+	for ( i = 0; i < peers.Num(); i++ ) {
+		peers[i]->missing = true;
+	}
+	for ( i = 0; i < num; i++ ) {
+		msg.ReadData( &xuid, sizeof( xuid ) );
+		bool ready = msg.ReadByte() > 0;
+		int team = msg.ReadByte();
+		int clientNum = msg.ReadLong();
+		bool isNew = true;
+		for ( int j = 0; j < peers.Num(); j++ ) {
+			if ( peers[j]->xuid == xuid ) {
+				peers[j]->missing = false;
+				peers[j]->clientNum = clientNum;
+				if ( peers[j]->team != team && peers[j]->connectState == 2 ) {
+					peers[j]->team = team;
+					xenonPlayerList.RemovePlayer( peers[j]->xuid );
+					xenonPlayerList.AddPlayer( peers[j]->name, peers[j]->xuid, peers[j]->team == 0 );
+				}
+				peers[j]->ready = ready;
+				xenonPlayerList.SetReady( xuid, ready );
+				isNew = false;
+			}
+		}
+		if ( local.xuid == xuid ) {
+			isNew = false;
+			if ( ranked && teams && local.team != team ) {
+				SetTeam( team );
+			}
+		}
+		if ( isNew ) {
+			vxPeer_t *peer = new vxPeer_t;
+			peer->xuid = xuid;
+			peer->clientNum = -1;
+			peer->team = -1;
+			peer->connectState = 0;
+			peer->missing = false;
+			peers.Append( peer );
+			common->Printf( "HB with new Player Info (%u)\n", xuid );
+		}
+	}
+	for ( i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->missing ) {
+			common->Printf( "HB : Removing Client (%s)\n", peers[i]->name );
+			peers[i]->connectState = 3;
+			RemovePeer( i );
+			i = 0;
+		}
+	}
+	switch ( msg.ReadLong() ) {
+	case 0:
+		teamVoice = false;
+		break;
+	case 1:
+		teamVoice = true;
+		msg.ReadData( &info144, sizeof( info144 ) );
+		msg.ReadData( &nonce, sizeof( nonce ) );
+		if ( local.state == 2 && local.ready ) {
+			if ( MapIndex( cvarSystem->GetCVarString( "si_map" ) ) == -1 ) {
+				ToggleReady();
+			} else {
+				local.score[0] = 0;
+				local.score[1] = 0;
+				local.score[2] = 0;
+				local.score[3] = 0;
+				for ( i = 0; i < peers.Num(); i++ ) {
+					peers[i]->score[0] = 0;
+					peers[i]->score[1] = 0;
+					peers[i]->score[2] = 0;
+					peers[i]->score[3] = 0;
+				}
+				if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+					JoinSystemLinkGame();
+				} else {
+					JoinGame();
+				}
+			}
+		}
+		msg.ReadByte();
+		if ( (byte)msg.ReadByte() == 1 && ranked && local.state == 5 ) {
+			local.state = 6;
+			XSessionStart( session130, 0, NULL );
+			common->Printf( "XSession Started (client ranked)\n" );
+		}
+		break;
+	}
+
+	idBitMsg outMsg;
+	byte buffer[MAX_MESSAGE_SIZE];
+	netadr_t to;
+	outMsg.Init( buffer, sizeof( buffer ) );
+	outMsg.WriteString( "HBR" );
+	outMsg.WriteData( &local.xuid, sizeof( local.xuid ) );
+	outMsg.WriteByte( local.ready );
+	outMsg.WriteByte( local.team );
+	outMsg.WriteLong( local.clientNum );
+	outMsg.WriteData( &local.contentMask, sizeof( local.contentMask ) );
+	outMsg.WriteByte( local.state );
+	to.type = NA_IP;
+	to.port = VX_PORT_HOST;
+	*(DWORD *)to.ip = *(DWORD *)from.ip;
+	port0.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+}
+
+/*
+===========
+vxLive::ReadLobbyState
+===========
+*/
+void vxLive::ReadLobbyState( const idBitMsg &msg ) {
+	SetTeam( msg.ReadLong() );
+	int numPrivate = msg.ReadChar();
+	int numPublic = msg.ReadChar();
+	int type = msg.ReadLong();
+	if ( joinedByInvite ) {
+		XSessionModify( session180, sessionFlags, (char)numPublic, (char)numPrivate, NULL );
+		XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
+		cvarSystem->SetCVarString( "si_GameType", vxGameTypes[type].name );
+		if ( type == 3 ) {
+			statsViews[0] = 6;
+			statsViews[1] = 5;
+			statsViews[2] = 4;
+			skillView = 0xFFFE0003;
+		} else {
+			statsViews[0] = 14;
+			statsViews[1] = 1;
+			statsViews[2] = 10;
+			skillView = 0xFFFE0002;
+		}
+		joinedByInvite = false;
+	}
+	local.state = 2;
+	hostHeardTime = Sys_Milliseconds();
+}
+
+/*
+===========
+vxLive::ReadPeerState
+===========
+*/
+void vxLive::ReadPeerState( netadr_t from, const idBitMsg &msg ) {
+	XUID xuid;
+	ULONGLONG contentMask;
+
+	msg.ReadData( &xuid, sizeof( xuid ) );
+	bool ready = ( msg.ReadByte() > 0 ) ? true : false;
+	int team = msg.ReadByte();
+	int clientNum = msg.ReadLong();
+	msg.ReadData( &contentMask, sizeof( contentMask ) );
+	int state = msg.ReadByte();
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->xuid == xuid ) {
+			peers[i]->heardTime = Sys_Milliseconds();
+			peers[i]->ready = ready;
+			peers[i]->state = state;
+			peers[i]->clientNum = clientNum;
+			peers[i]->contentMask = contentMask;
+			if ( peers[i]->team != team ) {
+				peers[i]->team = team;
+				xenonPlayerList.RemovePlayer( xuid );
+				xenonPlayerList.AddPlayer( peers[i]->name, xuid, peers[i]->team == 0 );
+			}
+			xenonPlayerList.SetReady( xuid, ready );
+		}
+	}
+}
+
+/*
+===========
+vxLive::SendPeerInfo
+===========
+*/
+void vxLive::SendPeerInfo( netadr_t from, const idBitMsg &msg ) {
+	XUID xuid;
+
+	msg.ReadData( &xuid, sizeof( xuid ) );
+
+	idBitMsg outMsg;
+	byte buffer[MAX_MESSAGE_SIZE];
+	netadr_t to;
+	to.port = VX_PORT_CLIENT;
+	to.type = NA_IP;
+	memcpy( to.ip, from.ip, sizeof( to.ip ) );
+	outMsg.Init( buffer, sizeof( buffer ) );
+	outMsg.WriteString( "IR" );
+	if ( local.xuid == xuid ) {
+		outMsg.WriteData( &local.xuid, sizeof( local.xuid ) );
+		outMsg.WriteString( local.name, sizeof( local.name ) );
+		outMsg.WriteData( &local.xnaddr, sizeof( local.xnaddr ) );
+		outMsg.WriteByte( local.privateSlot );
+		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+		return;
+	}
+	for ( int i = 0; i < peers.Num(); i++ ) {
+		if ( peers[i]->xuid == xuid ) {
+			outMsg.WriteData( &peers[i]->xuid, sizeof( peers[i]->xuid ) );
+			outMsg.WriteString( peers[i]->name, sizeof( peers[i]->name ) );
+			outMsg.WriteData( &peers[i]->xnaddr, sizeof( peers[i]->xnaddr ) );
+			outMsg.WriteByte( peers[i]->privateSlot );
+			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
+		}
+	}
+}
+
+/*
+===========
+vxLive::CreateAndSearchFrame
+===========
+*/
+void vxLive::CreateAndSearchFrame( void ) {
+	switch ( searchTask ) {
+	case 1:
+		if ( XHasOverlappedIoCompleted( &createOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &createOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+			} else {
+				SessionCreated();
+			}
+		}
+		break;
+	case 2:
+		if ( XHasOverlappedIoCompleted( &createOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &createOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+			}
+		}
+		break;
+	case 7: {
+		int size;
+		idBitMsg msg;
+		netadr_t from;
+		char text[1024];
+		byte buffer[MAX_MESSAGE_SIZE];
+
+		while ( port2.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
+			msg.Init( buffer, sizeof( buffer ) );
+			msg.SetSize( size );
+			msg.BeginReading();
+			msg.ReadString( text, sizeof( text ) );
+			if ( idStr::Icmp( text, "SLQR" ) == 0 ) {
+				ReadSearchAnswer( from, msg );
+			} else {
+				common->Printf( "LobbyQuery : Unknown UDP Msg\n" );
+			}
+			msg.SetSize( 0 );
+		}
+		if ( GetTickCount() > searchEndTime ) {
+			searchTask = 0;
+			port2.Close();
+			AsyncStopped( 0 );
+		}
+		break;
+	}
+	case 5:
+		if ( XHasOverlappedIoCompleted( &searchOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &searchOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+			} else {
+				StartSearch();
+			}
+		}
+		break;
+	case 6:
+		if ( XHasOverlappedIoCompleted( &searchOverlapped ) ) {
+			if ( XGetOverlappedExtendedError( &searchOverlapped ) != ERROR_SUCCESS ) {
+				SessionFailed();
+			} else {
+				ProbeResults();
+			}
+		}
+		break;
+	case 9:
+		if ( resultsQos && !resultsQos->cxnqosPending ) {
+			ListResults();
+		}
+		break;
+	}
+}
+
+/*
+===========
 vxLive::LobbyFrame
 ===========
 */
@@ -291,215 +1027,6 @@ void vxLive::ClientFrame( void ) {
 
 /*
 ===========
-vxLive::ReadPlayerList
-
-The host's HB message (see HostFrame), answered with HBR
-===========
-*/
-void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
-	int i;
-	int teamDamage = msg.ReadLong();
-	int fragLimit = msg.ReadLong();
-	int timeLimit = msg.ReadLong();
-	int mapIndex = msg.ReadLong();
-	msg.ReadData( &hostContentMask, sizeof( hostContentMask ) );
-	cvarSystem->SetCVarInteger( "si_teamDamage", teamDamage );
-	cvarSystem->SetCVarInteger( "si_fragLimit", fragLimit );
-	cvarSystem->SetCVarInteger( "si_timeLimit", timeLimit );
-	if ( mapIndex >= 0 && !sessLocal.insideExecuteMapChange ) {
-		const char *mapName = MapName( mapIndex );
-		if ( idStr::Icmp( mapName, cvarSystem->GetCVarString( "si_map" ) ) != 0 ) {
-			cvarSystem->SetCVarString( "si_map", mapName );
-			if ( local.ready ) {
-				ToggleReady();
-			}
-			sessLocal.guiMainMenu->HandleNamedEvent( "updatemapname" );
-		}
-	}
-	int num = msg.ReadLong();
-	XUID xuid = 0;
-	hostHeardTime = Sys_Milliseconds();
-	bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
-	for ( i = 0; i < peers.Num(); i++ ) {
-		peers[i]->missing = true;
-	}
-	for ( i = 0; i < num; i++ ) {
-		msg.ReadData( &xuid, sizeof( xuid ) );
-		bool ready = msg.ReadByte() > 0;
-		int team = msg.ReadByte();
-		int clientNum = msg.ReadLong();
-		bool isNew = true;
-		for ( int j = 0; j < peers.Num(); j++ ) {
-			if ( peers[j]->xuid == xuid ) {
-				peers[j]->missing = false;
-				peers[j]->clientNum = clientNum;
-				if ( peers[j]->team != team && peers[j]->connectState == 2 ) {
-					peers[j]->team = team;
-					xenonPlayerList.RemovePlayer( peers[j]->xuid );
-					xenonPlayerList.AddPlayer( peers[j]->name, peers[j]->xuid, peers[j]->team == 0 );
-				}
-				peers[j]->ready = ready;
-				xenonPlayerList.SetReady( xuid, ready );
-				isNew = false;
-			}
-		}
-		if ( local.xuid == xuid ) {
-			isNew = false;
-			if ( ranked && teams && local.team != team ) {
-				SetTeam( team );
-			}
-		}
-		if ( isNew ) {
-			vxPeer_t *peer = new vxPeer_t;
-			peer->xuid = xuid;
-			peer->clientNum = -1;
-			peer->team = -1;
-			peer->connectState = 0;
-			peer->missing = false;
-			peers.Append( peer );
-			common->Printf( "HB with new Player Info (%u)\n", xuid );
-		}
-	}
-	for ( i = 0; i < peers.Num(); i++ ) {
-		if ( peers[i]->missing ) {
-			common->Printf( "HB : Removing Client (%s)\n", peers[i]->name );
-			peers[i]->connectState = 3;
-			RemovePeer( i );
-			i = 0;
-		}
-	}
-	switch ( msg.ReadLong() ) {
-	case 0:
-		teamVoice = false;
-		break;
-	case 1:
-		teamVoice = true;
-		msg.ReadData( &info144, sizeof( info144 ) );
-		msg.ReadData( &nonce, sizeof( nonce ) );
-		if ( local.state == 2 && local.ready ) {
-			if ( MapIndex( cvarSystem->GetCVarString( "si_map" ) ) == -1 ) {
-				ToggleReady();
-			} else {
-				local.score[0] = 0;
-				local.score[1] = 0;
-				local.score[2] = 0;
-				local.score[3] = 0;
-				for ( i = 0; i < peers.Num(); i++ ) {
-					peers[i]->score[0] = 0;
-					peers[i]->score[1] = 0;
-					peers[i]->score[2] = 0;
-					peers[i]->score[3] = 0;
-				}
-				if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-					JoinSystemLinkGame();
-				} else {
-					JoinGame();
-				}
-			}
-		}
-		msg.ReadByte();
-		if ( (byte)msg.ReadByte() == 1 && ranked && local.state == 5 ) {
-			local.state = 6;
-			XSessionStart( session130, 0, NULL );
-			common->Printf( "XSession Started (client ranked)\n" );
-		}
-		break;
-	}
-
-	idBitMsg outMsg;
-	byte buffer[MAX_MESSAGE_SIZE];
-	netadr_t to;
-	outMsg.Init( buffer, sizeof( buffer ) );
-	outMsg.WriteString( "HBR" );
-	outMsg.WriteData( &local.xuid, sizeof( local.xuid ) );
-	outMsg.WriteByte( local.ready );
-	outMsg.WriteByte( local.team );
-	outMsg.WriteLong( local.clientNum );
-	outMsg.WriteData( &local.contentMask, sizeof( local.contentMask ) );
-	outMsg.WriteByte( local.state );
-	to.type = NA_IP;
-	to.port = VX_PORT_HOST;
-	*(DWORD *)to.ip = *(DWORD *)from.ip;
-	port0.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-}
-
-/*
-===========
-vxLive::CreateAndSearchFrame
-===========
-*/
-void vxLive::CreateAndSearchFrame( void ) {
-	switch ( searchTask ) {
-	case 1:
-		if ( XHasOverlappedIoCompleted( &createOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &createOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-			} else {
-				SessionCreated();
-			}
-		}
-		break;
-	case 2:
-		if ( XHasOverlappedIoCompleted( &createOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &createOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-			}
-		}
-		break;
-	case 7: {
-		int size;
-		idBitMsg msg;
-		netadr_t from;
-		char text[1024];
-		byte buffer[MAX_MESSAGE_SIZE];
-
-		while ( port2.GetPacket( from, buffer, size, sizeof( buffer ) ) ) {
-			msg.Init( buffer, sizeof( buffer ) );
-			msg.SetSize( size );
-			msg.BeginReading();
-			msg.ReadString( text, sizeof( text ) );
-			if ( idStr::Icmp( text, "SLQR" ) == 0 ) {
-				ReadSearchAnswer( from, msg );
-			} else {
-				common->Printf( "LobbyQuery : Unknown UDP Msg\n" );
-			}
-			msg.SetSize( 0 );
-		}
-		if ( GetTickCount() > searchEndTime ) {
-			searchTask = 0;
-			port2.Close();
-			AsyncStopped( 0 );
-		}
-		break;
-	}
-	case 5:
-		if ( XHasOverlappedIoCompleted( &searchOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &searchOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-			} else {
-				StartSearch();
-			}
-		}
-		break;
-	case 6:
-		if ( XHasOverlappedIoCompleted( &searchOverlapped ) ) {
-			if ( XGetOverlappedExtendedError( &searchOverlapped ) != ERROR_SUCCESS ) {
-				SessionFailed();
-			} else {
-				ProbeResults();
-			}
-		}
-		break;
-	case 9:
-		if ( resultsQos && !resultsQos->cxnqosPending ) {
-			ListResults();
-		}
-		break;
-	}
-}
-
-/*
-===========
 vxLive::HostFrame
 
 Balances the teams, answers searches and joins, and once a second sends the clients the HB
@@ -674,397 +1201,6 @@ void vxLive::HostFrame( void ) {
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		*(DWORD *)to.ip = peers[i]->inAddr.s_addr;
 		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-	}
-}
-
-/*
-===========
-vxLive::HostMatch
-===========
-*/
-bool vxLive::HostMatch( void ) {
-	local.controllerID = XenonControllerID();
-	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
-		EndSession( false, false );
-		SessionFailed();
-		return false;
-	}
-	session130 = INVALID_HANDLE_VALUE;
-	session180 = INVALID_HANDLE_VALUE;
-	xenonPlayerList.Clear();
-	isHost = true;
-	hostState = 1;
-	hostHeardTime = Sys_Milliseconds();
-	int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
-	int numPrivate = cvarSystem->GetCVarInteger( "si_privateSlots" );
-	int type = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
-	int mapIndex = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
-	int numPublic = maxPlayers - numPrivate;
-	ranked = cvarSystem->GetCVarBool( "si_rankedMatch" );
-	bool teams = ( type == 3 );
-	SelectStatsViews( teams );
-	hostXnaddr = xnaddr;
-	unknown58 = unknown28;
-	map = mapIndex;
-	lobbyPrivateSlots = numPrivate;
-	lobbyPublicSlots = numPublic;
-	gameType = type;
-	if ( !InitLocalPlayer() ) {
-		EndSession( false, false );
-		SessionFailed();
-		return false;
-	}
-	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
-	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
-	if ( ranked ) {
-		XUserSetContext( local.controllerID, 3, 1 );
-	} else {
-		XUserSetContext( local.controllerID, 3, 0 );
-	}
-	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
-	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
-	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
-	createFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_PRESENCE | XSESSION_CREATE_USES_MATCHMAKING | XSESSION_CREATE_USES_PEER_NETWORK;
-	if ( ranked ) {
-		createFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_USES_PRESENCE | XSESSION_CREATE_USES_MATCHMAKING | XSESSION_CREATE_USES_PEER_NETWORK | XSESSION_CREATE_MODIFIERS_MASK;
-	}
-	privateSlots = numPrivate;
-	publicSlots = numPublic;
-	createPrivateSlots = numPrivate;
-	createPublicSlots = numPublic;
-	memset( &createOverlapped, 0, sizeof( createOverlapped ) );
-	createOverlapped.dwCompletionContext = 1;
-	DWORD result = XSessionCreate( createFlags, local.controllerID, createPublicSlots, createPrivateSlots, &nonce188, &info194, &createOverlapped, &session180 );
-	AsyncStarted( 4 );
-	searchTask = 1;
-	if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
-		EndSession( false, false );
-		SessionFailed();
-		return false;
-	}
-	InitLocalPlayer();
-	local.clientNum = -1;
-	if ( teams ) {
-		local.team = 0;
-		cvarSystem->SetCVarString( "ui_team", "Red" );
-		teamCounts[0] = 1;
-		teamCounts[1] = 0;
-		nextTeam = 1;
-	}
-	if ( !xenonVoice.Init() ) {
-		SessionFailed();
-		return false;
-	}
-	teamVoice = false;
-	unknown2048 = false;
-	return true;
-}
-
-/*
-===========
-vxLive::HostSystemLink
-===========
-*/
-bool vxLive::HostSystemLink( void ) {
-	local.controllerID = XenonControllerID();
-	session130 = INVALID_HANDLE_VALUE;
-	session180 = INVALID_HANDLE_VALUE;
-	xenonPlayerList.Clear();
-	isHost = true;
-	hostState = 1;
-	hostHeardTime = Sys_Milliseconds();
-	int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
-	int numPrivate = cvarSystem->GetCVarInteger( "si_privateSlots" );
-	int type = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
-	int mapIndex = MapIndex( cvarSystem->GetCVarString( "si_map" ) );
-	int numPublic = maxPlayers - numPrivate;
-	bool teams = ( type == 3 );
-	ranked = false;
-	hostXnaddr = xnaddr;
-	unknown58 = unknown28;
-	map = mapIndex;
-	lobbyPrivateSlots = numPrivate;
-	lobbyPublicSlots = numPublic;
-	gameType = type;
-	if ( !InitLocalPlayer() ) {
-		EndSession( false, false );
-		SessionFailed();
-		return false;
-	}
-	XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
-	XUserSetContext( local.controllerID, X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
-	XUserSetContext( local.controllerID, 3, 0 );
-	XUserSetProperty( local.controllerID, 0x2000000B, sizeof( local.xuid ), &local.xuid );
-	XUserSetProperty( local.controllerID, 0x20000015, sizeof( local.contentMask ), &local.contentMask );
-	XUserSetProperty( local.controllerID, X_PROPERTY_GAMER_HOSTNAME, sizeof( local.wideName ), local.wideName );
-	createFlags = XSESSION_CREATE_HOST | XSESSION_CREATE_SYSTEMLINK;
-	privateSlots = numPrivate;
-	publicSlots = numPublic;
-	createPrivateSlots = numPrivate;
-	createPublicSlots = numPublic;
-	memset( &createOverlapped, 0, sizeof( createOverlapped ) );
-	createOverlapped.dwCompletionContext = 1;
-	DWORD result = XSessionCreate( createFlags, local.controllerID, createPublicSlots, createPrivateSlots, &nonce188, &info194, &createOverlapped, &session180 );
-	AsyncStarted( 4 );
-	searchTask = 1;
-	if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
-		EndSession( false, false );
-		SessionFailed();
-		return false;
-	}
-	InitLocalPlayer();
-	local.clientNum = -1;
-	if ( teams ) {
-		local.team = 0;
-		cvarSystem->SetCVarString( "ui_team", "Red" );
-		teamCounts[0] = 1;
-		teamCounts[1] = 0;
-		nextTeam = 1;
-	}
-	if ( !xenonVoice.Init() ) {
-		SessionFailed();
-		return false;
-	}
-	teamVoice = false;
-	unknown2048 = false;
-	return true;
-}
-
-/*
-===========
-vxLive::SessionCreated
-===========
-*/
-void vxLive::SessionCreated( void ) {
-	if ( isHost ) {
-		sprintf( qosData.mapName, "" );
-		sprintf( qosData.version, VX_LIVE_VERSION );
-		if ( XUserGetSigninState( XenonControllerID() ) == eXUserSigninState_SignedInToLive && !cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-			XNetQosListen( &info194.sessionID, (const BYTE *)&qosData, sizeof( qosData ), 4096, XNET_QOS_LISTEN_ENABLE );
-		}
-	}
-	ReadQuickWeapons();
-	memset( &createOverlapped, 0, sizeof( createOverlapped ) );
-	createOverlapped.dwCompletionContext = 2;
-	XSessionJoinLocal( session180, 1, &local.controllerID, &local.privateSlot, NULL );
-	EnterLobby();
-}
-
-/*
-===========
-vxLive::EnterLobby
-===========
-*/
-void vxLive::EnterLobby( void ) {
-	hostState = 2;
-	active = true;
-	searchTask = 0;
-	if ( !port0.InitForPort( VX_PORT_HOST ) ) {
-		SessionFailed();
-		return;
-	}
-	if ( !port1.InitForPort( VX_PORT_CLIENT ) ) {
-		SessionFailed();
-		return;
-	}
-	if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-		if ( !port2.InitForPort( VX_PORT_SEARCH ) ) {
-			SessionFailed();
-			return;
-		}
-	}
-	if ( isHost && ranked ) {
-		local.ready = false;
-	} else {
-		local.ready = ranked;
-	}
-	xenonPlayerList.AddPlayer( local.name, local.xuid, local.team == 0 );
-	xenonPlayerList.SetReady( local.xuid, local.ready );
-	AsyncStopped( 4 );
-	XUserSetContext( XenonControllerID(), X_CONTEXT_PRESENCE, 3 );
-	if ( ranked ) {
-		XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_RANKED );
-	} else {
-		XUserSetContext( XenonControllerID(), X_CONTEXT_GAME_TYPE, X_CONTEXT_GAME_TYPE_STANDARD );
-	}
-}
-
-/*
-===========
-vxLive::ReadJoin
-
-A console asks to join: turned away with SQUIT if its build differs, RSQUIT if a ranked match is
-under way, SFULL if there is no slot for it. The answer is its team, the slots and the game type
-===========
-*/
-void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
-	char name[16];
-	XUID xuid;
-	XNADDR addr;
-	char versionText[32];
-	netadr_t to;
-
-	msg.ReadString( name, sizeof( name ) );
-	msg.ReadData( &xuid, sizeof( xuid ) );
-	msg.ReadData( &addr, sizeof( addr ) );
-	bool privateSlot = (byte)msg.ReadByte() ? true : false;
-	msg.ReadString( versionText, sizeof( versionText ) );
-	idStr version = versionText;
-	if ( version != VX_LIVE_VERSION ) {
-		idBitMsg outMsg;
-		byte buffer[MAX_MESSAGE_SIZE];
-		outMsg.Init( buffer, sizeof( buffer ) );
-		outMsg.WriteString( "SQUIT" );
-		to.type = NA_IP;
-		to.port = VX_PORT_CLIENT;
-		*(DWORD *)to.ip = *(DWORD *)from.ip;
-		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-		common->Printf( "Rejecting Join from Mismatched Build.  Current: %s   Client: %s\n", VX_LIVE_VERSION, version );
-		return;
-	}
-	if ( ranked && hostState > 2 ) {
-		idBitMsg outMsg;
-		byte buffer[MAX_MESSAGE_SIZE];
-		outMsg.Init( buffer, sizeof( buffer ) );
-		outMsg.WriteString( "RSQUIT" );
-		to.type = NA_IP;
-		to.port = VX_PORT_CLIENT;
-		*(DWORD *)to.ip = *(DWORD *)from.ip;
-		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-		common->Printf( "Rejecting Join - Ranked match in Progress" );
-		return;
-	}
-	DWORD clientAddr = *(DWORD *)from.ip;
-	for ( int i = 0; i < peers.Num(); i++ ) {
-		if ( peers[i]->xuid == xuid ) {
-			common->Printf( "LobbyConnect : Client already Exists %s\n", peers[i]->name );
-			goto reply;
-		}
-	}
-	{
-		int numPrivate = 0;
-		int numPublic = 1;
-		for ( int j = 0; j < peers.Num(); j++ ) {
-			if ( peers[j]->privateSlot ) {
-				numPrivate++;
-			} else {
-				numPublic++;
-			}
-		}
-		bool full;
-		if ( privateSlot ) {
-			full = numPublic + numPrivate >= lobbyPrivateSlots + lobbyPublicSlots;
-		} else {
-			full = numPublic >= lobbyPublicSlots;
-		}
-		if ( full ) {
-			idBitMsg outMsg;
-			byte buffer[MAX_MESSAGE_SIZE];
-			outMsg.Init( buffer, sizeof( buffer ) );
-			outMsg.WriteString( "SFULL" );
-			to.type = NA_IP;
-			to.port = VX_PORT_CLIENT;
-			*(DWORD *)to.ip = *(DWORD *)from.ip;
-			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-			return;
-		}
-		vxPeer_t *peer = new vxPeer_t;
-		memset( peer, 0, sizeof( *peer ) );
-		strcpy( peer->name, name );
-		peer->privateSlot = privateSlot;
-		peer->unknown68 = 0;
-		peer->unknown85 = false;
-		peer->unknown6C = 0;
-		peer->controllerID = 0;
-		peer->heardTime = Sys_Milliseconds();
-		peer->connectState = 2;
-		peer->inAddr.s_addr = clientAddr;
-		peer->team = nextTeam;
-		peer->xuid = xuid;
-		peer->clientNum = -1;
-		peer->score[0] = -1;
-		peer->score[1] = -1;
-		peer->score[2] = -1;
-		memcpy( &peer->xnaddr, &addr, sizeof( peer->xnaddr ) );
-		common->Printf( "LobbyConnect : New Client %s\n", peer->name );
-		peers.Append( peer );
-		xenonPlayerList.AddPlayer( peer->name, peer->xuid, peer->team == 0 );
-		vxJoinTask_t *joinTask = new vxJoinTask_t;
-		memset( &joinTask->overlapped, 0, sizeof( joinTask->overlapped ) );
-		joinTask->joining = 1;
-		joinTask->privateSlot = peer->privateSlot;
-		joinTask->xuid = peer->xuid;
-		joinTask->unknown30 = 0;
-		joinTask->nameHash = idStr::Hash( peer->name );
-		joinTask->overlapped.dwCompletionContext = joinTask->nameHash;
-		DWORD result = XSessionJoinRemote( session180, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
-		if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
-			delete joinTask;
-			SessionFailed();
-			return;
-		}
-		xenonVoice.AddPlayer( xuid );
-		joinTasks.Append( joinTask );
-	}
-reply:
-	idBitMsg outMsg;
-	byte buffer[MAX_MESSAGE_SIZE];
-	outMsg.Init( buffer, sizeof( buffer ) );
-	outMsg.WriteString( "LCR" );
-	outMsg.WriteLong( nextTeam );
-	outMsg.WriteChar( lobbyPrivateSlots );
-	outMsg.WriteChar( lobbyPublicSlots );
-	outMsg.WriteLong( gameType );
-	to.type = NA_IP;
-	to.port = VX_PORT_CLIENT;
-	*(DWORD *)to.ip = clientAddr;
-	port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-}
-
-/*
-===========
-vxLive::ReadPeerInfo
-===========
-*/
-void vxLive::ReadPeerInfo( netadr_t from, const idBitMsg &msg ) {
-	XUID xuid;
-
-	msg.ReadData( &xuid, sizeof( xuid ) );
-	for ( int i = 0; i < peers.Num(); i++ ) {
-		if ( peers[i]->xuid == xuid && peers[i]->connectState == 1 ) {
-			peers[i]->xuid = xuid;
-			msg.ReadString( peers[i]->name, sizeof( peers[i]->name ) );
-			msg.ReadData( &peers[i]->xnaddr, sizeof( peers[i]->xnaddr ) );
-			peers[i]->privateSlot = msg.ReadByte();
-			peers[i]->connectState = 2;
-			vxJoinTask_t *joinTask = NewJoinTask( i, 1 );
-			DWORD result = XSessionJoinRemote( session180, 1, &joinTask->xuid, &joinTask->privateSlot, &joinTask->overlapped );
-			joinTasks.Append( joinTask );
-			if ( result != ERROR_SUCCESS && result != ERROR_IO_PENDING ) {
-				delete joinTask;
-				SessionFailed();
-				return;
-			}
-			xenonPlayerList.AddPlayer( peers[i]->name, peers[i]->xuid, peers[i]->team == 0 );
-			xenonVoice.AddPlayer( xuid );
-		}
-	}
-}
-
-/*
-===========
-vxLive::ReadQuit
-===========
-*/
-void vxLive::ReadQuit( netadr_t from, const idBitMsg &msg ) {
-	XUID xuid;
-
-	msg.ReadData( &xuid, sizeof( xuid ) );
-	for ( int i = 0; i < peers.Num(); i++ ) {
-		if ( peers[i]->xuid == xuid ) {
-			RemovePeer( i );
-			return;
-		}
 	}
 }
 
@@ -1611,142 +1747,6 @@ void vxLive::ReadSearchAnswer( netadr_t from, const idBitMsg &msg ) {
 			resultsGUI->Add( numResults++, line );
 		} else {
 			common->Printf( "Mismatched BuildVersion.  Current: %s   Server: %s\n", VX_LIVE_VERSION, version );
-		}
-	}
-}
-
-/*
-===========
-vxLive::AnswerSearch
-===========
-*/
-void vxLive::AnswerSearch( netadr_t from, const idBitMsg &msg ) {
-	ULONGLONG searchNonce;
-	idBitMsg outMsg;
-	byte buffer[MAX_MESSAGE_SIZE];
-	netadr_t to;
-
-	msg.ReadData( &searchNonce, sizeof( searchNonce ) );
-	if ( peers.Num() + 1 < lobbyPublicSlots + lobbyPrivateSlots ) {
-		outMsg.Init( buffer, sizeof( buffer ) );
-		outMsg.SetSize( 0 );
-		outMsg.WriteString( "SLQR" );
-		outMsg.WriteData( &searchNonce, sizeof( searchNonce ) );
-		outMsg.WriteLong( sizeof( local.wideName ) );
-		outMsg.WriteData( local.name, sizeof( local.wideName ) );
-		outMsg.WriteLong( peers.Num() + 1 );
-		int gameType = GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) );
-		outMsg.WriteBits( gameType, 32 );
-		outMsg.WriteLong( map );
-		outMsg.WriteData( &info194, sizeof( info194 ) );
-		int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
-		outMsg.WriteBits( maxPlayers, 32 );
-		outMsg.WriteData( &qosData, sizeof( qosData ) );
-		outMsg.WriteString( VX_LIVE_VERSION );
-		outMsg.WriteData( &local.contentMask, sizeof( local.contentMask ) );
-		to.port = VX_PORT_SEARCH;
-		to.type = NA_IP;
-		*(DWORD *)to.ip = INADDR_BROADCAST;
-		port2.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-	}
-}
-
-/*
-===========
-vxLive::ReadLobbyState
-===========
-*/
-void vxLive::ReadLobbyState( const idBitMsg &msg ) {
-	SetTeam( msg.ReadLong() );
-	int numPrivate = msg.ReadChar();
-	int numPublic = msg.ReadChar();
-	int type = msg.ReadLong();
-	if ( joinedByInvite ) {
-		XSessionModify( session180, sessionFlags, (char)numPublic, (char)numPrivate, NULL );
-		XUserSetContext( local.controllerID, X_CONTEXT_GAME_MODE, type );
-		cvarSystem->SetCVarString( "si_GameType", vxGameTypes[type].name );
-		if ( type == 3 ) {
-			statsViews[0] = 6;
-			statsViews[1] = 5;
-			statsViews[2] = 4;
-			skillView = 0xFFFE0003;
-		} else {
-			statsViews[0] = 14;
-			statsViews[1] = 1;
-			statsViews[2] = 10;
-			skillView = 0xFFFE0002;
-		}
-		joinedByInvite = false;
-	}
-	local.state = 2;
-	hostHeardTime = Sys_Milliseconds();
-}
-
-/*
-===========
-vxLive::ReadPeerState
-===========
-*/
-void vxLive::ReadPeerState( netadr_t from, const idBitMsg &msg ) {
-	XUID xuid;
-	ULONGLONG contentMask;
-
-	msg.ReadData( &xuid, sizeof( xuid ) );
-	bool ready = ( msg.ReadByte() > 0 ) ? true : false;
-	int team = msg.ReadByte();
-	int clientNum = msg.ReadLong();
-	msg.ReadData( &contentMask, sizeof( contentMask ) );
-	int state = msg.ReadByte();
-	for ( int i = 0; i < peers.Num(); i++ ) {
-		if ( peers[i]->xuid == xuid ) {
-			peers[i]->heardTime = Sys_Milliseconds();
-			peers[i]->ready = ready;
-			peers[i]->state = state;
-			peers[i]->clientNum = clientNum;
-			peers[i]->contentMask = contentMask;
-			if ( peers[i]->team != team ) {
-				peers[i]->team = team;
-				xenonPlayerList.RemovePlayer( xuid );
-				xenonPlayerList.AddPlayer( peers[i]->name, xuid, peers[i]->team == 0 );
-			}
-			xenonPlayerList.SetReady( xuid, ready );
-		}
-	}
-}
-
-/*
-===========
-vxLive::SendPeerInfo
-===========
-*/
-void vxLive::SendPeerInfo( netadr_t from, const idBitMsg &msg ) {
-	XUID xuid;
-
-	msg.ReadData( &xuid, sizeof( xuid ) );
-
-	idBitMsg outMsg;
-	byte buffer[MAX_MESSAGE_SIZE];
-	netadr_t to;
-	to.port = VX_PORT_CLIENT;
-	to.type = NA_IP;
-	memcpy( to.ip, from.ip, sizeof( to.ip ) );
-	outMsg.Init( buffer, sizeof( buffer ) );
-	outMsg.WriteString( "IR" );
-	if ( local.xuid == xuid ) {
-		outMsg.WriteData( &local.xuid, sizeof( local.xuid ) );
-		outMsg.WriteString( local.name, sizeof( local.name ) );
-		outMsg.WriteData( &local.xnaddr, sizeof( local.xnaddr ) );
-		outMsg.WriteByte( local.privateSlot );
-		port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
-		return;
-	}
-	for ( int i = 0; i < peers.Num(); i++ ) {
-		if ( peers[i]->xuid == xuid ) {
-			outMsg.WriteData( &peers[i]->xuid, sizeof( peers[i]->xuid ) );
-			outMsg.WriteString( peers[i]->name, sizeof( peers[i]->name ) );
-			outMsg.WriteData( &peers[i]->xnaddr, sizeof( peers[i]->xnaddr ) );
-			outMsg.WriteByte( peers[i]->privateSlot );
-			port1.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 		}
 	}
 }

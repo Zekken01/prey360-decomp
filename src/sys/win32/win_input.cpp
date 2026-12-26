@@ -27,7 +27,7 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 // XENON: Venom's version reads the controllers with XInput through its gamepad object
-// (win32.gamepad). There is no DirectInput and no mouse. The scan code tables are still there, unused.
+// (win32.gamepad). There is no DirectInput and no mouse. The scan code table is still there, unused.
 
 #include "../../idlib/precompiled.h"
 #pragma hdrstop
@@ -35,43 +35,43 @@ If you have questions concerning this license or the applicable additional terms
 #include "win_local.h"
 #include "../../venom/vxGamepad.h"
 
-// scan codes to keyNum_t, without and with shift. Names from Doom 3
-unsigned char		s_scantokey[128] = {		// 0x8298F068
-	0,    27,   '1',  '2',  '3',  '4',  '5',  '6',
-	'7',  '8',  '9',  '0',  '-',  '=',  127,  9,
-	'q',  'w',  'e',  'r',  't',  'y',  'u',  'i',
-	'o',  'p',  '[',  ']',  13,   141,  'a',  's',
-	'd',  'f',  'g',  'h',  'j',  'k',  'l',  ';',
-	'\'', '`',  142,  '\\', 'z',  'x',  'c',  'v',
-	'b',  'n',  'm',  ',',  '.',  '/',  142,  183,
-	140,  32,   129,  149,  150,  151,  152,  153,
-	154,  155,  156,  157,  158,  132,  130,  147,
-	133,  146,  179,  135,  169,  136,  181,  148,
-	134,  145,  143,  144,  0,    0,    0,    159,
-	160,  0,    0,    137,  138,  139,  0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-};
-
-unsigned char		s_scantoshift[128] = {		// 0x8298F0E8
-	0,    27,   '!',  '@',  '#',  '$',  '%',  '^',
-	'&',  '*',  '(',  ')',  '_',  '+',  127,  9,
-	'Q',  'W',  'E',  'R',  'T',  'Y',  'U',  'I',
-	'O',  'P',  '{',  '}',  13,   141,  'A',  'S',
-	'D',  'F',  'G',  'H',  'J',  'K',  'L',  ':',
-	'|',  '~',  142,  '\\', 'Z',  'X',  'C',  'V',
-	'B',  'N',  'M',  '<',  '>',  '?',  142,  183,
-	140,  32,   129,  149,  150,  151,  152,  153,
-	154,  155,  156,  157,  158,  132,  130,  147,
-	133,  146,  179,  135,  169,  136,  181,  148,
-	134,  145,  143,  144,  0,    0,    0,    159,
-	160,  0,    0,    137,  138,  139,  0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
-	0,    0,    0,    0,    0,    0,    0,    0,
+// XENON: at 0x8205D250. Nothing in the image reads it
+static const unsigned char s_scantokey[256] = { 
+//  0            1       2          3          4       5            6         7
+//  8            9       A          B          C       D            E         F
+	0,           27,    '1',       '2',        '3',    '4',         '5',      '6', 
+	'7',        '8',    '9',       '0',        '-',    '=',          K_BACKSPACE, 9, // 0
+	'q',        'w',    'e',       'r',        't',    'y',         'u',      'i', 
+	'o',        'p',    '[',       ']',        K_ENTER,K_CTRL,      'a',      's',   // 1
+	'd',        'f',    'g',       'h',        'j',    'k',         'l',      ';', 
+	'\'',       '`',    K_SHIFT,   '\\',       'z',    'x',         'c',      'v',   // 2
+	'b',        'n',    'm',       ',',        '.',    '/',         K_SHIFT,  K_KP_STAR, 
+	K_ALT,      ' ',    K_CAPSLOCK,K_F1,       K_F2,   K_F3,        K_F4,     K_F5,  // 3
+	K_F6,       K_F7,   K_F8,      K_F9,       K_F10,  K_PAUSE,     K_SCROLL, K_HOME, 
+	K_UPARROW,  K_PGUP, K_KP_MINUS,K_LEFTARROW,K_KP_5, K_RIGHTARROW,K_KP_PLUS,K_END, // 4
+	K_DOWNARROW,K_PGDN, K_INS,     K_DEL,      0,      0,           0,        K_F11, 
+	K_F12,      0,      0,         K_LWIN,     K_RWIN, K_MENU,      0,        0,     // 5
+	0,          0,      0,         0,          0,      0,           0,        0, 
+	0,          0,      0,         0,          0,      0,           0,        0,     // 6
+	0,          0,      0,         0,          0,      0,           0,        0, 
+	0,          0,      0,         0,          0,      0,           0,        0,      // 7
+// shifted
+	0,           27,    '!',       '@',        '#',    '$',         '%',      '^', 
+	'&',        '*',    '(',       ')',        '_',    '+',          K_BACKSPACE, 9, // 0
+	'q',        'w',    'e',       'r',        't',    'y',         'u',      'i', 
+	'o',        'p',    '[',       ']',        K_ENTER,K_CTRL,      'a',      's',   // 1
+	'd',        'f',    'g',       'h',        'j',    'k',         'l',      ';', 
+	'\'',       '~',    K_SHIFT,   '\\',       'z',    'x',         'c',      'v',   // 2
+	'b',        'n',    'm',       ',',        '.',    '/',         K_SHIFT,  K_KP_STAR, 
+	K_ALT,      ' ',    K_CAPSLOCK,K_F1,       K_F2,   K_F3,        K_F4,     K_F5,  // 3
+	K_F6,       K_F7,   K_F8,      K_F9,       K_F10,  K_PAUSE,     K_SCROLL, K_HOME, 
+	K_UPARROW,  K_PGUP, K_KP_MINUS,K_LEFTARROW,K_KP_5, K_RIGHTARROW,K_KP_PLUS,K_END, // 4
+	K_DOWNARROW,K_PGDN, K_INS,     K_DEL,      0,      0,           0,        K_F11, 
+	K_F12,      0,      0,         K_LWIN,     K_RWIN, K_MENU,      0,        0,     // 5
+	0,          0,      0,         0,          0,      0,           0,        0, 
+	0,          0,      0,         0,          0,      0,           0,        0,     // 6
+	0,          0,      0,         0,          0,      0,           0,        0, 
+	0,          0,      0,         0,          0,      0,           0,        0      // 7
 };
 
 // keystrokes the gamepad object read this frame
