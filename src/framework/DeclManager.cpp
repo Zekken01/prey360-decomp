@@ -935,7 +935,8 @@ int idDeclFile::ParseBuffer( const char *buffer, unsigned int length ) {
 		}
 
 		newDecl->SetTextLocal( buffer + startMarker, size );
-		newDecl->sourceFile = this;
+		// XENON: retail stores 0 here, not this. The decl then counts as one without a file (see the test above)
+		newDecl->sourceFile = NULL;
 		newDecl->sourceTextOffset = startMarker;
 		newDecl->sourceTextLength = size;
 		newDecl->sourceLine = sourceLine;
