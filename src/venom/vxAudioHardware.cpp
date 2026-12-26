@@ -94,6 +94,14 @@ private:
 
 /*
 ===============
+idAudioHardware::~idAudioHardware
+===============
+*/
+idAudioHardware::~idAudioHardware() {
+}
+
+/*
+===============
 idAudioHardware::Alloc
 ===============
 */
@@ -244,14 +252,6 @@ bool idAudioHardwareXenon::GetCurrentPosition( ulong *pdwCurrentWriteCursor ) {
 	}
 	*pdwCurrentWriteCursor = buffer->currentBuffer * format.bufferSize;
 	return true;
-}
-
-/*
-===============
-idAudioHardware::~idAudioHardware
-===============
-*/
-idAudioHardware::~idAudioHardware() {
 }
 
 /*

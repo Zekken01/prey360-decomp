@@ -1395,7 +1395,7 @@ POLYTOPE
 ============================================================
 */
 
-#ifndef _XENON	// XENON: only used, and changed, in tr_lightrun.cpp
+#ifndef _XENON	// XENON: written out in R_DeriveLightData
 srfTriangles_t *R_PolytopeSurface( int numPlanes, const idPlane *planes, idWinding **windings );
 #endif
 

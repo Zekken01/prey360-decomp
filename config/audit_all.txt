@@ -5,7 +5,7 @@ field              8252f290     24 ?GetScoreboardValue@vxPlayerList@@QBAHH@Z  +8
 const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fd3c6ef372fe950 retail 00000003
 call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
 field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +444 ?xenonCurrentContent@@3PAVvxContent@@A+0x44c: retail +4
-string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +350 b'guis/assets/hawk4/levelshots/empty.tga' retail b'borted'
+string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +3dc b'guis/assets/hawk4/levelshots/empty.tga' retail b'SaveStorageScanComplete'
 string             827d49d0   4596 ?ListResults@vxLive@@QAAXXZ  +6dc b'%i' retail b' '
 field              828095f0    280 ?XenonSpinFrames@idSessionLocal@@QAAXXZ  +8c ?soundSystemLocal@@3VvxSoundSystem@@A+0x19b9e: retail -8
 call               828cd2a0   1236 ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z  +2a0 ?R_ClipTriangleToLight@@YA_NABVidVec3@@00HQBVidPlane@@@Z placed 827a10d8, retail calls 828ccd88
