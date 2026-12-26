@@ -2845,11 +2845,7 @@ ID_INLINE void XenonFrame( vxUserState &user, vxSaveGame &save ) {
 		}
 		if ( user.signinChanged ) {
 			if ( user.signinToggled ) {
-				int controller = g_VenomInputControllerID.GetInteger();
-				xenonNoSaving = 0;
-				if ( controller < 0 ) {
-					g_VenomInputControllerID.SetInteger( -2 - controller );
-				}
+				SetNoSaving( 0 );
 				xenonMenuReason.reason = 6;
 				user.signinToggled = 0;
 				xenonMenuReason.param = 6;
@@ -2909,11 +2905,7 @@ ID_INLINE void XenonFrame( vxUserState &user, vxSaveGame &save ) {
 			xenonMenuReason.param = 0;
 			XenonDisconnect();
 		} else if ( user.signinToggled ) {
-			int controller = g_VenomInputControllerID.GetInteger();
-			xenonNoSaving = 0;
-			if ( controller < 0 ) {
-				g_VenomInputControllerID.SetInteger( -2 - controller );
-			}
+			SetNoSaving( 0 );
 			xenonMenuReason.reason = 6;
 			user.signinToggled = 0;
 			xenonMenuReason.param = 6;
@@ -3571,10 +3563,8 @@ void idCommonLocal::Shutdown( void ) {
 	PbShutdown();	// HUMANHEAD
 #endif
 
-#ifndef _XENON
 	// shut down non-portable system services
 	Sys_Shutdown();
-#endif
 
 	// shut down the console
 	console->Shutdown();
@@ -3601,10 +3591,8 @@ void idCommonLocal::Shutdown( void ) {
 	// free language dictionary
 	languageDict.Clear();
 
-#ifndef _XENON
 	// enable leak test
 	Mem_EnableLeakTest( "prey" );
-#endif
 
 	// shutdown idLib
 	idLib::ShutDown();
@@ -3693,10 +3681,8 @@ void idCommonLocal::InitGame( void ) {
 	// if any archived cvars are modified after this, we will trigger a writing of the config file
 	cvarSystem->ClearModifiedFlags( CVAR_ARCHIVE );
 
-#ifndef _XENON
 	// cvars are initialized, but not the rendering system. Allow preference startup dialog
 	Sys_DoPreferences();
-#endif
 
 	// init the user command input code
 	usercmdGen->Init();
