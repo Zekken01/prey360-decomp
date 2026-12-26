@@ -22,7 +22,6 @@
    2    2 8270c110   114/114   Window.obj                   ?Time@idWindow@@IAAXXZ
    2    2 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    2    4 827f43a0   222/222   Session_menu.obj             ?ReadProfileSettings@idSessionLocal@@QAAXPBX@Z
-   2   10 828e1528   554/554   CollisionModel_rotate.obj    ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
    3   27 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
    4    6 82793938  1243/1243  Model.obj                    ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
    4   19 828b4a10  1404/1404  Dict.obj                     ?Copy@idDict@@QAAXABV1@@Z

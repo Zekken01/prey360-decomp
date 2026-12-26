@@ -1216,7 +1216,8 @@ guiPoint_t	idRenderWorldLocal::GuiTrace( qhandle_t entityHandle, const idVec3 st
 	const idMaterial *shader;
 	guiPoint_t	pt;
 
-	pt.x = pt.y = -1;
+	pt.x = -1;
+	pt.y = -1;
 	pt.frac = 1.0f;		// HUMANHEAD
 	pt.guiId = 0;
 
@@ -1236,72 +1237,70 @@ guiPoint_t	idRenderWorldLocal::GuiTrace( qhandle_t entityHandle, const idVec3 st
 	if ( !model ) {
 		return pt;
 	}
-	if ( model->IsDynamicModel() != DM_STATIC ) {
+	dynamicModel_t dynamicModel = model->IsDynamicModel();
+	if ( dynamicModel != DM_STATIC ) {
 		model = R_EntityDefDynamicModel( def );
 		if ( !model ) {
 			return pt;
 		}
 	}
-	if ( !def->parms.hModel ) {
-		return pt;
-	}
-	// HUMANHEAD END
-
-	// transform the points into local space
-	R_GlobalPointToLocal( def->modelMatrix, start, localStart );
-	R_GlobalPointToLocal( def->modelMatrix, end, localEnd );
+	if ( def->parms.hModel ) {
+		// transform the points into local space
+		R_GlobalPointToLocal( def->modelMatrix, start, localStart );
+		R_GlobalPointToLocal( def->modelMatrix, end, localEnd );
 
 
-	float best = 99999.0;
-	const modelSurface_t *bestSurf = NULL;
+		float best = 99999.0;
+		const modelSurface_t *bestSurf = NULL;
 
-	for ( j = 0 ; j < model->NumSurfaces() ; j++ ) {
-		const modelSurface_t *surf = model->Surface( j );
+		for ( j = 0 ; j < model->NumSurfaces() ; j++ ) {
+			const modelSurface_t *surf = model->Surface( j );
 
-		tri = surf->geometry;
-		if ( !tri ) {
-			continue;
+			tri = surf->geometry;
+			if ( !tri ) {
+				continue;
+			}
+
+			shader = R_RemapShaderBySkin( surf->shader, def->parms.customSkin, def->parms.customShader );
+			if ( !shader ) {
+				continue;
+			}
+			// only trace against gui surfaces
+			if (!shader->HasGui()) {
+				continue;
+			}
+			// HUMANHEAD: only the guis the caller can interact with
+			if ( !( interactiveMask & ( 1 << ( shader->GetEntityGui() - 1 ) ) ) ) {
+				continue;
+			}
+
+			local = R_LocalTrace( localStart, localEnd, 0.0f, tri );
+			if ( local.fraction < 1.0 ) {
+				best = local.fraction;
+				bestSurf = surf;
+				bestPoint = local.point;
+			}
+			// HUMANHEAD END
 		}
 
-		shader = R_RemapShaderBySkin( surf->shader, def->parms.customSkin, def->parms.customShader );
-		if ( !shader ) {
-			continue;
+		// HUMANHEAD: work out the gui coordinates once, on the surface that was hit
+		if ( best < 1.0 ) {
+			idVec3				origin, axis[3];
+			idVec3				cursor;
+			float				axisLen[2];
+
+			shader = R_RemapShaderBySkin( bestSurf->shader, def->parms.customSkin, def->parms.customShader );
+
+			R_SurfaceToTextureAxis( bestSurf->geometry, origin, axis );
+			cursor = bestPoint - origin;
+
+			axisLen[0] = axis[0].Length();
+			pt.x = ( cursor * axis[0] ) / ( axisLen[0] * axisLen[0] );
+			axisLen[1] = axis[1].Length();
+			pt.y = ( cursor * axis[1] ) / ( axisLen[1] * axisLen[1] );
+			pt.frac = best;
+			pt.guiId = shader->GetEntityGui();
 		}
-		// only trace against gui surfaces
-		if (!shader->HasGui()) {
-			continue;
-		}
-		// HUMANHEAD: only the guis the caller can interact with
-		if ( !( interactiveMask & ( 1 << ( shader->GetEntityGui() - 1 ) ) ) ) {
-			continue;
-		}
-
-		local = R_LocalTrace( localStart, localEnd, 0.0f, tri );
-		if ( local.fraction < 1.0 ) {
-			best = local.fraction;
-			bestSurf = surf;
-			bestPoint = local.point;
-		}
-		// HUMANHEAD END
-	}
-
-	// HUMANHEAD: work out the gui coordinates once, on the surface that was hit
-	if ( best < 1.0 ) {
-		idVec3				origin, axis[3];
-		idVec3				cursor;
-		float				axisLen[2];
-
-		shader = R_RemapShaderBySkin( bestSurf->shader, def->parms.customSkin, def->parms.customShader );
-
-		R_SurfaceToTextureAxis( bestSurf->geometry, origin, axis );
-		cursor = bestPoint - origin;
-
-		axisLen[0] = axis[0].Length();
-		pt.x = ( cursor * axis[0] ) / ( axisLen[0] * axisLen[0] );
-		axisLen[1] = axis[1].Length();
-		pt.y = ( cursor * axis[1] ) / ( axisLen[1] * axisLen[1] );
-		pt.frac = best;
-		pt.guiId = shader->GetEntityGui();
 	}
 	// HUMANHEAD END
 

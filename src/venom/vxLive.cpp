@@ -1021,7 +1021,7 @@ void vxLive::ListResults( void ) {
 			}
 			idStr line;
 			idStr unused;
-			int quality = 2;
+			unsigned int quality = 2;
 			if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 150 ) {
 				quality = 0;
 			} else if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 250 ) {

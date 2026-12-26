@@ -16,7 +16,8 @@ from variants import *
 from match import link_key, library_args
 opt = F.opt
 NATURAL = 'split,join,hoist,sink,inline,type,declmove,call,comp,swap,chain,unchain,expr,paren,' + ','.join(P.FLOW)
-OUT = 'build/climb'
+OUT = opt('-o', 'build/climb')
+P.MIRROR.clear()  # i < n stays i < n: n > i often helps the operand order, but is not how anybody writes a loop
 
 def value(t):
     m = re.match(r'(\d+)\+(\d+)r(?:\+(\d+)b)?', t)
@@ -35,6 +36,7 @@ class Fn:
         except (ValueError, IndexError): s.file = None; return
         s.name = re.sub(r'\W+', '_', s.sym)[1:60]; s.key = hashlib.md5(s.old.encode()).hexdigest()[:10]
         s.pool, s.best, s.seen, s.tries = [], None, set(), 0
+        s.yoda = len(re.findall(r'\b(\d+|[A-Z][A-Z0-9_]{3,})\s*(<|>|<=|>=|==|!=)\s*[a-z(]', P.show(s.tree, 0)))
         p = '%s/%s.txt' % (OUT, s.name)
         s.kept = open(p).read().split('\n', 1) if os.path.exists(p) else None
         if s.kept and s.key not in s.kept[0]: s.kept = None
@@ -46,6 +48,7 @@ class Fn:
                 k = P.mutate(t, r)
                 if k: did.append(k)
             b = re.sub(r'result\d{4}', 'result1', P.show(t, 0)); h = hash(b)
+            if re.search(r'\b(\d+|[A-Z][A-Z0-9_]{3,})\s*(<|>|<=|>=|==|!=)\s*[a-z(]', b) and len(re.findall(r'\b(\d+|[A-Z][A-Z0-9_]{3,})\s*(<|>|<=|>=|==|!=)\s*[a-z(]', b)) > s.yoda: continue  # 0 > count
             if b.count('(*(') > P.show(s.tree, 0).count('(*('): continue  # a[i] as *( a + i ) is not how anybody writes it
             if did and h not in s.seen: s.seen.add(h); return t, '+'.join(did)
         return s.pool[0][0], 'same'
