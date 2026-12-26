@@ -3485,7 +3485,7 @@ void vxRenderDevice::UnlockDynamicBuffers( void ) {
 	indexLocked = 0;
 
 	vertexBuffers[vertexCurrent].buffer->Unlock();
-	vertexPercent = ( vertexBuffers[vertexCurrent].used * sizeof( idDrawVert ) ) * ( 100.0f / vertexBufferSize );
+	vertexPercent = ( ( vertexBuffers[vertexCurrent].used * sizeof( idDrawVert ) ) * ( 100.0f / vertexBufferSize ) );
 	total = vertexBuffers[vertexCurrent].used + vertexUsedTotal;
 	if ( vertexPeak < total ) {
 		vertexPeak = total;
