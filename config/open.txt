@@ -15,5 +15,4 @@
   20   24 827f96a0  4180/4180  Session_menu.obj             ?HandleSaveGameMenuCommand@idSessionLocal@@QAA_NAAVidCmdArgs@@AAH@Z
   25   -1 82749348    54/53    vxRenderDevice.obj           ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
-  39   69 82483d20   693/693   prey_weaponfirecontroller.obj ?DetermineAimAxis@hhWeaponFireController@@UAA?AVidMat3@@ABVidVec3@@ABV2@@Z
  115   -1 8273d478  1063/1061  DeviceContext.obj            ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z

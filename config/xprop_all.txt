@@ -888,7 +888,6 @@
 82477530   0 NONE   PAIRED   ??0hhSunbeamFireController@@QAA@XZ
 82477668   3 MULTI  RESOLVED ?GetClipBits@hhWeaponSoulStripper@@UBAHXZ
 82477708   3 MULTI  RESOLVED ?CreateAltFireController@hhWeaponSoulStripper@@MAAPAVhhWeaponFireController@@XZ
-82483d20  30 NONE   CALLED   ?DetermineAimAxis@hhWeaponFireController@@UAA?AVidMat3@@ABVidVec3@@ABV2@@Z
 82484d00   0 NONE   RESOLVED ?AdjustHeat@hhWeaponAutoCannon@@IAAXM@Z
 82486338   0 NONE   PAIRED   ?GetEntity@?$idEntityPtr@VhhWeapon@@@@QBAPAVhhWeapon@@XZ
 82486338   3 MULTI  RESOLVED ?GetSelfConst@hhVehicleFireController@@MBAPBVhhRenderEntity@@XZ
