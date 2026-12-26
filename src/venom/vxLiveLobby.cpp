@@ -367,7 +367,7 @@ void vxLive::ReadJoin( netadr_t from, const idBitMsg &msg ) {
 		common->Printf( "Rejecting Join - Ranked match in Progress" );
 		return;
 	}
-	DWORD clientAddr = *(DWORD *)from.ip;
+	DWORD &clientAddr = *(DWORD *)from.ip;
 	for ( int i = 0; i < peers.Num(); i++ ) {
 		if ( peers[i]->xuid == xuid ) {
 			common->Printf( "LobbyConnect : Client already Exists %s\n", peers[i]->name );
