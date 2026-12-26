@@ -517,7 +517,7 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 
 		numWeights += numWeightsForVertex[ i ];
 		if ( numWeightsForVertex[ i ] + firstWeightForVertex[ i ] > maxweight ) {
-			maxweight = numWeightsForVertex[ i ] + firstWeightForVertex[ i ];
+			maxweight = firstWeightForVertex[ i ] + numWeightsForVertex[ i ];
 		}
 	}
 

@@ -97,7 +97,7 @@ def link(d, C):
                 for m in re.finditer(r'\((\d+)\) : (?:fatal )?error', tx):
                     z = next((z for z in range(min(int(m[1]), len(L)) - 1, -1, -1) if re.match(r'\w[^;]*_k\d{4}\s*\(', L[z])), None)
                     if z is not None and '}' not in L[z:int(m[1]) - 1]: bad.add(z)
-                if not bad: print('ERR', f, ' / '.join([l for l in tx.split('\n') if 'error' in l][:3])[:500], flush=True); break
+                if not bad: print('ERR', f, ' / '.join([l for l in tx.split('\n') if 'error' in l][:3])[:500], file=sys.stderr, flush=True); break
                 for z in sorted(bad, reverse=True):
                     e = z
                     while L[e] != '}': e += 1
