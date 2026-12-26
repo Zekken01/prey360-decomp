@@ -269,9 +269,9 @@ void VPCALL idSIMD_Xenon::Dot( float *dst, const idVec3 &constant, const idPlane
 	__vector4 vNormal;
 	int i;
 
-	vNormal.v[0] = constant[0];
-	vNormal.v[1] = constant[1];
-	vNormal.v[2] = constant[2];
+	vNormal.v[0] = constant.x;
+	vNormal.v[1] = constant.y;
+	vNormal.v[2] = constant.z;
 	vNormal.v[3] = 0.0f;
 	float *d = dst;
 	const idPlane *s = src;
@@ -1933,7 +1933,7 @@ ID_INLINE __vector4 VecRSqrt( __vector4 v, __vector4 zero ) {
 VecStore3
 ============
 */
-ID_INLINE void VecStore3( __vector4 v, float *dst ) {
+ID_INLINE void VecStore3( __vector4 v, void *dst ) {
 	__stvewx( __vspltw( v, 0 ), dst, 0 );
 	__stvewx( __vspltw( v, 1 ), dst, 4 );
 	__stvewx( __vspltw( v, 2 ), dst, 8 );
@@ -1967,9 +1967,9 @@ ID_INLINE void NormalizeTangent( idDrawVert &vert ) {
 	t0 = __vmulfp( t0, r0 );
 	t1 = __vmulfp( t1, r1 );
 
-	VecStore3( normal, vert.normal.ToFloatPtr() );
-	VecStore3( t0, vert.tangents[0].ToFloatPtr() );
-	VecStore3( t1, vert.tangents[1].ToFloatPtr() );
+	VecStore3( normal, &vert.normal );
+	VecStore3( t0, &vert.tangents[0] );
+	VecStore3( t1, &vert.tangents[1] );
 }
 
 /*
