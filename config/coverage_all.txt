@@ -294,7 +294,7 @@
 8212c960    376 OURS    ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ (a copy)
 8212cad8   1404 OURS    ?FreeEmptyBaseBlocks@?$idDynamicBlockAlloc@UsilEdge_t@@$0CAAAA@$0EAA@@@QAAXXZ
 8212d058    220 OURS    ?Init@?$idDynamicBlockAlloc@UdominantTri_s@@$0BAAAA@$0EAA@@@QAAXXZ
-8212d138    376 UNKNOWN -
+8212d138    376 OURS    ?Shutdown@?$idDynamicBlockAlloc@H$0CAAAA@$0EAA@@@QAAXXZ (same code)
 8212d2b0   1404 OURS    ?FreeEmptyBaseBlocks@?$idDynamicBlockAlloc@UdominantTri_s@@$0BAAAA@$0EAA@@@QAAXXZ
 8212d830    228 OURS    ?Init@?$idDynamicBlockAlloc@H$0BAAAA@$0EAA@@@QAAXXZ
 8212d918    360 OURS    ?Shutdown@?$idDynamicBlockAlloc@VidPlane@@$0CAAAA@$0EAA@@@QAAXXZ
@@ -2393,7 +2393,13 @@
 821d23d8    192 LIB     xgraphics.lib:shaderpdbbuilder.obj
 821d2498    112 LIB     xgraphics.lib:shaderpdbbuilder.obj
 821d2508    168 LIB     xgraphics.lib:shaderpdbbuilder.obj
-821d25b0     56 UNKNOWN -
+821d25b0      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25b8      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25c0      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25c8      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25d0      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25d8      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25e0      8 OURS    ?ASE_SkipRestOfLine@@YAXXZ (same code)
 821d25e8     40 LIB     d3d9.lib:query.obj
 821d2610     36 LIB     xgraphics.lib:r500assembler.obj
 821d2638     80 LIB     xgraphics.lib:r500assembler.obj
@@ -4652,7 +4658,17 @@
 822bcb00    104 LIB     xnet.lib:upnpapi.obj
 822bcb68     56 LIB     xnet.lib:?
 822bcba0    168 LIB     xnet.lib:sockapi.obj
-822bcc48    264 UNKNOWN -
+822bcc48     16 LIB     xnet.lib:?
+822bcc58     24 LIB     xnet.lib:?
+822bcc70     16 LIB     xnet.lib:?
+822bcc80     24 LIB     xnet.lib:?
+822bcc98     32 LIB     xnet.lib:?
+822bccb8     24 LIB     xnet.lib:?
+822bccd0     24 LIB     xnet.lib:?
+822bcce8     32 LIB     xnet.lib:?
+822bcd08     32 LIB     xnet.lib:?
+822bcd28     32 LIB     xnet.lib:?
+822bcd48      8 LIB     xnet.lib:?
 822bcd50     76 LIB     xaudio.lib:api.obj
 822bcda0    100 LIB     xaudio.lib:api.obj
 822bce08    100 LIB     xaudio.lib:api.obj
@@ -5127,17 +5143,17 @@
 822e2f88     60 LIB     libcpMT.lib:stdthrow.obj
 822e2fc8    144 LIB     libcMT.lib:rtti.obj
 822e3058     16 OURS    ??1SSDAsteroid@@UAA@XZ (a copy)
-822e3068     88 UNKNOWN -
-822e30c0      8 UNKNOWN -
-822e30c8     76 UNKNOWN -
+822e3068     88 LIB     libcMT.lib:?
+822e30c0      8 LIB     libcMT.lib:?
+822e30c8     76 LIB     libcMT.lib:?
 822e3114     40 PAIRED  __unwind$2551425
 822e3140      8 LIB     libcpMT.lib:xlocale.obj
 822e3148     68 LIB     libcpMT.lib:xlocale.obj
 822e318c     40 LIB     libcpMT.lib:xlocale.obj
 822e31b8     60 OURS    ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
-822e31f8      8 UNKNOWN -
-822e3200     76 UNKNOWN -
-822e324c     40 UNKNOWN -
+822e31f8      8 LIB     libcMT.lib:?
+822e3200     76 LIB     libcMT.lib:?
+822e324c     40 LIB     libcMT.lib:?
 822e3278     60 OURS    ??0idGameWindowProxy@@QAA@PAVidDeviceContext@@PAVidUserInterfaceLocal@@@Z (a copy)
 822e32b8    100 LIB     xonline.lib:profile.obj
 822e3320     72 LIB     xonline.lib:profile.obj
@@ -5165,7 +5181,8 @@
 822e41f8    208 LIB     xonline.lib:schema.obj
 822e42c8    224 LIB     xonline.lib:xontask.obj
 822e43a8     28 LIB     xonline.lib:endian.obj
-822e43c8     68 UNKNOWN -
+822e43c8      8 LIB     libcMT.lib:?
+822e43d0     60 LIB     libcMT.lib:?
 822e4410     84 LIB     libcMT.lib:onexit.obj
 822e4468      8 LIB     libcMT.lib:onexit.obj
 822e4470    228 LIB     libcMT.lib:onexit.obj
@@ -5578,9 +5595,9 @@
 822f8c28     68 LIB     libcMT.lib:hooks.obj
 822f8c6c     12 LIB     libcMT.lib:hooks.obj
 822f8c78     20 OURS    ??__Fg_tips@@YAXXZ (a copy)
-822f8c90     12 UNKNOWN -
+822f8c90     12 LIB     xhv.lib:?
 822f8ca0     36 OURS    ?SaveGame@idSessionLocal@@QAA_NPBD_N@Z
-822f8cc8      8 UNKNOWN -
+822f8cc8      8 LIB     xhv.lib:?
 822f8cd0    140 LIB     libcMT.lib:initcrit.obj
 822f8d5c     36 LIB     libcMT.lib:?
 822f8d80    144 LIB     libcMT.lib:mbctype.obj
@@ -5673,8 +5690,8 @@
 822fe680     24 LIB     xhv.lib:codecnci.obj
 822fe698     48 PAIRED  ??0hhProjectileChaff@@QAA@XZ
 822fe6c8     48 OURS    ??$move_s@U?$char_traits@D@std@@@_Traits_helper@std@@YAPADPADIPBDIU_Secure_char_traits_tag@1@@Z (a copy)
-822fe6f8     40 UNKNOWN -
-822fe720     40 UNKNOWN -
+822fe6f8     40 LIB     xhv.lib:?
+822fe720     40 LIB     xhv.lib:?
 822fe748     16 LIB     xhv.lib:codecnci.obj
 822fe758    100 LIB     xhv.lib:codecnci.obj
 822fe7c0    128 LIB     xhv.lib:codecnci.obj
@@ -6060,7 +6077,7 @@
 823155d8    100 LIB     xmedia.lib:audiorenderer.obj
 82315640    100 LIB     xmedia.lib:graphicsrenderer.obj
 823156a8     80 LIB     xmedia.lib:audiorenderer.obj
-823156f8     16 UNKNOWN -
+823156f8     16 LIB     xmedia.lib:?
 82315708     56 OURS    ??_GvxVideoTexture@@QAAPAXI@Z
 82315740    344 LIB     xmedia.lib:graphicsrenderer.obj
 82315898    396 LIB     xmedia.lib:graphicsrenderer.obj
@@ -6249,7 +6266,8 @@
 8231bfb0     80 LIB     xmedia.lib:base.obj
 8231c000     48 LIB     xmedia.lib:base.obj
 8231c030     20 LIB     xmedia.lib:renderer.obj
-8231c048     36 UNKNOWN -
+8231c048     16 LIB     xmedia.lib:?
+8231c058     20 LIB     xmedia.lib:?
 8231c070      8 OURS    ?SetInternalVar@idCVar@@QAAXPAV1@@Z
 8231c078      8 OURS    ?SetPhysics@idAFConstraint@@QAAXPAVidPhysics_AF@@@Z
 8231c080      8 OURS    ?SetOrder@?$idCurve_BSpline@VidVec3@@@@UAAXH@Z
@@ -13976,7 +13994,8 @@
 826089c4     20 OURS    __catch$1735528 (a copy)
 826089d8   3000 OURS    ?Spawn@idTestModel@@QAAXXZ
 82609590     16 OURS    ?ANIM_GetLength@idGameEdit@@UAAHPBVidMD5Anim@@@Z
-826095a0     44 UNKNOWN -
+826095a0     24 UNKNOWN -
+826095b8     20 OURS    ?GetJoints@idAnimator@@QAAXPAHPAPAVidJointMat@@@Z (same code)
 826095d0     12 OURS    ?ClearForceUpdate@idAnimator@@QAAXXZ
 826095e0     20 OURS    ?ForceUpdate@idAnimator@@QAAXXZ
 826095f8     16 OURS    ?SetAFPoseBlendWeight@idAnimator@@QAAXM@Z
@@ -14127,7 +14146,7 @@
 826119f8   1820 OURS    ?BlendAnim@idAnimBlend@@MBA_NHHHPAVidJointQuat@@AAM_N22@Z
 82612118  13268 OURS    ?AddFrameCommand@idAnim@@QAAPBDPBVidDeclModelDef@@HAAVidLexer@@PBVidDict@@@Z
 826154f0    152 OURS    ?GetFirstChild@idAnimator@@QBA?AW4jointHandle_t@@W42@@Z
-82615588     64 UNKNOWN -
+82615588     64 OURS    ?BecameBound@hhMonsterAI@@UAAXPAVhhBindController@@@Z (same code)
 826155c8    120 OURS    ?GetChannelForJoint@idAnimator@@QBAHW4jointHandle_t@@@Z
 82615640   5040 OURS    ?CreateFrame@idAnimator@@QAA_NH_N@Z
 826169f0   2380 OURS    ?FinishAFPose@idAnimator@@QAAXHABVidBounds@@H@Z
@@ -17652,7 +17671,9 @@
 82742898     68 OURS    ?Sys_ReturnKeyboardInputEvent@@YAHHAAHAA_N@Z
 827428e0     20 OURS    ?Sys_PollMouseInputEvents@@YAHXZ
 827428f8      8 OURS    ?Sys_MapCharForKey@@YAEH@Z
-82742900     96 UNKNOWN -
+82742900     24 OURS    ?Sys_JoystickAxis@@YAFH@Z (same code)
+82742918     24 OURS    ?Sys_JoystickAxis@@YAFH@Z (same code)
+82742930     48 PAIRED  ?Sys_ReturnGamepadEvent@@YAHHAAH0@Z
 82742960     28 OURS    ?Sys_Quit@@YAXXZ (a copy)
 82742980    264 OURS    ?Sys_InitScanTable@@YAXXZ
 82742a88     92 OURS    ?Sys_InitInput@@YAXXZ
@@ -17661,7 +17682,8 @@
 82742b40    136 OURS    ?Sys_GetCurrentMemoryStatus@@YAXAAUsysMemoryStats_s@@@Z
 82742bc8      4 OURS    ?Sys_GetCurrentMemoryStatus@@YAXAAUsysMemoryStats_s@@@Z
 82742bd0     92 OURS    ?Sys_Milliseconds@@YAHXZ
-82742c30     16 UNKNOWN -
+82742c30      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+82742c38      8 OURS    ??0idClipModel@@QAA@XZ (same code)
 82742c40    552 OURS    ?GLimp_EnableLogging@@YAX_N@Z
 82742e68      4 OURS    ?GLimp_EnableLogging@@YAX_N@Z
 82742e70      4 OURS    ?OnXMPStateChanged@vxLive@@QAAXXZ (a copy)
@@ -17678,8 +17700,10 @@
 82743070      8 OURS    ?Sys_DLL_GetProcAddress@@YAPAXHPBD@Z (a copy)
 82743078     20 OURS    ?Sys_DefaultBasePath@@YAPBDXZ
 82743090     48 OURS    ?Sys_FileTimeStamp@@YAJPAU_iobuf@@@Z
-827430c0     16 UNKNOWN -
-827430d0     12 UNKNOWN -
+827430c0      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+827430c8      8 OURS    ?AllowCollision@idEntity@@UAA_NABUtrace_s@@@Z (same code)
+827430d0      8 OURS    ?Sys_Sleep@@YAXH@Z (same code)
+827430d8      4 OURS    ??0idVec2@@QAA@XZ (same code)
 827430e0     60 OURS    ?Sys_LeaveCriticalSection@@YAXH@Z
 82743120    104 OURS    ?Sys_EnterCriticalSection@@YAXH@Z
 82743188    296 OURS    ?Sys_CreateThread@@YAXP6AIPAX@Z0W4xthreadPriority@@AAUxthreadInfo@@PBDQAPAU2@PAH@Z
@@ -17701,7 +17725,8 @@
 82743e28    108 OURS    ?GLimp_Init@@YA_NUglimpParms_t@@@Z
 82743e98     88 OURS    ?Sys_ClockTicksPerSecond@@YANXZ
 82743ef0     84 OURS    ?Sys_GetClockTicks@@YANXZ
-82743f48     12 UNKNOWN -
+82743f48      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+82743f50      4 OURS    ??0idVec2@@QAA@XZ (same code)
 82743f58     32 OURS    ?GenerateMouseMoveEvent@idSysLocal@@UAA?AUsysEvent_s@@HH@Z
 82743f78     40 OURS    ?GenerateMouseButtonEvent@idSysLocal@@UAA?AUsysEvent_s@@H_N@Z
 82743fa0      4 OURS    ?DLL_GetFileName@idSysLocal@@UAAXPBDPADH@Z
@@ -17800,7 +17825,8 @@
 82748020    492 OURS    ?CopyToDynamicBuffers@vxRenderDevice@@QAA_NPAUsrfTriangles_s@@@Z
 82748210    184 OURS    ?SetScissor@vxRenderDevice@@QAAXHHHH@Z
 827482c8     20 OURS    ?SetViewport@vxRenderDevice@@QAAXHHHH@Z
-827482e0     96 UNKNOWN -
+827482e0     48 OURS    ?DepthRangeModel@vxRenderDevice@@QAAXXZ (same code)
+82748310     48 OURS    ?DepthRangeModel@vxRenderDevice@@QAAXXZ (same code)
 82748340     44 OURS    ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
 8274836c      4 OURS    ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
 82748370    132 OURS    ?ReleaseThreadOwnership@vxRenderDevice@@QAA_NH@Z
@@ -17865,7 +17891,8 @@
 8274b588     92 OURS    D3DDevice_SetVertexShaderConstantF1
 8274b5e8      8 OURS    localtime (a copy)
 8274b5f0     92 OURS    D3DDevice_SetPixelShaderConstantF1
-8274b650     32 UNKNOWN -
+8274b650      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+8274b658     24 OURS    D3DDevice_GpuOwnPixelShaderConstantF (same code)
 8274b670     32 OURS    D3DDevice_BeginPixelShaderConstantF1
 8274b690     56 OURS    D3DDevice_GpuOwnVertexShaderConstantF
 8274b6c8     60 OURS    D3DDevice_GpuDisownPixelShaderConstantF
@@ -17925,7 +17952,8 @@
 82752ba0    208 OURS    ?Free@idVertexCache@@QAAXPAUvertCache_s@@@Z
 82752c70    236 OURS    ?Touch@idVertexCache@@QAAXPAUvertCache_s@@@Z
 82752d60    316 OURS    ?Alloc@idVertexCache@@QAAXPAXHPAPAUvertCache_s@@_N@Z
-82752ea0     20 UNKNOWN -
+82752ea0     16 OURS    ??__FvertexCache@@YAXXZ (same code)
+82752eb0      4 OURS    ??0idVec2@@QAA@XZ (same code)
 82752eb8    104 OURS    ?Position@idVertexCache@@QAAPAXPAUvertCache_s@@@Z
 82752f20    496 OURS    ?List@idVertexCache@@QAAXXZ
 82753110    444 OURS    ?AllocFrameTemp@idVertexCache@@QAAPAUvertCache_s@@PAXH@Z
@@ -18016,7 +18044,7 @@
 8275a3d0    144 OURS    ?RB_EnterModelDepthHack@@YAXM@Z
 8275a460    144 OURS    ?RB_EnterWeaponDepthHack@@YAXXZ
 8275a4f0      8 OURS    ?Sys_Mkdir@@YAXPBD@Z (a copy)
-8275a4f8     84 UNKNOWN -
+8275a4f8     84 OURS    ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z (same code)
 8275a550    512 OURS    ?RB_BeginDrawingView@@YAXXZ
 8275a750    524 OURS    ?RB_RenderDrawSurfChainWithFunction@@YAXPBUdrawSurf_s@@P6AX0@Z@Z
 8275a960    536 OURS    ?RB_RenderDrawSurfListWithFunction@@YAXPAPAUdrawSurf_s@@HP6AXPBU1@@Z@Z
@@ -19099,7 +19127,8 @@
 827e5210    692 OURS    ?WriteUserCmdDelta@idAsyncNetwork@@SAXAAVidBitMsg@@ABVusercmd_t@@PBV3@@Z
 827e54c8     16 OURS    ?ListServers_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e54d8    204 OURS    ?UpdateUI_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
-827e55a8     72 UNKNOWN -
+827e55a8     40 OURS    ?GetServerInfo_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z (same code)
+827e55d0     32 OURS    ?Reconnect@idAsyncClient@@QAAXXZ (same code)
 827e55f0    244 OURS    ?Connect_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z
 827e56e8    100 OURS    ?Stop@idAsyncNetwork@@SAXXZ
 827e5750    116 OURS    ?Shutdown@idAsyncNetwork@@SAXXZ
@@ -19255,7 +19284,8 @@
 827f18b8   1484 OURS    ?ReadAchievements@vxStats@@QAAXXZ
 827f1e88    268 OURS    ?AwardAchievement@vxStats@@QAA_NH@Z
 827f1f98     32 OURS    ?AwardArcadeAchievement@vxStats@@QAAXXZ
-827f1fb8     16 UNKNOWN -
+827f1fb8      8 OURS    ?AwardBlackJackAchievement@vxStats@@QAAXXZ (same code)
+827f1fc0      8 OURS    ?AwardPokerAchievement@vxStats@@QAAXXZ (same code)
 827f1fc8    372 OURS    ?CheckKillAchievements@vxStats@@QAAXXZ
 827f2140   2712 OURS    ?LevelCompleted@vxStats@@QAAXPBD_N@Z
 827f2bd8     48 OURS    ?MatchFinished@vxStats@@QAAX_N@Z
@@ -19364,7 +19394,10 @@
 82807ec0     28 OURS    ?GetName@vxPlayerList@@QBAPBDD@Z
 82807ee0    168 OURS    ?SetScoreboardValue@vxPlayerList@@QAAXPBDH@Z
 82807f88    180 OURS    ?SetScore@vxPlayerList@@QAAXPBDHH@Z
-82808040    224 UNKNOWN -
+82808040     56 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+82808078     56 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+828080b0     56 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+828080e8     56 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
 82808120     88 OURS    ?SetReady@vxPlayerList@@QAAX_KH@Z
 82808178    120 OURS    ?CheckTalking@vxPlayerList@@QAAH_K@Z
 828081f0    100 OURS    ?SetTalking@vxPlayerList@@QAAX_KH@Z
@@ -19706,15 +19739,23 @@
 8282d088   9472 OURS    ?Parse@hhDeclBeam@@UAA_NPBDH@Z
 8282f588      4 OURS    ?Parse@hhDeclBeam@@UAA_NPBDH@Z
 8282f590     12 OURS    ?DefaultDefinition@idDeclEmail@@UBAPBDXZ (a copy)
-8282f5a0     72 UNKNOWN -
+8282f5a0     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f5c0     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f5e0      8 OURS    ?Size@idDeclAudio@@UBAIXZ (same code)
 8282f5e8      4 OURS    ?Sys_GrabMouseCursor@@YAX_N@Z (a copy)
 8282f5f0     12 OURS    ?DefaultDefinition@idDeclVideo@@UBAPBDXZ (a copy)
-8282f600     72 UNKNOWN -
+8282f600     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f620     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f640      8 OURS    ?Size@idDeclVideo@@UBAIXZ (same code)
 8282f648      4 OURS    ?Sys_EndKeyboardInputEvents@@YAXXZ (a copy)
 8282f650     12 OURS    ?DefaultDefinition@idDeclAudio@@UBAPBDXZ (a copy)
-8282f660     72 UNKNOWN -
+8282f660     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f680     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f6a0      8 OURS    ?Size@idDeclEmail@@UBAIXZ (same code)
 8282f6a8     12 OURS    ?GetType@idMultiModelAF@@UBAPAVidTypeInfo@@XZ (a copy)
-8282f6b8     72 UNKNOWN -
+8282f6b8     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f6d8     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f6f8      8 OURS    ?Size@idDeclPDA@@UBAIXZ (same code)
 8282f700      8 OURS    ?Size@idTypeDef@@QBAHXZ (a copy)
 8282f708      8 OURS    ?GetNumAudios@idDeclPDA@@UBA?BHXZ (a copy)
 8282f710      8 OURS    ?GetEntity@idAnimator@@QBAPAVidEntity@@XZ (a copy)
@@ -20029,7 +20070,8 @@
 8284efe8    244 OURS    ?Write@idCompressor_Huffman@@UAAHPBXH@Z
 8284f0e0    148 OURS    ?AllocLZW@idCompressor@@SAPAV1@XZ
 8284f178     96 OURS    ?AllocRunLength_ZeroBased@idCompressor@@SAPAV1@XZ
-8284f1d8     16 UNKNOWN -
+8284f1d8      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+8284f1e0      8 OURS    ??0idClipModel@@QAA@XZ (same code)
 8284f1e8    152 OURS    ?Com_StartLanguageLoad@@YAXPBD@Z
 8284f280      8 OURS    ?IsInitialized@idCommonLocal@@UBA_NXZ
 8284f288     76 OURS    ?UnloadGameDLL@idCommonLocal@@AAAXXZ
@@ -20626,7 +20668,9 @@
 828a1530     80 OURS    ?ExtractFilePath@idStr@@QBAXAAV1@@Z
 828a1580    304 OURS    ?StripPath@idStr@@QAAAAV1@XZ
 828a16b0   1296 OURS    ?Filter@idStr@@SA_NPBD0_N@Z
-828a1bc0     28 UNKNOWN -
+828a1bc0      8 OURS    ?Sys_Sleep@@YAXH@Z (same code)
+828a1bc8      8 OURS    ??0idClipModel@@QAA@XZ (same code)
+828a1bd0     12 OURS    ?SetMarker@idParser@@QAAXXZ (same code)
 828a1be0    200 OURS    ?PC_OperatorPriority@@YAHH@Z
 828a1ca8      8 OURS    ?PC_OperatorPriority@@YAHH@Z
 828a1cb0      8 OURS    ?PC_OperatorPriority@@YAHH@Z
@@ -20690,7 +20734,8 @@
 828a62f8   1232 OURS    ?ExpandDefine@idParser@@AAAHPAVidToken@@PAUdefine_s@@PAPAV2@2@Z
 828a67c8    112 OURS    ?Directive_venom_demo@idParser@@AAAHXZ
 828a6838    112 OURS    ?Directive_localise@idParser@@AAAHXZ
-828a68a8     16 UNKNOWN -
+828a68a8      8 OURS    ?Directive_ifndef@idParser@@AAAHXZ (same code)
+828a68b0      8 OURS    ?Directive_ifdef@idParser@@AAAHXZ (same code)
 828a68b8   1772 OURS    ?Directive_define@idParser@@AAAHXZ
 828a6fa8    128 OURS    ?ExpandDefineIntoSource@idParser@@AAAHPAVidToken@@PAUdefine_s@@@Z
 828a7028    924 OURS    ?DollarEvaluate@idParser@@AAAHPAJPANH@Z
@@ -21386,7 +21431,8 @@
 82904a60    856 OURS    ?TraceThroughAxialBSPTree_r@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@MMAAVidVec3@@2@Z
 82904db8    584 OURS    ?TraceThroughModel@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@@Z
 82905000    176 OURS    ?Contacts@idCollisionModelManagerLocal@@UAAHPAUcontactInfo_t@@HABVidVec3@@ABVidVec6@@MPBVidTraceModel@@ABVidMat3@@HH14@Z
-829050b0     32 UNKNOWN -
+829050b0     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829050c0     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
 829050d0     56 OURS    ??__Ebounds_zero@@YAXXZ
 82905108    136 OURS    ??__Ebox_zero@@YAXXZ
 82905190     44 OURS    ??__Esphere_zero@@YAXXZ
@@ -22085,7 +22131,9 @@
 829188b0     40 OURS    ??__EMAX_EVENTS_NUM_BITS@@YAXXZ
 829188d8     32 OURS    ??__EFreeEvents@@YAXXZ
 829188f8     76 OURS    ??__EEventPool@@YAXXZ
-82918944     60 UNKNOWN -
+82918944      4 UNKNOWN -
+82918948     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+82918958     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (same code)
 82918980     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (a copy)
 829189a8     40 OURS    ??__ENUM_RENDER_PORTAL_BITS@@YAXXZ (a copy)
 829189d0     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (a copy)
@@ -22994,7 +23042,10 @@
 8292cbe8    108 OURS    ??__E?Type@hhProjectileSpiritArrow@@2VidTypeInfo@@A@@YAXXZ
 8292cc58     40 OURS    ??__ENUM_RENDER_PORTAL_BITS@@YAXXZ (a copy)
 8292cc80     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (a copy)
-8292cca8    128 UNKNOWN -
+8292cca8     32 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292ccc8     32 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292cce8     32 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292cd08     32 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
 8292cd28    108 OURS    ??__E?Type@hhProjectileTracking@@2VidTypeInfo@@A@@YAXXZ
 8292cd98     40 OURS    ??__ENUM_RENDER_PORTAL_BITS@@YAXXZ (a copy)
 8292cdc0     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (a copy)
@@ -23100,7 +23151,8 @@
 8292f0c0     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (a copy)
 8292f0e8    480 OURS    ??__EEV_AcidBlast@@YAXXZ
 8292f2c8    108 OURS    ??__E?Type@hhGasbagSimple@@2VidTypeInfo@@A@@YAXXZ
-8292f338     72 UNKNOWN -
+8292f338     32 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292f358     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (same code)
 8292f380     40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (a copy)
 8292f3a8    224 OURS    ??__EMA_AntiProjectileAttack@@YAXXZ
 8292f488    108 OURS    ??__E?Type@hhHarvesterSimple@@2VidTypeInfo@@A@@YAXXZ
@@ -23212,12 +23264,15 @@
 829326c8    108 OURS    ??__E?s_voiceDuckFadeTimeIn@vxSoundSystem@@2VidCVar@@A@@YAXXZ
 82932738    108 OURS    ??__E?s_lowPassSpirit@vxSoundSystem@@2VidCVar@@A@@YAXXZ
 829327a8     52 OURS    ??__EsoundSystemLocal@@YAXXZ
-829327e0     40 UNKNOWN -
-82932808     56 UNKNOWN -
-82932840     56 UNKNOWN -
-82932878     24 UNKNOWN -
+829327e0     16 LIB     xgraphics.lib:?
+829327f0     24 LIB     xgraphics.lib:?
+82932808     56 LIB     xgraphics.lib:?
+82932840     56 LIB     xgraphics.lib:?
+82932878     24 LIB     xgraphics.lib:?
 82932890     60 LIB     libcMT.lib:unhandled.obj
-829328d0     52 UNKNOWN -
+829328d0     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829328e0     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829328f0     20 OURS    ??__F?LANServer@idAsyncNetwork@@2VidCVar@@A@@YAXXZ (same code)
 82932908     20 OURS    ??__Fcm_drawColor@@YAXXZ
 82932920     20 OURS    ??__Fcm_drawMask@@YAXXZ
 82932938     20 OURS    ??__Fcm_drawFilled@@YAXXZ
@@ -23267,7 +23322,8 @@
 82932d78     20 OURS    ??__Fcom_profanity@@YAXXZ
 82932d90     20 OURS    ??__Fcom_product_lang_ext@@YAXXZ
 82932da8     20 OURS    ??__Fcom_showErrors@@YAXXZ
-82932dc0     20 UNKNOWN -
+82932dc0     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+82932dd0      4 OURS    ??0idVec2@@QAA@XZ (same code)
 82932dd8     80 OURS    ??__FpixelCountText@@YAXXZ
 82932e28    148 OURS    ??__FlocalConsole@@YAXXZ
 82932ec0     20 OURS    ??__F?con_speed@idConsoleLocal@@0VidCVar@@A@@YAXXZ
@@ -23749,7 +23805,8 @@
 829375d8     60 OURS    ??__F?Type@idWorldspawn@@2VidTypeInfo@@A@@YAXXZ
 82937618     60 OURS    ??__F?Type@idCombatNode@@2VidTypeInfo@@A@@YAXXZ
 82937658     60 OURS    ??__F?Type@idAI@@2VidTypeInfo@@A@@YAXXZ
-82937698     36 UNKNOWN -
+82937698     16 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829376a8     20 OURS    ??__F?LANServer@idAsyncNetwork@@2VidCVar@@A@@YAXXZ (same code)
 829376c0     60 OURS    ??__F?Type@idTestModel@@2VidTypeInfo@@A@@YAXXZ
 82937700     16 OURS    ??__FclassHierarchy@@YAXXZ
 82937710     60 OURS    ??__F?Type@idClass@@2VidTypeInfo@@A@@YAXXZ

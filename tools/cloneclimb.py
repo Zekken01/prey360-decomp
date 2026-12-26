@@ -141,7 +141,7 @@ def main():
         d = tree(0); R, O = link(d, [(f, [f.old, f.body(f.tree)]) for f in fns]); live = []
         for f in fns:
             a, b = (R.get(f) or [None, None]); o = O.get(f)
-            now = T(SI, SF, f.sym, f.va, 0, []); ok = a is not None and a == b and climb.value(a) <= climb.value(now) + 2   # as in the last full build
+            now = T(SI, SF, f.sym, f.va, 0, []); ok = a is not None and a == b and (climb.value(a) <= climb.value(now) + 2 or '-any' in sys.argv)   # as in the last full build
             print('%s %-70s original %s, clone %s, rewritten clone %s' % ('  ' if ok else '- ', f.sym[:70], now if o == now else now + ' (here %s)' % o, a, b), flush=True)
             if ok: f.words = int(re.search(r'/(\d+)\)', b)[1]); f.result(f.tree, 'source', b); live.append(f)
         if '-base' in sys.argv: return

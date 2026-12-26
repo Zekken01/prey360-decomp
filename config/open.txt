@@ -23,6 +23,7 @@
    4    6 82793938  1243/1243  Model.obj                    ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
    4   19 828b4a10  1404/1404  Dict.obj                     ?Copy@idDict@@QAAXABV1@@Z
    5   43 8274bff8   165/165   vxRenderDevice.obj           ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
+   6    7 82742930    12/12    win_input.obj                ?Sys_ReturnGamepadEvent@@YAHHAAH0@Z
    6   14 827b1f38   620/620   draw_common.obj              ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
    6   34 828dddb0  1686/1686  CollisionModel_translate.obj ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
    7   16 82703a58   385/385   Window.obj                   ?SetupTransforms@idWindow@@QAAXMM@Z

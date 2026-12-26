@@ -1336,3 +1336,14 @@ Counting the missing names (`tools/missing.py`, extra locals as clones, for meas
 - `ParseMesh`, `GenerateCubeImage`, `CreateOverlay`, `PollLeaderboard` and `ProcessUnreliableServerMessage` do not react to up to 56 more names. Their cause is another.
 - 432,000 candidates of ordinary rewrites (declarations, control flow, brackets, component access, order of operands) for 49 functions closed only
   `UnlockDynamicBuffers` after `ListResults` and `GuiTrace`. More of the same is not worth the time.
+
+### The unidentified rest of retail's code
+
+`tools/coverage.py` listed 49 unidentified functions with 2,948 bytes. Most were rows that hold several small leaf functions, because the function table has no
+entries for those. Cut apart by hand (`config/cuts.txt`), they are functions we have, library code, or static initialisers. What is left:
+
+- `Sys_ReturnGamepadEvent` (0x82742930, 48 bytes) was hidden in such a row and never counted as open. Ours computes the same in another order. Our source is
+  right for `idUsercmdGenLocal::Keyboard`, which has it inlined; a form with a local pointer to the pad comes closer here (4+6 instead of 6+7) but loses `Keyboard`.
+- 0x8241A0F0 (8 bytes, returns its third argument, in `vxSoundEmitter.obj`) and 0x826095A0 (20 bytes, calls the first virtual function of its second
+  argument, in `Anim_Blend.cpp` between `ClearForceUpdate` and `ANIM_GetLength`). Nothing points to them or calls them, so retail inlined them everywhere
+  and their names are lost.

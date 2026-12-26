@@ -1,0 +1,107 @@
+# rows of the function list that hold several small leaf functions, cut by hand: address, size, state, function. "same code": a
+# function of ours has exactly this code, but which of several equal ones stands here is not known. 2025-12-26.
+8212d138  376 OURS    ?Shutdown@?$idDynamicBlockAlloc@H$0CAAAA@$0EAA@@@QAAXXZ (same code)
+821d25b0    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25b8    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25c0    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25c8    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25d0    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25d8    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+821d25e0    8 OURS    ?ASE_SkipRestOfLine@@YAXXZ (same code)
+822bcc48   16 LIB     xnet.lib:?
+822bcc58   20 LIB     xnet.lib:?
+822bcc70   12 LIB     xnet.lib:?
+822bcc80   20 LIB     xnet.lib:?
+822bcc98   28 LIB     xnet.lib:?
+822bccb8   20 LIB     xnet.lib:?
+822bccd0   20 LIB     xnet.lib:?
+822bcce8   28 LIB     xnet.lib:?
+822bcd08   32 LIB     xnet.lib:?
+822bcd28   32 LIB     xnet.lib:?
+822bcd48    4 LIB     xnet.lib:?
+822e3068   88 LIB     libcMT.lib:?
+822e30c0    8 LIB     libcMT.lib:?
+822e30c8   76 LIB     libcMT.lib:?
+822e31f8    8 LIB     libcMT.lib:?
+822e3200   76 LIB     libcMT.lib:?
+822e324c   40 LIB     libcMT.lib:?
+822e43c8    4 LIB     libcMT.lib:?
+822e43d0   60 LIB     libcMT.lib:?
+822f8c90   12 LIB     xhv.lib:?
+822f8cc8    8 LIB     xhv.lib:?
+822fe6f8   40 LIB     xhv.lib:?
+822fe720   40 LIB     xhv.lib:?
+823156f8   16 LIB     xmedia.lib:?
+8231c048   16 LIB     xmedia.lib:?
+8231c058   20 LIB     xmedia.lib:?
+8241a0f0    8 UNKNOWN -
+826095a0   20 UNKNOWN -
+826095b8   20 OURS    ?GetJoints@idAnimator@@QAAXPAHPAPAVidJointMat@@@Z (same code)
+82615588   64 OURS    ?BecameBound@hhMonsterAI@@UAAXPAVhhBindController@@@Z (same code)
+82742900   20 OURS    ?Sys_JoystickAxis@@YAFH@Z (same code)
+82742918   20 OURS    ?Sys_JoystickAxis@@YAFH@Z (same code)
+82742930   48 PAIRED  ?Sys_ReturnGamepadEvent@@YAHHAAH0@Z
+82742c30    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+82742c38    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+827430c0    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+827430c8    8 OURS    ?AllowCollision@idEntity@@UAA_NABUtrace_s@@@Z (same code)
+827430d0    8 OURS    ?Sys_Sleep@@YAXH@Z (same code)
+827430d8    4 OURS    ??0idVec2@@QAA@XZ (same code)
+82743f48    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+82743f50    4 OURS    ??0idVec2@@QAA@XZ (same code)
+827482e0   44 OURS    ?DepthRangeModel@vxRenderDevice@@QAAXXZ (same code)
+82748310   44 OURS    ?DepthRangeModel@vxRenderDevice@@QAAXXZ (same code)
+8274b650    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+8274b658   24 OURS    D3DDevice_GpuOwnPixelShaderConstantF (same code)
+82752ea0   16 OURS    ??__FvertexCache@@YAXXZ (same code)
+82752eb0    4 OURS    ??0idVec2@@QAA@XZ (same code)
+8275a4f8   84 OURS    ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z (same code)
+827e55a8   40 OURS    ?GetServerInfo_f@idAsyncNetwork@@CAXABVidCmdArgs@@@Z (same code)
+827e55d0   28 OURS    ?Reconnect@idAsyncClient@@QAAXXZ (same code)
+827f1fb8    8 OURS    ?AwardBlackJackAchievement@vxStats@@QAAXXZ (same code)
+827f1fc0    8 OURS    ?AwardPokerAchievement@vxStats@@QAAXXZ (same code)
+82808040   52 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+82808078   52 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+828080b0   52 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+828080e8   52 OURS    ?ShowDisplayGamerCard@vxPlayerList@@QAAXH@Z (same code)
+8282f5a0   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f5c0   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f5e0    8 OURS    ?Size@idDeclAudio@@UBAIXZ (same code)
+8282f600   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f620   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f640    8 OURS    ?Size@idDeclVideo@@UBAIXZ (same code)
+8282f660   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f680   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f6a0    8 OURS    ?Size@idDeclEmail@@UBAIXZ (same code)
+8282f6b8   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f6d8   32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
+8282f6f8    8 OURS    ?Size@idDeclPDA@@UBAIXZ (same code)
+8284f1d8    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+8284f1e0    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+828a1bc0    8 OURS    ?Sys_Sleep@@YAXH@Z (same code)
+828a1bc8    4 OURS    ??0idClipModel@@QAA@XZ (same code)
+828a1bd0   12 OURS    ?SetMarker@idParser@@QAAXXZ (same code)
+828a68a8    8 OURS    ?Directive_ifndef@idParser@@AAAHXZ (same code)
+828a68b0    8 OURS    ?Directive_ifdef@idParser@@AAAHXZ (same code)
+829050b0   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829050c0   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+82918948   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+82918958   40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (same code)
+8292cca8   28 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292ccc8   28 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292cce8   28 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292cd08   28 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292f338   28 OURS    ??__EAI_AllowDamage@@YAXXZ (same code)
+8292f358   40 OURS    ??__EASYNC_PLAYER_INV_AMMO_BITS@@YAXXZ (same code)
+829327e0   16 LIB     xgraphics.lib:?
+829327f0   20 LIB     xgraphics.lib:?
+82932808   56 LIB     xgraphics.lib:?
+82932840   56 LIB     xgraphics.lib:?
+82932878   20 LIB     xgraphics.lib:?
+829328d0   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829328e0   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829328f0   20 OURS    ??__F?LANServer@idAsyncNetwork@@2VidCVar@@A@@YAXXZ (same code)
+82932dc0   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+82932dd0    4 OURS    ??0idVec2@@QAA@XZ (same code)
+82937698   12 OURS    ??__E?allSimpleMonsters@hhMonsterAI@@2V?$idList@PAVidAI@@@@A@@YAXXZ (same code)
+829376a8   20 OURS    ??__F?LANServer@idAsyncNetwork@@2VidCVar@@A@@YAXXZ (same code)

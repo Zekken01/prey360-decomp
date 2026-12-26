@@ -169,6 +169,24 @@ def main():
     # Names that share one place (identical code in our link) are still free for the other copies.
     copies(img, rf, cls, who, name, {who[a] for a in cls if cls[a] == "OURS"})
     parts(img, rf, cls, who)
+    # rows cut by hand
+    fixed = os.path.join(ROOT, "config", "cuts.txt")
+    if os.path.exists(fixed):
+        order = sorted(rf)
+        rows = [l.rstrip("\n").split(None, 3) for l in open(fixed) if l[0] != "#"]
+        free = set()
+        for va in (int(r[0], 16) for r in rows):  # cut first, then name
+            i = bisect.bisect_right(order, va) - 1
+            a = order[i]
+            if a in cls or va >= a + rf[a]:
+                continue
+            free.add(va)
+            if a < va:
+                rf[va], rf[a] = a + rf[a] - va, va - a
+                order.insert(i + 1, va)
+        for va, n, c, sym in rows:
+            if int(va, 16) in free and c != "UNKNOWN":
+                cls[int(va, 16)], who[int(va, 16)] = c, sym
     total = sum(rf.values())
     sums = {}
     with open(os.path.join(ROOT, "config", "coverage_%s.txt" % name), "w", newline="\n") as f:
