@@ -351,10 +351,7 @@ public:
 							idFileSystemLocal( void );
 
 	virtual void			Init( void );
-#ifdef _XENON
-	// XENON: no background download thread; the slot returns fs_basepath. Name UNVERIFIED
-	virtual const char *	VenomBasePath( void ) { return fs_basepath.GetString(); }
-#else
+#ifndef _XENON
 	virtual void			StartBackgroundDownloadThread( void );
 #endif
 	virtual void			Restart( void );
@@ -388,6 +385,30 @@ public:
 	virtual int				WriteFile( const char *relativePath, const void *buffer, int size, const char *basePath = "fs_savepath" );
 	virtual void			RemoveFile( const char *relativePath );	
 #ifdef _XENON
+	virtual void			StartBackgroundDownloadThread( void );	// slot 68: empty, no background downloads
+#endif
+	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
+	virtual idFile *		OpenFileRead( const char *relativePath, bool allowCopyFiles = true, const char* gamedir = NULL );
+	virtual idFile *		OpenFileWrite( const char *relativePath, const char *basePath = "fs_savepath" );
+	virtual idFile *		OpenFileAppend( const char *relativePath, bool sync = false, const char *basePath = "fs_basepath"   );
+	virtual idFile *		OpenFileByMode( const char *relativePath, fsMode_t mode );
+	virtual idFile *		OpenExplicitFileRead( const char *OSPath );
+	virtual idFile *		OpenExplicitFileWrite( const char *OSPath );
+	virtual idFile *		OpenExplicitFileAppend( const char *OSPath, bool sync );	// HUMANHEAD
+#ifdef _XENON
+	virtual void			FindMapScreenshot( const char *path, char *buf, int len );
+#else
+	virtual void			FindMapScreenshot( const char *path, char *buf, int len, bool thumb );	// HUMANHEAD
+#endif
+	virtual void			CloseFile( idFile *f );
+	virtual void			BackgroundDownload( backgroundDownload_t *bgl );
+	virtual void			ResetReadCount( void ) { readCount = 0; }
+	virtual void			AddToReadCount( int c ) { readCount += c; }
+	virtual int				GetReadCount( void ) { return readCount; }
+	virtual void			SetReadCount( int count ) { readCount = count; }	// HUMANHEAD
+#ifdef _XENON
+	// XENON: no background download thread; the slot returns fs_basepath. Name UNVERIFIED
+	virtual const char *	VenomBasePath( void ) { return fs_basepath.GetString(); }
 	// XENON: twelve Venom slots (57-68) come before OpenFileReadFlags, the last slot (69), in the
 	// retail vtable. Names and signatures unknown.
 	virtual void			VenomFileSystem57( const idStr &path ) { xenonPath04 = path; pak.basePath = xenonPath04; }
@@ -401,27 +422,7 @@ public:
 	virtual void			VenomFileSystem65( void ) { pak.ContentDevicesConnected(); }
 	virtual int				VenomFileSystem66( void ) { return pak.contentPacks.Num(); }
 	virtual int				VenomFileSystem67( int index ) { return (int)pak.contentPacks[index]; }
-	virtual void			StartBackgroundDownloadThread( void );	// slot 68: empty, no background downloads
 #endif
-	virtual idFile *		OpenFileReadFlags( const char *relativePath, int searchFlags, pack_t **foundInPak = NULL, bool allowCopyFiles = true, const char* gamedir = NULL );
-	virtual idFile *		OpenFileRead( const char *relativePath, bool allowCopyFiles = true, const char* gamedir = NULL );
-	virtual idFile *		OpenFileWrite( const char *relativePath, const char *basePath = "fs_savepath" );
-	virtual idFile *		OpenFileAppend( const char *relativePath, bool sync = false, const char *basePath = "fs_basepath"   );
-	virtual idFile *		OpenFileByMode( const char *relativePath, fsMode_t mode );
-	virtual idFile *		OpenExplicitFileRead( const char *OSPath );
-	virtual idFile *		OpenExplicitFileWrite( const char *OSPath );
-	virtual idFile *		OpenExplicitFileAppend( const char *OSPath, bool sync );	// HUMANHEAD
-	virtual void			SetReadCount( int count ) { readCount = count; }	// HUMANHEAD
-#ifdef _XENON
-	virtual void			FindMapScreenshot( const char *path, char *buf, int len );
-#else
-	virtual void			FindMapScreenshot( const char *path, char *buf, int len, bool thumb );	// HUMANHEAD
-#endif
-	virtual void			CloseFile( idFile *f );
-	virtual void			BackgroundDownload( backgroundDownload_t *bgl );
-	virtual void			ResetReadCount( void ) { readCount = 0; }
-	virtual void			AddToReadCount( int c ) { readCount += c; }
-	virtual int				GetReadCount( void ) { return readCount; }
 	virtual void			FindDLL( const char *basename, char dllPath[ MAX_OSPATH ], bool updateChecksum );
 	virtual void			ClearDirCache( void );
 	virtual bool			HasD3XP( void );
