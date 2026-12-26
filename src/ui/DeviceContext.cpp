@@ -1152,7 +1152,7 @@ void idDeviceContext::DrawEditCursor( float x, float y, float scale ) {
 
 #ifdef _XENON
 int idDeviceContext::DrawText( const char *text, float textScale, int textAlign, idVec4 color, idRectangle rectDraw, bool wrap, int cursor, bool calcOnly, idList<int> *breaks, int limit ) {
-	const char	*p, *newLinePtr;
+	const char	*p, *textPtr, *newLinePtr;
 	char		buff[1024];
 	int			len, newLine, count;
 	float		y;
@@ -1182,13 +1182,25 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
 		rectDraw.y -= activeFont->baseline * useFont->glyphScale * textScale;
 	}
 
+	textWidth = 0;
+	newLinePtr = NULL;
+
+	if (!calcOnly && !(text && *text)) {
+		if (cursor == 0) {
+			renderSystem->SetColor(color);
+			DrawEditCursor(rectDraw.x, lineSkip + rectDraw.y, textScale);
+		}
+		return idMath::FtoiFast( rectDraw.w / charSkip );
+	}
+
+	textPtr = text;
+
 	y = lineSkip + rectDraw.y;
 	len = 0;
 	buff[0] = '\0';
 	newLine = 0;
 	newLineWidth = 0;
-	newLinePtr = NULL;
-	p = text;
+	p = textPtr;
 
 	if ( breaks ) {
 		breaks->Append(0);
