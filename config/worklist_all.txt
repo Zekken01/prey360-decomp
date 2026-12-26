@@ -23,7 +23,6 @@
    2    456    456 8270c110 ?Time@idWindow@@IAAXXZ
    2   1608   1608 827b35a8 ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
    2   3448   3448 82777378 ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
-   2   3860   3860 826c45b0 ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
    2   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    3      4     16 82499618 ?Damage@hhProjectileCocoon@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
    3     32     28 82128540 ?IsValid@idFrustum@@QBA_NXZ
@@ -63,7 +62,6 @@
    6     72     96 82124d58 ?Clear@?$idList@VidVec2@@@@QAAXXZ
    6     80     76 825408e0 ??0hhJukeBoxSpeaker@@QAA@XZ
    6     80     80 82172670 ?WriteDir@idBitMsg@@QAAXABVidVec3@@H@Z
-   6    512    508 8274d828 ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
    7     36     56 82828990 fmodf
    7     64     72 82126408 ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
    7     72     72 82121a18 ?push_back@?$MyArray@Upoly@@$08@@QAAXABUpoly@@@Z

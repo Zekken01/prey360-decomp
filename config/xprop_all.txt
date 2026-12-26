@@ -90,7 +90,6 @@
 821248a0   3 MULTI  RESOLVED ??_GidFile_InZip@@UAAPAXI@Z
 821248f0   2 MULTI  RESOLVED ?GetFullPath@idFile_InZip@@UAAPBDXZ
 821248f0   4 MULTI  RESOLVED ?GetFullPath@idFile_Permanent@@UAAPBDXZ
-82124990   3 MULTI  RESOLVED ??_GidDEntry@@UAAPAXI@Z
 821249e8   0 NONE   PAIRED   ??0idFrustum@@QAA@XZ
 82124af0   0 NONE   PAIRED   floorf
 82124b18   3 MULTI  RESOLVED ?VenomFileSystem62@idFileSystemLocal@@UAA_NXZ
@@ -98,17 +97,14 @@
 82124b28   3 MULTI  RESOLVED ?VenomPollContent@idFileSystemLocal@@UAA_NKPA_K@Z
 82124b30   3 MULTI  RESOLVED ?VenomFileSystem65@idFileSystemLocal@@UAAXXZ
 82124b40   0 NONE   PAIRED   ?GetSide@idMapBrush@@QBAPAVidMapBrushSide@@H@Z
-82124ca0   3 MULTI  RESOLVED ??_GidFileSystemLocal@@UAAPAXI@Z
 82124d58   0 NONE   PAIRED   ?Clear@?$idList@VidVec2@@@@QAAXXZ
 82124db8   4 MULTI  RESOLVED ??$idListSortComparePaths@PAVidStr@@@@YAHPBQAVidStr@@0@Z
 82124e28   3 MULTI  RESOLVED ?ArgCompletion_FileName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82124e68   1 MULTI  RESOLVED ??_EidFileSystem@@UAAPAXI@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
-82125b40  15 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82125bc8  12 MULTI  RESOLVED ?ArgCompletion_MapName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
-82125c08   3 MULTI  RESOLVED ??_GidSession@@UAAPAXI@Z
 82125cc8   0 NONE   PAIRED   ??0idStr@@QAA@PBD@Z
 82125df8   1 MULTI  RESOLVED ??_EidUsercmdGen@@UAAPAXI@Z
 82125df8   1 MULTI  RESOLVED ??_EidUsercmdGenLocal@@UAAPAXI@Z
@@ -851,7 +847,6 @@
 824159d8   3 MULTI  RESOLVED ?ListSoundDecoders_f@@YAXABVidCmdArgs@@@Z
 82415a18   2 MULTI  RESOLVED ?CleanSoundName@@YAXPBDPADH@Z
 82415ac0   3 MULTI  RESOLVED ?PrintMemInfo@vxSoundSystem@@UAAXPAUMemInfo_t@@@Z
-82415c68   0 NONE   RESOLVED ?ProcessSample@SoundFX_Lowpass@@UAAXPAM0@Z
 82418500   3 MULTI  RESOLVED ?GetParms@idSoundShader@@UBAPBUsoundShaderParms_t@@XZ
 82418558   3 MULTI  RESOLVED ?GetMaxDistance@idSoundShader@@UBAMXZ
 82418560   3 MULTI  RESOLVED ?GetMinDistance@idSoundShader@@UBAMXZ
@@ -1495,7 +1490,6 @@
 826b8f90   6 MULTI  RESOLVED ?PrintMemInfo@idGameLocal@@UAAXPAUMemInfo_t@@@Z
 826b9228   6 MULTI  RESOLVED ?ThrottleUserInfo@idGameLocal@@UAAXXZ
 826b9c18   6 MULTI  RESOLVED ?StartMenu@idGameLocal@@UAAPAVidUserInterface@@XZ
-826c45b0   6 NONE   CALLED   ?InitFromSaveGame@idGameLocal@@UAA_NPBDPAVidRenderWorld@@PAVidSoundWorld@@PAVidFile@@@Z
 826c5df8   6 MULTI  RESOLVED ?Run@idEntityFx@@UAAXH@Z
 826c7c00 924 MULTI  RESOLVED ?SquishedByDoor@idEntity@@UAAXPAV1@@Z
 826c7d68 864 MULTI  RESOLVED ?AllowCollision@idEntity@@UAA_NABUtrace_s@@@Z
@@ -1670,7 +1664,6 @@
 8274c358   0 ?      PAIRED   __unwind$2580091
 8274c388   3 MULTI  RESOLVED ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
 8274c520   3 MULTI  RESOLVED ?LoadVertexShader@vxRenderDevice@@QAAPAUD3DVertexShader@@HPBD@Z
-8274d828   3 NONE   CALLED   ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
 8274e3b0   3 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
 8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
@@ -1796,7 +1789,7 @@
 82807ce0   0 ?      PAIRED   ?EmitClientAuth@idSessionLocal@@UAAXXZ
 82807eb8   3 MULTI  RESOLVED ?GetDeathwalkMapName@idSessionLocal@@UAAPBDXZ
 82808120   0 ?      PAIRED   ?AVICmdDemo@idSessionLocal@@QAAXPBD@Z
-828095e4   1 MULTI  RESOLVED ??__FsessLocal@@YAXXZ
+828095f0   0 ?      PAIRED   ?XenonSpinFrames@idSessionLocal@@QAAXXZ
 82809708   3 MULTI  RESOLVED ?IsMultiplayer@idSessionLocal@@UAA_NXZ
 8280bf00   3 NONE   RESOLVED ?TakeViewNotes_f@@YAXABVidCmdArgs@@@Z
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
@@ -2062,7 +2055,6 @@
 828d8f5c   0 ?      PAIRED   __catch$2552208
 828dbad0   0 MULTI  RESOLVED ??1vxVoice@@QAA@XZ
 828dc6e8   3 MULTI  RESOLVED ?ServerGetClientTimeSinceLastInput@idNetworkSystem@@UAAHH@Z
-828dc708   3 MULTI  RESOLVED ?ServerGetClientTimeSinceLastPacket@idNetworkSystem@@UAAHH@Z
 828dc8b0   3 MULTI  RESOLVED ?ServerSendReliableMessageExcluding@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
 828dc8d0   3 MULTI  RESOLVED ?ServerSendReliableMessage@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
 828dddb0   6 NONE   CALLED   ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
