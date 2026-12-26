@@ -2564,6 +2564,8 @@ void idSessionLocal::LoadMapChange( bool noFadeWipe ) {		// 0x82812A38
 	// stop drawing the laoding screen
 	insideExecuteMapChange = false;
 
+	Sys_SetPhysicalWorkMemory( -1, -1 );
+
 	StopLoadingMusic();	// HUMANHEAD
 
 	// set the game sound world for playback
@@ -4278,7 +4280,7 @@ idSessionLocal::UpdateScreen
 */
 void idSessionLocal::UpdateScreen( bool outOfSequence ) {
 
-#if defined( _WIN32 ) && !defined( _XENON )
+#ifdef _WIN32		// XENON: compiled too, retail has the empty Sys_IsWindowVisible
 
 	if ( com_editors ) {
 		if ( !Sys_IsWindowVisible() ) {
@@ -5130,10 +5132,6 @@ we toggled some key state to CDKEY_CHECKING. send a standalone auth packet to va
 void idSessionLocal::EmitGameAuth( void ) {
 	// make sure the auth reply is empty, we use it to indicate an auth reply
 	authMsg.Empty();
-#ifdef _XENON
-	authEmitTimeout = Sys_Milliseconds() + CDKEY_AUTH_TIMEOUT;	// XENON: no keys to check
-	common->DPrintf( "authing with the master..\n" );
-#else
 	if ( idAsyncNetwork::client.SendAuthCheck( cdkey_state == CDKEY_CHECKING ? cdkey : NULL,
 #ifdef HUMANHEAD_XP
 		xpkey_state == CDKEY_CHECKING ? xpkey : NULL
@@ -5155,7 +5153,6 @@ void idSessionLocal::EmitGameAuth( void ) {
 		}
 #endif
 	}	
-#endif
 }
 
 /*
