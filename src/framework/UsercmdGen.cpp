@@ -1155,6 +1155,8 @@ idUsercmdGenLocal::Joystick
 #ifdef _XENON
 // XENON: 0x827EC818. Keyboard is id's, but its poll always returns 0, so only an empty function is left of it (0x827EC810)
 void idUsercmdGenLocal::Joystick( void ) {
+	Sys_UpdateJoystick();	// INFERRED: empty, where it is called is a guess
+
 	int numEvents = Sys_PollJockstickEvents();
 
 	for ( int i = 0; i < numEvents; i++ ) {
