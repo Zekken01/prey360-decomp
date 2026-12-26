@@ -213,8 +213,13 @@ idMat3 hhWeaponFireController::DetermineAimAxis( const idVec3& muzzlePos, const 
 		idVec3 eyePos = owner->GetEyePosition();
 
 		// Perform eye trace
+#ifdef _XENON	// XENON: against the bounding boxes, and not against portals
+		gameLocal.clip.TracePoint( aimTrace, eyePos, eyePos + weaponAxis[0] * traceDist * 4.0f, 
+			MASK_SHOT_BOUNDINGBOX, owner.GetEntity() );
+#else
 		gameLocal.clip.TracePoint( aimTrace, eyePos, eyePos + weaponAxis[0] * traceDist * 4.0f, 
 			MASK_SHOT_RENDERMODEL | CONTENTS_GAME_PORTAL, owner.GetEntity() );
+#endif
 
 		if ( aimTrace.fraction < 1.0f ) { // CJR:  Check for portals
 			idEntity *ent = gameLocal.entities[ aimTrace.c.entityNum ]; // cannot use GetTraceEntity() as the portal could be bound to something
