@@ -3787,6 +3787,55 @@ __declspec( naked ) void VPCALL idSIMD_Xenon::DeriveTriPlanes( idPlane *planes, 
 
 /*
 ============
+LoadDrawVert
+
+	A drawVert is 64 bytes and aligned: position and st, normal, and the two tangents.
+	The names of these three functions are guesses. That a vertex is loaded as a whole and stored
+	with all splats before the stores is what gives retail's code.
+============
+*/
+ID_INLINE void LoadDrawVert( const idDrawVert *v, __vector4 &xyz, __vector4 &st, __vector4 &normal, __vector4 &tangent0, __vector4 &tangent1 ) {
+	__vector4 v0 = __lvx( v, 0 );
+	__vector4 v1 = __lvx( (byte *)v + 16, 0 );
+	__vector4 v2 = __lvx( (byte *)v + 32, 0 );
+	__vector4 v3 = __lvx( (byte *)v + 48, 0 );
+
+	xyz = v0;
+	st = __vsldoi( v0, v1, 12 );
+	normal = __vsldoi( v1, v1, 4 );
+	tangent0 = v2;
+	tangent1 = __vsldoi( v2, v3, 12 );
+}
+
+/*
+============
+StoreDrawVert
+============
+*/
+ID_INLINE void StoreDrawVert( idDrawVert *v, __vector4 normal, __vector4 tangent0, __vector4 tangent1 ) {
+	__vector4 nx = __vspltw( normal, 0 );
+	__vector4 ny = __vspltw( normal, 1 );
+	__vector4 nz = __vspltw( normal, 2 );
+	__vector4 t0x = __vspltw( tangent0, 0 );
+	__vector4 t0y = __vspltw( tangent0, 1 );
+	__vector4 t0z = __vspltw( tangent0, 2 );
+	__vector4 t1x = __vspltw( tangent1, 0 );
+	__vector4 t1y = __vspltw( tangent1, 1 );
+	__vector4 t1z = __vspltw( tangent1, 2 );
+
+	__stvewx( nx, &v->normal, 0 );
+	__stvewx( ny, &v->normal, 4 );
+	__stvewx( nz, &v->normal, 8 );
+	__stvewx( t0x, &v->tangents[0], 0 );
+	__stvewx( t0y, &v->tangents[0], 4 );
+	__stvewx( t0z, &v->tangents[0], 8 );
+	__stvewx( t1x, &v->tangents[1], 0 );
+	__stvewx( t1y, &v->tangents[1], 4 );
+	__stvewx( t1z, &v->tangents[1], 8 );
+}
+
+/*
+============
 DeriveTangent
 
 	Adds the triangle's normal and tangents to its three vertices and sets its plane.
@@ -3796,53 +3845,35 @@ ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDr
 	__vector4 zero = __vzero();
 	__declspec( align( 16 ) ) unsigned int signMask[4] = { 0x80000000, 0x80000000, 0x80000000, 0x80000000 };
 
-	__vector4 a0 = __lvx( a, 0 );
-	__vector4 a1 = __lvx( (byte *)a + 16, 0 );
-	__vector4 a2 = __lvx( (byte *)a + 32, 0 );
-	__vector4 a3 = __lvx( (byte *)a + 48, 0 );
+	__vector4 aXyz, aSt, aNormal, aTangent0, aTangent1;
+	LoadDrawVert( a, aXyz, aSt, aNormal, aTangent0, aTangent1 );
+	__vector4 bXyz, bSt, bNormal, bTangent0, bTangent1;
+	LoadDrawVert( b, bXyz, bSt, bNormal, bTangent0, bTangent1 );
+	__vector4 cXyz, cSt, cNormal, cTangent0, cTangent1;
+	LoadDrawVert( c, cXyz, cSt, cNormal, cTangent0, cTangent1 );
 
-	__vector4 b0 = __lvx( b, 0 );
-	__vector4 b1 = __lvx( (byte *)b + 16, 0 );
-	__vector4 b2 = __lvx( (byte *)b + 32, 0 );
-	__vector4 b3 = __lvx( (byte *)b + 48, 0 );
-
-	__vector4 c0 = __lvx( c, 0 );
-	__vector4 c1 = __lvx( (byte *)c + 16, 0 );
-	__vector4 c2 = __lvx( (byte *)c + 32, 0 );
-	__vector4 c3 = __lvx( (byte *)c + 48, 0 );
-
-	__vector4 aSt = __vsldoi( a0, a1, 12 );
-	__vector4 aNormal = __vsldoi( a1, a1, 4 );
-	__vector4 aTangent1 = __vsldoi( a2, a3, 12 );
-	__vector4 bSt = __vsldoi( b0, b1, 12 );
-	__vector4 bNormal = __vsldoi( b1, b1, 4 );
-	__vector4 bTangent1 = __vsldoi( b2, b3, 12 );
-	__vector4 cSt = __vsldoi( c0, c1, 12 );
-	__vector4 cNormal = __vsldoi( c1, c1, 4 );
-	__vector4 cTangent1 = __vsldoi( c2, c3, 12 );
-
-	__vector4 d0 = __vsubfp( b0, a0 );
-	__vector4 d1 = __vsubfp( c0, a0 );
+	__vector4 d0 = __vsubfp( bXyz, aXyz );
+	__vector4 d1 = __vsubfp( cXyz, aXyz );
 	__vector4 s0 = __vsubfp( bSt, aSt );
 	__vector4 s1 = __vsubfp( cSt, aSt );
-
-	// normal
-	__vector4 n = __vmulfp( __vpermwi( d1, 0x63 ), __vpermwi( d0, 0x87 ) );
-	n = __vnmsubfp( __vpermwi( d1, 0x87 ), __vpermwi( d0, 0x63 ), n );
-	n = __vmulfp( n, VecRSqrt( __vmsum3fp( n, n ), zero ) );
-
-	__vector4 dist = __vxor( __vmsum3fp( n, a0 ), __lvx( signMask, 0 ) );
-	VecStore3( n, plane->ToFloatPtr() );
-	__stvewx( dist, plane->ToFloatPtr(), 12 );
 
 	__vector4 s0x = __vspltw( s0, 0 );
 	__vector4 s0y = __vspltw( s0, 1 );
 	__vector4 s1x = __vspltw( s1, 0 );
 	__vector4 s1y = __vspltw( s1, 1 );
 
+	// normal
+	__vector4 n = __vmulfp( __vpermwi( d1, 0x63 ), __vpermwi( d0, 0x87 ) );
+	n = __vnmsubfp( __vpermwi( d1, 0x87 ), __vpermwi( d0, 0x63 ), n );
+	n = __vmulfp( n, VecRSqrt( __vmsum3fp( n, n ), zero ) );
+
 	// area sign bit
 	__vector4 area = __vnmsubfp( s0y, s1x, __vmulfp( s0x, s1y ) );
 	__vector4 sign = __vand( area, __lvx( signMask, 0 ) );
+
+	__vector4 dist = __vxor( __vmsum3fp( n, aXyz ), __lvx( signMask, 0 ) );
+	XMStoreVector3( plane, n );
+	__stvewx( dist, plane, 12 );
 
 	// tangents
 	__vector4 t0 = __vnmsubfp( s0y, d1, __vmulfp( d0, s1y ) );
@@ -3857,24 +3888,18 @@ ID_INLINE void DeriveTangent( idPlane *plane, idDrawVert *a, idDrawVert *b, idDr
 	t1 = __vmulfp( t1, r1 );
 
 	aNormal = __vaddfp( aNormal, n );
-	a2 = __vaddfp( a2, t0 );
+	aTangent0 = __vaddfp( aTangent0, t0 );
 	aTangent1 = __vaddfp( aTangent1, t1 );
 	bNormal = __vaddfp( bNormal, n );
-	b2 = __vaddfp( b2, t0 );
+	bTangent0 = __vaddfp( bTangent0, t0 );
 	bTangent1 = __vaddfp( bTangent1, t1 );
 	cNormal = __vaddfp( cNormal, n );
-	c2 = __vaddfp( c2, t0 );
+	cTangent0 = __vaddfp( cTangent0, t0 );
 	cTangent1 = __vaddfp( cTangent1, t1 );
 
-	VecStore3( aNormal, a->normal.ToFloatPtr() );
-	VecStore3( a2, a->tangents[0].ToFloatPtr() );
-	VecStore3( aTangent1, a->tangents[1].ToFloatPtr() );
-	VecStore3( bNormal, b->normal.ToFloatPtr() );
-	VecStore3( b2, b->tangents[0].ToFloatPtr() );
-	VecStore3( bTangent1, b->tangents[1].ToFloatPtr() );
-	VecStore3( cNormal, c->normal.ToFloatPtr() );
-	VecStore3( c2, c->tangents[0].ToFloatPtr() );
-	VecStore3( cTangent1, c->tangents[1].ToFloatPtr() );
+	StoreDrawVert( a, aNormal, aTangent0, aTangent1 );
+	StoreDrawVert( b, bNormal, bTangent0, bTangent1 );
+	StoreDrawVert( c, cNormal, cTangent0, cTangent1 );
 }
 
 /*
@@ -3997,10 +4022,14 @@ void VPCALL idSIMD_Xenon::DeriveTangents( idPlane *planes, idDrawVert *verts, co
 
 	if ( numIndexes > 9 ) {
 		for ( i = 0; i < 9; i += 3 ) {
-			__dcbt( 0, &verts[indexes[i+0]] );
-			__dcbt( 0, &verts[indexes[i+1]] );
-			__dcbt( 0, &verts[indexes[i+2]] );
+			int i0 = indexes[i+0];
+			int i1 = indexes[i+1];
+			int i2 = indexes[i+2];
+			__dcbt( 0, &verts[i0] );
+			__dcbt( 0, &verts[i1] );
+			__dcbt( 0, &verts[i2] );
 		}
+		idPlane *plane = planes;
 		for ( i = 0; i < numIndexes - 9; i += 3 ) {
 			// the indexes, a cache line ahead
 			if ( ( (unsigned int)&indexes[i+12] & 127 ) == 0 ) {
@@ -4015,22 +4044,35 @@ void VPCALL idSIMD_Xenon::DeriveTangents( idPlane *planes, idDrawVert *verts, co
 			__dcbt( 0, &verts[indexes[i+9]] );
 			__dcbt( 0, &verts[indexes[i+10]] );
 			__dcbt( 0, &verts[indexes[i+11]] );
-			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
-			planes++;
+			int i0 = indexes[i+0];
+			int i1 = indexes[i+1];
+			int i2 = indexes[i+2];
+			DeriveTangent( plane, &verts[i0], &verts[i1], &verts[i2] );
+			plane++;
 		}
 		for ( i = numIndexes - 9; i < numIndexes; i += 3 ) {
-			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
-			planes++;
+			int i0 = indexes[i+0];
+			int i1 = indexes[i+1];
+			int i2 = indexes[i+2];
+			DeriveTangent( plane, &verts[i0], &verts[i1], &verts[i2] );
+			plane++;
 		}
 	} else {
 		for ( i = 0; i < numIndexes; i += 3 ) {
-			__dcbt( 0, &verts[indexes[i+0]] );
-			__dcbt( 0, &verts[indexes[i+1]] );
-			__dcbt( 0, &verts[indexes[i+2]] );
+			int i0 = indexes[i+0];
+			int i1 = indexes[i+1];
+			int i2 = indexes[i+2];
+			__dcbt( 0, &verts[i0] );
+			__dcbt( 0, &verts[i1] );
+			__dcbt( 0, &verts[i2] );
 		}
+		idPlane *plane = planes;
 		for ( i = 0; i < numIndexes; i += 3 ) {
-			DeriveTangent( planes, &verts[indexes[i+0]], &verts[indexes[i+1]], &verts[indexes[i+2]] );
-			planes++;
+			int i0 = indexes[i+0];
+			int i1 = indexes[i+1];
+			int i2 = indexes[i+2];
+			DeriveTangent( plane, &verts[i0], &verts[i1], &verts[i2] );
+			plane++;
 		}
 	}
 }
