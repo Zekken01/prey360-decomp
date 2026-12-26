@@ -598,7 +598,10 @@ void HH_DeformWindBlast( const viewDef_t *view, const renderEntity_t *ent, srfTr
 	idMat3 mat;
 	float strength = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM1];
 	float amount = ent->shaderParms[SHADERPARM_ANY_DEFORM_PARM2];
-	float height = ent->bounds[1].LengthFast();
+	// retail names four values more than the 2006 Mac source: any four give the same code. maxs is in the Windows source,
+	// phase, sway and offset are a guess
+	const idVec3 &maxs = ent->bounds[1];
+	float height = maxs.LengthFast();
 
 	mat = mat3_identity;
 	float freq = amount * 7.5;
@@ -608,16 +611,19 @@ void HH_DeformWindBlast( const viewDef_t *view, const renderEntity_t *ent, srfTr
 		}
 	}
 
-	float gust = ( idMath::Sin( freq * tr.frameShaderTime ) + strength ) * 5.5f;
+	float phase = freq * tr.frameShaderTime;
+	float sway = idMath::Sin( phase );
+	float gust = ( sway + strength ) * 5.5f;
 
 	for ( int i = 0; i < tri->numVerts; i++ ) {
 		idVec3 v;
 		v = tri->verts[i].xyz;
 		float len = v.NormalizeFast();
 		tri->verts[i].xyz *= mat;
+		float offset = len / height * gust;
 		idVec3 push;
 		push.Zero();
-		push.x = len / height * gust;
+		push.x = offset;
 		tri->verts[i].xyz += push;
 	}
 }
