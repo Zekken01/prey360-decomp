@@ -827,7 +827,7 @@ vxPak::PrecacheImage
 bool vxPak::PrecacheImage( CVenomPakEntry *file ) {
 	if ( file->category == 1 ) {
 		idStr ext;
-		idStr name = file->name;
+		idStr name = file->GetName();
 
 		name.ExtractFileExtension( ext );
 		if ( ext == "tga" || ext == "dds" || ext == "gbg" ) {
@@ -1270,25 +1270,25 @@ int vxPak::ListFiles( const char *directory, const char *extension, idStrList &l
 
 	for ( i = 0; i < files0.Num(); i++ ) {
 		CVenomPakEntry *file = files0[i];
-		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
 	for ( i = 0; i < files1.Num(); i++ ) {
 		CVenomPakEntry *file = files1[i];
-		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
 	for ( i = 0; i < files2.Num(); i++ ) {
 		CVenomPakEntry *file = files2[i];
-		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
 	for ( i = 0; i < files3.Num(); i++ ) {
 		CVenomPakEntry *file = files3[i];
-		if ( file->name.Find( extension, false ) != -1 && file->name.Find( directory, false ) != -1 ) {
+		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
