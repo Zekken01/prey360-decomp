@@ -455,19 +455,19 @@ __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
 	b1 = __vor( b1, __lvlx( (void *)&b[1], 0 ) );
 	b0 = __vand( b0, __lvx( mask, 0 ) );
 	b1 = __vand( b1, __lvx( mask, 0 ) );
+	__vector4 sum = __vaddfp( b0, b1 );
 	__vector4 vPlane = __lvrx( (void *)&plane, 16 );
 	vPlane = __vor( vPlane, __lvlx( (void *)&plane, 0 ) );
 
-	// center and extents, times the plane
-	__vector4 center = __vaddfp( b0, b1 );
-	b1 = __vmulfp( b1, vPlane );
-	center = __vmaddfp( half, center, pointW );
+	// center and extents, times the plane; that the sum comes before the plane and that every value has its own name is inferred
+	__vector4 maxPlane = __vmulfp( b1, vPlane );
+	__vector4 center = __vmaddfp( half, sum, pointW );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
-	b1 = __vnmsubfp( center, vPlane, b1 );
+	__vector4 ext = __vnmsubfp( center, vPlane, maxPlane );
 	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
-	b1 = __vandc( b1, signMask );
-	__vector4 d2 = __vmsum3fp( b1, one );
+	__vector4 extents = __vandc( ext, signMask );
+	__vector4 d2 = __vmsum3fp( extents, one );
 
 	__vector4 vZero = __vspltisw( 0 );
 	__vector4 dMax = __vaddfp( d1, d2 );
@@ -475,8 +475,8 @@ __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
 	__vector4 front = __vcmpgtfp( dMin, vZero );
 	__vector4 back = __vcmpgtfp( vZero, dMax );
 	__vector4 dist = __vsel( vZero, dMax, back );
-	dist = __vsel( dist, dMin, front );
-	return *(float *)&dist;
+	__vector4 result = __vsel( dist, dMin, front );
+	return *(float *)&result;
 }
 #endif
 
