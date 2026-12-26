@@ -614,3 +614,12 @@ void idCollisionModelManagerLocal::VenomAddName( const idStr &name ) {
 		xenonNames += "\n";
 	}
 }
+
+/*
+================
+idCollisionModelManagerLocal::VenomFreeMap
+================
+*/
+void idCollisionModelManagerLocal::VenomFreeMap( void ) {
+	FreeMap();
+}

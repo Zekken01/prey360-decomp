@@ -336,7 +336,7 @@ public:
 	virtual void			VenomAddName( const idStr &name );	// overloads: MSVC puts this one second
 	virtual void			VenomAddName( const char *name ) { VenomAddName( idStr( name ) ); }
 	virtual idStr *			VenomGetNames( void ) { return &xenonNames; }
-	virtual void			VenomFreeMap( void ) { FreeMap(); }
+	virtual void			VenomFreeMap( void );
 #endif
 
 	//HUMANHEAD rww
