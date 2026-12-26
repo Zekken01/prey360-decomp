@@ -546,6 +546,17 @@ void idRenderModelStatic::LoadModel() {
 
 /*
 ================
+idRenderModelStatic::PurgePrecompressed
+
+HUMANHEAD: written from the Mac binary
+================
+*/
+void idRenderModelStatic::PurgePrecompressed() {
+	DeletePPM( name );
+}
+
+/*
+================
 idRenderModelStatic::InitEmpty
 ================
 */
@@ -2557,15 +2568,4 @@ bool idRenderModelStatic::FindSurfaceWithId( int id, int &surfaceNum ) {
 		}
 	}
 	return false;
-}
-
-/*
-================
-idRenderModelStatic::PurgePrecompressed
-
-HUMANHEAD: written from the Mac binary
-================
-*/
-void idRenderModelStatic::PurgePrecompressed() {
-	DeletePPM( name );
 }
