@@ -55,10 +55,6 @@ void hhKeyWindow::SetBindWindow( idWindow *win ) {
 	bindWindow = win;
 }
 
-void hhKeyWindow::Draw( int time, float x, float y ) {
-	idWindow::Draw( time, x, y );
-}
-
 
 bool hhKeyWindow::ParseInternalVar( const char *_name, idParser *src ) {
 	if ( idStr::Icmp( _name, "pressedImage" ) == 0 ) {
@@ -96,6 +92,10 @@ hhKeyWindow::hhKeyWindow( idUserInterfaceLocal *g ) : idWindow( g ) {
 }
 
 hhKeyWindow::~hhKeyWindow() {
+}
+
+void hhKeyWindow::Draw( int time, float x, float y ) {
+	idWindow::Draw( time, x, y );
 }
 
 void hhKeyWindow::SetMatColor( idVec4 color ) {
