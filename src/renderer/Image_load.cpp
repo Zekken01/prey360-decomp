@@ -2546,7 +2546,7 @@ void idImage::PurgeImage() {
 				d3dLoaded = false;
 				switch ( shareMode ) {
 				case 0:
-					DecShareCount();
+					shareCount--;
 					break;
 				case 1:
 					if ( sharedImage ) {
@@ -3115,18 +3115,11 @@ void idImage::SetClassification( int tag ) {
 }
 
 #ifdef _XENON
-/*
-==================
-idImage::ReleaseSharedTextures / DecShareCount / ShareTextures
-
-XENON: images with the same source share one set of D3D textures; the owner counts its borrowers.
-==================
-*/
 __declspec( noinline )	// XENON: retail keeps the calls; the source form is a guess
 void idImage::ReleaseSharedTextures() {
 	switch ( shareMode ) {
 	case 0:
-		DecShareCount();
+		shareCount--;
 		break;
 	case 1:
 		if ( sharedImage ) {
@@ -3140,6 +3133,13 @@ void idImage::DecShareCount() {
 	shareCount--;
 }
 
+/*
+==================
+idImage::ShareTextures / ReleaseSharedTextures
+
+XENON: images with the same source share one set of D3D textures; the owner counts its borrowers.
+==================
+*/
 void idImage::ShareTextures( idImage *source ) {
 	if ( shareMode == 0 ) {
 		return;
