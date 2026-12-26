@@ -1843,8 +1843,7 @@ void idWindow::Time() {
 	}
 
 	if ( timeLine == -1 ) {
-		int now = gui->GetTime();
-		timeLine = now;
+		timeLine = gui->GetTime();
 	}
 
 #ifndef _XENON
@@ -1857,7 +1856,7 @@ void idWindow::Time() {
 			if ( timeLineEvents[i]->pending && gui->GetTime() - timeLine >= timeLineEvents[i]->time ) {
 				timeLineEvents[i]->pending = false;
 #ifdef _XENON
-				if ( noTime == false ) {
+				if ( !noTime ) {
 					RunScriptList( timeLineEvents[i]->event );
 				}
 #else
@@ -1867,10 +1866,12 @@ void idWindow::Time() {
 		}
 	}
 	if ( gui->Active() ) {
+#ifndef _XENON
 		gui->GetPendingCmd() += cmd;
-#ifdef _XENON
+#else
+		gui->AddPendingCmd( cmd );
 		if ( cmd.Length() ) {
-			gui->GetPendingCmd() += ";";
+			gui->AddPendingCmd( ";" );
 		}
 #endif
 	}

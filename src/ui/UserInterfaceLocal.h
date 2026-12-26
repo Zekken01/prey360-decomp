@@ -102,6 +102,11 @@ public:
 	void						RecurseClearBindWindows( idWindow *window );	// HUMANHEAD
 	idStr						&GetPendingCmd() { return pendingCmd; };
 	idStr						&GetReturnCmd() { return returnCmd; };
+#ifdef _XENON
+	// XENON: retail's operand order in idWindow::Time shows an inline function around the append. Name UNVERIFIED
+	ID_INLINE void				AddPendingCmd( const idStr &cmd ) { GetPendingCmd() += cmd; }
+	ID_INLINE void				AddPendingCmd( const char *cmd ) { GetPendingCmd() += cmd; }
+#endif
 	float						GetTranslation() const { return translation; }	// HUMANHEAD
 
 private:
