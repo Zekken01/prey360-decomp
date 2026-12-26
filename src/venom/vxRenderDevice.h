@@ -199,7 +199,6 @@ public:
 	D3DVertexShader * &	GetVertexShader( int index ) { return vertexShaders[index]; }
 	D3DPixelShader * &	GetPixelShader( int index ) { return pixelShaders[index]; }
 	idVec4 &			GetVertexConstant( int index ) { return vertexConstants[index]; }
-	idVec4 &			GetPixelConstant( int index ) { return pixelConstants[index]; }
 	D3DVertexShader *	GetVideoVertexShader( void ) const { return videoVertexShader; }
 	D3DPixelShader *	GetVideoPixelShader( void ) const { return videoPixelShader; }
 	class vxVideoTexture *	GetVideoTexture( void ) const { return videoTexture; }
@@ -308,10 +307,12 @@ public:
 	static int			MipLevels( const idImage *image, int width, int height );	// 0x82749B30
 	bool				DumpCubeTexture( idImage *image );	// 0x82749838
 	void				SetScreenStates( void );			// inlined in the loading screens
-						// keeps a vertex shader constant until the caller sends them together. Name UNVERIFIED
-	void				SetVertexConstant( int index, const float *data ) { for ( int i = 0; i < 4; i++ ) { vertexConstants[index][i] = data[i]; } }
+						// these keep constants until the caller sends them together; the size is only known behind the inlining, which gives
+						// retail's word copies. Names UNVERIFIED
+	void				SetVertexConstants( int index, const float *data, int count ) { memcpy( &vertexConstants[index], data, count * sizeof( idVec4 ) ); }
+	void				SetPixelConstants( int index, const float *data, int count ) { memcpy( &pixelConstants[index], data, count * sizeof( idVec4 ) ); }
 	void				SetPixelShaderConstant( int index, const float *data, int count );	// 0x8274C2B0: UNVERIFIED name
-						// these upload what SetVertexConstant and GetPixelConstant have collected. Names UNVERIFIED
+						// these upload what SetVertexConstants and SetPixelConstants have collected. Names UNVERIFIED
 	void				SendPixelConstants( void );							// 0x8274C290: the first three
 	void				SendVertexConstants( int index, int count );		// 0x8274C318
 	void				SetVertexShaderConstant( int index, const float *data, int count );	// 0x8274C358

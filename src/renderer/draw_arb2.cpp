@@ -77,24 +77,6 @@ static void GL_SelectTextureNoClient( int unit ) {
 }
 #endif
 
-#ifdef _XENON
-/*
-==================
-XenonCopyConstant
-
-XENON: copies a constant as four words. Retail has it inlined; the name is UNVERIFIED.
-==================
-*/
-ID_INLINE void XenonCopyConstant( idVec4 &constant, const idVec4 &value ) {
-	int *to = (int *)constant.ToFloatPtr();
-	const int *from = (const int *)value.ToFloatPtr();
-	to[0] = from[0];
-	to[1] = from[1];
-	to[2] = from[2];
-	to[3] = from[3];
-}
-#endif
-
 /*
 ==================
 RB_ARB2_DrawInteraction
@@ -103,12 +85,12 @@ RB_ARB2_DrawInteraction
 #ifdef _XENON
 void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 	// load all the vertex program parameters
-	XenonCopyConstant( renderDevice.GetVertexConstant( PP_LIGHT_ORIGIN ), din->localLightOrigin );
-	XenonCopyConstant( renderDevice.GetVertexConstant( PP_VIEW_ORIGIN ), din->localViewOrigin );
-	memcpy( renderDevice.GetVertexConstant( PP_LIGHT_PROJECT_S ).ToFloatPtr(), din->lightProjection[0].ToFloatPtr(), sizeof( din->lightProjection ) );
-	memcpy( renderDevice.GetVertexConstant( PP_BUMP_MATRIX_S ).ToFloatPtr(), din->bumpMatrix[0].ToFloatPtr(), sizeof( din->bumpMatrix ) );
-	memcpy( renderDevice.GetVertexConstant( PP_DIFFUSE_MATRIX_S ).ToFloatPtr(), din->diffuseMatrix[0].ToFloatPtr(), sizeof( din->diffuseMatrix ) );
-	memcpy( renderDevice.GetVertexConstant( PP_SPECULAR_MATRIX_S ).ToFloatPtr(), din->specularMatrix[0].ToFloatPtr(), sizeof( din->specularMatrix ) );
+	renderDevice.SetVertexConstants( PP_LIGHT_ORIGIN, din->localLightOrigin.ToFloatPtr(), 1 );
+	renderDevice.SetVertexConstants( PP_VIEW_ORIGIN, din->localViewOrigin.ToFloatPtr(), 1 );
+	renderDevice.SetVertexConstants( PP_LIGHT_PROJECT_S, din->lightProjection[0].ToFloatPtr(), 4 );
+	renderDevice.SetVertexConstants( PP_BUMP_MATRIX_S, din->bumpMatrix[0].ToFloatPtr(), 2 );
+	renderDevice.SetVertexConstants( PP_DIFFUSE_MATRIX_S, din->diffuseMatrix[0].ToFloatPtr(), 2 );
+	renderDevice.SetVertexConstants( PP_SPECULAR_MATRIX_S, din->specularMatrix[0].ToFloatPtr(), 2 );
 
 	static const float zeroOne[4] = { 0, 1, 0, 0 };
 	static const float oneZero[4] = { 1, 0, 0, 0 };
@@ -116,21 +98,21 @@ void	RB_ARB2_DrawInteraction( const drawInteraction_t *din ) {
 
 	switch ( din->vertexColor ) {
 	case SVC_IGNORE:
-		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, zeroOne );
+		renderDevice.SetVertexConstants( PP_COLOR_MODULATE, zeroOne, 1 );
 		break;
 	case SVC_MODULATE:
-		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, oneZero );
+		renderDevice.SetVertexConstants( PP_COLOR_MODULATE, oneZero, 1 );
 		break;
 	case SVC_INVERSE_MODULATE:
-		renderDevice.SetVertexConstant( PP_COLOR_MODULATE, negOneOne );
+		renderDevice.SetVertexConstants( PP_COLOR_MODULATE, negOneOne, 1 );
 		break;
 	}
 	renderDevice.SetVertexShaderConstant( PP_LIGHT_ORIGIN, renderDevice.GetVertexConstant( PP_LIGHT_ORIGIN ).ToFloatPtr(), 13 );
 
 	// set the constant colors
-	XenonCopyConstant( renderDevice.GetPixelConstant( 0 ), din->diffuseColor );
-	XenonCopyConstant( renderDevice.GetPixelConstant( 1 ), din->specularColor );
-	XenonCopyConstant( renderDevice.GetPixelConstant( 2 ), din->specularParms );
+	renderDevice.SetPixelConstants( 0, din->diffuseColor.ToFloatPtr(), 1 );
+	renderDevice.SetPixelConstants( 1, din->specularColor.ToFloatPtr(), 1 );
+	renderDevice.SetPixelConstants( 2, din->specularParms.ToFloatPtr(), 1 );
 	renderDevice.SendPixelConstants();
 
 	// set the textures

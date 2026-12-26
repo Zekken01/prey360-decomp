@@ -1546,7 +1546,7 @@ void RB_SetProgramEnvironment( void ) {
 
 	parm[2] = 0;
 	parm[3] = 1;
-	renderDevice.SetVertexConstant( 0, parm );
+	renderDevice.SetVertexConstants( 0, parm, 1 );
 
 	parm[0] = 1;
 	parm[1] = 1;
@@ -1566,7 +1566,7 @@ void RB_SetProgramEnvironment( void ) {
 	parm[1] = backEnd.viewDef->renderView.vieworg[1];
 	parm[2] = backEnd.viewDef->renderView.vieworg[2];
 	parm[3] = 1.0;
-	renderDevice.SetVertexConstant( 1, parm );
+	renderDevice.SetVertexConstants( 1, parm, 1 );
 	renderDevice.SendVertexConstants( 0, 2 );
 }
 #else
@@ -1657,7 +1657,7 @@ void RB_SetProgramEnvironmentSpace( void ) {
 	// set eye position in local space
 	R_GlobalPointToLocal( space->modelMatrix, backEnd.viewDef->renderView.vieworg, *(idVec3 *)parm );
 	parm[3] = 1.0;
-	renderDevice.SetVertexConstant( 5, parm );
+	renderDevice.SetVertexConstants( 5, parm, 1 );
 
 	// we need the model matrix without it being combined with the view matrix
 	// so we can transform local vectors to global coordinates
@@ -1665,17 +1665,17 @@ void RB_SetProgramEnvironmentSpace( void ) {
 	parm[1] = space->modelMatrix[4];
 	parm[2] = space->modelMatrix[8];
 	parm[3] = space->modelMatrix[12];
-	renderDevice.SetVertexConstant( 6, parm );
+	renderDevice.SetVertexConstants( 6, parm, 1 );
 	parm[0] = space->modelMatrix[1];
 	parm[1] = space->modelMatrix[5];
 	parm[2] = space->modelMatrix[9];
 	parm[3] = space->modelMatrix[13];
-	renderDevice.SetVertexConstant( 7, parm );
+	renderDevice.SetVertexConstants( 7, parm, 1 );
 	parm[0] = space->modelMatrix[2];
 	parm[1] = space->modelMatrix[6];
 	parm[2] = space->modelMatrix[10];
 	parm[3] = space->modelMatrix[14];
-	renderDevice.SetVertexConstant( 8, parm );
+	renderDevice.SetVertexConstants( 8, parm, 1 );
 	renderDevice.SendVertexConstants( 5, 4 );
 }
 #else
