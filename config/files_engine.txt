@@ -153,3 +153,4 @@ src/venom/vxSoundCache.cpp
 src/venom/vxAudioHardware.cpp
 build/xdksamples/PeakMeterEffect.cpp
 build/xdksamples/CWavebankStream.cpp
+src/idLib/precompiled.cpp

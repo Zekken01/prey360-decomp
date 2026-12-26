@@ -17,8 +17,10 @@ from findcode import map_functions
 
 def uses(im, a, n):
     """{(instruction, is addi): address} formed with lis and a displacement"""
-    w = struct.unpack('>%dI' % n, im.read(a, 4 * n)); hi = {}; r = {}
+    w = struct.unpack('>%dI' % n, im.read(a, 4 * n)); hi = {}; r = {}; table = False
     for i, x in enumerate(w):
+        table = (table or i > 0 and w[i - 1] == 0x4e800420) and a <= x < a + 4 * n       # a switch's addresses behind its bctr are no code
+        if table: continue
         op, d, s, v = x >> 26, (x >> 21) & 31, (x >> 16) & 31, x & 0xffff
         v -= (v & 0x8000) * 2
         if op == 15 and s == 0: hi[d] = (v << 16) & 0xffffffff; continue

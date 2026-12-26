@@ -53,7 +53,9 @@ LINK_AS = {"venom/vxstats": ("framework", "session_stats"),
            "venom/vxaudiohardware": ("sys/win32", "win_snd"), "sys/win32/win_main": ("sys/win32", "win_i"), "sys/win32/win_qgl": ("sys/win32", "win_i1"),
            "sys/win32/win_shared": ("sys/win32", "win_i2"), "sys/win32/win_init": ("sys/win32", "win_m"),
            "renderer/model_beam_hh": ("renderer", "model_pq"), "ui/translation": ("ui", "ptranslation"), "renderer/tr_hhdeform": ("ui", "~"),
-           "venom/vxsoundwavefile": ("sound", "snd_wavefile"), "venom/vxsoundworld": ("sound", "snd_world")}
+           "venom/vxsoundwavefile": ("sound", "snd_wavefile"),
+           # last: its copies of DOOM_TO_METERS (0x8205CB38) and METERS_TO_DOOM (0x829C6ECC) stand behind vxSoundWorld's data
+           "idlib/precompiled": ("xdksamples", "precompiled"), "venom/vxsoundworld": ("sound", "snd_world")}
 
 
 def link_key(obj):

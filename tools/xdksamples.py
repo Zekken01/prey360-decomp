@@ -22,9 +22,10 @@ import xdk
 OUT = os.path.join(xdk.ROOT, "build", "xdksamples")
 
 PRECOMPILED = '#include "../../src/idlib/precompiled.h"\n#pragma hdrstop\n'
-# <vector> before idlib's strcmp macros. The file therefore does not use the precompiled header and keeps a copy of DOOM_TO_METERS: retail has
-# one behind PeakMeterEffect's constant (0x8205CB4C), where this object's data stands
-PRECOMPILED_STL = "#include <vector>\n" + PRECOMPILED + "#include <xgraphics.h>\n"
+# The wave bank keeps the sample's includes, with idlib's behind them (its strcmp macros must not reach <vector>), and has no precompiled header:
+# retail has copies of DOOM_TO_METERS (0x8205CB4C, behind PeakMeterEffect's constant) and METERS_TO_DOOM (0x829C6364) where this object's data
+# stands, and <vector>'s "unknown" (0x820E7B40) between the tables of xboxmath.h and xgraphics.h
+IDLIB = '#include <xgraphics.h>\n#include "../../src/idlib/precompiled.h"\n'
 
 # file -> [(regex, replacement, how many times it must match)]
 EDITS = {
@@ -45,7 +46,8 @@ EDITS = {
         (r"( +DWORD +m_dwFlags\[ MAX_STREAMVOICE \];\n)", r"\1    BYTE *          m_pPhysicalBuffer;\n", 1),
     ],
     "CWavebankStream.cpp": [
-        (r"#include <xtl\.h>\n#include <AtgUtil\.h>\n", PRECOMPILED_STL, 1),
+        (r"#include <AtgUtil\.h>\n", "", 1),
+        (r'#include "CWavebankStream\.h"\n', lambda m: m.group(0) + IDLIB, 1),
         (r"BYTE g_ReadBuffer\[[^\n]*\n", "", 1),
         (r'ATG::FatalError\( "Error opening Wavebank file\\n" \);(\n\n    // Initialize Read)',
          r'common->Printf( "Error Priming wavebank opening Wavebank file\\n" );\1', 1),

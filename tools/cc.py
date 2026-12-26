@@ -58,11 +58,13 @@ def pch_flags(src, idlib, extra=()):
     head = re.split(rb"^[ \t]*#[ \t]*pragma[ \t]+hdrstop", open(src, "rb").read(), maxsplit=1, flags=re.M)
     if len(head) < 2:
         return []
-    # /Yu skips whatever stands before the pragma: a file with more than the common header there does without
-    # (gamesys/TypeInfo.cpp redefines `private`, three sound files need <vector> first)
-    left = re.sub(rb"/\*.*?\*/|//[^\n]*", b"", head[0], flags=re.S)
-    if re.sub(rb'[ \t]*#[ \t]*include[ \t]*"[^"\n]*precompiled\.h"', b"", left).strip():
-        return []
+    # /Yu skips whatever stands before the pragma. A file with more than the common header there uses a precompiled header of its own, made
+    # from that text: gamesys/TypeInfo.cpp redefines `private` (2005game.vcproj gives it game2.pch), three sound files need <vector> first.
+    # Retail shows it: such a file has no copy of METERS_TO_DOOM (sound.h) and of the C++ library's "bad allocation", as one without has
+    left = re.sub(rb"/\*.*?\*/|//[^\n]*", b"", head[0], flags=re.S).replace(b"\r", b"")
+    left = re.sub(rb'"[^"\n]*precompiled\.h"', lambda m: b'"' + PCH_HEAD.encode() + b'"', left)
+    common = not re.sub(rb'[ \t]*#[ \t]*include[ \t]*"[^"\n]*precompiled\.h"', b"", left).strip()
+    text = '#include "%s"\n' % PCH_HEAD if common else left.decode("latin1").strip() + "\n"
     flags = FLAGS + (["/D__IDLIB__"] if idlib else []) + [x for x in extra if x.startswith("/D")]
     with _pch_lock:
         seen = {}
@@ -70,12 +72,14 @@ def pch_flags(src, idlib, extra=()):
         h = hashlib.md5(" ".join(flags).encode())
         for k in sorted(seen):
             h.update(seen[k])
-        name = ("idlib_" if idlib else "game_") + h.hexdigest()[:16]
+        if not common:
+            h.update(text.encode("latin1"))
+        name = ("idlib_" if idlib else "game_" if common else "own_") + h.hexdigest()[:16]
         pch = os.path.join(PCH_DIR, name + ".pch")
         if not os.path.exists(pch):
             os.makedirs(PCH_DIR, exist_ok=True)
             tmp = os.path.join(PCH_DIR, "%s_%d" % (name, os.getpid()))
-            open(tmp + ".cpp", "w").write('#include "%s"\n#pragma hdrstop\n' % PCH_HEAD)
+            open(tmp + ".cpp", "w").write(text + "#pragma hdrstop\n")
             rc, out = xdk.run("cl", flags + ["/Yc", "/Fp" + tmp + ".pch", "/Fo" + tmp + ".obj", tmp + ".cpp"], cwd=xdk.ROOT, timeout=300)
             if rc:
                 raise SystemExit("precompiled header:\n" + out)
