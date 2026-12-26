@@ -1392,3 +1392,21 @@ function that is left in it uses one. Retail's header gave three more settings: 
 directory with the path of its PDB, and the title ID, which stands in the source through `xtitleidbegin.h`. `tools/pehdr.py` prints both
 headers and section tables. It has not been run yet.
 
+### More about read-only data (2026-12-26)
+
+- **Tables and functions that mention the same strings.** A table with strings puts them before the strings of all functions of its file, last
+  one first, whether it is `static`, `extern`, a class member, local to a function or in a template. A local `const` array that is not `static`
+  mentions them where it stands, in order, but is built on the stack. If a function *before* the table already mentions them, they stand there,
+  in its order. So the level names of `vxStats.cpp` (0x82081A88, in the order of the table) prove a dropped function that mentions them.
+- **Header tables with `__declspec(selectany)`** (`D3DPRIMITIVEVERTEXCOUNT`) stand at the *end* of the strings of the first object that uses them.
+  Retail's stands behind the strings of `tr_render.cpp`: something there uses `DrawPrimitiveUP` without leaving code. The source has it, as an
+  inference, behind the counting in `RB_DrawElementsImmediate`. This also links Direct3D's `draw.obj` before its `shader.obj`, as in retail.
+- **Folded constants.** `/OPT:ICF` also folds equal read-only constants: `static const float` values, the pool constants of the generated code and
+  those of the libraries. Which copy stays depends on all of them together. Retail kept 20.0 and 90.0 of `hhProjectileCrawlerGrenade::
+  Event_Collision_Bounce`, ours keeps the libraries' copies. That says nothing about the source.
+- **Code that is compiled but folded away** still shows in the strings: "Ready" and "Not Ready" in `UpdateTeamScoreboard` (the warmup branch).
+
+### Links on a second machine
+
+`tools/remote.py` runs the test links on a Linux machine with wibo; the result is the same byte for byte except for the time stamp. wibo cannot
+make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` uses the speed: one link tries one arrangement for every file at once.

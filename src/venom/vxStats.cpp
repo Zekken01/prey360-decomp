@@ -414,7 +414,8 @@ struct vxMapContext_t {
 	int					value;
 };
 
-// UNKNOWN: retail has the names in the order of the table, behind those of LearnProjectile
+// UNKNOWN: in the image the names stand behind those of LearnProjectile and in the order of the table. A table alone would put them before
+// the strings of all functions and backwards, so a function between the two, which the linker dropped, mentions them in this order
 static const vxMapContext_t	vxLevelContexts[] = {		// 0x82068318
 	{ "feedingtowera", 0 },
 	{ "roadhouse", 1 },

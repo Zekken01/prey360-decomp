@@ -64,6 +64,18 @@ void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
 			backEnd.pc.c_drawRefVertexes += tri->numVerts;
 		}
 	}
+
+	// XENON: INFERRED. The vertex counts of Direct3D's primitives stand in the image behind the strings of this file, so something in it
+	// that leaves no code draws with DrawPrimitiveUP. This function keeps only the counting; what was behind it is a guess
+	return;
+
+	for ( int i = 0 ; i < tri->numIndexes ; i += 3 ) {
+		idDrawVert v[3];
+		v[0] = tri->verts[ tri->indexes[i + 0] ];
+		v[1] = tri->verts[ tri->indexes[i + 1] ];
+		v[2] = tri->verts[ tri->indexes[i + 2] ];
+		renderDevice.GetDevice()->DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, v, sizeof( idDrawVert ) );
+	}
 }
 #else
 void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {

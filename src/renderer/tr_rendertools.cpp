@@ -31,9 +31,6 @@ If you have questions concerning this license or the applicable additional terms
 
 #include "tr_local.h"
 #include "simplex.h"	// line font definition
-#ifdef _XENON
-#include "../venom/vxRenderDevice.h"
-#endif
 
 #define MAX_DEBUG_LINES			16384
 
@@ -2096,21 +2093,6 @@ void RB_ShowDebugLines( void ) {
 		width = 10;
 	}
 
-#ifdef _XENON
-	// XENON: INFERRED. The linker drops the debug drawing, but the image has the vertex counts of the Direct3D primitives at the place
-	// of this file, and Direct3D's drawing functions are linked before its shader functions: this file draws with DrawPrimitiveUP
-	GL_State( GLS_POLYMODE_LINE );
-	line = rb_debugLines;
-	for ( i = 0 ; i < rb_numDebugLines; i++, line++ ) {
-		idDrawVert v[2];
-		v[0].Clear();
-		v[1].Clear();
-		v[0].xyz = line->start;
-		v[1].xyz = line->end;
-		renderDevice.SetColor( line->rgb[0], line->rgb[1], line->rgb[2], line->rgb[3] );
-		renderDevice.GetDevice()->DrawPrimitiveUP( D3DPT_LINELIST, 1, v, sizeof( idDrawVert ) );
-	}
-#else
 	// draw lines
 	GL_State( GLS_POLYMODE_LINE );//| GLS_DEPTHMASK ); //| GLS_SRCBLEND_ONE | GLS_DSTBLEND_ONE );
 	qglLineWidth( width );
@@ -2149,7 +2131,6 @@ void RB_ShowDebugLines( void ) {
 	qglEnd();
 
 	qglLineWidth( 1 );
-#endif
 	GL_State( GLS_DEFAULT );
 }
 

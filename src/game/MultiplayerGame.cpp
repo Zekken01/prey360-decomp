@@ -506,19 +506,14 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 
 	// if warmup, this draws everyone, otherwise it goes over spectators only
 	// when doing warmup we loop twice to draw ready/not ready first *then* spectators
-#ifndef _XENON
-	for ( k = 0; k < ( gameState == WARMUP ? 2 : 1 ); k++ )
-#endif
-	{
+	const bool warmup = false;	// XENON: INFERRED. "Ready" and "Not Ready" are mentioned here in the image, but no warmup code is left
+	for ( k = 0; k < ( warmup ? 2 : 1 ); k++ ) {
 		for ( i = 0; i < MAX_CLIENTS; i++ ) {
 			ent = gameLocal.entities[ i ];
 			if ( !ent || !ent->IsType( idPlayer::Type ) ) {
 				continue;
 			}
-#ifndef _XENON
-			if ( gameState != WARMUP )
-#endif
-			{
+			if ( !warmup ) {
 				// check he's not covered by ranks already
 				for ( j = 0; j < numRankedPlayers; j++ ) {
 					if ( ent == rankedPlayers[ j ] ) {
@@ -530,8 +525,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 				}
 			}
 			p = static_cast< idPlayer * >( ent );
-#ifndef _XENON
-			if ( gameState == WARMUP ) {
+			if ( warmup ) {
 				if ( k == 0 && p->spectating ) {
 					continue;
 				}
@@ -539,7 +533,6 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 					continue;
 				}
 			}
-#endif
 
 	
 			iline++;
@@ -551,11 +544,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 			} else {
 				playerName = gameLocal.userInfo[ i ].GetString( "ui_name" );
 				playerPortrait = p->GetModelPortraitName(true);
-#ifdef _XENON
-				playerScore = common->GetLanguageDict()->GetString( "#str_04246" );			// "Spectating"
-				playerVisible = true;
-#else
-				if ( gameState == WARMUP ) {
+				if ( warmup ) {
 					if ( p->spectating ) {
 						playerScore = common->GetLanguageDict()->GetString( "#str_04246" );		// "Spectating"
 						playerVisible = true;
@@ -572,7 +561,6 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
 					playerScore = common->GetLanguageDict()->GetString( "#str_04246" );			// "Spectating"
 					playerVisible = true;
 				}
-#endif
 			}
 
 			playerWins = "";

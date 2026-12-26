@@ -3893,26 +3893,27 @@ handles <PROFANITY> tags. Written from the Mac binary.
 =================
 */
 void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int lengthAllocated ) {
+	const char *keyTag = "%KeyBoundTo:";
+	const char *openTag = "<PROFANITY>";
+	const char *closeTag = "</PROFANITY>";
 	const char *profanityReplacement = GetLanguageDict()->GetString( "#str_41028" );
 	idStr search = src;
 	idStr result = src;
 	int pos;
 
-	pos = idStr::FindText( search, "%KeyBoundTo:", false );
+	pos = idStr::FindText( search, keyTag, false );
 	while ( pos != -1 ) {
-		int end = idStr::FindChar( search, '%', pos + idStr::Length( "%KeyBoundTo:" ) );
+		int end = idStr::FindChar( search, '%', pos + idStr::Length( keyTag ) );
 		idStr token = result.Mid( pos, end - pos + 1 );
 		idStr binding = token;
-		binding.StripLeading( "%KeyBoundTo:" );
+		binding.StripLeading( keyTag );
 		binding.StripTrailing( '%' );
 		const char *keys = idKeyInput::KeysFromBinding( binding );
 		result.Replace( token, keys );
 		search.Replace( token, keys );
-		pos = idStr::FindText( search, "%KeyBoundTo:", false );
+		pos = idStr::FindText( search, keyTag, false );
 	}
 
-	const char *openTag = "<PROFANITY>";
-	const char *closeTag = "</PROFANITY>";
 	pos = idStr::FindText( search, openTag, true );
 	while ( pos != -1 ) {
 		int end = idStr::FindText( search, closeTag, true );
