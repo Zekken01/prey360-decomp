@@ -140,7 +140,7 @@ public:
 	void				OnProfileSettingChanged( void );		// retail has five empty handlers at 0x827D38D8..0x827D38F8;
 	void				OnMuteListChanged( void );				// the switch matches retail with these four; the fifth is UNKNOWN
 	void				OnVoiceChatAway( void );
-	void				OnXMPStateChanged( void );
+	void				OnContentInstalled( void );
 	int					GameTypeIndex( const char *gameType );	// 0x827D4000: SinglePlayer 0 .. Team DM 3, -1 if unknown
 	const char *		MapName( int map );				// 0x827D4068
 	int					MapIndex( const char *map );	// 0x827D4828: the reverse; -1 if unknown. UNVERIFIED name

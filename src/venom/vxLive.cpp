@@ -809,8 +809,8 @@ void vxLive::ProcessNotifications( void ) {
 			case XN_LIVE_INVITE_ACCEPTED:
 				OnInviteAccepted( param );
 				break;
-			case XN_XMP_STATECHANGED:
-				OnXMPStateChanged();
+			case XN_LIVE_CONTENT_INSTALLED:	// or another message between XN_LIVE_INVITE_ACCEPTED and XN_LIVE_VOICECHAT_AWAY: a guess
+				OnContentInstalled();
 				break;
 			case XN_LIVE_VOICECHAT_AWAY:
 				OnVoiceChatAway();

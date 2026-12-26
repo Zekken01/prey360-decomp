@@ -1935,10 +1935,10 @@ byte vxLive::InLobby( void ) {
 
 /*
 ===========
-vxLive::OnXMPStateChanged
+vxLive::OnContentInstalled
 ===========
 */
-void vxLive::OnXMPStateChanged( void ) {
+void vxLive::OnContentInstalled( void ) {
 }
 
 /*
