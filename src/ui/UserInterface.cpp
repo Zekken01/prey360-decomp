@@ -70,6 +70,24 @@ void idUserInterfaceManagerLocal::GetMouseState( int *x, int *y, int *button, bo
 	usercmdGen->MouseState( x, y, button, down );
 }
 
+/*
+===================
+idUserInterfaceManagerLocal::SetDebuggerInteractive
+===================
+*/
+void idUserInterfaceManagerLocal::SetDebuggerInteractive( bool interactive ) {
+	debuggerInteractive = interactive;
+}
+
+/*
+===================
+idUserInterfaceManagerLocal::DebuggerInteractive
+===================
+*/
+bool idUserInterfaceManagerLocal::DebuggerInteractive() {
+	return debuggerInteractive;
+}
+
 void idUserInterfaceManagerLocal::Touch( const char *name ) {
 	idUserInterface *gui = Alloc();
 	gui->InitFromFile( name );
@@ -346,24 +364,6 @@ idUserInterface *idUserInterfaceManagerLocal::FindGui( const char *qpath, bool a
 		}
 	}
 	return NULL;
-}
-
-/*
-===================
-idUserInterfaceManagerLocal::SetDebuggerInteractive
-===================
-*/
-void idUserInterfaceManagerLocal::SetDebuggerInteractive( bool interactive ) {
-	debuggerInteractive = interactive;
-}
-
-/*
-===================
-idUserInterfaceManagerLocal::DebuggerInteractive
-===================
-*/
-bool idUserInterfaceManagerLocal::DebuggerInteractive() {
-	return debuggerInteractive;
 }
 
 #ifndef _XENON	// XENON: no render demos
