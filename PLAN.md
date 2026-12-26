@@ -1444,10 +1444,33 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - **One inline function for the pair of calls** that switches something on and off keeps the last call out of line, as in retail
   (`RB_SetPolygonOffset`). A copy with a count (`SetVertexConstants`) gives word copies where a fixed size does not.
 
+### Order of functions: what small test programs showed (2026-12-26)
+
+- Inline functions of a .cpp file, and of headers outside the precompiled one, are visited after the ordinary functions of the object, last definition
+  first. A helper that has to be ready early therefore stands behind its users.
+- Inline functions from the precompiled header, templates and generated functions come before the ordinary ones.
+- An inline function that several objects share belongs to the first object in link order, which is visited last: even an accessor such as
+  `ToFloatPtr()` or `operator[]` can cost its user a round.
+- Functions packaged one by one follow the order of the includes and of the class body.
+- A function that a live function mentions stays in the image, even if it is empty or inlined everywhere. The tiny functions of retail are calls
+  that id's code makes and that do nothing here (`ValidatePureServerChecksums`, `Sys_DoPreferences`, `GL_CheckErrors` and others).
+- `tools/codealign.py` compares the order of all functions by code alone. After this work 5 of our own functions with a name stand elsewhere.
+
+### Variables: how the last ones came to their place
+
+- Data goes in link order; a small variable takes the first gap that fits. So look for one missing or misplaced variable before the first shift:
+  `nextChannel` (a file static, not a function static) explained the whole group from 0x82994AC0 to 0x829963E0.
+- A function's static variable stands behind the type descriptors, its static constants among its strings.
+- An object without a precompiled header keeps every header constant. One with a precompiled header keeps only those it mentions.
+- Retail holds data of files that have no code there: the variables of `preyengine/lwo_export.cpp` behind `tr_hhdeform`.
+- `tools/datacheck.py` compares the contents of the initialised data word by word.
+
 ### Open points for the final image
 
-- `METERS_TO_DOOM` (sound.h) stands three times in retail's writable data, four times in ours, while `DOOM_TO_METERS` stands five times in both. One
-  of `vxSoundCache`, `vxSoundEmitter` and `CWavebankStream` is set up differently. The 4 bytes move 172 variables from 0x829C6368 on.
-- `gui_filter_password`, `gui_filter_players` and `gui_filter_gameType` stand in retail's strings at the place of
-  `idAsyncClient::GetNETServers`; ours has them later. Keeping id's lines behind a `return` there breaks the main menu handler.
-- `WriteTGA`, `IsCompressedFormat` and `SwapShort` need a caller that is not known.
+- `WriteTGA`, `IsCompressedFormat` and `SwapShort` need a mention that is not known; about 20 functions of one instruction as well (0x82740740,
+  0x82740EE0, 0x82746598 to 0x82746848, 0x82752EB0, 0x82759E20, 0x827A6098, 0x827BDFC0, 0x827CF2B8, 0x827F1010, 0x8284F7C0, 0x828B77F0).
+- `idImageManager::AllocImage`, `SetRenderView` and `idAASLocal::GetSettings` stand one round off.
+- Strings: the level names of `vxStats` (a dropped function mentions them first), `cameraTarget` (first in Cinematic.obj), a name table of 36 bytes at
+  0x82068204 that belongs to vxLive.
+- Which of several equal copies the linker keeps in Microsoft's libraries changes from build to build.
+- The result has never been run.
