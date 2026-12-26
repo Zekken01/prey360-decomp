@@ -1015,11 +1015,12 @@ register of the parameter is still loaded at every call, which is how to find th
 functions, so it is library code and not Prey's. The other `std::` functions on the list lie in the link-time block and are
 Prey's copies.
 
-### Callers that are gone
+### Tests on a parameter that every caller seems to pass as a constant
 
-`vxPlayerList::SetTalking` and `vxPakMap::AddFile( const char *, unsigned int )` keep tests in retail that our linker drops,
-because every call left in retail passes constants. The linker looks at all callers before `/OPT:REF` removes unused functions,
-so retail's source had one more caller, with a variable, in a function that was then removed. It cannot be recovered.
+`vxPlayerList::SetTalking` and `vxPakMap::AddFile( const char *, unsigned int )` keep tests in retail although every call passes constants.
+The linker keeps such a test if one call passes something that it learns to be constant only later: a parameter of an inline helper, the
+return value of a function, or a variable that was tested with `== 1` just before the call. Literals, enums, `static const` and `cat++`
+count as constant at once. Both functions match since their callers do that (2026-12-26). Before, this section said they could not be recovered.
 
 ### What address masking hides, and the initialiser table
 
@@ -1418,3 +1419,20 @@ headers and section tables. It has not been run yet.
 
 `tools/remote.py` runs the test links on a Linux machine with wibo; the result is the same byte for byte except for the time stamp. wibo cannot
 make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` uses the speed: one link tries one arrangement for every file at once.
+
+### What closed twenty functions in one day (2026-12-26)
+
+- **Accessors.** An inline getter used everywhere (`GetName()`, `GetSize()`, `GetLocalRow()`), an implicit `idStr` conversion instead of
+  `.c_str()`, a setter like `SetName( "..." )`, or a reference instead of a copy moves operands that dozens of additional locals do not. The
+  counts "needs n more names" were misleading. Change all uses at once: one alone often shows nothing.
+- **Lines written out by hand that are a call.** Look for stores in another order than ours, for the same few lines in two functions, and for
+  the functions `tools/dropped.py` lists. `SetColorMask` closed `LoadingScreenThread` this way.
+- **`this` or the global.** When a function gets a new caller, its own copy may stop using the global `renderDevice`; name the global in it.
+- **`void`.** If all operations match but the registers are odd, the function may return nothing (`Sys_ReturnGamepadEvent`).
+- **Real errors hid behind small differences:** swapped portal origins in `ResolveOrigin`, a wrong trace mask in `DetermineAimAxis`, the wrong
+  clock in the loading screens, `memset` for `XMemSet`. `tools/bigconst.py`, `tools/libcalls.py` and `tools/memcalls.py` now find such cases.
+- **`static ID_INLINE`** leaves a copy of the function in the image, plain `ID_INLINE` does not.
+- **Many clones in one link** change what is inlined in large functions; check that the unchanged clone still scores like the original.
+- **Vector code:** the order in the source decides everything; load and shift one vertex completely before the next, read indexes into `int`
+  variables first (`DeriveTangents`).
+- **A loop that constructs a small local array** is unrolled unless the element's constructor contains control flow that disappears late.
