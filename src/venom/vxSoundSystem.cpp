@@ -829,171 +829,6 @@ idSoundWorld *vxSoundSystem::GetPlayingSoundWorld( void ) {
 	return currentSoundWorld;
 }
 
-void SoundFX_LowpassFast::SetParms( float p1, float p2, float p3 ) {
-	float c;
-
-	// set the vars
-	freq = p1;
-	res = p2;
-
-	// precompute the coefs
-	c = 1.0 / idMath::Tan( idMath::PI * freq / 44100 );
-
-	// compute coefs
-	a1 = 1.0 / ( 1.0 + res * c + c * c );
-	a2 = 2* a1;
-	a3 = a1;
-
-	b1 = 2.0 * ( 1.0 - c * c) * a1;
-	b2 = ( 1.0 - res * c + c * c ) * a1;
-}
-
-/*
-===================
-CleanSoundName
-
-Lower case, forward slashes and no extension. (name UNVERIFIED)
-===================
-*/
-void CleanSoundName( const char *soundName, char *name, int size ) {
-	int		extension = -1;
-	int		i;
-	for ( i = 0; i < size; i++ ) {
-		if ( !soundName[i] ) {
-			break;
-		}
-		int c = soundName[i];
-		if ( c == '\\' ) {
-			name[i] = '/';
-		} else if ( c == '.' ) {
-			name[i] = '.';
-			extension = i;
-		} else {
-			name[i] = idStr::ToLower( c );
-		}
-	}
-	if ( extension != -1 ) {
-		name[extension] = '\0';
-		return;
-	}
-	name[i] = '\0';
-}
-
-/*
-===================
-vxSoundSystem::GetSubNameFromIndex
-
-HUMANHEAD: written from the Mac binary; the index is 1-based
-===================
-*/
-const char *vxSoundSystem::GetSubNameFromIndex( int subIndex ) {
-	return "";
-}
-
-/*
-===================
-vxSoundSystem::GetSubtitle
-
-HUMANHEAD: written from the Mac binary; both indexes are 1-based
-===================
-*/
-soundSub_t *vxSoundSystem::GetSubtitle( int subIndex, int subNum ) {
-	return &subtitleList[subIndex-1].subList[subNum-1];
-}
-
-/*
-===================
-vxSoundSystem::BeginLevelLoad
-===================
-*/
-
-void vxSoundSystem::BeginLevelLoad( bool reloadingSameMap ) {
-	if ( reloadingSameMap ) {	// HUMANHEAD: keep sounds when reloading the same map
-		return;
-	}
-	if ( !isInitialized ) {
-		return;
-	}
-	soundCache->BeginLevelLoad();
-	
-}
-
-/*
-===================
-vxSoundSystem::SetSubtitleData
-
-HUMANHEAD: written from the Mac binary; indexes are 1-based
-===================
-*/
-void vxSoundSystem::SetSubtitleData( int subIndex, int subNum, const char *subText, float subTime, int subChannel ) {
-	subNum--;	// HUMANHEAD: 1-based
-	idList<soundSub_t> &subs = subtitleList[subIndex-1].subList;
-	soundSub_t blank;
-	memset( &blank, 0, sizeof( blank ) );
-	while ( subs.Num() <= subNum ) {
-		subs.Append( blank );
-	}
-	subs[subNum].subText = subText;
-	subs[subNum].subTime = subTime;
-	subs[subNum].subChannel = subChannel;
-}
-
-/*
-===================
-vxSoundSystem::EndLevelLoad
-===================
-*/
-void vxSoundSystem::EndLevelLoad( const char *mapstring ) {
-	if ( !isInitialized ) {
-		return;
-	}
-	soundCache->EndLevelLoad( mapstring );
-
-	idStr efxname( "efxs/" );
-	idStr mapname( mapstring );
-
-	mapname.SetFileExtension( ".efx" );
-	mapname.StripPath();
-	efxname += mapname;
-
-	common->Printf("sound: missing %s\n", efxname.c_str() );
-}
-
-/*
-===================
-vxSoundSystem::GetSubtitleIndex
-
-HUMANHEAD: written from the Mac binary. Returns the 1-based index of the
-subtitle list for a sound, adding an empty one the first time a sound is seen.
-Sounds are keyed by lower case path without extension.
-===================
-*/
-int vxSoundSystem::GetSubtitleIndex( const char *soundName ) {
-	char	name[1024];
-	int		i;
-
-	CleanSoundName( soundName, name, sizeof( name ) );
-
-	int key = subtitleHash.GenerateKey( name, false );
-	for ( i = subtitleHash.First( key ); i >= 0; i = subtitleHash.Next( i ) ) {
-		if ( !idStr::Icmp( subtitleList[i].soundName, name ) ) {
-			return i + 1;
-		}
-	}
-
-	soundSubtitleList_t newList;
-	newList.soundName = soundName;
-	i = subtitleList.Append( newList );
-	subtitleHash.Add( key, i );
-	return i + 1;
-}
-
-/*
-============================================================
-SoundFX and misc effects
-============================================================
-*/
-
 /*
 ===================
 vxSoundSystem::ProcessSample
@@ -1017,6 +852,25 @@ void SoundFX_Lowpass::ProcessSample( float* in, float* out ) {
 
 	// compute output value
 	out[0] = a1 * in[0] + a2 * in[-1] + a3 * in[-2] - b1 * out[-1] - b2 * out[-2];
+}
+
+void SoundFX_LowpassFast::SetParms( float p1, float p2, float p3 ) {
+	float c;
+
+	// set the vars
+	freq = p1;
+	res = p2;
+
+	// precompute the coefs
+	c = 1.0 / idMath::Tan( idMath::PI * freq / 44100 );
+
+	// compute coefs
+	a1 = 1.0 / ( 1.0 + res * c + c * c );
+	a2 = 2* a1;
+	a3 = a1;
+
+	b1 = 2.0 * ( 1.0 - c * c) * a1;
+	b2 = ( 1.0 - res * c + c * c ) * a1;
 }
 
 void SoundFX_LowpassFast::ProcessSample( float* in, float* out ) {
@@ -1136,6 +990,141 @@ void vxSoundSystem::PrintMemInfo( MemInfo_t *mi ) {
 }
 
 /*
+===================
+CleanSoundName
+
+Lower case, forward slashes and no extension. (name UNVERIFIED)
+===================
+*/
+void CleanSoundName( const char *soundName, char *name, int size ) {
+	int		extension = -1;
+	int		i;
+	for ( i = 0; i < size; i++ ) {
+		if ( !soundName[i] ) {
+			break;
+		}
+		int c = soundName[i];
+		if ( c == '\\' ) {
+			name[i] = '/';
+		} else if ( c == '.' ) {
+			name[i] = '.';
+			extension = i;
+		} else {
+			name[i] = idStr::ToLower( c );
+		}
+	}
+	if ( extension != -1 ) {
+		name[extension] = '\0';
+		return;
+	}
+	name[i] = '\0';
+}
+
+/*
+===================
+vxSoundSystem::GetSubtitle
+
+HUMANHEAD: written from the Mac binary; both indexes are 1-based
+===================
+*/
+soundSub_t *vxSoundSystem::GetSubtitle( int subIndex, int subNum ) {
+	return &subtitleList[subIndex-1].subList[subNum-1];
+}
+
+/*
+===================
+vxSoundSystem::BeginLevelLoad
+===================
+*/
+
+void vxSoundSystem::BeginLevelLoad( bool reloadingSameMap ) {
+	if ( reloadingSameMap ) {	// HUMANHEAD: keep sounds when reloading the same map
+		return;
+	}
+	if ( !isInitialized ) {
+		return;
+	}
+	soundCache->BeginLevelLoad();
+	
+}
+
+/*
+===================
+vxSoundSystem::SetSubtitleData
+
+HUMANHEAD: written from the Mac binary; indexes are 1-based
+===================
+*/
+void vxSoundSystem::SetSubtitleData( int subIndex, int subNum, const char *subText, float subTime, int subChannel ) {
+	subNum--;	// HUMANHEAD: 1-based
+	idList<soundSub_t> &subs = subtitleList[subIndex-1].subList;
+	soundSub_t blank;
+	memset( &blank, 0, sizeof( blank ) );
+	while ( subs.Num() <= subNum ) {
+		subs.Append( blank );
+	}
+	subs[subNum].subText = subText;
+	subs[subNum].subTime = subTime;
+	subs[subNum].subChannel = subChannel;
+}
+
+/*
+===================
+vxSoundSystem::EndLevelLoad
+===================
+*/
+void vxSoundSystem::EndLevelLoad( const char *mapstring ) {
+	if ( !isInitialized ) {
+		return;
+	}
+	soundCache->EndLevelLoad( mapstring );
+
+	idStr efxname( "efxs/" );
+	idStr mapname( mapstring );
+
+	mapname.SetFileExtension( ".efx" );
+	mapname.StripPath();
+	efxname += mapname;
+
+	common->Printf("sound: missing %s\n", efxname.c_str() );
+}
+
+/*
+===================
+vxSoundSystem::GetSubtitleIndex
+
+HUMANHEAD: written from the Mac binary. Returns the 1-based index of the
+subtitle list for a sound, adding an empty one the first time a sound is seen.
+Sounds are keyed by lower case path without extension.
+===================
+*/
+int vxSoundSystem::GetSubtitleIndex( const char *soundName ) {
+	char	name[1024];
+	int		i;
+
+	CleanSoundName( soundName, name, sizeof( name ) );
+
+	int key = subtitleHash.GenerateKey( name, false );
+	for ( i = subtitleHash.First( key ); i >= 0; i = subtitleHash.Next( i ) ) {
+		if ( !idStr::Icmp( subtitleList[i].soundName, name ) ) {
+			return i + 1;
+		}
+	}
+
+	soundSubtitleList_t newList;
+	newList.soundName = soundName;
+	i = subtitleList.Append( newList );
+	subtitleHash.Add( key, i );
+	return i + 1;
+}
+
+/*
+============================================================
+SoundFX and misc effects
+============================================================
+*/
+
+/*
 ===============
 vxSoundSystem::EAXAvailable
 ===============
@@ -1172,4 +1161,15 @@ HUMANHEAD: written from the Mac binary; subIndex is 1-based
 */
 soundSubtitleList_t *vxSoundSystem::GetSubtitleList( int subIndex ) {
 	return &subtitleList[subIndex-1];
+}
+
+/*
+===================
+vxSoundSystem::GetSubNameFromIndex
+
+HUMANHEAD: written from the Mac binary; the index is 1-based
+===================
+*/
+const char *vxSoundSystem::GetSubNameFromIndex( int subIndex ) {
+	return "";
 }
