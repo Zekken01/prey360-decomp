@@ -431,8 +431,6 @@
 8215e6a8   2 MULTI  RESOLVED ??_GhhControlHand@@UAAPAXI@Z
 8215e6a8   2 MULTI  RESOLVED ??_GhhGuiHand@@UAAPAXI@Z
 8215e6a8   5 MULTI  RESOLVED ??_GhhHand@@UAAPAXI@Z
-8215e760   3 MULTI  RESOLVED ??_GhhHealthBasin@@UAAPAXI@Z
-8215e7b0   3 MULTI  RESOLVED ??_GhhItemCabinet@@UAAPAXI@Z
 8215e998   3 MULTI  RESOLVED ??_GhhModelDoor@@UAAPAXI@Z
 8215e9e8   3 MULTI  RESOLVED ??_GhhViewedModel@@UAAPAXI@Z
 8215ef00   3 MULTI  RESOLVED ??_GhhMountedGun@@UAAPAXI@Z
@@ -1561,7 +1559,6 @@
 82701b48  60 MULTI  RESOLVED ?MouseEnter@idWindow@@UAAXXZ
 82704d80   2 MULTI  RESOLVED ?GetMaxCharWidth@idWindow@@QAAMXZ
 82704e08  13 MULTI  RESOLVED ?GetMaxCharHeight@idWindow@@QAAMXZ
-8270ce40  46 NONE   CALLED   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
 82716af8   3 MULTI  RESOLVED ?State@idUserInterfaceLocal@@UBAABVidDict@@XZ
 82716c88   3 MULTI  RESOLVED ?FreeListGUI@idUserInterfaceManagerLocal@@UAAXPAVidListGUI@@@Z
 82716f08   3 MULTI  RESOLVED ?DebuggerInteractive@idUserInterfaceManagerLocal@@UAA_NXZ
@@ -1610,6 +1607,7 @@
 82739d30   3 MULTI  RESOLVED ?HandleBuddyUpdate@idEditWindow@@UAAXPAVidWindow@@@Z
 8273d478  24 NONE   CALLED   ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z
 82740498   3 MULTI  RESOLVED ?ResetSpline@hhCreditWindow@@UAAXXZ
+82740578   3 MULTI  RESOLVED ?SetDefaults@hhCreditWindow@@UAAXXZ
 827405b0   1 MULTI  RESOLVED ??1hhCreditWindow@@UAA@XZ
 82740778   3 MULTI  RESOLVED ?SetVolume@idAudioBufferXenon@@UAAXM@Z
 82740780   3 MULTI  RESOLVED ?IsSoundPlaying@idAudioBufferXenon@@UAA_NXZ
@@ -2035,8 +2033,8 @@
 828b3970   3 MULTI  RESOLVED ?ListKeys_f@idDict@@SAXABVidCmdArgs@@@Z
 828c11a8   3 NONE   RESOLVED ?HH_DeformSquish@@YAXPBUviewDef_s@@PBUrenderEntity_s@@PAUsrfTriangles_s@@@Z
 828c32a0   3 MULTI  RESOLVED ?SetDefaults@hhTabControlWindow@@UAAXXZ
-828c4260  20 MULTI  RESOLVED ?SetToRegs@idRegisterList@@QAAXPAM@Z
-828c4818  20 MULTI  RESOLVED ?GetFromRegs@idRegisterList@@QAAXPAM@Z
+828c4260  26 MULTI  RESOLVED ?SetToRegs@idRegisterList@@QAAXPAM@Z
+828c4818  26 MULTI  RESOLVED ?GetFromRegs@idRegisterList@@QAAXPAM@Z
 828c5268   3 MULTI  RESOLVED ?GetWinVarByName@idListWindow@@UAAPAVidWinVar@@PBD_NPAPAUdrawWin_t@@@Z
 828c58e0   0 ?      PAIRED   ?Session_AVICmdDemo_f@@YAXABVidCmdArgs@@@Z
 828c58e0   3 MULTI  RESOLVED ?Activate@idListWindow@@UAAX_NAAVidStr@@@Z
