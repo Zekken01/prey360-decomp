@@ -968,6 +968,14 @@ compare `config/coverage_all.txt` with the map of `all_ref`.
 - Linker options were checked: `/DEBUG`, `/OPT:ICF`, `/PROFILE`, `/FIXED:NO`, the XDK libraries and objects with `/Z7` do not
   change what is dropped; `/OPT:NOREF` keeps 6,800 functions that retail does not have.
 
+What counts as a call (tested with small programs, 2026-12-26; the list is now made by `tools/dropped.py`):
+
+- a call that is inlined, stands behind a `return`, in `if ( 0 )` or behind an inline function that is always false;
+- the address of the function, taken anywhere, even in a function that is itself dropped (a command registered there, a thread started there);
+- for virtual functions, creating an object of the class or calling them, again even in a dropped function.
+
+A plain call in a function that is itself dropped does not count.
+
 Other findings of this round:
 
 - RTTI has two of Venom's own class names, now used: `CVenomPakEntry` (was `vxPakFile`) and `CVenomPakTextureEntry`, whose

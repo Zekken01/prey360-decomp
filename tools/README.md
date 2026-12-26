@@ -96,6 +96,8 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `tools/rdiff.py`, `tools/rstr.py` | Aligns the read-only sections of retail and a link; prints the strings of a stretch. |
 | `tools/sidelist.py` | An object's functions in the order of the code section, retail beside ours, with their places in the file. |
 | `tools/order06.py` | Functions that stand elsewhere than in the 2006 source; `-w` moves them back. |
+| `tools/dropped.py` | Functions retail keeps and our link drops: each is a call that our source lacks. |
+| `tools/libcalls.py` | Calls into the XDK's libraries that reach another library object than in retail. |
 | `tools/placesearch.py` | Finds the place of misplaced functions by real links, one arrangement per file in each link. |
 | `tools/remote.py` | Links on a second machine (Linux with wibo) while it has a free slot; `tools/xdk.py` uses it for all test links. Its docstring says what the machine needs. |
 | `tools/pehdr.py` | The PE header and section table of a link beside retail's. |
