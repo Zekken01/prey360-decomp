@@ -1,7 +1,6 @@
 82120128   0 NONE   PAIRED   ?Clear@idStrPool@@QAAXXZ
 82120bc0   0 NONE   PAIRED   ??0idTraceModel@@QAA@ABVidBounds@@@Z
 82120bc0   3 MULTI  RESOLVED ??_GidMapPrimitive@@UAAPAXI@Z
-82120c78   3 MULTI  RESOLVED ??_GidMapBrush@@UAAPAXI@Z
 82120da0   3 MULTI  RESOLVED ??_GidMapPatch@@UAAPAXI@Z
 82121080   3 MULTI  RESOLVED ?Clear@idFixedWinding@@UAAXXZ
 82121090   1 MULTI  RESOLVED ??_EidWinding@@UAAPAXI@Z
@@ -769,6 +768,9 @@
 821639a0   4 MULTI  RESOLVED ??_Gexception@std@@UAAPAXI@Z
 82163ae8   3 MULTI  RESOLVED ??_Glogic_error@std@@UAAPAXI@Z
 82163b38   1 MULTI  RESOLVED ??1length_error@std@@UAA@XZ
+82163b48   2 MULTI  RESOLVED ?_Doraise@bad_alloc@std@@MBAXXZ
+82163b48   2 MULTI  RESOLVED ?_Doraise@length_error@std@@MBAXXZ
+82163b48   5 MULTI  RESOLVED ?_Doraise@logic_error@std@@MBAXXZ
 82163b50   1 MULTI  RESOLVED ??_Elength_error@std@@UAAPAXI@Z
 82163b50   3 MULTI  RESOLVED ??_Glength_error@std@@UAAPAXI@Z
 82164810   3 MULTI  RESOLVED ??_GvxSoundEmitter@@UAAPAXI@Z
@@ -1932,7 +1934,6 @@
 8286e1a8   1 MULTI  RESOLVED ?Add@idSIMD_Xenon@@UAIXPAMPBM1H@Z
 8286e328   1 MULTI  RESOLVED ?Add@idSIMD_Xenon@@UAIXPAMMPBMH@Z
 8286e468   1 MULTI  RESOLVED ?CreateShadowCache@idSIMD_Xenon@@UAIHPAVidVec4@@PAHABVidVec3@@PBVidDrawVert@@H@Z
-8286e720   1 NONE   CALLED   ?DeriveTangents@idSIMD_Xenon@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z
 8286f320   1 MULTI  RESOLVED ?UntransformJoints@idSIMD_Xenon@@UAIXPAVidJointMat@@PBHHH@Z
 8286f538   1 MULTI  RESOLVED ?MatX_LDLTFactor@idSIMD_Xenon@@UAI_NAAVidMatX@@AAVidVecX@@H@Z
 828701c8   1 MULTI  RESOLVED ?MatX_LowerTriangularSolveTranspose@idSIMD_Xenon@@UAIXABVidMatX@@PAMPBMH@Z

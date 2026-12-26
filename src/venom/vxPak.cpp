@@ -44,6 +44,13 @@ void vxPak::Init( void ) {
 	Open( "FrontEnd" );
 }
 
+// XENON: the class of the four strings in vxPak::Open that nothing uses. In the image they are made in a loop. The compiler unrolls that for
+// idStr and for every class whose constructor does nothing; it keeps the loop if the constructor has an optional parameter that it tests.
+// So such a class existed; what the parameter meant, and the name, are UNKNOWN
+struct vxPakString : public idStr {
+	vxPakString( char c = 0 ) { if ( c ) { Append( c ); } }
+};
+
 /*
 ===========
 vxPak::Open
@@ -56,7 +63,7 @@ bool vxPak::Open( const char *name ) {
 		int i;
 		idStr mapName = name;
 		idStr unused1;
-		idStr unused2[4];
+		vxPakString unused2[4];
 		bool loaded = true;
 
 		unknownB4 = 0;
