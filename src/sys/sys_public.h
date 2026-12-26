@@ -383,7 +383,7 @@ int				Sys_ReturnKeyboardInputEvent( const int n, int &ch, bool &state );
 #ifdef _XENON	// XENON: Venom's gamepad object, for the usercmd generator (win_input.cpp); names UNKNOWN
 float			Sys_JoystickAxisAccel( int axis );
 short			Sys_JoystickAxis( int axis );
-int				Sys_ReturnGamepadEvent( const int n, int &key, int &value );
+void			Sys_ReturnGamepadEvent( const int n, int &key, int &value );
 #endif
 void			Sys_EndKeyboardInputEvents( void );
 

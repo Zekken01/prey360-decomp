@@ -350,8 +350,8 @@ Sys_ReturnGamepadEvent
 XENON: a button change from the last poll. Name UNKNOWN.
 ===========
 */
-int Sys_ReturnGamepadEvent( const int n, int &key, int &value ) {
-	return win32.gamepad->ReturnEvent( n, key, value );
+void Sys_ReturnGamepadEvent( const int n, int &key, int &value ) {
+	win32.gamepad->ReturnEvent( n, key, value );
 }
 
 /*

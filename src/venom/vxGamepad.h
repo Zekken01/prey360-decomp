@@ -58,7 +58,7 @@ public:
 	short				GetAxis( int axis ) const;		// 0x82744CD0: the sticks, axis 0-3, -127 to 127
 	float				GetAxisAccel( int axis ) const;	// 0x82744C70
 	void				SetMenuActive( bool active );	// 0x82744C60: no rumble while a menu is up
-	int					ReturnEvent( int n, int &key, int &value ) const;	// inlined into Sys_ReturnGamepadEvent. Name UNVERIFIED
+	void				ReturnEvent( int n, int &key, int &value ) const;	// inlined into Sys_ReturnGamepadEvent. Name UNVERIFIED
 
 	WORD				padButtons[VX_MAX_PADS];		// 0x00
 	bool				padConnected[VX_MAX_PADS];		// 0x08
@@ -78,13 +78,9 @@ public:
 	vxPadEvent_t		events[VX_MAX_PAD_EVENTS];		// 0x7C
 };
 
-ID_INLINE int vxGamepad::ReturnEvent( int n, int &key, int &value ) const {
-	int eventKey = events[n].key;
-	int eventValue = events[n].value;
-
-	value = eventValue;
-	key = eventKey;
-	return eventValue;
+ID_INLINE void vxGamepad::ReturnEvent( int n, int &key, int &value ) const {
+	key = events[n].key;
+	value = events[n].value;
 }
 
 #endif /* !__VXGAMEPAD_H__ */
