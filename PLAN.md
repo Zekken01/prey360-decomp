@@ -1083,6 +1083,22 @@ instructions are now the same operations in the same order. What did it:
 - Extra locals (1, 2 and the odd numbers to 27) in 19 renderer functions: `LoadingScreenThread` 0+0 with 13 and 15, `CreateOverlay` 0+2 from 11 on, no other
   function comes near. `R_ParticleDeform` is best with none.
 
+### Brackets and names in inline functions
+
+- `tools/weakinline.py` lists, per open function, the inline functions that few equal functions use. `tools/headerbench.py` tests a header
+  change in whole-program links and compiles only the objects that name the function (3 minutes, three at once).
+- `idBounds::PlaneDistance` was such a suspect: with the sum of the corners before the plane, and a name of its own for each value,
+  `R_CreateShadowVolume` went from 17+19 to 0+1, `CreateOverlay` from 0+4 to 0+2 and `TraceTrmThroughNode` from 9+36 to 3+29.
+  The same in `PlaneSide` loses `RotateTrmVertexThroughPolygon`; a named mask loses `R_CalcPointCull`.
+- Proven as they are, a bracket around the middle product loses 20 to 95 equal functions: `idVec3::Length`, `LengthSqr`, `LengthFast`,
+  `NormalizeFast`. (In a small link the same bracket takes `GuiTrace` from 0+9 to 0+5: small links mislead here.)
+  `idPlane::RayIntersection` with `Distance` or written out loses three. Brackets in the two-argument `idBounds::AxisProjection`,
+  the `idMat4` product, `R_LocalVectorToGlobal` and `R_LocalPlaneToGlobal` bring next to nothing.
+- `vxRenderDevice::DrawRotatedQuad`: some 900 random forms (brackets, casts, order, declarations) do not improve the centered branch.
+- The screen threads' layout constants fit n / 100 (85, 41.666, 6.5; 66.41 only fits so), and only the height of the narrow screen is not folded.
+- `RB_ARB2_DrawInteraction`: copying the constants as floats gives retail's registers but for six, only with `lfs` and `stfs` where retail
+  has `lwz` and `stw`. About 60 forms in all; what makes the linker copy them as words without reusing the register is open.
+
 ### Data layout: `tools/datashift.py`
 
 - Equal functions form the same addresses at the same instructions, which pairs every global of ours, statics and members
