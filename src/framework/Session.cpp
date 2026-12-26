@@ -5674,7 +5674,6 @@ const char *idSessionLocal::GetAuthMsg( void ) {
 */
 
 
-static const DWORD		profileSettingIds[] = { XPROFILE_TITLE_SPECIFIC1 };
 DWORD					selectorCookie = 1;		// 0x82994AC8
 
 DWORD					xenonProfileSize;			// 0x829D4DC0
@@ -6106,6 +6105,7 @@ vxSaveGame::StartReadProfile
 int vxSaveGame::StartReadProfile( void ) {
 	ACTIVE_CONTROLLER();
 	memset( &overlapped, 0, sizeof( overlapped ) );
+	static const DWORD profileSettingIds[] = { XPROFILE_TITLE_SPECIFIC1 };		// among the function's strings, 0x8207F334
 	xenonProfileSize = 0;
 	DWORD result = XUserReadProfileSettings( 0, controller, 1, profileSettingIds, &xenonProfileSize, NULL, NULL );
 	if ( result == ERROR_INSUFFICIENT_BUFFER ) {
