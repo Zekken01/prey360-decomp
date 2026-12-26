@@ -1436,3 +1436,18 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - **Vector code:** the order in the source decides everything; load and shift one vertex completely before the next, read indexes into `int`
   variables first (`DeriveTangents`).
 - **A loop that constructs a small local array** is unrolled unless the element's constructor contains control flow that disappears late.
+- **The result of a call inside `FAILED()` or an `if` has a name** (`HRESULT hr = ...`): that changed registers in a loop before the call
+  (`vxVideoTexture::Draw`). A result that can never fail still counts when it is tested (`UploadCubeTexture`).
+- **A constant loaded too early** can mean that an expression stands twice in the source, for two variables with the same value: the text of the
+  start screens has an x of its own (`StartupScreenThread`, `MapLoadingScreenThread`). Earlier notes that no order of the layout works are void.
+- **Our own `_XENON` changes can be the error:** `InitFromSaveGame` closed when id's lines came back in `idMultiplayerGame::Precache`.
+- **One inline function for the pair of calls** that switches something on and off keeps the last call out of line, as in retail
+  (`RB_SetPolygonOffset`). A copy with a count (`SetVertexConstants`) gives word copies where a fixed size does not.
+
+### Open points for the final image
+
+- `METERS_TO_DOOM` (sound.h) stands three times in retail's writable data, four times in ours, while `DOOM_TO_METERS` stands five times in both. One
+  of `vxSoundCache`, `vxSoundEmitter` and `CWavebankStream` is set up differently. The 4 bytes move 172 variables from 0x829C6368 on.
+- `gui_filter_password`, `gui_filter_players` and `gui_filter_gameType` stand in retail's strings at the place of
+  `idAsyncClient::GetNETServers`; ours has them later. Keeping id's lines behind a `return` there breaks the main menu handler.
+- `WriteTGA`, `IsCompressedFormat` and `SwapShort` need a caller that is not known.
