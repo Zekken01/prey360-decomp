@@ -528,6 +528,28 @@ FILL DEPTH BUFFER
 */
 
 
+#ifdef _XENON
+/*
+==================
+RB_SetPolygonOffset
+
+XENON: the polygon offset of a material, on and off. RB_T_FillDepthBuffer and RB_STD_T_RenderShaderPasses have it
+inlined: with both calls in one function the linker keeps the last EnablePolygonOffset of them out of line, as in
+retail. RB_T_DimSubviews has both inlined there and does not use it. UNVERIFIED name
+==================
+*/
+ID_INLINE void RB_SetPolygonOffset( const idMaterial *shader, bool enable ) {
+	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
+		if ( enable ) {
+			renderDevice.EnablePolygonOffset( TRUE );
+			renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * shader->GetPolygonOffset() );
+		} else {
+			renderDevice.EnablePolygonOffset( FALSE );
+		}
+	}
+}
+#endif
+
 /*
 ==================
 RB_T_FillDepthBuffer
@@ -593,10 +615,7 @@ void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 	}
 
 	// set polygon offset if necessary
-	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
-		renderDevice.EnablePolygonOffset( TRUE );
-		renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * shader->GetPolygonOffset() );
-	}
+	RB_SetPolygonOffset( shader, true );
 
 	// subviews will just down-modulate the color buffer by overbright
 	if ( shader->GetSort() == SS_SUBVIEW ) {
@@ -694,9 +713,7 @@ void RB_T_FillDepthBuffer( const drawSurf_t *surf ) {
 
 
 	// reset polygon offset
-	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
-		renderDevice.EnablePolygonOffset( FALSE );
-	}
+	RB_SetPolygonOffset( shader, false );
 
 	// reset blending
 	if ( shader->GetSort() == SS_SUBVIEW ) {
@@ -1714,44 +1731,6 @@ void RB_SetProgramEnvironmentSpace( void ) {
 
 /*
 ==================
-RB_EnablePolygonOffset
-
-XENON: inlined in RB_STD_T_RenderShaderPasses, like RB_SetVertexParms. Written out there, it makes the linker
-inline the last EnablePolygonOffset, which retail calls. UNVERIFIED name
-==================
-*/
-#ifdef _XENON
-ID_INLINE void RB_EnablePolygonOffset( const idMaterial *shader ) {
-	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
-		renderDevice.EnablePolygonOffset( TRUE );
-		renderDevice.SetPolygonOffset( r_offsetFactor.GetFloat(), r_offsetUnits.GetFloat() * shader->GetPolygonOffset() );
-	}
-}
-#endif
-
-/*
-==================
-RB_SetVertexParms
-
-XENON: inlined in RB_STD_T_RenderShaderPasses. With the loop written out there, the linker inlines more of the
-calls behind it than retail has. UNVERIFIED name
-==================
-*/
-#ifdef _XENON
-ID_INLINE void RB_SetVertexParms( const newShaderStage_t *newStage, const float *regs ) {
-	for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
-		float	parm[4];
-		parm[0] = regs[ newStage->vertexParms[i][0] ];
-		parm[1] = regs[ newStage->vertexParms[i][1] ];
-		parm[2] = regs[ newStage->vertexParms[i][2] ];
-		parm[3] = regs[ newStage->vertexParms[i][3] ];
-		renderDevice.SetVertexShaderConstant( 18 + i, parm, 1 );
-	}
-}
-#endif
-
-/*
-==================
 RB_STD_T_RenderShaderPasses
 
 This is also called for the generated 2D rendering
@@ -1810,7 +1789,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 	GL_Cull( shader->GetCullType() );
 
 	// set polygon offset if necessary
-	RB_EnablePolygonOffset( shader );
+	RB_SetPolygonOffset( shader, true );
 	
 	if ( surf->space->weaponDepthHack ) {
 		RB_EnterWeaponDepthHack();
@@ -1880,7 +1859,14 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 
 			renderDevice.SetMaterialVertexShader( newStage->vertexProgram );
 
-			RB_SetVertexParms( newStage, regs );
+			for ( int i = 0 ; i < newStage->numVertexParms ; i++ ) {
+				float	parm[4];
+				parm[0] = regs[ newStage->vertexParms[i][0] ];
+				parm[1] = regs[ newStage->vertexParms[i][1] ];
+				parm[2] = regs[ newStage->vertexParms[i][2] ];
+				parm[3] = regs[ newStage->vertexParms[i][3] ];
+				renderDevice.SetVertexShaderConstant( 18 + i, parm, 1 );
+			}
 
 			for ( int i = 0 ; i < newStage->numFragmentProgramImages ; i++ ) {
 				if ( newStage->fragmentProgramImages[i] ) {
@@ -2004,9 +1990,7 @@ void RB_STD_T_RenderShaderPasses( const drawSurf_t *surf ) {
 	renderDevice.SetUnknown34( FALSE );
 
 	// reset polygon offset
-	if ( shader->TestMaterialFlag(MF_POLYGONOFFSET) ) {
-		renderDevice.EnablePolygonOffset( FALSE );
-	}
+	RB_SetPolygonOffset( shader, false );
 	if ( surf->space->weaponDepthHack || surf->space->modelDepthHack != 0.0f ) {
 		RB_LeaveDepthHack();
 	}
