@@ -1546,7 +1546,11 @@ static void R_ParticleDeform( drawSurf_t *surf, bool useArea ) {
 R_DeformDrawSurf
 =================
 */
+#ifdef _XENON	// XENON: a constant parameter turns one operand in R_ParticleDeform, which gets it handed on; its own code is the same either way. A guess
+void R_DeformDrawSurf( drawSurf_t *const drawSurf ) {
+#else
 void R_DeformDrawSurf( drawSurf_t *drawSurf ) {
+#endif
 	if ( !drawSurf->material ) {
 		return;
 	}
