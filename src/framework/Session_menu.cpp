@@ -4555,7 +4555,7 @@ void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 
 	ReadProfileInt( (const byte *&)buffer, version );
 	if ( version == 6 ) {
-		int value;
+		int value, chapters, difficulty;
 		float level;
 
 		ReadProfileInt( (const byte *&)buffer, value );
@@ -4594,11 +4594,11 @@ void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 		cvarSystem->SetCVarFloat( "r_gamma", level );
 		ReadProfileInt( (const byte *&)buffer, value );
 		cvarSystem->SetCVarInteger( "g_subtitles", value );
-		ReadProfileInt( (const byte *&)buffer, value );
-		vxStats::GetInstance()->chaptersUnlocked = value;
-		ReadProfileInt( (const byte *&)buffer, value );
-		if ( !value || vxStats::GetInstance()->difficultyUnlocked < value ) {
-			vxStats::GetInstance()->difficultyUnlocked = value;
+		ReadProfileInt( (const byte *&)buffer, chapters );
+		ReadProfileInt( (const byte *&)buffer, difficulty );
+		vxStats::GetInstance()->chaptersUnlocked = chapters;
+		if ( !difficulty || vxStats::GetInstance()->difficultyUnlocked < difficulty ) {
+			vxStats::GetInstance()->difficultyUnlocked = difficulty;
 		}
 		vxStats::GetInstance()->LoadStats( buffer );
 	}
