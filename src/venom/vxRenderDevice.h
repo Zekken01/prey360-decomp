@@ -351,6 +351,7 @@ public:
 	void				UnbindTexture( int unit );			// 0x8274A988: UNVERIFIED name
 	void				UnbindTextures( void );				// 0x8274A9E8
 	void				CreateResolveTexture( void );		// 0x82746D18: UNVERIFIED names for these five
+	void				FreeResolveTexture( void );		// 0x82746CD0: UNVERIFIED name
 	void				FreeUnknownTextures( void );		// 0x82746D98
 	void				IdentityMatrix( float *m );			// 0x82746F18
 	void				SetPositionDecl( void );			// 0x82746F50

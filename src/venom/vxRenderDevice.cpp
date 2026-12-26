@@ -745,10 +745,7 @@ void vxRenderDevice::Shutdown( void ) {
 	FreePixelShaders();
 	FreeFixedPixelShaders();
 	FreeFixedVertexShaders();
-	if ( resolveTexture ) {
-		resolveTexture->Release();
-	}
-	resolveTexture = NULL;
+	FreeResolveTexture();
 	FreeUnknownTextures();
 	FreeVertexDecls();
 	if ( device ) {
@@ -3278,6 +3275,17 @@ void vxRenderDevice::CreateResolveTexture( void ) {
 	if ( FAILED( device->CreateTexture( width, height, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &resolveTexture, NULL ) ) ) {
 		common->Warning( "--- Venom --- m_pD3DDevice->CreateTexture() render target failed" );
 	}
+}
+
+/*
+================
+vxRenderDevice::FreeResolveTexture
+
+Shutdown has it inlined, but retail also holds the function itself.
+================
+*/
+void vxRenderDevice::FreeResolveTexture( void ) {
+	RELEASE_D3D( resolveTexture );
 }
 
 void vxRenderDevice::LoadFixedVertexShaders( void ) {
