@@ -532,8 +532,7 @@ bool idDeclParticle::Parse( const char *text, const int textLength ) {
 	// then store them in the source file
 	if ( !boundsParsed || cvarSystem->GetCVarBool( "r_recalcParticleBounds" ) ) {
 		CalcBounds();
-		RebuildTextSource();
-		ReplaceSourceFileText();
+		Save();
 	}
 	// HUMANHEAD END
 
