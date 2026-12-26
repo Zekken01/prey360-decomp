@@ -1424,6 +1424,18 @@ void R_ListImages_f( const idCmdArgs &args ) {
 
 }
 
+/*
+===============
+idImageManager::AddToPrecacheList
+===============
+*/
+void idImageManager::AddToPrecacheList( const idStr &name ) {
+	if ( precacheList.Find( name.c_str() ) == -1 ) {
+		precacheList += name.c_str();
+		precacheList += "\n";
+	}
+}
+
 #ifdef _XENON
 /*
 ===============
@@ -2663,15 +2675,4 @@ void idImageManager::PrintMemInfo( MemInfo_t *mi ) {
 }
 
 #ifdef _XENON
-/*
-===============
-idImageManager::AddToPrecacheList
-===============
-*/
-void idImageManager::AddToPrecacheList( const idStr &name ) {
-	if ( precacheList.Find( name.c_str() ) == -1 ) {
-		precacheList += name.c_str();
-		precacheList += "\n";
-	}
-}
 #endif
