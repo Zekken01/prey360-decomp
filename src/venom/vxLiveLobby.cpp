@@ -503,46 +503,6 @@ void vxLive::ReadQuit( netadr_t from, const idBitMsg &msg ) {
 
 /*
 ===========
-vxLive::ToggleReady
-===========
-*/
-void vxLive::ToggleReady( void ) {
-	if ( MapIndex( cvarSystem->GetCVarString( "si_map" ) ) == -1 && !local.ready ) {
-		return;
-	}
-	if ( ranked ) {
-		if ( isHost ) {
-			local.ready = !local.ready;
-		}
-	} else {
-		local.ready = !local.ready;
-	}
-	xenonPlayerList.SetReady( local.xuid, local.ready );
-	if ( isHost && local.ready ) {
-		local.score[0] = 0;
-		local.score[1] = 0;
-		local.score[2] = 0;
-		local.score[3] = 0;
-		for ( int i = 0; i < peers.Num(); i++ ) {
-			peers[i]->score[0] = 0;
-			peers[i]->score[1] = 0;
-			peers[i]->score[2] = 0;
-			peers[i]->score[3] = 0;
-		}
-		if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
-			HostSystemLinkGame();
-		} else {
-			if ( ranked ) {
-				XNetQosListen( &info194.sessionID, NULL, 0, 4096, XNET_QOS_LISTEN_RELEASE );
-			}
-			HostGame();
-		}
-		hostState = 3;
-	}
-}
-
-/*
-===========
 vxLive::ReadPlayerList
 
 The host's HB message (see HostFrame), answered with HBR
@@ -1566,6 +1526,46 @@ void vxLive::RemovePeer( int num ) {
 
 /*
 ===========
+vxLive::ToggleReady
+===========
+*/
+void vxLive::ToggleReady( void ) {
+	if ( MapIndex( cvarSystem->GetCVarString( "si_map" ) ) == -1 && !local.ready ) {
+		return;
+	}
+	if ( ranked ) {
+		if ( isHost ) {
+			local.ready = !local.ready;
+		}
+	} else {
+		local.ready = !local.ready;
+	}
+	xenonPlayerList.SetReady( local.xuid, local.ready );
+	if ( isHost && local.ready ) {
+		local.score[0] = 0;
+		local.score[1] = 0;
+		local.score[2] = 0;
+		local.score[3] = 0;
+		for ( int i = 0; i < peers.Num(); i++ ) {
+			peers[i]->score[0] = 0;
+			peers[i]->score[1] = 0;
+			peers[i]->score[2] = 0;
+			peers[i]->score[3] = 0;
+		}
+		if ( cvarSystem->GetCVarBool( "net_LANServer" ) ) {
+			HostSystemLinkGame();
+		} else {
+			if ( ranked ) {
+				XNetQosListen( &info194.sessionID, NULL, 0, 4096, XNET_QOS_LISTEN_RELEASE );
+			}
+			HostGame();
+		}
+		hostState = 3;
+	}
+}
+
+/*
+===========
 vxLive::StartSession
 ===========
 */
@@ -1929,47 +1929,5 @@ byte vxLive::InLobby( void ) {
 	if ( isHost ) {
 		return hostState == 2;
 	}
-	return local.state == 2;
-}
-
-/*
-===========
-vxLive::OnContentInstalled
-===========
-*/
-void vxLive::OnContentInstalled( void ) {
-}
-
-/*
-===========
-vxLive::OnVoiceChatAway
-===========
-*/
-void vxLive::OnVoiceChatAway( void ) {
-}
-
-/*
-===========
-vxLive::OnMuteListChanged
-===========
-*/
-void vxLive::OnMuteListChanged( void ) {
-}
-
-/*
-===========
-vxLive::OnProfileSettingChanged
-===========
-*/
-void vxLive::OnProfileSettingChanged( void ) {
-}
-
-
-/*
-===========
-vxLive::ClientInLobby
-===========
-*/
-byte vxLive::ClientInLobby( void ) {
 	return local.state == 2;
 }
