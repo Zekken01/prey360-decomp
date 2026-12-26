@@ -225,30 +225,33 @@ int idWaveFile::ReadMMIOXMA( void ) {
 	mpwfx.dwChannelMask = xmaFormat.XmaStreams[0].ChannelMask;
 
 	// find the seek table
+	int bytesRead;
 	ckIn.ckid = 0;
 	do {
 		byte ioin;
-		if ( !mhmmio->Read( &ioin, 1 ) ) {
-			mpwfx.Format.seekTable = NULL;
-			goto done;
+		bytesRead = mhmmio->Read( &ioin, 1 );
+		if ( !bytesRead ) {
+			break;
 		}
 		ckIn.ckid = (ckIn.ckid>>8) | (ioin<<24);
 	} while (ckIn.ckid != mmioFOURCC('s', 'e', 'e', 'k'));
 
-	mhmmio->Read( &ckIn.cksize, 4 );
-	ckIn.cksize = LittleLong( ckIn.cksize );
-	mpwfx.Format.seekTable = (int *)Mem_Alloc( ckIn.cksize );
-	mhmmio->Read( mpwfx.Format.seekTable, ckIn.cksize );
-	SwapLong( mpwfx.Format.seekTable[0] );
-	int &numEntries = mpwfx.Format.seekTable[1];
-	SwapLong( numEntries );
-	int offset = 8;
-	for ( int i = 0; i < numEntries; i++ ) {
-		SwapLong( *(int *)( (byte *)mpwfx.Format.seekTable + offset ) );
-		offset += 4;
+	if ( bytesRead ) {
+		mhmmio->Read( &ckIn.cksize, 4 );
+		ckIn.cksize = LittleLong( ckIn.cksize );
+		mpwfx.Format.seekTable = (int *)Mem_Alloc( ckIn.cksize );
+		mhmmio->Read( mpwfx.Format.seekTable, ckIn.cksize );
+		SwapLong( mpwfx.Format.seekTable[0] );
+		int &numEntries = mpwfx.Format.seekTable[1];
+		SwapLong( numEntries );
+		int offset = 8;
+		for ( int i = 0; i < numEntries; i++ ) {
+			SwapLong( *(int *)( (byte *)mpwfx.Format.seekTable + offset ) );
+			offset += 4;
+		}
+	} else {
+		mpwfx.Format.seekTable = NULL;
 	}
-
-done:
 	return 0;
 }
 
