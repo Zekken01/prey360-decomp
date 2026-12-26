@@ -488,6 +488,19 @@ bool vxPak::EnumerateContent( DWORD userIndex ) {
 
 /*
 ===========
+AddContentPak
+
+Puts one of a package's pak files on the list of a map. A guess: vxPakMap::AddFile keeps its test
+of the category only if some call passes one through a parameter, as here
+===========
+*/
+ID_INLINE void AddContentPak( vxPakMap *map, char *file, const char *format, const idStr *root, const char *name, unsigned int cat ) {
+	sprintf( file, format, root->c_str(), name );
+	map->AddFile( file, cat );
+}
+
+/*
+===========
 vxPak::MountContent
 
 Called every frame while the game looks for downloaded content. content.txt in a package has
@@ -621,10 +634,8 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 		idStr path;
 		if ( ven_UseBinPaks.GetBool() ) {
 			vxPakMap *map = FindMap( "ContentChars" );
-			sprintf( file, "%s:\\%s.bPak1", contentRoot->c_str(), contentLine );
-			map->AddFile( file, 1 );
-			sprintf( file, "%s:\\%s.bPak2", contentRoot->c_str(), contentLine );
-			map->AddFile( file, 2 );
+			AddContentPak( map, file, "%s:\\%s.bPak1", contentRoot, contentLine, 1 );
+			AddContentPak( map, file, "%s:\\%s.bPak2", contentRoot, contentLine, 2 );
 			map = FindMap( "FrontEnd" );
 			sprintf( file, "%s:\\%sFE.bPak1", contentRoot->c_str(), contentLine );
 			path = file;
@@ -657,14 +668,10 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 		if ( ven_UseBinPaks.GetBool() ) {
 			vxPakMap *map = new vxPakMap;
 			map->name = contentLine;
-			sprintf( file, "%s:\\%s.bPak0", contentRoot->c_str(), contentLine );
-			map->AddFile( file, 0 );
-			sprintf( file, "%s:\\%s.bPak1", contentRoot->c_str(), contentLine );
-			map->AddFile( file, 1 );
-			sprintf( file, "%s:\\%s.bPak2", contentRoot->c_str(), contentLine );
-			map->AddFile( file, 2 );
-			sprintf( file, "%s:\\%s.bPak3", contentRoot->c_str(), contentLine );
-			map->AddFile( file, 3 );
+			AddContentPak( map, file, "%s:\\%s.bPak0", contentRoot, contentLine, 0 );
+			AddContentPak( map, file, "%s:\\%s.bPak1", contentRoot, contentLine, 1 );
+			AddContentPak( map, file, "%s:\\%s.bPak2", contentRoot, contentLine, 2 );
+			AddContentPak( map, file, "%s:\\%s.bPak3", contentRoot, contentLine, 3 );
 			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak0", 0 );
 			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak1", 1 );
 			map->AddFile( "d:\\base\\paks\\Multiplayer\\MPCommon.bPak2", 2 );
