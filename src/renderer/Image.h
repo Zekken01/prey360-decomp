@@ -199,8 +199,7 @@ public:
 	void		MakeDefault();	// fill with a grid pattern
 #ifdef _XENON
 	void		SetImageFilterAndRepeat();
-	void		SetImageFilter();				// XENON: UNVERIFIED names for these three
-	bool		CheckPrecompressedCubeImage( bool fullLoad );
+	bool		CheckPrecompressedCubeImage( bool fullLoad );	// XENON: UNVERIFIED names for these two
 	void		UploadPrecompressedCubeImage( byte *data, int len );
 #else
 	void		SetImageFilterAndRepeat() const;

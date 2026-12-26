@@ -365,15 +365,16 @@ GLenum idImage::SelectInternalFormat( const byte **dataPtrs, int numDataPtrs, in
 	return GL_RGBA4;	// two bytes
 }
 
-#ifdef _XENON
 /*
 ==================
-SetImageFilter
+SetImageFilterAndRepeat
 
 XENON: the sampler states are kept with the image and set when it is bound
 ==================
 */
-ID_INLINE void idImage::SetImageFilter() {
+#ifdef _XENON
+void idImage::SetImageFilterAndRepeat() {
+	// set the minimize / maximize filtering
 	switch( filter ) {
 	case TF_DEFAULT:
 		minFilter = globalImages->textureMinFilter;
@@ -393,18 +394,6 @@ ID_INLINE void idImage::SetImageFilter() {
 	default:
 		common->FatalError( "R_CreateImage: bad texture filter" );
 	}
-}
-#endif
-
-/*
-==================
-SetImageFilterAndRepeat
-==================
-*/
-#ifdef _XENON
-void idImage::SetImageFilterAndRepeat() {
-	// set the minimize / maximize filtering
-	SetImageFilter();
 
 	if ( glConfig.textureLODBiasAvailable ) {
 		mipMapLodBias = globalImages->textureLODBias;
@@ -1136,7 +1125,25 @@ void idImage::GenerateCubeImage( const byte *pic[6], int size,
 	addressV = D3DTADDRESS_CLAMP;
 
 	// set the minimize / maximize filtering
-	SetImageFilter();
+	switch( filter ) {
+	case TF_DEFAULT:
+		minFilter = globalImages->textureMinFilter;
+		magFilter = globalImages->textureMinFilter;
+		mipFilter = globalImages->textureMipFilter;
+		break;
+	case TF_LINEAR:
+		minFilter = D3DTEXF_LINEAR;
+		magFilter = D3DTEXF_LINEAR;
+		mipFilter = D3DTEXF_LINEAR;
+		break;
+	case TF_NEAREST:
+		minFilter = D3DTEXF_POINT;
+		magFilter = D3DTEXF_POINT;
+		mipFilter = D3DTEXF_POINT;
+		break;
+	default:
+		common->FatalError( "R_CreateImage: bad texture filter" );
+	}
 
 	int levels;
 	if ( !unknown49 ) {
