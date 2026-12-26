@@ -4282,7 +4282,8 @@ void vxVideoTexture::Draw( int unused ) {
 		frame.i420.dwYPitch = y.Pitch;
 		frame.i420.dwUPitch = u.Pitch;
 		frame.i420.dwVPitch = v.Pitch;
-		if ( FAILED( players[current]->GetNextFrame( &frame ) ) ) {
+		HRESULT hr = players[current]->GetNextFrame( &frame );
+		if ( FAILED( hr ) ) {
 			yTexture->UnlockRect( 0 );
 			uTexture->UnlockRect( 0 );
 			vTexture->UnlockRect( 0 );
