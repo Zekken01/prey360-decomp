@@ -804,7 +804,7 @@ void idAsyncServer::LocalClientInput( void ) {
 	}
 
 #ifdef _XENON
-	if ( sessLocal.guiActive ) {
+	if ( sessLocal.GetActiveMenu() ) {
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, true );
 	}
 #endif
@@ -819,7 +819,7 @@ void idAsyncServer::LocalClientInput( void ) {
 	clients[localClientNum].gameTime = gameTime;
 	clients[localClientNum].lastPacketTime = serverTime;
 #ifdef _XENON
-	if ( sessLocal.guiActive ) {
+	if ( sessLocal.GetActiveMenu() ) {
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, false );
 	}
 #endif

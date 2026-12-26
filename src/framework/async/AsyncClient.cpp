@@ -736,7 +736,7 @@ void idAsyncClient::SendUsercmdsToServer( void ) {
 
 	// generate user command for this client
 #ifdef _XENON
-	if ( sessLocal.guiActive ) {
+	if ( sessLocal.GetActiveMenu() ) {
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, true );
 	}
 #endif
@@ -745,7 +745,7 @@ void idAsyncClient::SendUsercmdsToServer( void ) {
 	userCmds[index][clientNum].gameFrame = gameFrame;
 	userCmds[index][clientNum].gameTime = gameTime;
 #ifdef _XENON
-	if ( sessLocal.guiActive ) {
+	if ( sessLocal.GetActiveMenu() ) {
 		usercmdGen->InhibitUsercmd( INHIBIT_ASYNC, false );
 	}
 #endif
