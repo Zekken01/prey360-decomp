@@ -210,8 +210,7 @@ public:
 	void		UploadPrecompressedImage( byte *data, int len );
 	void		ActuallyLoadImage( bool checkForPrecompressed, bool fromBackEnd );
 #ifdef _XENON
-	void		ReleaseSharedTextures();		// XENON: UNVERIFIED names for these three
-	void		DecShareCount();
+	void		ReleaseSharedTextures();		// XENON: UNVERIFIED names for these two
 	void		ShareTextures( idImage *source );
 #endif
 	void		StartBackgroundImageLoad();
