@@ -323,35 +323,35 @@ unsigned char Sys_MapCharForKey( int key ) {
 
 /*
 ===========
-Sys_JoystickAxisAccel
+Sys_GetJoyStickModifier
 
-XENON: extra turn speed for a stick axis. Name UNKNOWN.
+XENON: extra turn speed for a stick axis. This and the next two are named in the sys_public.h of the Prey SDK.
 ===========
 */
-float Sys_JoystickAxisAccel( int axis ) {
+float Sys_GetJoyStickModifier( int axis ) {
 	return win32.gamepad->GetAxisAccel( axis );
 }
 
 /*
 ===========
-Sys_JoystickAxis
+Sys_GetJoyStickAxis
 
-XENON: position of a stick axis, -127 to 127. Name UNKNOWN.
+XENON: position of a stick axis, -127 to 127
 ===========
 */
-short Sys_JoystickAxis( int axis ) {
+SHORT Sys_GetJoyStickAxis( int axis ) {
 	return win32.gamepad->GetAxis( axis );
 }
 
 /*
 ===========
-Sys_ReturnGamepadEvent
+Sys_ReturnJoyStickInputEvent
 
-XENON: a button change from the last poll. Name UNKNOWN.
+XENON: a button change from the last poll
 ===========
 */
-void Sys_ReturnGamepadEvent( const int n, int &key, int &value ) {
-	win32.gamepad->ReturnEvent( n, key, value );
+void Sys_ReturnJoyStickInputEvent( int iEvent, int &iKey, int &iState ) {
+	win32.gamepad->ReturnEvent( iEvent, iKey, iState );
 }
 
 /*
@@ -398,16 +398,30 @@ void Sys_GrabMouseCursor( bool grabIt ) {
 
 /*
 ====================
-Sys_PollKeyboardInputEvents
+Sys_PollJockstickEvents
+
+XENON: the name is spelled so in the Prey SDK
 ====================
 */
-int Sys_PollKeyboardInputEvents( void ) {
+int Sys_PollJockstickEvents( void ) {
 	int numEvents = 0;
 	if ( win32.gamepad ) {
 		win32.gamepad->Update();
 		numEvents = win32.gamepad->numKeystrokes;
 	}
 	return numEvents;
+}
+
+/*
+====================
+Sys_PollKeyboardInputEvents
+
+XENON: no keyboard. INFERRED: retail keeps Sys_ReturnKeyboardInputEvent and IN_XenonMapKey, which only idUsercmdGenLocal::Keyboard
+calls, and has a second function here that only returns 0 (0x82742880 and 0x82742888; the other one is Sys_ReturnMouseInputEvent)
+====================
+*/
+int Sys_PollKeyboardInputEvents( void ) {
+	return 0;
 }
 
 /*

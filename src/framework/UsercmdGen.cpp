@@ -1127,25 +1127,6 @@ void idUsercmdGenLocal::Mouse( void ) {		// XENON: the poll always returns 0, so
 idUsercmdGenLocal::Keyboard
 ===============
 */
-#ifdef _XENON
-void idUsercmdGenLocal::Keyboard( void ) {
-	int numEvents = Sys_PollKeyboardInputEvents();
-
-	for ( int i = 0; i < numEvents; i++ ) {
-		int key, value;
-		Sys_ReturnGamepadEvent( i, key, value );
-		Key( key, value != 0 );
-	}
-
-	Sys_EndKeyboardInputEvents();
-
-	// the sticks
-	for ( int axis = 0; axis < MAX_JOYSTICK_AXIS; axis++ ) {
-		joystickAxis[axis] = Sys_JoystickAxis( axis );
-		joystickAccel[axis] = Sys_JoystickAxisAccel( axis );
-	}
-}
-#else
 void idUsercmdGenLocal::Keyboard( void ) {
 
 	int numEvents = Sys_PollKeyboardInputEvents();
@@ -1165,18 +1146,33 @@ void idUsercmdGenLocal::Keyboard( void ) {
 
 	Sys_EndKeyboardInputEvents();
 }
-#endif
 
 /*
 ===============
 idUsercmdGenLocal::Joystick
 ===============
 */
+#ifdef _XENON
+// XENON: 0x827EC818. Keyboard is id's, but its poll always returns 0, so only an empty function is left of it (0x827EC810)
 void idUsercmdGenLocal::Joystick( void ) {
-#ifndef _XENON	// XENON: Keyboard reads the sticks
-	memset( joystickAxis, 0, sizeof( joystickAxis ) );
-#endif
+	int numEvents = Sys_PollJockstickEvents();
+
+	for ( int i = 0; i < numEvents; i++ ) {
+		int key, state;
+		Sys_ReturnJoyStickInputEvent( i, key, state );
+		Key( key, state != 0 );
+	}
+
+	for ( int axis = 0; axis < MAX_JOYSTICK_AXIS; axis++ ) {
+		joystickAxis[axis] = Sys_GetJoyStickAxis( axis );
+		joystickAccel[axis] = Sys_GetJoyStickModifier( axis );
+	}
 }
+#else
+void idUsercmdGenLocal::Joystick( void ) {
+	memset( joystickAxis, 0, sizeof( joystickAxis ) );
+}
+#endif
 
 /*
 ================
