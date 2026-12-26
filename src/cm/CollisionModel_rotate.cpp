@@ -503,6 +503,7 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 
 		// edge bounds
 		for ( j = 0; j < 3; j++ ) {
+			// retail has three or four more named values from here on; which ones is a guess (p1, p2, verts, d)
 			float p1 = v1->p[j];
 			float p2 = v2->p[j];
 			if ( p1 > p2 ) {
