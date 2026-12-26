@@ -848,11 +848,11 @@ vxPak::AddFile
 */
 bool vxPak::AddFile( CVenomPakEntry *file, bool loaded ) {
 	if ( !loaded ) {
-		file->category = GetFileCategory( file->name.c_str() );
+		file->category = GetFileCategory( file->GetName().c_str() );
 		file->unknown38 = 1;
 		if ( OpenFileSize( file ) == -1 ) {
-			if ( missingFiles.Find( file->name.c_str(), false ) == -1 ) {
-				missingFiles += file->name;
+			if ( missingFiles.Find( file->GetName().c_str(), false ) == -1 ) {
+				missingFiles += file->GetName();
 				missingFiles += "\n";
 			}
 			return false;
@@ -867,8 +867,8 @@ bool vxPak::AddFile( CVenomPakEntry *file, bool loaded ) {
 				if ( !loaded ) {
 					file->offset = bytes0;
 				}
-				totalBytes += file->size;
-				bytes0 += file->size;
+				totalBytes += file->GetSize();
+				bytes0 += file->GetSize();
 				return true;
 			case 1:
 				files1.Append( file );
@@ -876,8 +876,8 @@ bool vxPak::AddFile( CVenomPakEntry *file, bool loaded ) {
 				if ( !loaded ) {
 					file->offset = bytes1;
 				}
-				bytes1 += file->size;
-				totalBytes += file->size;
+				bytes1 += file->GetSize();
+				totalBytes += file->GetSize();
 				return true;
 			case 2:
 				files2.Append( file );
@@ -885,8 +885,8 @@ bool vxPak::AddFile( CVenomPakEntry *file, bool loaded ) {
 				if ( !loaded ) {
 					file->offset = bytes2;
 				}
-				bytes2 += file->size;
-				totalBytes += file->size;
+				bytes2 += file->GetSize();
+				totalBytes += file->GetSize();
 				return true;
 			case 3:
 				files3.Append( file );
@@ -894,8 +894,8 @@ bool vxPak::AddFile( CVenomPakEntry *file, bool loaded ) {
 				if ( !loaded ) {
 					file->offset = bytes3;
 				}
-				bytes3 += file->size;
-				totalBytes += file->size;
+				bytes3 += file->GetSize();
+				totalBytes += file->GetSize();
 				return true;
 		}
 	}
