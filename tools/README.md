@@ -114,5 +114,7 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `defsort.py` | Sorts a file's definitions by retail's addresses. |
 | `valueflow.py` | Follows values through an open function and prints the instructions that use another value than in retail: real differences that the score counts as registers. |
 | `miniclones.py` | Module: hundreds of candidates of one function as clones in its small link. |
+| `calleeclimb.py` | Climbs on an open function together with the inline functions it takes in; each candidate has its own copies of them. |
+| `shiftmap.py` | Shows by place which differences depend on the number of names before them and which have another cause. |
 | `vectorclimb.py` | Searches for the statement order of straight vector code. |
 | `dataalign.py` | Walks two blocks of initialised data together, ours and retail's, and prints where the contents part. |
