@@ -67,15 +67,6 @@ idCVar	idSessionLocal::gui_configServerRate( "gui_configServerRate", "0", CVAR_G
 
 /*
 ==============
-idSessionLocal::GetActiveMenu
-==============
-*/
-idUserInterface *idSessionLocal::GetActiveMenu( void ) {
-	return guiActive;
-}
-
-/*
-==============
 idSessionLocal::StartMainMenu
 ==============
 */
@@ -588,6 +579,15 @@ char *WideToChar( char *dest, const WCHAR *src ) {		// 0x827F4370
 		dest[i] = (char)src[i];
 	} while ( dest[i] );
 	return dest;
+}
+
+/*
+==============
+idSessionLocal::GetActiveMenu
+==============
+*/
+idUserInterface *idSessionLocal::GetActiveMenu( void ) {
+	return guiActive;
 }
 
 /*
