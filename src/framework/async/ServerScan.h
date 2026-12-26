@@ -124,7 +124,7 @@ public:
 #endif
 						// update the GUI fields with information about the currently selected server
 	void				GUIUpdateSelected( void );
-	idListGUI *			GetListGUI( void ) const;		// XENON: 0x827D9130. UNVERIFIED name
+	idListGUI *			GetListGUI( void ) const { return listGUI; }		// XENON: UNVERIFIED name
 
 	void				Shutdown( );
 
