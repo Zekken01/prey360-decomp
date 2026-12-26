@@ -5892,30 +5892,6 @@ void vxSaveGame::StartEnumerate( void ) {
 
 /*
 =================
-vxSaveGame::PollEnumerate
-=================
-*/
-int vxSaveGame::PollEnumerate( int *count ) {
-	if ( !enumerating ) {
-		return 0;
-	}
-	DWORD result = XGetOverlappedResult( &overlapped, &numContent, FALSE );
-	if ( result == ERROR_IO_PENDING || result == ERROR_IO_INCOMPLETE ) {
-		return 0;
-	}
-	if ( result == ERROR_SUCCESS ) {
-		CloseHandle( enumerator );
-	} else {
-		XGetOverlappedExtendedError( &overlapped );
-	}
-	enumerating = 0;
-	*count = numContent;
-	state = -1;
-	return 1;
-}
-
-/*
-=================
 vxSaveGame::PollSlotNames
 
 Sorts the enumerated saves into their slots, then opens each to read its map name and date
@@ -5996,6 +5972,30 @@ int vxSaveGame::PollSlotNames( void ) {
 		}
 	}
 	return 0;
+}
+
+/*
+=================
+vxSaveGame::PollEnumerate
+=================
+*/
+int vxSaveGame::PollEnumerate( int *count ) {
+	if ( !enumerating ) {
+		return 0;
+	}
+	DWORD result = XGetOverlappedResult( &overlapped, &numContent, FALSE );
+	if ( result == ERROR_IO_PENDING || result == ERROR_IO_INCOMPLETE ) {
+		return 0;
+	}
+	if ( result == ERROR_SUCCESS ) {
+		CloseHandle( enumerator );
+	} else {
+		XGetOverlappedExtendedError( &overlapped );
+	}
+	enumerating = 0;
+	*count = numContent;
+	state = -1;
+	return 1;
 }
 
 /*

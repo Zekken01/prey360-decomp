@@ -57,6 +57,53 @@ vxLive::vxLive( void ) {
 
 /*
 ===========
+vxLive::Init
+
+Start XNet, Winsock 2.2 and XOnline, wait for the title address and clear the session state
+===========
+*/
+bool vxLive::Init( void ) {
+	int result = XNetStartup( NULL );
+	qos = NULL;
+	nextQosTime = 0;
+	bandwidthLevel = 8;
+	resultsQos = NULL;
+	unknown202C = false;
+	if ( result != 0 ) {
+		DebugBreak();
+	}
+	session130 = INVALID_HANDLE_VALUE;
+	session180 = INVALID_HANDLE_VALUE;
+	if ( WSAStartup( MAKEWORD( 2, 2 ), &wsaData ) != 0 ) {
+		DebugBreak();
+	}
+	if ( XOnlineStartup() != ERROR_SUCCESS ) {
+		DebugBreak();
+		return false;
+	}
+	Net_WaitForTitleXnAddr( &xnaddr );
+	inAddr.s_addr = 0;
+	local.controllerID = 0;
+	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
+	searchResults = NULL;
+	registration = 0;
+	task = 0;
+	searchTask = 0;
+	active = false;
+	hostState = 0;
+	local.state = 0;
+	notifyListener = XNotifyCreateListener( XNOTIFY_ALL );
+	peers.Clear();
+	joinTasks.Clear();
+	statsTasks.Clear();
+	mapEntries.Clear();
+	hostContentMask = 0;
+	local.contentMask = 0;
+	return true;
+}
+
+/*
+===========
 vxLive::RunFrame
 
 Nothing but the second update runs while the loading-screen thread is up
@@ -186,53 +233,6 @@ void vxLive::LeaveMatch( void ) {
 		local.state = 9;
 	}
 	MatchEnd();
-}
-
-/*
-===========
-vxLive::Init
-
-Start XNet, Winsock 2.2 and XOnline, wait for the title address and clear the session state
-===========
-*/
-bool vxLive::Init( void ) {
-	int result = XNetStartup( NULL );
-	qos = NULL;
-	nextQosTime = 0;
-	bandwidthLevel = 8;
-	resultsQos = NULL;
-	unknown202C = false;
-	if ( result != 0 ) {
-		DebugBreak();
-	}
-	session130 = INVALID_HANDLE_VALUE;
-	session180 = INVALID_HANDLE_VALUE;
-	if ( WSAStartup( MAKEWORD( 2, 2 ), &wsaData ) != 0 ) {
-		DebugBreak();
-	}
-	if ( XOnlineStartup() != ERROR_SUCCESS ) {
-		DebugBreak();
-		return false;
-	}
-	Net_WaitForTitleXnAddr( &xnaddr );
-	inAddr.s_addr = 0;
-	local.controllerID = 0;
-	cmdSystem->AddCommand( "listLiveServers", ListLiveServers_f, CMD_FL_SYSTEM, "lists all LiveServers" );
-	searchResults = NULL;
-	registration = 0;
-	task = 0;
-	searchTask = 0;
-	active = false;
-	hostState = 0;
-	local.state = 0;
-	notifyListener = XNotifyCreateListener( XNOTIFY_ALL );
-	peers.Clear();
-	joinTasks.Clear();
-	statsTasks.Clear();
-	mapEntries.Clear();
-	hostContentMask = 0;
-	local.contentMask = 0;
-	return true;
 }
 
 /*

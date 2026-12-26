@@ -4505,7 +4505,7 @@
 822aea28    136 LIB     xgraphics.lib:block.obj
 822aeab0    604 LIB     xgraphics.lib:block.obj
 822aed10      8 OURS    ?VerifyData@idTypeDef@@UBA_NPBD@Z
-822aed18     12 OURS    ?DefaultDefinition@idDeclPDA@@UBAPBDXZ (a copy)
+822aed18     12 OURS    ?GetName@idSIMD_Xenon@@UBIPBDXZ (a copy)
 822aed28     92 LIB     xgraphics.lib:block.obj
 822aed88     96 LIB     xgraphics.lib:block.obj
 822aede8     24 LIB     xgraphics.lib:block.obj
@@ -19737,21 +19737,21 @@
 8282cff0    148 OURS    ??0hhDeclBeam@@QAA@XZ
 8282d088   9472 OURS    ?Parse@hhDeclBeam@@UAA_NPBDH@Z
 8282f588      4 OURS    ?Parse@hhDeclBeam@@UAA_NPBDH@Z
-8282f590     12 OURS    ?DefaultDefinition@idDeclEmail@@UBAPBDXZ (a copy)
+8282f590     12 OURS    ?DefaultDefinition@idDeclPDA@@UBAPBDXZ (a copy)
 8282f5a0     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f5c0     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f5e0      8 OURS    ?Size@idDeclAudio@@UBAIXZ (same code)
 8282f5e8      4 OURS    ?Sys_GrabMouseCursor@@YAX_N@Z (a copy)
-8282f5f0     12 OURS    ?DefaultDefinition@idDeclVideo@@UBAPBDXZ (a copy)
+8282f5f0     12 OURS    ?DefaultDefinition@idDeclEmail@@UBAPBDXZ (a copy)
 8282f600     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f620     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f640      8 OURS    ?Size@idDeclVideo@@UBAIXZ (same code)
 8282f648      4 OURS    ?Sys_EndKeyboardInputEvents@@YAXXZ (a copy)
-8282f650     12 OURS    ?DefaultDefinition@idDeclAudio@@UBAPBDXZ (a copy)
+8282f650     12 OURS    ?DefaultDefinition@idDeclVideo@@UBAPBDXZ (a copy)
 8282f660     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f680     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f6a0      8 OURS    ?Size@idDeclEmail@@UBAIXZ (same code)
-8282f6a8     12 OURS    ?GetType@idMultiModelAF@@UBAPAVidTypeInfo@@XZ (a copy)
+8282f6a8     12 OURS    ?DefaultDefinition@idDeclAudio@@UBAPBDXZ (a copy)
 8282f6b8     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f6d8     32 OURS    ?Draw@idGameWindowProxy@@UAAXHMM@Z (same code)
 8282f6f8      8 OURS    ?Size@idDeclPDA@@UBAIXZ (same code)
@@ -20356,7 +20356,7 @@
 8286e050    340 OURS    ?Sub@idSIMD_Xenon@@UAIXPAMMPBMH@Z
 8286e1a8    380 OURS    ?Add@idSIMD_Xenon@@UAIXPAMPBM1H@Z
 8286e328    300 OURS    ?Add@idSIMD_Xenon@@UAIXPAMMPBMH@Z
-8286e458     12 OURS    ?GetName@idSIMD_Xenon@@UBIPBDXZ
+8286e458     12 OURS    ?GetType@idMultiModelAF@@UBAPAVidTypeInfo@@XZ (a copy)
 8286e468    696 OURS    ?CreateShadowCache@idSIMD_Xenon@@UAIHPAVidVec4@@PAHABVidVec3@@PBVidDrawVert@@H@Z
 8286e720   3072 PAIRED  ?DeriveTangents@idSIMD_Xenon@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z
 8286f320    532 OURS    ?UntransformJoints@idSIMD_Xenon@@UAIXPAVidJointMat@@PBHHH@Z
