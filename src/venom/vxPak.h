@@ -97,6 +97,7 @@ public:
 	bool				AddFile( const idStr &file, unsigned int cat );	// 0x827CBA90 (LTCG copy for cat 1)
 	bool				NameStartsWith( const char *text ) const;	// 0x827CB6B8
 
+	void				SetName( const char *text ) { name = text; }	// inlined in retail; the function name is a guess
 	void				Clear( void ) { for ( int i = 0; i < VX_PAK_CATEGORIES + 1; i++ ) { numFiles[i] = 0; } }
 
 	idStr				name;							// 0x00
