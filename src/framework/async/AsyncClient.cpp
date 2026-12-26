@@ -890,7 +890,9 @@ void idAsyncClient::ProcessUnreliableServerMessage( const idBitMsg &msg ) {
 			aheadOfServer = msg.ReadShort();
 
 			// read the game snapshot
-			game->ClientReadSnapshot( clientNum, snapshotSequence, snapshotGameFrame, snapshotGameTime, numDuplicatedUsercmds, aheadOfServer, msg );
+			// XENON: retail's code needs one place in this function that reads snapshotGameTime through the global object, and by an
+			// accessor: a direct access changes InitGame and SendPingResponseToServer. Which place it is, and the accessor's name, are guesses.
+			game->ClientReadSnapshot( clientNum, snapshotSequence, snapshotGameFrame, idAsyncNetwork::client.GetSnapshotTime(), numDuplicatedUsercmds, aheadOfServer, msg );
 
 			// read user commands of other clients from the snapshot
 			for ( last = NULL, i = msg.ReadByte(); i < MAX_ASYNC_CLIENTS; i = msg.ReadByte() ) {

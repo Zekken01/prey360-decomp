@@ -107,6 +107,8 @@ public:
 	float				GetIncomingCompression( void ) const;
 	float				GetIncomingPacketLoss( void ) const;
 	int					GetPredictedFrames( void ) const { return lastFrameDelta; }
+	// XENON: a guess, not in the 2006 source; see ProcessUnreliableServerMessage
+	int					GetSnapshotTime( void ) const { return snapshotGameTime; }
 
 	void				RunFrame( void );
 	void				SendReliableGameMessage( const idBitMsg &msg );
