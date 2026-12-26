@@ -34,7 +34,7 @@ HH_EntityWantsDynamicModel
 =================
 */
 int HH_EntityWantsDynamicModel( const renderEntity_t *ent ) {	// HUMANHEAD: int, the caller tests all 32 bits
-	return !r_skipDeformations.GetInteger() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f;
+	return !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f;
 }
 #endif
 
