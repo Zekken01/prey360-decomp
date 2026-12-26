@@ -1266,28 +1266,28 @@ idFileSystemLocal::ListOSFiles.
 ===========
 */
 int vxPak::ListFiles( const char *directory, const char *extension, idStrList &list ) {
-	int i;
+	CVenomPakEntry *file;
 
-	for ( i = 0; i < files0.Num(); i++ ) {
-		CVenomPakEntry *file = files0[i];
+	for ( int i = 0; i < files0.Num(); i++ ) {
+		file = files0[i];
 		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
-	for ( i = 0; i < files1.Num(); i++ ) {
-		CVenomPakEntry *file = files1[i];
+	for ( int i = 0; i < files1.Num(); i++ ) {
+		file = files1[i];
 		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
-	for ( i = 0; i < files2.Num(); i++ ) {
-		CVenomPakEntry *file = files2[i];
+	for ( int i = 0; i < files2.Num(); i++ ) {
+		file = files2[i];
 		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
 	}
-	for ( i = 0; i < files3.Num(); i++ ) {
-		CVenomPakEntry *file = files3[i];
+	for ( int i = 0; i < files3.Num(); i++ ) {
+		file = files3[i];
 		if ( file->GetName().Find( extension, false ) != -1 && file->GetName().Find( directory, false ) != -1 ) {
 			list.Append( file->GetFileName() );
 		}
