@@ -959,6 +959,11 @@ idMultiplayerGame::AllPlayersReady
 ================
 */
 bool idMultiplayerGame::AllPlayersReady() {
+#ifdef _XENON
+	// XENON: the lobby knows. That id's code is still compiled behind it follows from the place of this function, a round of the linker later
+	return vxLive::GetInstance()->WaitingForPlayers();
+#endif
+
 	int			i;
 	idEntity	*ent;
 	idPlayer	*p;
@@ -1939,11 +1944,7 @@ void idMultiplayerGame::Run() {
 		}
 #endif
 		case WARMUP: {
-#ifdef _XENON
-			if ( vxLive::GetInstance()->WaitingForPlayers() ) {
-#else
 			if ( AllPlayersReady() ) {
-#endif
 				NewState( COUNTDOWN );
 				nextState = GAMEON;
 				nextStateSwitch = gameLocal.time + 1000 * cvarSystem->GetCVarInteger( "g_countDown" );
@@ -2776,11 +2777,7 @@ bool idMultiplayerGame::Draw( int clientNum ) {
 #endif
 		}
 		DrawChat();
-#ifdef _XENON
-		UpdateScoreboard( mainGui, player );
-#else
 		DrawScoreBoard( player );
-#endif
 	}
 #ifdef _XENON
 	UpdateScoreboard( mainGui, player );	// XENON: the scoreboard is part of the menu
@@ -3044,6 +3041,9 @@ idMultiplayerGame::DrawScoreBoard
 ================
 */
 void idMultiplayerGame::DrawScoreBoard( idPlayer *player ) {
+#ifdef _XENON
+	UpdateScoreboard( mainGui, player );	// XENON: the scoreboard is part of the menu
+#else
 	if ( player->scoreBoardOpen || gameState == GAMEREVIEW ) {
 		if ( !playerState[ player->entityNumber ].scoreBoardUp ) {
 			scoreBoard->Activate( true, gameLocal.time );
@@ -3056,6 +3056,7 @@ void idMultiplayerGame::DrawScoreBoard( idPlayer *player ) {
 			playerState[ player->entityNumber ].scoreBoardUp = false;
 		}
 	}
+#endif
 }
 
 /*
