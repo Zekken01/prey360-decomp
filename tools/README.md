@@ -110,4 +110,7 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 | `copyorder.py` | Order of the Direct3D header copies in the render device, which shows the order of the file. |
 | `liborder.py` | Order of the library objects in the code section, retail against ours. |
 | `defsort.py` | Sorts a file's definitions by retail's addresses. |
+| `valueflow.py` | Follows values through an open function and prints the instructions that use another value than in retail: real differences that the score counts as registers. |
+| `miniclones.py` | Module: hundreds of candidates of one function as clones in its small link. |
+| `vectorclimb.py` | Searches for the statement order of straight vector code. |
 | `dataalign.py` | Walks two blocks of initialised data together, ours and retail's, and prints where the contents part. |
