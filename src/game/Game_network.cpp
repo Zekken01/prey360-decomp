@@ -867,16 +867,9 @@ void idGameLocal::ServerSendChatMessage( int to, const char *name, const char *t
 	outMsg.Init( msgBuf, sizeof( msgBuf ) );
 	outMsg.BeginWriting();
 	outMsg.WriteByte( GAME_RELIABLE_MESSAGE_CHAT );
-#ifdef _XENON
-	// the name is not used
-	outMsg.WriteString( "server" );
-	outMsg.WriteString( text, -1, false );
-	networkSystem->ServerSendReliableMessage( to, outMsg );
-#else
 	outMsg.WriteString( name );
 	outMsg.WriteString( text, -1, false );
 	networkSystem->ServerSendReliableMessage( to, outMsg );
-#endif
 
 	if ( to == -1 || to == localClientNum ) {
 #ifdef _XENON

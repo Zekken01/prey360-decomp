@@ -295,6 +295,15 @@ int IN_XenonMapKey( int key ) {
 }
 
 /*
+==================
+Sys_GetScanTable
+==================
+*/
+const unsigned char *Sys_GetScanTable( void ) {
+	return s_scantokey;
+}
+
+/*
 ===============
 Sys_GetConsoleKey
 ===============

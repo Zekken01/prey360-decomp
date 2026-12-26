@@ -23,6 +23,22 @@ idWinVar *hhKeyWindow::GetWinVarByName( const char *_name, bool fixup, drawWin_t
 	return idWindow::GetWinVarByName( _name, fixup, owner );
 }
 
+void hhKeyWindow::SetBinding( const char *binding ) {
+	bindWindow = NULL;
+	titleWindow = NULL;
+}
+
+void hhKeyWindow::SetTitleWindow( idWindow *win ) {
+	titleWindow = win;
+}
+
+void hhKeyWindow::SetBindWindow( idWindow *win ) {
+	bindWindow = win;
+}
+
+void hhKeyWindow::Draw( int time, float x, float y ) {
+	idWindow::Draw( time, x, y );
+}
 
 void hhKeyWindow::SetDefaults( void ) {
 	idWindow::SetDefaults();
@@ -43,22 +59,6 @@ void hhKeyWindow::SetDefaults( void ) {
 	ClearFlag( WIN_BORDER );
 }
 
-void hhKeyWindow::SetBinding( const char *binding ) {
-	bindWindow = NULL;
-	titleWindow = NULL;
-}
-
-void hhKeyWindow::SetTitleWindow( idWindow *win ) {
-	titleWindow = win;
-}
-
-void hhKeyWindow::SetBindWindow( idWindow *win ) {
-	bindWindow = win;
-}
-
-void hhKeyWindow::Draw( int time, float x, float y ) {
-	idWindow::Draw( time, x, y );
-}
 
 bool hhKeyWindow::ParseInternalVar( const char *_name, idParser *src ) {
 	if ( idStr::Icmp( _name, "pressedImage" ) == 0 ) {

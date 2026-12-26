@@ -190,15 +190,6 @@ static const float pixelShaderConstants[17][4] = {	// 0x8205D3D0
 	{ 0.2f, 0.95f, 0.0f, 0.0f },
 };
 
-						// c60-c63, CONSTANTS_BASE. Not static: retail has it away from the pooled constants
-extern const float vertexShaderConstants[4][4];
-const float vertexShaderConstants[4][4] = {	// 0x82091938
-	{ 0.0f, 0.5f, 0.0f, 1.0f },
-	{ 1.0f, 0.0f, 0.0f, 1.0f },
-	{ 1.0f, 0.02f, 0.0f, 0.0f },
-	{ 2.0f, 0.02f, 0.75f, 0.0f },
-};
-
 
 
 // the bits of a float, for exact compares. Name UNVERIFIED
@@ -1359,6 +1350,40 @@ bool vxRenderDevice::PrecacheMap( const idStr &map ) {
 	return true;
 }
 
+void vxRenderDevice::SetBuffer( int buffer ) {
+	static D3DCOLOR xenonClearColor;	// 0x840FAA6C. UNVERIFIED name
+						// c60-c63, CONSTANTS_BASE
+	static const float vertexShaderConstants[4][4] = {	// 0x82091938
+		{ 0.0f, 0.5f, 0.0f, 1.0f },
+		{ 1.0f, 0.0f, 0.0f, 1.0f },
+		{ 1.0f, 0.02f, 0.0f, 0.0f },
+		{ 2.0f, 0.02f, 0.75f, 0.0f },
+	};
+	D3DVECTOR4 *constants;
+
+	unknown40 = true;
+	if ( renderSettings.fillMode == D3DFILL_WIREFRAME ) {
+		xenonClearColor = D3DCOLOR_ARGB( 255, 64, 64, 64 );
+	} else if ( renderSettings.overrideClearColor ) {
+		xenonClearColor = renderSettings.clearColor;
+	} else {
+		xenonClearColor = 0;
+	}
+	device->Clear( 0, NULL, D3DCLEAR_TARGET, xenonClearColor, 1.0f, 1 );
+	ApplyGamma( 1.0f );
+
+	device->GpuOwnPixelShaderConstantF( 12, 20 );
+	device->BeginPixelShaderConstantF1( 15, &constants, 17 );
+	memcpy( constants, pixelShaderConstants, sizeof( pixelShaderConstants ) );
+	device->EndPixelShaderConstantF1();
+	device->GpuOwnVertexShaderConstantF( 28, 4 );
+	device->GpuOwnVertexShaderConstantF( 32, 4 );
+	device->GpuOwnVertexShaderConstantF( 40, 4 );
+	device->GpuDisownPixelShaderConstantF( 0, 16 );
+	SetTextureMatrix( vxIdentityMatrix );
+	device->SetVertexShaderConstantF( 60, vertexShaderConstants[0], 4 );
+}
+
 /*
 ================
 vxRenderDevice::ClearPrecacheLists
@@ -1614,33 +1639,6 @@ void vxRenderDevice::LegalScreen( void ) {
 		renderDevice.Present();
 		renderDevice.ReleaseThreadOwnership( 0 );
 	} while ( elapsed < 3000.0f );
-}
-
-void vxRenderDevice::SetBuffer( int buffer ) {
-	static D3DCOLOR xenonClearColor;	// 0x840FAA6C. UNVERIFIED name
-	D3DVECTOR4 *constants;
-
-	unknown40 = true;
-	if ( renderSettings.fillMode == D3DFILL_WIREFRAME ) {
-		xenonClearColor = D3DCOLOR_ARGB( 255, 64, 64, 64 );
-	} else if ( renderSettings.overrideClearColor ) {
-		xenonClearColor = renderSettings.clearColor;
-	} else {
-		xenonClearColor = 0;
-	}
-	device->Clear( 0, NULL, D3DCLEAR_TARGET, xenonClearColor, 1.0f, 1 );
-	ApplyGamma( 1.0f );
-
-	device->GpuOwnPixelShaderConstantF( 12, 20 );
-	device->BeginPixelShaderConstantF1( 15, &constants, 17 );
-	memcpy( constants, pixelShaderConstants, sizeof( pixelShaderConstants ) );
-	device->EndPixelShaderConstantF1();
-	device->GpuOwnVertexShaderConstantF( 28, 4 );
-	device->GpuOwnVertexShaderConstantF( 32, 4 );
-	device->GpuOwnVertexShaderConstantF( 40, 4 );
-	device->GpuDisownPixelShaderConstantF( 0, 16 );
-	SetTextureMatrix( vxIdentityMatrix );
-	device->SetVertexShaderConstantF( 60, vertexShaderConstants[0], 4 );
 }
 
 /*

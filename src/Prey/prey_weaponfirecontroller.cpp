@@ -10,13 +10,6 @@
 CLASS_DECLARATION( hhFireController, hhWeaponFireController )
 END_CLASS
 
-#ifdef _XENON
-idCVar AA_MinDist( "AA_MinDist", "90.0", CVAR_FLOAT, "Aim Assist Min Distance" );
-idCVar AA_MaxDist( "AA_MaxDist", "680.0", CVAR_FLOAT, "Aim Assist Max Distance" );
-idCVar AA_MinDot( "AA_MinDot", "0.98", CVAR_FLOAT, "Aim Assist Min Dot" );
-idCVar AA_Width( "AA_Width", "75.0", CVAR_FLOAT, "Aim Assist Corridor Width" );
-#endif
-
 /*
 ================
 hhWeaponFireController::Clear
@@ -197,6 +190,13 @@ bool hhWeaponFireController::LaunchProjectiles( const idVec3& pushVelocity ) {
 
 	return true;
 }
+
+#ifdef _XENON
+idCVar AA_MinDist( "AA_MinDist", "90.0", CVAR_FLOAT, "Aim Assist Min Distance" );
+idCVar AA_MaxDist( "AA_MaxDist", "680.0", CVAR_FLOAT, "Aim Assist Max Distance" );
+idCVar AA_MinDot( "AA_MinDot", "0.98", CVAR_FLOAT, "Aim Assist Min Dot" );
+idCVar AA_Width( "AA_Width", "75.0", CVAR_FLOAT, "Aim Assist Corridor Width" );
+#endif
 
 /*
 =================

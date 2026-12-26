@@ -414,31 +414,33 @@ struct vxMapContext_t {
 	int					value;
 };
 
+// UNKNOWN: retail has the names in the order of the table, behind those of LearnProjectile
+static const vxMapContext_t	vxLevelContexts[] = {		// 0x82068318
+	{ "feedingtowera", 0 },
+	{ "roadhouse", 1 },
+	{ "feedingtowerb", 2 },
+	{ "lotaa", 3 },
+	{ "feedingtowerc", 4 },
+	{ "feedingtowerd", 21 },
+	{ "salvage", 5 },
+	{ "salvageboss", 6 },
+	{ "lotab", 7 },
+	{ "shuttlea", 8 },
+	{ "shuttleb", 20 },
+	{ "biolabsa", 9 },
+	{ "biolabsb", 10 },
+	{ "superportal", 11 },
+	{ "harvestera", 12 },
+	{ "harvesterb", 13 },
+	{ "spindlea", 14 },
+	{ "spindleb", 15 },
+	{ "girlfriendx", 16 },
+	{ "lotad", 17 },
+	{ "keeperfortress", 18 },
+	{ "spherebrain", 19 }
+};
+
 ID_INLINE int LevelContext( const char *map ) {
-	static const vxMapContext_t	vxLevelContexts[] = {		// 0x82068318
-		{ "feedingtowera", 0 },
-		{ "roadhouse", 1 },
-		{ "feedingtowerb", 2 },
-		{ "lotaa", 3 },
-		{ "feedingtowerc", 4 },
-		{ "feedingtowerd", 21 },
-		{ "salvage", 5 },
-		{ "salvageboss", 6 },
-		{ "lotab", 7 },
-		{ "shuttlea", 8 },
-		{ "shuttleb", 20 },
-		{ "biolabsa", 9 },
-		{ "biolabsb", 10 },
-		{ "superportal", 11 },
-		{ "harvestera", 12 },
-		{ "harvesterb", 13 },
-		{ "spindlea", 14 },
-		{ "spindleb", 15 },
-		{ "girlfriendx", 16 },
-		{ "lotad", 17 },
-		{ "keeperfortress", 18 },
-		{ "spherebrain", 19 }
-	};
 	for ( unsigned int i = 0; i < sizeof( vxLevelContexts ) / sizeof( vxLevelContexts[0] ); i++ ) {
 		if ( !idStr::Icmp( map, vxLevelContexts[i].name ) ) {
 			return vxLevelContexts[i].value;

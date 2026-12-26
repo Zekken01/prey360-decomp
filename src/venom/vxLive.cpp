@@ -20,14 +20,6 @@
 #include "../framework/Session_local.h"
 
 
-// XENON: retail 0x82067C88, the si_GameType names Live sessions use
-extern const vxNameValue_t vxGameTypes[4] = {
-	{ "SinglePlayer",	0 },
-	{ "Multiplayer",	1 },
-	{ "Deathmatch",		2 },
-	{ "Team DM",		3 },
-};
-
 // XENON: retail 0x82067C48, the built-in deathmatch maps
 static const vxNameValue_t vxMaps[] = {
 	{ "dmsalvagewalk",	0 },
@@ -38,6 +30,14 @@ static const vxNameValue_t vxMaps[] = {
 	{ "dmescher",		5 },
 	{ "dmescher2",		6 },
 	{ "dmroadhouse",	7 },
+};
+
+// XENON: retail 0x82067C88, the si_GameType names Live sessions use
+extern const vxNameValue_t vxGameTypes[4] = {
+	{ "SinglePlayer",	0 },
+	{ "Multiplayer",	1 },
+	{ "Deathmatch",		2 },
+	{ "Team DM",		3 },
 };
 
 extern idCVar		g_VenomInputControllerID;
@@ -372,6 +372,130 @@ bool vxLive::InitLocalPlayer( void ) {
 
 /*
 ===========
+ListLiveServers_f
+
+Retail's command only fetches the instance; the listing itself is gone
+===========
+*/
+static void ListLiveServers_f( const idCmdArgs &args ) {
+	vxLive::GetInstance();
+}
+
+/*
+===========
+vxLive::UpdateBandwidth
+
+While signed in to Live, probe the bandwidth every two minutes and keep it as a level
+===========
+*/
+void vxLive::UpdateBandwidth( void ) {
+	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
+		if ( qos ) {
+			XNetQosRelease( qos );
+			qos = NULL;
+		}
+		return;
+	}
+	if ( !qos ) {
+		if ( GetTickCount() > nextQosTime ) {
+			nextQosTime = GetTickCount() + 120000;
+			XNetQosServiceLookup( 0, NULL, &qos );
+		}
+		return;
+	}
+	if ( qos->axnqosinfo[0].bFlags & XNET_XNQOSINFO_COMPLETE ) {
+		DWORD down = qos->axnqosinfo[0].dwDnBitsPerSec;
+		DWORD bitsPerSec = qos->axnqosinfo[0].dwUpBitsPerSec;
+		if ( down < bitsPerSec ) {
+			bitsPerSec = down;
+		}
+		if ( bitsPerSec < 32000 ) {
+			bandwidthLevel = 2;
+		} else if ( bitsPerSec < 48000 ) {
+			bandwidthLevel = 3;
+		} else if ( bitsPerSec < 64000 ) {
+			bandwidthLevel = 4;
+		} else if ( bitsPerSec < 80000 ) {
+			bandwidthLevel = 5;
+		} else if ( bitsPerSec < 96000 ) {
+			bandwidthLevel = 6;
+		} else if ( bitsPerSec < 112000 ) {
+			bandwidthLevel = 7;
+		} else {
+			bandwidthLevel = 8;
+		}
+		XNetQosRelease( qos );
+		qos = NULL;
+	}
+}
+
+/*
+===========
+vxLive::GetInstance
+===========
+*/
+vxLive *vxLive::GetInstance( void ) {
+	static vxLive live;
+	return &live;
+}
+
+/*
+===========
+vxLive::AddMapEntry
+===========
+*/
+void vxLive::AddMapEntry( const char *name, ULONGLONG contentMask, int id ) {
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( mapEntries[i]->contentMask == contentMask ) {
+			return;
+		}
+	}
+	vxMapEntry_t *entry = new vxMapEntry_t;
+	entry->id = id;
+	entry->name = name;
+	entry->contentMask = contentMask;
+	mapEntries.Append( entry );
+	local.contentMask |= contentMask;
+}
+
+/*
+===========
+vxLive::MapContent
+===========
+*/
+ULONGLONG vxLive::MapContent( const char *map ) {
+	if ( !idStr::Icmpn( map, "game", 4 ) ) {
+		map += 5;
+	}
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( !idStr::Icmp( mapEntries[i]->name, map ) ) {
+			return mapEntries[i]->contentMask;
+		}
+	}
+	return 0;
+}
+
+/*
+===========
+vxLive::MapName
+===========
+*/
+const char *vxLive::MapName( int map ) {
+	for ( unsigned int i = 0; i < sizeof( vxMaps ) / sizeof( vxMaps[0] ); i++ ) {
+		if ( vxMaps[i].value == map ) {
+			return vxMaps[i].name;
+		}
+	}
+	for ( int i = 0; i < mapEntries.Num(); i++ ) {
+		if ( mapEntries[i]->id == map ) {
+			return mapEntries[i]->name.c_str();
+		}
+	}
+	return "Unknown";
+}
+
+/*
+===========
 vxLive::SearchSystemLink
 ===========
 */
@@ -497,130 +621,6 @@ void vxLive::ProbeResults( void ) {
 
 /*
 ===========
-ListLiveServers_f
-
-Retail's command only fetches the instance; the listing itself is gone
-===========
-*/
-static void ListLiveServers_f( const idCmdArgs &args ) {
-	vxLive::GetInstance();
-}
-
-/*
-===========
-vxLive::UpdateBandwidth
-
-While signed in to Live, probe the bandwidth every two minutes and keep it as a level
-===========
-*/
-void vxLive::UpdateBandwidth( void ) {
-	if ( XUserGetSigninState( XenonControllerID() ) != eXUserSigninState_SignedInToLive ) {
-		if ( qos ) {
-			XNetQosRelease( qos );
-			qos = NULL;
-		}
-		return;
-	}
-	if ( !qos ) {
-		if ( GetTickCount() > nextQosTime ) {
-			nextQosTime = GetTickCount() + 120000;
-			XNetQosServiceLookup( 0, NULL, &qos );
-		}
-		return;
-	}
-	if ( qos->axnqosinfo[0].bFlags & XNET_XNQOSINFO_COMPLETE ) {
-		DWORD down = qos->axnqosinfo[0].dwDnBitsPerSec;
-		DWORD bitsPerSec = qos->axnqosinfo[0].dwUpBitsPerSec;
-		if ( down < bitsPerSec ) {
-			bitsPerSec = down;
-		}
-		if ( bitsPerSec < 32000 ) {
-			bandwidthLevel = 2;
-		} else if ( bitsPerSec < 48000 ) {
-			bandwidthLevel = 3;
-		} else if ( bitsPerSec < 64000 ) {
-			bandwidthLevel = 4;
-		} else if ( bitsPerSec < 80000 ) {
-			bandwidthLevel = 5;
-		} else if ( bitsPerSec < 96000 ) {
-			bandwidthLevel = 6;
-		} else if ( bitsPerSec < 112000 ) {
-			bandwidthLevel = 7;
-		} else {
-			bandwidthLevel = 8;
-		}
-		XNetQosRelease( qos );
-		qos = NULL;
-	}
-}
-
-/*
-===========
-vxLive::GetInstance
-===========
-*/
-vxLive *vxLive::GetInstance( void ) {
-	static vxLive live;
-	return &live;
-}
-
-/*
-===========
-vxLive::AddMapEntry
-===========
-*/
-void vxLive::AddMapEntry( const char *name, ULONGLONG contentMask, int id ) {
-	for ( int i = 0; i < mapEntries.Num(); i++ ) {
-		if ( mapEntries[i]->contentMask == contentMask ) {
-			return;
-		}
-	}
-	vxMapEntry_t *entry = new vxMapEntry_t;
-	entry->id = id;
-	entry->name = name;
-	entry->contentMask = contentMask;
-	mapEntries.Append( entry );
-	local.contentMask |= contentMask;
-}
-
-/*
-===========
-vxLive::MapContent
-===========
-*/
-ULONGLONG vxLive::MapContent( const char *map ) {
-	if ( !idStr::Icmpn( map, "game", 4 ) ) {
-		map += 5;
-	}
-	for ( int i = 0; i < mapEntries.Num(); i++ ) {
-		if ( !idStr::Icmp( mapEntries[i]->name, map ) ) {
-			return mapEntries[i]->contentMask;
-		}
-	}
-	return 0;
-}
-
-/*
-===========
-vxLive::MapName
-===========
-*/
-const char *vxLive::MapName( int map ) {
-	for ( unsigned int i = 0; i < sizeof( vxMaps ) / sizeof( vxMaps[0] ); i++ ) {
-		if ( vxMaps[i].value == map ) {
-			return vxMaps[i].name;
-		}
-	}
-	for ( int i = 0; i < mapEntries.Num(); i++ ) {
-		if ( mapEntries[i]->id == map ) {
-			return mapEntries[i]->name.c_str();
-		}
-	}
-	return "Unknown";
-}
-
-/*
-===========
 vxLive::ListResults
 
 Fills the menu's list with the Live matches found, or, with unknown202C set, picks the closest
@@ -628,7 +628,6 @@ match this console has the content for
 ===========
 */
 void vxLive::ListResults( void ) {
-	static const char qosIcons[][16] = { "mtr_goodQOS", "mtr_poorQOS", "mtr_badQOS" };		// retail 0x820847C8
 	networkServer_t server;
 	int mapID;
 	char hostName[16];
@@ -735,6 +734,7 @@ void vxLive::ListResults( void ) {
 			}
 			idStr line;
 			idStr unused;
+			static const char qosIcons[][16] = { "mtr_goodQOS", "mtr_poorQOS", "mtr_badQOS" };		// retail 0x820847C8
 			unsigned int quality = 2;
 			if ( resultsQos->axnqosinfo[i].wRttMedInMsecs < 150 ) {
 				quality = 0;

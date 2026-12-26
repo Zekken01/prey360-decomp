@@ -25,48 +25,6 @@ int					vxVoiceUnknown2 = 0;
 int					vxVoiceUnknown3 = 0;
 int					vxVoiceUnknown4 = 0;
 
-
-/*
-===========
-vxVoice::BuildMessage
-===========
-*/
-int vxVoice::BuildMessage( XUID xuid ) {
-	vxVoiceChunk_t chunk;
-
-	if ( !port.GetPort() ) {
-		return 0;
-	}
-
-	sendSize = 0;
-	int controller = g_VenomInputControllerID.GetInteger();
-	WORD size = localSize[controller];
-	do {
-		if ( size ) {
-			if ( size + 3 > sizeof( chunk ) ) {
-				break;
-			}
-			chunk.controller = controller;
-			chunk.size = size;
-			sendSize = 3;
-			memcpy_s( chunk.data, sizeof( chunk.data ), localData[controller], localSize[controller] );
-			sendSize += localSize[controller];
-			localSize[controller] = 0;
-		}
-		sendTime = GetTickCount();
-	} while ( 0 );
-
-	msg.SetSize( 0 );
-	msg.Init( msgBuf, sizeof( msgBuf ) );
-	msg.WriteByte( 0 );				// the VDP header: 4 bytes of the message are encrypted
-	msg.WriteByte( 4 );
-	msg.WriteString( "VDP" );
-	msg.WriteData( &xuid, sizeof( xuid ) );
-	msg.WriteBits( sendSize, 32 );
-	msg.WriteData( &chunk, sendSize );
-	return sendSize;
-}
-
 /*
 ===========
 vxVoice::Init
@@ -234,6 +192,48 @@ int vxVoice::ReadMessages( void ) {
 		readMsg.SetSize( 0 );
 	}
 	return received;
+}
+
+
+/*
+===========
+vxVoice::BuildMessage
+===========
+*/
+int vxVoice::BuildMessage( XUID xuid ) {
+	vxVoiceChunk_t chunk;
+
+	if ( !port.GetPort() ) {
+		return 0;
+	}
+
+	sendSize = 0;
+	int controller = g_VenomInputControllerID.GetInteger();
+	WORD size = localSize[controller];
+	do {
+		if ( size ) {
+			if ( size + 3 > sizeof( chunk ) ) {
+				break;
+			}
+			chunk.controller = controller;
+			chunk.size = size;
+			sendSize = 3;
+			memcpy_s( chunk.data, sizeof( chunk.data ), localData[controller], localSize[controller] );
+			sendSize += localSize[controller];
+			localSize[controller] = 0;
+		}
+		sendTime = GetTickCount();
+	} while ( 0 );
+
+	msg.SetSize( 0 );
+	msg.Init( msgBuf, sizeof( msgBuf ) );
+	msg.WriteByte( 0 );				// the VDP header: 4 bytes of the message are encrypted
+	msg.WriteByte( 4 );
+	msg.WriteString( "VDP" );
+	msg.WriteData( &xuid, sizeof( xuid ) );
+	msg.WriteBits( sendSize, 32 );
+	msg.WriteData( &chunk, sendSize );
+	return sendSize;
 }
 
 /*
