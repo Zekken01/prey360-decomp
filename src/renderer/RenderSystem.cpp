@@ -830,10 +830,8 @@ void idRenderSystemLocal::EndFrame( int *frontEndMsec, int *backEndMsec ) {
 	// check for dynamic changes that require some initialization
 	R_CheckCvars();
 
-#ifndef _XENON
     // check for errors
 	GL_CheckErrors();
-#endif
 
 	// add the swapbuffers command
 	cmd = (emptyCommand_t *)R_GetCommandBuffer( sizeof( *cmd ) );
@@ -1009,9 +1007,10 @@ UnCrop
 */
 void idRenderSystemLocal::UnCrop() {
 #ifdef _XENON
-	// XENON: empty; the crop stack is reset by BeginFrame
-}
-#else
+	// XENON: no code is left; the crop stack is reset by BeginFrame. That the rest is still compiled follows from the place of the
+	// empty function: in the same round of the linker as CropRenderSize
+	return;
+#endif
 	if ( !glConfig.isInitialized ) {
 		return;
 	}
@@ -1026,6 +1025,7 @@ void idRenderSystemLocal::UnCrop() {
 
 	currentRenderCrop--;
 
+#ifndef _XENON	// XENON: no render demos
 	if ( session->writeDemo ) {
 		session->writeDemo->WriteInt( DS_RENDER );
 		session->writeDemo->WriteInt( DC_UNCROP_RENDER );
@@ -1034,8 +1034,8 @@ void idRenderSystemLocal::UnCrop() {
 			common->Printf( "write DC_UNCROP\n" );
 		}
 	}
-}
 #endif
+}
 
 /*
 ================
