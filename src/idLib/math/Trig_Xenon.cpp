@@ -35,7 +35,7 @@ public:
 		halfPi = 1.5707963267948966;
 		invPi = 0.3183098861837907;
 		maxArg = 220000000.0;
-		nan = 0x7FF8000000000000ULL;
+		nan = 0xFFF8000000000000ULL;
 		zero = 0.0f;
 		one = 1.0f;
 		minusOne = -1.0f;
