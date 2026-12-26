@@ -230,6 +230,17 @@ public:
 								device->SetRenderState( state, value );
 							}
 						}
+						// qglBlendFunc. Inline: GL_State, its only caller, stands a round of the linker later than its other calls explain.
+						// Name UNVERIFIED
+	void				SetBlendFunc( DWORD srcFactor, DWORD dstFactor ) {
+							SetRenderState( D3DRS_SRCBLEND, srcFactor );
+							SetRenderState( D3DRS_DESTBLEND, dstFactor );
+							if ( srcFactor == D3DBLEND_ONE && dstFactor == D3DBLEND_ZERO ) {
+								SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
+							} else {
+								SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+							}
+						}
 						// sets a vertex shader bool constant unless the cached value already matches
 	void				SetBoolConstant( int index, BOOL value ) {
 							if ( value != boolConstants[index] ) {

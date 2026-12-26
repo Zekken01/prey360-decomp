@@ -436,13 +436,7 @@ void GL_State( int stateBits ) {
 			break;
 		}
 
-		renderDevice.SetRenderState( D3DRS_SRCBLEND, srcFactor );
-		renderDevice.SetRenderState( D3DRS_DESTBLEND, dstFactor );
-		if ( srcFactor == D3DBLEND_ONE && dstFactor == D3DBLEND_ZERO ) {
-			renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, FALSE );
-		} else {
-			renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
-		}
+		renderDevice.SetBlendFunc( srcFactor, dstFactor );
 	}
 
 	//
