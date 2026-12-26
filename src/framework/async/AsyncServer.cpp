@@ -402,7 +402,6 @@ void idAsyncServer::ExecuteMapChange( void ) {
 	if ( sessLocal.mapSpawnData.serverInfo.GetInt( "si_pure" ) ) {
 		// lock down the pak list
 		fileSystem->UpdatePureServerChecksums( );
-#ifndef _XENON	// XENON: no pure servers
 		// tell the clients so they can work out their pure lists
 		for ( i = 0; i < MAX_ASYNC_CLIENTS; i++ ) {
 			if ( clients[ i ].clientState == SCS_PUREWAIT ) {
@@ -411,7 +410,6 @@ void idAsyncServer::ExecuteMapChange( void ) {
 				}
 			}
 		}
-#endif
 	}
 
 	// serverTime gets reset, force a heartbeat so timings restart
@@ -1328,11 +1326,9 @@ void idAsyncServer::ProcessUnreliableClientMessage( int clientNum, const idBitMs
 
 			if ( sessLocal.mapSpawnData.serverInfo.GetBool( "si_pure" ) ) {
 				client.clientState = SCS_PUREWAIT;
-#ifndef _XENON	// XENON: no pure servers
 				if ( !SendReliablePureToClient( clientNum ) ) {
 					client.clientState = SCS_CONNECTED;
 				}
-#endif
 			}
 		} else if ( idAsyncNetwork::verbose.GetInteger() ) {
 			common->Printf( "ignore unreliable msg from client %d, wrong gameInit, old sequence\n", clientNum );
@@ -1646,6 +1642,9 @@ idAsyncServer::SendPureServerMessage
 ==================
 */
 bool idAsyncServer::SendPureServerMessage( const netadr_t to, int OS ) {
+#ifdef _XENON		// XENON: no pure servers
+	return true;
+#else
 	idBitMsg	outMsg;
 	byte		msgBuf[ MAX_MESSAGE_SIZE ];
 	int			serverChecksums[ MAX_PURE_PAKS ];
@@ -1676,6 +1675,7 @@ bool idAsyncServer::SendPureServerMessage( const netadr_t to, int OS ) {
 
 	serverPort.SendPacket( to, outMsg.GetData(), outMsg.GetSize() );
 	return true;
+#endif
 }
 
 /*
@@ -1684,6 +1684,9 @@ idAsyncServer::SendReliablePureToClient
 ==================
 */
 bool idAsyncServer::SendReliablePureToClient( int clientNum ) {
+#ifdef _XENON		// XENON: no pure servers
+	return true;
+#else
 	idBitMsg	msg;
 	byte		msgBuf[ MAX_MESSAGE_SIZE ];
 	int			serverChecksums[ MAX_PURE_PAKS ];
@@ -1714,6 +1717,7 @@ bool idAsyncServer::SendReliablePureToClient( int clientNum ) {
 	SendReliableMessage( clientNum, msg );
 
 	return true;
+#endif
 }
 
 /*
@@ -1809,9 +1813,7 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 
 	switch ( challenges[ ichallenge ].authState ) {
 		case CDK_PUREWAIT:
-#ifndef _XENON
 			SendPureServerMessage( from, OS );
-#endif
 			return;
 		case CDK_ONLYLAN:
 			common->DPrintf( "%s: not a lan client\n", Sys_NetAdrToString( from ) );
@@ -1925,15 +1927,10 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 
 	// enter pure checks if necessary
 	if ( sessLocal.mapSpawnData.serverInfo.GetInt( "si_pure" ) && challenges[ ichallenge ].authState != CDK_PUREOK ) {
-#ifdef _XENON
-		challenges[ ichallenge ].authState = CDK_PUREWAIT;
-		return;
-#else
 		if ( SendPureServerMessage( from, OS ) ) {
 			challenges[ ichallenge ].authState = CDK_PUREWAIT;
 			return;
 		}
-#endif
 	}
 
 	// push back decl checksum here when running pure. just an additional safe check
@@ -2133,6 +2130,7 @@ void idAsyncServer::ProcessReliablePure( int clientNum, const idBitMsg &msg ) {
 	clients[ clientNum ].clientState = SCS_CONNECTED;
 }
 
+#ifndef _XENON	// XENON: no remote console
 /*
 ==================
 idAsyncServer::RemoteConsoleOutput
@@ -2195,6 +2193,7 @@ void idAsyncServer::ProcessRemoteConsoleMessage( const netadr_t from, const idBi
 		PrintOOB( rconAddress, SERVER_PRINT_RCON, "#str_04848" );
 	}
 }
+#endif
 
 /*
 ==================
