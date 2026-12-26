@@ -85,22 +85,13 @@ public:
 	bool				Flush( void ) { return true; }
 	void				Write( bool flushing ) { }
 	int					GetNumberOfSpeakers( void ) { return format.numChannels; }
-	int					GetMixBufferSize( void ) { return format.bufferSize; }
+	int					GetMixBufferSize( void );
 	short *				GetMixBuffer( void ) { return NULL; }
 
 private:
 	audioFormat_t		format;
 	idAudioBufferXenon *	buffer;
 };
-
-
-/*
-===============
-idAudioHardware::~idAudioHardware
-===============
-*/
-idAudioHardware::~idAudioHardware() {
-}
 
 /*
 ===============
@@ -260,6 +251,15 @@ bool idAudioHardwareXenon::GetCurrentPosition( ulong *pdwCurrentWriteCursor ) {
 
 /*
 ===============
+idAudioHardware::~idAudioHardware
+===============
+*/
+idAudioHardware::~idAudioHardware() {
+}
+
+
+/*
+===============
 idAudioHardwareXenon::Initialize
 ===============
 */
@@ -273,6 +273,15 @@ bool idAudioHardwareXenon::Initialize( void ) {
 
 	XAudioSynchStart();
 	return true;
+}
+
+/*
+===============
+idAudioHardwareXenon::GetMixBufferSize
+===============
+*/
+int idAudioHardwareXenon::GetMixBufferSize( void ) {
+	return format.bufferSize;
 }
 
 /*
