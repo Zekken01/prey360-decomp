@@ -1699,7 +1699,6 @@
 8276ceb8   0 NONE   PAIRED   ?Filter@idStr@@QBA_NPBD_N@Z
 8276de10   3 NONE   CALLED   ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
 8276e020   3 MULTI  RESOLVED ?SetRenderView@idRenderWorldLocal@@UAAXPBUrenderView_s@@@Z
-8276fe28   3 NONE   CALLED   ?GuiTrace@idRenderWorldLocal@@UBA?AUguiPoint_t@@HVidVec3@@0H@Z
 827703b8   0 NONE   PAIRED   ?AddDefinedVar@idWindow@@QAAXPAVidWinVar@@@Z
 827727a8   3 MULTI  RESOLVED ?R_TestVideo_f@@YAXABVidCmdArgs@@@Z
 82774840   0 NONE   PAIRED   ?GetDict@hhWeapon@@SAPBVidDict@@PBD@Z
@@ -1800,7 +1799,6 @@
 827d2178   3 NONE   RESOLVED ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
 827d4680   3 MULTI  RESOLVED ?ListLiveServers_f@@YAXABVidCmdArgs@@@Z
 827d4818   1 MULTI  RESOLVED ?OnSigninChanged@vxLive@@QAAXXZ
-827d49d0   6 NONE   CALLED   ?ListResults@vxLive@@QAAXXZ
 827da3b0   0 NONE   RESOLVED ?EmitGetInfo@idServerScan@@AAAXAAUnetadr_t@@@Z
 827dbfb0  15 NONE   RESOLVED ?UpdatePacketLoss@idMsgChannel@@AAAXHHH@Z
 827dd778   7 MULTI  RESOLVED ?UpdateTime@idAsyncServer@@AAAHH@Z
@@ -2105,7 +2103,6 @@
 828dc8d0   3 MULTI  RESOLVED ?ServerSendReliableMessage@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
 828dddb0   6 NONE   CALLED   ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828df808   6 NONE   CALLED   ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
-828e1528   0 NONE   PAIRED   ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828e3e28   3 NONE   RESOLVED ?Rotation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@ABVidRotation@@PBVidTraceModel@@ABVidMat3@@HH14@Z
 828e7580   9 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
 828e76f0  38 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ

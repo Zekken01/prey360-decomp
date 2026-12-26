@@ -26,6 +26,7 @@ retail (from `main`, unused code dropped, with the XDK libraries). `config/open.
 |---|---|
 | `cc.py` | Compiles sources with the retail flags into `build/obj/`. |
 | `match.py` | Links objects with `/LTCG` three ways (from `main` with dead code removed, as retail was; keeping everything; with every function exported) and finds each function in the retail `.text`. Writes `config/match_<name>.txt`. |
+| `clonetest.py` | Tests forms written by hand, or every combination of some changes, as clones in one whole-program link. |
 | `cloneclimb.py` | The same with hundreds of candidates per link: each is a further function next to the original. |
 | `climb.py` | Climbs from the present source of every open function at once: each whole-program link tests one random candidate of each. |
 | `flowmulti.py` | Tries every single control flow rewrite of every open function, all functions in the same whole-program links. |

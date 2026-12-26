@@ -135,7 +135,7 @@ def main():
                 with lock:
                     todo = [f for f in live if f.best]
                     if not todo: return
-                    c = [(f, [f.candidate(rnd) for _ in range(max(2, min(per, 24000 // f.words)))]) for f in todo]
+                    c = [(f, [f.candidate(rnd) for _ in range(max(2, min(per, 60000 // f.words)))]) for f in todo]
                 R, _ = link(d, [(f, [f.body(t) for t, _ in L]) for f, L in c])
                 with lock:
                     n[0] += 1

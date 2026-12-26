@@ -1305,3 +1305,24 @@ Tried without gain after that: 11 mixtures of whole bracket styles in 28 float f
 about 25 forms of the string pool against `idDict::Copy` (there, extra variables make it worse, so retail had fewer); for `Translation` about 24 forms,
 `idWindow::Time` 26, `HandleEvent` 40, `SetupTransforms` 25, `InitFromSaveGame` 18, `RotateTrmEdgeThroughPolygon` 186. After a header change,
 recompile what uses it into `build/obj` and `build/objsnap`, or small links take the old inline from another object.
+
+### Hundreds of candidates in one link (2025-12-25 and 26)
+
+A further member function `Name_k0001` with the same body comes out of the whole-program link exactly like the original, for 41 of the 50 open
+functions tried. So one link of two to four minutes can test hundreds of forms at once:
+
+- `tools/cloneclimb.py` climbs on all open functions this way: 104,666 candidates in 113 links and 2.5 hours.
+- `tools/clonetest.py` tests forms written by hand, or every combination of some changes. Use it to reduce a find to what is needed.
+- It does not work where the linker folds `this` or a parameter because it knows all callers (`PollLeaderboard`, `ReadProfileSettings`,
+  `UnlockDynamicBuffers`, `ResolveOrigin`, `BoundsInAreasStack`, `UploadCubeTexture`, `SetModelViewMatrix`), unless `CALLS` names a statement that calls the
+  original. `LoadingScreenThread` and `R_CreateShadowVolume` change when clones are present.
+- `vxPlayerList::SetTalking` is equal as a clone. Its source is right; only a caller that retail had is missing.
+
+Closed with it: `ListResults` (the ping quality is unsigned) and `GuiTrace` (the kind of model is named, the trace stands inside a test of `hModel`).
+`ParseMesh` is equal with `0 > count` and `count > i`; nobody writes that, so it is not in the source, and the search no longer turns comparisons around.
+
+`RotateTrmEdgeThroughPolygon` needs three or four more named values than the 2006 source has. The four in our source are used, but which ones retail had is a
+guess; three different sets give the same code. A shared inline function could be the real reason.
+
+`idBounds::PlaneDistance` adds the corners before it loads the plane, and names every value. That brought `R_CreateShadowVolume` from 17+19 to 0+1.
+Fourteen other namings are equal or worse.
