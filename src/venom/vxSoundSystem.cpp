@@ -1132,6 +1132,7 @@ vxSoundSystem::PrintMemInfo
 =================
 */
 void vxSoundSystem::PrintMemInfo( MemInfo_t *mi ) {
+	soundCache->PrintMemInfo( mi );
 }
 
 /*
