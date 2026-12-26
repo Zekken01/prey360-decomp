@@ -142,7 +142,8 @@ float				videoSkipTime = 0.0f;	// 0x82E81E0C
 ================
 vxRenderDevice::WriteTGA
 
-Writes a 32-bit image as an uncompressed TGA file, top row first. Nothing calls it.
+Writes a 32-bit image as an uncompressed TGA file, top row first. Nothing calls it here, so our link drops it. Retail keeps it, so it has
+a call that never runs. Where is UNKNOWN.
 ================
 */
 typedef struct {
@@ -261,11 +262,6 @@ ID_INLINE void vxRenderDevice::SetScreenStates( void ) {
 	SetFixedPixelShader();
 	SetVertexDecl();
 	ApplyTransforms();
-}
-
-ID_INLINE void SwapShort( unsigned short &s ) {
-	byte *b = (byte *)&s;
-	s = ( b[1] << 8 ) + b[0];
 }
 
 
@@ -2940,6 +2936,8 @@ int vxRenderDevice::BitsForFormat( D3DFORMAT format ) {
 /*
 ================
 vxRenderDevice::IsCompressedFormat
+
+Retail has a call of this too that leaves no code. Where is UNKNOWN.
 ================
 */
 BOOL vxRenderDevice::IsCompressedFormat( int format ) {
@@ -3058,8 +3056,8 @@ void vxRenderDevice::WriteTGA( idStr name, int width, int height, int bytesPerPi
 			header.colorMapLength = 0;
 			header.height = height;
 			header.colorMapFirst = 0;
-			SwapShort( header.width );
-			SwapShort( header.height );
+			header.width = SwapShort( header.width );
+			header.height = SwapShort( header.height );
 			WriteFile( file, &header.idLength, sizeof( header.idLength ), &written, NULL );
 			WriteFile( file, &header.colorMapType, sizeof( header.colorMapType ), &written, NULL );
 			WriteFile( file, &header.imageType, sizeof( header.imageType ), &written, NULL );
@@ -4342,30 +4340,3 @@ void vxVideoTexture::Draw( int unused ) {
 
 // which thread may use the device (see AcquireThreadOwnership)
 
-void SwapInt( int &i ) {
-	byte *b = (byte *)&i;
-	i = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
-}
-
-void SwapInt( unsigned int &i ) {
-	byte *b = (byte *)&i;
-	i = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
-}
-
-void SwapInt( float &f ) {
-	byte *b = (byte *)&f;
-	*(int *)&f = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
-}
-
-/*
-================
-SwapShort / SwapInt
-
-The value's bytes in the opposite order. Retail has the second one three times, once each for
-int, unsigned int and float by the look of it. Names UNVERIFIED.
-================
-*/
-short SwapShort( short s ) {
-	byte *b = (byte *)&s;
-	return ( b[1] << 8 ) + b[0];
-}

@@ -597,6 +597,12 @@ ID_INLINE void vxRenderDevice::SetMaterialPixelShader( int value ) {
 	}
 }
 
+// the value's bytes in the opposite order; names UNVERIFIED
+void					SwapInt( int *i );						// these three: 0x82752AF8, 0x82752B28, 0x82752B58 (VertexCache.cpp)
+void					SwapInt( unsigned int *i );
+void					SwapInt( float *f );
+short					SwapShort( short s );					// 0x82752AD8
+
 extern float			vxIdentityMatrix[16];					// 0x8298F340: resets the texture matrix. UNVERIFIED name						// 0x83C24080
 extern bool				backEndCommandsRun;					// 0x82E81DE4: set once the back end has run its glow commands. UNVERIFIED name
 

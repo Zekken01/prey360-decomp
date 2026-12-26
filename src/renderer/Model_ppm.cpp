@@ -14,6 +14,9 @@ the file name and local names are UNVERIFIED.
 
 #include "tr_local.h"
 #include "Model_local.h"
+#ifdef _XENON
+#include "../venom/vxRenderDevice.h"	// SwapInt
+#endif
 
 static const char PPM_MAGIC = '9';
 static const char PPM_VERSION = 1;
@@ -50,27 +53,13 @@ void PPM_WriteString( idFile *f, const char *string ) {
 
 /*
 ================
-PPM_SwapLong
-
-XENON: the precomputed files are little endian. They are read in blocks and
-swapped in place. Name UNVERIFIED
-================
-*/
-ID_INLINE void PPM_SwapLong( void *data ) {
-	byte *b = (byte *)data;
-	int *out = (int *)data;
-	*out = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
-}
-
-/*
-================
 PPM_GetString
 ================
 */
 void PPM_GetString( idFile *f, idStr &string ) {
 	int len;
 	f->Read( &len, sizeof( len ) );
-	PPM_SwapLong( &len );
+	SwapInt( &len );
 	char *buffer = (char *)_alloca( len + 1 );
 	f->Read( buffer, len );
 	buffer[len] = '\0';
@@ -127,7 +116,7 @@ bool idRenderModelStatic::LoadPPM( const char *fileName ) {
 
 	int numSurfaces;
 	f->Read( &numSurfaces, sizeof( numSurfaces ) );
-	PPM_SwapLong( &numSurfaces );
+	SwapInt( &numSurfaces );
 	for ( int i = 0; i < numSurfaces; i++ ) {
 		idStr shaderName;
 		PPM_GetString( f, shaderName );
@@ -139,36 +128,36 @@ bool idRenderModelStatic::LoadPPM( const char *fileName ) {
 		f->Read( &tri->generateNormals, sizeof( tri->generateNormals ) );
 
 		f->Read( &tri->numIndexes, sizeof( tri->numIndexes ) );
-		PPM_SwapLong( &tri->numIndexes );
+		SwapInt( &tri->numIndexes );
 		R_AllocStaticTriSurfIndexes( tri, tri->numIndexes );
 		f->Read( tri->indexes, tri->numIndexes * sizeof( tri->indexes[0] ) );
 		for ( int j = 0; j < tri->numIndexes; j++ ) {
-			PPM_SwapLong( &tri->indexes[j] );
+			SwapInt( &tri->indexes[j] );
 		}
 
 		f->Read( &tri->numVerts, sizeof( tri->numVerts ) );
-		PPM_SwapLong( &tri->numVerts );
+		SwapInt( &tri->numVerts );
 		R_AllocStaticTriSurfVerts( tri, tri->numVerts );
 		for ( int j = 0; j < tri->numVerts; j++ ) {
 			f->Read( &tri->verts[j], 60 );
 		}
 		idDrawVert *vert = tri->verts;
 		for ( int j = 0; j < tri->numVerts; j++, vert++ ) {
-			PPM_SwapLong( &vert->xyz.x );
-			PPM_SwapLong( &vert->xyz.y );
-			PPM_SwapLong( &vert->xyz.z );
-			PPM_SwapLong( &vert->st.x );
-			PPM_SwapLong( &vert->st.y );
-			PPM_SwapLong( &vert->normal.x );
-			PPM_SwapLong( &vert->normal.y );
-			PPM_SwapLong( &vert->normal.z );
-			PPM_SwapLong( &vert->tangents[0].x );
-			PPM_SwapLong( &vert->tangents[0].y );
-			PPM_SwapLong( &vert->tangents[0].z );
-			PPM_SwapLong( &vert->tangents[1].x );
-			PPM_SwapLong( &vert->tangents[1].y );
-			PPM_SwapLong( &vert->tangents[1].z );
-			PPM_SwapLong( vert->color );
+			SwapInt( &vert->xyz.x );
+			SwapInt( &vert->xyz.y );
+			SwapInt( &vert->xyz.z );
+			SwapInt( &vert->st.x );
+			SwapInt( &vert->st.y );
+			SwapInt( &vert->normal.x );
+			SwapInt( &vert->normal.y );
+			SwapInt( &vert->normal.z );
+			SwapInt( &vert->tangents[0].x );
+			SwapInt( &vert->tangents[0].y );
+			SwapInt( &vert->tangents[0].z );
+			SwapInt( &vert->tangents[1].x );
+			SwapInt( &vert->tangents[1].y );
+			SwapInt( &vert->tangents[1].z );
+			SwapInt( (unsigned int *)vert->color );
 		}
 
 		surf.geometry = tri;

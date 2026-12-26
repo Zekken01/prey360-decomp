@@ -649,3 +649,37 @@ bool idVertexCache::IsFast() {
 	}
 	return true;
 }
+
+#ifdef _XENON
+/*
+================
+SwapInt / SwapShort
+
+XENON: the value's bytes in the opposite order. The model cache reads its little endian files with the first three, vxRenderDevice::WriteTGA
+uses the last. Names UNVERIFIED. They stand here because retail has them right before this file's functions; they can also be a file of
+their own, linked between this one and vxRenderDevice.cpp.
+================
+*/
+void SwapInt( int *i ) {
+	byte *b = (byte *)i;
+	int *out = (int *)i;
+	*out = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+}
+
+void SwapInt( unsigned int *i ) {
+	byte *b = (byte *)i;
+	int *out = (int *)i;
+	*out = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+}
+
+void SwapInt( float *f ) {
+	byte *b = (byte *)f;
+	int *out = (int *)f;
+	*out = ( ( ( ( ( b[3] << 8 ) + b[2] ) << 8 ) + b[1] ) << 8 ) + b[0];
+}
+
+short SwapShort( short s ) {
+	byte *b = (byte *)&s;
+	return ( b[1] << 8 ) + b[0];
+}
+#endif
