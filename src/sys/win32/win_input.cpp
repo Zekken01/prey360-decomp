@@ -74,9 +74,135 @@ static const unsigned char s_scantokey[256] = {
 	0,          0,      0,         0,          0,      0,           0,        0      // 7
 };
 
+int IN_XenonMapKey( int key );
+
 // keystrokes the gamepad object read this frame
 XINPUT_KEYSTROKE	polled_keystrokes[ 32 ];				// 0x82E3C980: UNKNOWN size
 
+
+int		xenonMouseEvents = 0;	// 0x82E81E1C: only ever cleared. Name UNKNOWN
+char	unusedText0[255] = "";	// 0x82E81E20 and 0x82E81F20: nothing refers to them. Names UNKNOWN, file UNVERIFIED
+char	unusedText1[255] = "";
+
+/*
+==================
+Sys_GetScanTable
+==================
+*/
+const unsigned char *Sys_GetScanTable( void ) {
+	return s_scantokey;
+}
+
+/*
+===========
+Sys_InitInput
+===========
+*/
+void Sys_InitInput( void ) {
+	win32.gamepad = new vxGamepad;
+}
+
+/*
+===========
+Sys_ShutdownInput
+===========
+*/
+void Sys_ShutdownInput( void ) {
+	if ( win32.gamepad ) {
+		delete win32.gamepad;
+	}
+}
+
+/*
+===========
+Sys_InitScanTable
+
+XENON: only the language default is left
+===========
+*/
+void Sys_InitScanTable( void ) {
+	idStr lang = cvarSystem->GetCVarString( "sys_lang" );
+	if ( lang.Length() == 0 ) {
+		lang = "english";
+	}
+}
+
+/*
+===============
+Sys_MapCharForKey
+===============
+*/
+unsigned char Sys_MapCharForKey( int key ) {
+	return (unsigned char)key;
+}
+
+/*
+====================
+Sys_PollMouseInputEvents
+====================
+*/
+int Sys_PollMouseInputEvents( void ) {
+	xenonMouseEvents = 0;
+	return 0;
+}
+
+/*
+====================
+Sys_ReturnKeyboardInputEvent
+====================
+*/
+int Sys_ReturnKeyboardInputEvent( const int n, int &ch, bool &state ) {
+	int key = IN_XenonMapKey( polled_keystrokes[ n ].VirtualKey );
+	ch = key;
+	state = ( polled_keystrokes[ n ].Flags & XINPUT_KEYSTROKE_KEYDOWN ) != 0;
+	return key;
+}
+
+/*
+====================
+Sys_EndKeyboardInputEvents
+====================
+*/
+void Sys_EndKeyboardInputEvents( void ) {
+}
+
+/*
+====================
+Sys_PollKeyboardInputEvents
+
+XENON: no keyboard. INFERRED: retail keeps Sys_ReturnKeyboardInputEvent and IN_XenonMapKey, which only idUsercmdGenLocal::Keyboard
+calls, and has a second function here that only returns 0 (0x82742880 and 0x82742888; the other one is Sys_ReturnMouseInputEvent)
+====================
+*/
+int Sys_PollKeyboardInputEvents( void ) {
+	return 0;
+}
+
+/*
+====================
+Sys_ReturnMouseInputEvent
+====================
+*/
+int Sys_ReturnMouseInputEvent( const int n, int &action, int &value ) {
+	return 0;
+}
+
+/*
+====================
+Sys_EndMouseInputEvents
+====================
+*/
+void Sys_EndMouseInputEvents( void ) {
+}
+
+/*
+===============
+Sys_GetConsoleKey
+===============
+*/
+unsigned char Sys_GetConsoleKey( bool shifted ) {
+	return 0xAF;	// XENON: one key for both; UNKNOWN which (K_KP_INS in id's keyNum_t)
+}
 
 /*
 ===========
@@ -86,10 +212,6 @@ XENON: maps an XInput keyboard virtual key (chatpad or USB keyboard) to a keyNum
 Digits pass through, letters become lower case.
 ===========
 */
-int		xenonMouseEvents = 0;	// 0x82E81E1C: only ever cleared. Name UNKNOWN
-char	unusedText0[255] = "";	// 0x82E81E20 and 0x82E81F20: nothing refers to them. Names UNKNOWN, file UNVERIFIED
-char	unusedText1[255] = "";
-
 int IN_XenonMapKey( int key ) {
 	switch ( key ) {
 		case VK_CANCEL:
@@ -296,29 +418,47 @@ int IN_XenonMapKey( int key ) {
 
 /*
 ==================
-Sys_GetScanTable
+Sys_GrabMouseCursor
 ==================
 */
-const unsigned char *Sys_GetScanTable( void ) {
-	return s_scantokey;
+void Sys_GrabMouseCursor( bool grabIt ) {
 }
 
 /*
-===============
-Sys_GetConsoleKey
-===============
+====================
+Sys_UpdateJoystick
+
+XENON: declared in the Prey SDK's sys_public.h. INFERRED: retail has one more empty function here than the others explain
+====================
 */
-unsigned char Sys_GetConsoleKey( bool shifted ) {
-	return 0xAF;	// XENON: one key for both; UNKNOWN which (K_KP_INS in id's keyNum_t)
+void Sys_UpdateJoystick( void ) {
 }
 
 /*
-===============
-Sys_MapCharForKey
-===============
+====================
+Sys_PollJockstickEvents
+
+XENON: the name is spelled so in the Prey SDK
+====================
 */
-unsigned char Sys_MapCharForKey( int key ) {
-	return (unsigned char)key;
+int Sys_PollJockstickEvents( void ) {
+	int numEvents = 0;
+	if ( win32.gamepad ) {
+		win32.gamepad->Update();
+		numEvents = win32.gamepad->numKeystrokes;
+	}
+	return numEvents;
+}
+
+/*
+===========
+Sys_ReturnJoyStickInputEvent
+
+XENON: a button change from the last poll
+===========
+*/
+void Sys_ReturnJoyStickInputEvent( int iEvent, int &iKey, int &iState ) {
+	win32.gamepad->ReturnEvent( iEvent, iKey, iState );
 }
 
 /*
@@ -341,132 +481,4 @@ XENON: position of a stick axis, -127 to 127
 */
 SHORT Sys_GetJoyStickAxis( int axis ) {
 	return win32.gamepad->GetAxis( axis );
-}
-
-/*
-===========
-Sys_ReturnJoyStickInputEvent
-
-XENON: a button change from the last poll
-===========
-*/
-void Sys_ReturnJoyStickInputEvent( int iEvent, int &iKey, int &iState ) {
-	win32.gamepad->ReturnEvent( iEvent, iKey, iState );
-}
-
-/*
-===========
-Sys_ShutdownInput
-===========
-*/
-void Sys_ShutdownInput( void ) {
-	if ( win32.gamepad ) {
-		delete win32.gamepad;
-	}
-}
-
-/*
-===========
-Sys_InitInput
-===========
-*/
-void Sys_InitInput( void ) {
-	win32.gamepad = new vxGamepad;
-}
-
-/*
-===========
-Sys_InitScanTable
-
-XENON: only the language default is left
-===========
-*/
-void Sys_InitScanTable( void ) {
-	idStr lang = cvarSystem->GetCVarString( "sys_lang" );
-	if ( lang.Length() == 0 ) {
-		lang = "english";
-	}
-}
-
-/*
-==================
-Sys_GrabMouseCursor
-==================
-*/
-void Sys_GrabMouseCursor( bool grabIt ) {
-}
-
-/*
-====================
-Sys_PollJockstickEvents
-
-XENON: the name is spelled so in the Prey SDK
-====================
-*/
-int Sys_PollJockstickEvents( void ) {
-	int numEvents = 0;
-	if ( win32.gamepad ) {
-		win32.gamepad->Update();
-		numEvents = win32.gamepad->numKeystrokes;
-	}
-	return numEvents;
-}
-
-/*
-====================
-Sys_PollKeyboardInputEvents
-
-XENON: no keyboard. INFERRED: retail keeps Sys_ReturnKeyboardInputEvent and IN_XenonMapKey, which only idUsercmdGenLocal::Keyboard
-calls, and has a second function here that only returns 0 (0x82742880 and 0x82742888; the other one is Sys_ReturnMouseInputEvent)
-====================
-*/
-int Sys_PollKeyboardInputEvents( void ) {
-	return 0;
-}
-
-/*
-====================
-Sys_ReturnKeyboardInputEvent
-====================
-*/
-int Sys_ReturnKeyboardInputEvent( const int n, int &ch, bool &state ) {
-	int key = IN_XenonMapKey( polled_keystrokes[ n ].VirtualKey );
-	ch = key;
-	state = ( polled_keystrokes[ n ].Flags & XINPUT_KEYSTROKE_KEYDOWN ) != 0;
-	return key;
-}
-
-/*
-====================
-Sys_EndKeyboardInputEvents
-====================
-*/
-void Sys_EndKeyboardInputEvents( void ) {
-}
-
-/*
-====================
-Sys_PollMouseInputEvents
-====================
-*/
-int Sys_PollMouseInputEvents( void ) {
-	xenonMouseEvents = 0;
-	return 0;
-}
-
-/*
-====================
-Sys_ReturnMouseInputEvent
-====================
-*/
-int Sys_ReturnMouseInputEvent( const int n, int &action, int &value ) {
-	return 0;
-}
-
-/*
-====================
-Sys_EndMouseInputEvents
-====================
-*/
-void Sys_EndMouseInputEvents( void ) {
 }
