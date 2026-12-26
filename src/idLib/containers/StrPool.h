@@ -88,29 +88,30 @@ ID_INLINE void idStrPool::SetCaseSensitive( bool caseSensitive ) {
 /*
 ================
 idStrPool::AllocString
+
+XENON: the search and the new string share one variable; that is inferred from the registers of idDict::Copy
 ================
 */
 ID_INLINE const idPoolStr *idStrPool::AllocString( const char *string ) {
 	int i, hash;
 	idPoolStr *poolStr;
-	const idPoolStr *entry;
 
 	STRPOOL_ENTER();
 	hash = poolHash.GenerateKey( string, caseSensitive );
 	if ( caseSensitive ) {
 		for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-			entry = pool[i];
-			if ( entry && entry->Cmp( string ) == 0 ) {
-				entry->numUsers++;
+			poolStr = pool[i];
+			if ( poolStr && poolStr->Cmp( string ) == 0 ) {
+				poolStr->numUsers++;
 				STRPOOL_LEAVE();
 				return pool[i];
 			}
 		}
 	} else {
 		for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-			entry = pool[i];
-			if ( entry && entry->Icmp( string ) == 0 ) {
-				entry->numUsers++;
+			poolStr = pool[i];
+			if ( poolStr && poolStr->Icmp( string ) == 0 ) {
+				poolStr->numUsers++;
 				STRPOOL_LEAVE();
 				return pool[i];
 			}
@@ -133,6 +134,7 @@ idStrPool::FreeString
 */
 ID_INLINE void idStrPool::FreeString( const idPoolStr *poolStr ) {
 	int i, hash;
+	const idPoolStr *entry;
 
 	assert( poolStr->numUsers >= 1 );
 	assert( poolStr->pool == this );
@@ -143,14 +145,14 @@ ID_INLINE void idStrPool::FreeString( const idPoolStr *poolStr ) {
 		hash = poolHash.GenerateKey( poolStr->c_str(), caseSensitive );
 		if ( caseSensitive ) { 
 			for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-				const idPoolStr *entry = pool[i];
+				entry = pool[i];
 				if ( entry && entry->Cmp( poolStr->c_str() ) == 0 ) {
 					break;
 				}
 			}
 		} else {
 			for ( i = poolHash.First( hash ); i != -1; i = poolHash.Next( i ) ) {
-				const idPoolStr *entry = pool[i];
+				entry = pool[i];
 				if ( entry && entry->Icmp( poolStr->c_str() ) == 0 ) {
 					break;
 				}
