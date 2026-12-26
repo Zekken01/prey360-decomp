@@ -1190,15 +1190,7 @@ bool R_IssueEntityDefCallback( idRenderEntityLocal *def ) {
 	return update;
 }
 
-#ifdef _XENON
-extern idCVar r_skipDeformations;
-
-static ID_INLINE int HH_EntityWantsDynamicModel( const renderEntity_t *ent ) {
-	return !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f;
-}
-#else
 int HH_EntityWantsDynamicModel( const renderEntity_t *ent );	// HUMANHEAD: tr_hhdeform.cpp
-#endif
 
 /*
 ===================
