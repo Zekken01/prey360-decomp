@@ -882,6 +882,7 @@ GL_CheckErrors
 ==================
 */
 void GL_CheckErrors( void ) {
+#ifndef _XENON	// XENON: empty
     int		err;
     char	s[64];
 	int		i;
@@ -920,6 +921,7 @@ void GL_CheckErrors( void ) {
 			common->Printf( "GL_CheckErrors: %s\n", s );
 		}
 	}
+#endif
 }
 
 /*
@@ -1007,16 +1009,6 @@ void R_PBufferInit_f( const idCmdArgs &args ) {
 	}
 	GLW_PBufferBegin();
 	GLW_PBufferEnd();
-}
-
-
-/*
-=================
-R_InitCvars
-=================
-*/
-void R_InitCvars( void ) {
-	// update latched cvars here
 }
 
 
@@ -1278,6 +1270,7 @@ void R_ReportImageDuplication_f( const idCmdArgs &args ) {
 ============================================================================== 
 */ 
 
+#ifndef _XENON	// XENON: no "benchmark" command, and retail's copy of renderView_t::operator= belongs to RenderWorld.obj
 /*
 ================
 R_RenderingFPS
@@ -1332,14 +1325,13 @@ void R_Benchmark_f( const idCmdArgs &args ) {
 		common->Printf( "kpix: %4i  msec:%5.1f fps:%5.1f\n", kpix, msec, fps );
 	}
 
-#ifndef _XENON
 	// enable r_singleTriangle 1 while r_screenFraction is still at 10
 	r_singleTriangle.SetBool( 1 );
 	fps = R_RenderingFPS( &view );
 	msec = 1000.0 / fps;
 	common->Printf( "single tri  msec:%5.1f fps:%5.1f\n", msec, fps );
 	r_singleTriangle.SetBool( 0 );
-#endif
+
 	r_screenFraction.SetInteger( 100 );
 
 	// enable r_skipRenderContext 1
@@ -1349,6 +1341,7 @@ void R_Benchmark_f( const idCmdArgs &args ) {
 	common->Printf( "no context  msec:%5.1f fps:%5.1f\n", msec, fps );
 	r_skipRenderContext.SetBool( false );
 }
+#endif
 
 
 /* 
@@ -2160,6 +2153,16 @@ void R_InitMaterials( void ) {
 	// needed by R_DeriveLightData
 	declManager->FindMaterial( "lights/defaultPointLight" );
 	declManager->FindMaterial( "lights/defaultProjectedLight" );
+}
+
+
+/*
+=================
+R_InitCvars
+=================
+*/
+void R_InitCvars( void ) {
+	// update latched cvars here
 }
 
 /*
