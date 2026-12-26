@@ -562,9 +562,7 @@ void vxLive::ReadPlayerList( netadr_t from, const idBitMsg &msg ) {
 		const char *mapName = MapName( mapIndex );
 		if ( idStr::Icmp( mapName, cvarSystem->GetCVarString( "si_map" ) ) != 0 ) {
 			cvarSystem->SetCVarString( "si_map", mapName );
-			if ( local.ready ) {
-				ToggleReady();
-			}
+			Unready();
 			sessLocal.guiMainMenu->HandleNamedEvent( "updatemapname" );
 		}
 	}
@@ -1931,7 +1929,7 @@ byte vxLive::InLobby( void ) {
 	if ( isHost ) {
 		return hostState == 2;
 	}
-	return ClientInLobby();
+	return local.state == 2;
 }
 
 /*
