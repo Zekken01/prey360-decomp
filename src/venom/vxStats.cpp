@@ -737,205 +737,6 @@ bool vxStats::AwardAchievement( int index ) {
 
 /*
 ===========
-vxStats::ReadAchievements
-
-The title's achievement ids are not in award order
-===========
-*/
-void vxStats::ReadAchievements( void ) {
-	if ( unknownBA4 || readFailed ) {
-		StartReadAchievements();
-		return;
-	}
-	if ( !XHasOverlappedIoCompleted( &readOverlapped ) || XGetOverlappedExtendedError( &readOverlapped ) != ERROR_SUCCESS ) {
-		return;
-	}
-	achievementsRead = true;
-	for ( int i = 0; i < VX_NUM_ACHIEVEMENTS; i++ ) {
-		switch ( details[i].dwId ) {
-			case 7:
-				achievementStates[0].id = 7;
-				achievementStates[0].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 9:
-				achievementStates[1].id = 9;
-				achievementStates[1].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 11:
-				achievementStates[3].id = 11;
-				achievementStates[3].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 12:
-				achievementStates[4].id = 12;
-				achievementStates[4].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 13:
-				achievementStates[5].id = 13;
-				achievementStates[5].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 15:
-				achievementStates[6].id = 15;
-				achievementStates[6].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 16:
-				achievementStates[7].id = 16;
-				achievementStates[7].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 28:
-				achievementStates[8].id = 28;
-				achievementStates[8].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 29:
-				achievementStates[2].id = 29;
-				achievementStates[2].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 30:
-				achievementStates[9].id = 30;
-				achievementStates[9].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 31:
-				achievementStates[10].id = 31;
-				achievementStates[10].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 32:
-				achievementStates[11].id = 32;
-				achievementStates[11].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 33:
-				achievementStates[12].id = 33;
-				achievementStates[12].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 34:
-				achievementStates[13].id = 34;
-				achievementStates[13].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 35:
-				achievementStates[14].id = 35;
-				achievementStates[14].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 37:
-				achievementStates[15].id = 37;
-				achievementStates[15].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 38:
-				achievementStates[16].id = 38;
-				achievementStates[16].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 42:
-				achievementStates[17].id = 42;
-				achievementStates[17].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 43:
-				achievementStates[18].id = 43;
-				achievementStates[18].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 44:
-				achievementStates[19].id = 44;
-				achievementStates[19].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 46:
-				achievementStates[21].id = 46;
-				achievementStates[21].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 45:
-				achievementStates[20].id = 45;
-				achievementStates[20].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 47:
-				achievementStates[22].id = 47;
-				achievementStates[22].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 48:
-				achievementStates[23].id = 48;
-				achievementStates[23].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 49:
-				achievementStates[24].id = 49;
-				achievementStates[24].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 50:
-				achievementStates[25].id = 50;
-				achievementStates[25].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 51:
-				achievementStates[26].id = 51;
-				achievementStates[26].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 52:
-				achievementStates[27].id = 52;
-				achievementStates[27].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 53:
-				achievementStates[28].id = 53;
-				achievementStates[28].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 54:
-				achievementStates[29].id = 54;
-				achievementStates[29].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 55:
-				achievementStates[30].id = 55;
-				achievementStates[30].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 56:
-				achievementStates[31].id = 56;
-				achievementStates[31].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 57:
-				achievementStates[32].id = 57;
-				achievementStates[32].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 58:
-				achievementStates[33].id = 58;
-				achievementStates[33].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 59:
-				achievementStates[34].id = 59;
-				achievementStates[34].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 60:
-				achievementStates[35].id = 60;
-				achievementStates[35].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 61:
-				achievementStates[36].id = 61;
-				achievementStates[36].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 62:
-				achievementStates[37].id = 62;
-				achievementStates[37].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 63:
-				achievementStates[38].id = 63;
-				achievementStates[38].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 64:
-				achievementStates[39].id = 64;
-				achievementStates[39].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 65:
-				achievementStates[40].id = 65;
-				achievementStates[40].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 66:
-				achievementStates[41].id = 66;
-				achievementStates[41].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 67:
-				achievementStates[42].id = 67;
-				achievementStates[42].earned = AchievementEarned( details[i].dwFlags );
-				break;
-			case 68:
-				achievementStates[43].id = 68;
-				achievementStates[43].earned = AchievementEarned( details[i].dwFlags );
-				break;
-		}
-	}
-	CloseHandle( readEnumerator );
-}
-
-/*
-===========
 vxStats::GetStats
 ===========
 */
@@ -1137,6 +938,205 @@ vxStats::LoadStats
 int vxStats::LoadStats( const void *data ) {
 	memcpy( &savedStats, data, sizeof( savedStats ) );
 	return sizeof( savedStats );
+}
+
+/*
+===========
+vxStats::ReadAchievements
+
+The title's achievement ids are not in award order
+===========
+*/
+void vxStats::ReadAchievements( void ) {
+	if ( unknownBA4 || readFailed ) {
+		StartReadAchievements();
+		return;
+	}
+	if ( !XHasOverlappedIoCompleted( &readOverlapped ) || XGetOverlappedExtendedError( &readOverlapped ) != ERROR_SUCCESS ) {
+		return;
+	}
+	achievementsRead = true;
+	for ( int i = 0; i < VX_NUM_ACHIEVEMENTS; i++ ) {
+		switch ( details[i].dwId ) {
+			case 7:
+				achievementStates[0].id = 7;
+				achievementStates[0].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 9:
+				achievementStates[1].id = 9;
+				achievementStates[1].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 11:
+				achievementStates[3].id = 11;
+				achievementStates[3].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 12:
+				achievementStates[4].id = 12;
+				achievementStates[4].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 13:
+				achievementStates[5].id = 13;
+				achievementStates[5].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 15:
+				achievementStates[6].id = 15;
+				achievementStates[6].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 16:
+				achievementStates[7].id = 16;
+				achievementStates[7].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 28:
+				achievementStates[8].id = 28;
+				achievementStates[8].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 29:
+				achievementStates[2].id = 29;
+				achievementStates[2].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 30:
+				achievementStates[9].id = 30;
+				achievementStates[9].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 31:
+				achievementStates[10].id = 31;
+				achievementStates[10].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 32:
+				achievementStates[11].id = 32;
+				achievementStates[11].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 33:
+				achievementStates[12].id = 33;
+				achievementStates[12].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 34:
+				achievementStates[13].id = 34;
+				achievementStates[13].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 35:
+				achievementStates[14].id = 35;
+				achievementStates[14].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 37:
+				achievementStates[15].id = 37;
+				achievementStates[15].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 38:
+				achievementStates[16].id = 38;
+				achievementStates[16].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 42:
+				achievementStates[17].id = 42;
+				achievementStates[17].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 43:
+				achievementStates[18].id = 43;
+				achievementStates[18].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 44:
+				achievementStates[19].id = 44;
+				achievementStates[19].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 46:
+				achievementStates[21].id = 46;
+				achievementStates[21].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 45:
+				achievementStates[20].id = 45;
+				achievementStates[20].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 47:
+				achievementStates[22].id = 47;
+				achievementStates[22].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 48:
+				achievementStates[23].id = 48;
+				achievementStates[23].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 49:
+				achievementStates[24].id = 49;
+				achievementStates[24].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 50:
+				achievementStates[25].id = 50;
+				achievementStates[25].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 51:
+				achievementStates[26].id = 51;
+				achievementStates[26].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 52:
+				achievementStates[27].id = 52;
+				achievementStates[27].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 53:
+				achievementStates[28].id = 53;
+				achievementStates[28].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 54:
+				achievementStates[29].id = 54;
+				achievementStates[29].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 55:
+				achievementStates[30].id = 55;
+				achievementStates[30].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 56:
+				achievementStates[31].id = 56;
+				achievementStates[31].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 57:
+				achievementStates[32].id = 57;
+				achievementStates[32].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 58:
+				achievementStates[33].id = 58;
+				achievementStates[33].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 59:
+				achievementStates[34].id = 59;
+				achievementStates[34].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 60:
+				achievementStates[35].id = 60;
+				achievementStates[35].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 61:
+				achievementStates[36].id = 61;
+				achievementStates[36].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 62:
+				achievementStates[37].id = 62;
+				achievementStates[37].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 63:
+				achievementStates[38].id = 63;
+				achievementStates[38].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 64:
+				achievementStates[39].id = 64;
+				achievementStates[39].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 65:
+				achievementStates[40].id = 65;
+				achievementStates[40].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 66:
+				achievementStates[41].id = 66;
+				achievementStates[41].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 67:
+				achievementStates[42].id = 67;
+				achievementStates[42].earned = AchievementEarned( details[i].dwFlags );
+				break;
+			case 68:
+				achievementStates[43].id = 68;
+				achievementStates[43].earned = AchievementEarned( details[i].dwFlags );
+				break;
+		}
+	}
+	CloseHandle( readEnumerator );
 }
 
 /*

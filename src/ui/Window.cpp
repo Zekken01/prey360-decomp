@@ -557,6 +557,52 @@ const char *idWindow::RouteMouseCoords(float xd, float yd) {
 
 /*
 ================
+idWindow::RunPadScript
+
+XENON (0x82704740): runs a script of the focused window, then moves the hover to whatever has the
+focus afterwards. Name UNVERIFIED
+================
+*/
+bool idWindow::RunPadScript( int n ) {
+	bool ran = false;
+	idWindow *child = GetFocusedChild();
+	if ( child ) {
+		if ( child->noEvents ) {
+			return false;
+		}
+		idStr str;
+		if ( child->RunScript( n ) ) {
+			ran = true;
+			idWindow *focus = GetFocusedChild();
+			if ( focus ) {
+				dc->SetCursor( focus->cursor );
+				focus->hover = true;
+				child->MouseExit();
+				str = child->cmd;
+				if ( str.Length() ) {
+					gui->GetDesktop()->AddCommand( str );
+					child->cmd = "";
+				}
+				focus->MouseEnter();
+				str = focus->cmd;
+				if ( str.Length() ) {
+					gui->GetDesktop()->AddCommand( str );
+					focus->cmd = "";
+				}
+				overChild = focus;
+				if ( focus->parent ) {
+					focus->parent->overChild = focus;
+				}
+			}
+		} else {
+			return false;
+		}
+	}
+	return ran;
+}
+
+/*
+================
 idWindow::Activate
 ================
 */
@@ -828,51 +874,6 @@ void idWindow::AddCommand(const char *_cmd) {
 }
 
 #ifdef _XENON
-/*
-================
-idWindow::RunPadScript
-
-XENON (0x82704740): runs a script of the focused window, then moves the hover to whatever has the
-focus afterwards. Name UNVERIFIED
-================
-*/
-bool idWindow::RunPadScript( int n ) {
-	bool ran = false;
-	idWindow *child = GetFocusedChild();
-	if ( child ) {
-		if ( child->noEvents ) {
-			return false;
-		}
-		idStr str;
-		if ( child->RunScript( n ) ) {
-			ran = true;
-			idWindow *focus = GetFocusedChild();
-			if ( focus ) {
-				dc->SetCursor( focus->cursor );
-				focus->hover = true;
-				child->MouseExit();
-				str = child->cmd;
-				if ( str.Length() ) {
-					gui->GetDesktop()->AddCommand( str );
-					child->cmd = "";
-				}
-				focus->MouseEnter();
-				str = focus->cmd;
-				if ( str.Length() ) {
-					gui->GetDesktop()->AddCommand( str );
-					focus->cmd = "";
-				}
-				overChild = focus;
-				if ( focus->parent ) {
-					focus->parent->overChild = focus;
-				}
-			}
-		} else {
-			return false;
-		}
-	}
-	return ran;
-}
 
 /*
 ================

@@ -537,6 +537,158 @@ void vxSoundEmitter::CheckForCompletion( int current44kHzTime ) {
 	}
 }
 
+
+/*
+===================
+vxSoundEmitter::UpdateSubtitle
+
+HUMANHEAD: drives the session's subtitle slots from the subtitle table of the
+sound playing on a channel. Written from the Mac binary; local names UNVERIFIED.
+
+subtitleLast[ch]: -1 = use each line's own subChannel as the slot,
+-2 = no free slot, otherwise the session slot to use.
+===================
+*/
+void vxSoundEmitter::UpdateSubtitle( int ch ) {
+	vxSoundChannel *chan = &channels[ch];
+	int subIndex = chan->parms.subIndex;
+
+	if ( !subIndex ) {
+		subtitleActive[ch] = false;
+		return;
+	}
+	if ( subIndex >= soundSystemLocal.subtitleList.Num() ) {
+		return;
+	}
+
+	int current44kHz = soundSystemLocal.GetCurrent44kHzTime();
+
+	bool global = ( chan->parms.soundShaderFlags & SSF_GLOBAL ) != 0;
+	bool noOcclusion = ( chan->parms.soundShaderFlags & SSF_NO_OCCLUSION ) || !vxSoundSystem::s_useOcclusion.GetBool();
+	if ( listenerId == soundWorld->listenerPrivateId ) {
+		global = true;
+	}
+
+	float dist;
+	if ( noOcclusion ) {
+		dist = realDistance;
+	} else {
+		dist = distance;
+	}
+
+	bool inRange = chan->parms.maxDistance == 0.0f || global || dist < chan->parms.maxDistance;
+
+	if ( !subtitleActive[ch] ) {
+		if ( !inRange ) {
+			return;
+		}
+		subtitleActive[ch] = true;
+		subtitleLast[ch] = -1;
+
+		soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
+		int firstChannel = list->subList[0].subChannel;
+		bool mixedChannels = false;
+		for ( int i = 1; i < list->subList.Num(); i++ ) {
+			if ( list->subList[i].subChannel != firstChannel ) {
+				mixedChannels = true;
+				break;
+			}
+		}
+
+		if ( !mixedChannels ) {
+			int start = 0;
+			int end = 3;
+			if ( firstChannel >= 3 ) {
+				start = 3;
+				end = 4;
+			}
+
+			if ( session->subtitles[firstChannel].unknown00 == listenerId ) {
+				session->subtitles[firstChannel].endTime = 0;
+				session->subtitles[firstChannel].unknown00 = 0;
+			}
+			if ( session->subtitles[firstChannel].endTime >= com_frameTime ) {
+				if ( end - start == 1 ) {
+					subtitleLast[ch] = -2;
+				} else {
+					for ( int i = start; i < end; i++ ) {
+						if ( session->subtitles[i].unknown00 == listenerId ) {
+							session->subtitles[i].endTime = 0;
+							session->subtitles[i].unknown00 = 0;
+						}
+						if ( session->subtitles[i].endTime < com_frameTime ) {
+							subtitleLast[ch] = i;
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if ( subtitleLast[ch] == -2 ) {
+		return;
+	}
+
+	float time = ( (float)current44kHz - (float)chan->trigger44kHzTime ) / 44100.0f;
+	if ( time < 0.01f ) {
+		time = 0.01f;
+	}
+
+	soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
+	int best = -1;
+	for ( int i = 0; i < list->subList.Num(); i++ ) {
+		if ( time > list->subList[i].subTime ) {
+			if ( best == -1 || list->subList[i].subTime > list->subList[best].subTime ) {
+				best = i;
+			}
+		}
+	}
+	if ( best == -1 ) {
+		return;
+	}
+
+	int slot = list->subList[best].subChannel;
+	if ( subtitleLast[ch] != -1 ) {
+		slot = subtitleLast[ch];
+	}
+
+	if ( inRange ) {
+		float alpha;
+		if ( chan->parms.maxDistance == 0.0f || global ) {
+			alpha = 1.0f;
+		} else {
+			dist /= chan->parms.maxDistance;
+			alpha = ( 1.0f - dist ) * 2.0f;
+			if ( alpha > 1.0f ) {
+				alpha = 1.0f;
+			} else if ( alpha < 0.0f ) {
+				alpha = 0.0f;
+			}
+		}
+
+		session->subtitles[slot].alpha = alpha;
+		session->subtitles[slot].text = list->subList[best].subText;
+
+		int numChannels = 1;
+		if ( chan->leadinSample->objectInfo.nChannels == 2 ) {
+			numChannels = 2;
+		}
+		float length = chan->leadinSample->LengthIn44kHzSamples() / (float)numChannels;
+		current44kHz -= chan->trigger44kHzTime;
+		float remaining = ( length - current44kHz ) / 44100.0f;
+		if ( remaining <= 0.0f ) {
+			remaining = 0.02f;
+		}
+		session->subtitles[slot].endTime = com_frameTime + (int)( remaining * 1000.0f );
+		session->subtitles[slot].unknown00 = listenerId;
+	} else {
+		session->subtitles[slot].endTime = 0;
+		session->subtitles[slot].unknown00 = 0;
+		subtitleActive[ch] = false;
+	}
+}
+
 /*
 ===================
 vxSoundEmitter::Spatialize
@@ -1071,158 +1223,6 @@ void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDela
 		chan->channelFade.fadeStart44kHz = start44kHz;
 		chan->channelFade.fadeEnd44kHz = start44kHz + length44kHz;
 		chan->channelFade.fadeEndVolume = to;
-	}
-}
-
-
-/*
-===================
-vxSoundEmitter::UpdateSubtitle
-
-HUMANHEAD: drives the session's subtitle slots from the subtitle table of the
-sound playing on a channel. Written from the Mac binary; local names UNVERIFIED.
-
-subtitleLast[ch]: -1 = use each line's own subChannel as the slot,
--2 = no free slot, otherwise the session slot to use.
-===================
-*/
-void vxSoundEmitter::UpdateSubtitle( int ch ) {
-	vxSoundChannel *chan = &channels[ch];
-	int subIndex = chan->parms.subIndex;
-
-	if ( !subIndex ) {
-		subtitleActive[ch] = false;
-		return;
-	}
-	if ( subIndex >= soundSystemLocal.subtitleList.Num() ) {
-		return;
-	}
-
-	int current44kHz = soundSystemLocal.GetCurrent44kHzTime();
-
-	bool global = ( chan->parms.soundShaderFlags & SSF_GLOBAL ) != 0;
-	bool noOcclusion = ( chan->parms.soundShaderFlags & SSF_NO_OCCLUSION ) || !vxSoundSystem::s_useOcclusion.GetBool();
-	if ( listenerId == soundWorld->listenerPrivateId ) {
-		global = true;
-	}
-
-	float dist;
-	if ( noOcclusion ) {
-		dist = realDistance;
-	} else {
-		dist = distance;
-	}
-
-	bool inRange = chan->parms.maxDistance == 0.0f || global || dist < chan->parms.maxDistance;
-
-	if ( !subtitleActive[ch] ) {
-		if ( !inRange ) {
-			return;
-		}
-		subtitleActive[ch] = true;
-		subtitleLast[ch] = -1;
-
-		soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
-		int firstChannel = list->subList[0].subChannel;
-		bool mixedChannels = false;
-		for ( int i = 1; i < list->subList.Num(); i++ ) {
-			if ( list->subList[i].subChannel != firstChannel ) {
-				mixedChannels = true;
-				break;
-			}
-		}
-
-		if ( !mixedChannels ) {
-			int start = 0;
-			int end = 3;
-			if ( firstChannel >= 3 ) {
-				start = 3;
-				end = 4;
-			}
-
-			if ( session->subtitles[firstChannel].unknown00 == listenerId ) {
-				session->subtitles[firstChannel].endTime = 0;
-				session->subtitles[firstChannel].unknown00 = 0;
-			}
-			if ( session->subtitles[firstChannel].endTime >= com_frameTime ) {
-				if ( end - start == 1 ) {
-					subtitleLast[ch] = -2;
-				} else {
-					for ( int i = start; i < end; i++ ) {
-						if ( session->subtitles[i].unknown00 == listenerId ) {
-							session->subtitles[i].endTime = 0;
-							session->subtitles[i].unknown00 = 0;
-						}
-						if ( session->subtitles[i].endTime < com_frameTime ) {
-							subtitleLast[ch] = i;
-							break;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	if ( subtitleLast[ch] == -2 ) {
-		return;
-	}
-
-	float time = ( (float)current44kHz - (float)chan->trigger44kHzTime ) / 44100.0f;
-	if ( time < 0.01f ) {
-		time = 0.01f;
-	}
-
-	soundSubtitleList_t *list = soundSystemLocal.GetSubtitleList( subIndex );
-	int best = -1;
-	for ( int i = 0; i < list->subList.Num(); i++ ) {
-		if ( time > list->subList[i].subTime ) {
-			if ( best == -1 || list->subList[i].subTime > list->subList[best].subTime ) {
-				best = i;
-			}
-		}
-	}
-	if ( best == -1 ) {
-		return;
-	}
-
-	int slot = list->subList[best].subChannel;
-	if ( subtitleLast[ch] != -1 ) {
-		slot = subtitleLast[ch];
-	}
-
-	if ( inRange ) {
-		float alpha;
-		if ( chan->parms.maxDistance == 0.0f || global ) {
-			alpha = 1.0f;
-		} else {
-			dist /= chan->parms.maxDistance;
-			alpha = ( 1.0f - dist ) * 2.0f;
-			if ( alpha > 1.0f ) {
-				alpha = 1.0f;
-			} else if ( alpha < 0.0f ) {
-				alpha = 0.0f;
-			}
-		}
-
-		session->subtitles[slot].alpha = alpha;
-		session->subtitles[slot].text = list->subList[best].subText;
-
-		int numChannels = 1;
-		if ( chan->leadinSample->objectInfo.nChannels == 2 ) {
-			numChannels = 2;
-		}
-		float length = chan->leadinSample->LengthIn44kHzSamples() / (float)numChannels;
-		current44kHz -= chan->trigger44kHzTime;
-		float remaining = ( length - current44kHz ) / 44100.0f;
-		if ( remaining <= 0.0f ) {
-			remaining = 0.02f;
-		}
-		session->subtitles[slot].endTime = com_frameTime + (int)( remaining * 1000.0f );
-		session->subtitles[slot].unknown00 = listenerId;
-	} else {
-		session->subtitles[slot].endTime = 0;
-		session->subtitles[slot].unknown00 = 0;
-		subtitleActive[ch] = false;
 	}
 }
 

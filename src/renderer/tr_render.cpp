@@ -121,6 +121,13 @@ void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 	renderDevice.ApplyRenderStates();
 	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
 }
+
+void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
+	float unknown[4];	// XENON: UNKNOWN, never filled or read
+
+	renderDevice.BeginShadowPass( unknown );
+	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
+}
 #else
 void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 
@@ -332,12 +339,6 @@ May not use all the indexes in the surface if caps are skipped
 ================
 */
 #ifdef _XENON
-void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
-	float unknown[4];	// XENON: UNKNOWN, never filled or read
-
-	renderDevice.BeginShadowPass( unknown );
-	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
-}
 #else
 void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
 	// HUMANHEAD: editor views don't count shadows

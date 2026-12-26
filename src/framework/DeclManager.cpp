@@ -789,7 +789,6 @@ int idDeclFile::LoadAndParse() {
 	return checksum;
 }
 
-#ifdef _XENON
 /*
 ================
 idDeclFile::ParseBuffer
@@ -962,6 +961,8 @@ int idDeclFile::ParseBuffer( const char *buffer, unsigned int length ) {
 
 	return checksum;
 }
+
+#ifdef _XENON
 #endif
 
 /*

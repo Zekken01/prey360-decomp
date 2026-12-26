@@ -72,7 +72,6 @@
    6     80     76 825408e0 ??0hhJukeBoxSpeaker@@QAA@XZ
    6     80     80 82172670 ?WriteDir@idBitMsg@@QAAXABVidVec3@@H@Z
    6    512    508 8274d828 ?UploadCubeTexture@vxRenderDevice@@QAAXPAVidImage@@IPAPAE@Z
-   6   4972   4972 82793938 ?ConvertMAToModelSurfaces@idRenderModelStatic@@QAA_NPBUmaModel_s@@@Z
    7     36     56 82828990 fmodf
    7     64     72 82126408 ?R_ResizeStaticTriSurfVerts@@YAXPAUsrfTriangles_s@@H@Z
    7     72     72 82121a18 ?push_back@?$MyArray@Upoly@@$08@@QAAXABUpoly@@@Z

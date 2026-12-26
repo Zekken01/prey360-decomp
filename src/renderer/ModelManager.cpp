@@ -313,6 +313,18 @@ void idRenderModelManagerLocal::WritePrecacheCommands( idFile *f ) {
 
 /*
 =================
+idRenderModelManagerLocal::AddToPrecacheListStr
+=================
+*/
+void idRenderModelManagerLocal::AddToPrecacheListStr( const idStr &modelName ) {
+	if ( precacheList.Find( modelName.c_str() ) == -1 ) {
+		precacheList += modelName.c_str();
+		precacheList += "\n";
+	}
+}
+
+/*
+=================
 idRenderModelManagerLocal::Init
 =================
 */
@@ -732,17 +744,6 @@ void idRenderModelManagerLocal::EndLevelLoad() {
 }
 
 #ifdef _XENON
-/*
-=================
-idRenderModelManagerLocal::AddToPrecacheListStr
-=================
-*/
-void idRenderModelManagerLocal::AddToPrecacheListStr( const idStr &modelName ) {
-	if ( precacheList.Find( modelName.c_str() ) == -1 ) {
-		precacheList += modelName.c_str();
-		precacheList += "\n";
-	}
-}
 #endif
 
 void idRenderModelManagerLocal::PrintMemInfo( MemInfo_t *mi ) {

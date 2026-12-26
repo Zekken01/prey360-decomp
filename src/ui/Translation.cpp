@@ -178,6 +178,27 @@ bool idWindow::IsReallyVisible( void ) {
 
 /*
 ===============
+idWindow::RecurseForWindowWithBinding
+===============
+*/
+idWindow *idWindow::RecurseForWindowWithBinding( const char *bind ) {
+	idWinVar *wv = GetWinVarByName( "bind" );
+	if ( wv ) {
+		if ( !idStr::Icmp( bind, wv->GetName() ) ) {
+			return this;
+		}
+	}
+	for ( int i = 0; i < children.Num(); i++ ) {
+		idWindow *win = children[i]->RecurseForWindowWithBinding( bind );
+		if ( win ) {
+			return win;
+		}
+	}
+	return NULL;
+}
+
+/*
+===============
 idWindow::SetFontForAllChildren
 ===============
 */
@@ -230,27 +251,6 @@ void idWindow::ClearDuplicateTransitions( idWinVar *var ) {
 	for ( i = 0; i < children.Num(); i++ ) {
 		children[i]->ClearDuplicateTransitions( var );
 	}
-}
-
-/*
-===============
-idWindow::RecurseForWindowWithBinding
-===============
-*/
-idWindow *idWindow::RecurseForWindowWithBinding( const char *bind ) {
-	idWinVar *wv = GetWinVarByName( "bind" );
-	if ( wv ) {
-		if ( !idStr::Icmp( bind, wv->GetName() ) ) {
-			return this;
-		}
-	}
-	for ( int i = 0; i < children.Num(); i++ ) {
-		idWindow *win = children[i]->RecurseForWindowWithBinding( bind );
-		if ( win ) {
-			return win;
-		}
-	}
-	return NULL;
 }
 
 /*

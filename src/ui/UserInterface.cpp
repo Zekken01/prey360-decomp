@@ -193,6 +193,13 @@ void idUserInterfaceManagerLocal::VenomAddName( const idStr &name ) {
 		xenonNames += "\n";
 	}
 }
+
+
+void idUserInterfaceManagerLocal::Shutdown() {
+	guis.DeleteContents( true );
+	demoGuis.DeleteContents( true );
+	dc.Shutdown();
+}
 #endif
 
 void idUserInterfaceManagerLocal::Reload( bool all ) {
@@ -389,13 +396,6 @@ void idUserInterfaceManagerLocal::StartReadingDemo( idDemoFile *demo ) {
 	demoGuis.DeleteContents( true );
 }
 #endif
-
-
-void idUserInterfaceManagerLocal::Shutdown() {
-	guis.DeleteContents( true );
-	demoGuis.DeleteContents( true );
-	dc.Shutdown();
-}
 
 #ifdef _XENON
 /*

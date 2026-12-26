@@ -687,6 +687,26 @@ void idDeclParticle::WriteStage( idFile *f, idParticleStage *stage ) {
 }
 
 /*
+=====================
+idDeclParticle::CalcBounds
+
+HUMANHEAD bjk: written from the Mac binary
+=====================
+*/
+void idDeclParticle::CalcBounds() {
+	idDrawVert particleVerts[500];
+
+	for( int i = 0; i < stages.Num(); i++ ) {
+		GetStageBounds( stages[i], particleVerts );
+		bounds.AddBounds( stages[i]->bounds );
+	}
+
+	if ( bounds.GetVolume() <= 0.1f ) {
+		bounds = idBounds( vec3_origin ).Expand( 8.0f );
+	}
+}
+
+/*
 ================
 idDeclParticle::RebuildTextSource
 ================
@@ -1404,26 +1424,6 @@ void idParticleStage::ParticleColors( particleGen_t *g, idDrawVert *verts ) cons
 		verts[3].color[i] = icolor;
 	}
 #endif
-}
-
-/*
-=====================
-idDeclParticle::CalcBounds
-
-HUMANHEAD bjk: written from the Mac binary
-=====================
-*/
-void idDeclParticle::CalcBounds() {
-	idDrawVert particleVerts[500];
-
-	for( int i = 0; i < stages.Num(); i++ ) {
-		GetStageBounds( stages[i], particleVerts );
-		bounds.AddBounds( stages[i]->bounds );
-	}
-
-	if ( bounds.GetVolume() <= 0.1f ) {
-		bounds = idBounds( vec3_origin ).Expand( 8.0f );
-	}
 }
 
 /*

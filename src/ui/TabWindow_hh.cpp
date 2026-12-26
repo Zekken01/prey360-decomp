@@ -84,6 +84,40 @@ bool hhTabWindow::ParseInternalVar( const char *_name, idParser *src ) {
 	return idWindow::ParseInternalVar( _name, src );
 }
 
+void hhTabWindow::FillDictionaryWithButtonProperties( idDict &dict ) {
+	dict.Set( "text", va( "\"%s\"", text.c_str() ) );
+	dict.Set( "textalign", va( "%d", textAlign ) );
+	dict.Set( "textalignx", va( "%.2f", textAlignx ) );
+	dict.Set( "textaligny", va( "%.2f", textAligny ) );
+	dict.Set( "textscale", va( "%.2f", (float)textScale ) );
+	dict.Set( "shadow", va( "%d", textShadow ) );
+	dict.Set( "matcolor", va( "%.2f, %.2f, %.2f, %.2f", matColor.x(), matColor.y(), matColor.z(), matColor.w() ) );
+	dict.Set( "forecolor", va( "%.2f, %.2f, %.2f, %.2f", foreColor.x(), foreColor.y(), foreColor.z(), foreColor.w() ) );
+	dict.Set( "hovercolor", va( "%.2f, %.2f, %.2f, %.2f", hoverColor.x(), hoverColor.y(), hoverColor.z(), hoverColor.w() ) );
+	dict.Set( "hovermatcolor", va( "%.2f, %.2f, %.2f, %.2f", hoverMatColor.x, hoverMatColor.y, hoverMatColor.z, hoverMatColor.w ) );
+	dict.Set( "activeColor", va( "%.2f, %.2f, %.2f, %.2f", activeColor.x, activeColor.y, activeColor.z, activeColor.w ) );
+	dict.Set( "shear", va( "%.2f, %.2f", shear.x(), shear.y() ) );
+	dict.Set( "leftMat", leftMat );
+	dict.Set( "middleMat", middleMat );
+	dict.Set( "activeLeftMat", activeLeftMat );
+	dict.Set( "activeMiddleMat", activeMiddleMat );
+	dict.Set( "edgeWidth", va( "%d", edgeWidth ) );
+	if ( rightMat.Length() ) {
+		dict.Set( "rightMat", rightMat );
+	}
+	if ( activeRightMat.Length() ) {
+		dict.Set( "activeRightMat", activeRightMat );
+	}
+	hhTabControlWindow *controller = GetController();
+	if ( controller ) {
+		dict.Set( "horizontal", va( "%d", controller->horizontal ) );
+	}
+
+	// the button draws these now
+	text = "";
+	shear.Zero();
+}
+
 hhTabControlWindow *hhTabWindow::GetController( void ) {
 	return parent ? dynamic_cast<hhTabControlWindow *>( parent ) : NULL;
 }
@@ -156,38 +190,4 @@ void hhTabWindow::DrawBackground( const idRectangle &drawRect ) {
 	if ( seperatorLines[3] != 0.0f ) {
 		dc->DrawFilledRect( r.x, r.y + r.h - 1.0f, r.w, 1.0f, color );
 	}
-}
-
-void hhTabWindow::FillDictionaryWithButtonProperties( idDict &dict ) {
-	dict.Set( "text", va( "\"%s\"", text.c_str() ) );
-	dict.Set( "textalign", va( "%d", textAlign ) );
-	dict.Set( "textalignx", va( "%.2f", textAlignx ) );
-	dict.Set( "textaligny", va( "%.2f", textAligny ) );
-	dict.Set( "textscale", va( "%.2f", (float)textScale ) );
-	dict.Set( "shadow", va( "%d", textShadow ) );
-	dict.Set( "matcolor", va( "%.2f, %.2f, %.2f, %.2f", matColor.x(), matColor.y(), matColor.z(), matColor.w() ) );
-	dict.Set( "forecolor", va( "%.2f, %.2f, %.2f, %.2f", foreColor.x(), foreColor.y(), foreColor.z(), foreColor.w() ) );
-	dict.Set( "hovercolor", va( "%.2f, %.2f, %.2f, %.2f", hoverColor.x(), hoverColor.y(), hoverColor.z(), hoverColor.w() ) );
-	dict.Set( "hovermatcolor", va( "%.2f, %.2f, %.2f, %.2f", hoverMatColor.x, hoverMatColor.y, hoverMatColor.z, hoverMatColor.w ) );
-	dict.Set( "activeColor", va( "%.2f, %.2f, %.2f, %.2f", activeColor.x, activeColor.y, activeColor.z, activeColor.w ) );
-	dict.Set( "shear", va( "%.2f, %.2f", shear.x(), shear.y() ) );
-	dict.Set( "leftMat", leftMat );
-	dict.Set( "middleMat", middleMat );
-	dict.Set( "activeLeftMat", activeLeftMat );
-	dict.Set( "activeMiddleMat", activeMiddleMat );
-	dict.Set( "edgeWidth", va( "%d", edgeWidth ) );
-	if ( rightMat.Length() ) {
-		dict.Set( "rightMat", rightMat );
-	}
-	if ( activeRightMat.Length() ) {
-		dict.Set( "activeRightMat", activeRightMat );
-	}
-	hhTabControlWindow *controller = GetController();
-	if ( controller ) {
-		dict.Set( "horizontal", va( "%d", controller->horizontal ) );
-	}
-
-	// the button draws these now
-	text = "";
-	shear.Zero();
 }
