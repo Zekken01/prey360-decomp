@@ -58,7 +58,7 @@ public:
 	void				Shutdown( void );
 #ifdef _XENON	// XENON: placeholders, see ListGUI.h
 	int					VenomGetSelectionIndex( void ) const;
-	int					VenomNumIds( void ) const { return m_ids.Num(); }
+	int					VenomNumIds( void ) const;
 #endif
 
 private:

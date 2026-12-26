@@ -170,6 +170,15 @@ void idListGUILocal::Clear() {
 
 /*
 ====================
+idListGUILocal::VenomNumIds
+====================
+*/
+int idListGUILocal::VenomNumIds( void ) const {
+	return m_ids.Num();
+}
+
+/*
+====================
 idListGUILocal::IsConfigured
 ====================
 */
