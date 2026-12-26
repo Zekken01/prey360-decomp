@@ -152,7 +152,6 @@ public:
 	void				OnXMPControllerChanged( BOOL titleHasControl );	// 0x827D3888
 	void				StartJoinLocal( void );			// 0x827D3900: joins the controller's user to session130 as task 2. UNVERIFIED name
 	byte				InLobby( void );				// 0x827CBB20
-	byte				ClientInLobby( void );			// 0x827CBB40
 	void				ReadQuickWeapons( void );		// 0x827CBB88: from the profile's title setting 2
 	vxPeer_t *			GetPeer( int num );				// 0x827CBCD0: by client number, NULL if unknown
 	void				WriteQuickWeapons( void );		// 0x827CBD30
@@ -167,6 +166,8 @@ public:
 	void				Disconnect7( netadr_t from, const idBitMsg &msg );		// 0x827CD920: these two end the session with a reason. UNVERIFIED names
 	void				Disconnect1( netadr_t from, const idBitMsg &msg );		// 0x827CD980
 	void				ToggleReady( void );			// 0x827CDB88: the host's starts the match
+						// inline: ReadPlayerList stands a round of the linker later than ToggleReady alone explains. A guess
+	void				Unready( void ) { if ( local.ready ) { ToggleReady(); } }
 	vxJoinTask_t *		NewJoinTask( int num, int joining );		// helpers, inlined
 	vxJoinTask_t *		NewPublicJoinTask( int num );
 	void				RemovePeer( int num );			// 0x827CDD38: drops a player from the match
