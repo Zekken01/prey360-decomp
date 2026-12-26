@@ -57,7 +57,7 @@ ID_INLINE float	&idDrawVert::operator[]( const int index ) {
 
 ID_INLINE void idDrawVert::Clear( void ) {
 #ifdef _XENON
-	memset( this, 0, sizeof( *this ) );
+	XMemSet( this, 0, sizeof( *this ) );
 #else
 	xyz.Zero();
 	st.Zero();

@@ -2052,7 +2052,7 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
 	// a random picture with its title and one of its texts
 	rand();
 	SYSTEMTIME time;
-	GetLocalTime( &time );
+	GetSystemTime( &time );
 	unsigned int random = time.wMilliseconds;
 	vxLoadScreen_t *screen = xenonLoadScreens.Find( stripped, -1 );
 	guiLoading->SetStateString( "venomLoadingImage", screen->image );
@@ -7054,7 +7054,7 @@ vxLoadScreen_t *vxLoadScreens::Find( const char *map, int which ) {
 	}
 
 	SYSTEMTIME time;
-	GetLocalTime( &time );
+	GetSystemTime( &time );
 	int screen = time.wMilliseconds % numScreens;
 	if ( which != -1 ) {
 		screen = which % numScreens;

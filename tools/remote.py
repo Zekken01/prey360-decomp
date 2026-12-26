@@ -5,8 +5,9 @@ prey360 in the home directory there holds wibo, xdk2732/xdk/XDK (bin/win32, lib/
 with 0 (the real one needs the registry; link.exe deletes its output if that step fails). The .pe and .map come back, no .exe.
 
 xdk.run() calls link() here for every link that does not write debug information, if the file ../prey360-remote/host next to the
-repo names the machine (user@address, a key without password) and one of the slots is free (../prey360-remote/slots, default 6).
-All working copies and processes share the slots. If anything goes wrong the link runs here.
+repo names the machine (user@address, a key without password). All working copies and processes share the slots of both machines
+(../prey360-remote/slots, default 6, and ../prey360-remote/local, default 10): a link takes the first free one, there before here,
+and waits while all are taken. If anything goes wrong there the link runs here.
 """
 import hashlib, io, os, re, subprocess, tarfile, threading, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,15 +25,29 @@ def host():
 
 
 class Slot:
-    """One of the shared slots, held as a locked byte of a file; None if all are taken."""
-    def __enter__(self):
+    """A shared slot, held as a locked byte of a file; `there` says on which machine it is"""
+    def __init__(self, debug): self.debug = debug; self.f = None; self.there = False
+
+    def take(self, name, n):
         import msvcrt
-        for k in range(int(_read("slots", "6"))):
-            f = open(os.path.join(DIR, "slot%d" % k), "a+b")
+        for k in range(n):
+            f = open(os.path.join(DIR, "%s%d" % (name, k)), "a+b")
             try:
-                f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); self.f = f; return self
+                f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); self.f = f; return True
             except OSError: f.close()
-        self.f = None; return None
+        return False
+
+    def here(self):
+        """wait for a slot on this machine"""
+        while not self.take("here", int(_read("local", "10"))): time.sleep(0.3)
+        self.there = False
+
+    def __enter__(self):
+        if os.name != "nt" or not os.path.isdir(DIR): return self
+        while True:
+            if host() and not self.debug and self.take("slot", int(_read("slots", "6"))): self.there = True; return self
+            if self.take("here", int(_read("local", "10"))): return self
+            time.sleep(0.3)
 
     def __exit__(self, *a):
         if self.f: self.f.close()
@@ -53,14 +68,12 @@ def _tar(files):
     return b.getvalue()
 
 
-def link(args, cwd):
-    """(return code, output) as xdk.run gives them, or None: no machine, no free slot, or it failed there"""
-    if not host() or "/DEBUG" in args: return None
-    with Slot() as s:
-        if not s: return None
-        try: return _link(args, cwd)
-        except (OSError, subprocess.SubprocessError, tarfile.TarError) as e:
-            print("remote link failed, linking here:", str(e)[:200], flush=True); return None
+def link(args, cwd, slot):
+    """(return code, output) as xdk.run gives them, or None if it has to run here"""
+    if not slot.there: return None
+    try: return _link(args, cwd)
+    except (OSError, subprocess.SubprocessError, tarfile.TarError) as e:
+        print("remote link failed, linking here:", str(e)[:200], flush=True); slot.f.close(); slot.f = None; slot.here(); return None
 
 
 def _link(args, cwd):

@@ -3176,7 +3176,7 @@ void vxRenderDevice::SetProjectionMatrix( const float *m ) {
 	D3DXMATRIX transposed;
 
 	projectionChanged = 1;
-	memcpy( projectionMatrix, m, sizeof( projectionMatrix ) );
+	XMemCpy( projectionMatrix, m, sizeof( projectionMatrix ) );
 	projectionMatrix[10] *= -1.0f;
 	projectionMatrix[11] *= -1.0f;
 	D3DXMatrixTranspose( &transposed, (const D3DXMATRIX *)m );

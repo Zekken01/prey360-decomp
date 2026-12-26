@@ -89,6 +89,7 @@ int Sys_GetSystemRam( void ) {
 	return physRam;
 }
 
+#endif	// !_XENON
 
 /*
 ================
@@ -108,6 +109,7 @@ int Sys_GetDriveFreeSpace( const char *path ) {
 	return ret;
 }
 
+#ifndef _XENON
 
 /*
 ================

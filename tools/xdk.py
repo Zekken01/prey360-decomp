@@ -66,11 +66,14 @@ def env():
 
 def run(tool, args, cwd=None, timeout=120, check=False):
     """Run a tool; returns (returncode, combined output). returncode None = timed out and killed."""
-    if tool == "link":
+    if tool == "link" and os.name == "nt":
         import remote
-        r = remote.link(list(args), cwd or os.getcwd())
-        if r:
-            return r
+        with remote.Slot("/DEBUG" in args) as slot:  # waits until this machine or the second one has room
+            return remote.link(list(args), cwd or os.getcwd(), slot) or start(tool, args, cwd, timeout, check)
+    return start(tool, args, cwd, timeout, check)
+
+
+def start(tool, args, cwd, timeout, check):
     exe = os.path.join(BIN, tool if tool.endswith(".exe") else tool + ".exe")
     command = [exe] + list(args)
     if WIBO:

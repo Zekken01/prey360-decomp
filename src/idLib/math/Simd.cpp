@@ -4097,7 +4097,7 @@ idSIMD::Test_f
 */
 void idSIMD::Test_f( const idCmdArgs &args ) {
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )	// XENON: the library object is not linked for this file in retail
 	SetThreadPriority( GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL );
 #endif /* _WIN32 */
 
@@ -4215,7 +4215,7 @@ void idSIMD::Test_f( const idCmdArgs &args ) {
 	p_simd = NULL;
 	p_generic = NULL;
 
-#ifdef _WIN32
+#if defined( _WIN32 ) && !defined( _XENON )
 	SetThreadPriority( GetCurrentThread(), THREAD_PRIORITY_NORMAL );
 #endif /* _WIN32 */
 }

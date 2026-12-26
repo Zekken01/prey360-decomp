@@ -1095,7 +1095,7 @@ idSIMD_Xenon::Memcpy
 ================
 */
 void VPCALL idSIMD_Xenon::Memcpy( void *dst, const void *src, const int count ) {
-	memcpy( dst, src, count );
+	XMemCpy( dst, src, count );
 }
 
 /*
@@ -1104,7 +1104,7 @@ idSIMD_Xenon::Memset
 ================
 */
 void VPCALL idSIMD_Xenon::Memset( void *dst, const int val, const int count ) {
-	memset( dst, val, count );
+	XMemSet( dst, val, count );
 }
 
 //HUMANHEAD rww
@@ -1116,7 +1116,7 @@ idSIMD_Xenon::Zero16
 ============
 */
 void VPCALL idSIMD_Xenon::Zero16( float *dst, const int count ) {
-	memset( dst, 0, count * sizeof( float ) );
+	XMemSet( dst, 0, count * sizeof( float ) );
 }
 
 /*

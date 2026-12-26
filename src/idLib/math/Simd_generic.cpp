@@ -565,7 +565,11 @@ idSIMD_Generic::Memcpy
 ================
 */
 void VPCALL idSIMD_Generic::Memcpy( void *dst, const void *src, const int count ) {
+#ifdef _XENON
+	XMemCpy( dst, src, count );
+#else
 	memcpy( dst, src, count );
+#endif
 }
 
 /*
@@ -574,7 +578,11 @@ idSIMD_Generic::Memset
 ================
 */
 void VPCALL idSIMD_Generic::Memset( void *dst, const int val, const int count ) {
+#ifdef _XENON
+	XMemSet( dst, val, count );
+#else
 	memset( dst, val, count );
+#endif
 }
 
 //HUMANHEAD rww
@@ -594,7 +602,11 @@ idSIMD_Generic::Zero16
 ============
 */
 void VPCALL idSIMD_Generic::Zero16( float *dst, const int count ) {
+#ifdef _XENON
+	XMemSet( dst, 0, count * sizeof( float ) );
+#else
 	memset( dst, 0, count * sizeof( float ) );
+#endif
 }
 
 /*
