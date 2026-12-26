@@ -410,21 +410,27 @@ void idAsyncClient::GetLANServers( void ) {
 }
 #endif
 
+#ifdef _XENON
+/*
+==================
+idAsyncClient::GetLiveServers
+
+XENON: the servers are the Live matches found. Name UNVERIFIED: retail has the names of the three filters (gui_filter_password, ...) at the
+place of id's GetNETServers, though no code in it reads them there. So that one is still compiled, and not called
+==================
+*/
+void idAsyncClient::GetLiveServers( void ) {
+	ClearServers();
+	vxLive *live = vxLive::GetInstance();
+	live->SearchMatches( serverList.GetListGUI() );
+}
+#endif
+
 /*
 ==================
 idAsyncClient::GetNETServers
 ==================
 */
-#ifdef _XENON
-void idAsyncClient::GetNETServers( void ) {
-	// XENON: the servers are the Live matches found. The PC code can not stand behind a return here: the main menu handler has this
-	// function inlined, and code that is dropped later still counts, so it would have fewer string destructors inlined than in retail.
-	// UNKNOWN: the image has the names of the three filters (gui_filter_password, ...) at the place of this function
-	ClearServers();
-	vxLive *live = vxLive::GetInstance();
-	live->SearchMatches( serverList.GetListGUI() );
-}
-#else
 void idAsyncClient::GetNETServers( void ) {
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
@@ -450,7 +456,6 @@ void idAsyncClient::GetNETServers( void ) {
 		clientPort.SendPacket( adr, msg.GetData(), msg.GetSize() );
 	}
 }
-#endif
 
 /*
 ==================
@@ -983,12 +988,10 @@ void idAsyncClient::ProcessReliableMessagePure( const idBitMsg &msg ) {
 		return;
 	}
 
-#ifndef _XENON
 	if ( !ValidatePureServerChecksums( serverAddress, msg ) ) {
 		
 		return;
 	}
-#endif
 
 	if ( idAsyncNetwork::verbose.GetInteger() ) {
 		common->Printf( "received new pure server info. ExecuteMapChange and report back\n" );
@@ -1530,13 +1533,15 @@ void idAsyncClient::ProcessVersionMessage( const netadr_t from, const idBitMsg &
 }
 #endif
 
-#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::ValidatePureServerChecksums
 ==================
 */
 bool idAsyncClient::ValidatePureServerChecksums( const netadr_t from, const idBitMsg &msg ) {
+#ifdef _XENON		// XENON: no pure servers
+	return true;
+#else
 	int			i, numChecksums, numMissingChecksums;
 	int			inChecksums[ MAX_PURE_PAKS ];
 	int			inGamePakChecksum;
@@ -1637,8 +1642,8 @@ bool idAsyncClient::ValidatePureServerChecksums( const netadr_t from, const idBi
 			return true;
 	}
 	return true;
-}
 #endif
+}
 
 #ifndef _XENON	// XENON: not in the 360 executable
 /*
@@ -1970,10 +1975,8 @@ void idAsyncClient::RunFrame( void ) {
 		return;
 	}
 
-#ifndef _XENON	// XENON: no pak or patch downloads
 	// handle ongoing pk4 downloads and patch downloads
 	HandleDownloads();
-#endif
 
 	gameTimeResidual += msec;
 
@@ -2164,13 +2167,13 @@ void idAsyncClient::SendVersionDLUpdate( int state ) {
 }
 #endif
 
-#ifndef _XENON	// XENON: not in the 360 executable
 /*
 ==================
 idAsyncClient::HandleDownloads
 ==================
 */
 void idAsyncClient::HandleDownloads( void ) {
+#ifndef _XENON		// XENON: empty
 
 	if ( updateState == UPDATE_SENT && clientTime > updateSentTime + 2000 ) {
 		// timing out on no reply
@@ -2356,8 +2359,8 @@ void idAsyncClient::HandleDownloads( void ) {
 			cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "reconnect\n" );
 		}
 	}
-}
 #endif
+}
 
 /*
 ===============
@@ -2365,6 +2368,9 @@ idAsyncClient::SendAuthCheck
 ===============
 */
 bool idAsyncClient::SendAuthCheck( const char *cdkey, const char *xpkey ) {
+#ifdef _XENON		// XENON: no keys to check
+	return true;
+#else
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
 
@@ -2379,6 +2385,7 @@ bool idAsyncClient::SendAuthCheck( const char *cdkey, const char *xpkey ) {
 	InitPort();
 	clientPort.SendPacket( idAsyncNetwork::GetMasterAddress(), msg.GetData(), msg.GetSize() );
 	return true;
+#endif
 }
 
 

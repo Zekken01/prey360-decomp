@@ -88,6 +88,9 @@ public:
 	void				GetServerInfo( const char *address );
 	void				GetLANServers( void );
 	void				GetNETServers( void );
+#ifdef _XENON
+	void				GetLiveServers( void );
+#endif
 	void				ListServers( void );
 	void				ClearServers( void );
 	void				RemoteConsole( const char *command );

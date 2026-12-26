@@ -559,7 +559,11 @@ idAsyncNetwork::GetNETServers
 ==================
 */
 void idAsyncNetwork::GetNETServers( ) {
+#ifdef _XENON
+	client.GetLiveServers();
+#else
 	client.GetNETServers();
+#endif
 }
 
 /*
