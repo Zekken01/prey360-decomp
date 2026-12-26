@@ -4,13 +4,13 @@
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#ifdef _XENON
+#include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here, before Winvar.h's (0x829C10B8)
+#endif
 #include "DeviceContext.h"
 #include "Window.h"
 #include "SimpleWindow.h"
 #include "UserInterfaceLocal.h"
-#ifdef _XENON
-#include "../game/Game_local.h"	// XENON: retail's initialiser table has the game header's constants here
-#endif
 
 #ifdef _XENON
 #define XENON_TEXT( t )		( t ).c_str()		// XENON: the drawing calls take the string through the virtual c_str()
