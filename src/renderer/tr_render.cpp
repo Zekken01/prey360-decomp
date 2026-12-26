@@ -65,17 +65,7 @@ void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
 		}
 	}
 
-	// XENON: INFERRED. The vertex counts of Direct3D's primitives stand in the image behind the strings of this file, so something in it
-	// that leaves no code draws with DrawPrimitiveUP. This function keeps only the counting; what was behind it is a guess
-	return;
-
-	for ( int i = 0 ; i < tri->numIndexes ; i += 3 ) {
-		idDrawVert v[3];
-		v[0] = tri->verts[ tri->indexes[i + 0] ];
-		v[1] = tri->verts[ tri->indexes[i + 1] ];
-		v[2] = tri->verts[ tri->indexes[i + 2] ];
-		renderDevice.GetDevice()->DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, v, sizeof( idDrawVert ) );
-	}
+	// XENON: retail keeps only the counting
 }
 #else
 void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
@@ -105,11 +95,14 @@ void RB_DrawElementsImmediate( const srfTriangles_t *tri ) {
 
 /*
 ================
-RB_DrawElementsWithCounters
+RB_DrawElements / RB_DrawShadowElements
+
+XENON: names UNVERIFIED. That id's two functions below only call these follows from retail: it has a function that jumps to the first one and a
+second copy of the other, and RB_T_Shadow stands a round of the linker later than one call explains
 ================
 */
 #ifdef _XENON
-void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
+static void RB_DrawElements( const srfTriangles_t *tri ) {
 	renderDevice.SetVertexDecl();
 	if ( renderDevice.GetVertexShaderIndex() < 1 ) {
 		renderDevice.SetFixedVertexShader();
@@ -122,11 +115,26 @@ void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
 	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
 }
 
-void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
+static void RB_DrawShadowElements( const srfTriangles_t *tri ) {
 	float unknown[4];	// XENON: UNKNOWN, never filled or read
 
 	renderDevice.BeginShadowPass( unknown );
 	renderDevice.DrawGeometry( tri, D3DPT_TRIANGLELIST );
+}
+#endif
+
+/*
+================
+RB_DrawElementsWithCounters
+================
+*/
+#ifdef _XENON
+void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
+	RB_DrawElements( tri );
+}
+
+void RB_DrawShadowElementsWithCounters( const srfTriangles_t *tri, int numIndexes ) {
+	RB_DrawShadowElements( tri );
 }
 #else
 void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
@@ -197,6 +205,16 @@ void RB_RenderTriangleSurface( const srfTriangles_t *tri ) {
 	if ( !tri->ambientCache ) {
 		RB_DrawElementsImmediate( tri );
 		return;
+
+		// XENON: INFERRED. The vertex counts of Direct3D's primitives stand in the image behind the strings of this file, so something in it
+		// that leaves no code draws with DrawPrimitiveUP. Where and how is a guess; RB_DrawElementsImmediate stands too early for it
+		for ( int i = 0 ; i < tri->numIndexes ; i += 3 ) {
+			idDrawVert v[3];
+			v[0] = tri->verts[ tri->indexes[i + 0] ];
+			v[1] = tri->verts[ tri->indexes[i + 1] ];
+			v[2] = tri->verts[ tri->indexes[i + 2] ];
+			renderDevice.GetDevice()->DrawPrimitiveUP( D3DPT_TRIANGLELIST, 1, v, sizeof( idDrawVert ) );
+		}
 	}
 
 	vertexCache.Position( tri->ambientCache );
