@@ -1052,14 +1052,18 @@ void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds
 	int i;
 	const areaNode_t *node;
 	areaStack_t *areaStack = (areaStack_t *)xenonTreeStack;
+	// the named steps are a guess, but forms with other names give another order of operands
 	idVec3 mins = bounds[0];
 	idVec3 maxs = bounds[1];
-	idVec3 center = ( maxs + mins ) * 0.5f;
+	idVec3 center = mins + maxs;
+	center *= 0.5f;
 	idVec3 extents;
-
-	extents.x = idMath::Fabs( maxs.x - center.x );
-	extents.y = idMath::Fabs( maxs.y - center.y );
-	extents.z = idMath::Fabs( maxs.z - center.z );
+	float dx = maxs[0] - center[0];
+	float dy = maxs[1] - center[1];
+	float dz = maxs[2] - center[2];
+	extents[0] = idMath::Fabs( dx );
+	extents[1] = idMath::Fabs( dy );
+	extents[2] = idMath::Fabs( dz );
 
 	areaStack[0].node = NULL;
 	areaStack[0].nodeNum = nodeNum;
@@ -1067,9 +1071,8 @@ void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds
 
 	while ( stackDepth > 0 ) {
 		stackDepth--;
-		areaStack_t *top = &areaStack[stackDepth];
-		node = top->node;
-		nodeNum = top->nodeNum;
+		node = areaStack[stackDepth].node;
+		nodeNum = areaStack[stackDepth].nodeNum;
 
 		if ( node ) {
 			if ( (*numAreas) >= maxAreas ) {
@@ -1088,8 +1091,7 @@ void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds
 					}
 				}
 				if ( i >= (*numAreas) && (*numAreas) < maxAreas ) {
-					areas[*numAreas] = nodeNum;
-					(*numAreas)++;
+					areas[(*numAreas)++] = nodeNum;
 				}
 				break;
 			}
@@ -1097,9 +1099,10 @@ void idRenderWorldLocal::BoundsInAreasStack( int nodeNum, const idBounds &bounds
 			node = areaNodes + nodeNum;
 
 			// the normal's signs are not taken off, unlike idBounds::PlaneSide
-			const idVec3 &normal = node->plane.Normal();
-			float d1 = node->plane.Distance( center );
-			float d2 = extents * normal;
+			const idPlane &plane = node->plane;
+			const idVec3 &normal = plane.Normal();
+			float d1 = plane.Distance( center );
+			float d2 = extents.x * normal[0] + extents.y * normal[1] + extents.z * normal[2];
 
 			if ( d1 - d2 > ON_EPSILON ) {
 firstChild:
@@ -1108,12 +1111,12 @@ firstChild:
 				nodeNum = node->children[1];
 			} else {
 				if ( node->children[1] != 0 ) {
-					areaStack_t *push = &areaStack[stackDepth++];
-					push->node = node;
-					push->nodeNum = nodeNum;
-					push = &areaStack[stackDepth++];
-					push->node = NULL;
-					push->nodeNum = node->children[1];
+					areaStack[stackDepth].node = node;
+					areaStack[stackDepth].nodeNum = nodeNum;
+					stackDepth++;
+					areaStack[stackDepth].node = NULL;
+					areaStack[stackDepth].nodeNum = node->children[1];
+					stackDepth++;
 					break;
 				}
 				nodeNum = node->children[0];
