@@ -11,10 +11,6 @@
 #include "TabControlWindow_hh.h"
 #include "TabWindow_hh.h"
 
-void hhTabControlWindow::SetDefaults( void ) {
-	idWindow::SetDefaults();
-}
-
 idWinVar *hhTabControlWindow::GetWinVarByName( const char *_name, bool fixup, drawWin_t** owner ) {
 	idWinVar *retVar = NULL;
 	if ( idStr::Icmp( _name, "activeTab" ) == 0 ) {
@@ -132,6 +128,10 @@ void hhTabControlWindow::CommonInit() {
 	buttons.Clear();
 	sepColor = colorWhite;
 	horizontal = false;
+}
+
+void hhTabControlWindow::SetDefaults( void ) {
+	idWindow::SetDefaults();
 }
 
 void hhTabControlWindow::PostParse( void ) {
