@@ -1049,7 +1049,7 @@ The turning logo again, without the films.
 DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 	bool fade;
 	float angle1, angle2;
-	float x, y, w, h, textY, textW, textH;
+	float x, y, w, h, textX, textY, textW, textH;
 
 	renderDevice.unknown42 = true;
 	XSetThreadProcessor( GetCurrentThread(), 5 );
@@ -1057,25 +1057,26 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 	angle1 = 0.0f;
 	angle2 = 0.0f;
 	if ( r_aspectRatio.GetBool() ) {
-		x = renderDevice.width * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.85f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
+		textX = renderDevice.width * 0.5f;
 		textY = renderDevice.height * ( 66.41f / 100.0f );
 		w *= 0.5625f;
 		textW *= 0.5625f;
 	} else {
-		x = renderDevice.width * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.01f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
+		textX = renderDevice.width * 0.5f;
 		textY = renderDevice.height * ( 66.41f / 100.0f );
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
 	}
+	x = renderDevice.width * 0.5f;
 	y = renderDevice.height * 0.5f;
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
@@ -1122,9 +1123,10 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 			renderDevice.device->SetTexture( 0, text->texture );
 			backEndCache.boundTextures[0] = text->texture;
 		}
-		renderDevice.DrawRotatedQuad( textW, textH, x, textY, 0.0f, true, 0xFFFFFFFF );
+		renderDevice.DrawRotatedQuad( textW, textH, textX, textY, 0.0f, true, 0xFFFFFFFF );
 		if ( fade ) {
-			float fraction = ( Sys_Milliseconds() - start ) * ( 1.0f / 333.0f );
+			int elapsed = Sys_Milliseconds() - start;
+			float fraction = elapsed * ( 1.0f / 333.0f );
 			if ( fraction > 1.0f ) {
 				fraction = 1.0f;
 			}
@@ -1134,7 +1136,8 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 				byte alpha = 255 - (byte)( fraction * 255.0f );
 				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
 			}
-			if ( Sys_Milliseconds() - start >= 333 ) {
+			elapsed = Sys_Milliseconds() - start;
+			if ( elapsed >= 333 ) {
 				fade = false;
 			}
 		}
@@ -1474,7 +1477,7 @@ The legal screen, the company films, then a turning logo until the game is loade
 DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 	bool fade;
 	float angle1, angle2;
-	float x, y, w, h, textY, textW, textH;
+	float x, y, w, h, textX, textY, textW, textH;
 
 	XSetThreadProcessor( GetCurrentThread(), 5 );
 	renderDevice.loadingScreenActive = true;
@@ -1488,25 +1491,26 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 	renderDevice.PlayVideo( "Base\\Video\\VenomLogo.wmv", 1, 1.0f, false );
 
 	if ( r_aspectRatio.GetBool() ) {
-		x = renderDevice.width * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.85f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
+		textX = renderDevice.width * 0.5f;
 		textY = renderDevice.height * ( 66.41f / 100.0f );
 		w *= 0.5625f;
 		textW *= 0.5625f;
 	} else {
-		x = renderDevice.width * 0.5f;
 		w = renderDevice.width * 0.85f;
 		h = renderDevice.height * 0.01f;
 		textW = renderDevice.width * 0.41666f;
 		textH = renderDevice.height * 0.065f;
+		textX = renderDevice.width * 0.5f;
 		textY = renderDevice.height * ( 66.41f / 100.0f );
 		h *= 85.0f;
 		w *= 0.75f;
 		textW *= 0.75f;
 	}
+	x = renderDevice.width * 0.5f;
 	y = renderDevice.height * 0.5f;
 	idImage *bird = globalImages->startupBirdImage;
 	idImage *spinner = globalImages->startupSpinnerImage;
@@ -1535,9 +1539,10 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 			renderDevice.device->SetTexture( 0, text->texture );
 			backEndCache.boundTextures[0] = text->texture;
 		}
-		renderDevice.DrawRotatedQuad( textW, textH, x, textY, 0.0f, true, 0xFFFFFFFF );
+		renderDevice.DrawRotatedQuad( textW, textH, textX, textY, 0.0f, true, 0xFFFFFFFF );
 		if ( fade ) {
-			float fraction = ( Sys_Milliseconds() - start ) * ( 1.0f / 3000.0f );
+			int elapsed = Sys_Milliseconds() - start;
+			float fraction = elapsed * ( 1.0f / 3000.0f );
 			if ( fraction > 1.0f ) {
 				fraction = 1.0f;
 			}
@@ -1547,7 +1552,8 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 				byte alpha = 255 - (byte)( fraction * 255.0f );
 				renderDevice.DrawRotatedQuad( renderDevice.width, renderDevice.height, 0.0f, 0.0f, 0.0f, false, ( alpha << 24 ) | 0x00FFFFFF );
 			}
-			if ( Sys_Milliseconds() - start >= 3000 ) {
+			elapsed = Sys_Milliseconds() - start;
+			if ( elapsed >= 3000 ) {
 				fade = false;
 			}
 		}
