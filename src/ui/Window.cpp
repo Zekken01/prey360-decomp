@@ -1942,6 +1942,20 @@ void idWindow::DrawBorderAndCaption(const idRectangle &drawRect) {
 	}
 }
 
+#ifdef _XENON
+/*
+================
+idWindow::IsWide
+
+XENON: true for a gui that is laid out wider than 4:3 on a wide screen. That this is a function of the desktop follows
+from the order of the operands in SetupTransforms, its only user; the name is UNVERIFIED
+================
+*/
+ID_INLINE int idWindow::IsWide() const {
+	return r_aspectRatio.GetInteger() && forceAspectWidth > 640.0f;
+}
+#endif
+
 /*
 ================
 idWindow::SetupTransforms
@@ -1952,14 +1966,14 @@ void idWindow::SetupTransforms(float x, float y) {
 	static idVec3 org;
 	
 	trans.Identity();
-	org.Set( origin[0] + x, origin.y + y, 0 );
+	org.Set( origin.x + x, origin.y + y, 0 );
 
 	if ( rotate ) {
 #ifdef _XENON
 		// XENON: a wide desktop turns the window in 4:3 space, so that it keeps its shape
-		const int wide = r_aspectRatio.GetInteger() && gui->GetDesktop()->forceAspectWidth > 640.0f;
+		int wide = gui->GetDesktop()->IsWide();
 		static idMat3 scale;
-		scale.Identity();
+		scale = mat3_identity;
 		if ( wide ) {
 			org.x *= 0.75f;
 			scale[0][0] = 4.0f / 3.0f;

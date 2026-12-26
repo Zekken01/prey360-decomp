@@ -284,6 +284,9 @@ public:
 	void CleanUp();
 	void DrawCaption(int time, float x, float y);
 	void SetupTransforms(float x, float y);
+#ifdef _XENON
+	int IsWide() const;				// XENON: inline in Window.cpp. Name UNVERIFIED
+#endif
 	bool Contains(const idRectangle &sr, float x, float y);
 	const char *GetName() { return name; };
 
