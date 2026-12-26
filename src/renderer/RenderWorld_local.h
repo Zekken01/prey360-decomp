@@ -148,6 +148,9 @@ public:
 	virtual void			RegisterGamePortals( idMapFile *mapFile );
 	virtual void			DrawGamePortals( int mode, const idMat3 &viewAxis );
 	virtual bool			IsGamePortal( qhandle_t handle ) { return handle > numInterAreaPortals; }	// HUMANHEAD: inline, as the Mac binary's coalesced copy shows
+	// HUMANHEAD: virtuals only the local class has; the Mac binary's vtable puts them after DebugScreenRect
+	virtual int				GamePortalIndexFromHandle( qhandle_t handle ) { return handle - numInterAreaPortals - 1; }
+	virtual qhandle_t		GamePortalIndexToHandle( int index ) { return numInterAreaPortals + index + 1; }
 	virtual idVec3			GetGamePortalSrc( qhandle_t handle );
 	virtual idVec3			GetGamePortalDst( qhandle_t handle );
 	virtual int				NumSoundPortalsInArea( int areaNum );
@@ -164,10 +167,6 @@ public:
 #if _HH_RENDERDEMO_HACKS	// XENON: no render demos, so not in the retail vtable
 	virtual void			DemoSmokeEvent( const idDeclParticle *smoke, const int systemTimeOffset, const float diversity, const idVec3 &origin, const idMat3 &axis );
 #endif
-
-	// HUMANHEAD: virtuals only the local class has; the Mac binary's vtable puts them after DebugScreenRect
-	virtual int				GamePortalIndexFromHandle( qhandle_t handle ) { return handle - numInterAreaPortals - 1; }
-	virtual qhandle_t		GamePortalIndexToHandle( int index ) { return numInterAreaPortals + index + 1; }
 
 	//-----------------------
 
