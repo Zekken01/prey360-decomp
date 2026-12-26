@@ -19,14 +19,15 @@ def files():
     for f in ALL: out.setdefault(os.path.splitext(os.path.basename(f))[0].lower(), []).append(f)
     return out
 
+OVERLOAD = {'?DrawText@idDeviceContext@@QAAHPBDM': 'const char *text, float textScale', '?AddFile@vxPakMap@@QAA_NPBDI': 'const char *file'}   # which of several
 def start(text, sym):
     """where the definition starts that the Xenon build compiles"""
-    m = re.match(r'\?(\w+)@(\w+)@@', sym); n = m and '%s::%s(' % (m[2], m[1])
+    m = re.match(r'\?(\w+)@(\w+)@@', sym); n = m and '%s::%s' % (m[2], m[1])
     if not n:
         m = re.match(r'\?(\w+)@@Y', sym)
         if not m: return None
-        n = m[1] + '('
-    c = [m.start() for m in re.finditer(r'(?m)^\w[^\n;]*$', text) if re.search(r'(^|[\s*&])' + re.escape(n), m[0])]
+        n = m[1]
+    c = [m.start() for m in re.finditer(r'(?m)^\w[^\n;]*$', text) if re.search(r'(^|[\s*&])' + re.escape(n) + r'\s*\(', m[0]) and all(t in m[0] for k, t in OVERLOAD.items() if sym.startswith(k))]
     for k, a in reversed(list(enumerate(c))): text = text[:a] + '@@%d@@' % k + text[a:]
     live = re.findall(r'@@(\d+)@@', permute.resolve(text))
     return c[int(live[0])] if len(live) == 1 else None

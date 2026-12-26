@@ -16,7 +16,21 @@ import climb
 from variants import *
 from match import link_key, library_args
 opt = F.opt
-CALLS = {'?ProcessUnreliableServer': ('src/framework/async/AsyncClient.cpp', '	ProcessUnreliableServerMessage( msg );')}
+CALLS = {   # part of the symbol: [(file, text, a call of the clone {n})]; the calls go before every place where the text stands
+    '?ProcessUnreliableServer': [('src/framework/async/AsyncClient.cpp', '	ProcessUnreliableServerMessage( msg );', '	{n}( msg );')],
+    '?PollLeaderboard@': [('src/framework/Session_menu.cpp', '			int result = xenonSaveGame.PollLeaderboard();', '			xenonSaveGame.{n}();')],
+    '?ReadProfileSettings@': [('src/framework/Session.cpp', '			ReadProfileSettings( xenonProfileData );', '			{n}( xenonProfileData );')],
+    '?UnlockDynamicBuffers@': [('src/renderer/RenderSystem.cpp', '	renderDevice.UnlockDynamicBuffers();', '	renderDevice.{n}();')],
+    '?ResolveOrigin@': [('src/venom/vxSoundEmitter.cpp', '		soundWorld->ResolveOrigin( 0, NULL, soundInArea, 0.0f, 0, origin, this );', '		soundWorld->{n}( 0, NULL, soundInArea, 0.0f, 0, origin, this );')],
+    '?BoundsInAreasStack@': [('src/renderer/RenderWorld.cpp', '	BoundsInAreasStack( 0, bounds, areas, &numAreas, maxAreas );', '	{n}( 0, bounds, areas, &numAreas, maxAreas );')],
+    '?UploadCubeTexture@': [('src/renderer/Image_load.cpp', '	renderDevice.UploadCubeTexture( this, 0, buffers );', '	renderDevice.{n}( this, 0, buffers );'),
+        ('src/renderer/Image_load.cpp', '			renderDevice.UploadCubeTexture( this, miplevel, buffers );', '			renderDevice.{n}( this, miplevel, buffers );'),
+        ('src/renderer/Image_load.cpp', '				renderDevice.UploadCubeTexture( this, i - skipMip, faces );', '				renderDevice.{n}( this, i - skipMip, faces );')],
+    '?SetModelViewMatrix@': [('src/renderer/draw_common.cpp', '		renderDevice.SetModelViewMatrix( surf->space->modelViewMatrix );', '		renderDevice.{n}( surf->space->modelViewMatrix );'),
+        ('src/renderer/tr_render.cpp', '			renderDevice.SetModelViewMatrix( drawSurf->space->modelViewMatrix );', '			renderDevice.{n}( drawSurf->space->modelViewMatrix );')],
+    '?R_ParticleDeform@': [('src/renderer/tr_deform.cpp', '		R_ParticleDeform( drawSurf, true );', '		{n}( drawSurf, true );'), ('src/renderer/tr_deform.cpp', '		R_ParticleDeform( drawSurf, false );', '		{n}( drawSurf, false );')],
+    '?HandleSaveGameMenuCommand@': [('src/framework/Session_menu.cpp', '		if ( HandleSaveGameMenuCommand( args, icmd ) ) {', '		{n}( args, icmd );')],
+}
 ACCESS = {'U': 'Q', 'M': 'I', 'E': 'A'}
 
 def declaration(f):
@@ -30,6 +44,8 @@ def declaration(f):
         for c in re.finditer(r'(?m)^(?:class|struct)\s+%s\b[^;{]*\{' % cls, t):
             e = t.find('\n};', c.end()); b = t[c.end():e]
             D = [x for x in re.finditer(r'(?m)^[ \t]+[^\n;(){}/#]*[\s*&]%s\s*\([^;{]*;' % re.escape(name), b)]
+            for k, v in F.OVERLOAD.items():
+                if f.sym.startswith(k): D = [x for x in D if '(' + re.sub(r'\s+', '', v.split(',')[0]) in re.sub(r'\s+', '', x[0])] or D
             D = [x[0] for x in D if x[0].split('//')[0].count(',') == params] or [x[0] for x in D]
             if D: return h.replace('\\', '/'), D[-1] if len(D) > 1 else D[0]
     return None
@@ -37,7 +53,9 @@ def declaration(f):
 def clone(f, k, text):
     """the definition under another name, its declaration and its symbol"""
     name = re.match(r'\?(\w+)@', f.sym)[1]; nn = '%s_k%04d' % (name, k)
-    p = re.search(r'\b%s\s*\(' % re.escape(name), text).start(); body = text[:p] + nn + text[p + len(name):]
+    p = re.search(r'\b%s\s*\(' % re.escape(name), text).start()
+    q = text.index('{', p); body = text[:p] + nn + text[p + len(name):q] + re.sub(r'(?<![\w.>:])%s(\s*\()' % re.escape(name), nn + r'\1', text[q:])  # recursion
+    if not f.decl: body = re.sub(r'^static\s+', '', body)
     d = f.decl and re.sub(r'\b%s(\s*\()' % re.escape(name), nn + r'\1', re.sub(r'\bvirtual\s+', '', f.decl[1]), count=1)
     m = re.match(r'\?(\w+)@(\w+)@@(\w)(.*)$', f.sym)
     s = '?%s@%s@@%s%s' % (nn, m[2], ACCESS.get(m[3], m[3]), m[4]) if m else '?' + nn + f.sym[1 + len(name):]
@@ -55,10 +73,12 @@ def link(d, C):
             add += '\n' + body.rstrip('\n') + '\n'; dl += '\n' + dd.split('//')[0].rstrip() if dd else ''; S.append((f, i, s)); names.append(re.match(r'\?(\w+)@', s)[1])
         t = get(f.file); txt[f.file] = t.replace(f.old, f.old + '\n' + add, 1)
         if f.decl: h, o = f.decl; t = get(h); txt[h] = t.replace(o, o + dl, 1)
-        for part, (cf, st) in CALLS.items():
+        for part, places in CALLS.items():
             if part in f.sym:
-                t = get(cf); assert t.count(st) == 1, (part, t.count(st)); n = re.match(r'\?(\w+)@', f.sym)[1]
-                txt[cf] = t.replace(st, st + ''.join('\n' + re.sub(r'\b%s\b' % n, x, st) for x in names)); f.called = True
+                for cf, st, call in places:
+                    t = get(cf); assert st in t, (part, cf)
+                    txt[cf] = t.replace(st, ''.join(call.replace('{n}', x) + '\n' for x in names) + st)
+                f.called = True
     heads = [f for f in txt if f.endswith('.h')]
     def put(f):
         crlf = b'\r\n' in open(f, 'rb').read(); os.remove(d + '/' + f)
@@ -109,7 +129,6 @@ def main():
         if not f.file: print('   cannot read', l.split()[-1][:70]); continue
         f.decl = declaration(f)
         if re.match(r'\?\w+@\w+@@', f.sym) and not f.decl: print('   no declaration', f.sym[:70]); continue
-        if re.search(r'(?m)^static\b', f.sig): print('   static', f.sym[:70]); continue
         fns.append(f)
     base = 'build/cclimb%d' % os.getpid(); lock = threading.Lock(); rnd = random.Random(int(opt('-s', '1'))); n = [0, 0]
     def tree(k):
@@ -117,12 +136,13 @@ def main():
         for g in glob.glob('build/xdksamples/*'):
             os.makedirs(d + '/build/xdksamples', exist_ok=True); os.link(g, d + '/' + g.replace('\\', '/'))
         return d
+    SI = pv.pe.Image('build/snap/all_ref.pe'); SF = {s: (a, z) for a, z, s in pv.map_functions(open('build/snap/all_ref.map', encoding='latin1').read(), SI)}
     try:
         d = tree(0); R, O = link(d, [(f, [f.old, f.body(f.tree)]) for f in fns]); live = []
         for f in fns:
             a, b = (R.get(f) or [None, None]); o = O.get(f)
-            ok = a == b == o and a is not None
-            print('%s %-70s original %s, clone %s, rewritten clone %s' % ('  ' if ok else '- ', f.sym[:70], o, a, b), flush=True)
+            now = T(SI, SF, f.sym, f.va, 0, []); ok = a is not None and a == b and climb.value(a) <= climb.value(now) + 2   # as in the last full build
+            print('%s %-70s original %s, clone %s, rewritten clone %s' % ('  ' if ok else '- ', f.sym[:70], now if o == now else now + ' (here %s)' % o, a, b), flush=True)
             if ok: f.words = int(re.search(r'/(\d+)\)', b)[1]); f.result(f.tree, 'source', b); live.append(f)
         if '-base' in sys.argv: return
         for f in live:
