@@ -503,13 +503,15 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 
 		// edge bounds
 		for ( j = 0; j < 3; j++ ) {
-			if ( v1->p[j] > v2->p[j] ) {
-				bounds[0][j] = v2->p[j];
-				bounds[1][j] = v1->p[j];
+			float p1 = v1->p[j];
+			float p2 = v2->p[j];
+			if ( p1 > p2 ) {
+				bounds[0][j] = p2;
+				bounds[1][j] = p1;
 			}
 			else {
-				bounds[0][j] = v1->p[j];
-				bounds[1][j] = v2->p[j];
+				bounds[0][j] = p1;
+				bounds[1][j] = p2;
 			}
 		}
 
@@ -522,8 +524,9 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 
 		// pluecker coordinate for epsilon expanded edge
 		epsDir = edge->normal * (CM_CLIP_EPSILON+CM_PL_RANGE_EPSILON);
-		epsPl.FromLine( tw->model->vertices[edge->vertexNum[0]].p + epsDir,
-						tw->model->vertices[edge->vertexNum[1]].p + epsDir );
+		cm_vertex_t *verts = tw->model->vertices;
+		epsPl.FromLine( verts[edge->vertexNum[0]].p + epsDir,
+						verts[edge->vertexNum[1]].p + epsDir );
 
 		f2 = trmEdge->pl.PermutedInnerProduct( epsPl );
 
@@ -568,7 +571,8 @@ void idCollisionModelManagerLocal::RotateTrmEdgeThroughPolygon( cm_traceWork_t *
 		}
 
 		// allow rotation if the rotation axis goes through the collisionPoint
-		origin = tw->origin + tw->axis * ( tw->axis * ( collisionPoint - tw->origin ) );
+		float d = tw->axis * ( collisionPoint - tw->origin );
+		origin = tw->origin + tw->axis * d;
 		if ( ( collisionPoint - origin ).LengthSqr() < ROTATION_AXIS_EPSILON * ROTATION_AXIS_EPSILON ) {
 			continue;
 		}
