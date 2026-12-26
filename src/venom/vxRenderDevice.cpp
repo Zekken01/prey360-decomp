@@ -1006,7 +1006,7 @@ vxRenderDevice::StartLoadingThread
 */
 void vxRenderDevice::StartLoadingThread( void *param ) {
 	HANDLE thread = CreateThread( NULL, 0, LoadingScreenThread, param, CREATE_SUSPENDED, NULL );
-	XSetThreadProcessor( thread, 0 );
+	SetThreadPriority( thread, THREAD_PRIORITY_NORMAL );
 	FreeDynamicBuffers();
 	ReleaseThreadOwnership( 0 );
 	ResumeThread( thread );
@@ -1037,7 +1037,7 @@ vxRenderDevice::StartMapLoadingScreen
 void vxRenderDevice::StartMapLoadingScreen( void ) {
 	loadingThreadActive = true;
 	HANDLE thread = CreateThread( NULL, 0, MapLoadingScreenThread, NULL, CREATE_SUSPENDED, NULL );
-	XSetThreadProcessor( thread, 0 );
+	SetThreadPriority( thread, THREAD_PRIORITY_NORMAL );
 	FreeDynamicBuffers();
 	ReleaseThreadOwnership( 0 );
 	ResumeThread( thread );
@@ -1056,7 +1056,7 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 	float x, y, w, h, textY, textW, textH;
 
 	renderDevice.unknown42 = true;
-	SetThreadPriority( GetCurrentThread(), 5 );
+	XSetThreadProcessor( GetCurrentThread(), 5 );
 	fade = true;
 	angle1 = 0.0f;
 	angle2 = 0.0f;
@@ -1167,7 +1167,7 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 	float x, y, w, h;
 
 	startupScreensActive = false;
-	SetThreadPriority( GetCurrentThread(), 5 );
+	XSetThreadProcessor( GetCurrentThread(), 5 );
 	fade = true;
 	angle1 = 0.0f;
 	angle2 = 1.0f;
@@ -1463,7 +1463,7 @@ void vxRenderDevice::StartLoadingScreen( idSessionLocal *session ) {
 			break;
 	}
 	HANDLE thread = CreateThread( NULL, 0, StartupScreenThread, session, CREATE_SUSPENDED, NULL );
-	XSetThreadProcessor( thread, 0 );
+	SetThreadPriority( thread, THREAD_PRIORITY_NORMAL );
 	ReleaseThreadOwnership( 0 );
 	ResumeThread( thread );
 }
@@ -1480,7 +1480,7 @@ DWORD WINAPI vxRenderDevice::StartupScreenThread( void *param ) {
 	float angle1, angle2;
 	float x, y, w, h, textY, textW, textH;
 
-	SetThreadPriority( GetCurrentThread(), 5 );
+	XSetThreadProcessor( GetCurrentThread(), 5 );
 	renderDevice.loadingScreenActive = true;
 	fade = true;
 	angle1 = 0.0f;
