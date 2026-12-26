@@ -2838,6 +2838,10 @@ void vxRenderDevice::UploadTexture( idImage *image, unsigned int level, byte *da
 vxRenderDevice::UploadCubeTexture
 
 The first level comes as RGBA and is changed to ARGB in place, unless that was done already.
+
+XENON: LockRect always returns S_OK on this platform, so nothing of the test is left in the code, but the
+compiler only finds that out late and optimizes the function once more: retail has that trace (mullw.).
+Which of the Direct3D calls was tested, and what a failure did, is a guess.
 ================
 */
 void vxRenderDevice::UploadCubeTexture( idImage *image, unsigned int level, byte **data ) {
@@ -2876,7 +2880,9 @@ void vxRenderDevice::UploadCubeTexture( idImage *image, unsigned int level, byte
 
 	for ( int face = 0; face < 6; face++ ) {
 		D3DLOCKED_RECT rect;
-		( (D3DCubeTexture *)image->texture4 )->LockRect( (D3DCUBEMAP_FACES)face, level, &rect, NULL, 0 );
+		if ( FAILED( ( (D3DCubeTexture *)image->texture4 )->LockRect( (D3DCUBEMAP_FACES)face, level, &rect, NULL, 0 ) ) ) {
+			return;
+		}
 		byte *dest = (byte *)rect.pBits;
 		int destPitch = rect.Pitch;
 		byte *source = data[face];
