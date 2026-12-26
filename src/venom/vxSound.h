@@ -281,12 +281,13 @@ public:
 						~vxSoundChannel( void );								// 0x8241BCF0
 
 	void				Clear( void );											// 0x8241BC40
-	void				Start( void );											// 0x8241C438
+	void				Start( void );											// 0x8241A0F8
+	void				StartVoice( void );										// 0x8241C438
 	void				Stop( void );											// 0x8241BBA0
 	void				CreateVoice( void );									// 0x8241AA48
 	void				Update( void );											// 0x8241AC68: notices when the voice has finished and reads its peak meter
 	void				ReleaseVoice( void );
-	int					GatherChannelSamples( int sampleOffset44k, int sampleCount44k, float *dest ) const;
+	int					GatherChannelSamples( int sampleOffset44k, int sampleCount44k, float *dest ) const;	// 0x8241A0F0
 
 	bool				triggerState;
 	int					trigger44kHzTime;		// hardware time sample the channel started

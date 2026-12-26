@@ -1066,7 +1066,7 @@ void vxSoundWorld::ReadFromSaveGame( idFile *savefile ) {
 			// make sure we start up the hardware voice if needed
 			chan->triggered = chan->triggerState;
 			if ( chan->triggered ) {
-				chan->Start();
+				chan->StartVoice();
 				if ( chan->sourceVoice ) {
 					chan->sourceVoice->SetVolume( 0.0f );
 				}
@@ -1687,7 +1687,7 @@ void vxSoundWorld::AddChannelContribution( vxSoundEmitter *sound, vxSoundChannel
 
 	// XENON: from here on Venom's; the volumes go to the channel's voice
 	if ( chan->triggered ) {
-		chan->Start();
+		chan->StartVoice();
 		chan->triggered = false;
 	}
 

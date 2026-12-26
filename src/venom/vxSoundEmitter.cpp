@@ -111,6 +111,28 @@ void vxSoundChannel::Clear( void ) {
 
 /*
 ===============
+vxSoundChannel::Start
+
+XENON: the voice itself starts in vxSoundWorld::AddChannelContribution
+===============
+*/
+void vxSoundChannel::Start( void ) {
+	triggerState = true;
+}
+
+/*
+===============
+vxSoundChannel::GatherChannelSamples
+
+The hardware mixes the voices; nothing is left of the software mixer's read.
+===============
+*/
+int vxSoundChannel::GatherChannelSamples( int sampleOffset44k, int sampleCount44k, float *dest ) const {
+	return sampleCount44k;
+}
+
+/*
+===============
 VoicePacketDone
 
 The voice's packet completion callback does nothing; Update() polls the voice instead.
@@ -132,12 +154,12 @@ void vxSoundChannel::ReleaseVoice( void ) {
 
 /*
 ===============
-vxSoundChannel::Start
+vxSoundChannel::StartVoice
 
-Called from vxSoundWorld::AddChannelContribution, once the channel's volumes are known.
+Called from vxSoundWorld::AddChannelContribution, once the channel's volumes are known. Name UNVERIFIED.
 ===============
 */
-void vxSoundChannel::Start( void ) {
+void vxSoundChannel::StartVoice( void ) {
 	if ( leadinSample->streaming ) {
 		leadinSample->stream->CreateStream( 0, &stream );
 		if ( stream ) {
@@ -347,17 +369,6 @@ void vxSoundChannel::CreateVoice( void ) {
 	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
 	XAudioCreateSourceVoice( &voiceInit, &sourceVoice );
 	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
-
-/*
-===============
-vxSoundChannel::GatherChannelSamples
-
-The hardware mixes the voices; nothing is left of the software mixer's read.
-===============
-*/
-int vxSoundChannel::GatherChannelSamples( int sampleOffset44k, int sampleCount44k, float *dest ) const {
-	return 0;
 }
 
 //=====================================================================================
@@ -1022,8 +1033,7 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 	// even if that happens before the next PlaceOrigin()
 	Spatialize( soundWorld->listenerPos, soundWorld->listenerArea, soundWorld->rw );
 
-	// XENON: the voice itself starts in vxSoundWorld::AddChannelContribution
-	chan->triggerState = true;
+	chan->Start();
 
 	// return length of sound in milliseconds
 	int length = (int)( chan->leadinSample->LengthIn44kHzSamples() * chan->lengthScale );
