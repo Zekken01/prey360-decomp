@@ -19,7 +19,6 @@
    2     28     32 8243ae08 ?Save@?$idEntityPtr@VidAI@@@@QBAXPAVidSaveGame@@@Z
    2     36     40 82124af0 floorf
    2     48     48 8215cb58 ?GetSuperclass@idClass@@QBAPBDXZ
-   2    456    456 8270c110 ?Time@idWindow@@IAAXXZ
    2   1608   1608 827b35a8 ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
    2   3448   3448 82777378 ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
    2   8560   8560 8270ce40 ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
@@ -94,7 +93,6 @@
   11     84    120 82160190 ??1hhTractorBeam@@UAA@XZ
   11     96    112 828a67c8 ?AddDefine@idParser@@QAAHPBD@Z
   11    108    104 8213f9c0 ?ParseBracedExpression@idWindow@@IAAXPAVidParser@@@Z
-  11   1540   1540 82703a58 ?SetupTransforms@idWindow@@QAAXMM@Z
   12     68    104 82160230 ??1idSpring@@UAA@XZ
   12     76    104 82157bc8 ??1hhSpiritProxy@@UAA@XZ
   12    168    216 82125cc8 ??0idStr@@QAA@PBD@Z
@@ -123,7 +121,6 @@
   27   8724   8724 82902848 ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
   28    120     60 8231a310 ??0?$idStaticList@Vfunction_t@@$0MAA@@@QAA@XZ
   28    172    168 82158f00 ?GetPriorSiblingNode@?$idHierarchy@VidTypeInfo@@@@ABAPAV1@XZ
-  29   6744   6744 828dddb0 ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
   30    468    496 827758b0 ?Append@?$idList@W4jointHandle_t@@@@QAAHABW4jointHandle_t@@@Z
   33    136     60 82775cf0 ??0hhAnim@@QAA@XZ
   36    240    320 82891ad0 ??0idLCP_Symmetric@@QAA@XZ
