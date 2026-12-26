@@ -174,7 +174,6 @@ public:
 
 	static idAsyncServer	server;
 	static idAsyncClient	client;
-	static idServerScan *	GetServerList( void ) { return &client.serverList; }	// XENON: UNVERIFIED name
 	
 	static idCVar			verbose;						// verbose output
 	static idCVar			allowCheats;					// allow cheats

@@ -415,18 +415,19 @@ void idAsyncClient::GetLANServers( void ) {
 idAsyncClient::GetNETServers
 ==================
 */
-void idAsyncClient::GetNETServers( void ) {
-	idBitMsg	msg;
-	byte		msgBuf[MAX_MESSAGE_SIZE];
-
 #ifdef _XENON
-	// XENON: the servers are the Live matches found. The rest is still in the file: the image has the names of the three filters
-	// at the place of this function, though nothing in the image reads them here
+void idAsyncClient::GetNETServers( void ) {
+	// XENON: the servers are the Live matches found. The PC code can not stand behind a return here: the main menu handler has this
+	// function inlined, and code that is dropped later still counts, so it would have fewer string destructors inlined than in retail.
+	// UNKNOWN: the image has the names of the three filters (gui_filter_password, ...) at the place of this function
 	ClearServers();
 	vxLive *live = vxLive::GetInstance();
 	live->SearchMatches( serverList.GetListGUI() );
-	return;
-#endif
+}
+#else
+void idAsyncClient::GetNETServers( void ) {
+	idBitMsg	msg;
+	byte		msgBuf[MAX_MESSAGE_SIZE];
 
 	idAsyncNetwork::LANServer.SetBool( false );
 
@@ -449,6 +450,7 @@ void idAsyncClient::GetNETServers( void ) {
 		clientPort.SendPacket( adr, msg.GetData(), msg.GetSize() );
 	}
 }
+#endif
 
 /*
 ==================

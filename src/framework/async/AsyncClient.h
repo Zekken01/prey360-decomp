@@ -92,6 +92,7 @@ public:
 	void				ClearServers( void );
 	void				RemoteConsole( const char *command );
 	bool				IsPortInitialized() { return clientPort.GetPort() != 0; }
+	idServerScan *		GetServerList( void ) { return &serverList; }	// XENON: for the main menu. Name UNVERIFIED
 
 	bool				IsActive( void ) const { return active; }
 	int					GetLocalClientNum( void ) const { return clientNum; }
