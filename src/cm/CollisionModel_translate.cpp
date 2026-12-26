@@ -706,11 +706,11 @@ void idCollisionModelManagerLocal::Translation( trace_t *results, const idVec3 &
 		results->c.normal = vec3_origin;
 		results->c.material = NULL;
 		results->c.point = start;
-#ifndef _XENON	// no debug arrow on the 360
 		if ( session->rw ) {
+#ifndef _XENON	// no debug arrow on the 360, but the registers show that the test around it is still there
 			session->rw->DebugArrow( colorRed, start, end, 1 );
-		}
 #endif
+		}
 		common->Printf( "idCollisionModelManagerLocal::Translation: huge translation\n" );
 		common->Printf( " of entity: %s\n", tw.model->name.c_str() );	// HUMANHEAD
 		return;
