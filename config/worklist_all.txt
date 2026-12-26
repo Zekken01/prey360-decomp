@@ -49,6 +49,7 @@
    4     72     68 82316c70 ??_GidVarDef@@QAAPAXI@Z
    4     72     68 82746cd0 ?Clear@?$idList@VidRectangle@@@@QAAXXZ
    4     88     92 8260d700 ?NumSyncedAnims@idAnimBlend@@QBAHXZ
+   4   2480   2480 827b1f38 ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
    5     52     36 8265dde8 ?WriteDeltaFloat@idBitMsgDelta@@QAAXMM@Z
    5     60     60 82486338 ?GetEntity@?$idEntityPtr@VhhWeapon@@@@QBAPAVhhWeapon@@XZ
    5     72     88 828ae0e0 ?Clear@?$idList@VidAttachInfo@@@@QAAXXZ
@@ -70,7 +71,6 @@
    7     80     88 823139e0 ??4idWinFloat@@QAAAAV0@ABV0@@Z
    7    120    104 8291a2c8 ??0gameVersion_s@@QAA@XZ
    7    148    164 82869c80 ?R_BeamNormalize@@YAXAAVidVec3@@@Z
-   7   2480   2480 827b1f38 ?RB_STD_T_RenderShaderPasses@@YAXPBUdrawSurf_s@@@Z
    8     36     64 82181df0 powf
    8     80     48 822fe698 ??0hhProjectileChaff@@QAA@XZ
    8     80     72 821576f8 ??0hhSoundShaderParmsModifier@@QAA@XZ
@@ -110,7 +110,6 @@
   16     84    108 8215d310 ??0hhZone@@QAA@XZ
   16    144    204 821227f8 ?RemoveAllEntities@idMapFile@@QAAXXZ
   16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
-  16    528    528 8276de10 ?BoundsInAreasStack@idRenderWorldLocal@@QBAXHABVidBounds@@PAH1H@Z
   17     72     52 8215f2e8 ??0SpeechTokens@hhAISpeechHandler@@QAA@XZ
   17     72     60 8248db38 ??0block_s@?$idBlockAlloc@UentityState_s@@$0BAA@@@QAA@XZ
   17     76     68 8231bdd0 ??1signalList_t@@QAA@XZ

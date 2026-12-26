@@ -2,17 +2,15 @@ call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU
 call               822f8ca0     36 ?SaveGame@idSessionLocal@@QAA_NPBD_N@Z  +c ?Autosave@idSessionLocal@@QAAHXZ placed 828126d0, retail calls 8293df64
 field              82478780    232 ?WriteToSnapshot@hhWeaponSoulStripper@@UBAXAAVidBitMsgDelta@@@Z  +a8 ?gameLocal@@3VhhGameLocal@@A+0x20e0: retail +4
 field              8252f290     24 ?GetScoreboardValue@vxPlayerList@@QBAHH@Z  +8 ?xenonPlayerList@@3VvxPlayerList@@A+0x0: retail +5694868
-const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fd3c6ef372fe950 retail 00000003
-field              826fc8f0   1000 ?Event_PlayAnim@idActor@@IAAXHPBD@Z  +134 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x6490: retail -8
-field              82740ca8    136 ??0idAudioHardwareXenon@@QAA@XZ  +28 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x170: retail -4
-field              8274ba00    236 ?DrawQuad@vxRenderDevice@@QAAXXZ  +48 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x16c: retail -708
-field              8274bf00    244 ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ  +4c ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x16c: retail -708
+const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fccbcdfd6997ef2 retail 00000003
+field              8274ba00    236 ?DrawQuad@vxRenderDevice@@QAAXXZ  +48 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
+field              8274bf00    244 ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ  +4c ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
 call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
 field              82773808   2076 ?R_MakeAmbientMap_f@@YAXABVidCmdArgs@@@Z  +444 ?xenonCurrentContent@@3PAVvxContent@@A+0x44c: retail +4
-string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +438 b'venom_enumSaveGames_check2' retail b'ageScanComplete'
+string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +3dc b'LoadStorageScanComplete' retail b'SaveStorageScanComplete'
 string             827d49d0   4596 ?ListResults@vxLive@@QAAXXZ  +6dc b'%i' retail b' '
 field              828095f0    280 ?XenonSpinFrames@idSessionLocal@@QAAXXZ  +8c ?soundSystemLocal@@3VvxSoundSystem@@A+0x19b9e: retail -8
-field              828bf800    624 ?DrawFace@idAASLocal@@ABAXH_NPAVidVec4@@@Z  +1d8 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x2ff8: retail -24
+field              828bf800    624 ?DrawFace@idAASLocal@@ABAXH_NPAVidVec4@@@Z  +1d8 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x3000: retail -32
 call               828cd2a0   1236 ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z  +2a0 ?R_ClipTriangleToLight@@YA_NABVidVec3@@00HQBVidPlane@@@Z placed 827a10d8, retail calls 828ccd88
 field              82922cb0     32 ??__EEV_GetDDAValue@@YAXXZ  +18 ?EV_DamagePlayer@@3VidEventDef@@B+0x100: retail -13576
 field              829269d0     28 ??__EEV_Unfreeze@@YAXXZ  +14 ?Type@hhGasbagSimple@@2VidTypeInfo@@A+0x48: retail -30200

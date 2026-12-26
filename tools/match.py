@@ -97,8 +97,12 @@ def _link(name, out, rsp, extra, ref=False):
     # functions are not packaged (/Gy-), so those stay double. The other two links keep every copy apart.
     # The stack, and a debug directory with this path, stand in retail's header (tools/pehdr.py).
     mode = ["/OPT:REF", "/OPT:ICF", "/STACK:0x100000,0x100000", "/DEBUG", "/PDBALTPATH:" + RETAIL_PDB] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF"]
-    rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/IGNORE:4006,4088,4102,4197"] + extra + libs +
-                      ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
+    for attempt in range(3):  # beside other links the one with debug information sometimes ends without a file; the reason is not known
+        rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/IGNORE:4006,4088,4102,4197"] + extra + libs +
+                          ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
+        if os.path.exists(os.path.join(out, name + ".pe")):
+            break
+        sys.stderr.write("link %s failed (attempt %d): %s\n" % (name, attempt + 1, txt[-400:]))
     if not os.path.exists(os.path.join(out, name + ".pe")):
         sys.stderr.write(txt)
         raise SystemExit("link failed")
@@ -107,6 +111,7 @@ def _link(name, out, rsp, extra, ref=False):
 
 def _link_plain(name, objs):
     out = os.path.join(ROOT, "build", "link")
+    os.makedirs(out, exist_ok=True)
     os.makedirs(out, exist_ok=True)
     rsp = os.path.join(out, name + ".rsp")
     with open(rsp, "w") as f:
@@ -147,6 +152,7 @@ def _link_ref(name, objs):
     with /Gy-, so only inline, template and compiler-generated functions go. This is the link that has to
     become retail; the other two only help to place functions while callers still differ."""
     out = os.path.join(ROOT, "build", "link")
+    os.makedirs(out, exist_ok=True)
     rsp = os.path.join(out, name + ".rsp")
     with open(rsp, "w") as f:
         f.write("\n".join('"%s"' % os.path.abspath(o) for o in objs))
@@ -158,6 +164,7 @@ def link(name, objs, plain=None):
     """Link twice: the second link exports every function of the first, so LTCG cannot specialise a
     function for the few callers a partial link has (retail sees the whole program's callers)."""
     out = os.path.join(ROOT, "build", "link")
+    os.makedirs(out, exist_ok=True)
     os.makedirs(out, exist_ok=True)
     rsp = os.path.join(out, name + ".rsp")
     with open(rsp, "w") as f:
