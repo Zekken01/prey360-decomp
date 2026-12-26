@@ -217,10 +217,8 @@ public:
 	virtual void				SetGameSensitivityFactor( float factor );
 	virtual bool				CanUseOpenAL( void ) { return com_canUseOpenAL; }
 #if GAMEPAD_SUPPORT	// VENOM BEGIN
-	// XENON: retail (0x8284F588) forwards the effect to a member of a global object (0xA8 into the
-	// object at 0x82E3C8D0) with a tail call to 0x82744D70. Not yet identified.
 #ifdef _XENON
-	virtual void				SetGamePadRumble( int effect, int priority ) { win32.gamepad->SetRumble( effect, priority ); }
+	virtual void				SetGamePadRumble( int effect, int priority );
 #else
 	virtual void				SetGamePadRumble( int effect ) {}
 #endif
@@ -1196,36 +1194,6 @@ void idCommonLocal::WriteConfigToFile( const char *filename ) {
 	fileSystem->CloseFile( f );
 }
 
-/*
-===============
-Cmd_MemStatsProcess_f
-
-HUMANHEAD: empty on Mac
-===============
-*/
-static void Cmd_MemStatsProcess_f( const idCmdArgs &args ) {
-}
-
-
-/*
-=================
-idCommonLocal::IsInitialized
-=================
-*/
-bool idCommonLocal::IsInitialized( void ) const {
-	return com_fullyInitialized;
-}
-
-
-/*
-===============
-idCommonLocal::GetLanguageDict
-===============
-*/
-const idLangDict *idCommonLocal::GetLanguageDict( void ) {
-	return &languageDict;
-}
-
 
 /*
 ==============
@@ -1381,6 +1349,16 @@ static void Cmd_MemStats_f( const idCmdArgs &args ) {
 #else
 	common->Printf( "%d MB used / %d MB total\n", stats.totalPageFile - stats.availPageFile, stats.totalPageFile );
 #endif
+}
+
+/*
+===============
+Cmd_MemStatsProcess_f
+
+HUMANHEAD: empty on Mac
+===============
+*/
+static void Cmd_MemStatsProcess_f( const idCmdArgs &args ) {
 }
 
 /*
@@ -1838,6 +1816,16 @@ void idCommonLocal::InitLanguageDict( void ) {
 	fileSystem->FreeFileList(langFiles);
 
 	Sys_InitScanTable();
+}
+
+
+/*
+===============
+idCommonLocal::GetLanguageDict
+===============
+*/
+const idLangDict *idCommonLocal::GetLanguageDict( void ) {
+	return &languageDict;
 }
 
 /*
@@ -3130,6 +3118,19 @@ void idCommonLocal::SingleAsyncTic( void ) {
 	Sys_LeaveCriticalSection();
 }
 
+#ifdef _XENON
+/*
+=================
+idCommonLocal::SetGamePadRumble
+
+XENON: 0x8284F588
+=================
+*/
+void idCommonLocal::SetGamePadRumble( int effect, int priority ) {
+	win32.gamepad->SetRumble( effect, priority );
+}
+#endif
+
 /*
 =================
 idCommonLocal::Async
@@ -3266,6 +3267,16 @@ void idCommonLocal::UnloadGameDLL( void ) {
 	gameEdit = NULL;
 
 #endif
+}
+
+
+/*
+=================
+idCommonLocal::IsInitialized
+=================
+*/
+bool idCommonLocal::IsInitialized( void ) const {
+	return com_fullyInitialized;
 }
 
 #ifdef _XENON
