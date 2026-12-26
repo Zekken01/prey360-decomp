@@ -27,7 +27,6 @@ char				unusedDefault[8] = "default";	// 0x8298EDC0: nothing refers to it. Name 
 #endif
 static const char *HH_InstanceName = "Instance";
 
-#ifndef _XENON	// XENON: inline in tr_light.cpp
 /*
 =================
 HH_EntityWantsDynamicModel
@@ -36,7 +35,6 @@ HH_EntityWantsDynamicModel
 int HH_EntityWantsDynamicModel( const renderEntity_t *ent ) {	// HUMANHEAD: int, the caller tests all 32 bits
 	return !r_skipDeformations.GetBool() && ent->shaderParms[SHADERPARM_ANY_DEFORM] != 0.0f;
 }
-#endif
 
 /*
 =================
@@ -62,62 +60,6 @@ void HH_DeformScale( const viewDef_t *view, const renderEntity_t *ent, srfTriang
 	}
 }
 #endif
-
-/*
-=================
-idRenderModelStatic::HH_InstantiateDynamicModel
-
-Builds a deformed copy of a static model for an entity that asks for
-SHADERPARM_ANY_DEFORM.
-=================
-*/
-idRenderModel *idRenderModelStatic::HH_InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
-	int i;
-	idRenderModelStatic *staticModel;
-
-	if ( cachedModel && !r_useCachedDynamicModels.GetBool() ) {
-		delete cachedModel;
-		cachedModel = NULL;
-	}
-
-	if ( purged ) {
-		common->DWarning( "model %s instantiated while purged\n", Name() );
-		LoadModel();
-	}
-
-	if ( cachedModel ) {
-		staticModel = static_cast<idRenderModelStatic *>( cachedModel );
-	} else {
-		staticModel = new idRenderModelStatic;
-		staticModel->InitEmpty( HH_InstanceName );
-	}
-
-	staticModel->bounds.Clear();
-
-	for ( i = 0; i < surfaces.Num(); i++ ) {
-		modelSurface_t *surf;
-		int surfIndex;
-
-		if ( staticModel->FindSurfaceWithId( i, surfIndex ) ) {
-			surf = &staticModel->surfaces[surfIndex];
-		} else {
-			surf = &staticModel->surfaces.Alloc();
-			surf->geometry = NULL;
-			surf->shader = NULL;
-			surf->id = i;
-		}
-
-		HH_UpdateSurface( view, ent, surf, i );
-
-		staticModel->bounds.AddPoint( surf->geometry->bounds[0] );
-		staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
-	}
-
-#ifdef _XENON
-	staticModel->xenonUnknown50 = xenonUnknown50;
-#endif
-	return staticModel;
-}
 
 /*
 =================
@@ -925,6 +867,62 @@ void idRenderModelStatic::HH_UpdateSurface( const viewDef_t *view, const renderE
 	} else {
 		R_DeriveTangents( tri, true );
 	}
+}
+
+/*
+=================
+idRenderModelStatic::HH_InstantiateDynamicModel
+
+Builds a deformed copy of a static model for an entity that asks for
+SHADERPARM_ANY_DEFORM.
+=================
+*/
+idRenderModel *idRenderModelStatic::HH_InstantiateDynamicModel( const struct renderEntity_s *ent, const struct viewDef_s *view, idRenderModel *cachedModel ) {
+	int i;
+	idRenderModelStatic *staticModel;
+
+	if ( cachedModel && !r_useCachedDynamicModels.GetBool() ) {
+		delete cachedModel;
+		cachedModel = NULL;
+	}
+
+	if ( purged ) {
+		common->DWarning( "model %s instantiated while purged\n", Name() );
+		LoadModel();
+	}
+
+	if ( cachedModel ) {
+		staticModel = static_cast<idRenderModelStatic *>( cachedModel );
+	} else {
+		staticModel = new idRenderModelStatic;
+		staticModel->InitEmpty( HH_InstanceName );
+	}
+
+	staticModel->bounds.Clear();
+
+	for ( i = 0; i < surfaces.Num(); i++ ) {
+		modelSurface_t *surf;
+		int surfIndex;
+
+		if ( staticModel->FindSurfaceWithId( i, surfIndex ) ) {
+			surf = &staticModel->surfaces[surfIndex];
+		} else {
+			surf = &staticModel->surfaces.Alloc();
+			surf->geometry = NULL;
+			surf->shader = NULL;
+			surf->id = i;
+		}
+
+		HH_UpdateSurface( view, ent, surf, i );
+
+		staticModel->bounds.AddPoint( surf->geometry->bounds[0] );
+		staticModel->bounds.AddPoint( surf->geometry->bounds[1] );
+	}
+
+#ifdef _XENON
+	staticModel->xenonUnknown50 = xenonUnknown50;
+#endif
+	return staticModel;
 }
 
 /*
