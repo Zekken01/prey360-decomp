@@ -493,7 +493,7 @@ const char *idUserInterfaceLocal::Comment() const {
 
 bool idUserInterfaceLocal::IsInteractive() const {
 	// HUMANHEAD: a desktop marked noninteractive overrides the gui
-	if ( desktop->noninteractive ) {
+	if ( desktop->IsNonInteractive() ) {
 		return false;
 	}
 	return interactive;
@@ -644,7 +644,7 @@ void idUserInterfaceLocal::Redraw( int _time ) {
 	}
 	if ( !loading && desktop ) {
 		time = _time;
-		translation = atof( State().GetString( "translationAlpha", "0" ) );	// HUMANHEAD
+		translation = State().GetFloat( "translationAlpha" );	// HUMANHEAD
 		uiManagerLocal.dc.PushClipRect( uiManagerLocal.screenRect );
 		desktop->Redraw( 0, 0 );
 		uiManagerLocal.dc.PopClipRect();
