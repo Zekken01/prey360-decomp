@@ -3665,6 +3665,33 @@ void idWindow::StartTransition() {
 
 /*
 ================
+idWindow::GetDefinedVarOwner
+
+HUMANHEAD: the window whose definevars hold var
+================
+*/
+idWindow *idWindow::GetDefinedVarOwner( idWinVar *var ) {
+	int i;
+	int c = definedVars.Num();
+	for ( i = 0; i < c; i++ ) {
+		if ( var == definedVars[i] ) {
+			return this;
+		}
+	}
+	idWindow *owner = NULL;
+	for ( i = 0; i < drawWindows.Num(); i++ ) {
+		if ( drawWindows[i].win ) {
+			owner = drawWindows[i].win->GetDefinedVarOwner( var );
+			if ( owner ) {
+				break;
+			}
+		}
+	}
+	return owner;
+}
+
+/*
+================
 idWindow::ResetCinematics
 ================
 */
@@ -4632,33 +4659,6 @@ void idWindow::WriteSaveGameTransition( idTransitionData &trans, idFile *savefil
 }
 
 /*
-================
-idWindow::GetDefinedVarOwner
-
-HUMANHEAD: the window whose definevars hold var
-================
-*/
-idWindow *idWindow::GetDefinedVarOwner( idWinVar *var ) {
-	int i;
-	int c = definedVars.Num();
-	for ( i = 0; i < c; i++ ) {
-		if ( var == definedVars[i] ) {
-			return this;
-		}
-	}
-	idWindow *owner = NULL;
-	for ( i = 0; i < drawWindows.Num(); i++ ) {
-		if ( drawWindows[i].win ) {
-			owner = drawWindows[i].win->GetDefinedVarOwner( var );
-			if ( owner ) {
-				break;
-			}
-		}
-	}
-	return owner;
-}
-
-/*
 ===============
 idWindow::ReadSaveGameTransition
 ===============
@@ -5265,18 +5265,6 @@ bool idWindow::IsSimple() {
 
 /*
 ================
-idWindow::GetChildCount
-
-Returns the number of children
-================
-*/
-int idWindow::GetChildCount ( void )
-{
-	return drawWindows.Num ( );
-}
-
-/*
-================
 idWindow::Interactive
 ================
 */
@@ -5292,6 +5280,18 @@ bool idWindow::Interactive() {
 		}
 	}
 	return false;
+}
+
+/*
+================
+idWindow::GetChildCount
+
+Returns the number of children
+================
+*/
+int idWindow::GetChildCount ( void )
+{
+	return drawWindows.Num ( );
 }
 
 /*
