@@ -113,7 +113,8 @@ static vxRumbleFrame_t rumbleEffects[][PAD_RUMBLE_FRAMES] = {		// 0x8298F198
 #define PAD_ACCEL( axis )											\
 	if ( fabs( axes[axis] / 32767.0f ) > threshold ) {				\
 		if ( Sys_Milliseconds() - axisTime[axis] > minTime ) {		\
-			axisAccel[axis] = idMath::ClampFloat( 0.0f, maxAccel, axisAccel[axis] + increment );	\
+			float &accel = axisAccel[axis];							\
+			accel = idMath::ClampFloat( 0.0f, maxAccel, accel + increment );	\
 		}															\
 	} else {														\
 		axisTime[axis] = Sys_Milliseconds();						\
@@ -143,8 +144,10 @@ void vxGamepad::Update( void ) {
 
 	if ( !g_VenomInputLatched.GetBool() ) {
 		memset( &buttons, 0, sizeof( buttons ) );
-		for ( i = 0; i < VX_MAX_PADS; i++ ) {
-			if ( XInputGetState( i, &state ) == ERROR_DEVICE_NOT_CONNECTED ) {
+		i = 0;
+		do {
+			DWORD result = XInputGetState( i, &state );
+			if ( result == ERROR_DEVICE_NOT_CONNECTED ) {
 				padButtons[i] = 0;
 				memset( &state, 0, sizeof( state ) );
 				padConnected[i] = false;
@@ -153,12 +156,13 @@ void vxGamepad::Update( void ) {
 				padConnected[i] = true;
 			}
 			buttons |= state.Gamepad.wButtons;
-		}
+		} while ( ++i < VX_MAX_PADS );
 	} else {
-		if ( g_VenomInputControllerID.GetInteger() < 0 ) {
+		int controller = g_VenomInputControllerID.GetInteger();
+		if ( controller < 0 ) {
 			return;
 		}
-		XInputGetState( g_VenomInputControllerID.GetInteger(), &state );
+		XInputGetState( controller, &state );
 		buttons = state.Gamepad.wButtons;
 	}
 
