@@ -40,7 +40,7 @@
 82615588   64 OURS    ?BecameBound@hhMonsterAI@@UAAXPAVhhBindController@@@Z (same code)
 82742900   20 OURS    ?Sys_JoystickAxis@@YAFH@Z (same code)
 82742918   20 OURS    ?Sys_JoystickAxis@@YAFH@Z (same code)
-82742930   48 PAIRED  ?Sys_ReturnGamepadEvent@@YAXHAAH0@Z
+82742930   48 PAIRED  ?Sys_ReturnJoyStickInputEvent@@YAXHAAH0@Z
 82742c30    4 OURS    ??0idClipModel@@QAA@XZ (same code)
 82742c38    4 OURS    ??0idClipModel@@QAA@XZ (same code)
 827430c0    4 OURS    ??0idClipModel@@QAA@XZ (same code)
