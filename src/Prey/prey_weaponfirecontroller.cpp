@@ -236,6 +236,8 @@ idMat3 hhWeaponFireController::DetermineAimAxis( const idVec3& muzzlePos, const 
 
 	idVec3		aimVector( aimTrace.endpos - muzzlePos );
 #ifdef _XENON	// XENON: aim assist, turns the shot to the enemy closest to the aim direction
+	// id's macros DotProduct and VectorSubtract give retail's code, the operators do not. Several mixtures
+	// of the two do; which one Venom had is a guess.
 	{
 		idVec3		viewDir = aimVector;
 		viewDir.Normalize();
@@ -249,13 +251,15 @@ idMat3 hhWeaponFireController::DetermineAimAxis( const idVec3& muzzlePos, const 
 				if ( enemy->IsType( idActor::Type ) && enemy->IsActive() && !enemy->IsHidden() && !enemy->IsType( hhCrawler::Type ) && enemy->GetRenderEntity() ) {
 					idVec3 dir = enemy->GetEyePosition() - muzzlePos;
 					dir.Normalize();
-					float dot = dir * viewDir;
+					float dot = DotProduct( dir, viewDir );
 					float dist = ( enemy->GetPhysics()->GetOrigin() - muzzlePos ).LengthFast();
 					if ( dot > bestDot && dist < AA_MaxDist.GetFloat() && dist > AA_MinDist.GetFloat() && dot > AA_MinDot.GetFloat()
 						&& dist * sin( (float)acos( dot ) ) < AA_Width.GetFloat() ) {
 						bestDot = dot;
 						best = enemy;
-						aimVector = enemy->GetEyePosition() - muzzlePos;
+						idVec3 eyePos;
+						eyePos = enemy->GetEyePosition();
+						aimVector = eyePos - muzzlePos;
 					}
 				}
 			}
@@ -275,11 +279,12 @@ idMat3 hhWeaponFireController::DetermineAimAxis( const idVec3& muzzlePos, const 
 					best->GetAnimator()->GetJoints( &numJoints, &joints );
 					idMat4 mat = modelMatrix * idMat4( joints[ i ].ToMat3(), joints[ i ].ToVec3() );
 					idVec3 jointPos( mat[0][3], mat[1][3], mat[2][3] );
-					idVec3 dir = jointPos - muzzlePos;
+					idVec3 dir;
+					VectorSubtract( jointPos, muzzlePos, dir );
 					dir.Normalize();
-					float dot = dir * viewDir;
+					float dot = DotProduct( dir, viewDir );
 					if ( dot > bestDot && dot <= 1.0f ) {
-						aimVector = jointPos - muzzlePos;
+						VectorSubtract( jointPos, muzzlePos, aimVector );
 						bestDot = dot;
 					}
 				}
