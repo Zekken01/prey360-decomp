@@ -7,10 +7,10 @@ C++ source that compiles to the same machine code as **Prey** for the Xbox 360 (
 | Part of `default.xex` | Functions | Share of the code | State |
 |---|---|---|---|
 | Game and engine, matching | 17,723 | 65.3% | compiles to the same code |
-| Game and engine, not matching yet | 42 | 1.9% | written, some instructions or registers differ |
+| Game and engine, not matching yet | 42 | 1.9% | written, some instructions or registers differ; a few small ones are still missing |
 | Microsoft's libraries | 6,688 | 32.9% | linked as shipped, nothing to write |
 
-That is **97.2%** of the code there is to write. The whole file is not linked yet, and the result has never been run.
+That is **97.2%** of the code there is to write. Everything links into one program, but not all of it stands at the original addresses yet, and the result has never been run.
 
 A function counts as matching if its instructions are the same; addresses may still differ until everything is linked in place.
 

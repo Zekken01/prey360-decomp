@@ -47,3 +47,8 @@ python tools/coverage.py all
 
 `MSYS2_ARG_CONV_EXCL` stops Git Bash from turning options such as `/O2` into paths. `match.py` links the program three ways and
 looks for every function in the original; `coverage.py` prints the totals. The full run takes 10 to 20 minutes.
+
+## A second machine (optional)
+
+Links take most of the time. A Linux machine with [wibo](https://github.com/decompals/wibo) can run the test links: compile here, link
+there, with the same result byte for byte except the time stamp. The docstring of `tools/remote.py` says what it needs.
