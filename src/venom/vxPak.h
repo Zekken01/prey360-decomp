@@ -96,6 +96,8 @@ public:
 	bool				AddFile( const char *file, unsigned int cat );	// 0x827CB938
 	bool				AddFile( const idStr &file, unsigned int cat );	// 0x827CBA90 (LTCG copy for cat 1)
 	bool				NameStartsWith( const char *text ) const;	// 0x827CB6B8
+						// both forms, as of AddFile. A guess: vxPak::FindMap stands a round of the linker later than without it
+	bool				NameStartsWith( const idStr &text ) const { return NameStartsWith( text.c_str() ); }
 
 	void				SetName( const char *text ) { name = text; }	// inlined in retail; the function name is a guess
 	void				Clear( void ) { for ( int i = 0; i < VX_PAK_CATEGORIES + 1; i++ ) { numFiles[i] = 0; } }

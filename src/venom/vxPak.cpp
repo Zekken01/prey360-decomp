@@ -746,7 +746,7 @@ vxPak::FindMap
 vxPakMap *vxPak::FindMap( const idStr &name ) {
 	for ( int i = 0; i < maps.Num(); i++ ) {
 		vxPakMap *map = maps[i];
-		if ( map->NameStartsWith( name.c_str() ) ) {
+		if ( map->NameStartsWith( name ) ) {
 			return maps[i];
 		}
 	}
