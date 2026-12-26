@@ -3,7 +3,6 @@
    0    1 828cd778   511/511   tr_stencilshadow.obj         ?R_CreateShadowVolume@@YAPAUsrfTriangles_s@@PBVidRenderEntityLocal@@PBU1@PBVidRenderLightLocal@@W4shadowGen_t@@AAUsrfCullInfo_t@@@Z
    0    2 82777378   862/862   ModelOverlay.obj             ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
    0    2 827b35a8   402/402   draw_arb2.obj                ?RB_ARB2_CustomDrawInteraction@@YAXPBUdrawInteraction_t@@@Z
-   0    3 827e9ca0   553/553   AsyncClient.obj              ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
    2    2 8270ce40  2140/2140  Window.obj                   ?HandleEvent@idWindow@@UAAPBDPBUsysEvent_s@@PA_N@Z
    3   27 82902848  2181/2181  CollisionModel_trace.obj     ?TraceTrmThroughNode@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_node_s@@@Z
    5   43 8274bff8   165/165   vxRenderDevice.obj           ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z

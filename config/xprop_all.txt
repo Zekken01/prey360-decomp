@@ -1776,7 +1776,6 @@
 827e5e40   2 MULTI  RESOLVED ?UpdateTime@idAsyncClient@@AAAHH@Z
 827e62d8   1 MULTI  RESOLVED ?ClosePort@idAsyncClient@@QAAXXZ
 827e62e8   2 NONE   RESOLVED ?ProcessChallengeResponseMessage@idAsyncClient@@AAAXUnetadr_t@@ABVidBitMsg@@@Z
-827e9ca0   2 NONE   CALLED   ?ProcessUnreliableServerMessage@idAsyncClient@@AAAXABVidBitMsg@@@Z
 827f1030   0 NONE   PAIRED   ?ReadShort@idBitMsg@@QBAHXZ
 827f10f0   3 MULTI  RESOLVED ?ListMPStats_f@@YAXABVidCmdArgs@@@Z
 827f10f8   3 MULTI  RESOLVED ?TriggerAllAchievements_f@@YAXABVidCmdArgs@@@Z
@@ -2210,7 +2209,7 @@
 82909690   5 MULTI  RESOLVED ??__E?clientServerTimeout@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82909700   5 MULTI  RESOLVED ??__E?serverDrawClient@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82909770   3 MULTI  RESOLVED ??__E?serverRemoteConsolePassword@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
-829097e0   3 MULTI  RESOLVED ??__E?clientPrediction@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
+829097e0   5 MULTI  RESOLVED ??__E?clientPrediction@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82909850   5 MULTI  RESOLVED ??__E?clientMaxPrediction@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 829098c0   5 MULTI  RESOLVED ??__E?clientUsercmdBackup@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82909930   3 MULTI  RESOLVED ??__E?clientRemoteConsoleAddress@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
@@ -4441,7 +4440,7 @@
 82933930   2 MULTI  RESOLVED ??__F?clientServerTimeout@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82933948   2 MULTI  RESOLVED ??__F?serverDrawClient@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82933960   3 MULTI  RESOLVED ??__F?serverRemoteConsolePassword@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
-82933978   3 MULTI  RESOLVED ??__F?clientPrediction@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
+82933978   2 MULTI  RESOLVED ??__F?clientPrediction@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 82933990   2 MULTI  RESOLVED ??__F?clientMaxPrediction@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 829339a8   2 MULTI  RESOLVED ??__F?clientUsercmdBackup@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
 829339c0   3 MULTI  RESOLVED ??__F?clientRemoteConsoleAddress@idAsyncNetwork@@2VidCVar@@A@@YAXXZ
