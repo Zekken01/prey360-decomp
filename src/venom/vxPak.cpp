@@ -200,17 +200,18 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 		*mask = contentMask;
 		return true;
 	} else if ( contentState == CONTENT_LISTING ) {
-		if ( XHasOverlappedIoCompleted( &enumOverlapped ) ) {
-			XGetOverlappedResult( &enumOverlapped, &contentCount, FALSE );
-			if ( contentCount == 0 ) {
-				CloseHandle( enumerator );
-				*mask = 0;
-				contentState = CONTENT_IDLE;
-				return true;
-			}
-			currentContent = 0;
-			contentState = CONTENT_OPEN;
+		if ( !XHasOverlappedIoCompleted( &enumOverlapped ) ) {
+			return false;
 		}
+		XGetOverlappedResult( &enumOverlapped, &contentCount, FALSE );
+		if ( contentCount == 0 ) {
+			CloseHandle( enumerator );
+			*mask = 0;
+			contentState = CONTENT_IDLE;
+			return true;
+		}
+		currentContent = 0;
+		contentState = CONTENT_OPEN;
 	} else if ( contentState == CONTENT_OPEN ) {
 		memset( &enumOverlapped, 0, sizeof( enumOverlapped ) );
 		contentRoot = new idStr;
