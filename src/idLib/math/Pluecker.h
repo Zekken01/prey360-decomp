@@ -312,8 +312,7 @@ ID_INLINE void idPluecker::ToDir( idVec3 &dir ) const {
 
 ID_INLINE float idPluecker::PermutedInnerProduct( const idPluecker &a ) const {
 #ifdef _XENON
-	return ( p[0] * a.p[4] ) + ( p[1] * a.p[5] ) + ( p[2] * a.p[3] )
-			+ ( p[4] * a.p[0] ) + ( p[5] * a.p[1] ) + ( p[3] * a.p[2] );
+	return p[0] * a.p[4] + p[1] * a.p[5] + p[2] * a.p[3] + p[4] * a.p[0] + p[5] * a.p[1] + p[3] * a.p[2];
 #else
 	// HUMANHEAD: summed in double precision
 	double d0 = (double)p[0] * a.p[4];
