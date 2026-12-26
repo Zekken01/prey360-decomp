@@ -29,6 +29,8 @@ CALLS = {   # part of the symbol: [(file, text, a call of the clone {n})]; the c
     '?SetModelViewMatrix@': [('src/renderer/draw_common.cpp', '		renderDevice.SetModelViewMatrix( surf->space->modelViewMatrix );', '		renderDevice.{n}( surf->space->modelViewMatrix );'),
         ('src/renderer/tr_render.cpp', '			renderDevice.SetModelViewMatrix( drawSurf->space->modelViewMatrix );', '			renderDevice.{n}( drawSurf->space->modelViewMatrix );')],
     '?R_ParticleDeform@': [('src/renderer/tr_deform.cpp', '		R_ParticleDeform( drawSurf, true );', '		{n}( drawSurf, true );'), ('src/renderer/tr_deform.cpp', '		R_ParticleDeform( drawSurf, false );', '		{n}( drawSurf, false );')],
+    '?DrawText@idDeviceContext@@QAAHPBDMH': [('src/ui/EditWindow.cpp', '		dc->DrawText(text, textScale, textAlign, colorWhite, rect, true, (flags & WIN_FOCUS) ? cursorPos : -1, true, &breaks );',
+        '		dc->{n}( text, textScale, textAlign, colorWhite, rect, true, (flags & WIN_FOCUS) ? cursorPos : -1, true, &breaks );\n		dc->{n}( text, textScale, textAlign, colorWhite, rect, cursorPos > 3 );')],
     '?HandleSaveGameMenuCommand@': [('src/framework/Session_menu.cpp', '		if ( HandleSaveGameMenuCommand( args, icmd ) ) {', '		{n}( args, icmd );')],
 }
 ACCESS = {'U': 'Q', 'M': 'I', 'E': 'A'}
@@ -53,8 +55,9 @@ def declaration(f):
 def clone(f, k, text):
     """the definition under another name, its declaration and its symbol"""
     name = re.match(r'\?(\w+)@', f.sym)[1]; nn = '%s_k%04d' % (name, k)
+    own = not any(f.sym.startswith(x) for x in F.OVERLOAD)   # a call of an overloaded name inside means the other function
     p = re.search(r'\b%s\s*\(' % re.escape(name), text).start()
-    q = text.index('{', p); body = text[:p] + nn + text[p + len(name):q] + re.sub(r'(?<![\w.>:])%s(\s*\()' % re.escape(name), nn + r'\1', text[q:])  # recursion
+    q = text.index('{', p); body = text[:p] + nn + text[p + len(name):q] + (re.sub(r'(?<![\w.>:])%s(\s*\()' % re.escape(name), nn + r'\1', text[q:]) if own else text[q:])  # recursion
     if not f.decl: body = re.sub(r'^static\s+', '', body)
     d = f.decl and re.sub(r'\b%s(\s*\()' % re.escape(name), nn + r'\1', re.sub(r'\bvirtual\s+', '', f.decl[1]), count=1)
     m = re.match(r'\?(\w+)@(\w+)@@(\w)(.*)$', f.sym)
