@@ -252,7 +252,9 @@ bool idAudioHardwareXenon::GetCurrentPosition( ulong *pdwCurrentWriteCursor ) {
 	if ( pdwCurrentWriteCursor == NULL ) {
 		return false;
 	}
-	*pdwCurrentWriteCursor = buffer->currentBuffer * format.bufferSize;
+	ulong position;
+	buffer->GetCurrentPosition( &position );
+	*pdwCurrentWriteCursor = position * format.bufferSize;
 	return true;
 }
 
