@@ -133,6 +133,14 @@ def main():
             if int(va, 16) in rf:
                 cls[int(va, 16)], who[int(va, 16)] = "OURS", sym.strip()
                 length[int(va, 16)] = int(n)
+    # names found by hand: the pairing by code alone gave these small functions the name of another one with the same code
+    p = os.path.join(ROOT, "config", "known.txt")
+    for l in open(p) if os.path.exists(p) else ():
+        if l[0] != "#":
+            va, c, sym = l.split(None, 2)
+            if int(va, 16) in rf:
+                cls[int(va, 16)], who[int(va, 16)] = c, sym.strip()
+                placed.add(sym.strip())
     for fn, col in (("xprop_%s.txt", (0, 4)), ("fuzzy_%s.txt", (1, 4)), ("strpair_%s.txt", (0, 4)), ("pairs.txt", (0, 1))):
         p = os.path.join(ROOT, "config", fn % name if "%" in fn else fn)
         if not os.path.exists(p):

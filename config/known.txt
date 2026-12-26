@@ -1,0 +1,11 @@
+# address, class and name of small functions that the pairing by code alone names wrongly; each compared with ours in the full link
+8241f090 OURS ??1CStreamVoice@@QAA@XZ
+82499618 OURS ?Damage@hhProjectileCocoon@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
+825f7538 OURS ??1idRestoreGame@@QAA@XZ
+82869c80 OURS ?ToString@idVec3@@QBAPBDH@Z
+826de904 OURS __catch$2533844
+826de90c OURS __catch$2533844
+8285a6d0 OURS __catch$2433883
+8285a6d8 OURS __catch$2433883
+822e3114 LIB libcpMT.lib:?
+822fe698 LIB xhv.lib:?
