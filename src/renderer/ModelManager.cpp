@@ -59,15 +59,15 @@ public:
 	virtual	void			PrintMemInfo( MemInfo_t *mi );
 #ifdef _XENON
 	virtual void			VenomModelManager16( void );
-	virtual int				NumModels( void ) { return models.Num(); }
-	virtual const char *	ModelName( int index ) { return models[index]->Name(); }
-	virtual idRenderModel *	ModelByIndex( int index ) { return models[index]; }
 	virtual idRenderModel *	FindModelStr( const idStr &modelName ) { return GetModel( modelName.c_str(), true ); }
 	virtual idRenderModel *	FindModelVenom( const char *modelName ) { return GetModel( modelName, true ); }
 	virtual void			ClearPrecacheList( void ) { precacheList.Empty(); }
 	virtual void			AddToPrecacheList( const char *modelName ) { AddToPrecacheListStr( modelName ); }
 	virtual void			AddToPrecacheListStr( const idStr &modelName );
 	virtual idStr &			GetPrecacheList( void ) { return precacheList; }
+	virtual int				NumModels( void ) { return models.Num(); }
+	virtual const char *	ModelName( int index ) { return models[index]->Name(); }
+	virtual idRenderModel *	ModelByIndex( int index ) { return models[index]; }
 	virtual void			VenomModelManager26( void );	// XENON: frees every model not flagged to stay (0x82779FA8)
 	virtual void			VenomModelManager27( void );
 #endif
