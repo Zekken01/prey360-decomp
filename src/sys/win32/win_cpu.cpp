@@ -66,31 +66,6 @@ double Sys_ClockTicksPerSecond( void ) {
 	return ticks;
 }
 
-/*
-==============================================================
-
-	FPU: not used on the 360, the retail idSysLocal slots are empty or return 0.
-
-==============================================================
-*/
-
-const char *Sys_FPU_GetState( void ) {
-	return NULL;
-}
-
-bool Sys_FPU_StackIsEmpty( void ) {
-	return false;
-}
-
-void Sys_FPU_SetFTZ( bool enable ) {
-}
-
-void Sys_FPU_SetDAZ( bool enable ) {
-}
-
-void Sys_FPU_EnableExceptions( int exceptions ) {
-}
-
 #else
 
 

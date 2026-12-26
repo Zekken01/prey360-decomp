@@ -71,55 +71,97 @@ const char *idSysLocal::GetProcessorString( void ) {
 #endif
 
 const char *idSysLocal::FPU_GetState( void ) {
+#ifdef _XENON
+	return NULL;		// XENON: retail has no Sys_ functions behind these
+#else
 	return Sys_FPU_GetState();
+#endif
 }
 
 bool idSysLocal::FPU_StackIsEmpty( void ) {
+#ifdef _XENON
+	return false;
+#else
 	return Sys_FPU_StackIsEmpty();
+#endif
 }
 
 void idSysLocal::FPU_SetFTZ( bool enable ) {
+#ifndef _XENON
 	Sys_FPU_SetFTZ( enable );
+#endif
 }
 
 void idSysLocal::FPU_SetDAZ( bool enable ) {
+#ifndef _XENON
 	Sys_FPU_SetDAZ( enable );
+#endif
 }
 
 bool idSysLocal::LockMemory( void *ptr, int bytes ) {
+#ifdef _XENON
+	return false;
+#else
 	return Sys_LockMemory( ptr, bytes );
+#endif
 }
 
 bool idSysLocal::UnlockMemory( void *ptr, int bytes ) {
+#ifdef _XENON
+	return false;
+#else
 	return Sys_UnlockMemory( ptr, bytes );
+#endif
 }
 
 void idSysLocal::GetCallStack( address_t *callStack, const int callStackSize ) {
+#ifndef _XENON
 	Sys_GetCallStack( callStack, callStackSize );
+#endif
 }
 
 const char * idSysLocal::GetCallStackStr( const address_t *callStack, const int callStackSize ) {
+#ifdef _XENON
+	return NULL;
+#else
 	return Sys_GetCallStackStr( callStack, callStackSize );
+#endif
 }
 
 const char * idSysLocal::GetCallStackCurStr( int depth ) {
+#ifdef _XENON
+	return NULL;
+#else
 	return Sys_GetCallStackCurStr( depth );
+#endif
 }
 
 void idSysLocal::ShutdownSymbols( void ) {
+#ifndef _XENON
 	Sys_ShutdownSymbols();
+#endif
 }
 
 int idSysLocal::DLL_Load( const char *dllName ) {
+#ifdef _XENON
+	return 0;		// XENON: no game DLL, and retail has no Sys_DLL_ functions
+#else
 	return Sys_DLL_Load( dllName );
+#endif
 }
 
 void *idSysLocal::DLL_GetProcAddress( int dllHandle, const char *procName ) {
+#ifdef _XENON
+	return NULL;
+#else
 	return Sys_DLL_GetProcAddress( dllHandle, procName );
+#endif
 }
 
 void idSysLocal::DLL_Unload( int dllHandle ) {
+#ifndef _XENON
 	Sys_DLL_Unload( dllHandle );
+#endif
 }
 
 void idSysLocal::DLL_GetFileName( const char *baseName, char *dllName, int maxLength ) {
@@ -158,7 +200,9 @@ sysEvent_t idSysLocal::GenerateMouseMoveEvent( int deltax, int deltay ) {
 }
 
 void idSysLocal::FPU_EnableExceptions( int exceptions ) {
+#ifndef _XENON
 	Sys_FPU_EnableExceptions( exceptions );
+#endif
 }
 
 /*
