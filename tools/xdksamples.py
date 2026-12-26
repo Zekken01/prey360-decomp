@@ -24,7 +24,7 @@ OUT = os.path.join(xdk.ROOT, "build", "xdksamples")
 # Both files use the precompiled header in retail: their objects have no copy of the constants that a file without it keeps.
 PRECOMPILED = '#include "../../src/idlib/precompiled.h"\n#pragma hdrstop\n'
 # idlib's strcmp macros would get into the C++ library's headers
-PRECOMPILED_STL = PRECOMPILED + "".join("#undef %s\n" % x for x in ("strcmp", "strncmp", "StrCmpN", "strcmpi", "StrCmpI", "StrCmpNI", "stricmp", "_stricmp", "strcasecmp", "strnicmp", "_strnicmp", "_memicmp", "StrCmpNIC", "snprintf", "_snprintf", "vsnprintf", "_vsnprintf")) + "#include <vector>\n"
+PRECOMPILED_STL = PRECOMPILED + "".join("#undef %s\n" % x for x in ("strcmp", "strncmp", "StrCmpN", "strcmpi", "StrCmpI", "StrCmpNI", "stricmp", "_stricmp", "strcasecmp", "strnicmp", "_strnicmp", "_memicmp", "StrCmpNIC", "snprintf", "_snprintf", "vsnprintf", "_vsnprintf")) + "#include <vector>\n#include <xgraphics.h>\n"
 
 # file -> [(regex, replacement, how many times it must match)]
 EDITS = {
