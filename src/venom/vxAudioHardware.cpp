@@ -12,6 +12,8 @@
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#include <new>			// retail calls the array forms of new and delete here. Which header declared them is a guess
+
 #include "vxSound.h"
 
 // the effects XAudio may create, 0x8205D21C

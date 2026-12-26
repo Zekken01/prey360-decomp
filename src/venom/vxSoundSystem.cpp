@@ -11,6 +11,8 @@
 #include "../idlib/precompiled.h"
 #pragma hdrstop
 
+#include <new>			// retail calls the array forms of new and delete here. Which header declared them is a guess
+
 #include "vxSound.h"
 
 idCVar vxSoundSystem::s_noSound( "s_noSound", "0", CVAR_BOOL | CVAR_SOUND | CVAR_NOCHEAT, "" );

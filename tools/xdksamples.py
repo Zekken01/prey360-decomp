@@ -21,10 +21,10 @@ import xdk
 
 OUT = os.path.join(xdk.ROOT, "build", "xdksamples")
 
-# Both files use the precompiled header in retail: their objects have no copy of the constants that a file without it keeps.
 PRECOMPILED = '#include "../../src/idlib/precompiled.h"\n#pragma hdrstop\n'
-# idlib's strcmp macros would get into the C++ library's headers
-PRECOMPILED_STL = PRECOMPILED + "".join("#undef %s\n" % x for x in ("strcmp", "strncmp", "StrCmpN", "strcmpi", "StrCmpI", "StrCmpNI", "stricmp", "_stricmp", "strcasecmp", "strnicmp", "_strnicmp", "_memicmp", "StrCmpNIC", "snprintf", "_snprintf", "vsnprintf", "_vsnprintf")) + "#include <vector>\n#include <xgraphics.h>\n"
+# <vector> before idlib's strcmp macros. The file therefore does not use the precompiled header and keeps a copy of DOOM_TO_METERS: retail has
+# one behind PeakMeterEffect's constant (0x8205CB4C), where this object's data stands
+PRECOMPILED_STL = "#include <vector>\n" + PRECOMPILED + "#include <xgraphics.h>\n"
 
 # file -> [(regex, replacement, how many times it must match)]
 EDITS = {
@@ -52,16 +52,16 @@ EDITS = {
         (r"ATG::FatalError\(", "common->Error(", None),
         (r"ATG::DebugSpew\(", "common->Printf(", 2),
         (r"(    m_dwNumStreamVoice = 0;\n)", r"\1    m_pPhysicalBuffer = NULL;\n", 1),
-        # Open: physical memory, threads on their own core, and the one voice made at once
+        # Open: physical memory, threads with a higher priority, and the one voice made at once
         (r"(    for\( int i = 0; i < MAX_STREAMVOICE; \+\+i \)\n    \{\n        m_pReadBuffer\[ i \] = )"
          r"&g_ReadBuffer\[ i \]\[ 0 \];",
          r"    m_pPhysicalBuffer = (BYTE *)XPhysicalAlloc( READBUFFER_SIZE * MAX_STREAMVOICE, MAXULONG_PTR, 64, PAGE_READWRITE );\n"
          r"\1m_pPhysicalBuffer + i * READBUFFER_SIZE;", 1),
         (r"CreateThread\( NULL, 0, ", "CreateThread( NULL, 0x8000, ", 2),
         (r"SetThreadPriority\( m_hReadThread, [A-Z_]+ \);",
-         "if( !m_hReadThread )\n        GetLastError();\n    XSetThreadProcessor( m_hReadThread, 1 );", 1),
+         "if( !m_hReadThread )\n        GetLastError();\n    SetThreadPriority( m_hReadThread, THREAD_PRIORITY_ABOVE_NORMAL );", 1),
         (r"SetThreadPriority\( m_hPacketThread, [A-Z_]+ \);",
-         "XSetThreadProcessor( m_hPacketThread, 1 );\n\n"
+         "SetThreadPriority( m_hPacketThread, THREAD_PRIORITY_ABOVE_NORMAL );\n\n"
          "    if( m_StreamVoice[ 0 ].GetStatus() == STREAM_UNINITIALIZED )\n    {\n"
          "        m_StreamVoice[ 0 ].Initialize( this, 0, 0 );\n        PrimeSound( 0 );\n    }", 1),
         (r"DeleteCriticalSection\( &m_CsRingBuffer \);",
