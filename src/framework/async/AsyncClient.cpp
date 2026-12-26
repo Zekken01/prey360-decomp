@@ -420,14 +420,18 @@ void idAsyncClient::GetNETServers( void ) {
 	byte		msgBuf[MAX_MESSAGE_SIZE];
 
 #ifdef _XENON
-	// XENON: the servers are the Live matches found. The rest is still in the file: the image has the names of the three filters
-	// at the place of this function, though nothing in the image reads them here
+	// XENON: the servers are the Live matches found. The image has the names of the three filters at the place of this function, though
+	// nothing in the image reads them here, so these lines still stood behind the return. The lines before them did not: the main menu
+	// handler, which has this function inlined, would have fewer other calls inlined than in retail. GUESS
 	ClearServers();
 	vxLive *live = vxLive::GetInstance();
 	live->SearchMatches( serverList.GetListGUI() );
 	return;
-#endif
 
+	msg.WriteBits( cvarSystem->GetCVarInteger( "gui_filter_password" ), 2 );
+	msg.WriteBits( cvarSystem->GetCVarInteger( "gui_filter_players" ), 2 );
+	msg.WriteBits( cvarSystem->GetCVarInteger( "gui_filter_gameType" ), 2 );
+#else
 	idAsyncNetwork::LANServer.SetBool( false );
 
 	// NetScan only clears GUI and results, not the stored list
@@ -448,6 +452,7 @@ void idAsyncClient::GetNETServers( void ) {
 	if ( idAsyncNetwork::GetMasterAddress( 0, adr ) ) {
 		clientPort.SendPacket( adr, msg.GetData(), msg.GetSize() );
 	}
+#endif
 }
 
 /*
