@@ -7291,9 +7291,9 @@ vxPlayerList::SetTalking
 ===========
 */
 void vxPlayerList::SetTalking( XUID xuid, int isTalking ) {
-	char i = xenonPlayerList.FindPlayer( xuid );
+	char i = FindPlayer( xuid );
 	if ( i != -1 && isTalking ) {
-		xenonPlayerList.talking[i] = 1;
+		talking[i] = 1;
 	}
 }
 

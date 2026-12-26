@@ -871,7 +871,8 @@ void vxLive::LobbyFrame( void ) {
 			xenonPlayerList.SetTalking( peers[i]->xuid, 1 );
 		}
 	}
-	if ( xenonVoice.Update() == 1 ) {
+	int talking = xenonVoice.Update();
+	if ( talking == 1 ) {
 		bool teams = ( GameTypeIndex( cvarSystem->GetCVarString( "si_GameType" ) ) == 3 );
 		xenonVoice.BuildMessage( local.xuid );
 		for ( int i = 0; i < peers.Num(); i++ ) {
@@ -895,7 +896,7 @@ void vxLive::LobbyFrame( void ) {
 				}
 			}
 		}
-		xenonPlayerList.SetTalking( local.xuid, 1 );
+		xenonPlayerList.SetTalking( local.xuid, talking );
 	}
 	if ( isHost ) {
 		HostFrame();
