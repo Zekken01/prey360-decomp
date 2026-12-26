@@ -467,6 +467,8 @@ protected:
 	idWinBackground	backGroundName;			// 
 // HUMANHEAD: "noninteractive" gui variable (0x280) and demo state (0x290); names UNVERIFIED
 	idWinBool	noninteractive;
+						// inline: idUserInterfaceLocal::IsInteractive stands a round of the linker later than the member alone explains. Name UNVERIFIED
+	bool				IsNonInteractive( void ) const { return noninteractive; }
 #ifdef _XENON
 	idWinBool	delayLoad;		// XENON: Venom gui variable (retail GetWinVarByName); position from field offsets
 #endif
