@@ -85,6 +85,10 @@ bool hhTabButtonWindow::RunScript( int n ) {
 	return idWindow::RunScript( n );
 }
 
+void hhTabButtonWindow::SetDefaults( void ) {
+	backColor.Zero();
+}
+
 void hhTabButtonWindow::DrawBackground( const idRectangle &drawRect ) {
 	idWindow::DrawBackground( drawRect );
 
@@ -156,10 +160,6 @@ void hhTabButtonWindow::DrawBackground( const idRectangle &drawRect ) {
 	} else {
 		dc->DrawFilledRect( drawRect.x, drawRect.y + drawRect.h - 1.0f, drawRect.w, 1.0f, color );
 	}
-}
-
-void hhTabButtonWindow::SetDefaults( void ) {
-	backColor.Zero();
 }
 
 void hhTabButtonWindow::Redraw( float x, float y ) {
