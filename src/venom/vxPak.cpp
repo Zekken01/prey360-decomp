@@ -673,13 +673,13 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 		idStr number;
 		ParseQuoted( &contentLine, name );
 		ParseQuoted( &contentLine, number );
-		vxLive::GetInstance()->AddMapEntry( name.c_str(), packMask, atoi( number.c_str() ) );
-		if ( ven_UseBinPaks.GetBool() && atoi( number.c_str() ) > -1 ) {
+		vxLive::GetInstance()->AddMapEntry( name.c_str(), packMask, atoi( number ) );
+		if ( ven_UseBinPaks.GetBool() && atoi( number ) > -1 ) {
 			DWORD license = xenonCurrentContent->licenseMask;
 			if ( !license ) {
 				license = 0xFF;
 			}
-			xenonContentEnabled[atoi( number.c_str() )] = ( license & 2 ) != 0;
+			xenonContentEnabled[atoi( number )] = ( license & 2 ) != 0;
 		}
 		contentState = CONTENT_CLOSE;
 		return false;
@@ -723,7 +723,7 @@ bool vxPak::MountContent( DWORD userIndex, ULONGLONG *mask ) {
 		idStr number;
 		ParseQuoted( &contentLine, name );
 		ParseQuoted( &contentLine, number );
-		vxLive::GetInstance()->AddMapEntry( name.c_str(), packMask, atoi( number.c_str() ) );
+		vxLive::GetInstance()->AddMapEntry( name.c_str(), packMask, atoi( number ) );
 		contentState = CONTENT_CLOSE;
 	} else if ( contentState == CONTENT_CLOSE ) {
 		if ( contentText ) {
