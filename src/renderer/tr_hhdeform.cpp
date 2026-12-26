@@ -21,9 +21,18 @@ static idRandom randomMac;	// name from the binary
 idCVar r_skipDeformations( "r_skipDeformations", "0", CVAR_RENDERER | CVAR_BOOL, "skips dynamic model deformations" );
 idCVar r_debugDeformations( "r_debugDeformations", "0", CVAR_RENDERER | CVAR_BOOL, "generic var for deformation debugging" );
 #ifdef _XENON
-static idList<int>	unusedList;		// 0x829C1414: retail registers a list here that no code uses. Its element type is UNKNOWN
+// XENON: what retail keeps of preyengine/lwo_export.cpp, the file behind this one in the Windows version: it writes Lightwave objects for the
+// level editor. Its functions and their strings are not in retail. Names from our decompilation of the Windows version
+struct lwex_fixup {
+	int				id;
+	int				pos;
+	int				size;
+	bool			isShort;
+};
 
-char				unusedDefault[8] = "default";	// 0x8298EDC0: nothing refers to it. Name UNKNOWN, file UNVERIFIED
+char				lwex_defaultName[] = "default";		// 0x8298EDC0
+static idList<lwex_fixup>	lwex_fixups;				// 0x829C1414
+char				lwex_emptyName[2] = "";				// 0x82E82038: two bytes by the place of the variables behind it
 #endif
 static const char *HH_InstanceName = "Instance";
 
