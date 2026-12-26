@@ -3109,30 +3109,7 @@ void idImage::UploadScratch( const byte *data, int cols, int rows ) {
 }
 #endif
 
-
-void idImage::SetClassification( int tag ) {
-	classification = tag;
-}
-
 #ifdef _XENON
-__declspec( noinline )	// XENON: retail keeps the calls; the source form is a guess
-void idImage::ReleaseSharedTextures() {
-	switch ( shareMode ) {
-	case 0:
-		shareCount--;
-		break;
-	case 1:
-		if ( sharedImage ) {
-			sharedImage->ReleaseSharedTextures();
-		}
-		break;
-	}
-}
-
-void idImage::DecShareCount() {
-	shareCount--;
-}
-
 /*
 ==================
 idImage::ShareTextures / ReleaseSharedTextures
@@ -3160,6 +3137,25 @@ void idImage::ShareTextures( idImage *source ) {
 	d3dLevels = source->d3dLevels;
 	d3dMemory = source->d3dMemory;
 	source->shareCount++;
+}
+
+__declspec( noinline )	// XENON: retail keeps the calls; the source form is a guess
+void idImage::ReleaseSharedTextures() {
+	switch ( shareMode ) {
+	case 0:
+		shareCount--;
+		break;
+	case 1:
+		if ( sharedImage ) {
+			sharedImage->ReleaseSharedTextures();
+		}
+		break;
+	}
+}
+
+
+void idImage::SetClassification( int tag ) {
+	classification = tag;
 }
 #endif
 
