@@ -1918,11 +1918,9 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			int num = cvarSystem->GetCVarInteger( "ui_ModelNum" );
 			idStr found;
 			do {
-				do {
-					num = ( step + 32 + num ) % 32;
-					found = guiMainMenu->GetStateString( va( "mp_modelportrait%d", num ), "" );
-				} while ( !found.Length() );
-			} while ( !xenonContentEnabled[ num ] );
+				num = ( step + 32 + num ) % 32;
+				found = guiMainMenu->GetStateString( va( "mp_modelportrait%d", num ), "" );
+			} while ( !found.Length() || !xenonContentEnabled[ num ] );
 			idStr portrait = guiMainMenu->GetStateString( va( "mp_modelportrait%d", num ), "" );
 			if ( portrait.Length() ) {
 				cvarSystem->SetCVarInteger( "ui_modelNum", num );
