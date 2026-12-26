@@ -354,7 +354,7 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 	// HUMANHEAD: hhSplineWindow moves the quad along a random spline. The
 	// points are seeded from the quad, so each glyph follows its own path.
 	// The named seed, the direction scaled in place and the index pointer below
-	// are guesses: with them only the transform above still differs from retail.
+	// are guesses.
 	if ( splineOffset != 0.0f ) {
 		int i;
 		static idRandom rand;
@@ -384,13 +384,16 @@ void idDeviceContext::DrawStretchPic(float x, float y, float w, float h, float s
 	}
 
 	// HUMANHEAD: alien text draws the quad once per pass, each copy pushed
-	// further along alienOffset
+	// further along alienOffset. Assigning the offset and then scaling it gives
+	// retail's code for the transform above; the registers in this loop still differ
 	if ( alienPasses ) {
 		float scale = alienSpread;
 		idDrawVert *alienVerts = (idDrawVert *)_alloca( alienPasses * 4 * sizeof( idDrawVert ) );
 		glIndex_t *alienIndexes = (glIndex_t *)_alloca( alienPasses * 6 * sizeof( glIndex_t ) );
 		for ( pass = 0; pass < alienPasses; pass++ ) {
-			idVec3 offset = alienOffset * scale;
+			idVec3 offset;
+			offset = alienOffset;
+			offset *= scale;
 			glIndex_t *index = &alienIndexes[ pass * 6 ];
 			memcpy( index, indexes, sizeof( indexes ) );
 			index[0] += pass * 4;
