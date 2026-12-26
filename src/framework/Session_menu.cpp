@@ -553,6 +553,7 @@ const char	xenonPadActionNames[][16] = {
 };
 
 // XENON: the map declarations the multiplayer menus offer, filled by MAPScan. Names UNVERIFIED
+static int			nextChannel = 4;		// 0x8299382C: for menu sounds without a channel. Not local to the function: those stand behind the type descriptors
 static int			xenonMaps[64];			// 0x829D4ED0
 static int			xenonNumMaps;			// 0x829D4EC8
 byte				xenonProfileData[256];	// 0x829D4DC8
@@ -2867,7 +2868,6 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		if ( !idStr::Icmp( cmd, "play" ) ) {
 			if ( args.Argc() - icmd >= 1 ) {
 				idStr snd = args.Argv( icmd++ );
-				static int nextChannel = 4;
 				int channel = nextChannel++;
 				if ( nextChannel == 8 ) {
 					nextChannel = 4;
