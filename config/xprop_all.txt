@@ -292,7 +292,6 @@
 82143110   3 MULTI  RESOLVED ??_GidBrittleFracture@@UAAPAXI@Z
 821432a0   3 MULTI  RESOLVED ??_GidCameraAnim@@UAAPAXI@Z
 821434f8   3 MULTI  RESOLVED ??_GidAnimatedEntity@@UAAPAXI@Z
-82151940   3 NONE   CALLED   ?GetCurrentFirstDerivative@?$idCurve_NURBS@VidVec3@@@@UBA?AVidVec3@@M@Z
 82155a28   0 NONE   PAIRED   ??_GidRoutingCache@@QAAPAXI@Z
 82155a28   2 MULTI  RESOLVED ??_G?$idCurve_BSpline@VidVec3@@@@UAAPAXI@Z
 82155a28   2 MULTI  RESOLVED ??_G?$idCurve_CatmullRomSpline@VidVec3@@@@UAAPAXI@Z
@@ -1585,7 +1584,6 @@
 8271d310   3 NONE   RESOLVED ?RouteMouseCoords@idSliderWindow@@UAAPBDMM@Z
 82721c68   3 MULTI  RESOLVED ?MouseEnter@idMarkerWindow@@UAAXXZ
 82721c90   3 MULTI  RESOLVED ?MouseExit@idMarkerWindow@@UAAXXZ
-827225b8   3 MULTI  RESOLVED ?GetWinVarByName@idMarkerWindow@@UAAPAVidWinVar@@PBD_N@Z
 82723740   3 MULTI  RESOLVED ?VenomNumIds@idListGUILocal@@UBAHXZ
 82725038   3 MULTI  RESOLVED ?Draw@hhKeyWindow@@UAAXHMM@Z
 82725088   0 NONE   PAIRED   ??0hhKeyWindow@@QAA@PAVidUserInterfaceLocal@@@Z
@@ -1618,9 +1616,7 @@
 82737e10   3 MULTI  RESOLVED ?PostParse@idGameBearShootWindow@@UAAXXZ
 82739d30   3 MULTI  RESOLVED ?HandleBuddyUpdate@idEditWindow@@UAAXPAVidWindow@@@Z
 8273d478  24 NONE   CALLED   ?DrawStretchPic@idDeviceContext@@QAAXMMMMMMMMPBVidMaterial@@@Z
-8273fb40  83 NONE   CALLED   ?DrawText@idDeviceContext@@QAAHPBDMHVidVec4@@VidRectangle@@_NH3PAV?$idList@H@@H@Z
 82740498   3 MULTI  RESOLVED ?ResetSpline@hhCreditWindow@@UAAXXZ
-82740578   3 MULTI  RESOLVED ?SetDefaults@hhCreditWindow@@UAAXXZ
 827405b0   1 MULTI  RESOLVED ??1hhCreditWindow@@UAA@XZ
 82740778   3 MULTI  RESOLVED ?SetVolume@idAudioBufferXenon@@UAAXM@Z
 82740780   3 MULTI  RESOLVED ?IsSoundPlaying@idAudioBufferXenon@@UAA_NXZ
@@ -1672,7 +1668,7 @@
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
 82749560   0 NONE   PAIRED   ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
-8274bff8   2 NONE   CALLED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
+8274bff8   8 NONE   CALLED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
 8274c388   3 MULTI  RESOLVED ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
 8274c520   3 MULTI  RESOLVED ?LoadVertexShader@vxRenderDevice@@QAAPAUD3DVertexShader@@HPBD@Z
@@ -1680,7 +1676,6 @@
 8274e3b0   3 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
 8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
-82751be0   2 NONE   CALLED   ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 82752278   2 NONE   CALLED   ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 8275a2a8   0 ?      PAIRED   __unwind$2534290
 8275abd8  15 MULTI  RESOLVED ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z
@@ -1779,7 +1774,6 @@
 827b5150   1 MULTI  RESOLVED ??1idCinematic@@UAA@XZ
 827b5150   1 MULTI  RESOLVED ??1idSndWindow@@UAA@XZ
 827b7510   3 MULTI  RESOLVED ?FreeAAS@idAASFileManagerLocal@@UAAXPAVidAASFile@@@Z
-827c0f98   5 NONE   CALLED   ?BuildMapList@vxPak@@QAA_NXZ
 827ca8e8   9 NONE   CALLED   ?Open@vxPak@@QAA_NPBD@Z
 827cbb40   0 ?      PAIRED   ?ClientInLobby@vxLive@@QAAHXZ
 827d2178   3 NONE   RESOLVED ?ReadPlayerList@vxLive@@QAAXUnetadr_t@@ABVidBitMsg@@@Z
@@ -1809,7 +1803,6 @@
 82808120   0 ?      PAIRED   ?AVICmdDemo@idSessionLocal@@QAAXPBD@Z
 828095e4   1 MULTI  RESOLVED ??__FsessLocal@@YAXXZ
 82809708   3 MULTI  RESOLVED ?IsMultiplayer@idSessionLocal@@UAA_NXZ
-8280a0e8   0 NONE   PAIRED   ?PollLeaderboard@vxSaveGame@@QAAHXZ
 8280bf00   3 NONE   RESOLVED ?TakeViewNotes_f@@YAXABVidCmdArgs@@@Z
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
 82811618   3 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
