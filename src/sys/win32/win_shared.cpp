@@ -810,28 +810,13 @@ void Sys_GetCurrentMemoryStatus( sysMemoryStats_t &stats ) {
 	stats.availExtendedVirtual = 0;
 }
 
-// XENON: not used on the 360; the retail idSysLocal slots return 0.
-
-bool Sys_LockMemory( void *ptr, int bytes ) {
-	return false;
-}
-
-bool Sys_UnlockMemory( void *ptr, int bytes ) {
-	return false;
-}
-
-void Sys_GetCallStack( address_t *callStack, const int callStackSize ) {
-}
-
-const char *Sys_GetCallStackStr( const address_t *callStack, const int callStackSize ) {
-	return NULL;
-}
-
-const char *Sys_GetCallStackCurStr( int depth ) {
-	return NULL;
-}
-
-void Sys_ShutdownSymbols( void ) {
+/*
+================
+Sys_SetPhysicalWorkMemory
+================
+*/
+void Sys_SetPhysicalWorkMemory( int minBytes, int maxBytes ) {
+	// XENON: empty. Retail has an empty function behind Sys_GetCurrentMemoryStatus, as here
 }
 
 #endif	// !_XENON
