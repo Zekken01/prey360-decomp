@@ -28,7 +28,10 @@ def test(X, best=None, quiet=False):
     for g in glob.glob('build/xdksamples/*'):
         os.makedirs(d + '/build/xdksamples', exist_ok=True); os.link(g, d + '/' + g.replace('\\', '/'))
     try: R, O = CC.link(d, [(F[p], [F[p].old] + [made(F[p], e) for _, e in V]) for p, V in X.items()])
-    finally: shutil.rmtree(d, ignore_errors=True)
+    finally:
+        for e in ('pe', 'map'):  # the last link stays for a look at the code: show()
+            if os.path.exists(d + '/t.' + e): shutil.copy(d + '/t.' + e, 'build/clones.' + e)
+        shutil.rmtree(d, ignore_errors=True)
     out = {}
     for p, V in X.items():
         L = R.get(F[p]) or [None] * (len(V) + 1); print('== %s  original %s, clone %s' % (p, O.get(F[p]), L[0]))
@@ -44,3 +47,9 @@ def combos(part, E, best=30, most=None):
             try: V.append((' '.join(c), made(f, [x for n in c for x in E[n]])))
             except SystemExit: pass
     return {part: V}, best
+
+def show(part, k, a=0, n=60):
+    """the code of clone k of the last test beside retail's (0 is the unchanged one)"""
+    f = fn(part); I = pv.pe.Image('build/clones.pe'); fs = {s: (x, z) for x, z, s in pv.map_functions(open('build/clones.map', encoding='latin1').read(), I)}
+    s = next(s for s in fs if '_k%04d@' % k in s); A = code(I, *fs[s]); B = code(pv.R, int(f.va, 16), pv.SZ[f.va])
+    for i in range(a, min(a + n, max(len(A), len(B)))): print('%4x  %-36s| %s' % (4 * i, A[i] if i < len(A) else '', B[i] if i < len(B) else ''))

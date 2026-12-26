@@ -183,7 +183,6 @@ EXACT  82158d68    188 ??4idAnimBlend@@QAAAAV0@ABV0@@Z
 EXACT  821591f8    172 ?Alloc@?$idDynamicBlockAlloc@E$0EAAA@$0BAA@@@QAAPAEH@Z
 EXACT  8215b6c0    144 ??4idRotation@@QAAAAV0@ABV0@@Z
 EXACT  8215b9a0     76 ?GetGroundMaterial@idPhysics_Actor@@UBAPBVidMaterial@@XZ
-EXACT  8215b9f0    372 ?GetInverseWorldInertia@idAFBody@@QBA?AVidMat3@@XZ
 EXACT  8215bcf8    176 ??4AFBodyPState_s@@QAAAAU0@ABU0@@Z
 EXACT  8215c558    284 ??4playerPState_s@@QAAAAU0@ABU0@@Z
 EXACT  8215c678      8 ?ForceMovedFrame@hhPhysics_Player@@UAAX_N@Z
@@ -1288,6 +1287,7 @@ EXACT  824df848    116 ?Event_Activate@hhTarget_DisableReactions@@IAAXPAVidEntit
 EXACT  824df8c0    116 ?Event_Activate@hhTarget_EnableReactions@@IAAXPAVidEntity@@@Z
 EXACT  824dfff0    124 ?Save@hhTarget_Earthquake@@QBAXPAVidSaveGame@@@Z
 EXACT  824e1490    124 ?Restore@hhTarget_Earthquake@@QAAXPAVidRestoreGame@@@Z
+EXACT  824e2784     20 __catch$1784660
 EXACT  824e2a88     16 ?Event_FadeOut@hhTargetProxy@@IAAXXZ
 EXACT  824e2a98     12 ?GetType@hhTargetProxy@@UBAPAVidTypeInfo@@XZ
 EXACT  824e2aa8     16 ?ClientPredictionThink@hhModelProxy@@UAAXXZ
@@ -2975,6 +2975,11 @@ EXACT  82652aa0     12 ?GetType@idTarget_Damage@@UBAPAVidTypeInfo@@XZ
 EXACT  82652ab0     12 ?GetType@idTarget_Remove@@UBAPAVidTypeInfo@@XZ
 EXACT  82652ac0     12 ?GetType@idTarget@@UBAPAVidTypeInfo@@XZ
 EXACT  82655600     92 ?CreateInstance@idTarget_Tip@@SAPAVidClass@@XZ
+EXACT  82655714     20 __catch$1748029
+EXACT  826557c4     20 __catch$1748089
+EXACT  82655ab4     20 __catch$1748327
+EXACT  82655b64     20 __catch$1748387
+EXACT  82655c14     20 __catch$1748447
 EXACT  82655c90     92 ?CreateInstance@idTarget_FadeEntity@@SAPAVidClass@@XZ
 EXACT  826562b0    168 ?DoSound@idSound@@IAAX_N@Z
 EXACT  82656358     12 ?GetType@idSound@@UBAPAVidTypeInfo@@XZ
@@ -3251,6 +3256,7 @@ EXACT  8269be30     72 ?Hide@idStaticEntity@@UAAXXZ
 EXACT  8269ca38      4 ?Event_BecomeBroken@idDamagable@@AAAXPAVidEntity@@@Z
 EXACT  8269ca40     56 ?Killed@idDamagable@@UAAXPAVidEntity@@0HABVidVec3@@H@Z
 EXACT  8269cb88    136 ?Show@idBeam@@UAAXXZ
+EXACT  8269db7c     20 __catch$1706547
 EXACT  8269eb00    136 ?Think@idActivator@@UAAXXZ
 EXACT  8269f258     16 ?ClientPredictionThink@idLight@@UAAXXZ
 EXACT  8269f398     12 ?GetType@idLight@@UBAPAVidTypeInfo@@XZ
@@ -3598,6 +3604,7 @@ EXACT  826ec4c0      4 ?Think@idAFEntity_WithAttachedHead@@UAAXXZ
 EXACT  826ec4c8     80 ?Think@idAFEntity_Generic@@UAAXXZ
 EXACT  826ecab8     60 ?GetImpactInfo@idAFEntity_Base@@UAAXPAVidEntity@@HABVidVec3@@PAUimpactInfo_s@@@Z
 EXACT  826ed6c8     88 ?Think@idAFAttachment@@UAAXXZ
+EXACT  826ed86c     20 __catch$1809089
 EXACT  826ee2f0     20 ?Rest@idAF@@QAAXXZ
 EXACT  826ee308     68 ?Stop@idAF@@QAAXXZ
 EXACT  826ee350     56 ?BodyForClipModelId@idAF@@QBAHH@Z
@@ -5665,6 +5672,7 @@ MASKED 8215b8c8    116 ??_EidForce_Field@@UAAPAXI@Z
 MASKED 8215b8c8    116 ??_GidForce_Field@@UAAPAXI@Z
 MASKED 8215b940     92 ??_EidForce_Spring@@UAAPAXI@Z
 MASKED 8215b940     92 ??_GidForce_Spring@@UAAPAXI@Z
+MASKED 8215b9f0    372 ?GetInverseWorldInertia@idAFBody@@QBA?AVidMat3@@XZ
 MASKED 8215bb68     80 ??_GidAFConstraint_BallAndSocketJoint@@UAAPAXI@Z
 MASKED 8215bbb8     80 ??_GidAFConstraint_UniversalJoint@@UAAPAXI@Z
 MASKED 8215bc08     80 ??_GidAFConstraint_Hinge@@UAAPAXI@Z
@@ -20103,7 +20111,6 @@ MULTI  824267fc     20 __catch$1706345
 MULTI  824267fc     20 __catch$1706385
 MULTI  824267fc     20 __catch$1706429
 MULTI  824267fc     20 __catch$1706470
-MULTI  824267fc     20 __catch$1706547
 MULTI  824267fc     20 __catch$1706588
 MULTI  824267fc     20 __catch$1706632
 MULTI  824267fc     20 __catch$1706676
@@ -20203,14 +20210,9 @@ MULTI  824267fc     20 __catch$1747779
 MULTI  824267fc     20 __catch$1747839
 MULTI  824267fc     20 __catch$1747903
 MULTI  824267fc     20 __catch$1747969
-MULTI  824267fc     20 __catch$1748029
-MULTI  824267fc     20 __catch$1748089
 MULTI  824267fc     20 __catch$1748149
 MULTI  824267fc     20 __catch$1748209
 MULTI  824267fc     20 __catch$1748275
-MULTI  824267fc     20 __catch$1748327
-MULTI  824267fc     20 __catch$1748387
-MULTI  824267fc     20 __catch$1748447
 MULTI  824267fc     20 __catch$1748507
 MULTI  824267fc     20 __catch$1748567
 MULTI  824267fc     20 __catch$1748627
@@ -20262,7 +20264,6 @@ MULTI  824267fc     20 __catch$1783196
 MULTI  824267fc     20 __catch$1783996
 MULTI  824267fc     20 __catch$1784321
 MULTI  824267fc     20 __catch$1784376
-MULTI  824267fc     20 __catch$1784660
 MULTI  824267fc     20 __catch$1784766
 MULTI  824267fc     20 __catch$1785495
 MULTI  824267fc     20 __catch$1786314
@@ -20324,7 +20325,6 @@ MULTI  824267fc     20 __catch$1806414
 MULTI  824267fc     20 __catch$1807355
 MULTI  824267fc     20 __catch$1809005
 MULTI  824267fc     20 __catch$1809049
-MULTI  824267fc     20 __catch$1809089
 MULTI  824267fc     20 __catch$1809129
 MULTI  824267fc     20 __catch$1809697
 MULTI  824267fc     20 __catch$1809839

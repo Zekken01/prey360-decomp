@@ -1347,3 +1347,10 @@ entries for those. Cut apart by hand (`config/cuts.txt`), they are functions we 
 - 0x8241A0F0 (8 bytes, returns its third argument, in `vxSoundEmitter.obj`) and 0x826095A0 (20 bytes, calls the first virtual function of its second
   argument, in `Anim_Blend.cpp` between `ClearForceUpdate` and `ANIM_GetLength`). Nothing points to them or calls them, so retail inlined them everywhere
   and their names are lost.
+
+### `RB_ARB2_DrawInteraction`: what the copies must be
+
+About 90 forms as clones (2025-12-26). Retail copies the constants word by word with direct offsets, and every word gets the next free register, as in
+`R_ReferenceStaticTriSurfVerts` (member assignments of integers). Ours: assignments of `idVec4` or `memcpy` compute the addresses first; integers through pointers,
+references or struct members use `r11` for every word; floats give retail's registers for everything else (4 differ) but load with `lfs`; pairs copied as 8 bytes
+give `ld` and `std`. The device through a pointer or through its public members makes no difference.

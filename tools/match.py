@@ -79,6 +79,9 @@ def library_args(names=XDK_LIBS):
     return ["/LIBPATH:" + os.path.normpath(os.path.join(ROOT, "..", "xdk2732", "xdk", "XDK", "lib", "xbox"))] + names.split()
 
 
+RETAIL_PDB = r"d:\Prey\Sourcecode\Final XENON Release\XENON Prey.pdb"
+
+
 def _link(name, out, rsp, extra, ref=False):
     if os.environ.get("REUSE") and os.path.exists(os.path.join(out, name + ".pe")):  # re-match only
         return pe.Image(os.path.join(out, name + ".pe")), open(os.path.join(out, name + ".map"), encoding="latin1").read()
@@ -92,7 +95,8 @@ def _link(name, out, rsp, extra, ref=False):
     libs = library_args(use.replace("all", XDK_LIBS)) if use else []
     # Retail's linker folded equal packaged functions (550 deleting destructors of ours are 292 there); ordinary
     # functions are not packaged (/Gy-), so those stay double. The other two links keep every copy apart.
-    mode = ["/OPT:REF", "/OPT:ICF"] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF"]
+    # The stack, and a debug directory with this path, stand in retail's header (tools/pehdr.py).
+    mode = ["/OPT:REF", "/OPT:ICF", "/STACK:0x100000,0x100000", "/DEBUG", "/PDBALTPATH:" + RETAIL_PDB] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF"]
     rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/IGNORE:4006,4088,4102,4197"] + extra + libs +
                       ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)
     if not os.path.exists(os.path.join(out, name + ".pe")):

@@ -56,6 +56,13 @@ If you have questions concerning this license or the applicable additional terms
 #include "../../venom/vxRenderDevice.h"
 #endif
 
+#ifdef _XENON
+// XENON: the title ID, "TT" 2016. It fills the section .XEXID; in which file retail has it is UNKNOWN.
+#include <xtitleidbegin.h>
+XEX_TITLE_ID( 0x545407E0 )
+#include <xtitleidend.h>
+#endif
+
 #ifndef _XENON	// XENON: no sys_arch, sys_cpustring, win_allowAltTab or win_username
 idCVar Win32Vars_t::sys_arch( "sys_arch", "", CVAR_SYSTEM | CVAR_INIT, "" );
 idCVar Win32Vars_t::sys_cpustring( "sys_cpustring", "detect", CVAR_SYSTEM | CVAR_INIT, "" );
