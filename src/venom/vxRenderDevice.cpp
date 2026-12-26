@@ -1099,11 +1099,7 @@ DWORD WINAPI vxRenderDevice::MapLoadingScreenThread( void *param ) {
 		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
 		renderDevice.cullMode = D3DCULL_NONE;
 		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-		backEndCache.r = true;
-		backEndCache.g = true;
-		backEndCache.b = true;
-		backEndCache.a = true;
-		renderDevice.SetRenderState( D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALL );
+		renderDevice.SetColorMask( true, true, true, true );
 		renderDevice.EnableTexCoordArray( TRUE );
 		renderDevice.EnableVertexColor( TRUE );
 		renderDevice.SetUnknown34( FALSE );
@@ -1210,11 +1206,7 @@ DWORD WINAPI vxRenderDevice::LoadingScreenThread( void *param ) {
 		renderDevice.SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
 		renderDevice.cullMode = D3DCULL_NONE;
 		renderDevice.SetRenderState( D3DRS_FILLMODE, D3DFILL_SOLID );
-		backEndCache.r = true;
-		backEndCache.g = true;
-		backEndCache.b = true;
-		backEndCache.a = true;
-		renderDevice.SetRenderState( D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALL );
+		renderDevice.SetColorMask( true, true, true, true );
 		renderDevice.EnableTexCoordArray( TRUE );
 		renderDevice.EnableVertexColor( TRUE );
 		renderDevice.SetUnknown34( FALSE );
