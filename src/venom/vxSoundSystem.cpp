@@ -1055,6 +1055,78 @@ void SoundFX_Comb::ProcessSample( float* in, float* out ) {
 }
 
 /*
+===================
+vxSoundSystem::DoEnviroSuit
+
+INFERRED: id's code. Retail does not have this function, but it has the three functions of the two filters that only this one creates
+===================
+*/
+void vxSoundSystem::DoEnviroSuit( float* samples, int numSamples, int numSpeakers ) {
+	float out[10000], *out_p = out + 2;
+	float in[10000], *in_p = in + 2;
+
+	assert( !vxSoundSystem::useOpenAL );
+
+	if ( !fxList.Num() ) {
+		for ( int i = 0; i < 6; i++ ) {
+			SoundFX* fx;
+
+			// lowpass filter
+			fx = new SoundFX_Lowpass();
+			fx->SetChannel( i );
+			fxList.Append( fx );
+
+			// comb
+			fx = new SoundFX_Comb();
+			fx->SetChannel( i );
+			fx->SetParameter( i * 100 );
+			fxList.Append( fx );
+
+			// comb
+			fx = new SoundFX_Comb();
+			fx->SetChannel( i );
+			fx->SetParameter( i * 100 + 5 );
+			fxList.Append( fx );
+		}
+	}
+
+	for ( int i = 0; i < numSpeakers; i++ ) {
+		int j;
+
+		// restore previous samples
+		memset( in, 0, 10000 * sizeof( float ) );
+		memset( out, 0, 10000 * sizeof( float ) );
+
+		// fx loop
+		for ( int k = 0; k < fxList.Num(); k++ ) {
+			SoundFX* fx = fxList[k];
+
+			// skip if we're not the right channel
+			if ( fx->GetChannel() != i )
+				continue;
+
+			// get samples and continuity
+			fx->GetContinuitySamples( in_p[-1], in_p[-2], out_p[-1], out_p[-2] );
+			for ( j = 0; j < numSamples; j++ ) {
+				in_p[j] = samples[j * numSpeakers + i] * s_enviroSuitVolumeScale.GetFloat();
+			}
+
+			// process fx loop
+			for ( j = 0; j < numSamples; j++ ) {
+				fx->ProcessSample( in_p + j, out_p + j );
+			}
+
+			// store samples and continuity
+			fx->SetContinuitySamples( in_p[numSamples-2], in_p[numSamples-3], out_p[numSamples-2], out_p[numSamples-3] );
+
+			for ( j = 0; j < numSamples; j++ ) {
+				samples[j * numSpeakers + i] = out_p[j];
+			}
+		}
+	}
+}
+
+/*
 =================
 vxSoundSystem::PrintMemInfo
 =================

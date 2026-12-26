@@ -558,6 +558,7 @@ public:
 	int						GetCurrent44kHzTime( void ) const;				// 0x82415F10: only its second branch; the linker puts the first into the callers
 	// the time the sound hardware is at (name UNVERIFIED)
 	float					dB2Scale( const float val ) const;					// 0x82415E50
+	void					DoEnviroSuit( float *samples, int numSamples, int numSpeakers );	// not in retail
 	int						SamplesToMilliseconds( int samples ) const;			// 0x82415870
 	int						MillisecondsToSamples( int ms ) const;				// 0x82415868
 
