@@ -8933,8 +8933,8 @@ MASKED 82584104     64 __catch$1523630
 MASKED 82584148    152 ?FindFreeResultDef@idProgram@@QAAPAVidVarDef@@PAVidTypeDef@@PBDPAV2@PBV2@3@Z
 MASKED 825841e0    292 ?Restore@idScriptObject@@QAAXPAVidRestoreGame@@@Z
 MASKED 82584310    716 ?CompileText@idProgram@@QAA_NPBD0_N@Z
-MASKED 825845e4    104 __catch$1897906
-MASKED 825845e4    104 __catch$2006369
+MASKED 825845e4    104 __catch$1897905
+MASKED 825845e4    104 __catch$2006368
 MASKED 825845e4    104 __catch$2132943
 MASKED 82584650    224 ?CompileFile@idProgram@@QAAXPBD@Z
 MASKED 82584730    420 ?Restore@idProgram@@QAA_NPAVidRestoreGame@@@Z
@@ -8992,8 +8992,8 @@ MASKED 82590f48    960 ?ParseObjectDef@idCompiler@@AAAXPBD@Z
 MASKED 82591308    656 ?ParseDefs@idCompiler@@AAAXXZ
 MASKED 82591598    148 ?ParseNamespace@idCompiler@@AAAXPAVidVarDef@@@Z
 MASKED 82591638    640 ?CompileFile@idCompiler@@QAAXPBD0_N@Z
-MASKED 825918c0    220 __catch$1897756
-MASKED 825918c0    220 __catch$2006219
+MASKED 825918c0    220 __catch$1897755
+MASKED 825918c0    220 __catch$2006218
 MASKED 825918c0    220 __catch$2132793
 MASKED 82591a80    488 ?DiscardEntities@idPush@@AAAHQAPAVidEntity@@HHPAV2@@Z
 MASKED 82591c68    192 ?RestorePushedEntityPositions@idPush@@QAAXXZ
@@ -12019,6 +12019,7 @@ MASKED 8274db90    388 ?SetBuffer@vxRenderDevice@@QAAXH@Z
 MASKED 8274dd18   1392 ?LoadBufferSizes@vxRenderDevice@@QAA_NABVidStr@@@Z
 MASKED 8274e288    164 ?StopVideoTexture@vxRenderDevice@@QAAXXZ
 MASKED 8274e330    124 ?StartVideoTexture@vxRenderDevice@@QAAXPBD0@Z
+MASKED 8274e3b0    976 ?Draw@vxVideoTexture@@QAAXH@Z
 MASKED 8274e780    420 ?DrawBlurred@vxRenderDevice@@QAAXH@Z
 MASKED 8274e928    480 ?PlayVideo@vxRenderDevice@@QAAXPBDHM_N@Z
 MASKED 8274eb08    112 ?SetOrtho@vxRenderDevice@@QAAXMMMMMM@Z
@@ -12029,11 +12030,13 @@ MASKED 8274eeb8   1500 ?CreateDevice@vxRenderDevice@@QAAXXZ
 MASKED 8274f498    232 ?DumpTexture@vxRenderDevice@@QAAXVidStr@@PAVidImage@@@Z
 MASKED 8274f580    560 ?UploadTexture@vxRenderDevice@@QAAXPAVidImage@@IPAE@Z
 MASKED 8274f7b0   1224 ?LegalScreen@vxRenderDevice@@QAAXXZ
+MASKED 8274fc78   1988 ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
 MASKED 82750440    740 ?LoadMapBuffers@vxRenderDevice@@QAAXXZ
 MASKED 82750728   2708 ?Init@vxRenderDevice@@QAAXXZ
 MASKED 827511c0    564 ?StartLoadingScreen@vxRenderDevice@@QAAXPAVidSessionLocal@@@Z
 MASKED 827513f8   2024 ?PrecacheMap@vxRenderDevice@@QAA_NABVidStr@@@Z
 MASKED 82751be0   1688 ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
+MASKED 82752278   2008 ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 MASKED 82752a50    136 ?StartMapLoadingScreen@vxRenderDevice@@QAAXXZ
 MASKED 82752ba0    208 ?Free@idVertexCache@@QAAXPAUvertCache_s@@@Z
 MASKED 82752c70    236 ?Touch@idVertexCache@@QAAXPAUvertCache_s@@@Z
@@ -13620,8 +13623,8 @@ MASKED 82858f08    236 ?Com_ReloadEngine_f@@YAXABVidCmdArgs@@@Z
 MASKED 82858ff8   1316 ?Com_LocalizeMaps_f@@YAXABVidCmdArgs@@@Z
 MASKED 82859520   1340 ?InitCommands@idCommonLocal@@AAAXXZ
 MASKED 82859a68    748 ?Init@idCommonLocal@@UAAXHPAPBDPBD@Z
-MASKED 82859d5c     48 __catch$1879069
-MASKED 82859d5c     48 __catch$1987730
+MASKED 82859d5c     48 __catch$1879068
+MASKED 82859d5c     48 __catch$1987729
 MASKED 82859d5c     48 __catch$2115013
 MASKED 82859d90    164 ?GUIFrame@idCommonLocal@@UAAX_N0@Z
 MASKED 82859e40   2192 ?Frame@idCommonLocal@@UAAXXZ
@@ -14358,8 +14361,8 @@ MASKED 828d8050   2516 ?MA_ParseMesh@@YAXAAVidParser@@@Z
 MASKED 828d8a28    324 ?MA_ParseCreateNode@@YAXAAVidParser@@@Z
 MASKED 828d8b70    808 ?MA_Parse@@YAPAUmaModel_s@@PBD0_N@Z
 MASKED 828d8ea0    180 ?MA_Load@@YAPAUmaModel_s@@PBD@Z
-MASKED 828d8f5c    108 __catch$1895536
-MASKED 828d8f5c    108 __catch$2003999
+MASKED 828d8f5c    108 __catch$1895535
+MASKED 828d8f5c    108 __catch$2003998
 MASKED 828d8f5c    108 __catch$2130773
 MASKED 828d8fc8    736 ?AdvanceSurf@idGuiModel@@AAAXXZ
 MASKED 828d92a8    184 ?SetColor@idGuiModel@@QAAXMMMM@Z
@@ -20576,7 +20579,7 @@ MULTI  824267fc     20 __catch$1867833
 MULTI  824267fc     20 __catch$1874767
 MULTI  824267fc     20 __catch$1874808
 MULTI  824267fc     20 __catch$1876581
-MULTI  824267fc     20 __catch$1879165
+MULTI  824267fc     20 __catch$1879164
 MULTI  824267fc     20 __catch$1888181
 MULTI  824267fc     20 __catch$1888269
 MULTI  824267fc     20 __catch$1888356
@@ -20882,7 +20885,7 @@ MULTI  824267fc     20 __catch$1975343
 MULTI  824267fc     20 __catch$1976433
 MULTI  824267fc     20 __catch$1976516
 MULTI  824267fc     20 __catch$1976543
-MULTI  824267fc     20 __catch$1987832
+MULTI  824267fc     20 __catch$1987831
 MULTI  824267fc     20 __catch$2002179
 MULTI  824267fc     20 __catch$2002267
 MULTI  824267fc     20 __catch$2002354
@@ -21058,8 +21061,8 @@ MULTI  82435b20     20 __catch$1848491
 MULTI  82435b20     20 __catch$1849020
 MULTI  82435b20     20 __catch$1849751
 MULTI  82435b20     20 __catch$1850592
-MULTI  82435b20     20 __catch$1884354
-MULTI  82435b20     20 __catch$1992894
+MULTI  82435b20     20 __catch$1884353
+MULTI  82435b20     20 __catch$1992893
 MULTI  82435b20     20 __catch$2120102
 MULTI  82435b20     20 __catch$772533
 MULTI  82435b20     20 __catch$815662
@@ -23594,7 +23597,6 @@ NONE   -            84 ?Done@idEntityFx@@QAA?B_NXZ
 NONE   -            12 ?DoneProcessing@idThread@@QAAXXZ
 NONE   -           664 ?Draw@idDebugGraph@@QBAXABVidVec4@@M@Z
 NONE   -           600 ?Draw@idEditField@@QAAXHHH_NPBVidMaterial@@@Z
-NONE   -           976 ?Draw@vxVideoTexture@@QAAXH@Z
 NONE   -           648 ?DrawCurrentPVS@idPVS@@QBAXUpvsHandle_s@@ABVidVec3@@@Z
 NONE   -           808 ?DrawDisclaimer@idSessionLocal@@QAAXXZ
 NONE   -            52 ?DrawIndexedPrimitive@D3DDevice@@QAAJW4_D3DPRIMITIVETYPE@@HIIII@Z
@@ -24582,7 +24584,6 @@ NONE   -           100 ?LowerWeapon@idWeapon@@QAAXXZ
 NONE   -            20 ?MakeDefault@idDecl@@QAAXXZ
 NONE   -           356 ?MakeUniform@?$idCurve@VidVec3@@@@QAAXM@Z
 NONE   -            20 ?ManualControl@idThread@@QAAXXZ
-NONE   -          1928 ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 NONE   -            24 ?MarkPurgable@idDecl@@QAAX_N@Z
 NONE   -             8 ?Max@?$idStaticList@Vfunction_t@@$0MAA@@@QBAHXZ
 NONE   -             8 ?MaxDistanceIsSet@hhSoundShaderParmsModifier@@QBA_NXZ
@@ -25790,7 +25791,6 @@ NONE   -            76 ?Start@idTimer@@QAAXXZ
 NONE   -            80 ?StartFxFov@idPlayer@@QAAXM@Z
 NONE   -           292 ?StartPlayingRenderDemoWithSound@idSessionLocal@@QAAXVidStr@@@Z
 NONE   -            68 ?StartServers@idServerScan@@QAAX_N@Z
-NONE   -           364 ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
 NONE   -           168 ?Stop@idTimer@@QAAXXZ
 NONE   -           112 ?StoreDrawVert@@YAXPAVidDrawVert@@U__vector4@@11@Z
 NONE   -           148 ?String@idRectangle@@QBAPADXZ

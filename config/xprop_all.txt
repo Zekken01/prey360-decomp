@@ -1664,14 +1664,11 @@
 82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
 82749560   0 NONE   PAIRED   ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
-8274bff8   8 NONE   CALLED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
+8274bff8  29 NONE   CALLED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
 8274c358   0 ?      PAIRED   __unwind$2580091
 8274c388   3 MULTI  RESOLVED ?LoadPixelShader@vxRenderDevice@@QAAPAUD3DPixelShader@@HPBD@Z
 8274c520   3 MULTI  RESOLVED ?LoadVertexShader@vxRenderDevice@@QAAPAUD3DVertexShader@@HPBD@Z
-8274e3b0   3 NONE   CALLED   ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780   0 ?      PAIRED   ?DrawBlurred@vxRenderDevice@@QAAX_N@Z
-8274fc78   2 NONE   CALLED   ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
-82752278   2 NONE   CALLED   ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 8275a2a8   0 ?      PAIRED   __unwind$2534290
 8275abd8  15 MULTI  RESOLVED ?RB_DrawShadowElementsWithCounters@@YAXPBUsrfTriangles_s@@H@Z
 827631b8  46 NONE   RESOLVED ?GL_State@@YAXH@Z

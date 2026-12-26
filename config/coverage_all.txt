@@ -8056,8 +8056,8 @@
 82435438   1592 OURS    ?Damage@hhSphereBoss@@UAAXPAVidEntity@@0ABVidVec3@@PBDMH@Z
 82435a70      8 OURS    ?CreateInstance@hhSphereBoss@@SAPAVidClass@@XZ
 82435a78    160 OURS    ?CreateInstance@hhSphereBoss@@SAPAVidClass@@XZ
-82435b18      8 OURS    __catch$1884354 (a copy)
-82435b20     20 OURS    __catch$1884354 (a copy)
+82435b18      8 OURS    __catch$1884353 (a copy)
+82435b20     20 OURS    __catch$1884353 (a copy)
 82435b38     12 OURS    ?GetType@hhAISpawnCase@@UBAPAVidTypeInfo@@XZ
 82435b48    172 OURS    ?Save@hhAISpawnCase@@QBAXPAVidSaveGame@@@Z
 82435bf8    496 OURS    ?CreateEntSpawnArgs@hhAISpawnCase@@IAAXXZ
@@ -16775,8 +16775,8 @@
 826edce0    128 OURS    ??0idAFEntity_VehicleSixWheels@@QAA@XZ
 826edd60      8 OURS    ?CreateInstance@idAFEntity_VehicleSixWheels@@SAPAVidClass@@XZ
 826edd68     92 OURS    ?CreateInstance@idAFEntity_VehicleSixWheels@@SAPAVidClass@@XZ
-826eddc4      8 OURS    __catch$1879165 (a copy)
-826eddcc     20 OURS    __catch$1879165 (a copy)
+826eddc4      8 OURS    __catch$1879164 (a copy)
+826eddcc     20 OURS    __catch$1879164 (a copy)
 826edde0    120 OURS    ??0idAFEntity_VehicleFourWheels@@QAA@XZ
 826ede58      8 OURS    ?CreateInstance@idAFEntity_VehicleFourWheels@@SAPAVidClass@@XZ
 826ede60     92 OURS    ?CreateInstance@idAFEntity_VehicleFourWheels@@SAPAVidClass@@XZ
@@ -17925,7 +17925,7 @@
 8274dd18   1392 OURS    ?LoadBufferSizes@vxRenderDevice@@QAA_NABVidStr@@@Z
 8274e288    164 OURS    ?StopVideoTexture@vxRenderDevice@@QAAXXZ
 8274e330    124 OURS    ?StartVideoTexture@vxRenderDevice@@QAAXPBD0@Z
-8274e3b0    976 PAIRED  ?Draw@vxVideoTexture@@QAAXH@Z
+8274e3b0    976 OURS    ?Draw@vxVideoTexture@@QAAXH@Z
 8274e780    420 OURS    ?DrawBlurred@vxRenderDevice@@QAAXH@Z
 8274e928    480 OURS    ?PlayVideo@vxRenderDevice@@QAAXPBDHM_N@Z
 8274eb08    112 OURS    ?SetOrtho@vxRenderDevice@@QAAXMMMMMM@Z
@@ -17936,13 +17936,13 @@
 8274f498    232 OURS    ?DumpTexture@vxRenderDevice@@QAAXVidStr@@PAVidImage@@@Z
 8274f580    560 OURS    ?UploadTexture@vxRenderDevice@@QAAXPAVidImage@@IPAE@Z
 8274f7b0   1224 OURS    ?LegalScreen@vxRenderDevice@@QAAXXZ
-8274fc78   1988 PAIRED  ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
+8274fc78   1988 OURS    ?StartupScreenThread@vxRenderDevice@@SAKPAX@Z
 82750440    740 OURS    ?LoadMapBuffers@vxRenderDevice@@QAAXXZ
 82750728   2708 OURS    ?Init@vxRenderDevice@@QAAXXZ
 827511c0    564 OURS    ?StartLoadingScreen@vxRenderDevice@@QAAXPAVidSessionLocal@@@Z
 827513f8   2024 OURS    ?PrecacheMap@vxRenderDevice@@QAA_NABVidStr@@@Z
 82751be0   1688 OURS    ?LoadingScreenThread@vxRenderDevice@@SAKPAX@Z
-82752278   2008 PAIRED  ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
+82752278   2008 OURS    ?MapLoadingScreenThread@vxRenderDevice@@SAKPAX@Z
 82752a50    136 OURS    ?StartMapLoadingScreen@vxRenderDevice@@QAAXXZ
 82752ad8     28 OURS    ?SwapShort@@YAFF@Z
 82752af8     48 OURS    ?SwapInt@@YAXPAH@Z (a copy)

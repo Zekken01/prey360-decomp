@@ -103,7 +103,6 @@
   14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
   14    204    260 821278e8 ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
   15    156    164 827850a0 ?getI1@@YAHPAVidFile@@@Z
-  15    976    976 8274e3b0 ?Draw@vxVideoTexture@@QAAXH@Z
   16     84    108 8215d310 ??0hhZone@@QAA@XZ
   16    144    204 821227f8 ?RemoveAllEntities@idMapFile@@QAAXXZ
   16    520    508 825816c8 ?NewBody@idDeclAF@@QAAXPBD@Z
