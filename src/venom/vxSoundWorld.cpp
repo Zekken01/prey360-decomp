@@ -8,9 +8,13 @@
 ===============================================================================
 */
 
-#include <vector>					// before idlib's strcmp macros
 #include "../idlib/precompiled.h"
 #pragma hdrstop
+
+// <vector> can not be read with idlib's macros
+#undef strcmp
+#undef strncmp
+#include <vector>
 
 #include "vxSound.h"
 #include <CWavebankStream.h>

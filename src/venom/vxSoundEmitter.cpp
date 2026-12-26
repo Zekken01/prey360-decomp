@@ -8,9 +8,13 @@
 ===============================================================================
 */
 
-#include <vector>					// before idlib's strcmp macros
 #include "../idlib/precompiled.h"
 #pragma hdrstop
+
+// <vector> can not be read with idlib's macros
+#undef strcmp
+#undef strncmp
+#include <vector>
 
 #include "../framework/Session_local.h"
 #include "vxSound.h"
@@ -1236,6 +1240,8 @@ void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDela
 	}
 }
 
+
+
 /*
 ===================
 vxSoundEmitter::ModifySound
@@ -1259,8 +1265,6 @@ void vxSoundEmitter::ModifySound( idSoundShader *shader, const s_channelType cha
 		parmModifier.ModifyParms( chan->parms );
 	}
 }
-
-
 
 /*
 ===================
