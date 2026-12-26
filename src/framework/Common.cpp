@@ -2529,32 +2529,6 @@ char *			langBuffer;			// 0x829D2704
 HANDLE			langFile;			// 0x829D2700
 
 OVERLAPPED *		langOverlapped;		// 0x829D26FC
-
-/*
-===============
-Com_FinishLanguageLoad
-
-False while the file is still loading.
-===============
-*/
-bool Com_FinishLanguageLoad( void ) {
-	if ( langFile != INVALID_HANDLE_VALUE ) {
-		DWORD length;
-		if ( GetOverlappedResult( langFile, langOverlapped, &length, FALSE ) ) {
-			CloseHandle( langFile );
-			langBuffer[length] = '\0';
-			commonLocal.languageDict.LoadBuffer( langBuffer );
-			delete[] langBuffer;
-			delete langOverlapped;
-		} else {
-			return false;
-		}
-	} else {
-		delete[] langBuffer;
-		delete langOverlapped;
-	}
-	return true;
-}
 #endif
 
 void Com_LocalizeGuiParmsTest_f( const idCmdArgs &args ) {
@@ -3303,22 +3277,6 @@ void idCommonLocal::UnloadGameDLL( void ) {
 }
 
 #ifdef _XENON
-/*
-===============
-Com_StartLanguageLoad
-
-XENON: loads a string table from a downloaded content package in the background. Name UNVERIFIED.
-===============
-*/
-void Com_StartLanguageLoad( const char *path ) {
-	langBuffer = new char[2048];
-	langOverlapped = new OVERLAPPED;
-	memset( langOverlapped, 0, sizeof( OVERLAPPED ) );
-	langFile = CreateFile( path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
-	if ( langFile != INVALID_HANDLE_VALUE ) {
-		ReadFile( langFile, langBuffer, 2048, NULL, langOverlapped );
-	}
-}
 #endif
 
 #ifndef _XENON	// XENON: its strings are not in the image
@@ -3974,4 +3932,47 @@ void idCommonLocal::FixupKeyTranslations( const char *src, char *dst, int length
 	}
 
 	strcpy( dst, result );
+}
+
+/*
+===============
+Com_StartLanguageLoad
+
+XENON: loads a string table from a downloaded content package in the background. Name UNVERIFIED.
+===============
+*/
+void Com_StartLanguageLoad( const char *path ) {
+	langBuffer = new char[2048];
+	langOverlapped = new OVERLAPPED;
+	memset( langOverlapped, 0, sizeof( OVERLAPPED ) );
+	langFile = CreateFile( path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
+	if ( langFile != INVALID_HANDLE_VALUE ) {
+		ReadFile( langFile, langBuffer, 2048, NULL, langOverlapped );
+	}
+}
+
+/*
+===============
+Com_FinishLanguageLoad
+
+False while the file is still loading.
+===============
+*/
+bool Com_FinishLanguageLoad( void ) {
+	if ( langFile != INVALID_HANDLE_VALUE ) {
+		DWORD length;
+		if ( GetOverlappedResult( langFile, langOverlapped, &length, FALSE ) ) {
+			CloseHandle( langFile );
+			langBuffer[length] = '\0';
+			commonLocal.languageDict.LoadBuffer( langBuffer );
+			delete[] langBuffer;
+			delete langOverlapped;
+		} else {
+			return false;
+		}
+	} else {
+		delete[] langBuffer;
+		delete langOverlapped;
+	}
+	return true;
 }

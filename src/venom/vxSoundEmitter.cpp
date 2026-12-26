@@ -721,7 +721,7 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 	}
 
 	// this is the sample time it will be first mixed
-	int start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
+	int start44kHz = soundSystemLocal.GetCurrent44kHzTime() + MIXBUFFER_SAMPLES;
 
 	//
 	// pick which sound to play from the shader
@@ -839,7 +839,7 @@ int vxSoundEmitter::StartSound( const idSoundShader *shader, const s_channelType
 		session->TimeHitch( end - start );
 		// recalculate start44kHz, because loading may have taken a fair amount of time
 		if ( !soundWorld->fpa[0] ) {
-			start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
+			start44kHz = soundSystemLocal.GetCurrent44kHzTime() + MIXBUFFER_SAMPLES;
 		}
 	}
 
@@ -1007,7 +1007,7 @@ void vxSoundEmitter::FadeSound( const s_channelType channel, float to, float ove
 		// if we are recording an AVI demo, don't use hardware time
 		start44kHz = soundWorld->lastAVI44kHz + MIXBUFFER_SAMPLES;
 	} else {
-		start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
+		start44kHz = soundSystemLocal.GetCurrent44kHzTime() + MIXBUFFER_SAMPLES;
 	}
 
 	int	length44kHz = soundSystemLocal.MillisecondsToSamples( over * 1000 );
@@ -1055,7 +1055,7 @@ void vxSoundEmitter::FadeSoundFrom( const s_channelType channel, float startDela
 	int	delay44kHz = soundSystemLocal.MillisecondsToSamples( startDelay * 1000 );
 	int	length44kHz = soundSystemLocal.MillisecondsToSamples( over * 1000 );
 
-	int	start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
+	int	start44kHz = soundSystemLocal.GetCurrent44kHzTime() + MIXBUFFER_SAMPLES;
 	start44kHz += delay44kHz;
 
 	for ( int i = 0; i < SOUND_MAX_CHANNELS; i++ ) {
@@ -1098,7 +1098,7 @@ void vxSoundEmitter::UpdateSubtitle( int ch ) {
 		return;
 	}
 
-	int current44kHz = soundSystemLocal.GetHardwareTime();
+	int current44kHz = soundSystemLocal.GetCurrent44kHzTime();
 
 	bool global = ( chan->parms.soundShaderFlags & SSF_GLOBAL ) != 0;
 	bool noOcclusion = ( chan->parms.soundShaderFlags & SSF_NO_OCCLUSION ) || !vxSoundSystem::s_useOcclusion.GetBool();

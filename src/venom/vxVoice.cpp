@@ -125,21 +125,6 @@ int vxVoice::Init( void ) {
 
 /*
 ===========
-vxVoice::SendTo
-===========
-*/
-void vxVoice::SendTo( const IN_ADDR &addr ) {
-	netadr_t to;
-
-	to.type = NA_IP;
-	to.port = VX_PORT_VOICE;
-	*(IN_ADDR *)to.ip = addr;
-	xenonVoice.port.SendPacket( to, xenonVoice.msg.GetData(), xenonVoice.msg.GetSize() );
-	vxVoiceBytesSent += xenonVoice.sendSize;
-}
-
-/*
-===========
 vxVoice::vxVoice
 ===========
 */
@@ -249,6 +234,21 @@ int vxVoice::ReadMessages( void ) {
 		readMsg.SetSize( 0 );
 	}
 	return received;
+}
+
+/*
+===========
+vxVoice::SendTo
+===========
+*/
+void vxVoice::SendTo( const IN_ADDR &addr ) {
+	netadr_t to;
+
+	to.type = NA_IP;
+	to.port = VX_PORT_VOICE;
+	*(IN_ADDR *)to.ip = addr;
+	xenonVoice.port.SendPacket( to, xenonVoice.msg.GetData(), xenonVoice.msg.GetSize() );
+	vxVoiceBytesSent += xenonVoice.sendSize;
 }
 
 /*

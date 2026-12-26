@@ -4509,6 +4509,41 @@ ID_INLINE void XenonSetServerName( char *name ) {
 }
 
 /*
+=================
+idSessionLocal::WriteProfileSettings
+
+XENON: the options and stats the profile keeps, version 6
+=================
+*/
+int idSessionLocal::WriteProfileSettings( void *buffer ) {
+	int size = 0;
+
+	WriteProfileInt( (byte *&)buffer, 6, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "ui_modelNum" ), size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "ven_padSticks" ), size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "ven_padButtons" ), size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_padVibration" ) != false, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_autoCentre" ) != false, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_aimAssist" ) != false, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false, size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "pm_viewbob" ) != false, size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "in_yawspeed" ), size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "in_pitchspeed" ), size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "s_volume_db" ), size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "s_Musicvolume_db" ), size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "s_Speechvolume_dB" ), size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "r_brightness" ), size );
+	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "r_gamma" ), size );
+	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "g_subtitles" ), size );
+	WriteProfileInt( (byte *&)buffer, vxStats::GetInstance()->chaptersUnlocked & 0xFF, size );
+	WriteProfileInt( (byte *&)buffer, vxStats::GetInstance()->difficultyUnlocked, size );
+	size += vxStats::GetInstance()->SaveStats( buffer );
+	return size;
+}
+
+/*
 ===============
 idSessionLocal::ReadProfileSettings
 
@@ -4567,41 +4602,6 @@ void idSessionLocal::ReadProfileSettings( const void *buffer ) {		// 0x827F43A0
 		}
 		vxStats::GetInstance()->LoadStats( buffer );
 	}
-}
-
-/*
-=================
-idSessionLocal::WriteProfileSettings
-
-XENON: the options and stats the profile keeps, version 6
-=================
-*/
-int idSessionLocal::WriteProfileSettings( void *buffer ) {
-	int size = 0;
-
-	WriteProfileInt( (byte *&)buffer, 6, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "ui_modelNum" ), size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "ven_padSticks" ), size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "ven_padButtons" ), size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_padVibration" ) != false, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_autoSwitch" ) != false, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_autoCentre" ) != false, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ui_aimAssist" ) != false, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "ven_AxisLookPitchInvert" ) != false, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "in_toggleCrouch" ) != false, size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarBool( "pm_viewbob" ) != false, size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "in_yawspeed" ), size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "in_pitchspeed" ), size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "s_volume_db" ), size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "s_Musicvolume_db" ), size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "s_Speechvolume_dB" ), size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "r_brightness" ), size );
-	WriteProfileFloat( (byte *&)buffer, cvarSystem->GetCVarFloat( "r_gamma" ), size );
-	WriteProfileInt( (byte *&)buffer, cvarSystem->GetCVarInteger( "g_subtitles" ), size );
-	WriteProfileInt( (byte *&)buffer, vxStats::GetInstance()->chaptersUnlocked & 0xFF, size );
-	WriteProfileInt( (byte *&)buffer, vxStats::GetInstance()->difficultyUnlocked, size );
-	size += vxStats::GetInstance()->SaveStats( buffer );
-	return size;
 }
 
 #ifdef _XENON

@@ -49,6 +49,14 @@ static void ListLiveServers_f( const idCmdArgs &args );
 
 /*
 ===========
+vxLive::vxLive
+===========
+*/
+vxLive::vxLive( void ) {
+}
+
+/*
+===========
 vxLive::RunFrame
 
 Nothing but the second update runs while the loading-screen thread is up
@@ -590,14 +598,6 @@ ULONGLONG vxLive::MapContent( const char *map ) {
 		}
 	}
 	return 0;
-}
-
-/*
-===========
-vxLive::vxLive
-===========
-*/
-vxLive::vxLive( void ) {
 }
 
 /*

@@ -674,14 +674,11 @@ void vxStats::CheckKillAchievements( void ) {
 
 /*
 ===========
-vxStats::AwardArcadeAchievement
+vxStats::AwardPokerAchievement
 ===========
 */
-void vxStats::AwardArcadeAchievement( void ) {
-	if ( !arcadeAwarded ) {
-		arcadeAwarded = true;
-		AwardAchievement( 17 );
-	}
+void vxStats::AwardPokerAchievement( void ) {
+	AwardAchievement( 18 );
 }
 
 /*
@@ -695,11 +692,14 @@ void vxStats::AwardBlackJackAchievement( void ) {
 
 /*
 ===========
-vxStats::AwardPokerAchievement
+vxStats::AwardArcadeAchievement
 ===========
 */
-void vxStats::AwardPokerAchievement( void ) {
-	AwardAchievement( 18 );
+void vxStats::AwardArcadeAchievement( void ) {
+	if ( !arcadeAwarded ) {
+		arcadeAwarded = true;
+		AwardAchievement( 17 );
+	}
 }
 
 /*
@@ -1031,11 +1031,11 @@ void vxStats::StartReadAchievements( void ) {
 	if ( unknownBA4 || !g_VenomInputLatched.GetBool() ) {
 		return;
 	}
-	achievementUser = XenonControllerID();
+	achievementUser = g_VenomInputControllerID.GetInteger();
 	memset( &readOverlapped, 0, sizeof( readOverlapped ) );
 	readOverlapped.dwCompletionContext = unknownC20;
 	DWORD size;
-	HRESULT result = XUserCreateAchievementEnumerator( 0, XenonControllerID(), INVALID_XUID, XACHIEVEMENT_DETAILS_TFC, 0, VX_NUM_ACHIEVEMENTS, &size, &readEnumerator );
+	HRESULT result = XUserCreateAchievementEnumerator( 0, g_VenomInputControllerID.GetInteger(), INVALID_XUID, XACHIEVEMENT_DETAILS_TFC, 0, VX_NUM_ACHIEVEMENTS, &size, &readEnumerator );
 	if ( result != S_OK ) {
 		readFailed = true;
 		return;

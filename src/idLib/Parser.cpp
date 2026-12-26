@@ -740,6 +740,36 @@ int idParser::ExpandBuiltinDefine( idToken *deftoken, define_t *define, idToken 
 
 /*
 ================
+idParser::Directive_localise
+================
+*/
+int idParser::Directive_localise( void ) {
+	signed long int value;
+
+	if ( !idParser::EvaluateLocalise( &value, NULL, true ) ) {
+		return false;
+	}
+	idParser::PushIndent( INDENT_LOCALISE, value == 0 );
+	return true;
+}
+
+/*
+================
+idParser::Directive_venom_demo
+================
+*/
+int idParser::Directive_venom_demo( void ) {
+	signed long int value;
+
+	if ( !idParser::EvaluateDemoVersion( &value, NULL, true ) ) {
+		return false;
+	}
+	idParser::PushIndent( INDENT_VENOM_DEMO, value == 0 );
+	return true;
+}
+
+/*
+================
 idParser::ExpandDefine
 ================
 */
@@ -1044,20 +1074,6 @@ int idParser::Directive_undef( void ) {
 }
 
 #ifdef _XENON
-/*
-================
-idParser::Directive_localise
-================
-*/
-int idParser::Directive_localise( void ) {
-	signed long int value;
-
-	if ( !idParser::EvaluateLocalise( &value, NULL, true ) ) {
-		return false;
-	}
-	idParser::PushIndent( INDENT_LOCALISE, value == 0 );
-	return true;
-}
 
 // VENOM END
 #endif
@@ -1211,20 +1227,6 @@ void idParser::AddGlobalDefinesToSource( void ) {
 
 #ifdef _XENON
 // VENOM BEGIN
-/*
-================
-idParser::Directive_venom_demo
-================
-*/
-int idParser::Directive_venom_demo( void ) {
-	signed long int value;
-
-	if ( !idParser::EvaluateDemoVersion( &value, NULL, true ) ) {
-		return false;
-	}
-	idParser::PushIndent( INDENT_VENOM_DEMO, value == 0 );
-	return true;
-}
 #endif
 
 /*

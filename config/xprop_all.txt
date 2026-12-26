@@ -1183,7 +1183,6 @@
 82597f30   9 MULTI  RESOLVED ?GetGravityNormal@idPhysics_Static@@UBAABVidVec3@@XZ
 82597f78   9 MULTI  RESOLVED ?GetGravity@idPhysics_Static@@UBAABVidVec3@@XZ
 82598038   6 MULTI  RESOLVED ?GetContact@idPhysics_Static@@UBAABUcontactInfo_t@@H@Z
-82598098   9 NONE   RESOLVED ?GetAbsBounds@idPhysics_Static@@UBAABVidBounds@@H@Z
 82599908   9 MULTI  RESOLVED ?GetRestStartTime@idPhysics_RigidBody@@UBAHXZ
 82599930   9 MULTI  RESOLVED ?GetTime@idPhysics_RigidBody@@UBAHXZ
 82599948   9 MULTI  RESOLVED ?UpdateTime@idPhysics_RigidBody@@UAAXH@Z
@@ -1826,7 +1825,6 @@
 8280a0e8   0 NONE   PAIRED   ?PollLeaderboard@vxSaveGame@@QAAHXZ
 8280bf00   3 NONE   RESOLVED ?TakeViewNotes_f@@YAXABVidCmdArgs@@@Z
 8280e7f8   0 NONE   PAIRED   ?GetInt@idDict@@QBAHPBD0@Z
-8280fcf0   3 MULTI  RESOLVED ?ToggleHelp_f@@YAXABVidCmdArgs@@@Z
 82811618   3 NONE   RESOLVED ?Session_PromptKey_f@@YAXABVidCmdArgs@@@Z
 82818a70   3 MULTI  RESOLVED ?BackgroundDownload@idFileSystemLocal@@UAAXPAUbackgroundDownload_s@@@Z
 82818a78   3 MULTI  RESOLVED ?StartBackgroundDownloadThread@idFileSystemLocal@@UAAXXZ

@@ -389,8 +389,12 @@ bool vxSoundSystem::ShutdownHW() {
 vxSoundSystem::GetCurrent44kHzTime
 ===============
 */
-int vxSoundSystem::GetCurrent44kHzTime( void ) {
-	return idMath::FtoiFast( (float)Sys_Milliseconds() * 176.4f );
+int vxSoundSystem::GetCurrent44kHzTime( void ) const {
+	if ( snd_audio_hw ) {
+		return CurrentSoundTime;
+	} else {
+		return idMath::FtoiFast( (float)Sys_Milliseconds() * 176.4f );
+	}
 }
 
 /*

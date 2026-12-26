@@ -16,38 +16,6 @@
 #include <CWavebankStream.h>
 
 /*
-===============
-vxSoundChannel::Pause
-===============
-*/
-ID_INLINE void vxSoundChannel::Pause( void ) {
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	if ( sourceVoice ) {
-		sourceVoice->Stop( XAUDIOSTOP_IMMEDIATE );
-	}
-	if ( stream ) {
-		stream->Pause();
-	}
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
-
-/*
-===============
-vxSoundChannel::Resume
-===============
-*/
-ID_INLINE void vxSoundChannel::Resume( void ) {
-	Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
-	if ( sourceVoice ) {
-		sourceVoice->Start( 0 );
-	}
-	if ( stream ) {
-		stream->Resume();
-	}
-	Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
-}
-
-/*
 ==================
 vxSoundWorld::Init
 ==================
@@ -235,7 +203,7 @@ float vxSoundWorld::CurrentShakeAmplitudeForPosition( const int time, const idVe
 		return 0.0f;
 	}
 
-	localTime = soundSystemLocal.GetHardwareTime();
+	localTime = soundSystemLocal.GetCurrent44kHzTime();
 
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		vxSoundEmitter *sound = emitters[i];
@@ -663,7 +631,7 @@ void vxSoundWorld::PlaceListener( const idVec3& origin, const idMat3& axis,
 		return;
 	}
 
-	current44kHzTime = soundSystemLocal.GetHardwareTime();
+	current44kHzTime = soundSystemLocal.GetCurrent44kHzTime();
 
 	// we usually expect gameTime to be increasing by 16 or 32 msec, but when
 	// a cinematic is fast-forward skipped through, it can jump by a significant
@@ -865,7 +833,7 @@ void vxSoundWorld::WriteToSaveGame( idFile *savefile ) {
 	if ( pause44kHz > 0 ) {
 		currentSoundTime = pause44kHz;
 	} else {
-		currentSoundTime = soundSystemLocal.GetHardwareTime();
+		currentSoundTime = soundSystemLocal.GetCurrent44kHzTime();
 	}
 
 	// write listener data
@@ -1214,7 +1182,7 @@ void vxSoundWorld::Pause( void ) {
 		return;
 	}
 
-	pause44kHz = soundSystemLocal.GetHardwareTime();
+	pause44kHz = soundSystemLocal.GetCurrent44kHzTime();
 
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		vxSoundEmitter *def = emitters[i];
@@ -1233,7 +1201,14 @@ void vxSoundWorld::Pause( void ) {
 				continue;
 			}
 
-			chan->Pause();
+			Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+			if ( chan->sourceVoice ) {
+				chan->sourceVoice->Stop( XAUDIOSTOP_IMMEDIATE );
+			}
+			if ( chan->stream ) {
+				chan->stream->Pause();
+			}
+			Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
 		}
 	}
 }
@@ -1366,7 +1341,7 @@ void vxSoundWorld::PlayShaderDirectly( const char *shaderName, int channel ) {
 	localSound->StartSound( shader, ( channel == -1 ) ? SCHANNEL_ONE : channel , diversity, SSF_GLOBAL );
 
 	// in case we are at the console without a game doing updates, force an update
-	ForegroundUpdate( soundSystemLocal.GetHardwareTime() );
+	ForegroundUpdate( soundSystemLocal.GetCurrent44kHzTime() );
 }
 
 /*
@@ -1445,7 +1420,7 @@ void vxSoundWorld::UnPause( void ) {
 		return;
 	}
 
-	offset44kHz = soundSystemLocal.GetHardwareTime() - pause44kHz;
+	offset44kHz = soundSystemLocal.GetCurrent44kHzTime() - pause44kHz;
 	OffsetSoundTime( offset44kHz );
 
 	pause44kHz = -1;
@@ -1467,7 +1442,14 @@ void vxSoundWorld::UnPause( void ) {
 				continue;
 			}
 
-			chan->Resume();
+			Sys_EnterCriticalSection( CRITICAL_SECTION_ONE );
+			if ( chan->sourceVoice ) {
+				chan->sourceVoice->Start( 0 );
+			}
+			if ( chan->stream ) {
+				chan->stream->Resume();
+			}
+			Sys_LeaveCriticalSection( CRITICAL_SECTION_ONE );
 		}
 	}
 }
@@ -1875,7 +1857,7 @@ void	vxSoundWorld::FadeSoundClasses( const int soundClass, const float to, const
 		// if we are recording an AVI demo, don't use hardware time
 		start44kHz = lastAVI44kHz + MIXBUFFER_SAMPLES;
 	} else {
-		start44kHz = soundSystemLocal.GetHardwareTime() + MIXBUFFER_SAMPLES;
+		start44kHz = soundSystemLocal.GetCurrent44kHzTime() + MIXBUFFER_SAMPLES;
 	}
 
 	// fade it

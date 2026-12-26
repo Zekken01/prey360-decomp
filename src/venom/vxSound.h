@@ -285,8 +285,6 @@ public:
 	void				Stop( void );											// 0x8241BBA0
 	void				CreateVoice( void );									// 0x8241AA48
 	void				Update( void );											// 0x8241AC68: notices when the voice has finished and reads its peak meter
-	void				Pause( void );
-	void				Resume( void );
 	void				ReleaseVoice( void );
 	int					GatherChannelSamples( int sampleOffset44k, int sampleCount44k, float *dest ) const;
 
@@ -557,9 +555,8 @@ public:
 	virtual soundSubtitleList_t *GetSubtitleList( int subIndex );				// 0x824157B0
 	virtual const char *	GetSubNameFromIndex( int subIndex );				// 0x824157A0
 
-	static int				GetCurrent44kHzTime( void );					// 0x82415F10
+	int						GetCurrent44kHzTime( void ) const;				// 0x82415F10: only its second branch; the linker puts the first into the callers
 	// the time the sound hardware is at (name UNVERIFIED)
-	int						GetHardwareTime( void ) const { return snd_audio_hw ? CurrentSoundTime : GetCurrent44kHzTime(); }
 	float					dB2Scale( const float val ) const;					// 0x82415E50
 	int						SamplesToMilliseconds( int samples ) const;			// 0x82415870
 	int						MillisecondsToSamples( int ms ) const;				// 0x82415868

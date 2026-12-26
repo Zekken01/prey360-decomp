@@ -134,6 +134,16 @@ void RandomizeStack( void ) {
 }
 
 /*
+================
+ToggleHelp_f
+HUMANHEAD: written from the Mac binary
+================
+*/
+void ToggleHelp_f( const idCmdArgs &args ) {
+	sessLocal.ToggleHelp();
+}
+
+/*
 ===============
 idSessionLocal::SetDeathwalkMapForMap
 
@@ -1220,16 +1230,6 @@ static void Session_ReloadTexture_f( const idCmdArgs &args ) {
 	}
 }
 #endif
-
-/*
-================
-ToggleHelp_f
-HUMANHEAD: written from the Mac binary
-================
-*/
-void ToggleHelp_f( const idCmdArgs &args ) {
-	sessLocal.ToggleHelp();
-}
 
 #ifndef _XENON	// XENON: no demo commands
 /*
@@ -5385,22 +5385,6 @@ void idSessionLocal::CDKeysAuthReply( bool valid, const char *auth_msg ) {
 
 /*
 ===============
-idSessionLocal::ToggleHelp
-HUMANHEAD: written from the Mac binary
-===============
-*/
-void idSessionLocal::ToggleHelp( void ) {
-	if ( guiHelp ) {
-		if ( !guiActive ) {
-			SetHelp( true );
-		} else if ( guiActive == guiHelp ) {
-			SetHelp( false );
-		}
-	}
-}
-
-/*
-===============
 idSessionLocal::HandleHelpMenuCommands
 HUMANHEAD: written from the Mac binary; same command forms as HandleMainMenuCommands
 ===============
@@ -5488,6 +5472,22 @@ void idSessionLocal::SetHelp( bool help ) {
 		SetGUI( NULL, NULL );
 		if ( sw && sw->IsPaused() ) {
 			sw->UnPause();
+		}
+	}
+}
+
+/*
+===============
+idSessionLocal::ToggleHelp
+HUMANHEAD: written from the Mac binary
+===============
+*/
+void idSessionLocal::ToggleHelp( void ) {
+	if ( guiHelp ) {
+		if ( !guiActive ) {
+			SetHelp( true );
+		} else if ( guiActive == guiHelp ) {
+			SetHelp( false );
 		}
 	}
 }
@@ -7340,21 +7340,6 @@ BOOL vxPlayerList::CheckTalking( char player ) {
 
 /*
 ===========
-vxPlayerList::SetScore
-===========
-*/
-void vxPlayerList::SetScore( const char *name, int score, int numDeaths ) {
-	for ( int i = 0; i < numPlayers; i++ ) {
-		if ( names[i] == name ) {
-			scores[i] = score;
-			deaths[i] = numDeaths;
-			return;
-		}
-	}
-}
-
-/*
-===========
 vxPlayerList::ShowFeedbackReview
 ===========
 */
@@ -7390,6 +7375,21 @@ void vxPlayerList::ShowDisplayGamerCard( int row ) {
 		controller = 0;
 	}
 	XShowGamerCardUI( controller, displayXuids[row] );
+}
+
+/*
+===========
+vxPlayerList::SetScore
+===========
+*/
+void vxPlayerList::SetScore( const char *name, int score, int numDeaths ) {
+	for ( int i = 0; i < numPlayers; i++ ) {
+		if ( names[i] == name ) {
+			scores[i] = score;
+			deaths[i] = numDeaths;
+			return;
+		}
+	}
 }
 
 /*

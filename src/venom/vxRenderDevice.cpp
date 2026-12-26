@@ -796,7 +796,7 @@ void vxRenderDevice::ApplyGamma( float unused ) {
 		if ( gamma == 1.0f ) {
 			inf = ( j << 8 ) | j;
 		} else {
-			inf = 0xffff * (float)pow( j / 255.0f, 1.0f / gamma ) + 0.5f;
+			inf = 0xffff * idMath::Pow( j / 255.0f, 1.0f / gamma ) + 0.5f;
 		}
 		if ( inf < 0 ) {
 			inf = 0;
@@ -873,6 +873,20 @@ void vxRenderDevice::StartVideoTexture( const char *first, const char *second ) 
 	videoTexture->stopped = true;
 	globalImages->cinematicImage->externalTexture = true;
 	globalImages->cinematicImage->texture = videoTexture->texture;
+}
+
+void vxRenderDevice::StopVideoTexture( void ) {
+	if ( videoTexture ) {
+		delete videoTexture;
+		videoTexture = NULL;
+		backEndCache.vertexShader = NULL;
+		globalImages->cinematicImage->texture = NULL;
+		backEndCache.pixelShader = NULL;
+		SetFixedVertexShader();
+		SetFixedPixelShader();
+		backEndCache.vertexDecl = NULL;
+		SetVertexDecl();
+	}
 }
 
 /*
@@ -4005,6 +4019,36 @@ bool vxRenderDevice::DrawVideoFrame( IXMediaXmvPlayer *player ) {
 
 /*
 ================
+vxRenderDevice::CloseVideo
+
+The player changes the device's state behind the caches, so everything is set again.
+================
+*/
+void vxRenderDevice::CloseVideo( IXMediaXmvPlayer *player ) {
+	int i;
+
+	player->Release();
+	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
+		renderDevice.device->SetRenderState( allRenderStates[i], renderDevice.renderStates[allRenderStates[i]] );
+	}
+	for ( i = 0; i < 8; i++ ) {
+		renderDevice.device->SetTexture( i, NULL );
+		backEndCache.boundTextures[i] = NULL;
+	}
+	backEndCache.vertexShader = (D3DVertexShader *)-1;
+	backEndCache.pixelShader = (D3DPixelShader *)-1;
+	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
+	renderDevice.currentVertexBuffer = NULL;
+	renderDevice.currentIndexBuffer = NULL;
+	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
+	renderDevice.device->SetIndices( NULL );
+	renderDevice.SetFixedVertexShader();
+	renderDevice.SetFixedPixelShader();
+	renderDevice.SetVertexDecl();
+}
+
+/*
+================
 vxRenderDevice::PlayVideo
 
 Plays a video to its end, until a button is pressed (once it has run for skipTime seconds). The
@@ -4052,36 +4096,6 @@ void vxRenderDevice::PlayVideo( const char *path, int unused, float skipTime, bo
 
 /*
 ================
-vxRenderDevice::CloseVideo
-
-The player changes the device's state behind the caches, so everything is set again.
-================
-*/
-void vxRenderDevice::CloseVideo( IXMediaXmvPlayer *player ) {
-	int i;
-
-	player->Release();
-	for ( i = 0; i < sizeof( allRenderStates ) / sizeof( allRenderStates[0] ); i++ ) {
-		renderDevice.device->SetRenderState( allRenderStates[i], renderDevice.renderStates[allRenderStates[i]] );
-	}
-	for ( i = 0; i < 8; i++ ) {
-		renderDevice.device->SetTexture( i, NULL );
-		backEndCache.boundTextures[i] = NULL;
-	}
-	backEndCache.vertexShader = (D3DVertexShader *)-1;
-	backEndCache.pixelShader = (D3DPixelShader *)-1;
-	backEndCache.vertexDecl = (D3DVertexDeclaration *)-1;
-	renderDevice.currentVertexBuffer = NULL;
-	renderDevice.currentIndexBuffer = NULL;
-	renderDevice.device->SetStreamSource( 0, NULL, 0, 0 );
-	renderDevice.device->SetIndices( NULL );
-	renderDevice.SetFixedVertexShader();
-	renderDevice.SetFixedPixelShader();
-	renderDevice.SetVertexDecl();
-}
-
-/*
-================
 vxRenderDevice::DrawQuad
 
 The quad buffer in back buffer coordinates.
@@ -4105,8 +4119,8 @@ void vxRenderDevice::DrawQuad( void ) {
 }
 
 void vxRenderDevice::SelectVideoTexture( int index ) {
-	videoTexture->current = index;
-	videoTexture->stopped = false;
+	GetVideoTexture()->current = index;
+	GetVideoTexture()->stopped = false;
 }
 
 /*
@@ -4309,20 +4323,6 @@ void vxVideoTexture::Draw( int unused ) {
 		backBuffer->Release();
 		renderDevice.SetRenderState( D3DRS_MULTISAMPLEANTIALIAS, renderSettings.multisample );
 	} while ( 0 );
-}
-
-void vxRenderDevice::StopVideoTexture( void ) {
-	if ( videoTexture ) {
-		delete videoTexture;
-		videoTexture = NULL;
-		backEndCache.vertexShader = NULL;
-		globalImages->cinematicImage->texture = NULL;
-		backEndCache.pixelShader = NULL;
-		SetFixedVertexShader();
-		SetFixedPixelShader();
-		backEndCache.vertexDecl = NULL;
-		SetVertexDecl();
-	}
 }
 
 /*
