@@ -4686,11 +4686,9 @@ idMultiplayerGame::Precache
 void idMultiplayerGame::Precache( void ) {
 	int			i;
 
-#ifndef _XENON
 	if ( !gameLocal.isMultiplayer ) {
 		return;
 	}
-#endif
 #if HUMANHEAD	// HUMANHEAD pdm: removed hardcoded name, cached MP specific version
 #ifdef _XENON
 	idDict *playerDef = const_cast<idDict *>( gameLocal.FindEntityDefDict( GAME_PLAYERDEFNAME_MP, false ) );
