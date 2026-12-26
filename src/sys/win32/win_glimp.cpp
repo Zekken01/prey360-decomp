@@ -114,10 +114,41 @@ void GLimp_DeactivateContext( void ) {
 /*
 ===================
 GLimp_RenderThreadWrapper
-
-XENON: not static in retail (kept there with no caller)
 ===================
 */
-void GLimp_RenderThreadWrapper( void ) {
+static void GLimp_RenderThreadWrapper( void ) {
 	win32.glimpRenderThread();
+}
+
+/*
+=======================
+GLimp_SpawnRenderThread
+
+INFERRED: id's code without the check for a second processor, which needs GetSystemInfo (not in the XDK). Nothing calls it and retail
+does not have it, but retail keeps the function above, whose address only this one takes.
+=======================
+*/
+bool GLimp_SpawnRenderThread( void (*function)( void ) ) {
+	// create the IPC elements
+	win32.renderCommandsEvent = CreateEvent( NULL, TRUE, FALSE, NULL );
+	win32.renderCompletedEvent = CreateEvent( NULL, TRUE, FALSE, NULL );
+	win32.renderActiveEvent = CreateEvent( NULL, TRUE, FALSE, NULL );
+
+	win32.glimpRenderThread = function;
+
+	win32.renderThreadHandle = CreateThread(
+	   NULL,	// LPSECURITY_ATTRIBUTES lpsa,
+	   0,		// DWORD cbStack,
+	   (LPTHREAD_START_ROUTINE)GLimp_RenderThreadWrapper,	// LPTHREAD_START_ROUTINE lpStartAddr,
+	   0,			// LPVOID lpvThreadParm,
+	   0,			//   DWORD fdwCreate,
+	   &win32.renderThreadId );
+
+	if ( !win32.renderThreadHandle ) {
+		common->Error( "GLimp_SpawnRenderThread: failed" );
+	}
+
+	SetThreadPriority( win32.renderThreadHandle, THREAD_PRIORITY_ABOVE_NORMAL );
+
+	return true;
 }
