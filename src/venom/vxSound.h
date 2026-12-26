@@ -140,6 +140,7 @@ class idAudioHardware {
 public:
 	static idAudioHardware *Alloc();
 
+						idAudioHardware( void ) {}		// a guess: the derived constructor stands a round of the linker later than without it
 	virtual				~idAudioHardware();
 	virtual bool		Initialize( void ) = 0;
 	virtual bool		Lock( void **pDSLockedBuffer, ulong *dwDSLockedBufferSize ) = 0;
