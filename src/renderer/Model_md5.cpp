@@ -425,7 +425,8 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 
 	tris.SetNum( count * 3 );
 	numTris = count;
-	for( i = 0; i < count; i++ ) {
+	// XENON: this loop and the last one have a counter of their own, inferred from the operand order of the weight index
+	for( int i = 0; i < count; i++ ) {
 		parser.ExpectTokenString( "tri" );
 		parser.ParseInt();
 
@@ -499,7 +500,7 @@ void idMD5Mesh::ParseMesh( idLexer &parser, int numJoints, const idJointMat *joi
 	// silhouette edge connectivity and normal / tangent generation information
 	//
 	idDrawVert *verts = (idDrawVert *) _alloca16( texCoords.Num() * sizeof( idDrawVert ) );
-	for ( i = 0; i < texCoords.Num(); i++ ) {
+	for ( int i = 0; i < texCoords.Num(); i++ ) {
 		verts[i].Clear();
 		verts[i].st = texCoords[i];
 	}
