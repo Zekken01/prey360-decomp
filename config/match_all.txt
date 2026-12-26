@@ -14357,6 +14357,7 @@ MASKED 828dcb00    384 ?SetupTranslationHeartPlanes@idCollisionModelManagerLocal
 MASKED 828dcc80    732 ?TranslateVertexThroughTrmPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_trmPolygon_s@@PAUcm_polygon_s@@PAUcm_vertex_s@@AAVidVec3@@AAVidPluecker@@@Z
 MASKED 828dcf60    796 ?TranslatePointThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmVertex_s@@@Z
 MASKED 828dd280    720 ?TranslateTrmVertexThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmVertex_s@@H@Z
+MASKED 828dd550   2140 ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 MASKED 828df9b8    492 ?PointFurthestFromPlane@idCollisionModelManagerLocal@@AAAHPBUcm_traceWork_s@@ABVidVec3@@ABVidPlane@@MAAM3@Z
 MASKED 828dfba8    540 ?RotatePointThroughPlane@idCollisionModelManagerLocal@@AAAHPBUcm_traceWork_s@@ABVidVec3@@ABVidPlane@@MMAAM@Z
 MASKED 828dfdc8    700 ?EdgeFurthestFromEdge@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidPluecker@@ABVidVec3@@2AAM3@Z
@@ -14367,6 +14368,7 @@ MASKED 828e0628    832 ?RotatePointThroughEpsilonPlane@idCollisionModelManagerLo
 MASKED 828e0968   1044 ?CollisionBetweenEdgeBounds@idCollisionModelManagerLocal@@AAAHPAUcm_traceWork_s@@ABVidVec3@@111MAAV3@2@Z
 MASKED 828e0d80   1008 ?RotateVertexThroughTrmPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_trmPolygon_s@@PAUcm_polygon_s@@PAUcm_vertex_s@@AAVidVec3@@@Z
 MASKED 828e1170    952 ?RotateTrmVertexThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmVertex_s@@H@Z
+MASKED 828e1dd0   8276 ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 MASKED 828e3e28    516 ?Rotation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@ABVidRotation@@PBVidTraceModel@@ABVidMat3@@HH14@Z
 MASKED 828e4070    528 ?PointContents@idCollisionModelManagerLocal@@AAAHVidVec3@@H@Z
 MASKED 828e4428   3416 ?ContentsTrm@idCollisionModelManagerLocal@@AAAHPAUtrace_s@@ABVidVec3@@PBVidTraceModel@@ABVidMat3@@HH13@Z
@@ -25255,7 +25257,6 @@ NONE   -           196 ?RotatePoint@idRotation@@QBAXAAVidVec3@@@Z
 NONE   -            20 ?RotateSelf@idBounds@@QAAAAV1@ABVidMat3@@@Z
 NONE   -          2216 ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 NONE   -          2116 ?RotateTrmThroughPolygon@idCollisionModelManagerLocal@@AAA_NPAUcm_traceWork_s@@PAUcm_polygon_s@@@Z
-NONE   -          8276 ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 NONE   -            96 ?RunningEvent@idInterpreter@@QAA_NPAVidEntity@@PBVidEventDef@@@Z
 NONE   -            40 ?RunningEvent@idThread@@SA_NPAVidEntity@@PBVidEventDef@@@Z
 NONE   -           660 ?SCR_DrawAsyncStats@@YAMM@Z
@@ -25929,7 +25930,6 @@ NONE   -           108 ?Translate@idClipModel@@QAAXABVidVec3@@@Z
 NONE   -           164 ?TranslateEdgeThroughEdge@idCollisionModelManagerLocal@@AAAHAAVidVec3@@AAVidPluecker@@1PAM@Z
 NONE   -           104 ?TranslateSelf@idBounds@@QAAAAV1@ABVidVec3@@@Z
 NONE   -           128 ?TranslateText@idSimpleWindow@@QAAXAAVidStr@@@Z
-NONE   -          2140 ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 NONE   -          2704 ?TranslateTrmThroughPolygon@idCollisionModelManagerLocal@@AAA_NPAUcm_traceWork_s@@PAUcm_polygon_s@@@Z
 NONE   -          6744 ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
 NONE   -            76 ?Transpose@idMat3@@QBA?AV1@XZ

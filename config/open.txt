@@ -45,8 +45,6 @@
   25   -1 82749348    54/53    vxRenderDevice.obj           ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
   25   -1 827c8758   168/169   vxPak.obj                    ?PrecacheImage@vxPak@@QAA_NPAVCVenomPakEntry@@@Z
   26   30 82749420    79/79    vxRenderDevice.obj           ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
-  34   23 828dd550   535/535   CollisionModel_translate.obj ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
-  38  179 828e1dd0  2069/2069  CollisionModel_rotate.obj    ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
   39   69 82483d20   693/693   prey_weaponfirecontroller.obj ?DetermineAimAxis@hhWeaponFireController@@UAA?AVidMat3@@ABVidVec3@@ABV2@@Z
   69   -1 828df808   110/108   CollisionModel_rotate.obj    ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
   76   -1 8273fb40   600/598   DeviceContext.obj            ?DrawText@idDeviceContext@@QAAHPBDMHVidVec4@@VidRectangle@@_NH3PAV?$idList@H@@H@Z

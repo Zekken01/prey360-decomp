@@ -2103,11 +2103,9 @@
 828dc708   3 MULTI  RESOLVED ?ServerGetClientTimeSinceLastPacket@idNetworkSystem@@UAAHH@Z
 828dc8b0   3 MULTI  RESOLVED ?ServerSendReliableMessageExcluding@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
 828dc8d0   3 MULTI  RESOLVED ?ServerSendReliableMessage@idNetworkSystem@@UAAXHABVidBitMsg@@@Z
-828dd550   0 NONE   PAIRED   ?TranslateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
 828dddb0   6 NONE   CALLED   ?Translation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@1PBVidTraceModel@@ABVidMat3@@HH13@Z
-828df808   0 NONE   PAIRED   ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
+828df808   6 NONE   CALLED   ?BoundsForRotation@idCollisionModelManagerLocal@@AAAXABVidVec3@@000AAVidBounds@@@Z
 828e1528   0 NONE   PAIRED   ?RotateTrmEdgeThroughPolygon@idCollisionModelManagerLocal@@AAAXPAUcm_traceWork_s@@PAUcm_polygon_s@@PAUcm_trmEdge_s@@@Z
-828e1dd0   0 NONE   PAIRED   ?Rotation180@idCollisionModelManagerLocal@@AAAXPAUtrace_s@@ABVidVec3@@1MM1PBVidTraceModel@@ABVidMat3@@HH13@Z
 828e3e28   3 NONE   RESOLVED ?Rotation@idCollisionModelManagerLocal@@UAAXPAUtrace_s@@ABVidVec3@@ABVidRotation@@PBVidTraceModel@@ABVidMat3@@HH14@Z
 828e7580   9 MULTI  RESOLVED ?InverseFastSelf@idMat3@@QAA_NXZ
 828e76f0  38 MULTI  RESOLVED ?InverseSelf@idMat3@@QAA_NXZ
