@@ -3216,7 +3216,7 @@ void vxRenderDevice::SetModelViewMatrix( const float *m ) {
 	modelViewMatrix[6] *= -1.0f;
 	modelViewMatrix[10] *= -1.0f;
 	modelViewMatrix[14] *= -1.0f;
-	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
+	XMMATRIX transposed = XMMatrixTranspose( m );
 	device->GpuBeginVertexShaderConstantF4( 32, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
 	device->GpuEndVertexShaderConstantF4();
@@ -3231,7 +3231,7 @@ write-combined constants c40-c43.
 ================
 */
 void vxRenderDevice::SetTextureMatrix( const float *m ) {
-	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
+	XMMATRIX transposed = XMMatrixTranspose( m );
 	D3DVECTOR4 *constants;
 
 	device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
