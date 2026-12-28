@@ -839,8 +839,6 @@ What was left was paired by hand and by call graph. `config/pairs.txt` holds tho
   `HandleSaveGameMenuCommand` (9) do not react to where variables are declared.
 - `vxPak::BuildMapList` (9 swapped operands): only the number of `vxPakMap *` locals matters, not which blocks have their own. The counts
   tried between 3 and 68 leave 5 to 28 swaps, the best with 20 locals.
-- `vxRenderDevice::SetTextureMatrix` and `SetModelViewMatrix`: 14 ways to load the matrix; retail forms the three row addresses before the
-  offsets.
 - `vxPak::PrecacheImage`: retail compares the first extension with two pointers; 10 forms of the test give one pointer and a difference.
 - `idRenderWorldLocal::CullLightByPortals`: retail computes the plane distance in double precision; double constants and a double variable still give single-precision code.
 - `idCollisionModelManagerLocal::ChopWindingListWithBrush`: retail steps pointers in the first loop.
@@ -1230,8 +1228,9 @@ What it showed:
   retail, `SetOrtho` and `PlayVideo` get retail's pass, and `d3dx9` is linked in retail's order. `d3d9:shader.obj` still comes one
   place before `d3d9:draw.obj`; that does not follow the places of the functions.
 - `idImageManager::BeginLevelLoad` only sets its flag. The purge loop behind an early `return` still counted as a mention.
-- `SetTextureMatrix` and `SetModelViewMatrix` stand a pass later in retail than their source gives, and retail uses one offset
-  register for two rows. 26 forms of loading, transposing and storing, and 11 inline helpers, do not explain it.
+- `SetTextureMatrix` and `SetModelViewMatrix` are equal with `XMMatrixTranspose( m )`: the float pointer becomes an `XMMATRIX` by implicit
+  conversion. Written out as `XMMATRIX( m )` the rows were merged before all four were loaded. Implicit conversion and a written-out
+  constructor give different code, so wherever an argument is written `Type( x )`, try `x` alone, and the other way round.
 - The function table has no entries for leaf functions, so `tools/moves.py` never showed those at a wrong place.
   `tools/leaforder.py` compares by name and finds them; `-w` moves the ones that another place in the file explains. That took
   the list from 160 to 99. 48 of these still look like a matter of place, 51 call something else than retail's source.
