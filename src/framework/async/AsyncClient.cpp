@@ -2117,18 +2117,20 @@ idAsyncClient::SendVersionCheck
 void idAsyncClient::SendVersionCheck( bool fromMenu ) {
 #ifdef _XENON
 	// XENON: retail's copy is empty. That id's lines stand behind a return is INFERRED: the main menu handler has this function inlined,
-	// and only with these lines compiled its string operands come out in retail's order
+	// and only with code compiled here and in SetPbMenuGuiVars its string operands come out in retail's order. The message itself can not be
+	// among them: with it this function and CheckNewVersion_f would stand a round of the linker later than in retail
 	return;
-#endif
-
+#else
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
+#endif
 
 	if ( updateState != UPDATE_NONE && !fromMenu ) {
 		common->DPrintf( "up-to-date check was already performed\n" );
 		return;
 	}
 
+#ifndef _XENON
 	InitPort();
 	msg.Init( msgBuf, sizeof( msgBuf ) );
 	msg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
@@ -2138,6 +2140,7 @@ void idAsyncClient::SendVersionCheck( bool fromMenu ) {
 	msg.WriteString( cvarSystem->GetCVarString( "si_version" ) );
 	msg.WriteString( cvarSystem->GetCVarString( "com_guid" ) );
 	clientPort.SendPacket( idAsyncNetwork::GetMasterAddress(), msg.GetData(), msg.GetSize() );
+#endif
 
 	common->DPrintf( "sent a version check request\n" );
 

@@ -463,10 +463,11 @@ idSessionLocal::SetPbMenuGuiVars
 ===============
 */
 void idSessionLocal::SetPbMenuGuiVars( void ) {
-#ifndef _XENON	// XENON: empty, no PunkBuster
+#ifdef _XENON
+	return;		// XENON: retail's copy is empty. That id's lines stand behind a return is INFERRED, see idAsyncClient::SendVersionCheck
+#endif
 	guiMainMenu->SetStateString( "gui_cl_punkbuster", isPbClEnabled() ? "1" : "0" );
 	guiMainMenu->SetStateString( "gui_sv_punkbuster", isPbSvEnabled() ? "1" : "0" );
-#endif
 }
 
 /*
