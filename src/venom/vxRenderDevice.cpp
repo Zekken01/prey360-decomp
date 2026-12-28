@@ -3617,8 +3617,12 @@ void vxRenderDevice::SetPixelShader( int index ) {		// 0x82746900
 	backEndCache.pixelShader = renderDevice.pixelShaders[index];
 }
 
+// GetDevice and a name for the converted count give the operand order of RB_ARB2_CustomDrawInteraction, which has this inlined
+// ten times. That the count has a second name is a guess; naming the index or the data instead gives other code
 void vxRenderDevice::SetVertexShaderConstant( int index, const float *data, int count ) {	// 0x8274C358
-	renderDevice.device->SetVertexShaderConstantF( index, data, count );
+	DWORD numVectors = count;
+
+	renderDevice.GetDevice()->SetVertexShaderConstantF( index, data, numVectors );
 }
 
 void vxRenderDevice::SendVertexConstants( int index, int count ) {	// 0x8274C318

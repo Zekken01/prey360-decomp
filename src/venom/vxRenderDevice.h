@@ -576,14 +576,14 @@ named by a material see SetMaterialVertexShader.
 ID_INLINE void vxRenderDevice::SetVertexShaderIndex( int value ) {
 	vertexShaderIndex = value;
 	if ( vertexShaderIndex > 0 ) {
-		BindVertexShader( vertexShaderIndex );
+		BindVertexShader( value );
 	}
 }
 
 ID_INLINE void vxRenderDevice::SetPixelShaderIndex( int value ) {
 	pixelShaderIndex = value;
 	if ( pixelShaderIndex > 0 ) {
-		BindPixelShader( pixelShaderIndex );
+		BindPixelShader( value );
 	}
 }
 
