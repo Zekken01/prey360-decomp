@@ -1399,7 +1399,7 @@ same name. `vxSoundSystem::GetCurrent44kHzTime` is id's one function, though ret
 `build/link/all_ref.exe` is a complete Xbox 360 executable (the linker writes the XEX itself). It links with 308 unresolved names, but no
 function that is left in it uses one. Retail's header gave three more settings: a stack of 1 MB (`/STACK:0x100000,0x100000`), a debug
 directory with the path of its PDB, and the title ID, which stands in the source through `xtitleidbegin.h`. `tools/pehdr.py` prints both
-headers and section tables. It has not been run yet.
+headers and section tables. It boots in Xenia (see "First run" below).
 
 ### More about read-only data (2026-12-26)
 
@@ -1489,4 +1489,10 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - Strings: the level names of `vxStats` (a dropped function mentions them first), `cameraTarget` (first in Cinematic.obj), a name table of 36 bytes at
   0x82068204 that belongs to vxLive. The constant 1.0594631 (a semitone, `vxSoundEmitter`) does not stand where retail has it.
 - Which of several equal copies the linker keeps in Microsoft's libraries changes from build to build.
-- The result has never been run.
+- The XEX header has no title name and version (retail: "Prey", v0.0.0.3); the title ID 545407E0 is there.
+
+### First run (2026-12-28)
+
+- `build/link/all_ref.exe`, copied next to the retail game data as `ours.xex`, boots in Xenia Canary (build 02d2cb5) to the PRESS START screen,
+  the same picture as retail's `default.xex` at the same time. Xenia's log shows the same order of module loads, threads and file lookups.
+- Not tested yet: input, the menus, loading a level, saving.
