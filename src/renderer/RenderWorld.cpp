@@ -769,6 +769,17 @@ void idRenderWorldLocal::RemoveDecals( qhandle_t entityHandle ) {
 
 /*
 ====================
+SetRenderView
+
+Sets the current view so any calls to the render world will use the correct parms.
+====================
+*/
+void idRenderWorldLocal::SetRenderView( const renderView_t *renderView ) {
+	tr.primaryRenderView = *renderView;
+}
+
+/*
+====================
 RenderScene
 
 Draw a 3D view into a part of the window, then return
@@ -1021,17 +1032,6 @@ int idRenderWorldLocal::PointInArea( const idVec3 &point ) const {
 	}
 	
 	return -1;
-}
-
-/*
-====================
-SetRenderView
-
-Sets the current view so any calls to the render world will use the correct parms.
-====================
-*/
-void idRenderWorldLocal::SetRenderView( const renderView_t *renderView ) {
-	tr.primaryRenderView = *renderView;
 }
 
 /*
