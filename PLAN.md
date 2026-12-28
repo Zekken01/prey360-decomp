@@ -1483,6 +1483,8 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - Finding: the order of the last sums depends on how many temporaries the compiler numbered in the whole function, including code that
   disappears later. Measured with dead statements (for testing only): the pattern repeats about every 204 of them. Inline Direct3D
   `SetRenderState` (a large switch), `HRESULT` tests, folded `switch`es and extra accessors cost many temporaries.
+- `DrawStretchPic`: the seed without a name and `const idVec3 &offset = spline.GetValue( splineOffset )`, both as in the Windows version,
+  take it from 7+47 to 7+43 in a whole-program link (local branch `backup/w11-drawstretchpic` in the w11 copy, not verified by a full build).
 - `R_CreateShadowVolume` (0+1) becomes equal when an otherwise unused field of `newTri` is read between `R_AllocStaticTriSurf()` and the
   store to `numIndexes`. That was filler and is not kept; a real reference to such a field is probably missing there.
 
