@@ -274,7 +274,7 @@ void vxRenderDevice::CreateDevice( void ) {
 	unknown00 = 1;
 	depthBias = 0.0f;
 	slopeScaleDepthBias = 0.0f;
-	unknown04 = 0;
+	d3d = NULL;
 	device = NULL;
 	vertexDecl = NULL;
 	unknownDecl5CC = NULL;
@@ -427,7 +427,7 @@ void vxRenderDevice::CreateDevice( void ) {
 	sprintf( renderSettings.description, "Render States:\nEngine Managed : %i\nStencil Testing : %i", !renderSettings.unmanagedStates, renderSettings.stencilTesting );
 	renderSettings.unknown38 = 1;
 	renderSettings.fillMode = D3DFILL_SOLID;
-	unknown04 = 1;
+	d3d = Direct3DCreate9( D3D_SDK_VERSION );
 
 	XVIDEO_MODE mode;
 	XGetVideoMode( &mode );
@@ -748,7 +748,10 @@ void vxRenderDevice::Shutdown( void ) {
 		device->Release();
 	}
 	device = NULL;
-	unknown04 = 0;
+	if ( d3d ) {
+		d3d->Release();
+	}
+	d3d = NULL;
 	unknown00 = 0;
 	common->Printf( "----------------------------\nEngine Exit Memory Settings:\n----------------------------\nVertex Buffer Mem : %i\nIndex Buffer Mem : %i\nTexture Memory : %i",
 		vertexStreamMemory, indexStreamMemory, textureMemory );
@@ -1358,6 +1361,7 @@ void vxRenderDevice::SetBuffer( int buffer ) {
 		xenonClearColor = 0;
 	}
 	device->Clear( 0, NULL, D3DCLEAR_TARGET, xenonClearColor, 1.0f, 1 );
+	device->BeginScene();
 	ApplyGamma( 1.0f );
 
 	device->GpuOwnPixelShaderConstantF( 12, 20 );
@@ -1407,6 +1411,7 @@ void vxRenderDevice::Present( void ) {
 	device->GpuDisownVertexShaderConstantF( 32, 4 );
 	device->GpuDisownVertexShaderConstantF( 28, 4 );
 	device->GpuDisownPixelShaderConstantF( 12, 20 );
+	device->EndScene();
 	if ( !unknown5D0 ) {
 		device->Present( NULL, NULL, NULL, NULL );
 	} else {
@@ -3202,6 +3207,7 @@ void vxRenderDevice::SetModelViewMatrix( const float *m ) {
 	XMMATRIX transposed = XMMatrixTranspose( XMMATRIX( m ) );
 	device->GpuBeginVertexShaderConstantF4( 32, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
+	device->GpuEndVertexShaderConstantF4();
 }
 
 /*
@@ -3218,6 +3224,7 @@ void vxRenderDevice::SetTextureMatrix( const float *m ) {
 
 	device->GpuBeginVertexShaderConstantF4( 40, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, transposed );
+	device->GpuEndVertexShaderConstantF4();
 }
 
 /*
@@ -3657,6 +3664,7 @@ void vxRenderDevice::SetWorldViewProjection( const float *m ) {
 
 	device->GpuBeginVertexShaderConstantF4( 28, &constants, 4 );
 	XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, XMMATRIX( m ) );
+	device->GpuEndVertexShaderConstantF4();
 }
 
 /*
@@ -3676,6 +3684,7 @@ void vxRenderDevice::ApplyTransforms( void ) {
 		D3DVECTOR4 *constants;
 		device->GpuBeginVertexShaderConstantF4( 28, &constants, 4 );
 		XMStoreFloat4x4A( (XMFLOAT4X4A *)constants, m );
+		device->GpuEndVertexShaderConstantF4();
 	}
 	if ( texGenDirty ) {
 		BOOL enable = texGenEnabled[0][0] || texGenEnabled[0][1] || texGenEnabled[0][2] || texGenEnabled[0][3] ||

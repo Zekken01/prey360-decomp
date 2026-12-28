@@ -382,7 +382,7 @@ public:
 	bool				ReleaseThreadOwnership( int owner );	// 0x82748370. UNVERIFIED name
 
 	int					unknown00;							// UNKNOWN, PurgeImage unbinds the textures when set
-	int					unknown04;							// UNKNOWN
+	Direct3D *			d3d;								// 0x04: Direct3DCreate9 returns (Direct3D *)1. Name UNVERIFIED
 	D3DDevice *			device;								// 0x08
 	void *				currentVertexBuffer;				// 0x0C: UNVERIFIED, cleared with the stream source
 	void *				currentIndexBuffer;					// 0x10: UNVERIFIED, cleared with the indices
