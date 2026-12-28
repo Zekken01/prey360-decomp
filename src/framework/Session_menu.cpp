@@ -67,6 +67,31 @@ idCVar	idSessionLocal::gui_configServerRate( "gui_configServerRate", "0", CVAR_G
 
 /*
 ==============
+WideToChar
+
+XENON: name UNVERIFIED
+==============
+*/
+char *WideToChar( char *dest, const WCHAR *src ) {		// 0x827F4370
+	int i = -1;
+	do {
+		i++;
+		dest[i] = (char)src[i];
+	} while ( dest[i] );
+	return dest;
+}
+
+/*
+==============
+idSessionLocal::GetActiveMenu
+==============
+*/
+idUserInterface *idSessionLocal::GetActiveMenu( void ) {
+	return guiActive;
+}
+
+/*
+==============
 idSessionLocal::StartMainMenu
 ==============
 */
@@ -438,8 +463,10 @@ idSessionLocal::SetPbMenuGuiVars
 ===============
 */
 void idSessionLocal::SetPbMenuGuiVars( void ) {
+#ifndef _XENON	// XENON: empty, no PunkBuster
 	guiMainMenu->SetStateString( "gui_cl_punkbuster", isPbClEnabled() ? "1" : "0" );
 	guiMainMenu->SetStateString( "gui_sv_punkbuster", isPbSvEnabled() ? "1" : "0" );
+#endif
 }
 
 /*
@@ -503,9 +530,7 @@ void idSessionLocal::SetMainMenuGuiVars( void ) {
 	guiMainMenu->SetStateBool( "hasrecentsave", !( GetLastSave() == "" ) );
 	// HUMANHEAD END
 
-#ifndef _XENON
 	SetPbMenuGuiVars();
-#endif
 }
 
 #ifdef _XENON
@@ -565,31 +590,6 @@ static int			xenonLoadTestMap = 0;		// 0x82E81D80
 static int			xenonLoadTestString = 0;	// 0x82E81D84
 static int			xenonLoadTestCategory = 0;	// 0x82E81D88
 void *				xenonAutosaveBuffer = NULL;	// 0x82E81D8C
-
-/*
-==============
-WideToChar
-
-XENON: name UNVERIFIED
-==============
-*/
-char *WideToChar( char *dest, const WCHAR *src ) {		// 0x827F4370
-	int i = -1;
-	do {
-		i++;
-		dest[i] = (char)src[i];
-	} while ( dest[i] );
-	return dest;
-}
-
-/*
-==============
-idSessionLocal::GetActiveMenu
-==============
-*/
-idUserInterface *idSessionLocal::GetActiveMenu( void ) {
-	return guiActive;
-}
 
 /*
 ==============
