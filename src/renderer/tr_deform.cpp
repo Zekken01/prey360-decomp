@@ -890,7 +890,7 @@ HUMANHEAD: normalize that leaves a zero vector alone
 =====================
 */
 #ifdef _XENON
-static ID_INLINE void R_BeamNormalize( idVec3 &v ) {
+ID_INLINE void R_BeamNormalize( idVec3 &v ) {
 	v.Normalize();
 }
 #else
