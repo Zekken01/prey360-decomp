@@ -1614,8 +1614,6 @@
 82746f18   0 NONE   RESOLVED ?IdentityMatrix@vxRenderDevice@@QAAXPAM@Z
 82747010   2 MULTI  RESOLVED ?FreeVertexDecls@vxRenderDevice@@QAAXXZ
 82748340   2 MULTI  RESOLVED ?DepthRangeWeapon@vxRenderDevice@@QAAXXZ
-82749348  21 NONE   CALLED   ?SetTextureMatrix@vxRenderDevice@@QAAXPBM@Z
-82749420   8 NONE   CALLED   ?SetModelViewMatrix@vxRenderDevice@@QAAXPBM@Z
 82749560   0 ?      PAIRED   ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
 82749b30   0 ?      PAIRED   ?MipLevels@vxRenderDevice@@QAAHPBVidImage@@HH@Z
 8274bff8  29 NONE   CALLED   ?DrawRotatedQuad@vxRenderDevice@@QAAXMMMMM_NK@Z
