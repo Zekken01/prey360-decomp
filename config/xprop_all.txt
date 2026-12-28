@@ -1631,7 +1631,6 @@
 82776728   3 MULTI  RESOLVED ?GetRenderEntity@idRenderEntityLocal@@UAAXPAUrenderEntity_s@@@Z
 82776730   3 MULTI  RESOLVED ?UpdateRenderEntity@idRenderEntityLocal@@UAAXPBUrenderEntity_s@@_N@Z
 82776738   3 MULTI  RESOLVED ?FreeRenderEntity@idRenderEntityLocal@@UAAXXZ
-82777378   3 NONE   CALLED   ?CreateOverlay@idRenderModelOverlay@@QAAXPBVidDeclSkin@@PBVidMaterial@@PBVidRenderModel@@QBVidPlane@@1@Z
 82778328   0 ?      PAIRED   ??0ProfileScopeCategory@@QAA@PBDH@Z
 827783d0   3 MULTI  RESOLVED ?DefaultModel@idRenderModelManagerLocal@@UAAPAVidRenderModel@@XZ
 82778d30   0 ?      PAIRED   ?StartReadingDemo@idUserInterfaceManagerLocal@@QAAXPAVidDemoFile@@@Z
