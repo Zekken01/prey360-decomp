@@ -6,7 +6,9 @@
 or, for the uncommitted state of the tree:  python tools/wholelink.py <name>
 
 Two minutes per link, several at once. For questions of order: calls that leave no code, places of definitions, objects that retail links without
-a trace. A source file that is not in config/files_*.txt is added to the link. A changed header only reaches the files that are named (also=).
+a trace. A source file that is not in config/files_*.txt is added to the link. A changed header only reaches the files that are named (also=);
+these are then compiled without the precompiled header, which moves many functions and changes some. Judge the code only, and only beside a
+link whose header has nothing but one more empty line.
 Each link stays as build/wl/<name>/t.pe and t.map for the other tools (codealign.py, rdiff.py, sidelist.py take it as link base).
 """
 import glob, os, re, shutil, subprocess, sys
@@ -46,7 +48,7 @@ def one(name, subs, also=()):
 
     def comp(s):
         o = os.path.abspath(d + '/' + s.replace('/', '_') + '.obj'); lib = 'src/idLib' in s
-        fl = [x.replace(ROOT + os.sep + 'src', os.path.abspath(d + '/src')) for x in cc.FLAGS] + cc.pch_flags(d + '/' + s, lib)
+        fl = [x.replace(ROOT + os.sep + 'src', os.path.abspath(d + '/src')) for x in cc.FLAGS] + ([] if any(f.endswith('.h') for f in subs) else cc.pch_flags(d + '/' + s, lib))   # it is made from this tree's headers
         rc, txt = xdk.run('cl', fl + (['/D__IDLIB__'] if lib else []) + ['/Fo' + o, os.path.abspath(d + '/' + s)], cwd=ROOT, timeout=600)
         return 'ERR ' + ' / '.join([l for l in txt.split('\n') if 'error' in l][:3])[-400:] if rc else o
     with ThreadPoolExecutor(8) as ex: objs = list(ex.map(comp, todo))
