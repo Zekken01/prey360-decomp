@@ -5,7 +5,7 @@ const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 _
 field              8274ba00    236 ?DrawQuad@vxRenderDevice@@QAAXXZ  +48 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
 field              8274bf00    244 ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ  +4c ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
 call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
-string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +438 b'venom_enumSaveGames_check2' retail b'ageScanComplete'
+string             827b7fa0   1560 ?Trace@idAASFileLocal@@UBA_NAAUaasTrace_s@@ABVidVec3@@1@Z  +350 b'LoadStorageScanComplete' retail b'borted'
 string             827d49d0   4596 ?ListResults@vxLive@@QAAXXZ  +6dc b'%i' retail b' '
 field              828bf800    624 ?DrawFace@idAASLocal@@ABAXH_NPAVidVec4@@@Z  +1d8 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x3000: retail -32
 call               828cd2a0   1236 ?R_CreateShadowVolumeInFrustum@@YAXPBVidRenderEntityLocal@@PBUsrfTriangles_s@@PBVidRenderLightLocal@@VidVec3@@QBVidPlane@@ABV5@_N@Z  +2a0 ?R_ClipTriangleToLight@@YA_NABVidVec3@@00HQBVidPlane@@@Z placed 827a10d8, retail calls 828ccd88
