@@ -860,6 +860,7 @@ Retail's command does nothing
 ===========
 */
 static void ListMPStats_f( const idCmdArgs &args ) {
+	xenonStats.ListStats();
 }
 
 /*
@@ -1166,4 +1167,15 @@ vxStats::SetPlayerName
 */
 void vxStats::SetPlayerName( const char *name ) {
 	strncpy( playerName, name, sizeof( playerName ) );
+}
+
+/*
+================
+vxStats::ListStats
+
+Empty. Retail has an empty function behind SetPlayerName, so something calls it. That it is the empty console command ListMPStats is INFERRED.
+Name UNVERIFIED
+================
+*/
+void vxStats::ListStats( void ) {
 }
