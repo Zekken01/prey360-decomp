@@ -142,8 +142,7 @@ float				videoSkipTime = 0.0f;	// 0x82E81E0C
 ================
 vxRenderDevice::WriteTGA
 
-Writes a 32-bit image as an uncompressed TGA file, top row first. Nothing calls it here, so our link drops it. Retail keeps it, so it has
-a call that never runs. Where is UNKNOWN.
+Writes a 32-bit image as an uncompressed TGA file, top row first. Its only call never runs, see DumpTexture.
 ================
 */
 typedef struct {
@@ -2954,7 +2953,7 @@ int vxRenderDevice::BitsForFormat( D3DFORMAT format ) {
 ================
 vxRenderDevice::IsCompressedFormat
 
-Retail has a call of this too that leaves no code. Where is UNKNOWN.
+Its only call never runs, see DumpTexture. Name UNVERIFIED
 ================
 */
 BOOL vxRenderDevice::IsCompressedFormat( int format ) {
@@ -3108,6 +3107,18 @@ void vxRenderDevice::DumpTexture( idStr path, idImage *image ) {
 	image->imgName.ExtractFileName( name );
 	sprintf( fileName, "%s%s.dds", path.c_str(), name.c_str() );
 	D3DXSaveTextureToFile( fileName, D3DXIFF_DDS, image->texture, NULL );
+	return;
+
+	// XENON: INFERRED. Retail keeps WriteTGA and IsCompressedFormat, so something calls them without leaving code. WriteTGA takes what a locked
+	// texture gives. DumpCubeTexture can not be the caller, it stands too early; UploadTexture could be as well. What it looked like is a guess
+	D3DSURFACE_DESC desc;
+	( (D3DTexture *)image->texture )->GetLevelDesc( 0, &desc );
+	if ( !IsCompressedFormat( desc.Format ) ) {
+		D3DLOCKED_RECT rect;
+		( (D3DTexture *)image->texture )->LockRect( 0, &rect, NULL, 0 );
+		WriteTGA( fileName, desc.Width, desc.Height, 4, rect.Pitch, (const byte *)rect.pBits );
+		( (D3DTexture *)image->texture )->UnlockRect( 0 );
+	}
 }
 
 void vxRenderDevice::CreateVertexDecls( void ) {
