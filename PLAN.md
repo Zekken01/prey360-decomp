@@ -1465,6 +1465,14 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - Retail holds data of files that have no code there: the variables of `preyengine/lwo_export.cpp` behind `tr_hhdeform`.
 - `tools/datacheck.py` compares the contents of the initialised data word by word.
 
+### `RB_STD_T_RenderShaderPasses` and the vertex constant setter (2026-12-28)
+
+- Its last differences sit in the loop over `vertexParms`, where `SetVertexShaderConstant( 18 + i, parm, 1 )` is inlined. With
+  `device->SetVertexShaderConstantF( ... )` in the setter, the form of the pixel setter, the function goes from 13+55 (one instruction too many)
+  to 6+2 at the right length. The same form costs `RB_ARB2_CustomDrawInteraction` one swapped operand in its own copy of that loop, and that
+  function matches only through `GetDevice()`. Calling `GetDevice()->SetVertexShaderConstantF` directly from the loop does not help (16+55).
+  Under the `device->` form, six loop forms in each of the two functions change nothing for the better. Not applied.
+
 ### Open points for the final image
 
 - Done since the last list: `WriteTGA` (a call behind `return` in `DumpTexture`, inferred), `SetRenderView` (before `RenderScene`), the empty
