@@ -1477,6 +1477,19 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
   `scale * alienOffset.x` where every idVec3 operator gives `x * scale`. Writing the three products out, `Set()`, a named index base, `4 * pass`,
   `index[k] = index[k] + pass * 4` and moving the offset behind the index lines are all worse or equal.
 
+### `TraceTrmThroughNode`, third attempt (2026-12-28)
+
+- 0+26 in a whole-program link. The function and its four inlined tests are id's text line for line (Mac 1.2, Doom 3); nothing is left to put back.
+- `cm_polygon_t *poly = pref->p;` before the inlined `TestTrmInPolygon` turns 0x82903788 to retail's order; one more inline function around
+  the rotation call turns 0x82904040. Both together give retail's pattern there, but other places then differ.
+- The first dot product of the translation (0x82903C50) decides about 90 float registers at once: judge candidates by independent decisions,
+  not by register counts.
+- About 6,500 combinations of prefetch and loop forms (681 different results): best 11 with an unbelievable choice of loop variables, uniform
+  forms 15 to 18. ~55 forms of `IntersectsBounds`, ~45 of `FromLine`/`FromRay`, xboxmath forms of `PlaneSide`/`PlaneDistance`: none closes it.
+- Lead: `RotateTrmEdgeThroughPolygon` with id's own lines (no guessed names) is 0+10 and becomes 0+0 with one more float name in
+  `IntersectsBounds`, while `RotateTrmVertexThroughPolygon` and `CollisionBetweenEdgeBounds` stay equal. A wrong shared inline function could
+  explain both functions; no natural source line for it is known. Scripts: prey360-w4/build/q10.py, z6.py, z1.py.
+
 ### Open points for the final image
 
 - Done since the last list: `WriteTGA` (a call behind `return` in `DumpTexture`, inferred), `SetRenderView` (before `RenderScene`), the empty
