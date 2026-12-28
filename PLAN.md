@@ -1473,6 +1473,10 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
   function matches only through `GetDevice()`. Calling `GetDevice()->SetVertexShaderConstantF` directly from the loop does not help (16+55).
   Under the `device->` form, six loop forms in each of the two functions change nothing for the better. Not applied.
 
+- `idDeviceContext::DrawStretchPic` (7+47 in a whole-program link): what is left sits in the loop over the alien copies. Retail multiplies
+  `scale * alienOffset.x` where every idVec3 operator gives `x * scale`. Writing the three products out, `Set()`, a named index base, `4 * pass`,
+  `index[k] = index[k] + pass * 4` and moving the offset behind the index lines are all worse or equal.
+
 ### Open points for the final image
 
 - Done since the last list: `WriteTGA` (a call behind `return` in `DumpTexture`, inferred), `SetRenderView` (before `RenderScene`), the empty
