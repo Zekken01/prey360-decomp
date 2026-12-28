@@ -1857,9 +1857,7 @@ void idAsyncServer::ProcessConnectMessage( const netadr_t from, const idBitMsg &
 				outMsg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
 				outMsg.WriteString( "srvAuth" );
 				outMsg.WriteLong( ASYNC_PROTOCOL_VERSION );
-#ifndef _XENON
 				outMsg.WriteNetadr( from );
-#endif
 				outMsg.WriteLong( clientId );
 				outMsg.WriteString( guid );	
 				// protocol 1.37 addition

@@ -1892,9 +1892,7 @@ void idAsyncClient::SetupConnection( void ) {
 			msg.WriteShort( CONNECTIONLESS_MESSAGE_ID );
 			msg.WriteString( "clAuth" );
 			msg.WriteLong( ASYNC_PROTOCOL_VERSION );
-#ifndef _XENON
 			msg.WriteNetadr( serverAddress );
-#endif
 			// if we don't have a com_guid, this will request a direct reply from auth with it
 			msg.WriteByte( cvarSystem->GetCVarString( "com_guid" )[0] ? 1 : 0 );
 			// HUMANHEAD: Prey has no XP key

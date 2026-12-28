@@ -204,10 +204,12 @@ idBitMsg::WriteNetadr
 ================
 */
 void idBitMsg::WriteNetadr( const netadr_t adr ) {
+#ifndef _XENON	// XENON: empty. An address is no longer four bytes and a port
 	byte *dataPtr;
 	dataPtr = GetByteSpace( 4 );
 	memcpy( dataPtr, adr.ip, 4 );
 	WriteShort( adr.port );
+#endif
 }
 
 /*
