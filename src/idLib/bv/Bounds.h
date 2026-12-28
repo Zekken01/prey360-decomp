@@ -459,14 +459,14 @@ __forceinline float idBounds::PlaneDistance( const idPlane &plane ) const {
 	__vector4 vPlane = __lvrx( (void *)&plane, 16 );
 	vPlane = __vor( vPlane, __lvlx( (void *)&plane, 0 ) );
 
-	// center and extents, times the plane; that the sum comes before the plane and that every value has its own name is inferred
+	// center and extents, times the plane; that the sum comes before the plane and which values have a name of their own is inferred
 	__vector4 maxPlane = __vmulfp( b1, vPlane );
 	__vector4 center = __vmaddfp( half, sum, pointW );
 	__vector4 d1 = __vmsum4fp( vPlane, center );
-	__vector4 ext = __vnmsubfp( center, vPlane, maxPlane );
+	__vector4 extents = __vnmsubfp( center, vPlane, maxPlane );
 	__vector4 signMask = __vspltisw( -1 );
 	signMask = __vslw( signMask, signMask );
-	__vector4 extents = __vandc( ext, signMask );
+	extents = __vandc( extents, signMask );
 	__vector4 d2 = __vmsum3fp( extents, one );
 
 	__vector4 vZero = __vspltisw( 0 );

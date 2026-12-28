@@ -102,20 +102,21 @@ may extend well past the 0.0 to 1.0 texture range
 =====================
 */
 void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const idMaterial *customShader, const idRenderModel *model, const idPlane localTextureAxis[2], const idMaterial *mtr ) {
-	const modelSurface_t * surf;
 	int i, maxVerts, maxIndexes, surfNum;
+	const srfTriangles_t *stri;	// XENON: one variable for both loops, inferred from the operand order
 	idRenderModelOverlay *overlay = NULL;
 
 	// count up the maximum possible vertices and indexes per surface
 	maxVerts = 0;
 	maxIndexes = 0;
 	for ( surfNum = 0; surfNum < model->NumSurfaces(); surfNum++ ) {
-		surf = model->Surface( surfNum );
-		if ( surf->geometry->numVerts > maxVerts ) {
-			maxVerts = surf->geometry->numVerts;
+		const modelSurface_t *surf = model->Surface( surfNum );
+		stri = surf->geometry;
+		if ( stri->numVerts > maxVerts ) {
+			maxVerts = stri->numVerts;
 		}
-		if ( surf->geometry->numIndexes > maxIndexes ) {
-			maxIndexes = surf->geometry->numIndexes;
+		if ( stri->numIndexes > maxIndexes ) {
+			maxIndexes = stri->numIndexes;
 		}
 	}
 
@@ -125,7 +126,7 @@ void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const id
 
 	// pull out the triangles we need from the base surfaces
 	for ( surfNum = 0; surfNum < model->NumBaseSurfaces(); surfNum++ ) {
-		surf = model->Surface( surfNum );
+		const modelSurface_t *surf = model->Surface( surfNum );
 		float d;
 
 		// HUMANHEAD: the skinned shader decides whether overlays are allowed
@@ -140,7 +141,7 @@ void idRenderModelOverlay::CreateOverlay( const idDeclSkin *customSkin, const id
 			continue;
 		}
 
-		const srfTriangles_t *stri = surf->geometry;
+		stri = surf->geometry;
 
 		// try to cull the whole surface along the first texture axis
 		d = stri->bounds.PlaneDistance( localTextureAxis[0] );
