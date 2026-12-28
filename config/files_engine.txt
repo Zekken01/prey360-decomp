@@ -103,6 +103,7 @@ src/tools/compilers/aas/AASFile.cpp
 src/tools/compilers/aas/AASFileManager.cpp
 src/tools/compilers/aas/AASFile_optimize.cpp
 src/tools/compilers/aas/AASFile_sample.cpp
+src/tools/compilers/aas/AASReach.cpp
 src/ui/BindWindow.cpp
 src/ui/ButtonWindow_hh.cpp
 src/ui/ChoiceWindow.cpp

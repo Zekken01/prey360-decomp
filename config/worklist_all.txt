@@ -74,7 +74,6 @@
    9     72     84 82477530 ??0hhSunbeamFireController@@QAA@XZ
    9     80     92 8215b808 ?InsertParm_Int@hhFuncParmAccessor@@QAAXHH@Z
    9     80    100 828ffd98 ??1idFixedWinding@@UAA@XZ
-   9     84     48 828afcf8 ?WriteNetadr@idBitMsg@@QAAXUnetadr_t@@@Z
    9     88    100 8277d110 ?SetSweptSpline@idSurface_SweptSpline@@QAAXPAV?$idCurve_Spline@VidVec4@@@@@Z
    9    148    132 82725088 ??0hhKeyWindow@@QAA@PAVidUserInterfaceLocal@@@Z
    9    148    132 828fe720 ??0idBindWindow@@QAA@PAVidUserInterfaceLocal@@@Z
@@ -83,6 +82,7 @@
   10     84    104 82740c40 ??0hhCreditWindow@@QAA@PAVidUserInterfaceLocal@@@Z
   10     92     72 82316728 ?GetString@idDict@@QBA_NPBD0PAPBD@Z
   10    180    188 826af0a8 ?Alloc@?$idBlockAlloc@UentityNetEvent_s@@$0CA@@@QAAPAUentityNetEvent_s@@XZ
+  11      4     48 828afcf8 ?WriteNetadr@idBitMsg@@QAAXUnetadr_t@@@Z
   11     72    100 8280e7f8 ?GetInt@idDict@@QBAHPBD0@Z
   11     76     72 8229c940 ??0idToken@@QAA@PBV0@@Z
   11     84    120 82160190 ??1hhTractorBeam@@UAA@XZ
@@ -91,7 +91,6 @@
   12     68    104 82160230 ??1idSpring@@UAA@XZ
   12     76    104 82157bc8 ??1hhSpiritProxy@@UAA@XZ
   12    168    216 82125cc8 ??0idStr@@QAA@PBD@Z
-  12    724    724 82749560 ?WriteTGA@vxRenderDevice@@QAAXVidStr@@HHHHPBE@Z
   13    180    192 82157860 ?Alloc@?$idBlockAlloc@UclipLink_s@@$0EAA@@@QAAPAUclipLink_s@@XZ
   14    132     80 8289fa38 ?GetLastWhiteSpace@idParser@@QBAHAAVidStr@@@Z
   14    204    260 821278e8 ??4?$idList@VidKeyValue@@@@QAAAAV0@ABV0@@Z
