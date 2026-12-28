@@ -105,7 +105,6 @@
 82124e68   1 MULTI  RESOLVED ??_EidFileSystem@@UAAPAXI@Z
 82124e68   3 MULTI  RESOLVED ??_GidFileSystem@@UAAPAXI@Z
 82125460   3 MULTI  RESOLVED ??_GidSessionLocal@@UAAPAXI@Z
-82125b40  15 MULTI  RESOLVED ?swprintf@@YAHPA_WPB_WZZ
 82125b88   3 MULTI  RESOLVED ?ArgCompletion_SaveGame@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82125bc8  12 MULTI  RESOLVED ?ArgCompletion_MapName@idCmdSystem@@SAXABVidCmdArgs@@P6AXPBD@Z@Z
 82125c08   3 MULTI  RESOLVED ??_GidSession@@UAAPAXI@Z
@@ -664,6 +663,18 @@
 82161128 632 MULTI  RESOLVED ?LockedGuiReleased@idEntity@@UAAXPAVhhPlayer@@@Z
 82161128 1245 MULTI  RESOLVED ?_Doraise@exception@std@@MBAXXZ
 82161190   0 NONE   PAIRED   ?Clear@?$hhCycleList@VidVec3@@@@QAAXXZ
+821613d0   2 MULTI  RESOLVED ??_GhhAIWallwalkZone@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhDockingZone@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhGravityZone@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhGravityZoneBase@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhGravityZoneInward@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhGravityZoneSinkhole@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhRemovalVolume@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhShuttleDisconnect@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhShuttleRecharge@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhShuttleSlingshot@@UAAPAXI@Z
+821613d0   2 MULTI  RESOLVED ??_GhhVelocityZone@@UAAPAXI@Z
+821613d0  14 MULTI  RESOLVED ??_GhhZone@@UAAPAXI@Z
 82161430   2 MULTI  RESOLVED ??_GhhPhysics_AI@@UAAPAXI@Z
 82161430   2 MULTI  RESOLVED ??_GhhPhysics_Delta@@UAAPAXI@Z
 82161430   2 MULTI  RESOLVED ??_GhhPhysics_Player@@UAAPAXI@Z
@@ -1193,7 +1204,6 @@
 825b6868   3 MULTI  RESOLVED ?DisableClip@idPhysics_Base@@UAAXXZ
 825b6870   6 MULTI  RESOLVED ?ClipContents@idPhysics_Base@@UBAHPBVidClipModel@@@Z
 825b6878   6 MULTI  RESOLVED ?ClipRotation@idPhysics_Base@@UBAXAAUtrace_s@@ABVidRotation@@PBVidClipModel@@@Z
-825b6888   6 MULTI  RESOLVED ?ClipTranslation@idPhysics_Base@@UBAXAAUtrace_s@@ABVidVec3@@PBVidClipModel@@@Z
 825b6898  36 MULTI  RESOLVED ?GetGravityNormal@idPhysics_Base@@UBAABVidVec3@@XZ
 825b68a0  36 MULTI  RESOLVED ?GetGravity@idPhysics_Base@@UBAABVidVec3@@XZ
 825b68a8  21 MULTI  RESOLVED ?GetAngularVelocity@idPhysics_Base@@UBAABVidVec3@@H@Z
@@ -5424,4 +5434,3 @@
 8293de90   3 MULTI  RESOLVED ??__F?s_voiceDuckFadeTimeOut@vxSoundSystem@@2VidCVar@@A@@YAXXZ
 8293dea8   3 MULTI  RESOLVED ??__F?s_voiceDuckFadeTimeIn@vxSoundSystem@@2VidCVar@@A@@YAXXZ
 8293dec0   3 MULTI  RESOLVED ??__F?s_lowPassSpirit@vxSoundSystem@@2VidCVar@@A@@YAXXZ
-8293ded8   3 MULTI  RESOLVED ??__FsoundSystemLocal@@YAXXZ

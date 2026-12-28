@@ -1,7 +1,7 @@
 call               822e31b8     60 ??0length_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z  +14 ??0logic_error@std@@QAA@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z placed 821639e8, retail calls 822e3148
 call               822f8ca0     36 ?SaveGame@idSessionLocal@@QAA_NPBD_N@Z  +c ?Autosave@idSessionLocal@@QAAHXZ placed 828126d0, retail calls 8293df64
 field              8252f290     24 ?GetScoreboardValue@vxPlayerList@@QBAHH@Z  +8 ?xenonPlayerList@@3VvxPlayerList@@A+0x0: retail +5694868
-const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fccbcdfd6997ef2 retail 00000003
+const              826c88b0    188 ?GetDoorShaderParm@idEntity@@QAAM_N0@Z  +a0 __real@3fd072b020c49ba6 retail 00000003
 field              8274ba00    236 ?DrawQuad@vxRenderDevice@@QAAXXZ  +48 ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
 field              8274bf00    244 ?DrawFullScreenQuad@vxRenderDevice@@QAAXXZ  +4c ?RegisterVars@idWindow@@2QBUidRegEntry@@B+0x168: retail -704
 call               82755fd0    212 ?R_ShutdownTriSurfData@@YAXXZ  +60 ?Shutdown@?$idDynamicBlockAlloc@VidDrawVert@@$0BAAAAA@$0EAA@@@QAAXXZ placed 8212d918, retail calls 82129c98
