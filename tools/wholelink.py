@@ -46,7 +46,7 @@ def one(name, subs, also=()):
 
     def comp(s):
         o = os.path.abspath(d + '/' + s.replace('/', '_') + '.obj'); lib = 'src/idLib' in s
-        fl = [x.replace(ROOT + os.sep + 'src', os.path.abspath(d + '/src')) for x in cc.FLAGS] + cc.pch_flags(s, lib)
+        fl = [x.replace(ROOT + os.sep + 'src', os.path.abspath(d + '/src')) for x in cc.FLAGS] + cc.pch_flags(d + '/' + s, lib)
         rc, txt = xdk.run('cl', fl + (['/D__IDLIB__'] if lib else []) + ['/Fo' + o, os.path.abspath(d + '/' + s)], cwd=ROOT, timeout=600)
         return 'ERR ' + ' / '.join([l for l in txt.split('\n') if 'error' in l][:3])[-400:] if rc else o
     with ThreadPoolExecutor(8) as ex: objs = list(ex.map(comp, todo))

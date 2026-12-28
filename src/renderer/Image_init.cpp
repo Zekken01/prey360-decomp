@@ -27,9 +27,10 @@ If you have questions concerning this license or the applicable additional terms
 */
 
 #include "../idlib/precompiled.h"
+#include "tr_local.h"	// XENON: in front of the pragma. idImageManager::AllocImage needs the constructor of idImage a round of the linker
+						// earlier than an inline function from behind the precompiled header is ready. The order is INFERRED from that alone
 #pragma hdrstop
 
-#include "tr_local.h"
 #ifdef _XENON
 #include "../venom/vxRenderDevice.h"
 #endif

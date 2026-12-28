@@ -63,12 +63,23 @@ def pch_flags(src, idlib, extra=()):
     # Retail shows it: such a file has no copy of METERS_TO_DOOM (sound.h) and of the C++ library's "bad allocation", as one without has
     left = re.sub(rb"/\*.*?\*/|//[^\n]*", b"", head[0], flags=re.S).replace(b"\r", b"")
     left = re.sub(rb'"[^"\n]*precompiled\.h"', lambda m: b'"' + PCH_HEAD.encode() + b'"', left)
+    # Image_init.cpp has tr_local.h there as well: such a header is named by its full path, since the text is compiled in another folder
+    near = os.path.dirname(os.path.abspath(src)); own = []
+
+    def full(m):
+        p = os.path.join(near, m[2].decode("latin1"))
+        if not os.path.isabs(m[2].decode("latin1")) and os.path.exists(p):
+            own.append(p); return m[1] + b'"' + p.replace(os.sep, "/").encode("latin1") + b'"'
+        return m[0]
+    left = re.sub(rb'(#[ \t]*include[ \t]*)"([^"\n]+)"', full, left)
     common = not re.sub(rb'[ \t]*#[ \t]*include[ \t]*"[^"\n]*precompiled\.h"', b"", left).strip()
     text = '#include "%s"\n' % PCH_HEAD if common else left.decode("latin1").strip() + "\n"
     flags = FLAGS + (["/D__IDLIB__"] if idlib else []) + [x for x in extra if x.startswith("/D")]
     with _pch_lock:
         seen = {}
         _headers(PCH_HEAD, seen)
+        for p in own:
+            _headers(p, seen)
         h = hashlib.md5(" ".join(flags).encode())
         for k in sorted(seen):
             h.update(seen[k])
