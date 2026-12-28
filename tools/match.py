@@ -98,7 +98,10 @@ def _link(name, out, rsp, extra, ref=False):
     # Retail's linker folded equal packaged functions (550 deleting destructors of ours are 292 there); ordinary
     # functions are not packaged (/Gy-), so those stay double. The other two links keep every copy apart.
     # The stack, and a debug directory with this path, stand in retail's header (tools/pehdr.py).
-    mode = ["/OPT:REF", "/OPT:ICF", "/STACK:0x100000,0x100000", "/DEBUG", "/PDBALTPATH:" + RETAIL_PDB] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF"]
+    # The rest of retail's XEX header (title resource, version, LAN key) comes from tools/makexex.py.
+    if ref:
+        import makexex
+    mode = ["/OPT:REF", "/OPT:ICF", "/STACK:0x100000,0x100000", "/DEBUG", "/PDBALTPATH:" + RETAIL_PDB, "/XEXCONFIG:" + makexex.config()] if ref else ["/NOENTRY", "/DLL", "/OPT:NOREF", "/OPT:NOICF"]
     for attempt in range(3):  # beside other links the one with debug information sometimes ends without a file; the reason is not known
         rc, txt = xdk.run("link", ["/nologo", "/LTCG", "/NODEFAULTLIB", "/FORCE:UNRESOLVED"] + mode + ["/IGNORE:4006,4088,4102,4197"] + extra + libs +
                           ["/OUT:%s.exe" % name, "/MAP:%s.map" % name, "@" + rsp], cwd=out, timeout=1800)

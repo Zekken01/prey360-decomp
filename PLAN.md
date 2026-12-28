@@ -1489,10 +1489,13 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - Strings: the level names of `vxStats` (a dropped function mentions them first), `cameraTarget` (first in Cinematic.obj), a name table of 36 bytes at
   0x82068204 that belongs to vxLive. The constant 1.0594631 (a semitone, `vxSoundEmitter`) does not stand where retail has it.
 - Which of several equal copies the linker keeps in Microsoft's libraries changes from build to build.
-- The XEX header has no title name and version (retail: "Prey", v0.0.0.3); the title ID 545407E0 is there.
+- The XEX header lacks retail's game ratings and media settings; title resource, version and LAN key are in.
 
 ### First run (2026-12-28)
 
 - `build/link/all_ref.exe`, copied next to the retail game data as `ours.xex`, boots in Xenia Canary (build 02d2cb5) to the PRESS START screen,
   the same picture as retail's `default.xex` at the same time. Xenia's log shows the same order of module loads, threads and file lookups.
-- Not tested yet: input, the menus, loading a level, saving.
+- Loading Last Call crashed Xenia until the XEX had retail's title resource "545407E0" (the SPA: title name, achievements, strings).
+  The retail-like link now takes it with version 0.0.0.3 and the LAN key through `/XEXCONFIG`; with it Last Call loads.
+- Still different in the header: the game ratings and the media settings (retail: XGD2 disc only, with a media ID).
+- Not tested yet: playing through a level, saving.

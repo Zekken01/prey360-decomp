@@ -14,6 +14,7 @@ python tools/fuzzy.py idlib                                              # place
 python tools/cmp.py idlib <symbol> [retail VA]                           # side-by-side diff
 python tools/worklist.py all                                             # near misses, fewest differences first
 python tools/quick.py - <symbol> <retail VA>                             # one function, no link
+python tools/makexex.py image.pe out.xex                                 # pack another image as a runnable XEX
 ```
 
 `tools/match.py` links the program three ways and looks for every function in retail. The strictest link is the one built like

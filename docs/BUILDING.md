@@ -48,6 +48,10 @@ python tools/coverage.py all
 `MSYS2_ARG_CONV_EXCL` stops Git Bash from turning options such as `/O2` into paths. `match.py` links the program three ways and
 looks for every function in the original; `coverage.py` prints the totals. The full run takes 10 to 20 minutes.
 
+The retail-like link, `build/link/all_ref.exe`, is a runnable XEX: the link takes retail's title resource (copied from `orig/default.pe` into `build/xex/`),
+version and LAN key through `/XEXCONFIG` (`tools/makexex.py`, `config/xex.xml`). To play it, copy it next to the game's files
+(beside `default.xex`, under another name) and open it in an emulator such as Xenia.
+
 ## A second machine (optional)
 
 Links take most of the time. A Linux machine with [wibo](https://github.com/decompals/wibo) can run the test links: compile here, link

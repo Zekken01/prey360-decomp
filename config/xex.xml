@@ -1,0 +1,7 @@
+<xex>
+  <!-- What retail's XEX header has beyond what the linker writes: version 0.0.0.3, the LAN key and the title's
+       SPA resource (title name, achievements, strings). tools/makexex.py copies the resource from orig/default.pe and fills in its path. -->
+  <version major="0" minor="0" build="0" qfe="3" />
+  <lankey key="77E5D2DD1392F80D8A74C230F31AA435" />
+  <section name="545407E0" file="@SPA@" />
+</xex>

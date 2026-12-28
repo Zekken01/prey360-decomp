@@ -10,7 +10,7 @@ C++ source that compiles to the same machine code as **Prey** for the Xbox 360 (
 | Game and engine, not matching yet | 13 | 0.8% | written, some instructions or registers differ; a few small ones are still missing |
 | Microsoft's libraries | 6,687 | 32.9% | linked as shipped, nothing to write |
 
-That is **98.7%** of the code there is to write. Everything links into one program, but not all of it stands at the original addresses yet. The result boots in Xenia to the title screen; the menus and levels are not tested yet.
+That is **98.7%** of the code there is to write. Everything links into one program, but not all of it stands at the original addresses yet. The result runs in Xenia: it boots and loads Last Call.
 
 A function counts as matching if its instructions are the same; addresses may still differ until everything is linked in place.
 
