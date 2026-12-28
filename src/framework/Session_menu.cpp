@@ -616,6 +616,21 @@ ID_INLINE void XenonSetServerName( char *name );
 
 /*
 ==============
+XenonSetServerMap
+
+XENON: the map a new match starts on, for system link and Live. That this is an inline function is a GUESS: the main menu handler has a
+few names more than its commands written out give, and these lines stand there twice
+==============
+*/
+ID_INLINE void XenonSetServerMap( void ) {
+	const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
+	if ( dict ) {
+		cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+	}
+}
+
+/*
+==============
 idSessionLocal::HandleSaveGameMenuCommand
 
 XENON: also Venom's commands for the leaderboards, the pad setup, the storage devices, the start
@@ -2564,10 +2579,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			cvarSystem->SetCVarBool( "net_LANServer", true );
 			cvarSystem->SetCVarInteger( "net_serverDedicated", 0 );
 			cvarSystem->SetCVarInteger( "si_pure", 0 );
-			const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
-			if ( dict ) {
-				cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
-			}
+			XenonSetServerMap();
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_resetAvatar" ) ) {
@@ -2646,10 +2658,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			cvarSystem->SetCVarBool( "net_LANServer", false );
 			cvarSystem->SetCVarInteger( "net_serverDedicated", 0 );
 			cvarSystem->SetCVarInteger( "si_pure", 0 );
-			const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
-			if ( dict ) {
-				cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
-			}
+			XenonSetServerMap();
 		}
 
 		if ( !idStr::Icmp( cmd, "venom_LiveCreate" ) ) {
