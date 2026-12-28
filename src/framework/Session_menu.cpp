@@ -613,21 +613,8 @@ ID_INLINE BOOL XenonLevelUnlocked( int level ) {
 }
 
 ID_INLINE void XenonSetServerName( char *name );
+ID_INLINE void XenonSetServerMap( void );
 
-/*
-==============
-XenonSetServerMap
-
-XENON: the map a new match starts on, for system link and Live. That this is an inline function is a GUESS: the main menu handler has a
-few names more than its commands written out give, and these lines stand there twice
-==============
-*/
-ID_INLINE void XenonSetServerMap( void ) {
-	const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
-	if ( dict ) {
-		cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
-	}
-}
 
 /*
 ==============
@@ -4493,6 +4480,21 @@ void idSessionLocal::SetCDKeyGuiVars( void ) {
 }
 
 
+
+/*
+==============
+XenonSetServerMap
+
+XENON: the map a new match starts on, for system link and Live. That this is an inline function is a GUESS: the main menu handler has a
+few names more than its commands written out give, and these lines stand there twice
+==============
+*/
+ID_INLINE void XenonSetServerMap( void ) {
+	const idDict *dict = fileSystem->GetMapDecl( xenonMaps[ cvarSystem->GetCVarInteger( "si_mapNumber" ) ] );
+	if ( dict ) {
+		cvarSystem->SetCVarString( "si_map", dict->GetString( "path" ) );
+	}
+}
 
 /*
 ==============
