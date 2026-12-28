@@ -961,7 +961,7 @@ compare `config/coverage_all.txt` with the map of `all_ref`.
 
 - Found this way: `vxStats::LoadStats`, `SaveStats` and `SetDifficultyUnlocked`, `idCmdSystemLocal::ExecuteCommandText`,
   `Sys_PollMouseInputEvents`. Ten accessors that stand among a file's functions in retail are defined there, not in the class.
-- Still without a caller: `IsCompressedFormat`, `ResolveTo`, `SetVertexShaderConstant` and `WriteTGA` of the render device,
+- Still without a caller: `IsCompressedFormat`, `ResolveTo` and `SetVertexShaderConstant` of the render device (`WriteTGA` has one now),
   `vxLive::LeaveMatch`, `vxPakMap::NameStartsWith`, `idSessionLocal::XenonSpinFrames`, `Sys_ReturnKeyboardInputEvent`,
   `GLimp_RenderThreadWrapper`, `Com_SetMachineSpec_f`, `idDeclAF::Save`, `idParser::SetPunctuations`, `idMat2::InverseSelf`,
   `hhWeapon::AmmoRequired`.
@@ -1467,10 +1467,14 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 
 ### Open points for the final image
 
-- `WriteTGA`, `IsCompressedFormat` and `SwapShort` need a mention that is not known; about 20 functions of one instruction as well (0x82740740,
-  0x82740EE0, 0x82746598 to 0x82746848, 0x82752EB0, 0x82759E20, 0x827A6098, 0x827BDFC0, 0x827CF2B8, 0x827F1010, 0x8284F7C0, 0x828B77F0).
-- `idImageManager::AllocImage`, `SetRenderView` and `idAASLocal::GetSettings` stand one round off.
+- Done since the last list: `WriteTGA` (a call behind `return` in `DumpTexture`, inferred), `SetRenderView` (before `RenderScene`), the empty
+  functions that id's code still mentions, and the static functions of the Direct3D header in the render device.
+- Five functions of one instruction still have no source: 0x82740740 (`return 0`, first in vxAudioHardware.obj, before
+  `idAudioBufferXenon::GetCurrentPosition`), 0x82746838 (`return 0`), 0x82746840 and 0x82746848 (empty, all three behind
+  `vxRenderDevice::ReleaseQuadBuffer`), and 0x82748598 (empty, behind `ResolveTo`). Retail has no call, branch or pointer to any of them,
+  so their names are unknown. Their bytes match other functions, which is why `coverage_all.txt` names them "a copy".
+- `idImageManager::AllocImage` and `idAASLocal::GetSettings` stand one round off.
 - Strings: the level names of `vxStats` (a dropped function mentions them first), `cameraTarget` (first in Cinematic.obj), a name table of 36 bytes at
-  0x82068204 that belongs to vxLive.
+  0x82068204 that belongs to vxLive. The constant 1.0594631 (a semitone, `vxSoundEmitter`) does not stand where retail has it.
 - Which of several equal copies the linker keeps in Microsoft's libraries changes from build to build.
 - The result has never been run.
