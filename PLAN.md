@@ -1498,9 +1498,19 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
   `idAudioBufferXenon::GetCurrentPosition`), 0x82746838 (`return 0`), 0x82746840 and 0x82746848 (empty, all three behind
   `vxRenderDevice::ReleaseQuadBuffer`), and 0x82748598 (empty, behind `ResolveTo`). Retail has no call, branch or pointer to any of them,
   so their names are unknown. Their bytes match other functions, which is why `coverage_all.txt` names them "a copy".
-- `idImageManager::AllocImage` and `idAASLocal::GetSettings` stand one round off.
-- Strings: the level names of `vxStats` (a dropped function mentions them first), `cameraTarget` (first in Cinematic.obj), a name table of 36 bytes at
-  0x82068204 that belongs to vxLive. The constant 1.0594631 (a semitone, `vxSoundEmitter`) does not stand where retail has it.
+- Done as well: `AllocImage` (Image_init.cpp has tr_local.h in front of `#pragma hdrstop`, inferred from the order alone), `GetSettings`
+  (AASReach.cpp in the link), the level names of `vxStats` (no dropped function: `LevelStarted` and its table stand behind `LevelCompleted`),
+  `cameraTarget` and vxLive's name table of 36 bytes. `SendVersionCheck` and `CheckNewVersion_f` are back in place, which costs the main
+  menu handler one register difference (0x827FEE44).
+- In the engine and renderer range (0x82610000-0x82910000) only the five functions above still stand elsewhere.
+- The constant 1.0594631 (a semitone, `vxSoundEmitter`) is the last row of `tools/rdiff.py` that comes from our source. Pooled constants
+  stand in the order code is generated; retail makes this one in the linker's second round, just before Ode.obj. So it comes from an
+  inline function first owned by an idLib math object linked behind Ode.cpp, with this constant as first argument in every live call.
+  `idMath::Pow` nearly fits (Polynomial.obj owns it): `idMath::Pow( 1.0594631f, semitones )` in `StartVoice` plus `powf` in `ApplyGamma`
+  puts it at the right object but one round early. `hhMath::Pow` is ruled out (retail's copy has 2.0 folded in).
+- Lessons: a function one round late because of an inline function from a header may need that header in front of `#pragma hdrstop`;
+  before assuming a dropped function names some strings, look for a live one that names them in the same order; code behind a `return`
+  still moves a function a round later, so check `tools/codealign.py` after adding such lines.
 - Which of several equal copies the linker keeps in Microsoft's libraries changes from build to build.
 - Example of that: retail keeps the float constants 20.0 and 90.0 among the strings of prey_projectilecrawlergrenade.obj (0x820D8B5C,
   loaded by the crawler grenade's and the vehicle's collision code), ours takes the equal copies of d3d9's scaler.obj and xmedia's
