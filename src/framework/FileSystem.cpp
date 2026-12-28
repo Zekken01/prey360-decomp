@@ -412,8 +412,8 @@ public:
 	// XENON: twelve Venom slots (57-68) come before OpenFileReadFlags, the last slot (69), in the
 	// retail vtable. Names and signatures unknown.
 	virtual void			VenomFileSystem57( const idStr &path ) { xenonPath04 = path; pak.basePath = xenonPath04; }
-	virtual void			VenomFileSystem58( void ) {}
-	virtual int				VenomFileSystem59( void ) { return 0; }
+	virtual void			VenomFileSystem58( void ) { pak.WriteBinPaks(); }
+	virtual int				VenomFileSystem59( void ) { return pak.BeginBinPaks(); }
 	virtual bool			VenomFileSystem60( const idStr &name ) { return pak.Open( name.c_str() ); }
 	virtual int				VenomFileSystem61( bool arg ) { pak.CloseFiles( arg ); return 1; }
 	virtual bool			VenomFileSystem62( void ) { return pak.OpenLoadingPak(); }

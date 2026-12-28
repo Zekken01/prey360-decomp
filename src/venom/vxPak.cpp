@@ -1776,14 +1776,18 @@ bool vxPak::ContentDevicesConnected( void ) {
 
 /*
 ===========
-vxPak::OpenPakFile
+vxPak::BeginBinPaks / vxPak::WriteBinPaks
 
-Inlined in every caller. Only the attributes are used; the meaning of the three parameters before them and the names
-are UNVERIFIED.
+ven_CreateBinPaks: called before and after a map is loaded, through the file system's slots 59 and 58. Writing the paks is not in this
+version. That the slots forward here, as those beside them do, is INFERRED: retail has a function that returns 0 and an empty one at this
+place, and nothing else calls them. Names UNVERIFIED
 ===========
 */
-HANDLE vxPak::OpenPakFile( const char *path, DWORD access, DWORD share, DWORD disposition, DWORD attributes ) {	// 0x827BDF88
-	return CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, attributes, NULL );
+int vxPak::BeginBinPaks( void ) {
+	return 0;
+}
+
+void vxPak::WriteBinPaks( void ) {
 }
 
 /*
@@ -1796,4 +1800,16 @@ int vxPak::ReadInt( char **text ) {
 	memcpy( &value, *text, sizeof( value ) );
 	*text += sizeof( value );
 	return value;
+}
+
+/*
+===========
+vxPak::OpenPakFile
+
+Inlined in every caller. Only the attributes are used; the meaning of the three parameters before them and the names
+are UNVERIFIED.
+===========
+*/
+HANDLE vxPak::OpenPakFile( const char *path, DWORD access, DWORD share, DWORD disposition, DWORD attributes ) {	// 0x827BDF88
+	return CreateFile( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, attributes, NULL );
 }
