@@ -1489,6 +1489,9 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - Strings: the level names of `vxStats` (a dropped function mentions them first), `cameraTarget` (first in Cinematic.obj), a name table of 36 bytes at
   0x82068204 that belongs to vxLive. The constant 1.0594631 (a semitone, `vxSoundEmitter`) does not stand where retail has it.
 - Which of several equal copies the linker keeps in Microsoft's libraries changes from build to build.
+- Example of that: retail keeps the float constants 20.0 and 90.0 among the strings of prey_projectilecrawlergrenade.obj (0x820D8B5C,
+  loaded by the crawler grenade's and the vehicle's collision code), ours takes the equal copies of d3d9's scaler.obj and xmedia's
+  effects_wmv.obj. Three rows of `tools/rdiff.py` come from this alone.
 - The XEX header lacks retail's game ratings and media settings; title resource, version and LAN key are in.
 
 ### First run (2026-12-28)
