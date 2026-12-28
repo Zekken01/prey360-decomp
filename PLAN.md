@@ -1475,6 +1475,16 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
 - `idDeviceContext::DrawStretchPic` (7+47 in a whole-program link): what is left sits in the loop over the alien copies. Retail multiplies
   `scale * alienOffset.x` where every idVec3 operator gives `x * scale`. Writing the three products out, `Set()`, a named index base, `4 * pass`,
   `index[k] = index[k] + pass * 4` and moving the offset behind the index lines are all worse or equal.
+- Second attempt (w6, branch `backup/w6-passes`, c8b9f4a8, not merged): the function becomes equal in a whole-program link, with nothing
+  lost, but only together with changed setters (`SetRenderState`, `SetBoolConstant` through `GetDevice()` and a reference, setters that pass
+  on the member just set, one `GL_TexEnv` case per mode, an `HRESULT` test with a warning in `SetVertexShaderConstant`). Some of it is
+  invented (the other `GL_TexEnv` modes, the warning text), and it moves about 25 functions a linker round too late, so main keeps the old form.
+  The likely culprit for the order is the extra `GetDevice()` call; a form without it was not found yet (`build/w6noacc.py` in w6).
+- Finding: the order of the last sums depends on how many temporaries the compiler numbered in the whole function, including code that
+  disappears later. Measured with dead statements (for testing only): the pattern repeats about every 204 of them. Inline Direct3D
+  `SetRenderState` (a large switch), `HRESULT` tests, folded `switch`es and extra accessors cost many temporaries.
+- `R_CreateShadowVolume` (0+1) becomes equal when an otherwise unused field of `newTri` is read between `R_AllocStaticTriSurf()` and the
+  store to `numIndexes`. That was filler and is not kept; a real reference to such a field is probably missing there.
 
 ### `TraceTrmThroughNode`, third attempt (2026-12-28)
 
