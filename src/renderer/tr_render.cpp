@@ -130,6 +130,7 @@ RB_DrawElementsWithCounters
 */
 #ifdef _XENON
 void RB_DrawElementsWithCounters( const srfTriangles_t *tri ) {
+	vertexCache.UnbindIndex();	// XENON: empty, but retail has it, so something calls it. That id's caller does is INFERRED
 	RB_DrawElements( tri );
 }
 
@@ -255,8 +256,8 @@ magenta for the smallest batches through white for the largest.
 Written from the Mac binary.
 ================
 */
-#ifndef _XENON
 void RB_T_RenderTriangleSurfaceBatch( const drawSurf_t *surf ) {
+#ifndef _XENON	// XENON: empty
 	int numIndexes = surf->geo->numIndexes;
 
 	if ( numIndexes < 30 ) {
@@ -274,8 +275,8 @@ void RB_T_RenderTriangleSurfaceBatch( const drawSurf_t *surf ) {
 	}
 
 	RB_RenderTriangleSurface( surf->geo );
-}
 #endif
+}
 
 /*
 ===============
