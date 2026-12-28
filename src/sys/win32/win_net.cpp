@@ -787,11 +787,13 @@ Sys_ShutdownNetworking
 ====================
 */
 void Sys_ShutdownNetworking( void ) {
+#ifndef _XENON	// XENON: empty
 	if ( !winsockInitialized ) {
 		return;
 	}
 	WSACleanup();
 	winsockInitialized = false;
+#endif
 }
 
 /*

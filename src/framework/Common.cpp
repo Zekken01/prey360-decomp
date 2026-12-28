@@ -1230,6 +1230,10 @@ Writes key bindings and archived cvars to config file if modified
 ===============
 */
 void idCommonLocal::WriteConfiguration( void ) {
+#ifdef _XENON
+	// XENON: retail has it as an empty function that stands a round of the linker later than one without code
+	return;
+#endif
 	// if we are quiting without fully initializing, make sure
 	// we don't write out anything
 	if ( !com_fullyInitialized ) {
@@ -1393,16 +1397,10 @@ static void PrintMemInfo_f( const idCmdArgs &args ) {
 	common->Printf( " Used asset memory: %s bytes\n", idStr::FormatNumber( mi.assetTotals ).c_str() );
 
 #ifdef _XENON
-	// XENON: nothing fills these any more, so the two process columns are garbage
-	struct {
-		DWORD	cb;
-		SIZE_T	PeakWorkingSetSize;
-		SIZE_T	WorkingSetSize;
-		SIZE_T	unused[6];
-	} pmc;
-	int peakMemory = (int)pmc.PeakWorkingSetSize >> 20;
-	int processMemory = (int)pmc.WorkingSetSize >> 20;
-	common->Printf( "Process memory: %i MB (%i MB peak)\n", processMemory, peakMemory );
+	// HUMANHEAD rww, as in the Windows version. Sys_GetProcessMemoryInfo is empty, so the two process columns are garbage
+	procMemoryStats_t pm;
+	Sys_GetProcessMemoryInfo( pm );
+	common->Printf( "Process memory: %i MB (%i MB peak)\n", pm.workingSetSize >> 20, pm.peakWorkingSetSize >> 20 );
 
 	idFile *f = fileSystem->OpenFileAppend( "maps/game/report_all.txt", false, "fs_basepath" );
 	if ( !f ) {
@@ -1413,7 +1411,7 @@ static void PrintMemInfo_f( const idCmdArgs &args ) {
 		f->Printf( "%25s  %10s %10s %10s %10s %10s %10s %10s\n", "--------------------", "--------", "--------", "--------", "--------", "--------", "--------", "--------" );
 	}
 	f->Printf( "%25s: %10i %10i %10i %10i %10i %10i %10i\n", mi.filebase.c_str(), mi.assetTotals >> 20, mi.imageAssetsTotal >> 20, mi.modelAssetsTotal >> 20,
-		mi.animAssetsTotal >> 20, mi.soundAssetsTotal >> 20, processMemory, peakMemory );
+		mi.animAssetsTotal >> 20, mi.soundAssetsTotal >> 20, pm.workingSetSize >> 20, pm.peakWorkingSetSize >> 20 );
 	fileSystem->CloseFile( f );
 #endif
 	// MACOS_X: the Mac build writes no maps/printmeminfo.txt overview
@@ -2930,10 +2928,8 @@ void idCommonLocal::Frame( void ) {
 		// pump all the events
 		Sys_GenerateEvents();
 
-#ifndef _XENON
 		// write config file if anything changed
 		WriteConfiguration(); 
-#endif
 
 		// change SIMD implementation if required
 		if ( com_forceGenericSIMD.IsModified() ) {
@@ -3787,6 +3783,9 @@ void idCommonLocal::ShutdownGame( bool reloading ) {
 
 	// shut down async networking
 	idAsyncNetwork::Shutdown();
+#ifdef _XENON
+	Sys_ShutdownNetworking();	// XENON: empty, but retail has it, so something calls it. The place is INFERRED
+#endif
 
 	// shut down the user command input code
 	usercmdGen->Shutdown();
