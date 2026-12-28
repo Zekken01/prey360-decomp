@@ -19,7 +19,8 @@
 // 0x82997000, one cache line. It stands among the objects whose constructors the linker folds into their data
 class __declspec( align( 128 ) ) vxTrig_t {
 public:
-	double	halfPi;
+	unsigned __int64 halfPi;	// not used. INFERRED: kept as its bits, like nan. Written as a double it would be a constant of the program that
+								// two xmedia objects share, and retail has the library's copy
 	double	invPi;
 	double	maxArg;			// above this the reduction loses all precision
 	unsigned __int64 nan;
@@ -32,7 +33,7 @@ public:
 	double	c[8];			// sin r / r in r^2: -1/3! ... 1/17!
 
 	vxTrig_t( void ) {
-		halfPi = 1.5707963267948966;
+		halfPi = 0x3FF921FB54442D18ULL;	// 1.5707963267948966
 		invPi = 0.3183098861837907;
 		maxArg = 220000000.0;
 		nan = 0xFFF8000000000000ULL;
