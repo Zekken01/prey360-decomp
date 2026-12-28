@@ -20386,18 +20386,18 @@
 8287b548    152 OURS    ?ConvertJointMatsToJointQuats@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBVidJointMat@@H@Z
 8287b5e0   1312 OURS    ?BlendJoints@idSIMD_Xenon@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
 8287bb00    112 OURS    ?MixedSoundToSamples@idSIMD_Generic@@UAIXPAFPBMH@Z
-8287bb70   1276 OURS    ?MixSoundSixSpeakerStereo@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z (a copy)
-8287c070   1264 OURS    ?MixSoundSixSpeakerMono@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z (a copy)
-8287c560    480 OURS    ?MixSoundTwoSpeakerStereo@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z (a copy)
-8287c740    492 OURS    ?MixSoundTwoSpeakerMono@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z (a copy)
-8287c930    264 UNKNOWN -
-8287ca38    392 UNKNOWN -
-8287cbc0    528 UNKNOWN -
-8287cdd0    460 UNKNOWN -
+8287bb70   1276 OURS    ?MixSoundSixSpeakerStereo@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
+8287c070   1264 OURS    ?MixSoundSixSpeakerMono@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
+8287c560    480 OURS    ?MixSoundTwoSpeakerStereo@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
+8287c740    492 OURS    ?MixSoundTwoSpeakerMono@idSIMD_Generic@@UAIXPAMPBMHQBM2@Z
+8287c930    264 OURS    ?UpSampleOGGTo44kHz@idSIMD_Generic@@UAIXPAMPBQBMHHH@Z
+8287ca38    392 OURS    ?UpSampleOGGTo44kHz@idSIMD_Generic@@UAIXPAMPBQBMHHH@Z
+8287cbc0    528 OURS    ?UpSampleOGGTo44kHz@idSIMD_Generic@@UAIXPAMPBQBMHHH@Z
+8287cdd0    460 OURS    ?UpSampleOGGTo44kHz@idSIMD_Generic@@UAIXPAMPBQBMHHH@Z
 8287cfa0    328 OURS    ?UpSamplePCMTo44kHz@idSIMD_Generic@@UAIXPAMPBFHHH@Z
 8287d0e8    128 OURS    ?UpSamplePCMTo44kHz@idSIMD_Generic@@UAIXPAMPBFHHH@Z
 8287d168    652 OURS    ?UpSamplePCMTo44kHz@idSIMD_Generic@@UAIXPAMPBFHHH@Z
-8287d3f8    532 OURS    ?UntransformJoints@idSIMD_Generic@@UAIXPAVidJointMat@@PBHHH@Z (a copy)
+8287d3f8    532 OURS    ?UntransformJoints@idSIMD_Generic@@UAIXPAVidJointMat@@PBHHH@Z
 8287d610    520 OURS    ?TransformJoints@idSIMD_Generic@@UAIXPAVidJointMat@@PBHHH@Z
 8287d818    160 OURS    ?MulAssign16@idSIMD_Generic@@UAIXPAMMH@Z
 8287d8b8    200 OURS    ?SubAssign16@idSIMD_Generic@@UAIXPAMPBMH@Z
@@ -20407,7 +20407,7 @@
 8287dbc8    212 OURS    ?Add16@idSIMD_Generic@@UAIXPAMPBM1H@Z
 8287dca0    144 OURS    ?Copy16@idSIMD_Generic@@UAIXPAMPBMH@Z
 8287dd30     48 OURS    ?Negate16@idSIMD_Generic@@UAIXPAMH@Z
-8287dd60     64 UNKNOWN -
+8287dd60     64 OURS    ?Zero16@idSIMD_Generic@@UAIXPAMH@Z
 8287dda0    204 OURS    ?ClampMax@idSIMD_Generic@@UAIXPAMPBMMH@Z
 8287de70    204 OURS    ?ClampMin@idSIMD_Generic@@UAIXPAMPBMMH@Z
 8287df40    284 OURS    ?Clamp@idSIMD_Generic@@UAIXPAMPBMMMH@Z
@@ -20437,8 +20437,8 @@
 82880320    300 OURS    ?Add@idSIMD_Generic@@UAIXPAMMPBMH@Z
 82880450     12 OURS    ?GetName@idSIMD_Generic@@UBIPBDXZ
 82880460    448 OURS    ?CreateVertexProgramShadowCache@idSIMD_Generic@@UAIHPAVidVec4@@PBVidDrawVert@@H@Z
-82880620    696 OURS    ?CreateShadowCache@idSIMD_Generic@@UAIHPAVidVec4@@PAHABVidVec3@@PBVidDrawVert@@H@Z (a copy)
-828808d8    320 OURS    ?DeriveUnsmoothedTangents@idSIMD_Generic@@UAIXPAVidDrawVert@@PBUdominantTri_s@@H@Z (a copy)
+82880620    696 OURS    ?CreateShadowCache@idSIMD_Generic@@UAIHPAVidVec4@@PAHABVidVec3@@PBVidDrawVert@@H@Z
+828808d8    320 OURS    ?DeriveUnsmoothedTangents@idSIMD_Generic@@UAIXPAVidDrawVert@@PBUdominantTri_s@@H@Z
 82880a18   1000 OURS    ?OverlayPointCull@idSIMD_Generic@@UAIXPAEPAVidVec2@@PBVidPlane@@PBVidDrawVert@@H@Z
 82880e00    384 OURS    ?DecalPointCull@idSIMD_Generic@@UAIXPAEPBVidPlane@@PBVidDrawVert@@H@Z
 82880f80    424 OURS    ?TracePointCull@idSIMD_Generic@@UAIXPAEAAEMPBVidPlane@@PBVidDrawVert@@H@Z
@@ -20448,12 +20448,12 @@
 828827a8   2176 OURS    ?MatX_LowerTriangularSolve@idSIMD_Generic@@UAIXABVidMatX@@PAMPBMHH@Z
 82883028   8956 OURS    ?MatX_TransposeMultiplyMatX@idSIMD_Generic@@UAIXAAVidMatX@@ABV2@1@Z
 82885328  10348 OURS    ?MatX_MultiplyMatX@idSIMD_Generic@@UAIXAAVidMatX@@ABV2@1@Z
-82887b98   2904 OURS    ?MatX_TransposeMultiplySubVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z (a copy)
-828886f0   2904 OURS    ?MatX_TransposeMultiplyAddVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z (a copy)
-82889248   2648 OURS    ?MatX_TransposeMultiplyVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z (a copy)
-82889ca0   2524 OURS    ?MatX_MultiplySubVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z (a copy)
-8288a680   2524 OURS    ?MatX_MultiplyAddVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z (a copy)
-8288b060   2276 OURS    ?MatX_MultiplyVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z (a copy)
+82887b98   2904 OURS    ?MatX_TransposeMultiplySubVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
+828886f0   2904 OURS    ?MatX_TransposeMultiplyAddVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
+82889248   2648 OURS    ?MatX_TransposeMultiplyVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
+82889ca0   2524 OURS    ?MatX_MultiplySubVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
+8288a680   2524 OURS    ?MatX_MultiplyAddVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
+8288b060   2276 OURS    ?MatX_MultiplyVecX@idSIMD_Generic@@UAIXAAVidVecX@@ABVidMatX@@ABV2@@Z
 8288b948    788 OURS    ?MinMax@idSIMD_Generic@@UAIXAAVidVec3@@0PBVidDrawVert@@PBHH@Z
 8288bc60    732 OURS    ?MinMax@idSIMD_Generic@@UAIXAAVidVec3@@0PBVidDrawVert@@H@Z
 8288bf40    740 OURS    ?MinMax@idSIMD_Generic@@UAIXAAVidVec3@@0PBV2@H@Z
@@ -20465,12 +20465,12 @@
 8288c9d0    312 OURS    ?Dot@idSIMD_Generic@@UAIXPAMABVidVec3@@PBVidDrawVert@@H@Z
 8288cb08    352 OURS    ?Dot@idSIMD_Generic@@UAIXPAMABVidVec3@@PBVidPlane@@H@Z
 8288cc68    320 OURS    ?Dot@idSIMD_Generic@@UAIXPAMABVidVec3@@PBV2@H@Z
-8288cda8    436 OURS    ?CreateSpecularTextureCoords@idSIMD_Generic@@UAIXPAVidVec4@@ABVidVec3@@1PBVidDrawVert@@HPBHH@Z (a copy)
-8288cf60    932 OURS    ?CreateTextureSpaceLightVectors@idSIMD_Generic@@UAIXPAVidVec3@@ABV2@PBVidDrawVert@@HPBHH@Z (a copy)
+8288cda8    436 OURS    ?CreateSpecularTextureCoords@idSIMD_Generic@@UAIXPAVidVec4@@ABVidVec3@@1PBVidDrawVert@@HPBHH@Z
+8288cf60    932 OURS    ?CreateTextureSpaceLightVectors@idSIMD_Generic@@UAIXPAVidVec3@@ABV2@PBVidDrawVert@@HPBHH@Z
 8288d308    260 OURS    ?NormalizeTangents@idSIMD_Generic@@UAIXPAVidDrawVert@@H@Z
 8288d410   1112 OURS    ?DeriveTangents@idSIMD_Generic@@UAIXPAVidPlane@@PAVidDrawVert@@HPBHH@Z
 8288d868    252 OURS    ?DeriveTriPlanes@idSIMD_Generic@@UAIXPAVidPlane@@PBVidDrawVert@@HPBHH@Z
-8288d968    152 OURS    ?ConvertJointMatsToJointQuats@idSIMD_Generic@@UAIXPAVidJointQuat@@PBVidJointMat@@H@Z (a copy)
+8288d968    152 OURS    ?ConvertJointMatsToJointQuats@idSIMD_Generic@@UAIXPAVidJointQuat@@PBVidJointMat@@H@Z
 8288da00    176 OURS    ?ConvertJointQuatsToJointMats@idSIMD_Generic@@UAIXPAVidJointMat@@PBVidJointQuat@@H@Z
 8288dab0    124 OURS    ?BlendJoints@idSIMD_Generic@@UAIXPAVidJointQuat@@PBV2@MPBHH@Z
 8288db30    104 OURS    ?Shutdown@idSIMD@@SAXXZ

@@ -160,7 +160,7 @@ def propagate(name, status, at):
     known = {s: a for s, a in at.items() if status[s] in ("EXACT", "MASKED")}
     # vtable votes (computed once, from what the byte match placed)
     base_votes = defaultdict(Counter)
-    theirs_vt = {(c, o): sl for c, o, _, sl in rtti.scan(orig)}
+    theirs_vt = {(c, o): sl for c, o, _, sl in rtti.scan(orig, allow_null=True)}  # empty slots count, as in ours
     for img, funcs, byva in links:
         for c, o, _, sl in rtti.scan(img, allow_null=True):
             rs = theirs_vt.get((c, o))
