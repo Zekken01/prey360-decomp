@@ -1503,11 +1503,14 @@ make precompiled headers, so compiling stays on Windows. `tools/placesearch.py` 
   `cameraTarget` and vxLive's name table of 36 bytes. `SendVersionCheck` and `CheckNewVersion_f` are back in place, which costs the main
   menu handler one register difference (0x827FEE44).
 - In the engine and renderer range (0x82610000-0x82910000) only the five functions above still stand elsewhere.
-- The constant 1.0594631 (a semitone, `vxSoundEmitter`) is the last row of `tools/rdiff.py` that comes from our source. Pooled constants
-  stand in the order code is generated; retail makes this one in the linker's second round, just before Ode.obj. So it comes from an
-  inline function first owned by an idLib math object linked behind Ode.cpp, with this constant as first argument in every live call.
-  `idMath::Pow` nearly fits (Polynomial.obj owns it): `idMath::Pow( 1.0594631f, semitones )` in `StartVoice` plus `powf` in `ApplyGamma`
-  puts it at the right object but one round early. `hhMath::Pow` is ruled out (retail's copy has 2.0 folded in).
+- Done: the constant 1.0594631 is `idMath::Pow( 1.0594631f, semitones )` in `vxSoundChannel::StartVoice`; the linker folds the constant
+  first argument into `idMath::Pow`. That needs `powf` in `ApplyGamma` and in `idPolynomial::GetRoots3` (the latter INFERRED from the
+  constant's place alone; `pow( float, float )` fits as well). The pi/2 row came from `Trig_Xenon.cpp` writing an unused table entry as a
+  double; it is stored as bits now (INFERRED). From 0x82056000 on no row of `tools/rdiff.py` comes from our source; what is left are choices
+  between equal library constants, padding and the debug GUID.
+- The five one-instruction functions are the only missing functions left in the engine and renderer code.
+- An inline function is generated with the first object in link order that mentions it, even if only a dropped function there does, so a
+  pooled constant's place can point to a file with no code in the image.
 - Lessons: a function one round late because of an inline function from a header may need that header in front of `#pragma hdrstop`;
   before assuming a dropped function names some strings, look for a live one that names them in the same order; code behind a `return`
   still moves a function a round later, so check `tools/codealign.py` after adding such lines.
