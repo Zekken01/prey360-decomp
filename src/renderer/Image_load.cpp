@@ -114,6 +114,7 @@ Create a 256 color palette to be used by compressed normal maps
 ==================
 */
 void idImage::UploadCompressedNormalMap( int width, int height, const byte *rgba, int mipLevel ) {
+#ifndef _XENON	// XENON: empty. Retail has two empty functions between MakePowerOfTwo and ImageProgramStringToCompressedFileName: this and GetDownsize
 	byte	*normals;
 	const byte	*in;
 	byte	*out;
@@ -175,6 +176,7 @@ void idImage::UploadCompressedNormalMap( int width, int height, const byte *rgba
 					GL_UNSIGNED_BYTE,
 					normals );
 	}
+#endif
 }
 
 
@@ -490,6 +492,7 @@ helper function that takes the current width/height and might make them smaller
 ================
 */
 void idImage::GetDownsize( int &scaled_width, int &scaled_height ) const {
+#ifndef _XENON	// XENON: empty, see UploadCompressedNormalMap
 	// HUMANHEAD: very long or tall images are not downsized
 	float aspect = (float)scaled_width / scaled_height;
 	if ( aspect < 1.0f ) {
@@ -566,6 +569,7 @@ void idImage::GetDownsize( int &scaled_width, int &scaled_height ) const {
 		scaled_width >>= 1;
 		scaled_height >>= 1;
 	}
+#endif
 }
 
 /*
@@ -638,10 +642,9 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 
 #ifdef _XENON
 	d3dLoaded = true;
-#else
+#endif
 	// Optionally modify our width/height based on options/hardware
 	GetDownsize( scaled_width, scaled_height );
-#endif
 
 	scaledBuffer = NULL;
 
@@ -790,6 +793,8 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 			renderDevice.CreateTexture( scaled_width, scaled_height, numLevels, this, D3DFMT_LIN_A8R8G8B8, TRUE );
 			renderDevice.UploadTexture( this, 0, scaledBuffer );
 		}
+	} else {
+		UploadCompressedNormalMap( scaled_width, scaled_height, scaledBuffer, 0 );
 	}
 
 	int		miplevel;
@@ -818,6 +823,8 @@ void idImage::GenerateImage( const byte *pic, int width, int height,
 
 			if ( internalFormat != GL_COLOR_INDEX8_EXT ) {
 				renderDevice.UploadTexture( this, miplevel, scaledBuffer );
+			} else {
+				UploadCompressedNormalMap( scaled_width, scaled_height, scaledBuffer, miplevel );
 			}
 		}
 
