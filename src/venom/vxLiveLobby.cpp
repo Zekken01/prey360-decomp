@@ -503,6 +503,17 @@ void vxLive::ReadQuit( netadr_t from, const idBitMsg &msg ) {
 
 /*
 ===========
+vxLive::ReadFull
+
+The host's SFULL message. Name UNVERIFIED; retail has it as a function of its own between ReadQuit and JoinSystemLink
+===========
+*/
+void vxLive::ReadFull( netadr_t from, const idBitMsg &msg ) {
+	SessionFailed();
+}
+
+/*
+===========
 vxLive::ReadPlayerList
 
 The host's HB message (see HostFrame), answered with HBR
@@ -997,7 +1008,7 @@ void vxLive::ClientFrame( void ) {
 		} else if ( idStr::Icmp( text, "RSQUIT" ) == 0 ) {
 			Disconnect7( from, msg );
 		} else if ( idStr::Icmp( text, "SFULL" ) == 0 ) {
-			SessionFailed();
+			ReadFull( from, msg );
 		} else {
 			common->Printf( "LobbyClient : Unknown UDP Msg\n" );
 		}

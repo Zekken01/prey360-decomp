@@ -176,6 +176,7 @@ public:
 	void				SelectStatsViews( bool teams );
 	bool				JoinSystemLink( int result );	// 0x827CEFE0
 	void				ReadQuit( netadr_t from, const idBitMsg &msg );			// 0x827CF2C0
+	void				ReadFull( netadr_t from, const idBitMsg &msg );			// 0x827CF2B8: UNVERIFIED name
 	void				ReadPeerInfo( netadr_t from, const idBitMsg &msg );		// 0x827CF350: what SendPeerInfo answered
 	void				EnterLobby( void );				// 0x827D0308: the session exists; opens the ports. UNVERIFIED names
 	void				SessionCreated( void );			// 0x827D0490
