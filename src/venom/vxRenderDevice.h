@@ -297,7 +297,7 @@ public:
 	int					BitsForFormat( D3DFORMAT format );	// 0x8274D6D0
 	void				UploadCubeTexture( idImage *image, unsigned int level, byte **data );	// 0x8274D828
 	void				UploadTexture( idImage *image, unsigned int level, byte *data );	// 0x8274F580
-	void				WriteTGA( idStr name, int width, int height, int bytesPerPixel, int pitch, const byte *data );	// 0x82749560: UNVERIFIED name
+	void				WriteTGA( idStr name, int width, int height, int bytesPerPixel, int pitch, void *data );	// 0x82749560: UNVERIFIED name
 	void				DumpTexture( idStr path, idImage *image );	// 0x8274F498
 	void				BeginShadowPass( float *unknown );			// 0x8274DA28
 	void				StartVideoTexture( const char *first, const char *second );			// 0x8274E330

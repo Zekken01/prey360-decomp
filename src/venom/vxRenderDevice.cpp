@@ -3035,27 +3035,28 @@ bool vxRenderDevice::DumpCubeTexture( idImage *image ) {
 	return true;
 }
 
-void vxRenderDevice::WriteTGA( idStr name, int width, int height, int bytesPerPixel, int pitch, const byte *data ) {
+void vxRenderDevice::WriteTGA( idStr name, int width, int height, int bytesPerPixel, int pitch, void *data ) {
 	if ( data && width > 0 && height > 0 ) {
 		HANDLE file = CreateFile( name.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
 		if ( file != INVALID_HANDLE_VALUE ) {
 			int rowBytes = width * bytesPerPixel;
 			int size = rowBytes * height;
 			int padding = pitch - rowBytes;
+			byte *in = (byte *)data;
 			byte *pixels = new byte[size];
 			DWORD *out = (DWORD *)pixels;
 			for ( int y = 0; y < height; y++ ) {
 				for ( int x = 0; x < width; x++ ) {
 					byte swapped[4];
-					swapped[0] = data[3];
-					swapped[1] = data[2];
-					swapped[2] = data[1];
-					swapped[3] = data[0];
+					swapped[0] = in[3];
+					swapped[1] = in[2];
+					swapped[2] = in[1];
+					swapped[3] = in[0];
 					*out++ = *(DWORD *)swapped;
-					data += 4;
+					in += 4;
 				}
 				if ( rowBytes != pitch ) {
-					data += padding;
+					in += padding;
 				}
 			}
 
@@ -3116,7 +3117,7 @@ void vxRenderDevice::DumpTexture( idStr path, idImage *image ) {
 	if ( !IsCompressedFormat( desc.Format ) ) {
 		D3DLOCKED_RECT rect;
 		( (D3DTexture *)image->texture )->LockRect( 0, &rect, NULL, 0 );
-		WriteTGA( fileName, desc.Width, desc.Height, 4, rect.Pitch, (const byte *)rect.pBits );
+		WriteTGA( fileName, desc.Width, desc.Height, 4, rect.Pitch, rect.pBits );
 		( (D3DTexture *)image->texture )->UnlockRect( 0 );
 	}
 }
