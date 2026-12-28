@@ -782,7 +782,7 @@ void vxRenderDevice::ApplyGamma( float unused ) {
 		if ( gamma == 1.0f ) {
 			inf = ( j << 8 ) | j;
 		} else {
-			inf = 0xffff * idMath::Pow( j / 255.0f, 1.0f / gamma ) + 0.5f;
+			inf = 0xffff * powf( j / 255.0f, 1.0f / gamma ) + 0.5f;
 		}
 		if ( inf < 0 ) {
 			inf = 0;

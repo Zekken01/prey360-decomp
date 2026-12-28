@@ -210,7 +210,7 @@ void vxSoundChannel::StartVoice( void ) {
 
 		// how much longer or shorter the sample plays at this pitch
 		float semitones = idMath::Fabs( pitch ) * 12.0;
-		lengthScale = pow( 1.0594631433486938, (double)semitones );
+		lengthScale = idMath::Pow( 1.0594631f, semitones );
 		if ( pitch >= 0.0f ) {
 			lengthScale = 1.0f / lengthScale;
 		}

@@ -487,26 +487,28 @@ ID_INLINE int idPolynomial::GetRoots3( float a, float b, float c, float d, float
 		roots[2] = -dist * ( cs - idMath::SQRT_THREE * ss ) - ofs;
 		return 3;
 	} else if ( ds > 0.0f )  {
+		// XENON: INFERRED. The 2006 source has idMath::Pow in this function. Retail generates the only copy of idMath::Pow (see
+		// vxSoundChannel::StartVoice) in Simd.obj, so this file does not use it, but has powf. pow( float, float ) fits as well
 		ds = idMath::Sqrt( ds );
 		t = -halfg + ds;
 		if ( t >= 0.0f ) {
-			roots[0] = idMath::Pow( t, ( 1.0f / 3.0f ) );
+			roots[0] = powf( t, ( 1.0f / 3.0f ) );
 		} else {
-			roots[0] = -idMath::Pow( -t, ( 1.0f / 3.0f ) );
+			roots[0] = -powf( -t, ( 1.0f / 3.0f ) );
 		}
 		t = -halfg - ds;
 		if ( t >= 0.0f ) {
-			roots[0] += idMath::Pow( t, ( 1.0f / 3.0f ) );
+			roots[0] += powf( t, ( 1.0f / 3.0f ) );
 		} else {
-			roots[0] -= idMath::Pow( -t, ( 1.0f / 3.0f ) );
+			roots[0] -= powf( -t, ( 1.0f / 3.0f ) );
 		}
 		roots[0] -= ofs;
 		return 1;
 	} else {
 		if ( halfg >= 0.0f ) {
-			t = -idMath::Pow( halfg, ( 1.0f / 3.0f ) );
+			t = -powf( halfg, ( 1.0f / 3.0f ) );
 		} else {
-			t = idMath::Pow( -halfg, ( 1.0f / 3.0f ) );
+			t = powf( -halfg, ( 1.0f / 3.0f ) );
 		}
 		roots[0] = 2.0f * t - ofs;
 		roots[1] = -t - ofs;
