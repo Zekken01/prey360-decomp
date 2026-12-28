@@ -871,6 +871,7 @@ Retail's command does nothing
 ===========
 */
 static void TriggerAllAchievements_f( const idCmdArgs &args ) {
+	xenonStats.TriggerAllAchievements();
 }
 
 /*
@@ -1143,6 +1144,17 @@ void vxStats::ReadAchievements( void ) {
 
 /*
 ===========
+vxStats::TriggerAllAchievements
+
+Empty, as is ListStats. Retail has two empty functions, before and behind SetPlayerName, and two console commands that do nothing. That the commands
+call them, and which one is which, is INFERRED. Names UNVERIFIED
+===========
+*/
+void vxStats::TriggerAllAchievements( void ) {
+}
+
+/*
+===========
 vxStats::GetStats
 ===========
 */
@@ -1173,8 +1185,7 @@ void vxStats::SetPlayerName( const char *name ) {
 ================
 vxStats::ListStats
 
-Empty. Retail has an empty function behind SetPlayerName, so something calls it. That it is the empty console command ListMPStats is INFERRED.
-Name UNVERIFIED
+See TriggerAllAchievements
 ================
 */
 void vxStats::ListStats( void ) {

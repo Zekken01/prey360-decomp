@@ -57,6 +57,7 @@ public:
 	void				ClearPlayerName( void );				// 0x827F1018
 	void				SetPlayerName( const char *name );		// 0x827F1018
 	void				ListStats( void );						// 0x827F1010: UNVERIFIED name
+	void				TriggerAllAchievements( void );			// 0x827F1028: UNVERIFIED name
 	int					SaveStats( void *data );				// 0x827F1030: returns the size
 	int					LoadStats( const void *data );			// 0x827F1060
 	bool				Suspended( void );						// 0x827F1098
