@@ -3067,10 +3067,13 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 		}
 
 		if ( !idStr::Icmp( cmd, "CheckUpdate" ) ) {
+			idAsyncNetwork::client.SendVersionCheck();
+			SetPbMenuGuiVars();
 			continue;
 		}
 
 		if ( !idStr::Icmp( cmd, "CheckUpdate2" ) ) {
+			idAsyncNetwork::client.SendVersionCheck( true );
 			continue;
 		}
 
@@ -3091,6 +3094,7 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {		// 0x8
 			}
 			// filtering PB based on enabled/disabled
 			idAsyncNetwork::client.GetServerList()->ApplyFilter( );
+			SetPbMenuGuiVars();
 			continue;
 		}
 

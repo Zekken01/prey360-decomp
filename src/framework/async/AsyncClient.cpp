@@ -2115,7 +2115,12 @@ idAsyncClient::SendVersionCheck
 ==================
 */
 void idAsyncClient::SendVersionCheck( bool fromMenu ) {
-#ifndef _XENON		// XENON: empty
+#ifdef _XENON
+	// XENON: retail's copy is empty. That id's lines stand behind a return is INFERRED: the main menu handler has this function inlined,
+	// and only with these lines compiled its string operands come out in retail's order
+	return;
+#endif
+
 	idBitMsg	msg;
 	byte		msgBuf[MAX_MESSAGE_SIZE];
 
@@ -2139,7 +2144,6 @@ void idAsyncClient::SendVersionCheck( bool fromMenu ) {
 	updateState = UPDATE_SENT;
 	updateSentTime = clientTime;
 	showUpdateMessage = fromMenu;
-#endif
 }
 
 #ifndef _XENON	// XENON: not in the 360 executable
